@@ -58,7 +58,7 @@ export class SupportTicketFormComponent implements OnInit {
   displayDocumentArray: any[] = [];
   uploadedFiles: any[] = [];
   selectedApplicationData: any = null;
-  
+
   // New properties for view mode
   ticketDetails: any = null;
   assignedToName: string = '';
@@ -119,7 +119,7 @@ export class SupportTicketFormComponent implements OnInit {
     this.loadUserOptions();
     this.loadApplicationOptions();
     this.loadProcessOptions();
-    
+
     // Listen to processId changes
     this.editForm.get('processId')?.valueChanges.subscribe((processId) => {
       if (processId) {
@@ -191,7 +191,7 @@ export class SupportTicketFormComponent implements OnInit {
   populateAppUrl(envId: string, appId: string): void {
     // First, get the environment codeValue
     const selectedEnv = this.envOptions.find(env => env.value === envId);
-    
+
     if (!selectedEnv) {
       console.warn('Environment not found in options');
       return;
@@ -205,7 +205,7 @@ export class SupportTicketFormComponent implements OnInit {
     }).subscribe({
       next: (res: any) => {
         const appData = res?.data?.data?.[0];
-        
+
         if (!appData) {
           console.warn('Application data not found');
           return;
@@ -217,7 +217,7 @@ export class SupportTicketFormComponent implements OnInit {
 
         // Map environment codeValue to corresponding URL field
         const envCodeValue = selectedEnv.label?.toLowerCase().trim();
-        
+
         if (envCodeValue === 'dev' || envCodeValue === 'development') {
           urlToSet = appData.applicationDevURL || '';
         } else if (envCodeValue === 'prod' || envCodeValue === 'production') {
@@ -258,13 +258,13 @@ export class SupportTicketFormComponent implements OnInit {
     this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
       const ticketData = res?.data;
       this.ticketDetails = ticketData;
-      
+
       // Extract view-only information
       this.ticketNumber = ticketData?.ticketNumber || '';
       this.assignedToName = ticketData?.assignedTo?.nameCode || 'Not Assigned';
       this.statusName = ticketData?.statusQuick?.codeValue || 'No Status';
-      this.ticketHistory = ticketData?.history || [];
-      
+      this.ticketHistory = ticketData?.history?.sort((a: any, b: any) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime()) || [];
+
       this.patchFormWithInitialValue(ticketData);
     });
   }

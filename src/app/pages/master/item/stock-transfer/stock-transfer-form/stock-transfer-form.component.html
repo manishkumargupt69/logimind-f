@@ -3,7 +3,7 @@
 
     <div class="form-field col-span-3">
       <label for="stockTransferDate" class="form-label">Stock Transfer Date <span style="color: black">*</span></label>
-      <p-datepicker id="stockTransferDate" formControlName="stockTransferDate" dateFormat="dd-M-yy"
+      <p-datepicker id="stockTransferDate" appendTo="body" formControlName="stockTransferDate" dateFormat="dd-M-yy"
         placeholder="Select Date" class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly || isDispatch"
         [showOnFocus]="!isReadOnly || !isDispatch" [readonlyInput]="isReadOnly || isDispatch" [style]="{
                             'width': '100%'

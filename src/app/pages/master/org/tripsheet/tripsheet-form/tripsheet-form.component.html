@@ -38,7 +38,7 @@
           From Date <span class="text-red-500">*</span>
         </label>
         <p-datepicker id="fromDate" formControlName="fromDate" dateFormat="dd-M-yy" placeholder="Select From Date"
-          class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+          class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
           [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -55,7 +55,7 @@
           To Date <span class="text-red-500">*</span>
         </label>
         <p-datepicker id="toDate" formControlName="toDate" dateFormat="dd-M-yy" placeholder="Select To Date"
-          class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+          class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
           [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
