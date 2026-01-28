@@ -226,7 +226,7 @@ ModuleRegistry.registerModules([]);
   ::ng-deep .ag-center-header .ag-header-cell-label {
     justify-content: center;
     text-align: center;
-    margin-top: 18px;
+    padding: 0.2rem 0.1rem;
   }
 
   /* Reduce ag-Grid row height only */
@@ -469,7 +469,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null,
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
-        isDate: match?.isDate ?? false // ensure isDate is included
+        isDate: match?.isDate ?? false, // ensure isDate is included
+        isHyperLink: match?.isHyperLink ?? false // ensure isHyperLink is included
       };
     });
   }
@@ -539,8 +540,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     this.gridOptions = {
       ...this.gridOptions,
-      rowHeight: 30,
-      headerHeight: 20,  // Force compact row height
+      rowHeight: 28,
+      headerHeight: 22,  // Force compact row height
       // ✅ Add tooltip configuration
       tooltipShowDelay: this.tooltipShowDelay,
       tooltipHideDelay: 10000, // Hide after 10 seconds
@@ -800,7 +801,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         width: state.width ?? null,
         isNested: (colDef as any)?.['isNested'] ?? false,
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
-        isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false // preserve isDate if present
+        isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false, // preserve isDate if present
+        isHyperLink: (colDef as any)?.['isHyperLink'] ?? false // preserve isHyperLink if present
       };
     });
 

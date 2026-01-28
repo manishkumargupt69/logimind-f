@@ -455,7 +455,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       serviceId: [obj.serviceId, Validators.required],
       subServiceId: [obj.subServiceId, Validators.required],
       bookingServiceJob: [obj.bookingServiceJob, Validators.required],
-      isReadOnly: [obj.isReadOnly, Validators.required]
+      isReadOnly: [obj.isReadOnly, Validators.required],
+      startDate: [obj.startDate],
+      endDate: [obj.endDate]
     });
   }
 
@@ -464,7 +466,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       serviceId: obj?.serviceId || null,
       subServiceId: obj?.subServiceId || null,
       bookingServiceJob: obj?.bookingServiceJob || [],
-      isReadOnly: obj?.isReadOnly || false
+      isReadOnly: obj?.isReadOnly || false,
+      startDate: obj?.startDate || null,
+      endDate: obj?.endDate || null
     }
     this.bookingServiceArray.push(this.createServiceFormGroup(sObj));
   }
@@ -716,6 +720,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  showStartDateEndDatepicker(index: number): boolean {
+    if (index === 0) {
+      if(this.bookingServiceArray.value.length > 1){
+        let hasOtherItemsWithDates = false;
+        hasOtherItemsWithDates=this.bookingServiceArray.controls
+        .filter((_, idx) => idx !== 0) // Exclude current index
+        .some(control => {
+          const startDate = control.get('startDate')?.value;
+          const endDate = control.get('endDate')?.value;
+          return (startDate && startDate !== '') || (endDate && endDate !== '') || false;
+        });
+        return hasOtherItemsWithDates?false:true; // Disable if other items have dates
+      }else{
+        return true;
+      }
+    }else{
+      return false;
+    }
+  }
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
@@ -1062,7 +1085,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         },
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
-        BookingService: { select: { serviceId: true, subServiceId: true, bookingServiceJob: true, isReadOnly: true} },
+        BookingService: { select: { serviceId: true, subServiceId: true, bookingServiceJob: true, isReadOnly: true, startDate: true, endDate: true } },
         transportSubService:{select:{subService: {select: { name: true, id: true } }}},
         bookingJobs: {include: { bookingTask: true }},
       },
