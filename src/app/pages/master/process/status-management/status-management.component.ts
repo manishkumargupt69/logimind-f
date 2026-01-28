@@ -4,19 +4,31 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '../../master.service';
+import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { QuickCodeService } from '../../quickCode/quick-code.service';
+import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-status-management',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    ButtonModule,
+    DropdownModule,
+    FormsModule,
+    CommonModule
+  ],
   templateUrl: './status-management.component.html',
   styleUrl: './status-management.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -26,13 +38,11 @@ export class StatusManagementComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private processService = inject(ProcessService);
-  private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
+  private quickService = inject(QuickCodeService);
+  private commonFunctionService = inject(CommonFunctionService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
-
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -44,6 +54,23 @@ export class StatusManagementComponent {
   moduleName = '';
   componentName = '';
   columnDefs = [];
+  documentStatus = true;
+  endpoints = {
+    status: 'codeType/search-codeType',
+    docStatus: 'quick/search-generalCode'
+  }
+
+  // Document Status Dialog properties
+  showDocumentStatusDialog = false;
+  documentStatusData = {
+    statusType: null,
+    docTypeId: null
+  };
+
+  // Dropdown options
+  statusOptions: any[] = [];
+  documentOptions: any[] = [];
+
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -77,11 +104,12 @@ export class StatusManagementComponent {
         docType: { select: { codeValue: true } },
         currentStatus: { select: { codeValue: true } },
         nextStatusIds: {
-          include:{nextStatus: { select: { codeValue: true, id: true } }}
+          include: { nextStatus: { select: { codeValue: true, id: true } } }
         }
       }
     };
   }
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -101,13 +129,13 @@ export class StatusManagementComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -115,6 +143,7 @@ export class StatusManagementComponent {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
   }
+
   getData(payload: any) {
     this.processService.getStatus(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -150,6 +179,7 @@ export class StatusManagementComponent {
       }
     });
   }
+
   viewData(row: any) {
     if (!row) {
       this.processService.getStatus(this.buildPayload()).subscribe(response => {
@@ -196,7 +226,117 @@ export class StatusManagementComponent {
     });
   }
 
+  // Load Status Options
+  loadStatusOptions() {
+    this.quickService.getCodeType({
+      filters: { key: { contains: 'Status' } },
+      sortBy: 'key',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.statusOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.key,
+        value: item.key
+      }));
+    });
+  }
 
+  // Load Document Type Options
+  loadDocumentOptions() {
+    this.quickService.getQuickCode({
+      filters: { codeType: 'DocumentType' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.documentOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  // Open Document Status Dialog
+  openDoctypeStatus(event: any) {
+    this.showDocumentStatusDialog = true;
+    // Reset form data
+    this.documentStatusData = {
+      statusType: null,
+      docTypeId: null
+    };
+    // Load dropdown options
+    this.loadStatusOptions();
+    this.loadDocumentOptions();
+  }
+
+  // Close Document Status Dialog
+  closeDocumentStatusDialog() {
+    this.showDocumentStatusDialog = false;
+    this.documentStatusData = {
+      statusType: null,
+      docTypeId: null
+    };
+  }
+
+  // Submit Document Status
+  submitDocumentStatus() {
+    // Validate inputs
+    if (!this.documentStatusData.statusType || !this.documentStatusData.docTypeId) {
+      this.utilityService.openSnackBar('Please fill in all fields.');
+      return;
+    }
+
+    // Prepare payload
+    const payload = {
+      statusType: this.documentStatusData.statusType,
+      docTypeId: this.documentStatusData.docTypeId
+    };
+
+    // Call addStatus API
+    this.processService.addDocStatus(payload).subscribe({
+      next: (response) => {
+        this.utilityService.openSnackBar('Data Create Successfully');
+        this.closeDocumentStatusDialog();
+        // Optionally refresh the data
+        this.getData(this.lastPayload);
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar(err?.error?.message);
+      }
+    });
+  }
+
+  onDocDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.docStatus}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.documentOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.codeValue,
+      }));
+    });
+  }
+
+  onStatusDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.status}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'key',
+      { filters: { key: { contains: 'Status' } }, sortBy: 'key', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.statusOptions = arr.map((s: any) => ({
+        value: s.key,
+        label: s.key,
+      }));
+    });
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();

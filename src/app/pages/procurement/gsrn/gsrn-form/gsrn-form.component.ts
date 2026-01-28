@@ -75,7 +75,6 @@ export class GsrnFormComponent implements OnInit {
       poId: [null],
       vendorId: [null, Validators.required],
       itemGroupId: [null],
-      itemNatureId: [null, Validators.required],
       branchId: [null, Validators.required],
       storeId: [null, Validators.required],
       gsrnDate: [null, Validators.required],
@@ -107,7 +106,6 @@ export class GsrnFormComponent implements OnInit {
       }
     });
     this.loadVendorOptions();
-    this.loadItemNatureOptions();
     this.loadBanchOptions();
     this.gsrnForm.get('branchId')?.valueChanges.subscribe((branchId) => {
       if (branchId) {
@@ -140,14 +138,12 @@ export class GsrnFormComponent implements OnInit {
             itemGroupId: selectedPO.itemGroupId,
             branchId: selectedPO.branchId,
             storeId: selectedPO.deliveryStoreId,
-            itemNatureId: selectedPO.itemNatureId,
           });
           this.isAutoFilled = {
             vendorId: true,
             itemGroupId: true,
             branchId: true,
             storeId: true,
-            itemNatureId: true,
           };
           this.populatePoDetailsTable(selectedPO.PODetails || []);
           // Setup valueChanges for amount calculation per row
@@ -164,8 +160,7 @@ export class GsrnFormComponent implements OnInit {
           vendorId: null,
           itemGroupId: null,
           branchId: null,
-          storeId: null,
-          itemNatureId: null,
+          storeId: null
         });
         this.poDetailsTable.clear();
       }
@@ -206,7 +201,6 @@ export class GsrnFormComponent implements OnInit {
   isAutoFilled: { [key: string]: boolean } = {};
   poOptions: any[] = [];
   vendorOptions: any[] = [];
-  itemNatureOptions: any[] = [];
   branchOptions: any[] = [];
   storeOptions: any[] = [];
   gsrnBasisOptions: any[] = [];
@@ -312,18 +306,6 @@ export class GsrnFormComponent implements OnInit {
     }).subscribe((res: any) => {
       this.vendorOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
-        value: item.id
-      }));
-    });
-  }
-
-  loadItemNatureOptions() {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'ItemNature' },
-      sortBy: 'codeValue', sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.itemNatureOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
         value: item.id
       }));
     });
@@ -575,22 +557,7 @@ export class GsrnFormComponent implements OnInit {
       }));
     });
   }
-  onItemNatureDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'ItemNature' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.itemNatureOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue,
-      }));
-    });
-  }
+
   onVendorDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.vendor}`;
@@ -996,7 +963,7 @@ export class GsrnFormComponent implements OnInit {
         branch: { select: { nameCode: true } },
         store: { select: { storeName: true } },
         gsrnBasis: { select: { codeValue: true } },
-        po: { select: { poNumber: true, PODetails: true, vendorId: true, itemGroupId: true, branchId: true, deliveryStoreId: true, itemNatureId: true } }
+        po: { select: { poNumber: true, PODetails: true, vendorId: true, itemGroupId: true, branchId: true, deliveryStoreId: true } }
       }
     }
     this.process_service.detailGsrn(id, include).subscribe((res: any) => {
@@ -1008,7 +975,6 @@ export class GsrnFormComponent implements OnInit {
         poId: data.poId ?? null,
         vendorId: data.vendorId ?? null,
         itemGroupId: data.itemGroupId ?? null,
-        itemNatureId: data.itemNatureId ?? null,
         branchId: data.branchId ?? null,
         storeId: data.storeId ?? null,
         gsrnDate: data.gsrnDate ? new Date(data.gsrnDate) : null,

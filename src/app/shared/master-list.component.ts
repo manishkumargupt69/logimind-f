@@ -105,11 +105,12 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT'||tableKey === 'SUPPORT-TICKET')  && button1Show"
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT'
+      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'STATUS')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
-      [button1Enable]="!!selectedRow"
+      [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
       [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY')  && button2Show"
@@ -352,7 +353,17 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() upsertButtonLabel!: string;
   @Input() upsertButtonIcon: string = 'pi pi-plus';
 
-  @Input() button1Enable: boolean = true;
+  private _button1Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button1Enable(val: boolean | null | undefined) {
+    this._button1Enable = val;
+  }
+  get button1Enable(): boolean {
+    // If explicitly set to true/false, use it; otherwise fallback to !!selectedRow
+    return this._button1Enable === true || this._button1Enable === false
+      ? this._button1Enable
+      : !!this.selectedRow;
+  }
   @Input() button1Show: boolean = false;
   @Input() button1Label: string = '';
   @Input() button1Icon: string = '';
