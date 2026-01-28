@@ -773,7 +773,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.gridApi.refreshHeader();
     this.gridApi.refreshCells({ force: true });
 
-    // this.saveSettingsToRemote(updatedSettings);
+    this.saveSettingsToRemote(updatedSettings);
   }
 
 
