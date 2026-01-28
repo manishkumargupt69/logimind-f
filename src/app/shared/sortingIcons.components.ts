@@ -22,7 +22,6 @@ import { CommonModule } from '@angular/common';
     /* Completely remove AG Grid default flex on label container */
     ::ng-deep .ag-header-cell-label {
       display: block !important;
-      padding: 0 !important;
       width: 100% !important;
       box-sizing: border-box !important;
     }
