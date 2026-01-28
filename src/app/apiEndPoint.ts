@@ -655,7 +655,11 @@ export const TRIP_ENDPOINTS = {
     DELETE: 'trip/delete-trip'
 }
 export const CODETYPE_ENDPOINTS = {
-    ADD: 'codeType/add-codeType'
+    ADD: 'codeType/add-codeType',
+    GET_ALL: 'codeType/search-codeType',
+    UPDATE: 'codeType/update-codeType',
+    DELETE: 'codeType/delete-codeType',
+    GET_DETAIL: 'codeType/details-codeType'
 }
 export const Fleet_TRAFFIC_ENDPOINTS = {
     GET_ALL: 'fleetTraffic/search-fleetTraffic',
@@ -796,4 +800,11 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
 }
 export const CHATBOT_ADMIN_ENDPOINTS = {
     FAQS: `chatbot/admin/faqs`
+}
+export const DOCTYPE_STATUS_ENDPOINTS = {
+    ADD: `docTypeStatusLink/add-docTypeStatusLink`,
+    GET_ALL: `docTypeStatusLink/search-docTypeStatusLink`,
+    UPDATE: `docTypeStatusLink/update-docTypeStatusLink`,
+    DELETE: `docTypeStatusLink/delete-docTypeStatusLink`,
+    GET_DETAIL: `docTypeStatusLink/details-docTypeStatusLink`
 }

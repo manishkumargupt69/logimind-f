@@ -23,14 +23,6 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="itemNatureId" class="form-label">Item Nature <span style="color: black">*</span></label>
-            <p-dropdown formControlName="itemNatureId" [options]="itemNatureOptions"
-                [readonly]="isReadOnly || isAutoFilled['itemNatureId']" optionLabel="label" optionValue="value"
-                placeholder="Select Item Nature" class="form-dropdown col-span-3"
-                (onFilter)="onItemNatureDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-        </div>
-
-        <div class="form-field col-span-3">
             <label for="itemGroupId" class="form-label">Item Group</label>
             <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
                 [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
