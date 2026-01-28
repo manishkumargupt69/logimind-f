@@ -470,7 +470,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
         isDate: match?.isDate ?? false, // ensure isDate is included
-        isHyperLink: match?.isHyperLink ?? false // ensure isHyperLink is included
+        isHyperLink: match?.isHyperLink ?? false
       };
     });
   }
@@ -761,6 +761,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         headerName: match?.headerName || col.headerName,
         hide: match ? !match.visible : col.hide,
         isNested: match?.isNested ?? (col as any)['isNested'],
+        isHyperLink: match?.isHyperLink ?? false,
         nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
       };
     });
@@ -772,7 +773,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.gridApi.refreshHeader();
     this.gridApi.refreshCells({ force: true });
 
-    this.saveSettingsToRemote(updatedSettings);
+    // this.saveSettingsToRemote(updatedSettings);
   }
 
 
@@ -802,7 +803,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: (colDef as any)?.['isNested'] ?? false,
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false, // preserve isDate if present
-        isHyperLink: (colDef as any)?.['isHyperLink'] ?? false // preserve isHyperLink if present
+        isHyperLink: (colDef as any)?.['isHyperLink']?? prevSetting?.isHyperLink ?? false
       };
     });
 
@@ -815,6 +816,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         old.order !== newSetting.order ||
         old.width !== newSetting.width ||
         old.isNested !== newSetting.isNested ||
+        old.isHyperLink !== newSetting.isHyperLink ||
         JSON.stringify(old.nestedHeaders) !== JSON.stringify(newSetting.nestedHeaders)
       );
     });
@@ -845,6 +847,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         if (res?.data?.id) {
           this.settingId = res.data.id;
           localStorage.setItem(`tableSetting_${this.tableKey}`, JSON.stringify(res?.data || null));
+          this.applyTableSettings(res?.data);
         }
       },
       error: (err: any) => {
@@ -901,6 +904,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         ...col,
         headerName: match?.headerName || col.headerName,
         isNested: match?.isNested ?? (col as any)['isNested'],
+        isHyperLink: match?.isHyperLink ?? false,
         nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
       };
     });
