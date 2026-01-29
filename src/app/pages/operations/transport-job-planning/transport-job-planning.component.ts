@@ -172,8 +172,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onRowSelect(event: any, row: any) {
-    event?.stopPropagation();
-    event?.preventDefault();
+    // event?.stopPropagation();
+    // event?.preventDefault();
     if (event.checked) {
       this.selectedJobs.push(row); // Add row to selected list
     } else {
@@ -208,8 +208,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onRowSelectScanned(event: any, row: any) {
-    event?.stopPropagation();
-    event?.preventDefault();
+    // event?.stopPropagation();
+    // event?.preventDefault();
     if (event.checked) {
       this.selectedPlannedJobs.push(row); // Add row to selected list
     } else {

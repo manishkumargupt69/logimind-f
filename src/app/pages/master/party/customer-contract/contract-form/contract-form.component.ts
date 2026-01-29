@@ -29,6 +29,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
+import {TabViewModule} from 'primeng/tabview';
 
 @Component({
   selector: 'app-contract-form',
@@ -53,7 +54,8 @@ import { primeNgModules } from '@/importPrimeNg';
     ProgressBarModule,
     TableModule,
     DialogModule,
-    primeNgModules
+    primeNgModules,
+    TabViewModule
   ],
   templateUrl: './contract-form.component.html',
   styleUrls: ['./contract-form.component.scss']

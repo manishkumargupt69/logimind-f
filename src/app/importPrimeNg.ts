@@ -1,7 +1,6 @@
 // Import PrimeNG modules
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-
 import { AutoFocusModule } from 'primeng/autofocus';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { TabsModule } from 'primeng/tabs';
@@ -100,7 +99,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { DropdownModule } from 'primeng/dropdown';
 import {CalendarModule } from 'primeng/calendar';
-import { TabViewModule } from 'primeng/tabview';
+// import { TabViewModule } from 'primeng/tabview';
     
 
 @NgModule({
@@ -110,7 +109,6 @@ import { TabViewModule } from 'primeng/tabview';
     AvatarGroupModule,
     AnimateOnScrollModule,
     TabsModule,
-    TabViewModule,
     CalendarModule,
     CarouselModule,
     CascadeSelectModule,
@@ -217,7 +215,6 @@ import { TabViewModule } from 'primeng/tabview';
     ],
 exports: [
     TabsModule,
-    TabViewModule,
     CalendarModule,
     CarouselModule,
     CascadeSelectModule,
