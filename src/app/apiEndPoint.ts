@@ -808,3 +808,7 @@ export const DOCTYPE_STATUS_ENDPOINTS = {
     DELETE: `docTypeStatusLink/delete-docTypeStatusLink`,
     GET_DETAIL: `docTypeStatusLink/details-docTypeStatusLink`
 }
+export const CHARGE_HIERARCHY_ENDPOINTS = {
+    ADD: `chargeHierarchy/save-hierarchy`,
+    GET_ALL: `chargeHierarchy/get-hierarchy`
+}
