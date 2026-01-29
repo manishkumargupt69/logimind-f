@@ -69,7 +69,10 @@ export class QuickCodeComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra
+      ...extra,
+      include:{
+        role:{select : {roleId:true, role: {select : {id:true,nameCode:true, roleName:true}}}}
+      }
     };
   }
 
