@@ -89,8 +89,17 @@ export class ChargeHierarchyComponent implements OnInit {
     if (!event.value) {
       return;
     }
-
     const selectedValue = event.value;
+    // Check if the selected geo is already present in the rows
+    const alreadyExists = this.rows.controls.some(row => row.get('hierarchy')?.value === selectedValue);
+    if (alreadyExists) {
+      this.utilityService.openSnackBar('Duplicate geography types found in the request. Each geography type can only appear once.');
+      // Clear dropdown immediately after selection
+      setTimeout(() => {
+        this.selectedGeo = null;
+      }, 0);
+      return;
+    }
     const selectedLabel = this.geoOptions.find(opt => opt.value === selectedValue)?.label || '';
     // Calculate next sequence number (auto increment)
     const nextSequence = this.rows.length + 1;
@@ -105,7 +114,7 @@ export class ChargeHierarchyComponent implements OnInit {
   addRow(sequence: number | null | undefined, hierarchyValue: any, hierarchyLabel: string) {
     const seq = (sequence != null && sequence !== undefined) ? sequence : (this.rows.length + 1);
     const row = this.fb.group({
-      sequence: [seq, [Validators.required, Validators.min(1)]],
+      sequence: [seq, Validators.required],
       hierarchy: [hierarchyValue, Validators.required],
       hierarchyLabel: [hierarchyLabel]
     });

@@ -3291,6 +3291,16 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Description',
             },
+            {
+              name: 'mobile',
+              label: 'Mobile',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
           ]
         },
 
