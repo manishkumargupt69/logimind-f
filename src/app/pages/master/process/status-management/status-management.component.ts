@@ -15,6 +15,8 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { environment } from 'src/environment/environment';
+import { MultiSelect } from "primeng/multiselect";
+import {DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS} from '@/apiEndPoint'
 
 @Component({
   selector: 'app-status-management',
@@ -27,8 +29,9 @@ import { environment } from 'src/environment/environment';
     ButtonModule,
     DropdownModule,
     FormsModule,
-    CommonModule
-  ],
+    CommonModule,
+    MultiSelect
+],
   templateUrl: './status-management.component.html',
   styleUrl: './status-management.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -59,6 +62,18 @@ export class StatusManagementComponent {
     status: 'codeType/search-codeType',
     docStatus: 'quick/search-generalCode'
   }
+
+  showUpsertStatusDialog = false;
+  upsertStatusData = {
+    id:null,
+    docTypeId: null,
+    currentStatusId: null,
+    nextStatusIds: []
+  };
+  statusType:string='';
+  allStatusOptions: any[] = [];
+  currentStatusOptions: any[] = [];
+  nextStatusOptions: any[] = [];
 
   // Document Status Dialog properties
   showDocumentStatusDialog = false;
@@ -251,6 +266,9 @@ export class StatusManagementComponent {
         label: item.codeValue,
         value: item.id
       }));
+      if(this.showUpsertStatusDialog && this.upsertStatusData.docTypeId){
+        this.fetchDoctypelink(this.upsertStatusData.docTypeId);
+      }
     });
   }
 
@@ -337,6 +355,146 @@ export class StatusManagementComponent {
       }));
     });
   }
+  
+  // Open Document Status Dialog
+  addStatus() {
+    this.showUpsertStatusDialog = true;
+    this.upsertStatusData = {
+      id:null,
+      docTypeId: null,
+      currentStatusId: null,
+      nextStatusIds: []
+    };
+    this.loadDocumentOptions();
+  }
+
+  editStatus(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
+    this.showUpsertStatusDialog = true;
+    this.upsertStatusData = {
+      id:selected.id,
+      docTypeId: selected.docTypeId,
+      currentStatusId: selected.currentStatusId,
+      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId)|| []
+    };
+    this.loadDocumentOptions();
+  }
+
+  onChangeDocumentType(event: any){
+    this.upsertStatusData.docTypeId = event.value;
+    this.upsertStatusData.currentStatusId = null;
+    this.upsertStatusData.nextStatusIds = [];
+    this.nextStatusOptions=[];
+    this.fetchDoctypelink(event.value);
+  }
+
+  fetchDoctypelink(id: string){
+    if(!id){
+      return;
+    }
+    const url = environment.baseUrl + DOCTYPE_STATUS_ENDPOINTS.GET_ALL;
+    const payload: any = {
+        limit: 25,
+        page: 1,
+        sortBy: "statusType", sortOrder: "asc",
+        select: {id : true, statusType : true, docTypeId:true},
+        filters: { docTypeId: id }
+    };
+    this.commonFunctionService.postApi(url, payload)
+        .subscribe((response: any) => {
+            this.statusType = response?.data?.data?.[0]?.statusType || '';
+            this.loadQuickCodeOptions();
+        }, (error: any) => {
+            this.statusType=''
+        });
+  }
+
+  loadQuickCodeOptions() {
+    if(!this.statusType){
+      return;
+    }
+    const url = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
+    const payload = { filters: { codeType: this.statusType }, sortBy: "codeValue", sortOrder: "asc" };
+    this.commonFunctionService.postApi(url, payload)
+        .subscribe((response: any) => {
+          this.currentStatusOptions = (response?.data?.data || []).map((item: any) => ({
+            id: item.id,
+            codeValue: item.codeValue || '',
+          }));
+          this.allStatusOptions=[...this.currentStatusOptions];
+          this.loadNextStatusOptions();
+        }, (error: any) => {
+            this.currentStatusOptions=[];
+            this.allStatusOptions=[];
+        });
+  }
+
+  onCurrentstatusChanged(event: any){
+    this.upsertStatusData.currentStatusId = event.value;
+    this.nextStatusOptions=[];
+    this.upsertStatusData.nextStatusIds=[];
+    this.loadNextStatusOptions();
+  }
+
+  loadNextStatusOptions() {
+    if(!this.upsertStatusData.currentStatusId){
+      return;
+    }
+    this.nextStatusOptions = this.allStatusOptions.filter((item: any) => item.id !== this.upsertStatusData.currentStatusId);
+  }
+
+
+  closeStatusDialog() {
+    this.showUpsertStatusDialog = false;
+    this.upsertStatusData = {
+      id:null,
+      docTypeId: null,
+      currentStatusId: null,
+      nextStatusIds: []
+    };
+  }
+
+  submitStatus(){
+    let url = environment.baseUrl;
+    let payload: any = {};
+    let apiMethod: 'postApi' | 'putApi' = 'postApi';
+    
+    if(this.upsertStatusData.id){
+      apiMethod = 'putApi';
+      url += STATUS_MANAGEMENT_ENDPOINTS.UPDATE + '/' + this.upsertStatusData.id;
+    } else {
+      url += STATUS_MANAGEMENT_ENDPOINTS.ADD;
+    }
+    
+    payload = {
+      docTypeId: this.upsertStatusData.docTypeId,
+      currentStatusId: this.upsertStatusData.currentStatusId,
+      nextStatusIds: this.upsertStatusData.nextStatusIds || []
+    };
+
+    if(!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length){
+      this.utilityService.openSnackBar('Please fill all mandatory fields.');
+      return;
+    }
+
+    this.commonFunctionService[apiMethod](url, payload)
+        .subscribe((response: any) => {
+          this.utilityService.openSnackBar('Data saved successfully.');
+          this.closeStatusDialog();
+          this.getData(this.lastPayload);
+        }, (error: any) => {
+            console.log(error);
+        });
+  }
+
 
   ngOnDestroy(): void {
     this.destroy$.next();
