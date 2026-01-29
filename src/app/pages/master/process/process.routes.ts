@@ -39,12 +39,12 @@ export const PROCESS_ROUTES: Routes = [
     },
     {
         path: 'support-ticket',
-        data: { breadcrumb: 'Create Ticket' },
+        data: { breadcrumb: 'Support Ticket' },
         component: SupportTicketComponent
     },
     {
         path: 'support-ticket/support-ticket-form',
-        data: { breadcrumb: 'Create Ticket Form' },
+        data: { breadcrumb: 'Support Ticket Form' },
         component: SupportTicketFormComponent
     },
     {
