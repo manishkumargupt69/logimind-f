@@ -101,7 +101,7 @@
 
       <!-- Process -->
       <div class="form-field col-span-3">
-        <label for="processId" class="form-label">Process</label>
+        <label for="processId" class="form-label">Process <span style="color: black">*</span></label>
         <p-dropdown formControlName="processId" [options]="processOptions" [readonly]="isReadOnly" optionLabel="label"
           optionValue="value" placeholder="Select Process" class="form-dropdown col-span-3"
           (onFilter)="onProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
@@ -109,10 +109,18 @@
 
       <!-- Sub Process -->
       <div class="form-field col-span-3">
-        <label for="subProcessId" class="form-label">Sub Process</label>
+        <label for="subProcessId" class="form-label">Sub Process <span style="color: black">*</span></label>
         <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Sub Process" class="form-dropdown col-span-3"
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
+      <!-- Department -->
+      <div class="form-field col-span-3">
+        <label for="departmentId" class="form-label">Department <span style="color: black">*</span></label>
+        <p-dropdown formControlName="departmentId" [options]="departmentOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Department" class="form-dropdown col-span-3"
+          (onFilter)="onDepartmentDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
       <!-- Type Details -->
