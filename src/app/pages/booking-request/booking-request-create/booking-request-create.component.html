@@ -285,7 +285,7 @@
                 <label>
                   Risk cover amount <span class="required" *ngIf="isFieldRequired('riskCoverAmount')"></span>
                 </label>
-                <input pInputText type="number" formControlName="riskCoverAmount" placeholder="Enter Risk cover amount"
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number" formControlName="riskCoverAmount" placeholder="Enter Risk cover amount"
                   class="w-full" />
                 <div class="error-message"
                   *ngIf="isFieldRequired('riskCoverAmount') && bookingForm.get('riskCoverAmount')?.invalid && bookingForm.get('riskCoverAmount')?.touched">
@@ -297,7 +297,7 @@
                 <label>
                   Remarks
                 </label>
-                <input pInputText formControlName="remarks" placeholder="Enter Remarks" class="w-full" />
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="remarks" placeholder="Enter Remarks" class="w-full" />
               </div>
 
 
@@ -1791,12 +1791,12 @@
 
   <!-- Navigation Footer -->
   <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
-    <div class="flex gap-2 flex-grow justify-start">
-      <button pButton *ngIf="!isBookingSubmitted" type="button" [disabled]="bookingForm.invalid" label="Save"
+    <div *ngIf="!isReadOnly" class="flex gap-2 flex-grow justify-start">
+      <button pButton *ngIf="!isBookingSubmitted && !isReadOnly" type="button" [disabled]="bookingForm.invalid" label="Save"
         icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>
     </div>
 
-    <div class="flex gap-2 justify-center flex-grow">
+    <div *ngIf="!isReadOnly" class="flex gap-2 justify-center flex-grow">
       <button pButton type="button" [label]="'Submit'" [disabled]="bookingForm.invalid" icon="pi pi-check"
         [class]="!bookingForm.valid ? 'p-button p-button-warning' : 'p-button p-button-success'"
         (click)="onSubmit()"></button>
