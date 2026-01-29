@@ -16919,15 +16919,17 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select a carrier',
               options: {
-                type: 'dynamic',
-                endpoint: 'carrier/search-carrier',
+                type: 'dependent',
+                parentField: { field: 'transportModeId', mapTo: 'typeId' },
+                endpoint: 'vendor/search-vendor',
                 params: {},
-                optionLabel: 'name',
+                optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                                    sortBy: 'name',
+                  include: { vendorTypes: { include: { type: { select: { codeValue: true } } } } },
+                  sortBy: 'nameCode',
                   sortOrder: 'asc',
-                                  }
+                }
               }
             },
             {
