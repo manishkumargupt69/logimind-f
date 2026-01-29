@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environment/environment';
 import { Observable } from 'rxjs';
-import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { CODETYPE_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -38,4 +38,8 @@ export class QuickCodeService {
     );
   }
 
+  // get code type
+  getCodeType(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CODETYPE_ENDPOINTS['GET_ALL']}`, payload);
+  }
 }

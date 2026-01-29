@@ -62,6 +62,10 @@ export class SupportTicketComponent {
   };
 
   buildPayload(extra = {}) {
+    const userDataStr = localStorage.getItem('userData');
+    const userData = userDataStr ? JSON.parse(userDataStr) : null;
+    const userId = userData?.id;
+    const userAdmin = userData?.isAdmin;
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
@@ -87,7 +91,8 @@ export class SupportTicketComponent {
             changedByUser: { select: { nameCode: true } }
           }
         }
-      }
+      },
+      ...(userAdmin ? {} : { filters: { createdById: userId } })
     };
   }
 

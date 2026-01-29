@@ -1,0 +1,141 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { QuickCodeService } from '../../quickCode/quick-code.service';
+import { ConfigService } from '../config.service';
+import { UtilityService } from '@/layout/service/utility.service';
+
+@Component({
+  selector: 'app-charge-hierarchy',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    DropdownModule,
+    TableModule,
+    ButtonModule,
+    InputNumberModule
+  ],
+  templateUrl: './charge-hierarchy.component.html',
+  styleUrl: './charge-hierarchy.component.scss'
+})
+export class ChargeHierarchyComponent implements OnInit {
+  geoOptions: { label: string; value: any }[] = [];
+  selectedGeo: any = null;
+  hierarchyForm: FormGroup;
+  isLoading: boolean = false;
+
+  constructor(
+    private fb: FormBuilder,
+    private quickService: QuickCodeService,
+    private configService: ConfigService,
+    private utilityService: UtilityService,
+  ) {
+    this.hierarchyForm = this.fb.group({
+      rows: this.fb.array([])
+    });
+  }
+
+  ngOnInit() {
+    this.loadGeoOptions();
+    this.loadExistingHierarchy();
+  }
+
+  get rows(): FormArray {
+    return this.hierarchyForm.get('rows') as FormArray;
+  }
+
+  loadGeoOptions() {
+    this.quickService.getQuickCode({
+      filters: { codeType: 'Geo' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.geoOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadExistingHierarchy() {
+    this.isLoading = true;
+    this.configService.getHierarchy().subscribe({
+      next: (response: any) => {
+        this.isLoading = false;
+        const hierarchyData = response?.data?.data || [];
+        
+        // Clear existing rows
+        this.rows.clear();
+        
+        // Add each hierarchy item to the form, using backend sequence
+        hierarchyData.forEach((item: any) => {
+          this.addRow(item.sequence, item.geoTypeId, item.geo.codeValue, item.id);
+        });
+      },
+      error: (error: any) => {
+        this.isLoading = false;
+        this.utilityService.openSnackBar(error?.error?.message);
+      }
+    });
+  }
+
+  onGeoSelect(event: any) {
+    if (!event.value) {
+      return;
+    }
+
+    const selectedValue = event.value;
+    const selectedLabel = this.geoOptions.find(opt => opt.value === selectedValue)?.label || '';
+    // Calculate next sequence number (auto increment)
+    // const nextSequence = this.rows.length + 1;
+    this.addRow(this.rows.length + 1, selectedValue, selectedLabel);
+
+    // Clear dropdown immediately after selection
+    setTimeout(() => {
+      this.selectedGeo = null;
+    }, 0);
+  }
+
+  addRow(sequence: number | null | undefined, hierarchyValue: any, hierarchyLabel: string, id?: string) {
+    const seq = (sequence != null && sequence !== undefined) ? sequence : (this.rows.length + 1);
+    const row = this.fb.group({
+      id: [id || null],
+      sequence: [seq, [Validators.required, Validators.min(1)]],
+      hierarchy: [hierarchyValue, Validators.required],
+      hierarchyLabel: [hierarchyLabel]
+    });
+    this.rows.push(row);
+  }
+
+  deleteRow(index: number) {
+    this.rows.removeAt(index);
+  }
+
+  onSubmit() {
+    if (this.hierarchyForm.invalid) {
+      this.utilityService.openSnackBar('Please fix validation errors before submitting');
+      return;
+    }
+
+    const payload = this.rows.controls.map((row) => ({
+      sequence: row.get('sequence')?.value,
+      geoTypeId: row.get('hierarchy')?.value
+    }));
+
+    this.configService.addHierarchy({ hierarchy: payload }).subscribe({
+      next: (response: any) => {
+        this.utilityService.openSnackBar(response?.message);
+        this.loadExistingHierarchy();
+      },
+      error: (error: any) => {
+        this.utilityService.openSnackBar(error?.error?.message);
+      }
+    });
+  }
+}
