@@ -123,18 +123,11 @@
           (onFilter)="onDepartmentDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Type Details -->
+      <!-- Remarks -->
       <div class="form-field col-span-3">
-        <label for="typeDetails" class="form-label">Details <span class="text-black-500">*</span></label>
-        <input pInputText id="typeDetails" type="text" formControlName="typeDetails" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter type details" />
-      </div>
-
-      <!-- Type Summary -->
-      <div class="form-field col-span-3">
-        <label for="typeSummary" class="form-label">Summary <span class="text-black-500">*</span></label>
-        <input pInputText id="typeSummary" type="text" formControlName="typeSummary" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter type summary" />
+        <label for="remarks" class="form-label">Remarks</label>
+        <input pInputText id="remarks" type="text" formControlName="remarks" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter remarks" />
       </div>
 
       <!-- Priority Dropdown -->
@@ -153,12 +146,20 @@
           (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Remarks -->
-      <div class="form-field col-span-3">
-        <label for="remarks" class="form-label">Remarks</label>
-        <input pInputText id="remarks" type="text" formControlName="remarks" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter remarks" />
+      <!-- Type Summary -->
+      <div class="form-field col-span-6">
+        <label for="typeSummary" class="form-label">Summary <span class="text-black-500">*</span></label>
+        <input pInputText id="typeSummary" type="text" formControlName="typeSummary" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type summary" />
+      </div>      
+
+      <!-- Type Details -->
+      <div class="form-field col-span-12">
+        <label for="typeDetails" class="form-label">Details <span class="text-black-500">*</span></label>
+        <input pInputText id="typeDetails" type="text" formControlName="typeDetails" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type details" />
       </div>
+
     </div>
   </div>
 
