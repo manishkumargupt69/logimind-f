@@ -26,6 +26,7 @@ import { ChangeLogConfigurationComponent } from "./change-log-configuration/chan
 import { CarrierComponent } from "./carrier/carrier.component";
 import { ScheduleComponent } from "./schedule/schedule.component";
 import { ActivityComponent } from "./activity/activity.component";
+import { ChargeHierarchyComponent } from "./charge-hierarchy/charge-hierarchy.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -250,4 +251,9 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
+    {
+        path: 'charge-hierarchy',
+        data: { breadcrumb: 'Charge Hierarchy' },
+        component: ChargeHierarchyComponent
+    }
 ]

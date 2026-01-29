@@ -1386,6 +1386,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             bookingServiceList.forEach((item: any) => {
               const obj = {
                 ...item,
+                startDate:item.startDate ? new Date(item.startDate) : null,
+                endDate:item.endDate ? new Date(item.endDate) : null,
                 bookingServiceJob:item.bookingServiceJob.map((job: any) => job.jobId) || [],
                 isReadOnly: item.isReadOnly || false
               }
