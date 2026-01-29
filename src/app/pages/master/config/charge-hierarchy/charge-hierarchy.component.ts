@@ -75,7 +75,7 @@ export class ChargeHierarchyComponent implements OnInit {
         
         // Add each hierarchy item to the form, using backend sequence
         hierarchyData.forEach((item: any) => {
-          this.addRow(item.sequence, item.geoTypeId, item.geo.codeValue, item.id);
+          this.addRow(item.sequence, item.geoTypeId, item.geo.codeValue);
         });
       },
       error: (error: any) => {
@@ -93,8 +93,8 @@ export class ChargeHierarchyComponent implements OnInit {
     const selectedValue = event.value;
     const selectedLabel = this.geoOptions.find(opt => opt.value === selectedValue)?.label || '';
     // Calculate next sequence number (auto increment)
-    // const nextSequence = this.rows.length + 1;
-    this.addRow(this.rows.length + 1, selectedValue, selectedLabel);
+    const nextSequence = this.rows.length + 1;
+    this.addRow(nextSequence, selectedValue, selectedLabel);
 
     // Clear dropdown immediately after selection
     setTimeout(() => {
@@ -102,10 +102,9 @@ export class ChargeHierarchyComponent implements OnInit {
     }, 0);
   }
 
-  addRow(sequence: number | null | undefined, hierarchyValue: any, hierarchyLabel: string, id?: string) {
+  addRow(sequence: number | null | undefined, hierarchyValue: any, hierarchyLabel: string) {
     const seq = (sequence != null && sequence !== undefined) ? sequence : (this.rows.length + 1);
     const row = this.fb.group({
-      id: [id || null],
       sequence: [seq, [Validators.required, Validators.min(1)]],
       hierarchy: [hierarchyValue, Validators.required],
       hierarchyLabel: [hierarchyLabel]
@@ -115,6 +114,10 @@ export class ChargeHierarchyComponent implements OnInit {
 
   deleteRow(index: number) {
     this.rows.removeAt(index);
+    // Recalculate sequence numbers after deletion
+    this.rows.controls.forEach((row, idx) => {
+      row.get('sequence')?.setValue(idx + 1);
+    });
   }
 
   onSubmit() {
