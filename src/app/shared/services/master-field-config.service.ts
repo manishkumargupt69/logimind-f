@@ -3301,6 +3301,16 @@ export class MasterFieldConfigService {
                 defaultValue: false
               }
             },
+            {
+              name: 'web',
+              label: 'Web',
+              colClass: 'col-span-1',
+              defaultValue: true,
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
           ]
         },
 
@@ -16936,9 +16946,9 @@ export class MasterFieldConfigService {
                 optionLabel: 'name',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'name',
+                                    sortBy: 'name',
                   sortOrder: 'asc',
-                }
+                                  }
               }
             },
             {
