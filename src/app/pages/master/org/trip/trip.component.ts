@@ -250,7 +250,6 @@ export class TripComponent implements OnInit, OnDestroy {
   openAllocateResourceDialog(row: any): void {
     console.log('Opening Resource Allocation Dialog for row:', row);
     this.selectedTrip = row;
-    this.openResourceAllocationDialog = true;
     this.initResourceAllocation();
   }
 
@@ -262,6 +261,7 @@ export class TripComponent implements OnInit, OnDestroy {
       driverId: ['', [Validators.required]]
     });
     this.loadownershipType();
+    this.openResourceAllocationDialog = true;
   }
 
   onVehicleFilter(event: any): void {
