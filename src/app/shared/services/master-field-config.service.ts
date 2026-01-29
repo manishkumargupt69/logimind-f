@@ -17510,6 +17510,32 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. User Creation'
             },
             {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Department is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select department'
+            },
+            {
               name: 'L1SupportPersonId',
               label: 'L1 Support Person',
               colClass: 'col-span-3',
@@ -17526,8 +17552,9 @@ export class MasterFieldConfigService {
                 }
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'user/search-user',
+                parentField: 'departmentId',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
@@ -17554,8 +17581,9 @@ export class MasterFieldConfigService {
                 }
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'user/search-user',
+                parentField: 'departmentId',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
@@ -17582,8 +17610,9 @@ export class MasterFieldConfigService {
                 }
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
                 endpoint: 'user/search-user',
+                parentField: 'departmentId',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {

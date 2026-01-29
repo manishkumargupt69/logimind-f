@@ -75,7 +75,8 @@ export class SubProcessComponent implements OnDestroy {
         subProcess: { select: { nameCode: true } },
         L1SupportPerson: { select: { nameCode: true } },
         L2SupportPerson: { select: { nameCode: true } },
-        L3SupportPerson: { select: { nameCode: true } }
+        L3SupportPerson: { select: { nameCode: true } },
+        department: { select: { nameCode: true } }
       }
     };
   }
