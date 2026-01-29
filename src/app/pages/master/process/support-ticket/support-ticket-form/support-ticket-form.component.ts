@@ -44,6 +44,7 @@ export class SupportTicketFormComponent implements OnInit {
   envOptions: any[] = [];
   userOptions: any[] = [];
   applicationOptions: any[] = [];
+  departmentOptions: any[] = [];
   subProcessOptions: any[] = [];
   processOptions: any[] = [];
   typeOptions: any[] = [
@@ -73,7 +74,8 @@ export class SupportTicketFormComponent implements OnInit {
     user: 'user/search-user',
     application: 'applicationMaster/search-applicationMaster',
     subProcess: 'sub-process/search-sub-Process',
-    process: 'process/search-process'
+    process: 'process/search-process',
+    department: 'department/search-department'
   };
 
   fileUploadConfig: FileUploadConfig = {
@@ -115,6 +117,7 @@ export class SupportTicketFormComponent implements OnInit {
     this.initForm();
     this.loadPriorityOptions();
     this.loadSeverityOptions();
+    this.loadDepartmentOptions();
     this.loadEnvOptions();
     this.loadUserOptions();
     this.loadApplicationOptions();
@@ -158,8 +161,9 @@ export class SupportTicketFormComponent implements OnInit {
       type: ['', Validators.required],
       typeSummary: ['', Validators.required],
       typeDetails: ['', Validators.required],
-      processId: [''],
-      subProcessId: [''],
+      processId: ['', Validators.required],
+      subProcessId: ['', Validators.required],
+      departmentId: ['', Validators.required],
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
       remarks: ['']
@@ -498,6 +502,15 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
+  loadDepartmentOptions(): void {
+    this.orgService.getDepartment({}).subscribe((res: any) => {
+      this.departmentOptions = (res?.data?.data || []).map((department: any) => ({
+        label: department.nameCode,
+        value: department.id
+      }));
+    });
+  }
+
   loadProcessOptions(): void {
     this.processService.getProcess({}).subscribe((res: any) => {
       this.processOptions = (res?.data?.data || []).map((process: any) => ({
@@ -604,6 +617,23 @@ export class SupportTicketFormComponent implements OnInit {
       this.applicationOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.applicationName,
+      }));
+    });
+  }
+
+  onDepartmentDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.department}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.departmentOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.nameCode,
       }));
     });
   }
