@@ -2560,6 +2560,27 @@ export class MasterFieldConfigService {
               transformType: 'capitalizeWithNumbers',
               placeholder: 'Enter Description',
               specialCase: '- /.:\|#$%"&'
+            },
+            {
+              name: 'role',
+              label: 'Roles',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'roleId',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select roles'
             }
           ]
         },

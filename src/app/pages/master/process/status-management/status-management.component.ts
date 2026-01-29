@@ -359,8 +359,8 @@ export class StatusManagementComponent {
   
   // Open Document Status Dialog
   addStatus() {
-    this.showUpsertStatusDialog = true;
     this.readOnlyStatus = false;
+    this.showUpsertStatusDialog = true;
     this.upsertStatusData = {
       id:null,
       docTypeId: null,
@@ -371,11 +371,11 @@ export class StatusManagementComponent {
   }
 
   editStatus(row: any) {
+    this.readOnlyStatus = false;
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    this.readOnlyStatus = false;
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
@@ -392,18 +392,17 @@ export class StatusManagementComponent {
   }
 
   viewStatus(row: any) {
-    this.readOnlyStatus = true;
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    this.readOnlyStatus = false;
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
     }
     this.showUpsertStatusDialog = true;
+    this.readOnlyStatus = true;
     this.upsertStatusData = {
       id:selected.id,
       docTypeId: selected.docTypeId,
