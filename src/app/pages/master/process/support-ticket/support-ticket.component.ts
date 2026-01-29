@@ -86,6 +86,7 @@ export class SupportTicketComponent {
         priority: { select: { codeValue: true } },
         statusQuick: { select: { codeValue: true } },
         appEnvironment: { select: { codeValue: true } },
+        department: { select: { nameCode: true } },
         history: {
           include: {
             changedByUser: { select: { nameCode: true } }
