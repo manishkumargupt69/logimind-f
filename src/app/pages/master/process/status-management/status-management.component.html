@@ -11,7 +11,7 @@
   [limit]="lastPayload.limit"
   (add)="addStatus()"
   (edit)="editStatus($event)"
-  (view)="viewData($event)"
+  (view)="viewStatus($event)"
   (delete)="confirmDelete($event)"
   [showActionToolbar]="true"
   [showGlobalSearch]="true"
@@ -132,8 +132,10 @@
           (onChange)="onChangeDocumentType($event)"
           placeholder="Select Document Type"
           [filter]="true"
+          [readonly]="readOnlyStatus"
+          [disabled]="readOnlyStatus"
           (onFilter)="onDocDropdownTypeahead($event)"
-          [showClear]="true"
+          [showClear]="!readOnlyStatus"
           class="w-full"
           appendTo="body"
         ></p-dropdown>
@@ -152,7 +154,9 @@
           placeholder="Select Status"
           [filter]="true"
           filterBy="label"
-          [showClear]="true"
+          [readonly]="readOnlyStatus"
+          [disabled]="readOnlyStatus"
+          [showClear]="!readOnlyStatus"
           class="w-full"
           appendTo="body"
         ></p-dropdown>
@@ -170,7 +174,9 @@
           placeholder="Select Next Status"
           [filter]="true"
           filterBy="label"
-          [showClear]="true"
+          [readonly]="readOnlyStatus"
+          [disabled]="readOnlyStatus"
+          [showClear]="!readOnlyStatus"
           class="w-full"
           appendTo="body"
         ></p-multi-select>
@@ -191,6 +197,7 @@
       ></p-button>
       <p-button 
         label="Submit" 
+        *ngIf="!readOnlyStatus"
         icon="pi pi-check" 
         (onClick)="submitStatus()"
         severity="primary"
