@@ -67,7 +67,7 @@ export class ScheduleComponent implements OnDestroy {
         scheduleType: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true } },
         transportMode: { select: { codeValue: true } },
-        carrier: { select: { nameCode: true } },
+        carrier: { select: { nameCode: true, id:true } },
         fromShipPoint: { select: { nameCode: true } },
         toShipPoint: { select: { nameCode: true } },
         vendor: { select: { nameCode: true } },
