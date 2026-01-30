@@ -18,6 +18,7 @@ import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.compone
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
 import { NetworkService } from '@/pages/master/network/network.service';
+import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -77,6 +78,7 @@ interface JobOption {
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
+    MaskValuePipe,
     ServiceJobsEmbeddedComponent,
     FileUploadComponent,
     CardModule,
@@ -118,7 +120,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     quickCode: 'quick/search-generalCode',
     ghu: 'GHU/search-GHU',
     article: 'article/search-article',
-    getShippoints:'shipPoint/search-shipPoint'
+    getShippoints:'shipPoint/search-shipPoint',
+    getRoleBasedDataSecurity : 'roleBaseDataSecurity/search-role-base-data-security',
   }
   selectedSubService: any = null;
   selectedAllServices: any[] = [];
@@ -131,6 +134,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consignorId: string | null = null;
   consigneeId: string | null = null;
   bookingBranchCity: string = '';
+  canViewData: any = {
+    chargeRate:false,
+    chargeValue:false
+  };
 
   @Input() selectedData: any = null;
   @Input() fromPage: any = 'BR';
@@ -956,6 +963,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Check for edit mode from query parameters
+    this.loadRoleBasedSecuTypeOptions();
     this.route.queryParams.subscribe(params => {
       if(params['fromPage']){
         this.fromPage = params['fromPage'];
@@ -1695,6 +1703,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Error initializing form:', error);
     }
+  }
+
+
+   loadRoleBasedSecuTypeOptions(): void {
+    const endpoint = environment.baseUrl + this.endpoints.getRoleBasedDataSecurity; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'process.name',
+      sortOrder: 'asc',
+      include:{
+        roleIds:{select : {roleId:true, role: {select : {id:true,nameCode:true, roleName:true}}}},
+        process:true,
+        subProcess:true,
+      },
+      filters: { process: {name: {equals: "Booking"}}, subProcess : {name: {equals:"Create"}}}
+    };
+    this.commonFunctionService.postApi(endpoint, payload)
+      .subscribe((response: any) => {
+        const fieldsList = response?.data?.data[0]?.field || [];
+        const roleIds = response?.data?.data[0]?.roleIds?.map((item: any) => item.roleId) || [];
+        const selectedRole = JSON.parse(localStorage.getItem('selectedRole')!!);
+        if(roleIds.includes(selectedRole.roleId)){
+          fieldsList.forEach((field: any) => {
+            if(this.canViewData.hasOwnProperty(field)){
+              this.canViewData[field]=true;
+            }
+          });
+        }
+      }, (error: any) => {
+        console.log(error);
+      });
   }
 
   onGcTypeTypeahead(event: any): void {
