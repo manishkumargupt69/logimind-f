@@ -1736,7 +1736,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             return newRow;
           });
           finalPayload[fieldName] = normalizedTabular;
-        }else if(Array.isArray(tabularValue) && tabularValue.length === 0){
+        } else if (Array.isArray(tabularValue) && tabularValue.length === 0) {
           finalPayload[fieldName] = [];
         }
       });
@@ -2329,8 +2329,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (parentControl) {
       parentControl.valueChanges.subscribe(parentValue => {
         if (parentValue) {
-          // Always reload dependent options when parent value changes
-          this.loadDependentOptions(field, parentValue);
+          let value = parentValue;
+          if (field?.options?.parentField?.otherField) {
+            let selectedOption = this.fieldOptions[field.options.parentField.field]?.find((option: any) => option.id === value);
+            value = selectedOption[field?.options?.parentField?.otherField] || parentValue;
+          }
+          this.loadDependentOptions(field, value, null, '', false);
         } else {
           this.fieldOptions[field.name] = [];
           this.form.get(field.name)?.setValue('', { emitEvent: false });
@@ -2527,8 +2531,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     });
   }
 
+  removeLastId = (str: string) => str.replace(/Id$/, '');
 
-  loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string) {
+  loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string, getOtherField: boolean = true) {
 
     let filterValue = '';
     let payloadKey = 'codeType';
@@ -2565,7 +2570,13 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (typeof parentFieldConfig === 'object' && parentFieldConfig !== null) {
         // New structure: { field: 'permStateId', mapTo: 'stateId' }
         payloadKey = parentFieldConfig.mapTo || parentFieldConfig.field || 'codeType';
-        filterValue = parentValue;
+        let value = parentValue;
+        if (getOtherField && field?.options?.parentField?.otherField && field?.options?.parentField?.field) {
+          let selectedOption = this.fieldOptions[field.options.parentField.field]?.find((option: any) => option.id === value);
+          const otherfield = this.removeLastId(field?.options?.parentField?.field);
+          value = selectedOption?.[field?.options?.parentField?.otherField] || this.initialValue[otherfield][field.options.parentField.otherField] || parentValue;
+        }
+        filterValue = value;
       } else if (typeof parentFieldConfig === 'string') {
         // Old structure: just the field name
         payloadKey = parentFieldConfig || 'codeType';
@@ -3310,8 +3321,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         fieldsToProcess?.forEach(field => {
           // For dependent fields, trigger loading of options using parent value
           if (field.options?.type === 'dependent') {
-            const parentField = field.options.parentField;
-            const parentValue = this.form.get(parentField)?.value;
+            const parentField = field?.options?.parentField;
+            const parentValue = this.form?.get(parentField)?.value;
             if (parentValue) {
               this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
             }

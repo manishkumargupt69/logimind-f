@@ -76,6 +76,20 @@ export class DynamicOptionsService {
     }
   }
 
+  setNestedProperty(obj: any, path: string, value: any) {
+    const keys = path.split('.');
+    const lastKey = keys.pop()!;
+    const nested = keys.reduce((current, key) => {
+      if (!current[key]) {
+        current[key] = {};
+      }
+      return current[key];
+    }, obj);
+
+    nested[lastKey] = value;
+    return obj;
+  }
+
   getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
     if (!fieldOptions || !filterValue) return of([]);
 
@@ -97,11 +111,15 @@ export class DynamicOptionsService {
         ...requestPayload.filters
       };
     }
-    if(payloadKey){
-      requestPayload.filters = {
-        ...requestPayload.filters,
-        [payloadKey]: { equals: filterValue }
-      };
+    if (payloadKey) {
+      if (payloadKey?.includes('.')) {
+        this.setNestedProperty(requestPayload.filters, payloadKey, filterValue);
+      } else {
+        requestPayload.filters = {
+          ...requestPayload.filters,
+          [payloadKey]: { equals: filterValue }
+        };
+      }
     }
     return this.http.post(`${this.baseUrl}${endpoint}`, requestPayload).pipe(
       map((res: any) => {
