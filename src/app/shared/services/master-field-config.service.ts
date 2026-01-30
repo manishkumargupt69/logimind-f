@@ -16941,7 +16941,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select a carrier',
               options: {
                 type: 'dependent',
-                parentField: { field: 'transportModeId', mapTo: 'typeId' },
+                parentField: { field: 'transportModeId', otherField: 'codeValue', mapTo: 'vendorTypes.some.type.codeValue.equals' },
                 endpoint: 'vendor/search-vendor',
                 params: {},
                 optionLabel: 'nameCode',
