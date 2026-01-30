@@ -65,7 +65,6 @@ export class TripsheetFormComponent {
       toDate: [null, Validators.required],
       statusId: [null, Validators.required],
       shipPointId: [null, Validators.required],
-      tripSheetNumber: ['', Validators.required]
     });
     const state = window.history.state;
     if (state && state.row) {
@@ -88,7 +87,6 @@ export class TripsheetFormComponent {
           toDate: data.toDate ? new Date(data.toDate) : null,
           statusId: data.status?.id || null,
           shipPointId: data.shipPoint?.id || null,
-          tripSheetNumber: data.tripSheetNumber || ''
         });
       });
     } else {
@@ -125,8 +123,7 @@ export class TripsheetFormComponent {
         fromDate: this.editForm.value.fromDate,
         toDate: this.editForm.value.toDate,
         statusId: this.editForm.value.statusId,
-        shipPointId: this.editForm.value.shipPointId,
-        tripSheetNumber: this.editForm.value.tripSheetNumber
+        shipPointId: this.editForm.value.shipPointId
       };
       if (id) {
         this.orgService.updateTripsheet(id, data).subscribe({
