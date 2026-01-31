@@ -148,6 +148,14 @@ export const QUICK_CODE_ENDPOINTS = {
     GET_DETAIL: `quick/details-generalCode`
 };
 
+export const ROLE_BASED_DATA_SECURITY_ENDPOINTS = {
+    ADD: `roleBaseDataSecurity/add-role-base-data-security`,
+    GET_ALL: `roleBaseDataSecurity/search-role-base-data-security`,
+    UPDATE: `roleBaseDataSecurity/update-role-base-data-security`,
+    DELETE: `roleBaseDataSecurity/delete-role-base-data-security`,
+    GET_DETAIL: `roleBaseDataSecurity/details-role-base-data-security`
+};
+
 export const CLIENT_ENDPOINTS = {
     ADD: `client/add-Client`,
     GET_ALL: `client/search-client`,

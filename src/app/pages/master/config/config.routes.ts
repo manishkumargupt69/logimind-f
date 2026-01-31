@@ -27,6 +27,7 @@ import { CarrierComponent } from "./carrier/carrier.component";
 import { ScheduleComponent } from "./schedule/schedule.component";
 import { ActivityComponent } from "./activity/activity.component";
 import { ChargeHierarchyComponent } from "./charge-hierarchy/charge-hierarchy.component";
+import { RoleBasedDataSecurityComponent } from "./role-based-data-security/role-based-data-security.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -70,6 +71,17 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'process-level/process-level-form',
         data: { breadcrumb: 'Process Parameters Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'role-based-data-security',
+        data: { breadcrumb: 'Role Base Data Security' },
+        component: RoleBasedDataSecurityComponent
+    },
+    {
+        path: 'role-based-data-security/role-based-data-security-form',
+        data: { breadcrumb: 'Role Base Data Security Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },

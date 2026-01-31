@@ -1174,10 +1174,10 @@
                   <ng-template pTemplate="body" let-charge let-i="rowIndex">
                     <tr [class.auto-populated]="charge.get('isAutoPopulated')?.value">
                       <td>{{ charge.get('chargeName')?.value }}</td>
-                      <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}</td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
                       <td>{{ charge.get('rateBasisName')?.value }}</td>
-                      <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' }}</td>
+                      <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}</td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
                       <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
                       <td>{{ charge.get('totalAmount')?.value | number:'1.3-3' }}</td>
