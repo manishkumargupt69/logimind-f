@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ACTIVITY_MASTER_ENDPOINTS, CARRIER_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -84,6 +84,21 @@ export class ConfigService {
   addSystemLevel(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${SYSTEM_LEVEL_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // Role based data security
+  getRoleBasedDataSecurity(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${ROLE_BASED_DATA_SECURITY_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteRoleBasedDataSecurity(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${ROLE_BASED_DATA_SECURITY_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
     );
   }
 

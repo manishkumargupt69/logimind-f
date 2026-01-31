@@ -2901,6 +2901,114 @@ export class MasterFieldConfigService {
 
       ]
     }
+    if (master === 'roleBasedDataSecurity') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'processId',
+              label: 'Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Process is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'process/search-process',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select process'
+            },
+            {
+              name: 'subProcessId',
+              label: 'Sub Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Sub process is required',
+                }
+              },
+              options: {
+                type: 'dependent',
+                endpoint: 'sub-Process/search-sub-Process',
+                parentField: 'processId',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'e.g. User Creation'
+            },
+            {
+              name: 'roleIds',
+              label: 'Roles',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'roleId',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select roles'
+            },
+            {
+                name: 'field',
+                label: 'Fields',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'multi-select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select Fields'
+                  }
+                },
+                placeholder: 'Select Field',
+                options: {
+                  type: 'static',
+                  data: [{ label: 'Charge Rate', value: 'chargeRate' },
+                        { label: 'Charge Value', value: 'chargeValue' }
+                      ],
+                  optionLabel: 'label',
+                  optionValue: 'value'
+                }
+              },
+          ]
+        },
+
+      ]
+    }
     if (master === 'systemLevel') {
       return [
         {
