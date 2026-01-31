@@ -88,7 +88,7 @@
 
     <!-- Summary Statistics -->
     <div class="summary-grid">
-      <div class="summary-card">
+      <!-- <div class="summary-card">
         <div class="summary-icon total-records">
           <i class="pi pi-database"></i>
         </div>
@@ -96,7 +96,7 @@
           <div class="summary-label">Total Records</div>
           <div class="summary-value">{{ inventoryDialogData.summary?.totalRecords || 0 }}</div>
         </div>
-      </div>
+      </div> -->
       
       <div class="summary-card">
         <div class="summary-icon total-qty">
@@ -140,7 +140,7 @@
     </div>
 
     <!-- Status Breakdown -->
-    <p-card styleClass="status-card" *ngIf="inventoryDialogData.summary?.byInventoryStatus">
+    <!-- <p-card styleClass="status-card" *ngIf="inventoryDialogData.summary?.byInventoryStatus">
       <ng-template pTemplate="header">
         <div class="card-header">
           <i class="pi pi-chart-bar"></i>
@@ -168,81 +168,49 @@
           </div>
         </div>
       </div>
-    </p-card>
+    </p-card> -->
 
     <!-- Detailed Records Table -->
     <p-card styleClass="records-card">
-      <ng-template pTemplate="header">
+      <!-- <ng-template pTemplate="header">
         <div class="card-header">
           <i class="pi pi-list"></i>
           <span>Detailed Records</span>
         </div>
-      </ng-template>
+      </ng-template> -->
       
-      <p-tabView>
-        <p-tabPanel *ngFor="let record of inventoryDialogData.records; let i = index" 
-                    [header]="record.storeName">
-          
-          <div class="record-details">
-            <div class="detail-grid">
-              <div class="detail-item">
-                <label>Store Name</label>
-                <span>{{ record.storeName }}</span>
-              </div>
-              <div class="detail-item">
-                <label>Inventory Status</label>
-                <span class="status-badge-small" [ngClass]="getStatusClass(record.inventoryStatus)">
-                  {{ record.inventoryStatus }}
-                </span>
-              </div>
-              <div class="detail-item">
-                <label>Stock Status</label>
-                <span>{{ record.stockStatus }}</span>
-              </div>
-              <div class="detail-item">
-                <label>Stock Quantity</label>
-                <span class="qty-badge">{{ record.stockQty }} {{ record.uom }}</span>
-              </div>
-              <div class="detail-item">
-                <label>Total Value</label>
-                <span class="value-badge">₹{{ record.totalValue | number:'1.2-2' }}</span>
-              </div>
-              <div class="detail-item">
-                <label>Serial Number</label>
-                <span>{{ record.serialNumber ? 'Yes' : 'No' }}</span>
-              </div>
-            </div>
-
-            <!-- Lot Information -->
-            <div class="lot-section" *ngIf="record.lots && record.lots.length > 0">
-              <h4 class="section-title">
-                <i class="pi pi-tags"></i>
-                Lot Information ({{ record.lotCount }} lots)
-              </h4>
-              <p-table [value]="record.lots" styleClass="lot-table">
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th>Lot Number</th>
-                    <th>Quantity</th>
-                    <th>Rate</th>
-                    <th>Total Value</th>
-                    <th>Created At</th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-lot>
-                  <tr>
-                    <td><strong>{{ lot.lotNo }}</strong></td>
-                    <td>{{ lot.qty }}</td>
-                    <td>₹{{ lot.rate | number:'1.2-2' }}</td>
-                    <td>₹{{ lot.totalValue | number:'1.2-2' }}</td>
-                    <td>{{ lot.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-          </div>
-        </p-tabPanel>
-      </p-tabView>
+      <div *ngFor="let record of inventoryDialogData.records; let i = index" class="inventory-record">
+        <h3 class="store-title">
+          <i class="pi pi-building"></i>
+          {{ record.storeName }}
+        </h3>
+        <div class="lot-section" *ngIf="record.lots && record.lots.length > 0">
+          <h4 class="section-title">
+            <i class="pi pi-tags"></i>
+            Lot Information ({{ record.lotCount }} lots)
+          </h4>
+          <p-table [value]="record.lots" styleClass="lot-table">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Lot Number</th>
+                <th>Quantity</th>
+                <th>Rate</th>
+                <th>Total Value</th>
+                <th>Created At</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-lot>
+              <tr>
+                <td><strong>{{ lot.lotNo }}</strong></td>
+                <td>{{ lot.qty }}</td>
+                <td>₹{{ lot.rate | number:'1.2-2' }}</td>
+                <td>₹{{ lot.totalValue | number:'1.2-2' }}</td>
+                <td>{{ lot.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
     </p-card>
   </div>
 
