@@ -11,6 +11,7 @@ import { SubProcessFormComponent } from "./process-master/sub-process-form/sub-p
 import { StatusManagementComponent } from "./status-management/status-management.component";
 import { Breadcrumb } from "primeng/breadcrumb";
 import { AssignedTicketComponent } from "./assigned-ticket/assigned-ticket.component";
+import { ProblemTypeComponent } from "./problem-type/problem-type.component";
 // import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
 // import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
 
@@ -87,5 +88,16 @@ export const PROCESS_ROUTES: Routes = [
         path: 'tickets-assigned',
         data: { breadcrumb: 'Tickets Assigned'},
         component: AssignedTicketComponent
+    },
+    {
+        path: 'problem-type',
+        data: { breadcrumb: 'Problem Type' },
+        component: ProblemTypeComponent
+    },
+    {
+        path: 'problem-type/problem-type-form',
+        data: { breadcrumb: 'Problem Type Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     }
 ]
