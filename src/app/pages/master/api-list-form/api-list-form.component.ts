@@ -1,512 +1,206 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
-import { UtilityService } from 'src/app/layout/service/utility.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
-import { CheckboxModule } from 'primeng/checkbox';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { CalendarModule } from 'primeng/calendar';
-import { InputTextarea } from 'primeng/inputtextarea';
-import { ChipsModule } from 'primeng/chips';
-import { TabViewModule } from 'primeng/tabview';
+import { UtilityService } from '@/layout/service/utility.service';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { Subject } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ApiListService } from './api-list-form.service';
-
-// Enums
-export enum ApiMethod {
-  GET = 'GET',
-  POST = 'POST',
-  PUT = 'PUT',
-  DELETE = 'DELETE',
-  PATCH = 'PATCH',
-  HEAD = 'HEAD',
-  OPTIONS = 'OPTIONS'
-}
-
-export enum RequestType {
-  JSON = 'JSON',
-  FORM_DATA = 'FORM_DATA',
-  URL_ENCODED = 'URL_ENCODED',
-  XML = 'XML',
-  TEXT = 'TEXT',
-  BINARY = 'BINARY'
-}
-
-export enum ResponseType {
-  JSON = 'JSON',
-  XML = 'XML',
-  TEXT = 'TEXT',
-  HTML = 'HTML',
-  BINARY = 'BINARY'
-}
-
-export enum AuthType {
-  BEARER = 'BEARER',
-  BASIC = 'BASIC',
-  API_KEY = 'API_KEY',
-  OAUTH2 = 'OAUTH2',
-  JWT = 'JWT',
-  NONE = 'NONE'
-}
-
-export enum TestStatus {
-  PASSED = 'PASSED',
-  FAILED = 'FAILED',
-  PENDING = 'PENDING',
-  SKIPPED = 'SKIPPED'
-}
 
 @Component({
   selector: 'app-api-list-form',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    InputTextModule,
-    ButtonModule,
-    DropdownModule,
-    CheckboxModule,
-    InputNumberModule,
-    CalendarModule,
-    InputTextarea,
-    ChipsModule,
-    TabViewModule
-  ],
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './api-list-form.component.html',
   styleUrl: './api-list-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ApiListFormComponent implements OnInit {
-  private utilityService = new UtilityService();
-  editForm!: FormGroup;
-  
-  // Dropdown Options
-  moduleOptions: any[] = [];
-  methodOptions: any[] = [];
-  requestTypeOptions: any[] = [];
-  responseTypeOptions: any[] = [];
-  authTypeOptions: any[] = [];
-  testStatusOptions: any[] = [];
-  categoryOptions: any[] = [
-    { label: 'CRUD', value: 'CRUD' },
-    { label: 'Report', value: 'Report' },
-    { label: 'Integration', value: 'Integration' },
-    { label: 'Authentication', value: 'Authentication' },
-    { label: 'Utility', value: 'Utility' }
-  ];
+export class ApiListFormComponent implements OnDestroy {
 
-  addEditType: 'Save' | 'Update' = 'Save';
-  isReadOnly = false;
-  isEditMode = false;
-  apiId: string | null = null;
-  apiDetails: any = null;
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+  private api_service = inject(ApiListService);
+  private formEvents = inject(MasterFormEventsService);
+  private configService = inject(MasterFieldConfigService);
+  private roleManagementService = inject(RoleManagementService);
+  private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
 
-  endpoints = {
-    module: 'api-module/search-api-module'
+  rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  moduleName = '';
+  componentName = '';
+  columnDefs = [];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true,
+  };
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.api_service.getApi(finalPayload);
   };
 
-  constructor(
-    private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private commonFunctionService: CommonFunctionService,
-    private apiListService: ApiListService
-  ) { }
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      include: {
+        apis: true
+      }
+    };
+  }
+  constructor(private route: ActivatedRoute) { }
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
 
   ngOnInit(): void {
-    this.initializeEnumOptions();
-    this.initForm();
-    this.loadModuleOptions();
-    this.setupDynamicFieldVisibility();
-
-    const state = window.history.state;
-    if (state && state.row && state.row.id) {
-      this.isEditMode = true;
-      this.apiId = state.row.id;
-      this.addEditType = 'Update';
-      this.getApiDetails(state.row.id);
-    } else {
-      this.addEditType = 'Save';
-    }
-
-    if (state && state.viewOnly) {
-      this.isReadOnly = true;
-      this.editForm.disable({ emitEvent: false });
-    }
-  }
-
-  initializeEnumOptions(): void {
-    this.methodOptions = Object.values(ApiMethod).map(val => ({
-      label: val,
-      value: val
-    }));
-
-    this.requestTypeOptions = Object.values(RequestType).map(val => ({
-      label: val.replace(/_/g, ' '),
-      value: val
-    }));
-
-    this.responseTypeOptions = Object.values(ResponseType).map(val => ({
-      label: val,
-      value: val
-    }));
-
-    this.authTypeOptions = Object.values(AuthType).map(val => ({
-      label: val.replace(/_/g, ' '),
-      value: val
-    }));
-
-    this.testStatusOptions = Object.values(TestStatus).map(val => ({
-      label: val,
-      value: val
-    }));
-  }
-
-  initForm(): void {
-    this.editForm = this.fb.group({
-      // Basic Info
-      moduleId: ['', Validators.required],
-      apiName: ['', Validators.required],
-      apiCode: ['', Validators.required],
-      apiUrl: ['', Validators.required],
-      fullUrl: [''],
-      method: ['POST', Validators.required],
-      description: [''],
-      category: [''],
-      version: ['v1'],
-      displayOrder: [null],
-
-      // Request/Response
-      requestType: ['JSON'],
-      responseType: ['JSON'],
-      requestSchema: [''],
-      responseSchema: [''],
-      requestExample: [''],
-      responseExample: [''],
-
-      // Authentication
-      requiresAuth: [true],
-      authType: ['BEARER'],
-      tokenRequired: [true],
-
-      // Headers
-      requiredHeaders: [''],
-      optionalHeaders: [''],
-
-      // Parameters
-      pathParams: [''],
-      queryParams: [''],
-
-      // Documentation
-      swaggerPath: [''],
-      documentationUrl: [''],
-      tags: [[]],
-
-      // Rate Limiting
-      rateLimit: [null],
-      rateLimitWindow: [null],
-
-      // Performance
-      avgResponseTime: [null],
-      maxResponseTime: [null],
-
-      // Testing
-      testUrl: [''],
-      testToken: [''],
-      lastTestedAt: [null],
-      testStatus: [null],
-
-      // Status & Versioning
-      isActive: [true],
-      isDeprecated: [false],
-      deprecatedAt: [null],
-      replacedBy: [''],
-
-      // Access Control
-      allowedRoles: [''],
-      isPublic: [false],
-
-      // Metadata
-      remarks: ['']
-    });
-  }
-
-  setupDynamicFieldVisibility(): void {
-    // Listen to requiresAuth changes
-    this.editForm.get('requiresAuth')?.valueChanges.subscribe((requiresAuth) => {
-      const authTypeControl = this.editForm.get('authType');
-      const tokenRequiredControl = this.editForm.get('tokenRequired');
-
-      if (requiresAuth) {
-        authTypeControl?.enable({ emitEvent: false });
-        tokenRequiredControl?.enable({ emitEvent: false });
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        authTypeControl?.disable({ emitEvent: false });
-        tokenRequiredControl?.disable({ emitEvent: false });
-        authTypeControl?.setValue('NONE', { emitEvent: false });
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 
-    // Listen to isDeprecated changes
-    this.editForm.get('isDeprecated')?.valueChanges.subscribe((isDeprecated) => {
-      const deprecatedAtControl = this.editForm.get('deprecatedAt');
-      const replacedByControl = this.editForm.get('replacedBy');
+  }
 
-      if (isDeprecated) {
-        deprecatedAtControl?.enable({ emitEvent: false });
-        replacedByControl?.enable({ emitEvent: false });
-      } else {
-        deprecatedAtControl?.disable({ emitEvent: false });
-        replacedByControl?.disable({ emitEvent: false });
-        deprecatedAtControl?.setValue(null, { emitEvent: false });
-        replacedByControl?.setValue('', { emitEvent: false });
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
+
+  getData(payload: any) {
+    this.api_service.getApi(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  async addData() {
+    this.router.navigate(['/master/api/api-module/form'], {
+      info: {
+        master: 'api',
+        initialValue: {},
+        returnUrl: this.router.url
       }
     });
   }
 
-  getApiDetails(id: string): void {
-    if (!id) return;
-
-    const apiPayload = {
-      page: 1,
-      limit: 10,
-      include: {
-        module: true
-      }
-    };
-
-    this.apiListService.detailApi(id, apiPayload).subscribe((res: any) => {
-      const apiData = res?.data;
-      this.apiDetails = apiData;
-      this.patchFormWithInitialValue(apiData);
-    });
-  }
-
-  patchFormWithInitialValue(initialValue: any): void {
-    if (!initialValue) return;
-
-    // Parse JSON fields
-    const parseJSON = (field: any) => {
-      if (!field) return '';
-      if (typeof field === 'string') return field;
-      return JSON.stringify(field, null, 2);
-    };
-
-    this.editForm.patchValue({
-      moduleId: initialValue.moduleId || '',
-      apiName: initialValue.apiName || '',
-      apiCode: initialValue.apiCode || '',
-      apiUrl: initialValue.apiUrl || '',
-      fullUrl: initialValue.fullUrl || '',
-      method: initialValue.method || 'POST',
-      description: initialValue.description || '',
-      category: initialValue.category || '',
-      version: initialValue.version || 'v1',
-      displayOrder: initialValue.displayOrder || null,
-
-      requestType: initialValue.requestType || 'JSON',
-      responseType: initialValue.responseType || 'JSON',
-      requestSchema: parseJSON(initialValue.requestSchema),
-      responseSchema: parseJSON(initialValue.responseSchema),
-      requestExample: parseJSON(initialValue.requestExample),
-      responseExample: parseJSON(initialValue.responseExample),
-
-      requiresAuth: initialValue.requiresAuth ?? true,
-      authType: initialValue.authType || 'BEARER',
-      tokenRequired: initialValue.tokenRequired ?? true,
-
-      requiredHeaders: parseJSON(initialValue.requiredHeaders),
-      optionalHeaders: parseJSON(initialValue.optionalHeaders),
-
-      pathParams: parseJSON(initialValue.pathParams),
-      queryParams: parseJSON(initialValue.queryParams),
-
-      swaggerPath: initialValue.swaggerPath || '',
-      documentationUrl: initialValue.documentationUrl || '',
-      tags: this.parseTags(initialValue.tags),
-
-      rateLimit: initialValue.rateLimit || null,
-      rateLimitWindow: initialValue.rateLimitWindow || null,
-
-      avgResponseTime: initialValue.avgResponseTime || null,
-      maxResponseTime: initialValue.maxResponseTime || null,
-
-      testUrl: initialValue.testUrl || '',
-      testToken: initialValue.testToken || '',
-      lastTestedAt: this.convertToDate(initialValue.lastTestedAt),
-      testStatus: initialValue.testStatus || null,
-
-      isActive: initialValue.isActive ?? true,
-      isDeprecated: initialValue.isDeprecated ?? false,
-      deprecatedAt: this.convertToDate(initialValue.deprecatedAt),
-      replacedBy: initialValue.replacedBy || '',
-
-      allowedRoles: parseJSON(initialValue.allowedRoles),
-      isPublic: initialValue.isPublic ?? false,
-
-      remarks: initialValue.remarks || ''
-    });
-
-    this.editForm.updateValueAndValidity();
-  }
-
-  parseTags(tags: any): string[] {
-    if (!tags) return [];
-    if (Array.isArray(tags)) return tags;
-    if (typeof tags === 'string') {
-      try {
-        const parsed = JSON.parse(tags);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
     }
-    return [];
-  }
-
-  convertToDate(value: any): Date | null {
-    if (value instanceof Date) {
-      return value;
-    } else if (typeof value === 'string' || typeof value === 'number') {
-      const parsedDate = new Date(value);
-      return isNaN(parsedDate.getTime()) ? null : parsedDate;
+    // Before navigating, resolve your options:
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
     }
-    return null;
-  }
-
-  cleanPayload(payload: any): any {
-    const cleaned = Object.fromEntries(
-      Object.entries(payload).filter(([key, value]) =>
-        value !== null && value !== '' && value !== undefined
-      )
-    );
-
-    // Convert JSON strings back to objects
-    const jsonFields = [
-      'requestSchema', 'responseSchema', 'requestExample', 'responseExample',
-      'requiredHeaders', 'optionalHeaders', 'pathParams', 'queryParams', 'allowedRoles'
-    ];
-
-    jsonFields.forEach(field => {
-      if (cleaned[field] && typeof cleaned[field] === 'string') {
-        try {
-          cleaned[field] = JSON.parse(cleaned[field]);
-        } catch {
-          // Keep as string if not valid JSON
-        }
+    this.router.navigate(['/master/api/api-module/form'], {
+      info: {
+        master: 'api',
+        initialValue: selected,
+        returnUrl: this.router.url
       }
     });
-
-    // Convert tags array to JSON string
-    if (cleaned['tags'] && Array.isArray(cleaned['tags'])) {
-      cleaned['tags'] = JSON.stringify(cleaned['tags']);
-    }
-
-    return cleaned;
   }
+  viewData(row: any) {
+    if (!row) {
+      this.api_service.getApi(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/api/api-module/form'], {
+      info: {
+        master: 'api',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
-  onSubmit(): void {
-    if (!this.editForm.valid) {
-      this.utilityService.openSnackBar('Please fill all required fields');
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one API to delete.');
       return;
     }
 
-    const formValue = this.editForm.getRawValue();
-    let payload = this.cleanPayload(formValue);
-
-    const request$ = this.isEditMode && this.apiId
-      ? this.apiListService.updateApi(this.apiId, payload)
-      : this.apiListService.addApi(payload);
-
-    request$.subscribe({
-      next: () => {
-        this.utilityService.openSnackBar(
-          this.isEditMode ? 'API updated successfully' : 'API added successfully'
-        );
-        this.router.navigate(['/master/api-list']);
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} API(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.api_service.deleteApi(idArray).subscribe({
+          next: () => {
+            this.utilityService.openSnackBar('API(s) deleted successfully.');
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            console.error('Delete API error:', err);
+            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting API(s).');
+          },
+        });
       },
-      error: (err: any) => {
-        const errorMessage = err?.error?.message ||
-          `Failed to ${this.isEditMode ? 'update' : 'add'} API.`;
-        this.utilityService.openSnackBar(errorMessage);
-      }
     });
   }
 
-  onCancel(): void {
-    this.router.navigate(['/master/api-list']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  onReset(): void {
-    this.editForm.reset({
-      method: 'POST',
-      requestType: 'JSON',
-      responseType: 'JSON',
-      requiresAuth: true,
-      authType: 'BEARER',
-      tokenRequired: true,
-      isActive: true,
-      isDeprecated: false,
-      isPublic: false,
-      version: 'v1',
-      tags: []
-    });
-  }
-
-  loadModuleOptions(): void {
-    this.apiListService.getModules({}).subscribe((res: any) => {
-      this.moduleOptions = (res?.data?.data || []).map((module: any) => ({
-        label: module.moduleName,
-        value: module.id
-      }));
-    });
-  }
-
-  onModuleDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.module}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'moduleName',
-      { sortBy: 'moduleName', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.moduleOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.moduleName,
-      }));
-    });
-  }
-
-  validateJSON(controlName: string): void {
-    const control = this.editForm.get(controlName);
-    if (control && control.value) {
-      try {
-        JSON.parse(control.value);
-        control.setErrors(null);
-      } catch (e) {
-        control.setErrors({ invalidJSON: true });
-      }
-    }
-  }
-
-  formatDate(dateString: string): string {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
 }

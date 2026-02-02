@@ -5,8 +5,14 @@ import { ApiListFormComponent } from "./api-list-form.component";
 
 export const API_LIST_ROUTES: Routes = [
     {
-        path: 'api-list',
+        path: 'api-module',
         data: { breadcrumb: 'API List' },
         component: ApiListFormComponent
+    },
+    {
+        path: 'api-module/form',
+        data: { breadcrumb: 'API Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard],
     }
 ]

@@ -28,12 +28,12 @@ export const PROCESS_ROUTES: Routes = [
     },
     {
         path: 'sub-process',
-        data: { breadcrumb: 'Sub Process' },
+        data: { breadcrumb: 'Support Ticket Setup' },
         component: SubProcessComponent
     },
     {
         path: 'sub-process/sub-process-form',
-        data: { breadcrumb: 'Sub Process Form' },
+        data: { breadcrumb: 'Support Ticket Setup Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
