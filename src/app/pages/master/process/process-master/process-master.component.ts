@@ -73,7 +73,8 @@ export class ProcessMasterComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        subProcesses: true
+        subProcesses: true,
+        department: { select: { nameCode: true } }
       }
     };
   }
@@ -155,9 +156,8 @@ export class ProcessMasterComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/process/process/process-form'], {
       state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
+        row: selected,
+        viewOnly: true
       }
     });
   }

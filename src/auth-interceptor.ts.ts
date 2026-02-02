@@ -17,6 +17,8 @@ export class AuthInterceptor implements HttpInterceptor {
     const year = localStorage?.getItem('selectedYear') || '';
     const language = localStorage?.getItem('selectedLanguage') || '';
     const branch = localStorage?.getItem('selectBranchId') || '';
+    const role = JSON.parse(localStorage?.getItem('selectedRole')!!);
+    const roleId = role?.roleId;
     let headers: { [key: string]: string } = {};
 
     if (token) {
@@ -33,6 +35,9 @@ export class AuthInterceptor implements HttpInterceptor {
     }
     if (branch) {
       headers['Branch'] = branch;
+    }
+    if (roleId) {
+      headers['Role'] = roleId;
     }
     const clonedRequest = req.clone({
       setHeaders: headers

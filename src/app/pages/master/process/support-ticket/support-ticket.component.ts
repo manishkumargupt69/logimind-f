@@ -20,7 +20,7 @@ import { ProcessService } from '../process.service';
   styleUrl: './support-ticket.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class SupportTicketComponent {
+export class SupportTicketComponent implements OnDestroy{
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
