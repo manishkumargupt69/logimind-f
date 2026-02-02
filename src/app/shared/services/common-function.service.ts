@@ -5,6 +5,7 @@ import { environment } from 'src/environment/environment';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { debounceTime, switchMap, distinctUntilChanged } from 'rxjs/operators';
 import { RoleManagementService } from './role-management.service';
+import { HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -99,10 +100,21 @@ export class CommonFunctionService {
     return this.httpClient.get(url, { params });
   }
 
+  buildHeaders = (headerObj: any) => {
+    let headers = new HttpHeaders();
+    Object.keys(headerObj).forEach(key => {
+      headers = headers.set(key, headerObj[key]);
+    });
+    return headers;
+  };
 
-  postApi(endpoint: string, payload: any = {}): any {
+
+  postApi(endpoint: string, payload: any = {}, headers?:any): any {
+      if(headers){
+        headers = this.buildHeaders(headers);
+      }
       if(payload.id) endpoint=endpoint+'/'+payload.id;
-      return this.httpClient.post(endpoint, payload);
+      return this.httpClient.post(endpoint, payload, {headers});
   }
 
   putApi(endpoint: string, payload: any = {}): any {
