@@ -586,7 +586,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
 
-  onAdditionalSubServiceChange(index: number): void {
+  onAdditionalSubServiceChange(index: number, addCharge:boolean=true): void {
     const serviceFormGroup = this.bookingServiceArray.at(index) as FormGroup;
     const jobOptions = this.getJobOptions(index);
     const allJobValues = jobOptions.map(job => job.value);
@@ -604,8 +604,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     serviceFormGroup.patchValue({
       bookingServiceJob: allJobValues
     },{ emitEvent: false });
-    this.buildBookingJobs();
-    this.addChargetable();
+    if(addCharge){
+      this.buildBookingJobs();
+      this.addChargetable();
+    }
   }
 
   onAdditionalJobsChange(): void {
@@ -3394,7 +3396,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         bookingServiceJob: [],
         isReadOnly: true
       }, { emitEvent: false });
-        this.onAdditionalSubServiceChange(index);
+        this.onAdditionalSubServiceChange(index, false);
       } else {
         // Add new entry
         this.addBookingService({
@@ -3404,11 +3406,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           isReadOnly: true
         });
         const idx = this.bookingServiceArray.value.length - 1;
-        this.onAdditionalSubServiceChange(idx);
+        this.onAdditionalSubServiceChange(idx, false);
       }
     });
-
     this.buildBookingJobs();
+    this.addChargetable();
   }
 
   onBookingJobsUpdated(newList: any[]) {
@@ -3426,20 +3428,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   async addChargetable() {
     const serviceId = this.selectedServiceId;
-    const subServiceIds = this.bookingServiceArray.value.map((item: any) => item.subServiceId) || [];
+    const serviceSubServiceIds = this.bookingServiceArray.value.map((item: any) => ({
+          serviceId: item.serviceId,
+          subServiceId: item.subServiceId
+      })) || [];
     const fromCity = this.consignorCity;
     const toCity = this.consigneeCity;
     const customer = this.bookingForm.get('customerId')?.value;
     const bookingDate = this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value;
-    if (!serviceId || !subServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
+    if (!serviceId || !serviceSubServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
       return;
     }
-
+    this.deleteAutoPopulatedCharges();
     const endpoint = environment.baseUrl + this.endpoints.fetchRates; // Set this in your endpoints
     const payload: any = {
-      serviceId: serviceId,
       customerId: customer,
-      subServiceIds: subServiceIds,
+      serviceSubServiceIds: serviceSubServiceIds,
       fromGeoName: fromCity,
       toGeoName: toCity,
       date: bookingDate.toISOString().split('T')[0]
@@ -3454,7 +3458,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   processCharges(response: any) {
-    this.deleteAutoPopulatedCharges();
     const tpCharges = response?.contractRates || [];
     const ntCharges = response?.contractNTRates || [];
     const charges = [...tpCharges, ...ntCharges];
