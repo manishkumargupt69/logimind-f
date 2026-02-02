@@ -18,7 +18,6 @@ export class AppComponent implements OnInit {
 
     ngOnInit() {
         const userDataLocal = JSON.parse(localStorage.getItem('userData') || '{}');
-        console.log('userDataLocal:', userDataLocal);
         setTimeout(() => {
             this.layoutService.layoutConfig.update((config) =>
                 this.getUpdatedThemeConfig(config, userDataLocal)
