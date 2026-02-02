@@ -92,8 +92,8 @@ export class MasterFormComponent implements OnInit {
         ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch',
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap','status',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process',
-          'language', 'financialYear','activityMaster', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule', 'api',
+          'language', 'financialYear','activityMaster', 'processLevel','roleBasedDataSecurity', 'systemLevel', 'job', 'access-management', 'accessManagement',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule','api',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
@@ -422,6 +422,7 @@ export class MasterFormComponent implements OnInit {
       'userBranch': '/master/org/user-branch',
       'systemLevel': '/master/config/system-level',
       'processLevel': '/master/config/process-level',
+      'roleBasedDataSecurity': '/master/config/role-based-data-security',
       'language': '/master/config/language',
       'financialYear': '/master/config/financial-year',
       'activityMaster': '/master/config/activity',
