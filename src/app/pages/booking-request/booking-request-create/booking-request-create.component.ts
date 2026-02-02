@@ -530,6 +530,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return this.jobCache.get(cacheKey)!;
     }
 
+    this.serviceJobsData.forEach((service:any) => service?.SubService?.forEach((sub:any) => sub?.JobMaster?.sort((a:any, b:any) => a.sequence - b.sequence)));
+
     const service = this.serviceJobsData.find(s => s.id === selectedServiceId);
 
     if (!service || !service.SubService) {
@@ -3078,6 +3080,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           value: item.id || item.value,
           data: item
         }));
+        this.transportSubServiceIdOptions.forEach(item => item.JobMaster.sort((a: any, b: any) => a.sequence - b.sequence));
       }, (error: any) => {
         this.transportSubServiceIdOptions = [];
       });
@@ -3270,6 +3273,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const subServiceName = subService.name || '';
       const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
       const selectedJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? allJobs : allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
+      selectedJobs.sort((a: any, b: any) => a.sequence - b.sequence);
       selectedJobs.forEach((job: any, jobIdx: number) => {
         rows.push({
           id: rowId++,
@@ -3900,6 +3904,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               select: {
                 jobCode: true,
                 id: true,
+                sequence: true,
                 jobName: { select: { codeValue: true, id: true } },
                 instructions: true,
                 descriptions: true,
@@ -4045,6 +4050,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 "descriptions": true,
                 "jobType": true,
                 "id": true,
+                "sequence": true,
                 "TaskMaster": {
                   "select": {
                     id: true,
@@ -4069,9 +4075,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.masterDataService.getServiceType(payload).subscribe((response: any) => {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
-
+      this.serviceJobsData.forEach((service:any) => service?.SubService?.forEach((sub:any) => sub?.JobMaster?.sort((a:any, b:any) => a.sequence - b.sequence)));
       // Map for additional services dropdown - using the correct field structure
-      this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
+      this.BookingServiceOptions = this.serviceJobsData?.map((item: any) => ({
         label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
         value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
