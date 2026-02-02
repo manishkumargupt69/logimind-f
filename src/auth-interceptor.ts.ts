@@ -17,26 +17,28 @@ export class AuthInterceptor implements HttpInterceptor {
     const year = localStorage?.getItem('selectedYear') || '';
     const language = localStorage?.getItem('selectedLanguage') || '';
     const branch = localStorage?.getItem('selectBranchId') || '';
-    let headers: { [key: string]: string } = {};
 
-    if (token) {
-      headers['Authorization'] = `${token}`;
-    }
-    if (company) {
-      headers['Company'] = company;
-    }
-    if (year) {
-      headers['Year'] = year;
-    }
-    if (language) {
-      headers['Language'] = language;
-    }
-    if (branch) {
-      headers['Branch'] = branch;
-    }
+    const incomingHeaders: any = {};
+    req.headers.keys().forEach(key => {
+      const value = req.headers.get(key);
+      if (value !== null) {
+        incomingHeaders[key] = value;
+      }
+    });
+    
+    const headers = {
+      ...incomingHeaders,
+      ...(token && { 'Authorization': token }),
+      ...(company && { 'Company': company }),
+      ...(year && { 'Year': year }),
+      ...(language && { 'Language': language }),
+      ...(branch && { 'Branch': branch })
+    };
+
     const clonedRequest = req.clone({
       setHeaders: headers
     });
+
     this.loader?.show();
     return next.handle(clonedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
