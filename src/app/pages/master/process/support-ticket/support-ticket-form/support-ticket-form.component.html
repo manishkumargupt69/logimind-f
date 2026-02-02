@@ -68,35 +68,20 @@
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
+      <!-- Department -->
+      <div class="form-field col-span-3">
+        <label for="departmentId" class="form-label">Department <span style="color: black">*</span></label>
+        <p-dropdown formControlName="departmentId" [options]="departmentOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Department" class="form-dropdown col-span-3"
+          (onFilter)="onDepartmentDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
       <!-- Type Dropdown -->
       <div class="form-field col-span-3">
         <label for="type" class="form-label">Type<span style="color: black">*</span></label>
         <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
           optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
           [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- Application ID -->
-      <div class="form-field col-span-3">
-        <label for="applicationId" class="form-label">Application</label>
-        <p-dropdown formControlName="applicationId" [options]="applicationOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" placeholder="Select Application" class="form-dropdown col-span-3"
-          (onFilter)="onApplicationDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- App Environment -->
-      <div class="form-field col-span-3">
-        <label for="appEnvironmentId" class="form-label">App Environment <span style="color: black">*</span></label>
-        <p-dropdown formControlName="appEnvironmentId" [options]="envOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" placeholder="Select Environment" class="form-dropdown col-span-3"
-          (onFilter)="onEnvDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- App URL -->
-      <div class="form-field col-span-3">
-        <label for="appUrl" class="form-label">App URL</label>
-        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md" readonly
-          placeholder="Auto-populated from application" />
       </div>
 
       <!-- Process -->
@@ -113,14 +98,29 @@
         <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Sub Process" class="form-dropdown col-span-3"
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>      
+
+      <!-- Application ID -->
+      <div class="form-field col-span-3">
+        <label for="applicationId" class="form-label">Application</label>
+        <p-dropdown formControlName="applicationId" [options]="applicationOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Application" class="form-dropdown col-span-3"
+          (onFilter)="onApplicationDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Department -->
+      <!-- App Environment -->
       <div class="form-field col-span-3">
-        <label for="departmentId" class="form-label">Department <span style="color: black">*</span></label>
-        <p-dropdown formControlName="departmentId" [options]="departmentOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" placeholder="Select Department" class="form-dropdown col-span-3"
-          (onFilter)="onDepartmentDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        <label for="appEnvironmentId" class="form-label">App Environment</label>
+        <p-dropdown formControlName="appEnvironmentId" [options]="envOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Environment" class="form-dropdown col-span-3"
+          (onFilter)="onEnvDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
+      <!-- App URL -->
+      <div class="form-field col-span-3">
+        <label for="appUrl" class="form-label">App URL</label>
+        <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md" readonly
+          placeholder="Auto-populated from application" />
       </div>
 
       <!-- Remarks -->

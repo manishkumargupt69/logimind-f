@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
+import { API_MODULE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -11,45 +12,26 @@ export class ApiListService {
 
   constructor(private http: HttpClient) { }
 
-  /**
-   * Get list of API modules
-   */
-  getModules(payload: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}api-module/search-api-module`, payload);
+  // Api module 
+  getApi(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${API_MODULE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  /**
-   * Get list of APIs
-   */
-  getApis(payload: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}api-list/search-api-list`, payload);
+  deleteApi(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${API_MODULE_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
   }
 
-  /**
-   * Get API details by ID
-   */
-  detailApi(id: string, payload: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}api-list/detail-api-list/${id}`, payload);
+  updateApi(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${API_MODULE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
   }
 
-  /**
-   * Add new API
-   */
-  addApi(payload: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}api-list/add-api-list`, payload);
-  }
-
-  /**
-   * Update existing API
-   */
-  updateApi(id: string, payload: any): Observable<any> {
-    return this.http.put(`${this.baseUrl}api-list/update-api-list/${id}`, payload);
-  }
-
-  /**
-   * Delete API
-   */
-  deleteApi(id: string): Observable<any> {
-    return this.http.delete(`${this.baseUrl}api-list/delete-api-list/${id}`);
+  addApi(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${API_MODULE_ENDPOINTS['ADD']}`, data
+    );
   }
 }
