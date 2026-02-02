@@ -858,7 +858,6 @@ export class MasterListComponent implements OnInit, OnChanges {
         if (res?.data?.id) {
           this.settingId = res.data.id;
           localStorage.setItem(`tableSetting_${this.tableKey}`, JSON.stringify(res?.data || null));
-          this.applyTableSettings(res?.data);
         }
       },
       error: (err: any) => {
