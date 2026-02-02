@@ -2981,29 +2981,29 @@ export class MasterFieldConfigService {
               placeholder: 'Select roles'
             },
             {
-                name: 'field',
-                label: 'Fields',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'multi-select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select Fields'
-                  }
+              name: 'field',
+              label: 'Fields',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
                 },
-                placeholder: 'Select Field',
-                options: {
-                  type: 'static',
-                  data: [{ label: 'Charge Rate', value: 'chargeRate' },
-                        { label: 'Charge Value', value: 'chargeValue' }
-                      ],
-                  optionLabel: 'label',
-                  optionValue: 'value'
+                errorMessages: {
+                  required: 'Please select Fields'
                 }
               },
+              placeholder: 'Select Field',
+              options: {
+                type: 'static',
+                data: [{ label: 'Charge Rate', value: 'chargeRate' },
+                { label: 'Charge Value', value: 'chargeValue' }
+                ],
+                optionLabel: 'label',
+                optionValue: 'value'
+              }
+            },
           ]
         },
 
@@ -18038,7 +18038,7 @@ export class MasterFieldConfigService {
               specialCase: '- /.:\|#$%"&'
             },
             {
-              name: 'baseurl',
+              name: 'baseUrl',
               label: 'Base URL',
               colClass: 'col-span-3',
               config: {
@@ -18219,6 +18219,149 @@ export class MasterFieldConfigService {
                 }
               }
             },
+          ]
+        }
+      ]
+    }
+
+    if (master === 'problem-type') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Name is required'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()',
+              placeholder: 'Name'
+            },
+            {
+              name: 'detail',
+              label: 'Detail',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Detail is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()',
+              placeholder: 'Detail'
+            },
+            {
+              name: 'summary',
+              label: 'Summary',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Summary is required'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Summary',
+              specialCase: '.,;-_/:"()'
+            },
+            {
+              name: 'processId',
+              label: 'Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Process is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'process/search-process',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select process'
+            },
+            {
+              name: 'subProcessId',
+              label: 'Sub Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Sub process is required',
+                }
+              },
+              options: {
+                type: 'dependent',
+                endpoint: 'sub-Process/search-sub-Process',
+                parentField: 'processId',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'e.g. User Creation'
+            },
+             {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Department is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select department'
+            }
           ]
         }
       ]

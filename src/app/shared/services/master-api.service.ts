@@ -86,7 +86,8 @@ import {
   APPLICATION_ENDPOINTS,
   SUB_PROCESS_ENDPOINTS,
   STATUS_MANAGEMENT_ENDPOINTS,
-  API_MODULE_ENDPOINTS
+  API_MODULE_ENDPOINTS,
+  PROBLEM_TYPE_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -181,7 +182,8 @@ export class MasterApiService {
       'application': APPLICATION_ENDPOINTS,
       'sub-process': SUB_PROCESS_ENDPOINTS,
       'status': STATUS_MANAGEMENT_ENDPOINTS,
-      'api': API_MODULE_ENDPOINTS
+      'api': API_MODULE_ENDPOINTS,
+      'problem-type': PROBLEM_TYPE_ENDPOINTS
     };
 
     return endpointMap[master] || null;
