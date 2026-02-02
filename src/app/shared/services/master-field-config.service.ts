@@ -3451,8 +3451,16 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
-              // optionLabel: 'roleName',
-              // optionValue: 'id'
+            },
+            {
+              name: 'admin',
+              label: 'Admin',
+              colClass: 'col-span-1',
+              defaultValue: false,
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
             }
           ]
         }
@@ -6955,12 +6963,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?$',
                   url: true
                 },
                 errorMessages: {
                   url: 'Please enter a valid Website',
-                  pattern: 'https://www.abclogistics.com',
                   required: 'Website is required'
                 }
               },
@@ -13039,8 +13045,34 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'hodId',
+              label: 'HOD',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a HOD'
+                }
+              },
+              placeholder: 'Select a HOD',
+              options: {
+                type: 'dynamic',
+                endpoint: 'employee/search-employee',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
               name: 'name',
-              label: 'Department Name',
+              label: 'Name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -17589,10 +17621,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select an application'
+                  required: false
                 }
               },
               placeholder: 'Select an application',
@@ -17615,10 +17644,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Process is required',
+                  required: false,
                 }
               },
               options: {
@@ -17641,10 +17667,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Sub process is required',
+                  required: false,
                 }
               },
               options: {
@@ -17668,10 +17691,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Department is required',
+                  required: false,
                 }
               },
               options: {
@@ -17933,6 +17953,270 @@ export class MasterFieldConfigService {
                 payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
+              }
+            },
+          ]
+        }
+      ]
+    }
+
+    if (master === 'api') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'moduleName',
+              label: 'Module Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Module name is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Module Name',
+              specialCase: '- /.:\|#$%"&'
+            },
+            {
+              name: 'moduleCode',
+              label: 'Module Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Module code is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Module Code',
+              specialCase: '- /.:\|#$%"&'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Description is required'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Description',
+              specialCase: '- /.:\|#$%"&'
+            },
+            {
+              name: 'version',
+              label: 'Version',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Version is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Enter Version',
+              specialCase: '- /.:\|#$%"&'
+            },
+            {
+              name: 'baseurl',
+              label: 'Base URL',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                },
+                errorMessages: {
+                  required: 'Base URL is required',
+                }
+              },
+              transformType: 'lowercase',
+              placeholder: 'e.g. https://dev.tms.com',
+              specialCase: ':/.-'
+            },
+            {
+              name: 'icon',
+              label: 'Icon',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                },
+                errorMessages: {
+                  required: 'Icon is required',
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'e.g. ticket-icon.svg',
+              specialCase: ':/.-'
+            },
+            {
+              name: 'isActive',
+              label: 'Is Active',
+              colClass: 'col-span-1',
+              defaultValue: false,
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'displayOrder',
+              label: 'Display Order',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Enter Display Order'
+            },
+            {
+              name: 'apis',
+              label: 'API Details',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: 'At least one API detail is required'
+                },
+                tabular: {
+                  columns: [
+                    {
+                      name: 'apiName',
+                      label: 'API Name',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Enter API Name'
+                    },
+                    {
+                      name: 'apiCode',
+                      label: 'API Code',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Enter API Code'
+                    },
+                    {
+                      name: 'apiUrl',
+                      label: 'API URL',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'Enter API URL'
+                    },
+                    {
+                      name: 'method',
+                      label: 'Method',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'e.g: GET'
+                    },
+                    {
+                      name: 'requestType',
+                      label: 'Request Type',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'e.g: JSON'
+                    },
+                    {
+                      name: 'responseType',
+                      label: 'Response Type',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'e.g: JSON'
+                    },
+                    {
+                      name: 'category',
+                      label: 'Category',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      validations: { required: true },
+                      errorMessages: { required: 'Category is required' },
+                      placeholder: 'Enter category',
+                    },
+                    {
+                      name: 'description',
+                      label: 'Description',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                      },
+                      placeholder: 'Enter Description'
+                    }
+                  ],
+                  defaultData: [],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true,
+                  allowView: true,
+                  maxRows: 20,
+                  minRows: 0
+                }
               }
             },
           ]
