@@ -827,3 +827,10 @@ export const API_MODULE_ENDPOINTS = {
     DELETE: `apiModule/delete-apiModule`,
     GET_DETAIL: `apiModule/details-apiModule`
 }
+export const PROBLEM_TYPE_ENDPOINTS = {
+    ADD: `problemType/add-problemType`,
+    GET_ALL: `problemType/search-problemType`,
+    UPDATE: `problemType/update-problemType`,
+    DELETE: `problemType/delete-problemType`,
+    GET_DETAIL: `problemType/details-problemType`
+}
