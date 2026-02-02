@@ -110,7 +110,10 @@ export class DepartmentComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      include: {
+        hod: { select: { nameCode: true } }
+      }
     };
   }
 

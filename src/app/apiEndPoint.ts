@@ -812,3 +812,10 @@ export const CHARGE_HIERARCHY_ENDPOINTS = {
     ADD: `chargeHierarchy/save-hierarchy`,
     GET_ALL: `chargeHierarchy/get-hierarchy`
 }
+export const API_MODULE_ENDPOINTS = {
+    ADD: `apiModule/add-apiModule`,
+    GET_ALL: `apiModule/search-apiModule`,
+    UPDATE: `apiModule/update-apiModule`,
+    DELETE: `apiModule/delete-apiModule`,
+    GET_DETAIL: `apiModule/details-apiModule`
+}

@@ -155,7 +155,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   initForm(): void {
     this.editForm = this.fb.group({
-      appEnvironmentId: ['', Validators.required],
+      appEnvironmentId: [''],
       appUrl: [''],
       applicationId: ['', Validators.required],
       type: ['', Validators.required],

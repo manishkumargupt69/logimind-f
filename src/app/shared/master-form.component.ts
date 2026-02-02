@@ -93,7 +93,7 @@ export class MasterFormComponent implements OnInit {
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap','status',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process',
           'language', 'financialYear','activityMaster', 'processLevel', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule', 'api',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
@@ -485,6 +485,7 @@ export class MasterFormComponent implements OnInit {
       'application': '/master/process/application',
       'sub-process': '/master/process/sub-process',
       'status': '/master/process/status-management',
+      'api': '/master/api/api-module'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
