@@ -15,9 +15,10 @@ import { FleetTrafficComponent } from "./fleet-traffic/fleet-traffic.component";
 import { ContractFormComponent } from "./customer-contract/contract-form/contract-form.component";
 import { DailyFuelRateComponent } from "./daily-fuel-rate/daily-fuel-rate.component";
 import { TripAdvanceBudgetMatrixComponent } from "./trip-advance-budget-matrix/trip-advance-budget-matrix.component";
+import { EventComponent } from "./event/event.component";
+import { EventFormComponent } from "./event/event-form/event-form.component";
+import { SubEventFormComponent } from "./event/sub-event-form/sub-event-form.component";
 import { VehicleEventComponent } from "./vehicle-event/vehicle-event.component";
-import { VehicleEventFormComponent } from "./vehicle-event/vehicle-event-form/vehicle-event-form.component";
-import { VehicleSubEventFormComponent } from "./vehicle-event/vehicle-sub-event-form/vehicle-sub-event-form.component";
 
 export const PARTY_ROUTES: Routes = [
     {
@@ -153,18 +154,29 @@ export const PARTY_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
+        path: 'event',
+        data: { breadcrumb: 'Event/Sub Event' },
+        component: EventComponent
+    },
+    {
+        path: 'event/event-form',
+        data: { breadcrumb: 'Event/Sub Event Form' },
+        component: EventFormComponent
+    },
+    {
+        path: 'event/sub-event-form',
+        data: { breadcrumb: 'Event/Sub Event Form' },
+        component: SubEventFormComponent
+    },
+    {
         path: 'vehicle-event',
-        data: { breadcrumb: 'Vehicle Event/Sub Event' },
+        data: { breadcrumb: 'Vehicle Event' },
         component: VehicleEventComponent
     },
     {
         path: 'vehicle-event/vehicle-event-form',
-        data: { breadcrumb: 'Vehicle Event/Sub Event Form' },
-        component: VehicleEventFormComponent
-    },
-    {
-        path: 'vehicle-event/vehicle-sub-event-form',
-        data: { breadcrumb: 'Vehicle Event/Sub Event Form' },
-        component: VehicleSubEventFormComponent
+        data: { breadcrumb: 'Vehicle Event Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     }
 ]

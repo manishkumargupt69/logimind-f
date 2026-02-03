@@ -2,14 +2,14 @@ import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
-import { RoleManagementService } from '@/shared/services/role-management.service';
-import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { ConfirmationService } from 'primeng/api';
 import { PartyService } from '../party.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { MasterService } from '../../master.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-vehicle-event',
@@ -25,12 +25,12 @@ export class VehicleEventComponent implements OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private partyService = inject(PartyService);
-  private formEvents = inject(MasterFormEventsService);
-  private fieldConfigService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService);
-  private route = inject(ActivatedRoute);
+  private configService = inject(MasterFieldConfigService);
+  private masterService = inject(MasterService);
+  private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService);
+  private commonFunctionService = inject(CommonFunctionService);
+
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -39,19 +39,20 @@ export class VehicleEventComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
-  showSubEventForm = false;
+  showAddLabel = "Add";
+  showEditLabel = "Edit";
+  showDeleteLabel = "Delete";
+  showViewLabel = "View";
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150,
-    suppressSorting: false,
-    suppressFilterSync: true
+    minWidth: 150
   };
 
   gridOptions = {
@@ -61,44 +62,38 @@ export class VehicleEventComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.partyService.getVehicleEvent(finalPayload);
+  };
 
   buildPayload(extra = {}) {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
-      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra,
-      include: {
-        eventName: { select: { codeValue: true } },
-        subEvents: {
-          include: {
-            subEventName: { select: { codeValue: true } }
-          }
-        }
-      }
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra
     };
   }
+  constructor(private route: ActivatedRoute) { }
 
-  exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload);
-    return this.partyService.getVehicleEvent(finalPayload);
-  };
   ngOnInit(): void {
+    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
+        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
+        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
@@ -114,7 +109,6 @@ export class VehicleEventComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
-    this.showSubEventForm = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -124,47 +118,35 @@ export class VehicleEventComponent implements OnDestroy {
     });
   }
 
-  addData() {
+  async addData() {
     this.router.navigate(['/master/party/vehicle-event/vehicle-event-form'], {
-      queryParams: {
-        mode: 'add',
+      info: {
+        master: 'vehicle-event',
+        initialValue: {},
         returnUrl: this.router.url
       }
     });
   }
 
-  upsertSubService(row: any) {
-    this.router.navigate(['/master/party/vehicle-event/vehicle-event-form'], {
-      state: { row: row },
-      queryParams: {
-        mode: 'add',
-        returnUrl: this.router.url
-      }
-    });
-  }
-
-
-  addService() {
-    this.router.navigate(['/master/config/vehicle-event/vehicle-sub-event'], {
-      state: {}
-    });
-  }
-
-  editData(row: any) {
+  async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/party/vehicle-event/vehicle-event-form'], {
-      state: { row: selected }
+      info: {
+        master: 'vehicle-event',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
     });
   }
-
   viewData(row: any) {
     if (!row) {
       this.partyService.getVehicleEvent(this.buildPayload()).subscribe(response => {
@@ -175,48 +157,44 @@ export class VehicleEventComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/vehicle-event/vehicle-event-form'], {
-      state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
+      info: {
+        master: 'vehicle-event',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
       }
     });
   }
 
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one service to delete.');
+      this.utilityService.openSnackBar('Please select at least one vehicle event to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} service(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} vehicle event(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.partyService.deleteVehicleEvent(idArray).subscribe({
           next: () => {
+            this.utilityService.openSnackBar('Vehicle event(s) deleted successfully');
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Service(s) deleted successfully.');
           },
-          error: () => {
-            this.utilityService.openSnackBar('Error deleting service(s).');
+          error: (err) => {
+            this.utilityService.openSnackBar(err.error.message);
           }
         });
       },
-    });
-  }
-
-  onSubEvent(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/vehicle-event/vehicle-sub-event-form'], {
-      state: { row: selected }
     });
   }
 
@@ -224,5 +202,4 @@ export class VehicleEventComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

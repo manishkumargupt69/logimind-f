@@ -12887,49 +12887,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'name',
-              label: 'Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^.{2,100}$'  // 2 to 100 chars, adjust as needed
-                },
-                errorMessages: {
-                  required: 'Instruction name is required',
-                  pattern: 'Instruction name must be between 2 and 100 characters'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Instruction Name'
-            },
-            {
-              name: 'description',
-              label: 'Description',
-              colClass: 'col-span-6',
-              config: {
-                type: 'textarea',
-                editable: true,
-                validations: {
-                  required: true,
-                  maxLength: 500
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  maxLength: 'Description cannot exceed 500 characters'
-                }
-              },
-              placeholder: 'Description of the instruction',
-              transformType: 'capitalize'
-            }
-          ]
-        },
-        {
-          group: 'Additional Information',
-          fields: [
-            {
               name: 'instructionTypeId',
               label: 'Instruction Type',
               colClass: 'col-span-3',
@@ -12946,11 +12903,46 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'instructionType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'InstructionType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
               placeholder: 'Select Instruction Type'
+            },
+            {
+              name: 'name',
+              label: 'Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Instruction name is required',
+                }
+              },
+              transformType: 'capitalize',
+              specialCase: "-./#&, ()'",
+              placeholder: 'Instruction Name'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                }
+              },
+              placeholder: 'Description of the instruction',
+              transformType: 'capitalizeWithNumbers'
             }
           ]
         }
