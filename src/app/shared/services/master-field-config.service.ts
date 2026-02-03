@@ -1022,7 +1022,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Geo' }, select: { codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
@@ -1705,6 +1705,124 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
+              name: 'userType',
+              label: 'User Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a user type'
+                }
+              },
+              placeholder: 'Select a User Type',
+              options: [
+                { label: 'Vendor', value: 'VENDOR' },
+                { label: 'Customer', value: 'CUSTOMER' },
+                { label: 'Employee', value: 'EMPLOYEE' },
+                { label: 'Driver', value: 'DRIVER' }
+              ],
+            },
+            {
+              name: 'employeeId',
+              label: 'Employee',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                }
+              },
+              placeholder: 'Select Employee',
+              showWhen: { field: 'userType', value: 'EMPLOYEE' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'employee/search-employee',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'vendorId',
+              label: 'Vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                }
+              },
+              placeholder: 'Select Vendor',
+              showWhen: { field: 'userType', value: 'VENDOR' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'driverId',
+              label: 'Driver',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                }
+              },
+              placeholder: 'Select Driver',
+              showWhen: { field: 'userType', value: 'DRIVER' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'driverMaster/search-driverMaster',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'customerId',
+              label: 'Customer',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                }
+              },
+              placeholder: 'Select Customer',
+              showWhen: { field: 'userType', value: 'CUSTOMER' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
               name: 'name',
               label: 'Name',
               colClass: 'col-span-3',
@@ -1773,14 +1891,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                hideInAddMode: true,
+                editable: false,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-]+$'
-                },
-                errorMessages: {
-                  required: 'User ID is required',
-                  pattern: 'User ID can only contain letters, numbers, spaces, and -_. characters'
+                  required: false,
                 }
               },
               transformType: 'alphanumeric',
@@ -16326,26 +16440,6 @@ export class MasterFieldConfigService {
               transformType: 'numbers-only'
             },
             {
-              name: 'employeeCode',
-              label: 'Employee Code',
-              placeholder: 'e.g., ABCD123',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Z0-9-\\s]+$'
-                },
-                errorMessages: {
-                  required: 'Employee code is required',
-                  pattern: 'Employee code must contain only uppercase letters , Hyphens  and numbers'
-                }
-              },
-              transformType: 'uppercaseWithNumbers',
-              specialCase: '- '
-            },
-            {
               name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
@@ -18336,7 +18430,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. User Creation'
             },
-             {
+            {
               name: 'departmentId',
               label: 'Department',
               colClass: 'col-span-3',
