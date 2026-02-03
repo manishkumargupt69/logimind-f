@@ -530,6 +530,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return this.jobCache.get(cacheKey)!;
     }
 
+    this.serviceJobsData.forEach((service:any) => service?.SubService?.forEach((sub:any) => sub?.JobMaster?.sort((a:any, b:any) => a.sequence - b.sequence)));
+
     const service = this.serviceJobsData.find(s => s.id === selectedServiceId);
 
     if (!service || !service.SubService) {
@@ -586,7 +588,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
 
-  onAdditionalSubServiceChange(index: number): void {
+  onAdditionalSubServiceChange(index: number, addCharge:boolean=true): void {
     const serviceFormGroup = this.bookingServiceArray.at(index) as FormGroup;
     const jobOptions = this.getJobOptions(index);
     const allJobValues = jobOptions.map(job => job.value);
@@ -604,8 +606,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     serviceFormGroup.patchValue({
       bookingServiceJob: allJobValues
     },{ emitEvent: false });
-    this.buildBookingJobs();
-    this.addChargetable();
+    if(addCharge){
+      this.buildBookingJobs();
+      this.addChargetable();
+    }
   }
 
   onAdditionalJobsChange(): void {
@@ -3076,6 +3080,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           value: item.id || item.value,
           data: item
         }));
+        this.transportSubServiceIdOptions.forEach(item => item.JobMaster.sort((a: any, b: any) => a.sequence - b.sequence));
       }, (error: any) => {
         this.transportSubServiceIdOptions = [];
       });
@@ -3268,6 +3273,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const subServiceName = subService.name || '';
       const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
       const selectedJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? allJobs : allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
+      selectedJobs.sort((a: any, b: any) => a.sequence - b.sequence);
       selectedJobs.forEach((job: any, jobIdx: number) => {
         rows.push({
           id: rowId++,
@@ -3394,7 +3400,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         bookingServiceJob: [],
         isReadOnly: true
       }, { emitEvent: false });
-        this.onAdditionalSubServiceChange(index);
+        this.onAdditionalSubServiceChange(index, false);
       } else {
         // Add new entry
         this.addBookingService({
@@ -3404,11 +3410,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           isReadOnly: true
         });
         const idx = this.bookingServiceArray.value.length - 1;
-        this.onAdditionalSubServiceChange(idx);
+        this.onAdditionalSubServiceChange(idx, false);
       }
     });
-
     this.buildBookingJobs();
+    this.addChargetable();
   }
 
   onBookingJobsUpdated(newList: any[]) {
@@ -3426,20 +3432,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   async addChargetable() {
     const serviceId = this.selectedServiceId;
-    const subServiceIds = this.bookingServiceArray.value.map((item: any) => item.subServiceId) || [];
+    const serviceSubServiceIds = this.bookingServiceArray.value.map((item: any) => ({
+          serviceId: item.serviceId,
+          subServiceId: item.subServiceId
+      })) || [];
     const fromCity = this.consignorCity;
     const toCity = this.consigneeCity;
     const customer = this.bookingForm.get('customerId')?.value;
     const bookingDate = this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value;
-    if (!serviceId || !subServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
+    if (!serviceId || !serviceSubServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
       return;
     }
-
+    this.deleteAutoPopulatedCharges();
     const endpoint = environment.baseUrl + this.endpoints.fetchRates; // Set this in your endpoints
     const payload: any = {
-      serviceId: serviceId,
       customerId: customer,
-      subServiceIds: subServiceIds,
+      serviceSubServiceIds: serviceSubServiceIds,
       fromGeoName: fromCity,
       toGeoName: toCity,
       date: bookingDate.toISOString().split('T')[0]
@@ -3454,7 +3462,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   processCharges(response: any) {
-    this.deleteAutoPopulatedCharges();
     const tpCharges = response?.contractRates || [];
     const ntCharges = response?.contractNTRates || [];
     const charges = [...tpCharges, ...ntCharges];
@@ -3897,6 +3904,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               select: {
                 jobCode: true,
                 id: true,
+                sequence: true,
                 jobName: { select: { codeValue: true, id: true } },
                 instructions: true,
                 descriptions: true,
@@ -4042,6 +4050,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 "descriptions": true,
                 "jobType": true,
                 "id": true,
+                "sequence": true,
                 "TaskMaster": {
                   "select": {
                     id: true,
@@ -4066,9 +4075,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.masterDataService.getServiceType(payload).subscribe((response: any) => {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
-
+      this.serviceJobsData.forEach((service:any) => service?.SubService?.forEach((sub:any) => sub?.JobMaster?.sort((a:any, b:any) => a.sequence - b.sequence)));
       // Map for additional services dropdown - using the correct field structure
-      this.BookingServiceOptions = response?.data?.data?.map((item: any) => ({
+      this.BookingServiceOptions = this.serviceJobsData?.map((item: any) => ({
         label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
         value: this.getFieldValue(item, 'id'),
         data: item // Store full item data
