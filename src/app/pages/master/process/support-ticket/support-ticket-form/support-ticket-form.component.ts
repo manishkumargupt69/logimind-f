@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+ import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -47,6 +47,7 @@ export class SupportTicketFormComponent implements OnInit {
   departmentOptions: any[] = [];
   subProcessOptions: any[] = [];
   processOptions: any[] = [];
+  problemOptions: any[] = [];
   typeOptions: any[] = [
     { label: 'Bug', value: 'BUG' },
     { label: 'Enhancement', value: 'ENHANCEMENT' }
@@ -75,7 +76,8 @@ export class SupportTicketFormComponent implements OnInit {
     application: 'applicationMaster/search-applicationMaster',
     subProcess: 'sub-process/search-sub-Process',
     process: 'process/search-process',
-    department: 'department/search-department'
+    department: 'department/search-department',
+    problemType: 'problem-type/search-problem-type'
   };
 
   fileUploadConfig: FileUploadConfig = {
@@ -122,6 +124,7 @@ export class SupportTicketFormComponent implements OnInit {
     this.loadUserOptions();
     this.loadApplicationOptions();
     this.loadProcessOptions();
+    this.loadProblemTypeOptions();
 
     // Listen to processId changes
     this.editForm.get('processId')?.valueChanges.subscribe((processId) => {
@@ -131,6 +134,13 @@ export class SupportTicketFormComponent implements OnInit {
       } else {
         this.subProcessOptions = [];
         this.editForm.get('subProcessId')?.setValue(null);
+      }
+    });
+
+    // Listen to problemTypeId changes to auto-fill department, process, subprocess
+    this.editForm.get('problemTypeId')?.valueChanges.subscribe((problemTypeId) => {
+      if (problemTypeId) {
+        this.autofillFromProblemType(problemTypeId);
       }
     });
 
@@ -166,7 +176,8 @@ export class SupportTicketFormComponent implements OnInit {
       departmentId: ['', Validators.required],
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
-      remarks: ['']
+      remarks: [''],
+      problemTypeId: ['']
     });
   }
 
@@ -238,6 +249,33 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
+  autofillFromProblemType(problemTypeId: string): void {
+    // Find the selected problem type from the loaded options
+    const selectedProblemType = this.problemOptions.find(option => option.value === problemTypeId);
+    console.log('Selected Problem Type for Auto-fill:', selectedProblemType);
+    if (selectedProblemType && selectedProblemType.data) {
+      const problemTypeData = selectedProblemType.data;
+      console.log('Problem Type Data for Auto-fill:', problemTypeData);
+      // Auto-fill department if available
+      if (problemTypeData.departmentId) {
+        this.editForm.patchValue({ departmentId: problemTypeData.departmentId }, { emitEvent: false });
+      }
+      
+      // Auto-fill process if available
+      if (problemTypeData.processId) {
+        this.editForm.patchValue({ processId: problemTypeData.processId }, { emitEvent: true });
+      }
+      
+      // Auto-fill subprocess if available (after process is set)
+      if (problemTypeData.subProcessId) {
+        // Wait a bit for subprocess options to load
+        setTimeout(() => {
+          this.editForm.patchValue({ subProcessId: problemTypeData.subProcessId }, { emitEvent: false });
+        }, 300);
+      }
+    }
+  }
+
   getSupportTicketDetails(id: string): void {
     if (!id) return;
 
@@ -285,6 +323,7 @@ export class SupportTicketFormComponent implements OnInit {
       typeDetails: initialValue.typeDetails || '',
       processId: initialValue.processId || '',
       subProcessId: initialValue.subProcessId || '',
+      departmentId: initialValue.departmentId || '',
       priorityId: initialValue.priorityId || null,
       severityId: initialValue.severityId || null,
       remarks: initialValue.remarks || ''
@@ -334,8 +373,11 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   cleanPayload(payload: any): any {
+    // Remove problemTypeId from payload as it's only for UI
+    const { problemTypeId, ...cleanedPayload } = payload;
+    
     return Object.fromEntries(
-      Object.entries(payload).filter(([key, value]) =>
+      Object.entries(cleanedPayload).filter(([key, value]) =>
         value !== null && value !== '' && value !== undefined
       )
     );
@@ -445,6 +487,26 @@ export class SupportTicketFormComponent implements OnInit {
     this.selectedHistoryChanges = [];
   }
 
+  loadProblemTypeOptions(): void {
+    this.processService.getProblemType({
+      include: {
+        process: { select: { nameCode: true, id: true } },
+        subProcess: { select: { nameCode: true, id: true } },
+        department: { select: { nameCode: true, id: true } }
+      }
+    }).subscribe((res: any) => {
+      this.problemOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.name,
+        value: item.id,
+        data: {
+          processId: item.process?.id || null,
+          subProcessId: item.subProcess?.id || null,
+          departmentId: item.department?.id || null
+        }
+      }));
+    });
+  }
+
   loadPriorityOptions(): void {
     this.quickService.getQuickCode({
       filters: { codeType: 'SupportTicketPriority' },
@@ -532,6 +594,36 @@ export class SupportTicketFormComponent implements OnInit {
       this.subProcessOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id
+      }));
+    });
+  }
+
+  onProblemTypeDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.problemType}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'name',
+      { 
+        sortBy: 'name', 
+        sortOrder: 'asc',
+        include: {
+          process: { select: { nameCode: true, id: true } },
+          subProcess: { select: { nameCode: true, id: true } },
+          department: { select: { nameCode: true, id: true } }
+        }
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.problemOptions = arr.map((item: any) => ({
+        value: item.id,
+        label: item.name,
+        data: {
+          processId: item.process?.id || null,
+          subProcessId: item.subProcess?.id || null,
+          departmentId: item.department?.id || null
+        }
       }));
     });
   }
