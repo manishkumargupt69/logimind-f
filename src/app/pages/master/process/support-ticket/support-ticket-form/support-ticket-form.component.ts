@@ -125,6 +125,7 @@ export class SupportTicketFormComponent implements OnInit {
     this.loadApplicationOptions();
     this.loadProcessOptions();
     this.loadProblemTypeOptions();
+    this.setupConditionalValidations();
 
     // Listen to processId changes
     this.editForm.get('processId')?.valueChanges.subscribe((processId) => {
@@ -167,7 +168,7 @@ export class SupportTicketFormComponent implements OnInit {
     this.editForm = this.fb.group({
       appEnvironmentId: [''],
       appUrl: [''],
-      applicationId: ['', Validators.required],
+      applicationId: [''],
       type: ['', Validators.required],
       typeSummary: ['', Validators.required],
       typeDetails: ['', Validators.required],
@@ -200,6 +201,24 @@ export class SupportTicketFormComponent implements OnInit {
       } else if (!envId) {
         this.editForm.patchValue({ appUrl: '' }, { emitEvent: false });
       }
+    });
+  }
+
+  setupConditionalValidations(): void {
+    // Listen to applicationId changes to make appEnvironmentId and appUrl mandatory
+    this.editForm.get('applicationId')?.valueChanges.subscribe((applicationId) => {
+      const appEnvControl = this.editForm.get('appEnvironmentId');
+      const appUrlControl = this.editForm.get('appUrl');
+
+      if (applicationId) {
+        appEnvControl?.setValidators([Validators.required]);
+        appUrlControl?.setValidators([Validators.required]);
+      } else {
+        appEnvControl?.clearValidators();
+        appUrlControl?.clearValidators();
+      }
+      appEnvControl?.updateValueAndValidity({ emitEvent: false });
+      appUrlControl?.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -252,13 +271,11 @@ export class SupportTicketFormComponent implements OnInit {
   autofillFromProblemType(problemTypeId: string): void {
     // Find the selected problem type from the loaded options
     const selectedProblemType = this.problemOptions.find(option => option.value === problemTypeId);
-    console.log('Selected Problem Type for Auto-fill:', selectedProblemType);
     if (selectedProblemType && selectedProblemType.data) {
       const problemTypeData = selectedProblemType.data;
-      console.log('Problem Type Data for Auto-fill:', problemTypeData);
       // Auto-fill department if available
       if (problemTypeData.departmentId) {
-        this.editForm.patchValue({ departmentId: problemTypeData.departmentId }, { emitEvent: false });
+          this.editForm.patchValue({ departmentId: problemTypeData.departmentId }, { emitEvent: false });
       }
       
       // Auto-fill process if available
@@ -270,7 +287,7 @@ export class SupportTicketFormComponent implements OnInit {
       if (problemTypeData.subProcessId) {
         // Wait a bit for subprocess options to load
         setTimeout(() => {
-          this.editForm.patchValue({ subProcessId: problemTypeData.subProcessId }, { emitEvent: false });
+            this.editForm.patchValue({ subProcessId: problemTypeData.subProcessId }, { emitEvent: false });
         }, 300);
       }
     }
