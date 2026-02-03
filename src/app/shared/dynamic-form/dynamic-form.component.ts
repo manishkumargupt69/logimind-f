@@ -1885,6 +1885,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const formValue = this.form.getRawValue();
     // Only hide from UI, not from form group
     return fields.filter(field => {
+      // Hide the fields on the basis of mode (add/edit/view)
+      if (field?.config?.hideInAddMode && this.isAddMode) return false;
+      if (field?.config?.hideInEditMode && this.isEditMode) return false;
+      if (field?.config?.hideInViewMode && this.isViewMode) return false;
       if (field.hide === true) return false; // Hide from UI only
       if (!field.showWhen) return true;
       const isVisible = this.evaluateShowWhen(field.showWhen, formValue);
