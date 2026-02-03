@@ -1,4 +1,4 @@
-<!-- View Mode Information (only shown in view mode) -->
+ <!-- View Mode Information (only shown in view mode) -->
 <div *ngIf="isReadOnly && ticketDetails" class="card w-full mt-1.5 p-8 mb-4">
   <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket Information</h3>
   <div class="grid grid-cols-12 gap-4">
@@ -68,20 +68,20 @@
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
+      <!-- Problem Type (NEW - for auto-fill only, not sent in payload) -->
+      <div class="form-field col-span-3" *ngIf="!isEditMode">
+        <label for="problemTypeId" class="form-label">Problem Type</label>
+        <p-dropdown formControlName="problemTypeId" [options]="problemOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Problem Type" class="form-dropdown col-span-3"
+          (onFilter)="onProblemTypeDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
       <!-- Department -->
       <div class="form-field col-span-3">
         <label for="departmentId" class="form-label">Department <span style="color: black">*</span></label>
         <p-dropdown formControlName="departmentId" [options]="departmentOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Department" class="form-dropdown col-span-3"
           (onFilter)="onDepartmentDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>
-
-      <!-- Type Dropdown -->
-      <div class="form-field col-span-3">
-        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
-        <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
-          [showClear]="true"></p-dropdown>
       </div>
 
       <!-- Process -->
@@ -98,7 +98,15 @@
         <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Sub Process" class="form-dropdown col-span-3"
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
-      </div>      
+      </div>
+
+      <!-- Type Dropdown -->
+      <div class="form-field col-span-3">
+        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
+        <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
+          [showClear]="true"></p-dropdown>
+      </div>
 
       <!-- Application ID -->
       <div class="form-field col-span-3">
@@ -123,13 +131,6 @@
           placeholder="Auto-populated from application" />
       </div>
 
-      <!-- Remarks -->
-      <div class="form-field col-span-3">
-        <label for="remarks" class="form-label">Remarks</label>
-        <input pInputText id="remarks" type="text" formControlName="remarks" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter remarks" />
-      </div>
-
       <!-- Priority Dropdown -->
       <div class="form-field col-span-3">
         <label for="priorityId" class="form-label">Priority <span style="color: black">*</span></label>
@@ -144,6 +145,13 @@
         <p-dropdown formControlName="severityId" [options]="severityOptions" [readonly]="isReadOnly" optionLabel="label"
           optionValue="value" placeholder="Select Severity" class="form-dropdown col-span-3"
           (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
+      <!-- Remarks -->
+      <div class="form-field col-span-3">
+        <label for="remarks" class="form-label">Remarks</label>
+        <input pInputText id="remarks" type="text" formControlName="remarks" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter remarks" />
       </div>
 
       <!-- Type Summary -->
