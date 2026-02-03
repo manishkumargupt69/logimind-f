@@ -1,4 +1,4 @@
- <!-- View Mode Information (only shown in view mode) -->
+<!-- View Mode Information (only shown in view mode) -->
 <div *ngIf="isReadOnly && ticketDetails" class="card w-full mt-1.5 p-8 mb-4">
   <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket Information</h3>
   <div class="grid grid-cols-12 gap-4">
@@ -118,17 +118,31 @@
 
       <!-- App Environment -->
       <div class="form-field col-span-3">
-        <label for="appEnvironmentId" class="form-label">App Environment</label>
+        <label for="appEnvironmentId" class="form-label">
+          App Environment
+          <span *ngIf="editForm.get('applicationId')?.value" style="color: black">*</span>
+        </label>
         <p-dropdown formControlName="appEnvironmentId" [options]="envOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Environment" class="form-dropdown col-span-3"
           (onFilter)="onEnvDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        <small *ngIf="editForm.get('appEnvironmentId')?.invalid && editForm.get('appEnvironmentId')?.touched" 
+               class="text-red-500">
+          App Environment is required when Application is selected
+        </small>
       </div>
 
       <!-- App URL -->
       <div class="form-field col-span-3">
-        <label for="appUrl" class="form-label">App URL</label>
+        <label for="appUrl" class="form-label">
+          App URL
+          <span *ngIf="editForm.get('applicationId')?.value" style="color: black">*</span>
+        </label>
         <input pInputText id="appUrl" type="text" formControlName="appUrl" class="w-full border rounded-md" readonly
           placeholder="Auto-populated from application" />
+        <small *ngIf="editForm.get('appUrl')?.invalid && editForm.get('appUrl')?.touched" 
+               class="text-red-500">
+          App URL is required when Application is selected
+        </small>
       </div>
 
       <!-- Priority Dropdown -->
