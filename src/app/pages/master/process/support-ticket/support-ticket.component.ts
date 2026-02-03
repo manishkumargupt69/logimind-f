@@ -65,7 +65,6 @@ export class SupportTicketComponent implements OnDestroy{
     const userDataStr = localStorage.getItem('userData');
     const userData = userDataStr ? JSON.parse(userDataStr) : null;
     const userId = userData?.id;
-    const userAdmin = userData?.isAdmin;
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
@@ -74,7 +73,10 @@ export class SupportTicketComponent implements OnDestroy{
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
-      include: {
+      filters:  {
+        createdById: userId,
+      },
+       include: {
         attachments: true,
         application: { select: { applicationName: true } },
         process: { select: { nameCode: true } },
@@ -93,7 +95,6 @@ export class SupportTicketComponent implements OnDestroy{
           }
         }
       },
-      ...(userAdmin ? {} : { filters: { createdById: userId } })
     };
   }
 
