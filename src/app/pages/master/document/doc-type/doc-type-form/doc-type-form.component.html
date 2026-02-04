@@ -1,4 +1,4 @@
-<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+ <form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
@@ -31,14 +31,35 @@
           Description is required.
         </div>
       </div>
+
+      <!-- Category Multi-Input -->
+      <div class="form-field col-span-6">
+        <label for="category" class="block text-gray-700 font-medium mb-2">
+          Category <span class="text-red-500">*</span>
+        </label>
+        <p-chips 
+          id="category"
+          formControlName="category" 
+          placeholder="Enter category and press Enter"
+          [disabled]="isReadOnly"
+          [allowDuplicate]="false"
+          separator=","
+          styleClass="w-full">
+        </p-chips>
+        <div *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.touched"
+          class="text-red-500 text-sm mt-1">
+          At least one category is required.
+        </div>
+      </div>
     </div>
   </div>
 </form>
+
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
   <div class="flex gap-2">
     <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
       class="p-button-primary"></button>
-    <button pButton type="reset" (click)="editForm.reset({ eventNameId: '', description: '' })" label="Reset"
+    <button pButton type="reset" (click)="editForm.reset({ documentTypeId: null, description: '', category: [] })" label="Reset"
       icon="pi pi-refresh" class="p-button-primary"></button>
   </div>
   <div class="flex gap-2">
