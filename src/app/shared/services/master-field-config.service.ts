@@ -396,7 +396,7 @@ export class MasterFieldConfigService {
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc',
-                          filters: { instructionType: { codeValue: 'Delivery' } },
+                          filters: { InstructionType: { codeValue: 'Delivery' } },
                           select: { id: true, nameCode: true, description: true, name: true }
                         },
                         optionValue: 'id'
