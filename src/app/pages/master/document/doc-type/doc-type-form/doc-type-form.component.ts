@@ -6,6 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
+import { ChipsModule } from 'primeng/chips'; // ADD THIS
 import { ConfigService } from '@/pages/master/config/config.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -21,7 +22,15 @@ import { DocumentService } from '../../document.service';
 @Component({
   selector: 'app-doc-type-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
+  imports: [
+    CommonModule, 
+    ReactiveFormsModule, 
+    InputTextModule, 
+    ButtonModule, 
+    DropdownModule, 
+    CheckboxModule,
+    ChipsModule
+  ],
   templateUrl: './doc-type-form.component.html',
   styleUrl: './doc-type-form.component.scss'
 })
@@ -52,8 +61,10 @@ export class DocTypeFormComponent {
   ngOnInit(): void {
     this.editForm = this.fb.group({
       documentTypeId: [null, Validators.required],
-      description: [''] 
+      description: [''],
+      category: [[], Validators.required]
     });
+
     const state = window.history.state;
     if (state && state.row) {
       this.addEditType = 'Update';
@@ -66,7 +77,8 @@ export class DocTypeFormComponent {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
           documentTypeId: data.documentType?.id || null,
-          description: data.description || ''
+          description: data.description || '',
+          category: data.category || []
         });
       });
     } else {
@@ -78,7 +90,6 @@ export class DocTypeFormComponent {
     }
     this.loadDocTypeOptions();
   }
-
 
   onSubmit() {
     if (this.editForm.valid) {
@@ -95,7 +106,8 @@ export class DocTypeFormComponent {
       const id = window?.history?.state?.row?.id;
       const data = {
         documentTypeId: this.editForm.value.documentTypeId,
-        description: this.editForm.value.description
+        description: this.editForm.value.description,
+        category: this.editForm.value.category || []
       };
       if (id) {
         this.docTypeService.updateDocType(id, data).subscribe({
@@ -151,5 +163,4 @@ export class DocTypeFormComponent {
       }));
     });
   }
-
 }
