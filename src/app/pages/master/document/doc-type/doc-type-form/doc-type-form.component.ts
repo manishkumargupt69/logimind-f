@@ -6,6 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
+import { ChipsModule } from 'primeng/chips'; // ADD THIS
 import { ConfigService } from '@/pages/master/config/config.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -16,18 +17,27 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
+import { DocumentService } from '../../document.service';
 
 @Component({
-  selector: 'app-vehicle-event-form',
+  selector: 'app-doc-type-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
-  templateUrl: './vehicle-event-form.component.html',
-  styleUrl: './vehicle-event-form.component.scss'
+  imports: [
+    CommonModule, 
+    ReactiveFormsModule, 
+    InputTextModule, 
+    ButtonModule, 
+    DropdownModule, 
+    CheckboxModule,
+    ChipsModule
+  ],
+  templateUrl: './doc-type-form.component.html',
+  styleUrl: './doc-type-form.component.scss'
 })
-export class VehicleEventFormComponent {
+export class DocTypeFormComponent {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
-  eventsOptions: any[] = [];
+  docOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
@@ -42,7 +52,7 @@ export class VehicleEventFormComponent {
     private configService: ConfigService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private partyService: PartyService,
+    private docTypeService: DocumentService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
@@ -50,25 +60,25 @@ export class VehicleEventFormComponent {
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
-      eventNameId: [null, Validators.required],
-      prerequisite: ['', Validators.required],
-      description: ['', Validators.required]
+      documentTypeId: [null, Validators.required],
+      description: [''],
+      category: [[], Validators.required]
     });
+
     const state = window.history.state;
     if (state && state.row) {
       this.addEditType = 'Update';
       // If editing, fetch detail and patch form
-      this.partyService.detailVehicleEvent(state.row.id, {
+      this.docTypeService.detailDocType(state.row.id, {
         include: {
-          eventName: { select: { id: true, codeValue: true } }
+          documentType: { select: { id: true, codeValue: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
-        console.log('Vehicle Event detail data:', data);
         this.editForm.patchValue({
-          eventNameId: data.eventName?.id || null,
-          prerequisite: data.prerequisite || '',
-          description: data.description || ''
+          documentTypeId: data.documentType?.id || null,
+          description: data.description || '',
+          category: data.category || []
         });
       });
     } else {
@@ -78,9 +88,8 @@ export class VehicleEventFormComponent {
       this.isReadOnly = true;
       this.editForm.disable({ emitEvent: false });
     }
-    this.loadEventNameOptions();
+    this.loadDocTypeOptions();
   }
-
 
   onSubmit() {
     if (this.editForm.valid) {
@@ -89,33 +98,33 @@ export class VehicleEventFormComponent {
   }
 
   onCancel() {
-    this.router.navigate(['/master/party/vehicle-event']);
+    this.router.navigate(['/master/document/doc-type']);
   }
 
   onUpdateTripsheet() {
     if (this.editForm.valid) {
       const id = window?.history?.state?.row?.id;
       const data = {
-        eventNameId: this.editForm.value.eventNameId,
-        prerequisite: this.editForm.value.prerequisite,
-        description: this.editForm.value.description
+        documentTypeId: this.editForm.value.documentTypeId,
+        description: this.editForm.value.description,
+        category: this.editForm.value.category || []
       };
       if (id) {
-        this.partyService.updateVehicleEvent(id, data).subscribe({
+        this.docTypeService.updateDocType(id, data).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Vehicle Event updated successfully');
-            this.router.navigate(['/master/party/vehicle-event']);
+            this.utilityService.openSnackBar('Document type updated successfully');
+            this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message || 'Failed to update vehicle event.';
+            const errorMessage = err?.error?.message;
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
-        this.partyService.addVehicleEvent(data).subscribe({
+        this.docTypeService.addDocType(data).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Vehicle Event added successfully');
-            this.router.navigate(['/master/party/vehicle-event']);
+            this.utilityService.openSnackBar('Document type added successfully');
+            this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
             const errorMessage = err?.error?.message;
@@ -126,29 +135,29 @@ export class VehicleEventFormComponent {
     }
   }
 
-  loadEventNameOptions() {
+  loadDocTypeOptions() {
     this.quickService.getQuickCode({
-      filters: { codeType: 'EventName' },
+      filters: { codeType: 'DocumentType' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.eventsOptions = (res?.data?.data || []).map((item: any) => ({
+      this.docOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
         value: item.id
       }));
     });
   }
 
-  onEventNameDropdownTypeahead(event: any) {
+  onDocTypeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
       'codeValue',
-      { filters: { codeType: 'EventName' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.eventsOptions = arr.map((s: any) => ({
+      this.docOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.codeValue,
       }));
