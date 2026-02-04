@@ -18452,6 +18452,89 @@ export class MasterFieldConfigService {
         }
       ]
     }
+    if (master === 'vehicle-event') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'eventDate',
+              label: 'Event Date',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Event Date is required'
+                }
+              },
+              placeholder: 'Select event date'
+            },
+            {
+              name: 'vehicleId',
+              label: 'Vehicle',
+              colClass: 'col-span-3',
+              config: { type: 'select', editable: true },
+              placeholder: 'Select Vehicle',
+              validations: { required: true },
+              errorMessages: { required: 'Vehicle is required' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicle/search-vehicle',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'eventId',
+              label: 'Event',
+              colClass: 'col-span-3',
+              config: { type: 'select', editable: true },
+              placeholder: 'Select Event',
+              validations: { required: true },
+              errorMessages: { required: 'Event is required' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'event/search-event',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'subEventId',
+              label: 'Sub Event',
+              colClass: 'col-span-3',
+              config: { type: 'select', editable: true },
+              placeholder: 'Select Sub Event',
+              validations: { required: true },
+              errorMessages: { required: 'Sub Event is required' },
+              options: {
+                type: 'dependent',
+                parentField: 'eventId',
+                endpoint: 'subEvent/search-subEvent',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            }
+          ]
+        }
+      ]
+    }
     // Add more master configs as needed
     return [];
 

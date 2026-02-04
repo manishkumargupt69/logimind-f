@@ -74,7 +74,12 @@ export class VehicleEventComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      include: {
+        vehicle: { select: { nameCode: true } },
+        event: { select: { nameCode: true } },
+        subEvent: { select: { nameCode: true } }
+      }
     };
   }
   constructor(private route: ActivatedRoute) { }
