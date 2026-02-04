@@ -18,13 +18,13 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 
 @Component({
-  selector: 'app-vehicle-event-form',
+  selector: 'app-event-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
-  templateUrl: './vehicle-event-form.component.html',
-  styleUrl: './vehicle-event-form.component.scss'
+  templateUrl: './event-form.component.html',
+  styleUrl: './event-form.component.scss'
 })
-export class VehicleEventFormComponent {
+export class EventFormComponent {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   eventsOptions: any[] = [];
@@ -58,13 +58,12 @@ export class VehicleEventFormComponent {
     if (state && state.row) {
       this.addEditType = 'Update';
       // If editing, fetch detail and patch form
-      this.partyService.detailVehicleEvent(state.row.id, {
+      this.partyService.detailEvent(state.row.id, {
         include: {
           eventName: { select: { id: true, codeValue: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
-        console.log('Vehicle Event detail data:', data);
         this.editForm.patchValue({
           eventNameId: data.eventName?.id || null,
           prerequisite: data.prerequisite || '',
@@ -89,7 +88,7 @@ export class VehicleEventFormComponent {
   }
 
   onCancel() {
-    this.router.navigate(['/master/party/vehicle-event']);
+    this.router.navigate(['/master/party/event']);
   }
 
   onUpdateTripsheet() {
@@ -101,21 +100,21 @@ export class VehicleEventFormComponent {
         description: this.editForm.value.description
       };
       if (id) {
-        this.partyService.updateVehicleEvent(id, data).subscribe({
+        this.partyService.updateEvent(id, data).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Vehicle Event updated successfully');
-            this.router.navigate(['/master/party/vehicle-event']);
+            this.utilityService.openSnackBar('Event updated successfully');
+            this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message || 'Failed to update vehicle event.';
+            const errorMessage = err?.error?.message || 'Failed to update event.';
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
-        this.partyService.addVehicleEvent(data).subscribe({
+        this.partyService.addEvent(data).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Vehicle Event added successfully');
-            this.router.navigate(['/master/party/vehicle-event']);
+            this.utilityService.openSnackBar('Event added successfully');
+            this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
             const errorMessage = err?.error?.message;
