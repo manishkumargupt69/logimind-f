@@ -1261,7 +1261,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               }
               const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.value));
               // Sort matchedOptions by order from API
-              matchedOptions.sort((a: any, b: any) => {
+              matchedOptions?.sort((a: any, b: any) => {
                 const aIdx = bookingServiceIds.indexOf(a.value);
                 const bIdx = bookingServiceIds.indexOf(b.value);
                 return bookingServiceOrder[aIdx] - bookingServiceOrder[bIdx];
@@ -3080,7 +3080,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           value: item.id || item.value,
           data: item
         }));
-        this.transportSubServiceIdOptions.forEach(item => item.JobMaster.sort((a: any, b: any) => a.sequence - b.sequence));
+        this.transportSubServiceIdOptions?.forEach(item => item?.JobMaster?.sort((a: any, b: any) => a.sequence - b.sequence));
       }, (error: any) => {
         this.transportSubServiceIdOptions = [];
       });
@@ -3273,8 +3273,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const subServiceName = subService.name || '';
       const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
       const selectedJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? allJobs : allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
-      selectedJobs.sort((a: any, b: any) => a.sequence - b.sequence);
-      selectedJobs.forEach((job: any, jobIdx: number) => {
+      selectedJobs?.sort((a: any, b: any) => a.sequence - b.sequence);
+      selectedJobs?.forEach((job: any, jobIdx: number) => {
         rows.push({
           id: rowId++,
           serviceName,
