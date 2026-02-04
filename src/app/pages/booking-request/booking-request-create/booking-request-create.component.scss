@@ -700,10 +700,6 @@ p-progressBar {
     margin: 0 $spacing-xs;
     transition: all 0.2s ease;
 
-    &:hover {
-      transform: scale(1.1);
-    }
-
     &.p-button-info {
       background: $info-color;
       border-color: $info-color;

@@ -77,7 +77,8 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   private utilityService = inject(UtilityService);
 
   endpoints = {
-    DELETE_IMAGE: `document/delete`
+    DELETE_IMAGE: `document/delete`,
+    getDocumentCategories: 'documentType/search-documentType',
   }
 
   tabularVisibility: { [key: string]: boolean } = {
@@ -167,6 +168,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
    * or { staticOptions: [{id: 1, name: 'Invoice'}], labelField: 'name', valueField: 'id' }
    */
   @Input() documentTypeOptionsConfig?: DropdownOptionsConfig;
+  @Input() docType: string | null = null;
   documentTypeOptions: any[] = [];
   @Input() existingFiles: UploadedFile[] = [];
   @Input() disabled: boolean = false;
@@ -207,8 +209,21 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnInit() {
-    // Fetch or set document type options dynamically
-    if (this.documentTypeOptionsConfig) {
+    if(this.docType){
+      const endpoint = environment.baseUrl + this.endpoints.getDocumentCategories; // Set this in your endpoints
+          const payload: any = {
+            sortBy: 'createdAt',
+            sortOrder: 'desc',
+            filters: {documentType:{codeValue:{equals:this.docType}}}
+          };
+          this.commonFunctionService.postApi(endpoint, payload)
+            .subscribe((response: any) => {
+              this.documentTypeOptions = response?.data?.data[0]?.category?.map((item:any)=>({label:item,value:item}));
+            }, (error: any) => {
+              this.documentTypeOptions = [];
+            });
+
+    }else if (this.documentTypeOptionsConfig) {
       if (this.documentTypeOptionsConfig.apiUrl) {
         const payload = this.documentTypeOptionsConfig.payload || {};
         this.http.post<any[]>(this.documentTypeOptionsConfig.apiUrl, payload).subscribe({
