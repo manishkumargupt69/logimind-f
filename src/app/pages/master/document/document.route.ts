@@ -5,12 +5,12 @@ import { DocTypeFormComponent } from "./doc-type/doc-type-form/doc-type-form.com
 export const DOCUMENT_ROUTES: Routes = [
     {
         path: 'doc-type',
-        data: { breadcrumb: 'Document Type' },
+        data: { breadcrumb: 'DocType Category' },
         component: DocTypeComponent
     },
     {
         path: 'doc-type/doc-type-form',
-        data: { breadcrumb: 'Document Type Form' },
+        data: { breadcrumb: 'DocType Category Form' },
         component: DocTypeFormComponent
     }
 ]
