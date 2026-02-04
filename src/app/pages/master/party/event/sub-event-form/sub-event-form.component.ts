@@ -16,20 +16,20 @@ import { NavigationDataService } from '@/shared/services/navigation-data.service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
-  selector: 'app-vehicle-sub-event-form',
+  selector: 'app-sub-event-form',
   standalone: true,
   imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
-  templateUrl: './vehicle-sub-event-form.component.html',
-  styleUrl: './vehicle-sub-event-form.component.scss'
+  templateUrl: './sub-event-form.component.html',
+  styleUrl: './sub-event-form.component.scss'
 })
-export class VehicleSubEventFormComponent {
+export class SubEventFormComponent {
   public isEditMode = false;
   viewOnly = false;
 
   private commonFunctionService = inject(CommonFunctionService);
   // Centralized API endpoints
   endpoints = {
-    searchEvent: 'vehicleEvent/search-vehicleEvent',
+    searchEvent: 'event/search-event',
     quickCode: 'quick/search-generalCode',
     addSubService: 'subService/add-subService',
     updateSubService: 'subService/update-subService',
@@ -195,7 +195,7 @@ export class VehicleSubEventFormComponent {
           filters: { eventId },
           include: { subEventName: { select: { codeValue: true } } }
         };
-        this.partyService.getVehicleSubEvent(payload).subscribe((response: any) => {
+        this.partyService.getSubEvent(payload).subscribe((response: any) => {
           const subEvents = response?.data?.data || [];
           this.selectedServiceSubServices = subEvents.map((s: any) => ({
             id: s.id,
@@ -274,7 +274,7 @@ export class VehicleSubEventFormComponent {
         subEventNameId: sub.subEventNameId,
         eventId: this.model.eventId
       };
-      this.partyService.addVehicleSubEvent(payload).subscribe((response: any) => {
+      this.partyService.addSubEvent(payload).subscribe((response: any) => {
         if (response?.data?.id) {
           sub.id = response.data.id;
         }
@@ -288,7 +288,7 @@ export class VehicleSubEventFormComponent {
         subEventNameId: sub.subEventNameId,
         eventId: this.model.eventId
       };
-      this.partyService.updateVehicleSubEvent(sub.id, payload).subscribe(() => {
+      this.partyService.updateSubEvent(sub.id, payload).subscribe(() => {
         sub.editing = false;
         this.editingSubService = null;
         this.utilityService.openSnackBar('Sub event updated successfully');
@@ -312,7 +312,7 @@ export class VehicleSubEventFormComponent {
 
   deleteSubServiceRow(sub: any) {
     if (sub.id) {
-      this.partyService.deleteVehicleSubEvent([sub.id]).subscribe(() => {
+      this.partyService.deleteSubEvent([sub.id]).subscribe(() => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
         this.utilityService.openSnackBar('Sub event deleted successfully');
       });

@@ -67,6 +67,11 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./api-list-form/api-list-form.routes').then(p => p.API_LIST_ROUTES)
       },
       {
+        path: 'document',
+        data: { breadcrumb: 'Document' },
+        loadChildren: () => import('./document/document.route').then(d => d.DOCUMENT_ROUTES)
+      },
+      {
         path: '',
         redirectTo: '/dashboards',
         pathMatch: 'full'
