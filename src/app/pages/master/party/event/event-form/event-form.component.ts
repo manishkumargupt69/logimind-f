@@ -28,6 +28,7 @@ export class EventFormComponent {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   eventsOptions: any[] = [];
+  docOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
@@ -50,6 +51,7 @@ export class EventFormComponent {
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
+      documentTypeId: [null, Validators.required],
       eventNameId: [null, Validators.required],
       prerequisite: ['', Validators.required],
       description: ['', Validators.required]
@@ -60,11 +62,13 @@ export class EventFormComponent {
       // If editing, fetch detail and patch form
       this.partyService.detailEvent(state.row.id, {
         include: {
-          eventName: { select: { id: true, codeValue: true } }
+          eventName: { select: { id: true, codeValue: true } },
+          documentType: { select: { id: true, codeValue: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
+          documentTypeId: data.documentType?.id || null,
           eventNameId: data.eventName?.id || null,
           prerequisite: data.prerequisite || '',
           description: data.description || ''
@@ -78,6 +82,7 @@ export class EventFormComponent {
       this.editForm.disable({ emitEvent: false });
     }
     this.loadEventNameOptions();
+    this.loadDocTypeOptions();
   }
 
 
@@ -95,6 +100,7 @@ export class EventFormComponent {
     if (this.editForm.valid) {
       const id = window?.history?.state?.row?.id;
       const data = {
+        documentTypeId: this.editForm.value.documentTypeId,
         eventNameId: this.editForm.value.eventNameId,
         prerequisite: this.editForm.value.prerequisite,
         description: this.editForm.value.description
@@ -137,6 +143,18 @@ export class EventFormComponent {
     });
   }
 
+  loadDocTypeOptions() {
+    this.quickService.getQuickCode({
+      filters: { codeType: 'DocumentType' },
+      sortBy: 'codeValue', sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.docOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
   onEventNameDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
@@ -148,6 +166,23 @@ export class EventFormComponent {
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.eventsOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.codeValue,
+      }));
+    });
+  }
+
+  onDocTypeDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.docOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.codeValue,
       }));

@@ -2,6 +2,22 @@
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
+      <!-- Document Type Dropdown -->
+      <div class="form-field col-span-3">
+        <label for="documentTypeId" class="block text-gray-700 font-medium mb-2">
+          Document Type <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="documentTypeId" formControlName="documentTypeId" [options]="docOptions" optionLabel="label"
+          optionValue="value" filter="true" (onFilter)="onDocTypeDropdownTypeahead($event)"
+          placeholder="Select document type"
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
+          [appendTo]="'body'"></p-dropdown>
+        <div *ngIf="editForm.get('documentTypeId')?.invalid && editForm.get('documentTypeId')?.touched"
+          class="text-red-500 text-sm mt-1">
+          Document type is required.
+        </div>
+      </div>      
+
       <!-- Event Name Dropdown -->
       <div class="form-field col-span-3">
         <label for="eventNameId" class="block text-gray-700 font-medium mb-2">
