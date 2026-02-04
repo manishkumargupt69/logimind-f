@@ -841,3 +841,10 @@ export const VEHICLE_EVENT_ENDPOINTS = {
     DELETE: `vehicleEvent/delete-vehicleEvent`,
     GET_DETAIL: `vehicleEvent/details-vehicleEvent`
 }
+export const DOCUMENT_TYPE_ENDPOINTS = {
+    ADD: `documentType/add-documentType`,
+    GET_ALL: `documentType/search-documentType`,
+    UPDATE: `documentType/update-documentType`,
+    DELETE: `documentType/delete-documentType`,
+    GET_DETAIL: `documentType/details-documentType`
+}

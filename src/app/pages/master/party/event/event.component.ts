@@ -73,6 +73,7 @@ export class EventComponent implements OnDestroy {
       ...extra,
       include: {
         eventName: { select: { codeValue: true } },
+        documentType: { select: { codeValue: true } },
         subEvents: {
           include: {
             subEventName: { select: { codeValue: true } }
