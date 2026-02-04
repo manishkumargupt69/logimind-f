@@ -544,7 +544,7 @@ export class JobMasterEditComponent implements OnInit {
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: {id : true, name : true, nameCode : true, description: true},
-            filters: {InstructionType:{codeValue:'Delivery'}}
+            filters: {instructionType:{codeValue:'Delivery'}}
         };
         if(searchTerm && searchTerm?.length<2){
             return;
