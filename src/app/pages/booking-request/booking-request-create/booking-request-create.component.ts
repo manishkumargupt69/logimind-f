@@ -595,6 +595,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const serviceid = serviceFormGroup.get('serviceId')?.value;
     const subServiceid = serviceFormGroup.get('subServiceId')?.value;
 
+    if(!subServiceid){
+      return;
+    }
+
     if (this.isDuplicateServiceSubService(serviceid, subServiceid, index)) {
       this.utilityService.openSnackBar('This Service and Sub-Service combination is already added. Please select a different Sub-Service.');
       serviceFormGroup.patchValue({
