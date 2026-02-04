@@ -723,12 +723,12 @@ export const TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS = {
     DELETE: 'tripAdvanceBudgetMatrix/delete-tripAdvanceBudgetMatrix',
     GET_DETAIL: 'tripAdvanceBudgetMatrix/details-tripAdvanceBudgetMatrix'
 };
-export const VEHICLE_EVENT_ENDPOINTS = {
-    ADD: `vehicleEvent/add-vehicleEvent`,
-    GET_ALL: `vehicleEvent/search-vehicleEvent`,
-    UPDATE: `vehicleEvent/update-vehicleEvent`,
-    DELETE: `vehicleEvent/delete-vehicleEvent`,
-    GET_DETAIL: `vehicleEvent/details-vehicleEvent`
+export const EVENT_ENDPOINTS = {
+    ADD: `event/add-event`,
+    GET_ALL: `event/search-event`,
+    UPDATE: `event/update-event`,
+    DELETE: `event/delete-event`,
+    GET_DETAIL: `event/details-event`
 };
 export const CARRIER_ENDPOINTS = {
     ADD: `carrier/add-carrier`,
@@ -751,12 +751,12 @@ export const TRIPSHEET_ENDPOINTS = {
     DELETE: `tripSheet/delete-tripSheet`,
     GET_DETAIL: `tripSheet/details-tripSheet`
 }
-export const VEHICLE_SUB_EVENT_ENDPOINTS = {
-    ADD: `vehicleSubEvent/add-vehicleSubEvent`,
-    GET_ALL: `vehicleSubEvent/search-vehicleSubEvent`,
-    UPDATE: `vehicleSubEvent/update-vehicleSubEvent`,
-    DELETE: `vehicleSubEvent/delete-vehicleSubEvent`,
-    GET_DETAIL: `vehicleSubEvent/details-vehicleSubEvent`
+export const SUB_EVENT_ENDPOINTS = {
+    ADD: `subEvent/add-subEvent`,
+    GET_ALL: `subEvent/search-subEvent`,
+    UPDATE: `subEvent/update-subEvent`,
+    DELETE: `subEvent/delete-subEvent`,
+    GET_DETAIL: `subEvent/details-subEvent`
 }
 export const APPLICATION_ENDPOINTS = {
     ADD: `applicationMaster/add-applicationMaster`,
@@ -833,4 +833,18 @@ export const PROBLEM_TYPE_ENDPOINTS = {
     UPDATE: `problemType/update-problemType`,
     DELETE: `problemType/delete-problemType`,
     GET_DETAIL: `problemType/details-problemType`
+}
+export const VEHICLE_EVENT_ENDPOINTS = {
+    ADD: `vehicleEvent/add-vehicleEvent`,
+    GET_ALL: `vehicleEvent/search-vehicleEvent`,
+    UPDATE: `vehicleEvent/update-vehicleEvent`,
+    DELETE: `vehicleEvent/delete-vehicleEvent`,
+    GET_DETAIL: `vehicleEvent/details-vehicleEvent`
+}
+export const DOCUMENT_TYPE_ENDPOINTS = {
+    ADD: `documentType/add-documentType`,
+    GET_ALL: `documentType/search-documentType`,
+    UPDATE: `documentType/update-documentType`,
+    DELETE: `documentType/delete-documentType`,
+    GET_DETAIL: `documentType/details-documentType`
 }
