@@ -43,7 +43,7 @@ export class RoleComponentMapComponent implements OnInit {
 
   moduleName = '';
   componentName = '';
-  roleOptions: { roleName: string; id: number }[] = [];
+  roleOptions: { roleName: string; id: number; displayLabel: string }[] = [];
   treeStructure: TreeNode[] = [];  // Avoid undefined error
   selectedNodes: any[] = [];
   form!: FormGroup;
@@ -88,9 +88,12 @@ export class RoleComponentMapComponent implements OnInit {
   }
 
   getRoles() {
-    const payload = { sortBy: 'roleName', sortOrder: 'asc' };
+    const payload = { sortBy: 'roleName', sortOrder: 'asc', include: { company: { select: { name: true } } } };
     this.orgService.getRole(payload).subscribe((res: any) => {
-      this.roleOptions = res?.data?.data;
+      this.roleOptions = (res?.data?.data || []).map((r: any) => ({
+        ...r,
+        displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
+      }));
     });
   }
 
@@ -101,12 +104,12 @@ export class RoleComponentMapComponent implements OnInit {
       endpoint,
       searchTerm,
       'roleName',
-      { sortBy: 'roleName', sortOrder: 'asc' }
+      { sortBy: 'roleName', sortOrder: 'asc', include: { company: { select: { name: true } } } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.roleOptions = arr.map((r: any) => ({
-        id: r.id,
-        roleName: r.roleName
+        ...r,
+        displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
       }));
     });
   }
