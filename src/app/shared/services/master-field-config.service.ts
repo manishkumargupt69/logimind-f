@@ -18637,17 +18637,183 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description cannot contain numbers'
+                  required: false,
                 }
               },
               placeholder: 'Description',
               transformType: 'capitalizeWithNumbers',
               specialCase: '.,;-_/:"()'
             },
+            {
+              name: 'creditAccountName',
+              label: 'Credit Account Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Credit Account Name',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()'
+            },
+            {
+              name: 'creditAccountId',
+              label: 'Credit Account',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'accountLedgerName',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select credit account'
+            },
+            {
+              name: 'creditAccountDescription',
+              label: 'Credit Account Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Credit Account Description',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,; -_/:"()'
+            },
+            {
+              name: 'debitAccountName',
+              label: 'Debit Account Name',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Debit Account Name',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/ :"()'
+            },
+            {
+              name: 'debitAccountId',
+              label: 'Debit Account',
+              colClass: 'col-span-3',
+              cantSame: 'creditAccountId',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                },
+                errorMessages: {
+                  cantSame: 'Debit Account cannot be the same as Credit Account'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'accountLedgerName',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select debit account'
+            },
+            {
+              name: 'debitAccountDescription',
+              label: 'Debit Account Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Debit Account Description',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()'
+            },
+            {
+              name: 'narration',
+              label: 'Narration',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+                placeholder: 'Narration',
+                transformType: 'capitalizeWithNumbers',
+                specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+              },
+            {
+              name: 'validation',
+              label: 'Validation',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Validation',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+            },
+            {
+              name: 'valuationrule',
+              label: 'Valuation Rule',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Valuation Rule',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+            },
+            {
+              name: 'remarks',
+              label: 'Remarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              placeholder: 'Remarks',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+            }
 
           ]
         }

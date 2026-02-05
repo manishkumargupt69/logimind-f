@@ -10,27 +10,35 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { OrgService } from '../../org/org.service';
+import { DropdownModule } from 'primeng/dropdown';
+import { Textarea } from 'primeng/inputtextarea';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { CommonModule } from '@angular/common';
+import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-support-ticket',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, DropdownModule, Textarea, CommonModule, ButtonModule, ReactiveFormsModule],
   templateUrl: './support-ticket.component.html',
   styleUrl: './support-ticket.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class SupportTicketComponent implements OnDestroy{
+export class SupportTicketComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private processService = inject(ProcessService);
-  private formEvents = inject(MasterFormEventsService);
-  private fieldConfigService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
+  private orgService = inject(OrgService);
+  private fb = inject(FormBuilder);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -39,6 +47,7 @@ export class SupportTicketComponent implements OnDestroy{
   showEdit = false;
   showDelete = false;
   showView = false;
+  updateStatus = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -60,6 +69,20 @@ export class SupportTicketComponent implements OnDestroy{
       headerCheckbox: true
     }
   };
+  showStatusDialog = false;
+  userOptions: any[] = [];
+  statusForm: FormGroup;
+  selectedTicket: any = null;
+  endpoints = {
+    user: 'user/search-user'
+  }
+
+  constructor() {
+    this.statusForm = this.fb.group({
+      assignedToId: [null, Validators.required],
+      remarks: ['', Validators.required]
+    });
+  }
 
   buildPayload(extra = {}) {
     const userDataStr = localStorage.getItem('userData');
@@ -73,10 +96,10 @@ export class SupportTicketComponent implements OnDestroy{
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
-      filters:  {
+      filters: {
         createdById: userId,
       },
-       include: {
+      include: {
         attachments: true,
         application: { select: { applicationName: true } },
         process: { select: { nameCode: true } },
@@ -130,6 +153,7 @@ export class SupportTicketComponent implements OnDestroy{
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.updateStatus = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -209,6 +233,90 @@ export class SupportTicketComponent implements OnDestroy{
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  loadUserOptions(): void {
+    this.orgService.getUser({}).subscribe((res: any) => {
+      this.userOptions = (res?.data?.data || []).map((user: any) => ({
+        label: user.nameCode,
+        value: user.id
+      }));
+    });
+  }
+  // New function to open status update dialog
+  openStatusUpdateDialog(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to update status.');
+      return;
+    }
+
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to update this record.');
+      return;
+    }
+
+    this.selectedTicket = selected;
+    this.loadUserOptions();
+    // Pre-fill the status from selected row
+    this.statusForm.patchValue({
+      assignedToId: selected.assignedToId || null,
+      remarks: ''
+    });
+
+    this.showStatusDialog = true;
+  }
+
+  // Update the submitStatusUpdate function
+  submitStatusUpdate(): void {
+    if (this.statusForm.invalid) {
+      this.utilityService.openSnackBar('Please fill all required fields.');
+      return;
+    }
+    const formValue = this.statusForm.value;
+    const formData = new FormData();
+    const ticketId = this.selectedTicket.id;
+    const dataObject = {
+      assignedToId: formValue.assignedToId,
+      remarks: formValue.remarks
+    }
+    formData.append('data', JSON.stringify(dataObject));
+
+    this.processService.updateSupportTicket(ticketId, formData).subscribe({
+      next: (response: any) => {
+        this.utilityService.openSnackBar(response?.message);
+        this.closeStatusDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (error) => {
+        this.utilityService.openSnackBar(error?.error?.message);
+      }
+    });
+  }
+
+  // New function to close dialog
+  closeStatusDialog(): void {
+    this.showStatusDialog = false;
+    this.statusForm.reset();
+    this.selectedTicket = null;
+  }
+
+  onUserDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
+    this.commonfunctionservice.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.userOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.nameCode,
+      }));
+    });
   }
 
 }

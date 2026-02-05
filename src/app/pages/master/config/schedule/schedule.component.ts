@@ -190,13 +190,12 @@ export class ScheduleComponent implements OnDestroy {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteSchedule(idArray).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Schedule(s) deleted successfully.');
+          next: (response: any) => {
+            this.utilityService.openSnackBar(response?.message);
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting schedule(s).');
+            this.utilityService.openSnackBar(err?.error?.message);
           },
         });
       },

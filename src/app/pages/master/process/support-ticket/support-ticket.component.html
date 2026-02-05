@@ -23,5 +23,79 @@
   [showView]="showView"
   [moduleName]="moduleName"
   [componentName]="componentName"
+  [button1Show]="updateStatus"
+  [button1Label]="'Assign To'"
+  [button1Icon]="'pi pi-user'"
+  [button1Tooltip]="'Assign Task'"
+  (button1Function)="openStatusUpdateDialog($event)"
 ></app-master-list>
 <p-confirmDialog></p-confirmDialog>
+
+<p-dialog 
+  [(visible)]="showStatusDialog" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '500px'}"
+  header="Assign To">
+  
+  <form [formGroup]="statusForm">
+    <div class="flex flex-col gap-4 p-4">
+
+      <!-- Assigned To Dropdown -->
+      <div class="form-field">
+        <label for="assignedToId" class="form-label">
+         Assigned To <span style="color: rgb(5, 4, 4)">*</span>
+        </label>
+        <p-dropdown 
+          formControlName="assignedToId" 
+          [options]="userOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select Assigned To" 
+          class="w-full"
+          filter="true"
+          (onFilter)="onUserDropdownTypeahead($event)"
+          >
+        </p-dropdown>
+      </div>
+
+      <!-- Remarks Field -->
+      <div class="form-field">
+        <label for="remarks" class="form-label">
+          Remarks <span style="color: rgb(5, 4, 4)">*</span>
+        </label>
+        <textarea 
+          pInputTextarea 
+          formControlName="remarks" 
+          rows="4" 
+          placeholder="Enter remarks"
+          class="w-full">
+        </textarea>
+        <small class="text-red-500" *ngIf="statusForm.get('remarks')?.invalid && statusForm.get('remarks')?.touched">
+          Remarks are required
+        </small>
+      </div>
+
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button 
+        label="Cancel" 
+        icon="pi pi-times" 
+        (onClick)="closeStatusDialog()" 
+        styleClass="p-button-text">
+      </p-button>
+      <p-button 
+        label="Update" 
+        icon="pi pi-check" 
+        (onClick)="submitStatusUpdate()" 
+        [disabled]="statusForm.invalid">
+      </p-button>
+    </div>
+  </ng-template>
+  
+</p-dialog>
