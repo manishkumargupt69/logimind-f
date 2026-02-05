@@ -9263,6 +9263,155 @@ export class MasterFieldConfigService {
                   allowDelete: true
                 }
               }
+            },
+            {
+              name: 'vendorTeams',
+              label: 'Vendor Teams',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'firstName',
+                      label: 'First Name',
+                      type: 'text',
+                      validations: { required: true },
+                      errorMessages: { required: 'First Name is required' },
+                      placeholder: 'e.g. John'
+                    },
+                    {
+                      name: 'lastName',
+                      label: 'Last Name',
+                      type: 'text',
+                      validations: { required: true },
+                      errorMessages: { required: 'Last Name is required' },
+                      placeholder: 'e.g. Doe'
+                    },
+                    {
+                      name: 'email',
+                      label: 'Email',
+                      type: 'email',
+                      validations: {
+                        required: false
+                      },
+                      placeholder: 'e.g. ravikumar123@gmail.com'
+                    },
+                    {
+                      name: 'mobile',
+                      label: 'Mobile Number',
+                      type: 'text',
+                      validations: {
+                        required: true,
+                        pattern: '^[6-9][0-9]{9}$'
+                      },
+                      errorMessages: {
+                        required: 'Mobile number is required',
+                        pattern: 'Invalid mobile number (10 digits)'
+                      },
+                      placeholder: 'e.g. 9988776655'
+                    },
+                    {
+                      name: 'roleId',
+                      label: 'Role',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Please select a role'
+                        }
+                      },
+                      placeholder: 'Select a Role',
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'role/search-role',
+                        optionLabel: 'nameCode',
+                        optionValue: 'id',
+                        payload: {
+                          sortBy: 'nameCode',
+                          sortOrder: 'asc'
+                        }
+                      }
+                    },
+                    {
+                      name: 'aadharNo',
+                      label: 'Aadhar No.',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          pattern: '^[0-9]{12}$',
+                          required: true
+                        },
+                        errorMessages: {
+                          required: 'Aadhar number is required',
+                          pattern: 'Aadhar number must be 12 digits'
+                        }
+                      },
+                      placeholder: 'e.g. 123412341234',
+                      transformType: 'numbers-only',
+                    },
+                    {
+                      name: 'panNo',
+                      label: 'PAN No.',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          minlength: 10,
+                          maxlength: 10,
+                          pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
+                          required: false
+                        },
+                        errorMessages: {
+                          minlength: 'PAN must be 10 characters',
+                          maxlength: 'PAN must be 10 characters',
+                          pattern: 'Invalid PAN (e.g. ABCDE1234F)'
+                        }
+                      },
+                      placeholder: 'e.g. ABCDE1234F',
+                      transformType: 'uppercaseWithNumbers',
+                    },
+                    {
+                      name: 'dateOfJoining',
+                      label: 'Date of Joining',
+                      type: 'date',
+                      validations: {
+                        required: false
+                      },
+                      placeholder: 'Select date'
+                    },
+                    {
+                      name: 'lastWorkingDate',
+                      label: 'Last Working Date',
+                      type: 'date',
+                      validations: {
+                        required: false,
+                      },
+                      placeholder: 'Select date'
+                    },
+                    {
+                      name: 'isActive',
+                      label: 'Active',
+                      colClass: 'col-span-1',
+                      type: 'checkbox',
+                      config: {
+                        editable: true
+                      }
+                    },
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
             }
           ]
         }
@@ -17722,6 +17871,29 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select department'
+            },
+            {
               name: 'processId',
               label: 'Process',
               colClass: 'col-span-3',
@@ -17733,7 +17905,8 @@ export class MasterFieldConfigService {
                 }
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
+                parentField: 'departmentId',
                 endpoint: 'process/search-process',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
@@ -17767,29 +17940,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. User Creation'
-            },
-            {
-              name: 'departmentId',
-              label: 'Department',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false,
-                }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'department/search-department',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              },
-              placeholder: 'select department'
             },
             {
               name: 'L1SupportPersonId',
@@ -18765,10 +18915,10 @@ export class MasterFieldConfigService {
                   required: false,
                 }
               },
-                placeholder: 'Narration',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
-              },
+              placeholder: 'Narration',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+            },
             {
               name: 'validation',
               label: 'Validation',
