@@ -1,5 +1,5 @@
 import { NgIf } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { AuthService } from '@/pages/auth/auth.service';
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss'
 })
-export class ForgotPasswordComponent {
+export class ForgotPasswordComponent implements OnInit{
   forgotForm: FormGroup;
   submitted = false;
 
@@ -26,6 +26,11 @@ export class ForgotPasswordComponent {
       countryCode: ['91', Validators.required],
       mobileNumber: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]]
     });
+  }
+
+  ngOnInit(): void {
+    const nav = history.state;
+    //need to handle further for forget mpin pending
   }
 
   get f() { return this.forgotForm.controls; }

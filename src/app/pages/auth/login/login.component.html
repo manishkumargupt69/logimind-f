@@ -227,7 +227,7 @@
           </div>
 
           <div class="form-actions">
-            <a routerLink="/auth/forgot-mpin" class="forgot-link">Forgot MPIN?</a>
+            <a routerLink="/auth/forgotpassword" [state]="{ source: 'mpin', userType: 'login' }" class="forgot-link">Forgot MPIN?</a>
           </div>
 
           <button class="login-btn" type="submit">
