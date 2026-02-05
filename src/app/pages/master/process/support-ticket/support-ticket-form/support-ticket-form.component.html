@@ -68,12 +68,12 @@
   <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
-      <!-- Problem Type (NEW - for auto-fill only, not sent in payload) -->
-      <div class="form-field col-span-3" *ngIf="!isEditMode">
-        <label for="problemTypeId" class="form-label">Problem Type</label>
-        <p-dropdown formControlName="problemTypeId" [options]="problemOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" placeholder="Select Problem Type" class="form-dropdown col-span-3"
-          (onFilter)="onProblemTypeDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      <!-- Type Dropdown -->
+      <div class="form-field col-span-3">
+        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
+        <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
+          optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
+          [showClear]="true"></p-dropdown>
       </div>
 
       <!-- Department -->
@@ -100,13 +100,13 @@
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
-      <!-- Type Dropdown -->
+      <!-- Problem Type (NEW - for auto-fill only, not sent in payload) -->
       <div class="form-field col-span-3">
-        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
-        <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
-          [showClear]="true"></p-dropdown>
-      </div>
+        <label for="problemTypeId" class="form-label">Problem Type</label>
+        <p-dropdown formControlName="problemTypeId" [options]="problemOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Problem Type" class="form-dropdown col-span-3"
+          (onFilter)="onProblemTypeDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>      
 
       <!-- Application ID -->
       <div class="form-field col-span-3">
