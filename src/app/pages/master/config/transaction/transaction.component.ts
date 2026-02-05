@@ -72,7 +72,13 @@ export class TransactionComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      include: {
+        process: { select: { nameCode: true } },
+        subProcess: {select: { nameCode: true } },
+        creditAccount: {select: { accountLedgerName: true } },
+        debitAccount: {select: { accountLedgerName: true } },
+      }
     };
   }
   constructor(private route: ActivatedRoute) { }
