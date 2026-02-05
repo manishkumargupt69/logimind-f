@@ -177,9 +177,8 @@ export class EventComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/event/event-form'], {
       state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
+        row: selected,
+        viewOnly: true
       }
     });
   }

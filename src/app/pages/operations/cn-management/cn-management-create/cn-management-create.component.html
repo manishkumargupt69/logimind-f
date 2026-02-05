@@ -1247,7 +1247,7 @@
               </div>
 
               <!-- Reusable File Upload Component -->
-              <app-file-upload [config]="fileUploadConfig" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+              <app-file-upload [config]="fileUploadConfig" [docType]="'CN'"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
                 (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">

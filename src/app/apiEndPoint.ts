@@ -848,3 +848,10 @@ export const DOCUMENT_TYPE_ENDPOINTS = {
     DELETE: `documentType/delete-documentType`,
     GET_DETAIL: `documentType/details-documentType`
 }
+export const TRANSACTION_ENDPOINTS = {
+    ADD: `transaction/add-transaction`,
+    GET_ALL: `transaction/search-transaction`,
+    UPDATE: `transaction/update-transaction`,
+    DELETE: `transaction/delete-transaction`,
+    GET_DETAIL: `transaction/details-transaction`
+}

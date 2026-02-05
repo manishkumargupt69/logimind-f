@@ -151,9 +151,8 @@ export class DocTypeComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/document/doc-type/doc-type-form'], {
       state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
+        row: selected,
+        viewOnly: true
       }
     });
   }
@@ -181,17 +180,6 @@ export class DocTypeComponent implements OnDestroy {
           }
         });
       },
-    });
-  }
-
-  onSubEvent(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/event/sub-event-form'], {
-      state: { row: selected }
     });
   }
 
