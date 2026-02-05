@@ -123,7 +123,7 @@
                 pInputText
                 class="input"
                 [ngClass]="{'input-error': (otpSubmitted || otpFormControl['mobile'].touched) && otpFormControl['mobile'].invalid}"
-                type="tel"
+                type="number"
                 formControlName="mobile"
                 placeholder="Enter your mobile number"
                 maxlength="10"
@@ -158,6 +158,10 @@
               <span *ngIf="otpTimer > 0" class="timer-text">Resend OTP in {{otpTimer}}s</span>
               <a *ngIf="otpTimer === 0" (click)="resendOtp()" class="resend-link">Resend OTP</a>
             </div>
+          </div>
+
+          <div *ngIf="!otpSent" class="form-actions">
+            <a (click)="otpSent=true" class="forgot-link">Already have an OTP?</a>
           </div>
 
           <button class="login-btn" type="submit" *ngIf="!otpSent">

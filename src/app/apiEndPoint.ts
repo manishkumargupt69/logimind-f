@@ -1,6 +1,7 @@
 export const LOGIN_ENDPOINTS = {
     LOGIN: `auth/login`,
     GENERATE_OTP: `public/otpgenerate`,
+    OTP_LOGIN_GENERATE_OTP:`public/loginOtpGenerate`,
     OTP_VERIFY: `public/verify-otp`,
     NEW_PASSWORD: `public/forgot-password`,
     UPDATE_USER_PROFILE: 'user/update-user',
