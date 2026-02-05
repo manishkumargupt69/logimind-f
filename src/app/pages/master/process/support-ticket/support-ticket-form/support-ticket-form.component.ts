@@ -50,7 +50,9 @@ export class SupportTicketFormComponent implements OnInit {
   problemOptions: any[] = [];
   typeOptions: any[] = [
     { label: 'Bug', value: 'BUG' },
-    { label: 'Enhancement', value: 'ENHANCEMENT' }
+    { label: 'Enhancement', value: 'ENHANCEMENT' },
+    { label: 'Data Request', value: 'DATA-REQUEST'},
+    { label: 'Other', value: 'OTHER' }
   ];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};

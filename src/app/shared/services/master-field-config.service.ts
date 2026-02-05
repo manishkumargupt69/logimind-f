@@ -3561,7 +3561,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Role' }, select: { codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'Role' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
@@ -7211,7 +7211,6 @@ export class MasterFieldConfigService {
                 }
               }
             },
-
             {
               name: 'supplementaryBillWithoutMainBill',
               label: 'Supplementary Bill Without Main Bill',
@@ -13158,7 +13157,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'Please select a HOD'
@@ -18531,6 +18530,125 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               }
             }
+          ]
+        }
+      ]
+    }
+    if (master === 'transaction') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'processId',
+              label: 'Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Process is required',
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'process/search-process',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select process'
+            },
+            {
+              name: 'subProcessId',
+              label: 'Sub Process',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Sub process is required',
+                }
+              },
+              options: {
+                type: 'dependent',
+                endpoint: 'sub-Process/search-sub-Process',
+                parentField: 'processId',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'e.g. User Creation'
+            },
+            {
+              name: 'transaction',
+              label: 'Transaction',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Transaction is required',
+                }
+              },
+              placeholder: 'Transaction',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()'
+            },
+            {
+              name: 'trxAction',
+              label: 'Transaction Action',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Transaction Action is required',
+                  pattern: 'Transaction Action cannot contain numbers'
+                }
+              },
+              placeholder: 'Transaction Action',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()'
+            },
+            {
+              name: 'description',
+              label: 'Description',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Description is required',
+                  pattern: 'Description cannot contain numbers'
+                }
+              },
+              placeholder: 'Description',
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()'
+            },
+
           ]
         }
       ]

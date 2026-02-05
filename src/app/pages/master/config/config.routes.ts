@@ -28,6 +28,7 @@ import { ScheduleComponent } from "./schedule/schedule.component";
 import { ActivityComponent } from "./activity/activity.component";
 import { ChargeHierarchyComponent } from "./charge-hierarchy/charge-hierarchy.component";
 import { RoleBasedDataSecurityComponent } from "./role-based-data-security/role-based-data-security.component";
+import { TransactionComponent } from "./transaction/transaction.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -232,7 +233,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'employee/employee-form',
-        data: { breadcrumb: 'Employee Form' },
+        data: { breadcrumb: 'Employee Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -248,7 +249,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'carrier/carrier-form',
-        data: { breadcrumb: 'Carrier Form' },
+        data: { breadcrumb: 'Carrier Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -259,7 +260,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'schedule/schedule-form',
-        data: { breadcrumb: 'Schedule Form' },
+        data: { breadcrumb: 'Schedule Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
@@ -267,5 +268,16 @@ export const CONFIG_ROUTES: Routes = [
         path: 'charge-hierarchy',
         data: { breadcrumb: 'Charge Hierarchy' },
         component: ChargeHierarchyComponent
+    },
+    {
+        path: 'transaction',
+        data: { breadcrumb: 'Transaction' },
+        component: TransactionComponent
+    },
+    {
+        path: 'transaction/transaction-form',
+        data: { breadcrumb: 'Transaction Form' },
+        component: MasterFormComponent,
+        canActivate: [FormAccessGuard]
     }
 ]
