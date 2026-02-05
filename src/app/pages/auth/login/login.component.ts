@@ -227,6 +227,12 @@ export class Login implements OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Failed',
+            detail: err?.error?.message,
+            life: 3000,
+          });
           console.error('OTP Verify Error', err);
         }
       });
@@ -250,7 +256,7 @@ export class Login implements OnDestroy {
 
     // Replace with your actual MPIN login endpoint
     this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}/api/auth/login-mpin`, 
+      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, 
       mpinData
     ).subscribe({
       next: (res) => {
@@ -267,6 +273,12 @@ export class Login implements OnDestroy {
       },
       error: (err) => {
         this.isLoading = false;
+        this.messageService.add({
+            severity: 'warn',
+            summary: 'Failed',
+            detail: err?.error?.message,
+            life: 3000,
+          });
         console.error('MPIN Login Error', err);
       }
     });
