@@ -8,7 +8,7 @@ import { RoleComponentMapComponent } from "./role-component-map/role-component-m
 export const CLIENT_ROUTES: Routes = [
     {
         path: 'client',
-        data: { breadcrumb: 'Client' },
+        data: { breadcrumb: 'Client Master' },
         component: ClientComponent
     },
     {
@@ -18,7 +18,7 @@ export const CLIENT_ROUTES: Routes = [
     },
     {
         path: 'client/client-form',
-        data: { breadcrumb: 'Client Form' },
+        data: { breadcrumb: 'Client Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     }
