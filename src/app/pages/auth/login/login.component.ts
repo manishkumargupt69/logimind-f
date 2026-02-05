@@ -8,10 +8,12 @@ import { LOGIN_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NgClass, NgIf } from '@angular/common';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-login',
   imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass],
+  providers: [ConfirmationService, MessageService],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
@@ -21,7 +23,10 @@ export class Login implements OnDestroy {
   commonService = inject(CommonFunctionService);
   fb = inject(FormBuilder);
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient,
+    private confirmationService: ConfirmationService,
+    private messageService: MessageService
+  ) {
     this.initializeForms();
   }
 
@@ -163,12 +168,12 @@ export class Login implements OnDestroy {
       this.isLoading = true;
 
       const otpData = {
-        mobile: this.otpFormControl['mobile'].value
+        mobile: this.otpFormControl['mobile'].value+""
       };
 
       // Replace with your actual OTP send endpoint
       this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}/api/auth/send-otp`, 
+        `${environment.baseUrl}${LOGIN_ENDPOINTS.OTP_LOGIN_GENERATE_OTP}`, 
         otpData
       ).subscribe({
         next: (res) => {
@@ -182,7 +187,12 @@ export class Login implements OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
-          console.error('OTP Send Error', err);
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Failed to login',
+            detail: err?.error?.message,
+            life: 3000,
+          });
         }
       });
     } else {
@@ -196,13 +206,13 @@ export class Login implements OnDestroy {
       this.isLoading = true;
 
       const verifyData = {
-        mobile: this.otpFormControl['mobile'].value,
-        otp: this.otpFormControl['otp'].value
+        userId: this.otpFormControl['mobile'].value+"",
+        loginOtp: this.otpFormControl['otp'].value
       };
 
       // Replace with your actual OTP verify endpoint
       this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}/api/auth/verify-otp`, 
+        `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, 
         verifyData
       ).subscribe({
         next: (res) => {
@@ -217,6 +227,12 @@ export class Login implements OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Failed',
+            detail: err?.error?.message,
+            life: 3000,
+          });
           console.error('OTP Verify Error', err);
         }
       });
@@ -240,7 +256,7 @@ export class Login implements OnDestroy {
 
     // Replace with your actual MPIN login endpoint
     this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}/api/auth/login-mpin`, 
+      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, 
       mpinData
     ).subscribe({
       next: (res) => {
@@ -257,6 +273,12 @@ export class Login implements OnDestroy {
       },
       error: (err) => {
         this.isLoading = false;
+        this.messageService.add({
+            severity: 'warn',
+            summary: 'Failed',
+            detail: err?.error?.message,
+            life: 3000,
+          });
         console.error('MPIN Login Error', err);
       }
     });
