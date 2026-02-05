@@ -122,7 +122,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     article: 'article/search-article',
     getShippoints: 'shipPoint/search-shipPoint',
     getRoleBasedDataSecurity: 'roleBaseDataSecurity/search-role-base-data-security',
-    fetchRates: 'booking/contract-rate'
+    fetchRates: 'booking/contract-rate',
+    fetchInstructions:'instruction/search-instruction'
   }
   selectedSubService: any = null;
   selectedAllServices: any[] = [];
@@ -139,6 +140,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     chargeRate: false,
     chargeValue: false
   };
+
+  docType: string | null = "BR";
 
   @Input() selectedData: any = null;
   @Input() fromPage: any = 'BR';
@@ -264,6 +267,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   packingTypeOptions: any[] = [];
   instructionOptions: any[] = [];
+  instructionNameOptions: any[] = [];
   chargeTypeOptions: any[] = [];
   articleCategoryOptions: any[] = [];
   articleLocationOptions: any[] = [];
@@ -595,6 +599,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const serviceid = serviceFormGroup.get('serviceId')?.value;
     const subServiceid = serviceFormGroup.get('subServiceId')?.value;
 
+    if(!subServiceid){
+      return;
+    }
+
     if (this.isDuplicateServiceSubService(serviceid, subServiceid, index)) {
       this.utilityService.openSnackBar('This Service and Sub-Service combination is already added. Please select a different Sub-Service.');
       serviceFormGroup.patchValue({
@@ -880,6 +888,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.taxRateOptions);
         case 'instructionType':
           return this.getLabelFromOptions(value, this.instructionOptions);
+        case 'instructionName':
+          return this.getLabelFromOptions(value, this.instructionNameOptions);
         case 'isHazardous':
           return this.getLabelFromOptions(value, this.hazardousOptions);
         case 'documentType':
@@ -969,6 +979,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Check for edit mode from query parameters
     this.loadRoleBasedSecuTypeOptions();
+    this.loadInstructionTypeOptions();
     this.route.queryParams.subscribe(params => {
       if (params['fromPage']) {
         this.fromPage = params['fromPage'];
@@ -1261,7 +1272,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               }
               const matchedOptions = field.options.filter((opt: any) => bookingServiceIds.includes(opt.value));
               // Sort matchedOptions by order from API
-              matchedOptions.sort((a: any, b: any) => {
+              matchedOptions?.sort((a: any, b: any) => {
                 const aIdx = bookingServiceIds.indexOf(a.value);
                 const bIdx = bookingServiceIds.indexOf(b.value);
                 return bookingServiceOrder[aIdx] - bookingServiceOrder[bIdx];
@@ -1710,6 +1721,83 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  onInstructionTypeahead(event: any): void {
+    this.loadInstructionTypeOptions(event?.filter ?? '');
+  }
+  loadInstructionTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'InstructionType' }
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+      .subscribe((response: any) => {
+        this.instructionOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue || 'Unknown',
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.instructionOptions = [];
+      });
+  }
+
+  onInstructionTypeChange(event: any){
+    this.instructionNameOptions=[];
+    this.loadInstructionNameTypeOptions('');
+  }
+
+  onInstructionNameChange(event: any){
+    this.tempInstructionForm.patchValue({description:event.value});
+  }
+
+  onInstructionnameTypeahead(event: any): void {
+    this.loadInstructionNameTypeOptions(event?.filter ?? '');
+  }
+  loadInstructionNameTypeOptions(searchTerm: string = ''): void {
+    const instructionType=this.tempInstructionForm.get('instructionType')?.value;
+
+    if(!instructionType){
+      this.instructionNameOptions=[];
+      return;
+    }
+
+    const selectedInstructionTypeid=this.instructionOptions.filter(item=>item.label===instructionType)[0]?.value;
+
+    if(!selectedInstructionTypeid){
+      this.instructionNameOptions=[];
+      return;
+    }
+
+    const endpoint = environment.baseUrl + this.endpoints.fetchInstructions; // Set this in your endpoints
+    const payload: any = {
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: {instructionTypeId: selectedInstructionTypeid}
+    };
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.postApi(endpoint, payload)
+      .subscribe((response: any) => {
+        this.instructionNameOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.name || 'Unknown',
+          value: item.id
+        }));
+      }, (error: any) => {
+        this.instructionNameOptions = [];
+      });
+  }
+
 
   loadRoleBasedSecuTypeOptions(): void {
     const endpoint = environment.baseUrl + this.endpoints.getRoleBasedDataSecurity; // Set this in your endpoints
@@ -1853,13 +1941,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     ];
 
     // Instruction options
-    this.instructionOptions = [
-      { label: 'Handle with Care', value: 'Handle with Care' },
-      { label: 'Keep Dry', value: 'Keep Dry' },
-      { label: 'This Side Up', value: 'This Side Up' },
-      { label: 'Fragile', value: 'Fragile' },
-      { label: 'Do Not Stack', value: 'Do Not Stack' }
-    ];
+    // this.instructionOptions = [
+    //   { label: 'Handle with Care', value: 'Handle with Care' },
+    //   { label: 'Keep Dry', value: 'Keep Dry' },
+    //   { label: 'This Side Up', value: 'This Side Up' },
+    //   { label: 'Fragile', value: 'Fragile' },
+    //   { label: 'Do Not Stack', value: 'Do Not Stack' }
+    // ];
 
     // Load consignor and consignee options
 
@@ -2113,16 +2201,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.editingInstructionIndex = index;
     // Dynamically set required validators for manual instructions
     this.setInstructionValidators();
+    this.loadInstructionNameTypeOptions();
   }
 
   saveInstruction(): void {
-    Object.keys(this.tempInstructionForm.controls).forEach(key => {
-      this.tempInstructionForm.get(key)?.markAsTouched();
-    });
+    // Object.keys(this.tempInstructionForm.controls).forEach(key => {
+    //   this.tempInstructionForm.get(key)?.markAsTouched();
+    // });
     // Dynamically set required validators for manual instructions
-    this.setInstructionValidators();
     if (this.tempInstructionForm.invalid) {
-      // Do not show a combined error, let the template show field errors
       return;
     }
     // Check for duplicate by all required fields
@@ -2135,13 +2222,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       instructionType: [], instructionName: [], description: [],
       isAutoPopulated: []
     };
+    this.setInstructionValidators();
     this.saveArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, this.editingInstructionIndex, validators, 'Instruction', 'editingInstructionIndex');
   }
 
-  /**
-   * Dynamically sets required validators for instructionType and instructionName
-   * Only required for manual instructions (isAutoPopulated: false)
-   */
   private setInstructionValidators(): void {
     const isManual = !this.tempInstructionForm.get('isAutoPopulated')?.value;
     if (isManual) {
@@ -3080,7 +3164,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           value: item.id || item.value,
           data: item
         }));
-        this.transportSubServiceIdOptions.forEach(item => item.JobMaster.sort((a: any, b: any) => a.sequence - b.sequence));
+        this.transportSubServiceIdOptions?.forEach(item => item?.JobMaster?.sort((a: any, b: any) => a.sequence - b.sequence));
       }, (error: any) => {
         this.transportSubServiceIdOptions = [];
       });
@@ -3273,8 +3357,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const subServiceName = subService.name || '';
       const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
       const selectedJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? allJobs : allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
-      selectedJobs.sort((a: any, b: any) => a.sequence - b.sequence);
-      selectedJobs.forEach((job: any, jobIdx: number) => {
+      selectedJobs?.sort((a: any, b: any) => a.sequence - b.sequence);
+      selectedJobs?.forEach((job: any, jobIdx: number) => {
         rows.push({
           id: rowId++,
           serviceName,
@@ -4186,6 +4270,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm.get('customerContractId')?.reset();
       this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
+      this.addChargetable();
     }
   }
 

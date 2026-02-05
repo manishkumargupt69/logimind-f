@@ -123,7 +123,7 @@
                 <label for="brDateTime">
                   Booking Request Date <span class="required" *ngIf="isFieldRequired('brDateTime')">*</span>
                 </label>
-                <p-datepicker id="brDateTime" formControlName="brDateTime" [disabled]="isReadOnly"
+                <p-datepicker id="brDateTime" (onSelect)="addChargetable()" formControlName="brDateTime" [disabled]="isReadOnly"
                   [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly" required
                   dateFormat="dd-M-yy" placeholder="System Date" class="w-full"
                   [style]="{'width':'100%'}"></p-datepicker>
@@ -1246,7 +1246,8 @@
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
                       </label>
                       <p-dropdown [options]="instructionOptions" [appendTo]="'body'" formControlName="instructionType"
-                        placeholder="Select Instruction Type" class="w-full" optionLabel="label" optionValue="value"
+                        placeholder="Select Instruction Type" [filter]="true" (onChange)="onInstructionTypeChange($event)"  (onFilter)="onInstructionTypeahead($event)"
+                        class="w-full" optionLabel="label" optionValue="label"
                         [showClear]="!isReadOnly"></p-dropdown>
                       <div class="error-message"
                         *ngIf="tempInstructionForm.get('instructionType')?.invalid && tempInstructionForm.get('instructionType')?.touched">
@@ -1259,8 +1260,10 @@
                         Instruction Name <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionName')">*</span>
                       </label>
-                      <input pInputText formControlName="instructionName" placeholder="Enter Instruction Name"
-                        class="w-full" />
+                      <p-dropdown [options]="instructionNameOptions" [appendTo]="'body'" formControlName="instructionName"
+                        placeholder="Select Instructions" [filter]="true" (onChange)="onInstructionNameChange($event)"  (onFilter)="onInstructionnameTypeahead($event)"
+                        class="w-full" optionLabel="label" optionValue="label"
+                        [showClear]="!isReadOnly"></p-dropdown>
                       <div class="error-message"
                         *ngIf="tempInstructionForm.get('instructionName')?.invalid && tempInstructionForm.get('instructionName')?.touched">
                         Instruction Name is required
@@ -1310,10 +1313,10 @@
                       <td>
                         <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
-                          (click)="editInstruction(i)" pTooltip="Edit Instruction"></button>
+                          (click)="editInstruction(i)"></button>
                         <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
-                          (click)="removeInstruction(i)" pTooltip="Delete Instruction"></button>
+                          (click)="removeInstruction(i)"></button>
                         <span *ngIf="instruction.get('isAutoPopulated')?.value" class="readonly-text">
                           <i class="pi pi-lock"></i> Read-only
                         </span>
@@ -1470,7 +1473,7 @@
               </div>
 
               <!-- Reusable File Upload Component -->
-              <app-file-upload [config]="fileUploadConfig" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+              <app-file-upload [config]="fileUploadConfig" [docType]="docType"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
                 (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
