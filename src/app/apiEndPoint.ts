@@ -849,9 +849,9 @@ export const DOCUMENT_TYPE_ENDPOINTS = {
     GET_DETAIL: `documentType/details-documentType`
 }
 export const TRANSACTION_ENDPOINTS = {
-    ADD: `transaction/add-transaction`,
-    GET_ALL: `transaction/search-transaction`,
-    UPDATE: `transaction/update-transaction`,
-    DELETE: `transaction/delete-transaction`,
-    GET_DETAIL: `transaction/details-transaction`
+    ADD: `transactionConfiguration/add-transactionConfiguration`,
+    GET_ALL: `transactionConfiguration/search-transactionConfiguration`,
+    UPDATE: `transactionConfiguration/update-transactionConfiguration`,
+    DELETE: `transactionConfiguration/delete-transactionConfiguration`,
+    GET_DETAIL: `transactionConfiguration/details-transactionConfiguration`
 }

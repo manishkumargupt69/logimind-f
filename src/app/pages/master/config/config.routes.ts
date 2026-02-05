@@ -271,12 +271,12 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'transaction',
-        data: { breadcrumb: 'Transaction' },
+        data: { breadcrumb: 'Transaction Configuration' },
         component: TransactionComponent
     },
     {
         path: 'transaction/transaction-form',
-        data: { breadcrumb: 'Transaction Form' },
+        data: { breadcrumb: 'Transaction Configuration Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     }
