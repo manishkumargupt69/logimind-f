@@ -17871,6 +17871,29 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'departmentId',
+              label: 'Department',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false,
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select department'
+            },
+            {
               name: 'processId',
               label: 'Process',
               colClass: 'col-span-3',
@@ -17882,7 +17905,8 @@ export class MasterFieldConfigService {
                 }
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
+                parentField: 'departmentId',
                 endpoint: 'process/search-process',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
@@ -17916,29 +17940,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. User Creation'
-            },
-            {
-              name: 'departmentId',
-              label: 'Department',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false,
-                }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'department/search-department',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              },
-              placeholder: 'select department'
             },
             {
               name: 'L1SupportPersonId',
