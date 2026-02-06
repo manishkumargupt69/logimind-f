@@ -188,7 +188,7 @@ export class SupportTicketFormComponent implements OnInit {
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
       remarks: [''],
-      problemTypeId: ['', Validators.required]
+      problemTypeId: ['']
     });
   }
 
