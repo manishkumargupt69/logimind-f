@@ -50,7 +50,7 @@
       </div>
 
       <!-- To Date Input -->
-      <div class="form-field col-span-3">
+      <div *ngIf="false" class="form-field col-span-3">
         <label for="toDate" class="block text-gray-700 font-medium mb-2">
           To Date <span class="text-red-500">*</span>
         </label>
@@ -72,7 +72,7 @@
           Status <span class="text-red-500">*</span>
         </label>
         <p-dropdown id="statusId" formControlName="statusId" [options]="statusOptions" optionLabel="label"
-          optionValue="value" filter="true" (onFilter)="onStatusDropdownTypeahead($event)" placeholder="Select status"
+          optionValue="value" filter="false" [readonly]="true" [disabled]="true" (onFilter)="onStatusDropdownTypeahead($event)" placeholder="Select status"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'"></p-dropdown>
         <div *ngIf="editForm.get('statusId')?.invalid && editForm.get('statusId')?.touched"
