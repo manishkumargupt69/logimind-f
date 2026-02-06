@@ -70,7 +70,7 @@
 
       <!-- Type Dropdown -->
       <div class="form-field col-span-3">
-        <label for="type" class="form-label">Type<span style="color: black">*</span></label>
+        <label for="type" class="form-label">Support Type<span style="color: black">*</span></label>
         <p-dropdown formControlName="type" [options]="typeOptions" [readonly]="isReadOnly" optionLabel="label"
           optionValue="value" placeholder="Select type" class="form-dropdown col-span-3" filter="true"
           [showClear]="true"></p-dropdown>
@@ -78,7 +78,7 @@
 
       <!-- Department -->
       <div class="form-field col-span-3">
-        <label for="departmentId" class="form-label">Department <span style="color: black">*</span></label>
+        <label for="departmentId" class="form-label">Concern Department <span style="color: black">*</span></label>
         <p-dropdown formControlName="departmentId" [options]="departmentOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Department" class="form-dropdown col-span-3"
           (onFilter)="onDepartmentDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
