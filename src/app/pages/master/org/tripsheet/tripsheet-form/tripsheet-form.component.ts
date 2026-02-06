@@ -62,7 +62,7 @@ export class TripsheetFormComponent {
       vehicleId: [null, Validators.required],
       driverId: [null, Validators.required],
       fromDate: [null, Validators.required],
-      toDate: [null, Validators.required],
+      toDate: [null],
       statusId: [null, Validators.required],
       shipPointId: [null, Validators.required],
     });
@@ -192,6 +192,10 @@ export class TripsheetFormComponent {
         label: item.codeValue,
         value: item.id
       }));
+      const statusId=this.statusOptions?.find(s=>s?.label==='Created')?.value;
+      if(statusId && !this.editForm.controls['statusId'].value){
+        this.editForm.controls['statusId']?.setValue(statusId);
+      }
     });
   }
 
