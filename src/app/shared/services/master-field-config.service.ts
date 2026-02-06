@@ -18194,7 +18194,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-
     if (master === 'api') {
       return [
         {
@@ -18386,52 +18385,114 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter API URL'
                     },
                     {
-                      name: 'method',
-                      label: 'Method',
+                      name: 'fullUrl',
+                      label: 'Full URL',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
                         editable: true,
                         validations: {
-                          required: true
+                          required: false
                         }
                       },
-                      placeholder: 'e.g: GET'
+                      placeholder: 'e.g. https://api.example.com/api/v1/ticket/add-ticket',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'method',
+                      label: 'Method',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        },
+                      },
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'GET', value: 'GET' },
+                          { label: 'POST', value: 'POST' },
+                          { label: 'PUT', value: 'PUT' },
+                          { label: 'DELETE', value: 'DELETE' },
+                          { label: 'PATCH', value: 'PATCH' },
+                          { label: 'HEAD', value: 'HEAD' },
+                          { label: 'OPTIONS', value: 'OPTIONS' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select Method'
                     },
                     {
                       name: 'requestType',
                       label: 'Request Type',
                       colClass: 'col-span-3',
-                      type: 'text',
+                      type: 'select',
                       config: {
                         editable: true,
                         validations: {
                           required: true
                         }
                       },
-                      placeholder: 'e.g: JSON'
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'JSON', value: 'JSON' },
+                          { label: 'Form Data', value: 'FORM_DATA' },
+                          { label: 'URL Encoded', value: 'URL_ENCODED' },
+                          { label: 'XML', value: 'XML' },
+                          { label: 'Text', value: 'TEXT' },
+                          { label: 'Binary', value: 'BINARY' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select Request Type'
                     },
                     {
                       name: 'responseType',
                       label: 'Response Type',
                       colClass: 'col-span-3',
-                      type: 'text',
+                      type: 'select',
                       config: {
+                        type: 'static',
                         editable: true,
                         validations: {
                           required: true
                         }
                       },
-                      placeholder: 'e.g: JSON'
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'JSON', value: 'JSON' },
+                          { label: 'XML', value: 'XML' },
+                          { label: 'Text', value: 'TEXT' },
+                          { label: 'HTML', value: 'HTML' },
+                          { label: 'Binary', value: 'BINARY' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select Response Type'
                     },
                     {
                       name: 'category',
                       label: 'Category',
                       colClass: 'col-span-3',
                       type: 'text',
-                      validations: { required: true },
-                      errorMessages: { required: 'Category is required' },
-                      placeholder: 'Enter category',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      errorMessages: {
+                        required: 'Category is required'
+                      },
+                      placeholder: 'e.g. CRUD, Report, Integration',
+                      specialCase: '.,;-_/:"()'
                     },
                     {
                       name: 'description',
@@ -18441,7 +18502,383 @@ export class MasterFieldConfigService {
                       config: {
                         editable: true,
                       },
-                      placeholder: 'Enter Description'
+                      placeholder: 'Enter Description',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'requiresAuth',
+                      label: 'Requires Auth',
+                      colClass: 'col-span-2',
+                      type: 'checkbox',
+                      defaultValue: true,
+                      config: {
+                        editable: true
+                      }
+                    },
+                    {
+                      name: 'authType',
+                      label: 'Auth Type',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'Bearer', value: 'BEARER' },
+                          { label: 'Basic', value: 'BASIC' },
+                          { label: 'API Key', value: 'API_KEY' },
+                          { label: 'OAuth2', value: 'OAUTH2' },
+                          { label: 'JWT', value: 'JWT' },
+                          { label: 'None', value: 'NONE' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select Auth Type'
+                    },
+                    {
+                      name: 'tokenRequired',
+                      label: 'Token Required',
+                      colClass: 'col-span-2',
+                      type: 'checkbox',
+                      defaultValue: true,
+                      config: {
+                        editable: true
+                      }
+                    },
+                    {
+                      name: 'requestSchema',
+                      label: 'Request Schema',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      specialCase: '.,;-_/:"()',
+                      placeholder: 'Enter JSON schema or example'
+                    },
+                    {
+                      name: 'responseSchema',
+                      label: 'Response Schema',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Enter JSON schema or example',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'requestExample',
+                      label: 'Request Example',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Sample request payload',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'responseExample',
+                      label: 'Response Example',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Sample response payload',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'requiredHeaders',
+                      label: 'Required Headers',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      specialCase: '.,;-_/:"()',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'JSON array of required headers'
+                    },
+                    {
+                      name: 'optionalHeaders',
+                      label: 'Optional Headers',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'JSON array of optional headers'
+                    },
+                    {
+                      name: 'pathParams',
+                      label: 'Path Parameters',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'JSON array of path parameters'
+                    },
+                    {
+                      name: 'queryParams',
+                      label: 'Query Parameters',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'JSON array of query parameters'
+                    },
+                    {
+                      name: 'swaggerPath',
+                      label: 'Swagger Path',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Enter Swagger path'
+                    },
+                    {
+                      name: 'documentationUrl',
+                      label: 'Documentation URL',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Enter documentation URL'
+                    },
+                    {
+                      name: 'tags',
+                      label: 'Tags',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'JSON array of tags'
+                    },
+                    {
+                      name: 'rateLimit',
+                      label: 'Rate Limit (req/min)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Requests per minute'
+                    },
+                    {
+                      name: 'rateLimitWindow',
+                      label: 'Rate Limit Window (sec)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Window in seconds'
+                    },
+                    {
+                      name: 'isDeprecated',
+                      label: 'Is Deprecated',
+                      colClass: 'col-span-2',
+                      type: 'checkbox',
+                      defaultValue: false,
+                      config: {
+                        editable: true
+                      }
+                    },
+                    {
+                      name: 'replacedBy',
+                      label: 'Replaced By',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'API ID that replaces this',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'version',
+                      label: 'API Version',
+                      colClass: 'col-span-2',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'e.g. v1, v2',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    // Performance
+                    {
+                      name: 'avgResponseTime',
+                      label: 'Avg Response Time (ms)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Average response time'
+                    },
+                    {
+                      name: 'maxResponseTime',
+                      label: 'Max Response Time (ms)',
+                      colClass: 'col-span-3',
+                      type: 'number',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Max acceptable response time'
+                    },
+                    {
+                      name: 'testUrl',
+                      label: 'Test URL',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Enter test URL',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'testToken',
+                      label: 'Test Token',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Enter test token',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'testStatus',
+                      label: 'Test Status',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'Passed', value: 'PASSED' },
+                          { label: 'Failed', value: 'FAILED' },
+                          { label: 'Pending', value: 'PENDING' },
+                          { label: 'Skipped', value: 'SKIPPED' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select test status'
+                    },
+                    {
+                      name: 'allowedRoles',
+                      label: 'Allowed Roles',
+                      colClass: 'col-span-4',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'JSON array of roles',
+                      specialCase: '.,;-_/:"()'
+                    },
+                    {
+                      name: 'isPublic',
+                      label: 'Is Public',
+                      colClass: 'col-span-2',
+                      type: 'checkbox',
+                      defaultValue: false,
+                      config: {
+                        editable: true
+                      }
+                    },
+                    {
+                      name: 'remarks',
+                      label: 'Remarks',
+                      colClass: 'col-span-6',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: false
+                        }
+                      },
+                      placeholder: 'Additional remarks',
+                      specialCase: '.,;-_/:"()'
                     }
                   ],
                   defaultData: [],
@@ -18458,7 +18895,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-
     if (master === 'problem-type') {
       return [
         {
