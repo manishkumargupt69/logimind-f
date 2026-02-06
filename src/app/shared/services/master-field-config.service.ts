@@ -17872,7 +17872,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'departmentId',
-              label: 'Department',
+              label: 'Concern Department',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
