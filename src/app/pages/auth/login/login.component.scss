@@ -7,155 +7,91 @@
 .login-container {
   min-height: 100vh;
   width: 100vw;
-  background: url('public/images/SaaS Login Page Background Image.png') center center/cover no-repeat;
+  background: url('public/images/loginBackground.png') no-repeat;
+  background-size: 100% 100%;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 2rem;
 }
 
 .login-form-container {
-  background: linear-gradient(120deg, rgba(102,126,234,0.10) 0%, rgba(255,255,255,0.85) 80%);
-  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.10);
+  // background: linear-gradient(120deg, rgba(102, 126, 234, 0.10) 0%, rgba(255, 255, 255, 0.85) 80%);
+  background: transparent;
+  // box-shadow: 0 8px 32px rgba(102, 126, 234, 0.10);
   border-radius: 20px;
-  padding: 0.75rem 1.75rem;
+  padding: 2rem 1.5rem;
   width: 100%;
-  max-width: 450px;
+  max-width: 420px;
   position: relative;
   z-index: 1;
-  animation: fadeIn 0.2s ease-out 0.1s both;
+  animation: fadeIn 0.3s ease-out;
   display: flex;
   flex-direction: column;
+  // border: 3px solid rgba(102, 126, 234, 0.2);
+  margin: 6rem 6rem 2rem 1rem;
 }
 
-.form-header {
-  margin-bottom: 1.5rem;
-  text-align: center;
-
-  .title {
-    font-size: 32px;
-    font-weight: 700;
-    color: #ffffff;
-    margin-bottom: 0.5rem;
-    animation: fadeInDown 0.2s ease-out 0.15s both;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-  }
-
-  .subtitle {
-    font-size: 15px;
-    color: #718096;
-    font-weight: 400;
-    animation: fadeInDown 0.2s ease-out 0.18s both;
-  }
-}
-
-// Login Tabs
+// Login Tabs - More compact
 .login-tabs {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
   background: #f8f9fa;
-  padding: 0.4rem;
-  border-radius: 14px;
+  padding: 0.35rem;
+  border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  animation: fadeInDown 0.2s ease-out 0.2s both;
 }
 
 .tab-btn {
   flex: 1;
-  padding: 0.875rem 1rem;
+  padding: 0.65rem 0.5rem;
   border: none;
   background: transparent;
   color: #4a5568;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  border-radius: 11px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  position: relative;
-  overflow: hidden;
+  gap: 0.4rem;
 
   i {
-    font-size: 16px;
-    transition: transform 0.15s ease;
-  }
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(102, 126, 234, 0.1);
-    transform: translate(-50%, -50%);
-    transition: width 0.3s, height 0.3s;
+    font-size: 15px;
   }
 
   &:hover {
     background: #e8eaf6;
-    transform: translateY(-2px);
-
-    i {
-      transform: scale(1.1);
-    }
-  }
-
-  &:active::before {
-    width: 300px;
-    height: 300px;
   }
 
   &.active {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: #ffffff;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-    transform: translateY(-2px);
-
-    i {
-      animation: iconBounce 0.3s ease;
-    }
+    box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
   }
 }
 
-// Form Fields
+// Form Fields - More compact
 .form-fields {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  animation: fadeInUp 0.2s ease-out both;
-
-  &:nth-child(1) {
-    animation-delay: 0.22s;
-  }
-
-  &:nth-child(2) {
-    animation-delay: 0.24s;
-  }
-
-  &:nth-child(3) {
-    animation-delay: 0.26s;
-  }
+  gap: 0.2rem;
 }
 
 .input-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #2d3748;
-  margin-bottom: 0.25rem;
-  transition: color 0.15s ease;
+  margin-bottom: 0.15rem;
 }
 
 .input-wrapper {
@@ -165,68 +101,55 @@
 
   .input-icon {
     position: absolute;
-    left: 16px;
+    left: 12px;
     top: 50%;
     transform: translateY(-50%);
     color: #a0aec0;
-    font-size: 18px;
+    font-size: 16px;
     z-index: 2;
     pointer-events: none;
-    transition: all 0.15s ease;
+    transition: all 0.2s ease;
   }
 }
 
 .input {
   width: 100%;
-  padding: 0.875rem 0.875rem 0.875rem 3rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 15px;
+  padding: 0.5rem 0.5rem 0.5rem 2.5rem;
+  border: 2px solid #637388;
+  border-radius: 30px;
+  font-size: 16px;
   outline: none;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  background: #ffffff;
+  transition: all 0.2s ease;
+  background: transparent;
   font-family: inherit;
-  color: #2d3748;
+  color: #000;
 
   &::placeholder {
-    color: #cbd5e0;
-    transition: color 0.15s ease;
+    color: #9299a0;
+    font-size: 13px;
   }
 
   &:focus {
     border-color: #667eea;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-    transform: translateY(-2px);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 
-    & ~ .input-icon {
+    &~.input-icon {
       color: #667eea;
-      transform: translateY(-50%) scale(1.1);
-    }
-
-    &::placeholder {
-      color: #a0aec0;
     }
   }
 
   &.input-error {
     border-color: #e53e3e;
-    animation: shakeError 0.3s ease;
 
     &:focus {
-      box-shadow: 0 0 0 4px rgba(229, 62, 62, 0.1);
+      box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
     }
-  }
-
-  &:disabled {
-    background-color: #f7fafc;
-    cursor: not-allowed;
-    opacity: 0.7;
   }
 }
 
 .toggle-password {
   position: absolute;
-  right: 16px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   background: none;
@@ -234,88 +157,66 @@
   padding: 0;
   cursor: pointer;
   color: #a0aec0;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
   z-index: 2;
 
   i {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   &:hover {
     color: #667eea;
-    transform: translateY(-50%) scale(1.1);
-  }
-
-  &:active {
-    transform: translateY(-50%) scale(0.95);
   }
 }
 
 .error-message {
-  font-size: 13px;
+  font-size: 12px;
   color: #e53e3e;
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   display: block;
-  animation: slideDown 0.15s ease;
 }
 
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: -0.5rem;
-  animation: fadeIn 0.2s ease-out 0.28s both;
+  margin-top: -0.3rem;
+  margin-bottom: 0.3rem;
 }
 
 .forgot-link {
-  font-size: 14px;
+  font-size: 10px;
   color: #667eea;
   text-decoration: none;
   font-weight: 600;
-  transition: all 0.15s ease;
-  position: relative;
+  transition: all 0.2s ease;
   cursor: pointer;
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-    transition: width 0.15s ease;
-  }
 
   &:hover {
     color: #764ba2;
-
-    &::after {
-      width: 100%;
-    }
+    text-decoration: underline;
   }
 }
 
-// ============= OTP BOXES STYLES =============
+// OTP BOXES - More compact
 .otp-boxes-container {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
-  margin: 12px 0;
+  margin: 0.5rem 0;
 }
 
 .otp-box {
-  width: 52px;
-  height: 58px;
+  width: 40px;
+  height: 4px;
   text-align: center;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
   border: 2px solid #e2e8f0;
   border-radius: 10px;
   outline: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
   background: #ffffff;
   color: #2d3748;
-  caret-color: #667eea;
 
   &:focus {
     border-color: #667eea;
@@ -323,208 +224,146 @@
     transform: scale(1.05);
   }
 
-  &:hover {
-    border-color: #a0aec0;
-  }
-
   &.otp-box-error {
     border-color: #e53e3e;
     background-color: #fff5f5;
   }
-
-  &.otp-box-error:focus {
-    border-color: #e53e3e;
-    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15);
-  }
 }
 
-// ============= MPIN BOXES STYLES =============
+// MPIN BOXES - More compact
 .mpin-boxes-container {
   display: flex;
-  gap: 14px;
-  justify-content: center;
-  margin: 0;
+  gap: 10px;
+  justify-content: flex-start;
+  margin: 0.5rem 0;
 }
 
 .mpin-box {
-  width: 64px;
-  height: 64px;
+  width: 30px;
+  height: 40px;
   text-align: center;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   border: 2px solid #e2e8f0;
   border-radius: 12px;
   outline: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  background: #ffffff;
-  color: #2d3748;
-  caret-color: #667eea;
+  transition: all 0.2s ease;
+  background: transparent;
+  color: #000;
 
   &:focus {
     border-color: #667eea;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
     transform: scale(1.05);
-  }
-
-  &:hover {
-    border-color: #a0aec0;
   }
 
   &.mpin-box-error {
     border-color: #e53e3e;
     background-color: #fff5f5;
   }
-
-  &.mpin-box-error:focus {
-    border-color: #e53e3e;
-    box-shadow: 0 0 0 4px rgba(229, 62, 62, 0.15);
-  }
 }
 
 .mpin-actions {
   display: flex;
-  justify-content: center;
-  margin-top: 8px;
+  justify-content: flex-start;
+  margin-top: 0rem;
 }
 
 .toggle-mpin-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   background: none;
   border: none;
-  padding: 3px 6px;
+  padding: 0.3rem 0.5rem;
   cursor: pointer;
   color: #667eea;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 6px;
   transition: all 0.2s ease;
 
   i {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   &:hover {
     background: rgba(102, 126, 234, 0.1);
-    color: #764ba2;
-  }
-
-  &:active {
-    transform: scale(0.95);
   }
 }
 
-// OTP Timer and Resend
+// OTP Timer
 .resend-wrapper {
   display: flex;
   justify-content: center;
-  margin-top: 12px;
-  animation: fadeIn 0.15s ease;
+  margin-top: 0.75rem;
 }
 
 .timer-text {
-  font-size: 13px;
+  font-size: 12px;
   color: #718096;
   font-weight: 500;
 }
 
 .resend-link {
-  font-size: 14px;
+  font-size: 13px;
   color: #667eea;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.15s ease;
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-    transition: width 0.15s ease;
-  }
+  transition: all 0.2s ease;
 
   &:hover {
     color: #764ba2;
-
-    &::after {
-      width: 100%;
-    }
+    text-decoration: underline;
   }
 }
 
-// Login Button
+// Login Button - More compact
 .login-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  // background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2D7FC2;
   color: white;
   font-weight: 600;
-  padding: 1rem;
-  border-radius: 12px;
+  padding: 0.5rem 0.5rem;
+  border-radius: 20px;
   border: none;
   cursor: pointer;
   width: 100%;
-  font-size: 16px;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
-  position: relative;
-  overflow: hidden;
-  animation: fadeInUp 0.2s ease-out 0.3s both;
-  margin-top: 0.5rem;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
-    transform: translate(-50%, -50%);
-    transition: width 0.3s, height 0.3s;
-  }
+  font-size: 15px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  margin-top: 0rem;
 
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
   }
 
   &:active {
-    transform: translateY(-1px);
-
-    &::before {
-      width: 300px;
-      height: 300px;
-    }
+    transform: translateY(0);
   }
 
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    transform: none;
   }
 
   i {
-    font-size: 18px;
+    font-size: 16px;
     animation: spin 1s linear infinite;
   }
 }
 
-// Footer
+// Footer - More compact
 .login-footer {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 2px solid rgba(240, 240, 240, 0.6);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid rgba(10, 8, 8, 0.6);
   text-align: center;
-  animation: fadeIn 0.2s ease-out 0.32s both;
 
   p {
-    font-size: 13px;
+    font-size: 12px;
     color: #718096;
     margin: 0;
 
@@ -538,85 +377,16 @@
   }
 }
 
-// Keyframe Animations
+// Animations
 @keyframes fadeIn {
   from {
     opacity: 0;
+    transform: scale(0.95);
   }
 
   to {
     opacity: 1;
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    max-height: 0;
-  }
-
-  to {
-    opacity: 1;
-    max-height: 50px;
-  }
-}
-
-@keyframes shakeError {
-
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  10%,
-  30%,
-  50%,
-  70%,
-  90% {
-    transform: translateX(-5px);
-  }
-
-  20%,
-  40%,
-  60%,
-  80% {
-    transform: translateX(5px);
-  }
-}
-
-@keyframes iconBounce {
-
-  0%,
-  100% {
     transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.2);
   }
 }
 
@@ -632,160 +402,45 @@
 
 // ============= RESPONSIVE DESIGN =============
 
-// Large Desktop
 @media (max-width: 1440px) {
   .login-form-container {
-    max-width: 440px;
+    max-width: 400px;
   }
 }
 
-// Desktop
 @media (max-width: 1200px) {
   .login-container {
-    padding: 1.5rem;
+    padding: 2rem 3rem;
   }
 
   .login-form-container {
-    max-width: 420px;
-    padding: 1.75rem 1.5rem;
-  }
-
-  .form-header .title {
-    font-size: 30px;
+    max-width: 380px;
   }
 }
 
-// Tablet Landscape
 @media (max-width: 1024px) {
   .login-container {
-    padding: 1.25rem;
-  }
-
-  .login-form-container {
-    max-width: 400px;
-    padding: 1.75rem 1.5rem;
-  }
-
-  .form-header .title {
-    font-size: 28px;
-  }
-
-  .otp-box {
-    width: 50px;
-    height: 56px;
-    font-size: 22px;
-  }
-
-  .mpin-box {
-    width: 60px;
-    height: 60px;
-    font-size: 26px;
+    padding: 2rem;
   }
 }
 
-// Tablet Portrait
 @media (max-width: 768px) {
   .login-container {
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: 1.5rem;
   }
 
   .login-form-container {
-    padding: 1.5rem 1.25rem;
     max-width: 100%;
     width: 100%;
-  }
-
-  .form-header {
-    margin-bottom: 1.25rem;
-
-    .title {
-      font-size: 26px;
-    }
-
-    .subtitle {
-      font-size: 14px;
-    }
-  }
-
-  .login-tabs {
-    padding: 0.375rem;
-    gap: 0.375rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .tab-btn {
-    padding: 0.75rem 0.75rem;
-    font-size: 13px;
-
-    i {
-      font-size: 14px;
-    }
-  }
-
-  .form-fields {
-    gap: 1.35rem;
-  }
-
-  // Responsive OTP boxes
-  .otp-box {
-    width: 46px;
-    height: 52px;
-    font-size: 20px;
-  }
-
-  .otp-boxes-container {
-    gap: 8px;
-  }
-
-  // Responsive MPIN boxes
-  .mpin-box {
-    width: 56px;
-    height: 56px;
-    font-size: 24px;
-  }
-
-  .mpin-boxes-container {
-    gap: 10px;
-  }
-}
-
-// Mobile Landscape / Large Phone
-@media (max-width: 640px) {
-  .login-container {
-    padding: 0.75rem;
-  }
-
-  .login-form-container {
-    padding: 1.35rem 1.1rem;
-    border-radius: 16px;
-  }
-
-  .form-header {
-    margin-bottom: 1.1rem;
-
-    .title {
-      font-size: 24px;
-    }
-  }
-
-  .login-tabs {
-    margin-bottom: 1.1rem;
-  }
-
-  .form-fields {
-    gap: 1.2rem;
+    padding: 1.75rem 1.35rem;
   }
 
   .otp-box {
-    width: 42px;
+    width: 44px;
     height: 48px;
-    font-size: 19px;
-  }
-
-  .otp-boxes-container {
-    gap: 7px;
+    font-size: 20px;
   }
 
   .mpin-box {
@@ -793,189 +448,101 @@
     height: 52px;
     font-size: 22px;
   }
-
-  .mpin-boxes-container {
-    gap: 9px;
-  }
 }
 
-// Mobile Portrait
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .login-container {
-    padding: 0.5rem;
+    padding: 1rem;
   }
 
   .login-form-container {
-    padding: 1.25rem 1rem;
-    border-radius: 16px;
-  }
-
-  .form-header {
-    margin-bottom: 1rem;
-
-    .title {
-      font-size: 22px;
-    }
-
-    .subtitle {
-      font-size: 13px;
-    }
-  }
-
-  .login-tabs {
-    margin-bottom: 1rem;
-    padding: 0.3rem;
+    padding: 1.5rem 1.2rem;
   }
 
   .tab-btn {
-    flex-direction: column;
-    padding: 0.625rem 0.5rem;
-    gap: 0.35rem;
-
-    span {
-      font-size: 11.5px;
-    }
+    padding: 0.6rem 0.4rem;
+    font-size: 12px;
+    gap: 0.3rem;
 
     i {
-      font-size: 15px;
-    }
-  }
-
-  .form-fields {
-    gap: 0.1rem;
-  }
-
-  .input {
-    font-size: 16px; // Prevents zoom on iOS
-    padding: 0.85rem 0.85rem 0.85rem 2.75rem;
-  }
-
-  .input-wrapper .input-icon {
-    left: 14px;
-    font-size: 16px;
-  }
-
-  .toggle-password {
-    right: 14px;
-
-    i {
-      font-size: 18px;
-    }
-  }
-
-  // Smaller OTP boxes for mobile
-  .otp-box {
-    width: 40px;
-    height: 46px;
-    font-size: 18px;
-    border-radius: 8px;
-  }
-
-  .otp-boxes-container {
-    gap: 6px;
-  }
-
-  // Smaller MPIN boxes for mobile
-  .mpin-box {
-    width: 50px;
-    height: 50px;
-    font-size: 20px;
-    border-radius: 10px;
-  }
-
-  .mpin-boxes-container {
-    gap: 8px;
-  }
-
-  .login-btn {
-    padding: 0.95rem;
-    font-size: 15px;
-  }
-
-  .login-footer {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-
-    p {
-      font-size: 12px;
+      font-size: 14px;
     }
   }
 }
 
-// Small Mobile
-@media (max-width: 360px) {
-  .login-form-container {
-    padding: 1.1rem 0.9rem;
-  }
-
-  .form-header .title {
-    font-size: 20px;
-  }
-
-  .tab-btn span {
-    font-size: 11px;
-  }
-
-  // Even smaller boxes for very small screens
-  .otp-box {
-    width: 36px;
-    height: 42px;
-    font-size: 16px;
-  }
-
-  .otp-boxes-container {
-    gap: 5px;
-  }
-
-  .mpin-box {
-    width: 46px;
-    height: 46px;
-    font-size: 18px;
-  }
-
-  .mpin-boxes-container {
-    gap: 6px;
-  }
-}
-
-// Landscape mode for mobile
-@media (max-height: 600px) and (orientation: landscape) {
+@media (max-width: 480px) {
   .login-container {
     padding: 0.75rem;
   }
 
   .login-form-container {
-    padding: 1rem 1.25rem;
-    max-width: 500px;
+    padding: 1.35rem 1rem;
+    border-radius: 20px;
   }
 
-  .form-header {
-    margin-bottom: 0.75rem;
+  .tab-btn {
+    flex-direction: column;
+    padding: 0.55rem 0.35rem;
+    gap: 0.25rem;
 
-    .title {
-      font-size: 22px;
+    span {
+      font-size: 11px;
     }
 
-    .subtitle {
-      font-size: 12px;
+    i {
+      font-size: 13px;
     }
   }
 
-  .login-tabs {
-    margin-bottom: 0.75rem;
+  .input {
+    font-size: 16px; // Prevents zoom on iOS
+    padding: 0.65rem 0.7rem 0.65rem 2.3rem;
   }
 
-  .form-fields {
-    gap: 1rem;
+  .input-wrapper .input-icon {
+    left: 10px;
+    font-size: 15px;
   }
 
-  .login-footer {
-    margin-top: 1rem;
-    padding-top: 1rem;
+  .otp-box {
+    width: 40px;
+    height: 44px;
+    font-size: 18px;
+  }
+
+  .mpin-box {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+
+  .login-btn {
+    padding: 0.75rem;
+    font-size: 14px;
   }
 }
 
-// Reduced motion for accessibility
+@media (max-width: 360px) {
+  .login-form-container {
+    padding: 1.2rem 0.85rem;
+  }
+
+  .otp-box {
+    width: 36px;
+    height: 40px;
+    font-size: 16px;
+    gap: 6px;
+  }
+
+  .mpin-box {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+    gap: 8px;
+  }
+}
+
+// Accessibility
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -987,7 +554,6 @@
   }
 }
 
-// High contrast mode
 @media (prefers-contrast: high) {
   .input {
     border-width: 3px;
