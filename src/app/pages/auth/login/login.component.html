@@ -1,5 +1,5 @@
  <div class="login-container">
-    <div class="image-overlay"></div>
+    <!-- <div class="image-overlay"></div>
     <div *ngIf="false" class="brand-content">
       <div class="brand-logo">
         <img *ngIf="false" src="images/logimind-log.png" alt="LOGIMIND" />
@@ -7,13 +7,10 @@
       <h1 class="brand-name">LOGIMIND</h1>
       <p class="brand-tagline">Logistics Management System</p>
       <p class="brand-description">Streamline your supply chain operations with intelligent logistics solutions</p>
-    </div>
+    </div> -->
 
   <!-- Right Side - Login Form -->
     <div class="login-form-container">
-      <div class="form-header">
-        <h2 class="title">LOGIMIND</h2>
-      </div>
 
       <!-- Login Method Tabs -->
       <div class="login-tabs">
@@ -57,7 +54,7 @@
                 [ngClass]="{'input-error': (submitted || loginFormControl['emailId'].touched) && loginFormControl['emailId'].invalid}"
                 type="text"
                 formControlName="emailId"
-                placeholder="Enter your user ID, email or mobile number"
+                placeholder="Enter user ID or email"
                 id="userIdInput"
                 (focus)="onFocusEvent('userIdInput')"
               />
@@ -77,7 +74,7 @@
                 [type]="!show ? 'password' : 'text'"
                 class="input"
                 formControlName="password"
-                placeholder="Enter your password"
+                placeholder="Enter password"
                 id="exampleInputPassword1"
                 (focus)="onFocusEvent('exampleInputPassword1')"
                 (keydown.enter)="onLogin(); show=false"
@@ -120,7 +117,7 @@
                 [ngClass]="{'input-error': (otpSubmitted || otpFormControl['mobile'].touched) && otpFormControl['mobile'].invalid}"
                 type="number"
                 formControlName="mobile"
-                placeholder="Enter your mobile number"
+                placeholder="Enter mobile number"
                 maxlength="10"
                 [disabled]="otpSent"
               />
@@ -191,7 +188,7 @@
                 [ngClass]="{'input-error': (mpinSubmitted || mpinFormControl['userId'].touched) && mpinFormControl['userId'].invalid}"
                 type="text"
                 formControlName="userId"
-                placeholder="Enter your user ID, email or mobile number"
+                placeholder="Enter user ID or email"
               />
             </div>
             <span class="error-message" *ngIf="(mpinSubmitted || mpinFormControl['userId'].touched) && mpinFormControl['userId'].invalid">
