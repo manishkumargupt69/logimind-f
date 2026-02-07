@@ -216,7 +216,6 @@
                 inputmode="numeric"
                 pattern="[0-9]*"
               />
-            </div>
             <div class="mpin-actions">
               <button
                 type="button"
@@ -226,6 +225,7 @@
                 <i [class]="showMpin ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
                 <span>{{ showMpin ? 'Hide' : 'Show' }} MPIN</span>
               </button>
+            </div>              
             </div>
             <span class="error-message" *ngIf="mpinSubmitted && !isMpinComplete()">
               Please enter complete MPIN
