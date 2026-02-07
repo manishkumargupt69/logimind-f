@@ -100,11 +100,11 @@
                                     "maximumError": "1mb"
                                 }
                             ],
-                            "outputHashing": "all",
+                            "outputHashing": "none",
                             "optimization": false,
                             "sourceMap": true,
-                            "namedChunks": false,
-                            "extractLicenses": true,
+                            "namedChunks": true,
+                            "extractLicenses": false,
                             "fileReplacements": [
                                 {
                                     "replace": "src/environment/environment.ts",
