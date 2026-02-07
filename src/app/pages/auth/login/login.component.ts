@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -7,12 +7,12 @@ import { AuthService } from '../auth.service';
 import { LOGIN_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass, NgIf, NgFor } from '@angular/common';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass],
+  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor],
   providers: [ConfirmationService, MessageService],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
@@ -43,12 +43,22 @@ export class Login implements OnDestroy {
   otpSubmitted = false;
   mpinSubmitted = false;
   isLoading = false;
-  year=new Date().getFullYear();
+  year = new Date().getFullYear();
 
   // OTP specific
   otpSent = false;
   otpTimer = 0;
   private otpTimerInterval: any;
+
+  // OTP Boxes (6 digits)
+  otpBoxes = Array(6).fill('');
+  otpValue: string[] = ['', '', '', '', '', ''];
+  @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>;
+
+  // MPIN Boxes (4 digits)
+  mpinBoxes = Array(4).fill('');
+  mpinValue: string[] = ['', '', '', ''];
+  @ViewChildren('mpinInput') mpinInputs!: QueryList<ElementRef>;
 
   initializeForms() {
     // Password login form
@@ -66,7 +76,7 @@ export class Login implements OnDestroy {
     // MPIN login form
     this.mpinForm = this.fb.group({
       userId: ['', [Validators.required]],
-      mpin: ['', [Validators.required, Validators.pattern(/^\d{4,6}$/)]]
+      mpin: ['']
     });
   }
 
@@ -98,6 +108,8 @@ export class Login implements OnDestroy {
     this.otpForm.reset();
     this.mpinForm.reset();
     this.clearOtpTimer();
+    this.resetOtpBoxes();
+    this.resetMpinBoxes();
   }
 
   onFocusEvent(inputFieldId: string) {
@@ -112,17 +124,209 @@ export class Login implements OnDestroy {
     this.showMpin = !this.showMpin;
   }
 
+  // ============= OTP BOX METHODS =============
+  onOtpInput(event: any, index: number) {
+    const input = event.target;
+    const value = input.value;
+
+    // Allow only numbers
+    if (!/^\d*$/.test(value)) {
+      this.otpValue[index] = '';
+      input.value = '';
+      return;
+    }
+
+    // Move to next input if value is entered
+    if (value && index < 5) {
+      const nextInput = this.otpInputs.toArray()[index + 1];
+      if (nextInput) {
+        nextInput.nativeElement.focus();
+      }
+    }
+
+    // Update form control with complete OTP
+    this.updateOtpFormControl();
+  }
+
+  onOtpKeydown(event: KeyboardEvent, index: number) {
+    const input = event.target as HTMLInputElement;
+
+    // Handle backspace
+    if (event.key === 'Backspace') {
+      if (!input.value && index > 0) {
+        const prevInput = this.otpInputs.toArray()[index - 1];
+        if (prevInput) {
+          prevInput.nativeElement.focus();
+        }
+      }
+    }
+
+    // Handle arrow keys
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      const prevInput = this.otpInputs.toArray()[index - 1];
+      if (prevInput) {
+        prevInput.nativeElement.focus();
+      }
+    }
+
+    if (event.key === 'ArrowRight' && index < 5) {
+      event.preventDefault();
+      const nextInput = this.otpInputs.toArray()[index + 1];
+      if (nextInput) {
+        nextInput.nativeElement.focus();
+      }
+    }
+  }
+
+  onOtpPaste(event: ClipboardEvent) {
+    event.preventDefault();
+    const pastedData = event.clipboardData?.getData('text') || '';
+    const digits = pastedData.replace(/\D/g, '').slice(0, 6);
+
+    for (let i = 0; i < digits.length; i++) {
+      this.otpValue[i] = digits[i];
+    }
+
+    const nextEmptyIndex = digits.length < 6 ? digits.length : 5;
+    const nextInput = this.otpInputs.toArray()[nextEmptyIndex];
+    if (nextInput) {
+      nextInput.nativeElement.focus();
+    }
+
+    this.updateOtpFormControl();
+  }
+
+  updateOtpFormControl() {
+    const completeOtp = this.otpValue.join('');
+    this.otpForm.patchValue({ otp: completeOtp });
+  }
+
+  isOtpComplete(): boolean {
+    return this.otpValue.every(digit => digit !== '');
+  }
+
+  getOtpValue(): string {
+    return this.otpValue.join('');
+  }
+
+  resetOtpBoxes() {
+    this.otpValue = ['', '', '', '', '', ''];
+    setTimeout(() => {
+      const firstInput = this.otpInputs?.toArray()[0];
+      if (firstInput) {
+        firstInput.nativeElement.focus();
+      }
+    }, 100);
+  }
+
+  // ============= MPIN BOX METHODS =============
+  onMpinInput(event: any, index: number) {
+    const input = event.target;
+    const value = input.value;
+
+    // Allow only numbers
+    if (!/^\d*$/.test(value)) {
+      this.mpinValue[index] = '';
+      input.value = '';
+      return;
+    }
+
+    // Move to next input if value is entered
+    if (value && index < 3) {
+      const nextInput = this.mpinInputs.toArray()[index + 1];
+      if (nextInput) {
+        nextInput.nativeElement.focus();
+      }
+    }
+
+    // Update form control with complete MPIN
+    this.updateMpinFormControl();
+  }
+
+  onMpinKeydown(event: KeyboardEvent, index: number) {
+    const input = event.target as HTMLInputElement;
+
+    // Handle backspace
+    if (event.key === 'Backspace') {
+      if (!input.value && index > 0) {
+        const prevInput = this.mpinInputs.toArray()[index - 1];
+        if (prevInput) {
+          prevInput.nativeElement.focus();
+        }
+      }
+    }
+
+    // Handle arrow keys
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      const prevInput = this.mpinInputs.toArray()[index - 1];
+      if (prevInput) {
+        prevInput.nativeElement.focus();
+      }
+    }
+
+    if (event.key === 'ArrowRight' && index < 3) {
+      event.preventDefault();
+      const nextInput = this.mpinInputs.toArray()[index + 1];
+      if (nextInput) {
+        nextInput.nativeElement.focus();
+      }
+    }
+  }
+
+  onMpinPaste(event: ClipboardEvent) {
+    event.preventDefault();
+    const pastedData = event.clipboardData?.getData('text') || '';
+    const digits = pastedData.replace(/\D/g, '').slice(0, 4);
+
+    for (let i = 0; i < digits.length; i++) {
+      this.mpinValue[i] = digits[i];
+    }
+
+    const nextEmptyIndex = digits.length < 4 ? digits.length : 3;
+    const nextInput = this.mpinInputs.toArray()[nextEmptyIndex];
+    if (nextInput) {
+      nextInput.nativeElement.focus();
+    }
+
+    this.updateMpinFormControl();
+  }
+
+  updateMpinFormControl() {
+    const completeMpin = this.mpinValue.join('');
+    this.mpinForm.patchValue({ mpin: completeMpin });
+  }
+
+  isMpinComplete(): boolean {
+    return this.mpinValue.every(digit => digit !== '');
+  }
+
+  getMpinValue(): string {
+    return this.mpinValue.join('');
+  }
+
+  resetMpinBoxes() {
+    this.mpinValue = ['', '', '', ''];
+    setTimeout(() => {
+      const firstInput = this.mpinInputs?.toArray()[0];
+      if (firstInput) {
+        firstInput.nativeElement.focus();
+      }
+    }, 100);
+  }
+
+
   // Password Login
   onLogin() {
     this.submitted = true;
-    
+
     if (this.loginForm.invalid) {
       return;
     }
 
     this.isLoading = true;
 
-    // Encryption logic
     const password = this.loginForm.value.password;
     const ciphertext = this.commonService.getSecretKey(environment?.secretKey, password);
 
@@ -133,7 +337,7 @@ export class Login implements OnDestroy {
     };
 
     this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, 
+      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
       loginData
     ).subscribe({
       next: (res) => {
@@ -160,7 +364,7 @@ export class Login implements OnDestroy {
     if (!this.otpSent) {
       // Send OTP
       this.otpSubmitted = true;
-      
+
       if (this.otpFormControl['mobile'].invalid) {
         return;
       }
@@ -168,12 +372,11 @@ export class Login implements OnDestroy {
       this.isLoading = true;
 
       const otpData = {
-        mobile: this.otpFormControl['mobile'].value+""
+        mobile: this.otpFormControl['mobile'].value + ""
       };
 
-      // Replace with your actual OTP send endpoint
       this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}${LOGIN_ENDPOINTS.OTP_LOGIN_GENERATE_OTP}`, 
+        `${environment.baseUrl}${LOGIN_ENDPOINTS.OTP_LOGIN_GENERATE_OTP}`,
         otpData
       ).subscribe({
         next: (res) => {
@@ -183,6 +386,13 @@ export class Login implements OnDestroy {
             this.otpFormControl['otp'].setValidators([Validators.required, Validators.pattern(/^\d{6}$/)]);
             this.otpFormControl['otp'].updateValueAndValidity();
             this.startOtpTimer();
+            // Focus first OTP box
+            setTimeout(() => {
+              const firstInput = this.otpInputs?.toArray()[0];
+              if (firstInput) {
+                firstInput.nativeElement.focus();
+              }
+            }, 100);
           }
         },
         error: (err) => {
@@ -198,21 +408,20 @@ export class Login implements OnDestroy {
     } else {
       // Verify OTP
       this.otpSubmitted = true;
-      
-      if (this.otpForm.invalid) {
+
+      if (this.otpForm.invalid || !this.isOtpComplete()) {
         return;
       }
 
       this.isLoading = true;
 
       const verifyData = {
-        userId: this.otpFormControl['mobile'].value+"",
-        loginOtp: this.otpFormControl['otp'].value
+        userId: this.otpFormControl['mobile'].value + "",
+        loginOtp: this.getOtpValue()
       };
 
-      // Replace with your actual OTP verify endpoint
       this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, 
+        `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
         verifyData
       ).subscribe({
         next: (res) => {
@@ -242,8 +451,8 @@ export class Login implements OnDestroy {
   // MPIN Login
   onMpinLogin() {
     this.mpinSubmitted = true;
-    
-    if (this.mpinForm.invalid) {
+
+    if (this.mpinForm.invalid || !this.isMpinComplete()) {
       return;
     }
 
@@ -251,12 +460,11 @@ export class Login implements OnDestroy {
 
     const mpinData = {
       userId: this.mpinFormControl['userId'].value,
-      mpin: this.mpinFormControl['mpin'].value
+      mpin: this.getMpinValue()
     };
 
-    // Replace with your actual MPIN login endpoint
     this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`, 
+      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
       mpinData
     ).subscribe({
       next: (res) => {
@@ -274,20 +482,20 @@ export class Login implements OnDestroy {
       error: (err) => {
         this.isLoading = false;
         this.messageService.add({
-            severity: 'warn',
-            summary: 'Failed',
-            detail: err?.error?.message,
-            life: 3000,
-          });
+          severity: 'warn',
+          summary: 'Failed',
+          detail: err?.error?.message,
+          life: 3000,
+        });
         console.error('MPIN Login Error', err);
       }
     });
   }
 
   startOtpTimer() {
-    this.otpTimer = 60; // 60 seconds timer
+    this.otpTimer = 60;
     this.clearOtpTimer();
-    
+
     this.otpTimerInterval = setInterval(() => {
       this.otpTimer--;
       if (this.otpTimer <= 0) {
@@ -304,6 +512,7 @@ export class Login implements OnDestroy {
   }
 
   resendOtp() {
+    this.resetOtpBoxes();
     this.otpFormControl['otp'].reset();
     this.otpSubmitted = false;
     this.otpSent = false;

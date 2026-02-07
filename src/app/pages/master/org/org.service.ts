@@ -316,6 +316,11 @@ export class OrgService {
     );
   }
 
+  allocateResources(payload: any): Observable<any> {
+    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.ALLOCATE_TRIP}`;
+    return this.http.post(endpoint, payload);
+  }
+
   // Trip sheet api
   getTripsheet(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS.GET_ALL}`, payload);
