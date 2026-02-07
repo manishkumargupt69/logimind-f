@@ -1,23 +1,18 @@
-<div class="login-container">
-  <!-- Left Side - Image Background -->
-  <div class="login-left">
+ <div class="login-container">
     <div class="image-overlay"></div>
     <div *ngIf="false" class="brand-content">
       <div class="brand-logo">
-        <img *ngIf="false" src="images/logimind-login.png" alt="LOGIMIND" />
+        <img *ngIf="false" src="images/logimind-log.png" alt="LOGIMIND" />
       </div>
       <h1 class="brand-name">LOGIMIND</h1>
       <p class="brand-tagline">Logistics Management System</p>
       <p class="brand-description">Streamline your supply chain operations with intelligent logistics solutions</p>
     </div>
-  </div>
 
   <!-- Right Side - Login Form -->
-  <div class="login-right">
     <div class="login-form-container">
       <div class="form-header">
-        <h2 class="title">Welcome Back</h2>
-        <p class="subtitle">Sign in to continue to your dashboard</p>
+        <h2 class="title">LOGIMIND</h2>
       </div>
 
       <!-- Login Method Tabs -->
@@ -53,7 +48,7 @@
         <div class="form-fields">
           <!-- User ID Field -->
           <div class="input-group">
-            <label class="input-label">User ID / Email / Mobile</label>
+            <label class="input-label">User ID</label>
             <div class="input-wrapper">
               <i class="pi pi-user input-icon"></i>
               <input
@@ -136,23 +131,29 @@
             </span>
           </div>
 
-          <!-- OTP Field (shown after sending OTP) -->
+          <!-- OTP Boxes (shown after sending OTP) -->
           <div class="input-group" *ngIf="otpSent">
             <label class="input-label">Enter OTP</label>
-            <div class="input-wrapper">
-              <i class="pi pi-lock input-icon"></i>
+            <div class="otp-boxes-container">
               <input
-                pInputText
-                class="input"
-                [ngClass]="{'input-error': otpSubmitted && otpFormControl['otp'].invalid}"
+                *ngFor="let box of otpBoxes; let i = index"
+                #otpInput
                 type="text"
-                formControlName="otp"
-                placeholder="Enter 6-digit OTP"
-                maxlength="6"
+                maxlength="1"
+                class="otp-box"
+                [ngClass]="{'otp-box-error': otpSubmitted && !otpValue[i]}"
+                [(ngModel)]="otpValue[i]"
+                [ngModelOptions]="{standalone: true}"
+                (input)="onOtpInput($event, i)"
+                (keydown)="onOtpKeydown($event, i)"
+                (paste)="onOtpPaste($event)"
+                [attr.data-index]="i"
+                inputmode="numeric"
+                pattern="[0-9]*"
               />
             </div>
-            <span class="error-message" *ngIf="otpSubmitted && otpFormControl['otp'].errors?.['required']">
-              OTP is required
+            <span class="error-message" *ngIf="otpSubmitted && !isOtpComplete()">
+              Please enter complete OTP
             </span>
             <div class="resend-wrapper" *ngIf="otpSent">
               <span *ngIf="otpTimer > 0" class="timer-text">Resend OTP in {{otpTimer}}s</span>
@@ -181,7 +182,7 @@
         <div class="form-fields">
           <!-- User ID Field -->
           <div class="input-group">
-            <label class="input-label">User ID / Email / Mobile</label>
+            <label class="input-label">User ID</label>
             <div class="input-wrapper">
               <i class="pi pi-user input-icon"></i>
               <input
@@ -198,31 +199,39 @@
             </span>
           </div>
 
-          <!-- MPIN Field -->
+          <!-- MPIN Boxes -->
           <div class="input-group">
-            <label class="input-label">MPIN (4-6 digits)</label>
-            <div class="input-wrapper">
-              <i class="pi pi-shield input-icon"></i>
+            <label class="input-label">MPIN (4 digits)</label>
+            <div class="mpin-boxes-container">
               <input
-                pInputText
-                [type]="!showMpin ? 'password' : 'number'"
-                class="input"
-                [ngClass]="{'input-error': mpinSubmitted && mpinFormControl['mpin'].invalid}"
-                formControlName="mpin"
-                placeholder="Enter your MPIN"
-                maxlength="6"
+                *ngFor="let box of mpinBoxes; let i = index"
+                #mpinInput
+                [type]="!showMpin ? 'password' : 'text'"
+                maxlength="1"
+                class="mpin-box"
+                [ngClass]="{'mpin-box-error': mpinSubmitted && !mpinValue[i]}"
+                [(ngModel)]="mpinValue[i]"
+                [ngModelOptions]="{standalone: true}"
+                (input)="onMpinInput($event, i)"
+                (keydown)="onMpinKeydown($event, i)"
+                (paste)="onMpinPaste($event)"
+                [attr.data-index]="i"
+                inputmode="numeric"
+                pattern="[0-9]*"
               />
+            </div>
+            <div class="mpin-actions">
               <button
                 type="button"
-                class="toggle-password"
+                class="toggle-mpin-btn"
                 (click)="toggleMpin()"
                 tabindex="-1">
                 <i [class]="showMpin ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
+                <span>{{ showMpin ? 'Hide' : 'Show' }} MPIN</span>
               </button>
             </div>
-            <span class="error-message" *ngIf="mpinSubmitted && mpinFormControl['mpin'].invalid">
-              <span *ngIf="mpinFormControl['mpin'].errors?.['required']">MPIN is required</span>
-              <span *ngIf="mpinFormControl['mpin'].errors?.['pattern']">MPIN must be 4-6 digits</span>
+            <span class="error-message" *ngIf="mpinSubmitted && !isMpinComplete()">
+              Please enter complete MPIN
             </span>
           </div>
 
@@ -241,5 +250,4 @@
         <p>Powered by <strong>LOGIMIND</strong> &copy; {{year}}</p>
       </div>
     </div>
-  </div>
 </div>

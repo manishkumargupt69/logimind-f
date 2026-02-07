@@ -54,7 +54,38 @@
                             "optimization": true,
                             "sourceMap": false,
                             "namedChunks": false,
-                            "extractLicenses": true
+                            "extractLicenses": true,
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.prod.ts"
+                                }
+                            ]
+                        },
+                        "staging": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "10mb",
+                                    "maximumError": "10mb"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "1mb",
+                                    "maximumError": "1mb"
+                                }
+                            ],
+                            "outputHashing": "all",
+                            "optimization": true,
+                            "sourceMap": false,
+                            "namedChunks": false,
+                            "extractLicenses": true,
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.test.ts"
+                                }
+                            ]
                         },
                         "development": {
                             "optimization": false,
@@ -104,6 +135,6 @@
         }
     },
     "cli": {
-      "analytics": "a226201c-7751-471a-b98b-f34414588426"
+        "analytics": "a226201c-7751-471a-b98b-f34414588426"
     }
 }

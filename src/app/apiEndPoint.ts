@@ -750,7 +750,8 @@ export const TRIPSHEET_ENDPOINTS = {
     GET_ALL: `tripSheet/search-tripSheet`,
     UPDATE: `tripSheet/update-tripSheet`,
     DELETE: `tripSheet/delete-tripSheet`,
-    GET_DETAIL: `tripSheet/details-tripSheet`
+    GET_DETAIL: `tripSheet/details-tripSheet`,
+    ALLOCATE_TRIP: `tripSheet/allocateTrip`
 }
 export const SUB_EVENT_ENDPOINTS = {
     ADD: `subEvent/add-subEvent`,
