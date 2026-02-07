@@ -1090,7 +1090,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
               ...(setting.isNested && {
                 cellRenderer: () => {
-                  return `<button style="background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
+                  return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg);
+                  color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
                 },
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, { ...setting, router: this.router });
