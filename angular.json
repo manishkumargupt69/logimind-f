@@ -88,9 +88,29 @@
                             ]
                         },
                         "development": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "10mb",
+                                    "maximumError": "10mb"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "1mb",
+                                    "maximumError": "1mb"
+                                }
+                            ],
+                            "outputHashing": "none",
                             "optimization": false,
+                            "sourceMap": true,
+                            "namedChunks": true,
                             "extractLicenses": false,
-                            "sourceMap": true
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environment/environment.ts",
+                                    "with": "src/environment/environment.dev.ts"
+                                }
+                            ]
                         }
                     },
                     "defaultConfiguration": "production"
