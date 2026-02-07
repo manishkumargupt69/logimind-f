@@ -131,13 +131,13 @@
           <!-- OTP Boxes (shown after sending OTP) -->
           <div class="input-group" *ngIf="otpSent">
             <label class="input-label">Enter OTP</label>
-            <div class="otp-boxes-container">
+            <div class="mpin-boxes-container">
               <input
                 *ngFor="let box of otpBoxes; let i = index"
                 #otpInput
                 type="text"
                 maxlength="1"
-                class="otp-box"
+                class="mpin-box"
                 [ngClass]="{'otp-box-error': otpSubmitted && !otpValue[i]}"
                 [(ngModel)]="otpValue[i]"
                 [ngModelOptions]="{standalone: true}"
@@ -152,7 +152,7 @@
             <span class="error-message" *ngIf="otpSubmitted && !isOtpComplete()">
               Please enter complete OTP
             </span>
-            <div class="resend-wrapper" *ngIf="otpSent">
+            <div class="mpin-actions" *ngIf="otpSent">
               <span *ngIf="otpTimer > 0" class="timer-text">Resend OTP in {{otpTimer}}s</span>
               <a *ngIf="otpTimer === 0" (click)="resendOtp()" class="resend-link">Resend OTP</a>
             </div>
