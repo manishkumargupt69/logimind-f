@@ -1,29 +1,50 @@
 .card {
-  border-radius: 2rem;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-  background: var(--surface-card, #fff);
+  // border-radius: 2rem;
+  // box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  background: transparent;
+}
+
+.login-container {
+  min-height: 100vh;
+  width: 100vw;
+  background: url('public/images/loginBackground.png') no-repeat;
+  background-size: 100% 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .login-btn {
-  background: var(--primary-color, #1976d2);
+  background: var(--primary-color, #2D7FC2);
   color: #fff;
 }
 
 h1 {
-  color: var(--primary-color, #1976d2);
+  color: var(--primary-color, #2D7FC2);
 }
 
 .otp-box {
-  width: 3rem;
-  height: 3rem;
+  width: 30px;
+  height: 40px;
   text-align: center;
-  font-size: 1.5rem;
-  border: 1px solid #ccc;
-  border-radius: 0.5rem;
+  font-size: 24px;
+  font-weight: 700;
+  border: 2px solid #637388;
+  border-radius: 12px;
   outline: none;
-  transition: border-color 0.2s;
+  transition: all 0.2s ease;
+  background: transparent;
+  color: #000;
+
+  &:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    transform: scale(1.05);
+  }
+
+  &.mpin-box-error {
+    border-color: #e53e3e;
+    background-color: #fff5f5;
+  }
 }
-.otp-box:focus {
-  border-color: var(--primary-color, #1976d2);
-  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
-} 
