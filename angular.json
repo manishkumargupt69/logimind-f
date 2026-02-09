@@ -111,9 +111,28 @@
                                     "with": "src/environment/environment.dev.ts"
                                 }
                             ]
+                        },
+                        "local": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "10mb",
+                                    "maximumError": "10mb"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "1mb",
+                                    "maximumError": "1mb"
+                                }
+                            ],
+                            "outputHashing": "none",
+                            "optimization": false,
+                            "sourceMap": true,
+                            "namedChunks": true,
+                            "extractLicenses": false
                         }
                     },
-                    "defaultConfiguration": "production"
+                    "defaultConfiguration": "local"
                 },
                 "serve": {
                     "builder": "@angular-devkit/build-angular:dev-server",
@@ -123,9 +142,12 @@
                         },
                         "development": {
                             "buildTarget": "tms:build:development"
+                        },
+                        "local": {
+                            "buildTarget": "tms:build:local"
                         }
                     },
-                    "defaultConfiguration": "development"
+                    "defaultConfiguration": "local"
                 },
                 "extract-i18n": {
                     "builder": "@angular-devkit/build-angular:extract-i18n"
