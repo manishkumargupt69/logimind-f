@@ -13,13 +13,15 @@ import { AuthService } from '@/pages/auth/auth.service';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, NgIf, ButtonModule, RippleModule, RouterModule,InputNumber, InputGroup, InputGroupAddon],
+  imports: [ReactiveFormsModule, NgIf, ButtonModule, RippleModule, RouterModule, InputNumber, InputGroup, InputGroupAddon],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss'
 })
-export class ForgotPasswordComponent implements OnInit{
+export class ForgotPasswordComponent implements OnInit {
   forgotForm: FormGroup;
   submitted = false;
+  forgotType: 'password' | 'mpin' = 'password';
+  forgotLabel: string = 'Forgot Password';
 
   constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.forgotForm = this.fb.group({
@@ -30,7 +32,13 @@ export class ForgotPasswordComponent implements OnInit{
 
   ngOnInit(): void {
     const nav = history.state;
-    //need to handle further for forget mpin pending
+    if (nav && nav.source === 'mpin') {
+      this.forgotType = 'mpin';
+      this.forgotLabel = 'Forgot MPIN';
+    } else {
+      this.forgotType = 'password';
+      this.forgotLabel = 'Forgot Password';
+    }
   }
 
   get f() { return this.forgotForm.controls; }
@@ -47,7 +55,9 @@ export class ForgotPasswordComponent implements OnInit{
       next: (res: any) => {
         const expiryTimestamp = res?.otpExpiry ? new Date(res.otpExpiry).getTime() : 0;
         this.authService.setOtpExpiry(expiryTimestamp);
-        this.router.navigate(['/auth/verification']);
+        this.router.navigate(['/auth/verification'], {
+          state: { source: this.forgotType === 'mpin' ? 'mpin' : 'password' }
+        });
       },
       error: (err) => {
         alert('Failed to send OTP: ' + (err?.error?.message || err.message));
