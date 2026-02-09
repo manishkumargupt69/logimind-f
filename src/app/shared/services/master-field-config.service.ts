@@ -18218,24 +18218,6 @@ export class MasterFieldConfigService {
               specialCase: '- /.:\|#$%"&'
             },
             {
-              name: 'moduleCode',
-              label: 'Module Code',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Module code is required',
-                }
-              },
-              transformType: 'capitalizeWithNumbers',
-              placeholder: 'Enter Module Code',
-              specialCase: '- /.:\|#$%"&'
-            },
-            {
               name: 'description',
               label: 'Description',
               colClass: 'col-span-3',
