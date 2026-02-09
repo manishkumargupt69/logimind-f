@@ -1,6 +1,6 @@
 import { LOGIN_ENDPOINTS, LOGOUT_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
-import { Injectable , inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
 import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
@@ -23,7 +23,7 @@ export class AuthService {
     private router: Router,
     private roleManagementService: RoleManagementService,
     private projectNameService: ProjectNameService
-  ) {}
+  ) { }
 
   setMobileNumber(mobile: string) {
     this.mobileNumber = mobile;
@@ -48,18 +48,18 @@ export class AuthService {
   }
 
   private getUpdatedThemeConfig(config: any, user: any) {
-        return {
-            ...config,
-            primary: user?.primary || config.primary,
-            surface: user?.surface || config.surface,
-            menuTheme: user?.menuTheme || config.menuTheme,
-            topbarTheme: user?.topbarTheme || config.topbarTheme,
-            fontFamily: user?.fontFamily || config.fontFamily,
-            darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
-            menuMode: user?.menuMode || config.menuMode,
-            menuProfilePosition: user?.menuProfilePosition || config.menuProfilePosition,
-        };
-    }
+    return {
+      ...config,
+      primary: user?.primary || config.primary,
+      surface: user?.surface || config.surface,
+      menuTheme: user?.menuTheme || config.menuTheme,
+      topbarTheme: user?.topbarTheme || config.topbarTheme,
+      fontFamily: user?.fontFamily || config.fontFamily,
+      darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,
+      menuMode: user?.menuMode || config.menuMode,
+      menuProfilePosition: user?.menuProfilePosition || config.menuProfilePosition,
+    };
+  }
 
   async saveLoginInfo(loginInfo: any) {
     if (!loginInfo?.token) {
@@ -73,12 +73,12 @@ export class AuthService {
     const userData = loginInfo?.userData;
     console.log('userData:', userData);
     setTimeout(() => {
-            this.layoutService.layoutConfig.update((config) =>
-            this.getUpdatedThemeConfig(config, userData)
-        );
-        if (userData?.fontFamily) {
-                this.applyFontFamily(userData.fontFamily);
-            }
+      this.layoutService.layoutConfig.update((config) =>
+        this.getUpdatedThemeConfig(config, userData)
+      );
+      if (userData?.fontFamily) {
+        this.applyFontFamily(userData.fontFamily);
+      }
     }, 1);
     // Set user roles for access control with new format
     if (loginInfo?.userData?.userRole && loginInfo?.userData?.defaultRoleName && loginInfo?.userData?.defaultRole) {
@@ -98,14 +98,14 @@ export class AuthService {
     });
   }
 
-   private applyFontFamily(fontFamily: string) {
-        document.documentElement.style.setProperty('--primary-font', fontFamily);
-    }
-  
+  private applyFontFamily(fontFamily: string) {
+    document.documentElement.style.setProperty('--primary-font', fontFamily);
+  }
+
   setProfilePic(picPath: string) {
     return this.http.get(`${environment.baseUrl}${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
   }
-  
+
   getLoginInfo() {
     const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
     return loginInfo
@@ -123,7 +123,7 @@ export class AuthService {
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
   }
-  
+
   logoutFunction() {
     const loginInfo = this.getLoginInfo();
     this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
@@ -145,6 +145,10 @@ export class AuthService {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['NEW_PASSWORD']}`, data);
   }
 
+  resetMpin(data: any) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['NEW_MPIN']}`, data);
+  }
+
   setOtpExpiry(expiry: number) {
     this.otpExpiry = expiry;
   }
@@ -152,11 +156,11 @@ export class AuthService {
   getOtpExpiry(): number | null {
     return this.otpExpiry;
   }
-  
+
   updateUserProfile(data: any, id: string) {
     return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
   }
-  
+
   getUserDetail(id: string) {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, {});
   }
@@ -168,7 +172,7 @@ export class AuthService {
    */
   switchRole(roleId: string) {
     const loginInfo = this.getLoginInfo();
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId }, 
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId },
     );
   }
 
@@ -184,7 +188,7 @@ export class AuthService {
       defaultRoleName
     };
     const loginInfo = this.getLoginInfo();
-    return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload, );
+    return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload,);
   }
 }
 
