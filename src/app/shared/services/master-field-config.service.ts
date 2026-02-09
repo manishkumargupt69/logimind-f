@@ -17848,29 +17848,6 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'applicationId',
-              label: 'Application',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: false
-                }
-              },
-              placeholder: 'Select an application',
-              options: {
-                type: 'dynamic',
-                endpoint: 'applicationMaster/search-applicationMaster',
-                optionLabel: 'applicationName',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'applicationName',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
               name: 'departmentId',
               label: 'Concern Department',
               colClass: 'col-span-3',
@@ -17878,7 +17855,10 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Concern department is required',
                 }
               },
               options: {
@@ -17901,7 +17881,9 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
+                }, errorMessages: {
+                  required: 'Process is required',
                 }
               },
               options: {
@@ -17925,7 +17907,10 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Sub Process is required',
                 }
               },
               options: {
@@ -17940,6 +17925,29 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. User Creation'
+            },
+            {
+              name: 'applicationId',
+              label: 'Application',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Select an application',
+              options: {
+                type: 'dynamic',
+                endpoint: 'applicationMaster/search-applicationMaster',
+                optionLabel: 'applicationName',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'applicationName',
+                  sortOrder: 'asc'
+                }
+              }
             },
             {
               name: 'L1SupportPersonId',
@@ -17979,10 +17987,9 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
-                  required: 'L2 support person is required',
                   cantSame: 'L2 Support Person cannot be the same as L1 or L3 Support Person'
                 }
               },
@@ -18008,10 +18015,9 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                 },
                 errorMessages: {
-                  required: 'L3 support person is required',
                   cantSame: 'L3 Support Person cannot be the same as L1 or L2 Support Person'
                 }
               },
@@ -18058,11 +18064,10 @@ export class MasterFieldConfigService {
                 step: 'any',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'L2 resolution time is required',
                   min: 'L2 resolution time must be at least 0',
                 }
               },
@@ -18079,11 +18084,10 @@ export class MasterFieldConfigService {
                 step: 'any',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   min: 0,
                 },
                 errorMessages: {
-                  required: 'L3 resolution time is required',
                   min: 'L3 resolution time must be at least 0',
                 }
               },
