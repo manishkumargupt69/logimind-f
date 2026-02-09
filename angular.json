@@ -132,7 +132,7 @@
                             "extractLicenses": false
                         }
                     },
-                    "defaultConfiguration": "local"
+                    "defaultConfiguration": "production"
                 },
                 "serve": {
                     "builder": "@angular-devkit/build-angular:dev-server",
