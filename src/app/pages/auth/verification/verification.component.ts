@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+ import {Component} from '@angular/core';
 import {ButtonModule} from 'primeng/button';
 import {Ripple} from 'primeng/ripple';
 import {RouterModule, Router} from '@angular/router';
@@ -18,9 +18,16 @@ export class Verification {
     resendTimer: number = 0;
     timerInterval: any;
     expiryTime: number | null = null;
+    resetType: 'password' | 'mpin' = 'password';
+    
     constructor(private authService: AuthService, private router: Router) {}
 
     ngOnInit() {
+        const nav = history.state;
+        if (nav && nav.source === 'mpin') {
+            this.resetType = 'mpin';
+        }
+        
         const expiry = this.authService.getOtpExpiry();
         if (expiry) {
             this.startResendTimerFromExpiry(expiry);
@@ -89,12 +96,12 @@ export class Verification {
         }
         this.authService.verifyOtp(payload).subscribe({
             next: () => {
-               
-                this.router.navigate(['/auth/newpassword']);
-                // this.authService.removeMobileNumber();
+                this.router.navigate(['/auth/newpassword'], { 
+                    state: { source: this.resetType === 'mpin' ? 'mpin' : 'password' }
+                });
             },
             error: (err) => {
-               
+                alert('OTP verification failed: ' + (err?.error?.message || err.message));
             }
         });
     }
@@ -107,4 +114,4 @@ export class Verification {
     ngOnDestroy() {
         if (this.timerInterval) clearInterval(this.timerInterval);
     }
-} 
+}
