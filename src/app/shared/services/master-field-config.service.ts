@@ -18901,58 +18901,30 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'name',
-              label: 'Name',
+              name: 'departmentId',
+              label: 'Department',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Name is required'
+                  required: 'Department is required',
                 }
               },
-              transformType: 'capitalizeWithNumbers',
-              specialCase: '.,;-_/:"()',
-              placeholder: 'Name'
-            },
-            {
-              name: 'detail',
-              label: 'Detail',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Detail is required',
+              options: {
+                type: 'dynamic',
+                endpoint: 'department/search-department',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
                 }
               },
-              transformType: 'capitalizeWithNumbers',
-              specialCase: '.,;-_/:"()',
-              placeholder: 'Detail'
-            },
-            {
-              name: 'summary',
-              label: 'Summary',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Summary is required'
-                }
-              },
-              transformType: 'capitalizeWithNumbers',
-              placeholder: 'Summary',
-              specialCase: '.,;-_/:"()'
+              placeholder: 'select department'
             },
             {
               name: 'processId',
@@ -18969,7 +18941,8 @@ export class MasterFieldConfigService {
                 }
               },
               options: {
-                type: 'dynamic',
+                type: 'dependent',
+                parentField: 'departmentId',
                 endpoint: 'process/search-process',
                 optionLabel: 'nameCode',
                 optionValue: 'id',
@@ -19008,30 +18981,58 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. User Creation'
             },
             {
-              name: 'departmentId',
-              label: 'Department',
+              name: 'name',
+              label: 'Problem Type',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Department is required',
+                  required: 'Problem Type is required'
                 }
               },
-              options: {
-                type: 'dynamic',
-                endpoint: 'department/search-department',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()',
+              placeholder: 'Problem Type'
+            },
+            {
+              name: 'detail',
+              label: 'Problem Details',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Problem Details is required',
                 }
               },
-              placeholder: 'select department'
+              transformType: 'capitalizeWithNumbers',
+              specialCase: '.,;-_/:"()',
+              placeholder: 'Problem Details'
+            },
+            {
+              name: 'summary',
+              label: 'Summary',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Summary is required'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'Summary',
+              specialCase: '.,;-_/:"()'
             }
           ]
         }
