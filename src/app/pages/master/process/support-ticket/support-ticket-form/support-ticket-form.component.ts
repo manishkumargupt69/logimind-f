@@ -51,7 +51,7 @@ export class SupportTicketFormComponent implements OnInit {
   typeOptions: any[] = [
     { label: 'Bug', value: 'BUG' },
     { label: 'Enhancement', value: 'ENHANCEMENT' },
-    { label: 'Data Request', value: 'DATA-REQUEST' },
+    { label: 'Data Request', value: 'DATA_REQUEST' },
     { label: 'Other', value: 'OTHER' }
   ];
   addEditType: 'Save' | 'Update' = 'Save';
