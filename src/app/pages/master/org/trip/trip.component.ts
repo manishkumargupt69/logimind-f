@@ -112,17 +112,84 @@ export class TripComponent implements OnInit, OnDestroy {
     this.setToolbarPermissions();
   }
 
+  // Check if handler is duplicate (excluding current index)
+  private isHandlerDuplicate(handlerId: any, currentIndex: number): boolean {
+    if (!handlerId) return false;
+    
+    return this.handlers.controls.some((control, index) => {
+      if (index === currentIndex) return false; // Skip current row
+      return control.get('handlerId')?.value === handlerId;
+    });
+  }
+
+  // Check if equipment is duplicate (excluding current index)
+  private isEquipmentDuplicate(equipmentId: any, currentIndex: number): boolean {
+    if (!equipmentId) return false;
+    
+    return this.equipments.controls.some((control, index) => {
+      if (index === currentIndex) return false; // Skip current row
+      return control.get('equipmentId')?.value === equipmentId;
+    });
+  }
+
+  // Check if last handler row is properly filled
+  private isLastHandlerRowValid(): boolean {
+    if (this.handlers.length === 0) return true;
+    
+    const lastHandlerGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
+    
+    // Check if all required fields are filled and valid
+    const handlerId = lastHandlerGroup.get('handlerId')?.value;
+    const employeeCode = lastHandlerGroup.get('employeeCode')?.value;
+    const contact = lastHandlerGroup.get('contact')?.value;
+    
+    // All three fields must be filled and the form group must be valid
+    return !!(handlerId && employeeCode && contact && lastHandlerGroup.valid);
+  }
+
+  // Check if last equipment row is properly filled
+  private isLastEquipmentRowValid(): boolean {
+    if (this.equipments.length === 0) return true;
+    
+    const lastEquipmentGroup = this.equipments.at(this.equipments.length - 1) as FormGroup;
+    
+    // Check if all required fields are filled and valid
+    const equipmentId = lastEquipmentGroup.get('equipmentId')?.value;
+    const equipmentCode = lastEquipmentGroup.get('equipmentCode')?.value;
+    const quantity = lastEquipmentGroup.get('quantity')?.value;
+    
+    // All three fields must be filled and the form group must be valid
+    return !!(equipmentId && equipmentCode && quantity && lastEquipmentGroup.valid);
+  }
+
   onHandlerChange(event: any, index: number): void {
     const handlerGroup = this.handlers.at(index) as FormGroup;
-    handlerGroup.patchValue({
-        employeeId: '',
+    const selectedHandlerId = event?.value;
+
+    // Check if this handler is already selected in another row
+    if (this.isHandlerDuplicate(selectedHandlerId, index)) {
+      this.utilityService.openSnackBar('This handler has already been added. Please select a different handler.');
+      
+      // Clear all three fields
+      handlerGroup.patchValue({
+        handlerId: '',
+        employeeCode: '',
         contact: ''
       });
-    const selectedHandler = this.handlerOptions.find(option => option.value === event?.value);
+      return;
+    }
+
+    // If not duplicate, clear dependent fields first
+    handlerGroup.patchValue({
+      employeeCode: '',
+      contact: ''
+    });
+
+    // Then populate with selected handler data
+    const selectedHandler = this.handlerOptions.find(option => option.value === selectedHandlerId);
     if (selectedHandler && selectedHandler.data) {
-      const handlerGroup = this.handlers.at(index) as FormGroup;
       handlerGroup.patchValue({
-        employeeId: selectedHandler.data.employeeCode || '',
+        employeeCode: selectedHandler.data.employeeCode || '',
         contact: selectedHandler.data.phoneNumber || ''
       });
     }
@@ -162,10 +229,31 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   onEquipmentChange(event: any, index: number): void {
-    console.log('Equipment changed:', event, 'at index:', index);
-    const selectedEquipment = this.equipmentOptions.find(option => option.value === event?.value);
+    const equipmentGroup = this.equipments.at(index) as FormGroup;
+    const selectedEquipmentId = event?.value;
+
+    // Check if this equipment is already selected in another row
+    if (this.isEquipmentDuplicate(selectedEquipmentId, index)) {
+      this.utilityService.openSnackBar('This equipment has already been added. Please select a different equipment.');
+      
+      // Clear all three fields
+      equipmentGroup.patchValue({
+        equipmentId: '',
+        equipmentCode: '',
+        quantity: ''
+      });
+      return;
+    }
+
+    // If not duplicate, clear dependent fields first
+    equipmentGroup.patchValue({
+      equipmentCode: '',
+      quantity: ''
+    });
+
+    // Then populate with selected equipment data
+    const selectedEquipment = this.equipmentOptions.find(option => option.value === selectedEquipmentId);
     if (selectedEquipment && selectedEquipment.data) {
-      const equipmentGroup = this.equipments.at(index) as FormGroup;
       equipmentGroup.patchValue({
         equipmentId: selectedEquipment.data.id || '',
         equipmentCode: selectedEquipment.data.code || '',
@@ -337,14 +425,46 @@ export class TripComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  // Check for duplicate handlers (for final validation)
+  private hasDuplicateHandlers(): boolean {
+    const handlerIds = this.handlers.controls
+      .map(control => control.get('handlerId')?.value)
+      .filter(id => id); // Filter out empty values
+    
+    const uniqueHandlerIds = new Set(handlerIds);
+    return handlerIds.length !== uniqueHandlerIds.size;
+  }
+
+  // Check for duplicate equipment (for final validation)
+  private hasDuplicateEquipment(): boolean {
+    const equipmentIds = this.equipments.controls
+      .map(control => control.get('equipmentId')?.value)
+      .filter(id => id); // Filter out empty values
+    
+    const uniqueEquipmentIds = new Set(equipmentIds);
+    return equipmentIds.length !== uniqueEquipmentIds.size;
+  }
+
   // Handler Form Array Methods
   addHandler(): void {
+    // Check if last row is properly filled before adding new row
+    if (!this.isLastHandlerRowValid()) {
+      this.utilityService.openSnackBar('Please complete the current handler row before adding a new one.');
+      
+      // Mark all fields in the last row as touched to show validation errors
+      if (this.handlers.length > 0) {
+        const lastHandlerGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
+        Object.keys(lastHandlerGroup.controls).forEach(key => {
+          lastHandlerGroup.get(key)?.markAsTouched();
+        });
+      }
+      return;
+    }
+
     const handlerGroup = this.fb.group({
-      handlerName: ['', Validators.required],
-      handlerId: [''],
-      employeeId: ['', Validators.required],
+      handlerId: ['', Validators.required],
+      employeeCode: ['', Validators.required],
       contact: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-      specialization: ['']
     });
     this.handlers.push(handlerGroup);
   }
@@ -357,6 +477,20 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // Equipment Form Array Methods
   addEquipment(): void {
+    // Check if last row is properly filled before adding new row
+    if (!this.isLastEquipmentRowValid()) {
+      this.utilityService.openSnackBar('Please complete the current equipment row before adding a new one.');
+      
+      // Mark all fields in the last row as touched to show validation errors
+      if (this.equipments.length > 0) {
+        const lastEquipmentGroup = this.equipments.at(this.equipments.length - 1) as FormGroup;
+        Object.keys(lastEquipmentGroup.controls).forEach(key => {
+          lastEquipmentGroup.get(key)?.markAsTouched();
+        });
+      }
+      return;
+    }
+
     const equipmentGroup = this.fb.group({
       equipmentId: ['', Validators.required],
       equipmentCode: ['', Validators.required],
@@ -654,6 +788,18 @@ export class TripComponent implements OnInit, OnDestroy {
       return false;
     }
 
+    // Check for duplicate handlers (final validation)
+    if (this.hasDuplicateHandlers()) {
+      this.utilityService.openSnackBar('Duplicate handlers are not allowed. Please remove duplicate entries.');
+      return false;
+    }
+
+    // Check for duplicate equipment (final validation)
+    if (this.hasDuplicateEquipment()) {
+      this.utilityService.openSnackBar('Duplicate equipment is not allowed. Please remove duplicate entries.');
+      return false;
+    }
+
     if(!this.resourceAllocationForm?.value?.settlementId){
       this.utilityService.openSnackBar('Please select a settlement.');
       return false;
@@ -671,12 +817,11 @@ export class TripComponent implements OnInit, OnDestroy {
       ownershipTypeId: formValue.ownershipType,
       vehicleId: formValue.vehicleId,
       driverId: formValue.driverId,
-      settlmentId:formValue.settlementId,
+      settlmentId: formValue.settlementId,
       handlers: formValue.handlers.map((handler: any) => ({
-        handlerId: handler.handlerName,
-        employeeId: handler.employeeId,
+        handlerId: handler.handlerId,
+        employeeCode: handler.employeeCode,
         contact: handler.contact,
-        specialization: handler.specialization
       })),
       equipments: formValue.equipments.map((equipment: any) => ({
         equipmentId: equipment.equipmentId,

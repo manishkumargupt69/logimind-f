@@ -235,7 +235,7 @@
                                         <td class="px-3 py-2">
                                           <p-dropdown 
                                             [options]="handlerOptions" 
-                                            formControlName="handlerName" 
+                                            formControlName="handlerId" 
                                             [optionLabel]="'label'"
                                             [optionValue]="'value'" 
                                             [placeholder]="'Select Handler'" 
@@ -247,22 +247,22 @@
                                             [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" 
                                             [disabled]="false"
                                             styleClass="w-full min-w-[180px]"
-                                            [ngClass]="{'ng-invalid ng-dirty': row.get('handlerName')?.invalid && row.get('handlerName')?.touched}">
+                                            [ngClass]="{'ng-invalid ng-dirty': row.get('handlerId')?.invalid && row.get('handlerId')?.touched}">
                                           </p-dropdown>
-                                          <small class="text-red-500" *ngIf="row.get('handlerName')?.invalid && row.get('handlerName')?.touched">
+                                          <small class="text-red-500" *ngIf="row.get('handlerId')?.invalid && row.get('handlerId')?.touched">
                                             Handler is required
                                           </small>
                                         </td>
                                         <td class="px-3 py-2">
                                             <input 
                                               type="text" 
-                                              formControlName="employeeId"
+                                              formControlName="employeeCode"
                                               [readOnly]="true"
                                               [disabled]="true"
                                               placeholder="EMP-001" 
-                                              [ngClass]="{'border-red-500': row.get('employeeId')?.invalid && row.get('employeeId')?.touched}"
+                                              [ngClass]="{'border-red-500': row.get('employeeCode')?.invalid && row.get('employeeCode')?.touched}"
                                               class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
-                                            <small class="text-red-500" *ngIf="row.get('employeeId')?.invalid && row.get('employeeId')?.touched">
+                                            <small class="text-red-500" *ngIf="row.get('employeeCode')?.invalid && row.get('employeeCode')?.touched">
                                               Employee ID is required
                                             </small>
                                         </td>
