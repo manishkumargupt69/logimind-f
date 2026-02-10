@@ -50,8 +50,10 @@
     <div class="dialog-body p-0 bg-gray-50 h-full overflow-auto">
       <div class="card shadow-lg bg-white border-0 h-full flex flex-col">
         <div class="p-4 border-b border-gray-200">
-          <h6 class="text-md font-bold text-gray-800">Vehicle Type:- {{selectedTrip?.vehicleType?.vehicleType || 'N/A'}}</h6>
-          <h6 class="text-md font-bold text-gray-800">Vehicle Capacity:- {{selectedTrip?.vehicleType?.capacity || 'N/A'}}</h6>
+          <h6 class="text-md font-bold text-gray-800">
+            Vehicle Type:- {{selectedTrip?.vehicleType?.vehicleType || 'N/A'}}, &nbsp; &nbsp;
+            Vehicle Capacity:- {{selectedTrip?.vehicleType?.capacity || 'N/A'}}
+          </h6>
         </div>
         <p-tabs value="0" scrollable class="flex-1 flex flex-col">
 
@@ -200,8 +202,8 @@
                           <!-- Header with Add Handler Button -->
                           <div class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                               <div class="text-sm text-gray-600">
-                                <i class="pi pi-info-circle mr-2"></i>
-                                <span>Add handlers for this trip. At least one handler is required.</span>
+                                <i *ngIf="handlers.length === 0" class="pi pi-info-circle mr-2"></i>
+                                <span *ngIf="handlers.length === 0">Add handlers for this trip. At least one handler is required.</span>
                               </div>
                               <button (click)="addHandler()" type="button" class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
                                   <i class="pi pi-plus text-xs"></i>
@@ -224,7 +226,7 @@
                                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Name<span class="text-red-500">*</span></th>
                                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Employee ID<span class="text-red-500">*</span></th>
                                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact<span class="text-red-500">*</span></th>
-                                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Specialization<span class="text-red-500">*</span></th>
+                                        <th *ngIf="false" class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Specialization<span class="text-red-500">*</span></th>
                                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                                     </tr>
                                 </thead>
@@ -255,6 +257,8 @@
                                             <input 
                                               type="text" 
                                               formControlName="employeeId"
+                                              [readOnly]="true"
+                                              [disabled]="true"
                                               placeholder="EMP-001" 
                                               [ngClass]="{'border-red-500': row.get('employeeId')?.invalid && row.get('employeeId')?.touched}"
                                               class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
@@ -265,6 +269,8 @@
                                         <td class="px-3 py-2">
                                             <input 
                                               type="tel" 
+                                              [readOnly]="true"
+                                              [disabled]="true"
                                               formControlName="contact"
                                               placeholder="Contact" 
                                               [ngClass]="{'border-red-500': row.get('contact')?.invalid && row.get('contact')?.touched}"
@@ -273,7 +279,7 @@
                                               Valid 10-digit contact is required
                                             </small>
                                         </td>
-                                        <td class="px-3 py-2">
+                                        <td *ngIf="false" class="px-3 py-2">
                                             <select 
                                               formControlName="specialization"
                                               [ngClass]="{'border-red-500': row.get('specialization')?.invalid && row.get('specialization')?.touched}"
@@ -303,8 +309,8 @@
                           <!-- Header with Add Equipment Button -->
                           <div class="flex justify-between items-center px-4 py-3 bg-orange-50 border-b border-orange-200">
                               <div class="text-sm text-gray-600">
-                                <i class="pi pi-info-circle mr-2"></i>
-                                <span>Add equipment for this trip. At least one equipment is required.</span>
+                                <i *ngIf="equipments.length === 0" class="pi pi-info-circle mr-2"></i>
+                                <span *ngIf="equipments.length === 0" >Add equipment for this trip. At least one equipment is required.</span>
                               </div>
                               <button (click)="addEquipment()" type="button" class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm">
                                   <i class="pi pi-plus text-xs"></i>
@@ -325,10 +331,8 @@
                                 <thead class="bg-orange-50 border-b-2 border-orange-200">
                                     <tr>
                                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Equipment Name<span class="text-red-500">*</span></th>
-                                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Equipment ID<span class="text-red-500">*</span></th>
-                                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Type<span class="text-red-500">*</span></th>
+                                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Equipment Code<span class="text-red-500">*</span></th>
                                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Quantity<span class="text-red-500">*</span></th>
-                                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Condition<span class="text-red-500">*</span></th>
                                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                                     </tr>
                                 </thead>
@@ -337,7 +341,7 @@
                                         <td class="px-3 py-2">
                                            <p-dropdown 
                                             [options]="equipmentOptions" 
-                                            formControlName="equipmentName" 
+                                            formControlName="equipmentId" 
                                             [optionLabel]="'label'"
                                             [optionValue]="'value'" 
                                             [placeholder]="'Select Equipment'" 
@@ -349,36 +353,21 @@
                                             [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" 
                                             [disabled]="false"
                                             styleClass="w-full min-w-[180px]"
-                                            [ngClass]="{'ng-invalid ng-dirty': row.get('equipmentName')?.invalid && row.get('equipmentName')?.touched}">
+                                            [ngClass]="{'ng-invalid ng-dirty': row.get('equipmentId')?.invalid && row.get('equipmentId')?.touched}">
                                           </p-dropdown>
-                                          <small class="text-red-500" *ngIf="row.get('equipmentName')?.invalid && row.get('equipmentName')?.touched">
+                                          <small class="text-red-500" *ngIf="row.get('equipmentId')?.invalid && row.get('equipmentId')?.touched">
                                             Equipment is required
                                           </small>
                                         </td>
                                         <td class="px-3 py-2">
                                             <input 
                                               type="text" 
-                                              formControlName="equipmentId"
-                                              placeholder="EQ-001" 
-                                              [ngClass]="{'border-red-500': row.get('equipmentId')?.invalid && row.get('equipmentId')?.touched}"
+                                              formControlName="equipmentCode"
+                                              placeholder="Equipment Code" 
+                                              [ngClass]="{'border-red-500': row.get('equipmentCode')?.invalid && row.get('equipmentCode')?.touched}"
                                               class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none">
-                                            <small class="text-red-500" *ngIf="row.get('equipmentId')?.invalid && row.get('equipmentId')?.touched">
-                                              Equipment ID is required
-                                            </small>
-                                        </td>
-                                        <td class="px-3 py-2">
-                                            <select 
-                                              formControlName="type"
-                                              [ngClass]="{'border-red-500': row.get('type')?.invalid && row.get('type')?.touched}"
-                                              class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none">
-                                                <option value="">Select Type</option>
-                                                <option value="Pallet Jack">Pallet Jack</option>
-                                                <option value="Forklift">Forklift</option>
-                                                <option value="Hand Truck">Hand Truck</option>
-                                                <option value="Straps">Straps</option>
-                                            </select>
-                                            <small class="text-red-500" *ngIf="row.get('type')?.invalid && row.get('type')?.touched">
-                                              Type is required
+                                            <small class="text-red-500" *ngIf="row.get('equipmentCode')?.invalid && row.get('equipmentCode')?.touched">
+                                              Equipment Code is required
                                             </small>
                                         </td>
                                         <td class="px-3 py-2">
@@ -392,16 +381,6 @@
                                             <small class="text-red-500" *ngIf="row.get('quantity')?.invalid && row.get('quantity')?.touched">
                                               Quantity must be at least 1
                                             </small>
-                                        </td>
-                                        <td class="px-3 py-2">
-                                            <select 
-                                              formControlName="condition"
-                                              [ngClass]="{'border-red-500': row.get('condition')?.invalid && row.get('condition')?.touched}"
-                                              class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none">
-                                                <option value="Excellent">Excellent</option>
-                                                <option value="Good">Good</option>
-                                                <option value="Fair">Fair</option>
-                                            </select>
                                         </td>
                                         <td class="px-3 py-2 text-center">
                                             <button (click)="removeEquipment(i)" type="button" class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">

@@ -255,6 +255,20 @@ i {
   font-weight: 500;
   font-size: 1rem;
   text-align: center;
+  z-index: 9999 !important;
+}
+
+.snackbar-on-top {
+  z-index: 9999 !important;
+}
+
+// If you need to target the container specifically
+::ng-deep .mat-mdc-snack-bar-container.snackbar-on-top {
+  z-index: 9999 !important;
+}
+
+.cdk-overlay-container .mat-mdc-snack-bar-container {
+  z-index: 9999 !important;
 }
 
 .mat-mdc-snack-bar-container .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled) {

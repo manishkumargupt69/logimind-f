@@ -113,14 +113,17 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   onHandlerChange(event: any, index: number): void {
-    console.log('Handler changed:', event, 'at index:', index);
+    const handlerGroup = this.handlers.at(index) as FormGroup;
+    handlerGroup.patchValue({
+        employeeId: '',
+        contact: ''
+      });
     const selectedHandler = this.handlerOptions.find(option => option.value === event?.value);
     if (selectedHandler && selectedHandler.data) {
       const handlerGroup = this.handlers.at(index) as FormGroup;
       handlerGroup.patchValue({
-        employeeId: selectedHandler.data.employeeId || '',
-        contact: selectedHandler.data.mobileNumber || '',
-        specialization: selectedHandler.data.specialization || 'General'
+        employeeId: selectedHandler.data.employeeCode || '',
+        contact: selectedHandler.data.phoneNumber || ''
       });
     }
   }
@@ -133,7 +136,6 @@ export class TripComponent implements OnInit, OnDestroy {
     const endpoint = environment.baseUrl + EMPLOYEE_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
-      limit: 25,
       sortBy: 'fullName',
       sortOrder: 'asc',
     };
@@ -165,9 +167,9 @@ export class TripComponent implements OnInit, OnDestroy {
     if (selectedEquipment && selectedEquipment.data) {
       const equipmentGroup = this.equipments.at(index) as FormGroup;
       equipmentGroup.patchValue({
-        equipmentId: selectedEquipment.data.equipmentId || '',
-        type: selectedEquipment.data.equipmentType || '',
-        condition: selectedEquipment.data.condition || 'Good'
+        equipmentId: selectedEquipment.data.id || '',
+        equipmentCode: selectedEquipment.data.code || '',
+        quantity: 1
       });
     }
   }
@@ -180,7 +182,6 @@ export class TripComponent implements OnInit, OnDestroy {
     const endpoint = environment.baseUrl + EQUIPMENT_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
-      limit: 25,
       sortBy: 'nameCode',
       sortOrder: 'asc',
     };
@@ -343,7 +344,7 @@ export class TripComponent implements OnInit, OnDestroy {
       handlerId: [''],
       employeeId: ['', Validators.required],
       contact: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-      specialization: ['General', Validators.required]
+      specialization: ['']
     });
     this.handlers.push(handlerGroup);
   }
@@ -357,12 +358,9 @@ export class TripComponent implements OnInit, OnDestroy {
   // Equipment Form Array Methods
   addEquipment(): void {
     const equipmentGroup = this.fb.group({
-      equipmentName: ['', Validators.required],
-      equipmentMasterId: [''],
       equipmentId: ['', Validators.required],
-      type: ['', Validators.required],
+      equipmentCode: ['', Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]],
-      condition: ['Good', Validators.required]
     });
     this.equipments.push(equipmentGroup);
   }
@@ -418,17 +416,16 @@ export class TripComponent implements OnInit, OnDestroy {
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1,
-      limit: 25,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      // include:{
-      //   vendorBranches: {branchId:true}
-      // },
-      // filters: {
-      //   vendorBranches: {
-      //     some: {branchId: {equals: selectedBranchId}}
-      //   }
-      // },
+      include:{
+        vendorBranches: {select:{branchId:true}}
+      },
+      filters: {
+        vendorBranches: {
+          some: {branchId: {equals: selectedBranchId}}
+        }
+      },
     };
 
     if (searchTerm && searchTerm?.length < 2) {
@@ -682,11 +679,9 @@ export class TripComponent implements OnInit, OnDestroy {
         specialization: handler.specialization
       })),
       equipments: formValue.equipments.map((equipment: any) => ({
-        equipmentId: equipment.equipmentName,
-        equipmentMasterId: equipment.equipmentId,
-        type: equipment.type,
+        equipmentId: equipment.equipmentId,
+        equipmentCode: equipment.equipmentCode,
         quantity: equipment.quantity,
-        condition: equipment.condition
       })),
       allocatedAt: new Date().toISOString()
     };
@@ -776,7 +771,7 @@ export class TripComponent implements OnInit, OnDestroy {
         this.getData(this.lastPayload); // Refresh the grid
       },
       error: (error: any) => {
-        console.error('Error allocating resources:', error);
+        console.error('Error in bidding request:', error);
         const errorMessage = error?.error?.message || 'Error bidding request. Please try again.';
         this.utilityService.openSnackBar(errorMessage);
       }
