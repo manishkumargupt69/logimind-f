@@ -1814,7 +1814,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         process: true,
         subProcess: true,
       },
-      filters: { process: { name: { equals: "Booking" } }, subProcess: { name: { equals: "Create" } } }
+      filters: { process: { name: { equals: "Booking Request" } }, subProcess: { name: { equals: "BR Creation" } } }
     };
     this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
@@ -2621,6 +2621,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   previousStep(): void {
     if (this.currentStep > 1) {
+      const targetStep = this.currentStep - 1;
+      if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
+      this.confirmationService.confirm({
+        message: 'Do you want to Save Changes?',
+        header: `Save ${this.fromPage}`,
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.submitBookingRequest(true, targetStep);
+        }
+      });
+    }
       this.currentStep--;
       this.scrollToTop();
     }
@@ -2628,26 +2639,56 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onStepChange(event: any): void {
     const targetStep = event.index + 1;
+     if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
+      this.confirmationService.confirm({
+        message: 'Do you want to Save Changes?',
+        header: `Save ${this.fromPage}`,
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.submitBookingRequest(true, targetStep);
+        }
+      });
+    }
     this.currentStep = targetStep;
     this.scrollToTop();
   }
 
+  private hasUnsavedChanges(): boolean {
+    // Check if main form is dirty
+    if (this.bookingForm.dirty) {
+      return true;
+    }
+    // Check if any FormArray is dirty (items added, edited, or deleted)
+    const formArrays = [
+      this.ChargeArray,
+      this.ArticleArray,
+      this.instructionsArray,
+      this.shipmentDetailsArray,
+      this.invoiceArray,
+      this.documentsArray,
+      this.bookingServiceArray
+    ];
+    
+    return formArrays.some(array => array && array.dirty);
+  }
+
   goToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
-      if (!(this.currentStep === step) && !this.isBookingSubmitted && !this.isViewMode) {
-        this.confirmationService.confirm({
-          message: 'Do you want to Save Changes?',
-          header: `Save ${this.fromPage}`,
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitBookingRequest(true, step);
-          }
-        });
-      }
-      this.currentStep = step;
-      this.scrollToTop();
+    // Only show save confirmation if there are unsaved changes
+    if (!(this.currentStep === step) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
+      this.confirmationService.confirm({
+        message: 'Do you want to Save Changes?',
+        header: `Save ${this.fromPage}`,
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.submitBookingRequest(true, step);
+        }
+      });
     }
+    this.currentStep = step;
+    this.scrollToTop();
   }
+}
 
   private validateCurrentStep(): boolean {
     const currentStepFields = this.getStepFields(this.currentStep);
