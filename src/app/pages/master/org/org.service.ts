@@ -321,6 +321,11 @@ export class OrgService {
     return this.http.post(endpoint, payload);
   }
 
+  biddingProcess(payload: any): Observable<any> {
+    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.BIDDING_VEHICLE}`;
+    return this.http.post(endpoint, payload);
+  }
+
   // Trip sheet api
   getTripsheet(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS.GET_ALL}`, payload);
