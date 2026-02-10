@@ -9,7 +9,7 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject } from 'rxjs';
+import { filter, Subject } from 'rxjs';
 import {primeNgModules} from "@/importPrimeNg";
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
@@ -18,7 +18,8 @@ import {
   DRIVER_MASTER_ENDPOINTS,
   EQUIPMENT_ENDPOINTS,
   EMPLOYEE_ENDPOINTS,
-  TRIPSHEET_ENDPOINTS
+  TRIPSHEET_ENDPOINTS,
+  VENDOR_ENDPOINTS
 } from '../../../../apiEndPoint';
 
 @Component({
@@ -59,6 +60,7 @@ export class TripComponent implements OnInit, OnDestroy {
   ownershipOptions: any[] = [];
   driverOptions: any[] = [];
   vehicleOptions: any[] = [];
+  vendorOptions: any[] = [];
   ownershipType: string = '';
   handlerOptions: any[] = [];
   equipmentOptions: any[] = [];
@@ -383,6 +385,8 @@ export class TripComponent implements OnInit, OnDestroy {
       ownershipType: ['', [Validators.required]],
       vehicleId: ['', [Validators.required]],
       driverId: ['', [Validators.required]],
+      settlementId: [''],
+      vendorsId: [''],
       handlers: this.fb.array([]),
       equipments: this.fb.array([])
     });
@@ -399,6 +403,53 @@ export class TripComponent implements OnInit, OnDestroy {
 
   get equipments(): FormArray {
     return this.resourceAllocationForm.get('equipments') as FormArray;
+  }
+
+  onVendorChange(event: any): void {
+    
+  }
+
+  onVendorFilter(event: any): void {
+    this.loadVendor(event?.filter ?? '');
+  }
+    
+  private loadVendor(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + VENDOR_ENDPOINTS.GET_ALL;
+    const selectedBranchId = localStorage.getItem('selectBranchId');
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      // include:{
+      //   vendorBranches: {branchId:true}
+      // },
+      // filters: {
+      //   vendorBranches: {
+      //     some: {branchId: {equals: selectedBranchId}}
+      //   }
+      // },
+    };
+
+    if (searchTerm && searchTerm?.length < 2) {
+      return;
+    }
+    
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
+    }
+    
+    this.commonFunctionService.postApi(endpoint, payload)
+      .subscribe((response: any) => {
+        this.vendorOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item?.nameCode,
+          value: item?.id,
+          data: item
+        }));
+      }, (error: any) => {
+        console.error('Error loading Vendors', error);
+        this.vendorOptions = [];
+      });
   }
 
   onVehicleFilter(event: any): void {
@@ -477,6 +528,7 @@ export class TripComponent implements OnInit, OnDestroy {
         value: selectedSettlement?.driverId
       }];
       this.resourceAllocationForm.controls['driverId']?.setValue(selectedSettlement?.driverId);
+      this.resourceAllocationForm.controls['settlementId']?.setValue(selectedSettlement?.id);
     }
   }
 
@@ -556,10 +608,15 @@ export class TripComponent implements OnInit, OnDestroy {
     
     this.resourceAllocationForm.get('vehicleId')?.reset();
     this.resourceAllocationForm.get('driverId')?.reset();
+    this.resourceAllocationForm.get('vendorsId')?.reset();
     
     if (this.ownershipType === 'Own') {
       this.loadVehicle();
     }
+    if (this.ownershipType === 'Leased') {
+      this.loadVendor();
+    }
+  
   }
 
   validateResourceAllocation(): boolean {
@@ -600,6 +657,11 @@ export class TripComponent implements OnInit, OnDestroy {
       return false;
     }
 
+    if(!this.resourceAllocationForm?.value?.settlementId){
+      this.utilityService.openSnackBar('Please select a settlement.');
+      return false;
+    }
+
     return true;
   }
 
@@ -612,6 +674,7 @@ export class TripComponent implements OnInit, OnDestroy {
       ownershipTypeId: formValue.ownershipType,
       vehicleId: formValue.vehicleId,
       driverId: formValue.driverId,
+      settlmentId:formValue.settlementId,
       handlers: formValue.handlers.map((handler: any) => ({
         handlerId: handler.handlerName,
         employeeId: handler.employeeId,
@@ -625,8 +688,7 @@ export class TripComponent implements OnInit, OnDestroy {
         quantity: equipment.quantity,
         condition: equipment.condition
       })),
-      allocatedAt: new Date().toISOString(),
-      allocatedBy: sessionStorage.getItem('userId') || 'SYSTEM'
+      allocatedAt: new Date().toISOString()
     };
 
     return payload;
@@ -655,6 +717,67 @@ export class TripComponent implements OnInit, OnDestroy {
       error: (error: any) => {
         console.error('Error allocating resources:', error);
         const errorMessage = error?.error?.message || 'Error allocating resources. Please try again.';
+        this.utilityService.openSnackBar(errorMessage);
+      }
+    });
+  }
+
+  validatebiddingForm(): boolean {
+    // Mark all fields as touched to show validation errors
+    Object.keys(this.resourceAllocationForm.controls).forEach(key => {
+      this.resourceAllocationForm.get(key)?.markAsTouched();
+    });
+
+    // Check if form is valid
+    if (this.resourceAllocationForm.invalid) {
+      this.utilityService.openSnackBar('Please fill all required fields correctly.');
+      return false;
+    }
+
+    return true;
+  }
+
+  prepareBiddingPayload(): any {
+    const formValue = this.resourceAllocationForm.value;
+    
+    const payload = {
+      tripId: this.selectedTrip?.id,
+      tripNumber: this.selectedTrip?.tripNumber,
+      ownershipTypeId: formValue.ownershipType,
+      vendorsId: formValue.vendorsId,
+      source: this.selectedTrip?.source,
+      destination: this.selectedTrip?.destination,
+      vehicleType: this.selectedTrip?.vehicleType?.vehicleType,
+      volume: this.selectedTrip?.volume,
+      weight: this.selectedTrip?.vehicleType?.capacity,
+      allocatedAt: new Date().toISOString()
+    };
+    return payload;
+  }
+
+  submitForVendorAllocation(): void {
+    console.log('Submitting Resource Allocation');
+    
+    // Validate form
+    if (!this.validatebiddingForm()) {
+      return;
+    }
+
+    // Prepare payload
+    const payload = this.prepareBiddingPayload();
+    console.log('bidding Payload:', payload);
+
+    // Call API using service
+    this.orgService.biddingProcess(payload).subscribe({
+      next: (response: any) => {
+        console.log('Resource allocation response:', response);
+        this.utilityService.openSnackBar('Requested for Bidding successfully!');
+        this.closeAllocateResourceDialog();
+        this.getData(this.lastPayload); // Refresh the grid
+      },
+      error: (error: any) => {
+        console.error('Error allocating resources:', error);
+        const errorMessage = error?.error?.message || 'Error bidding request. Please try again.';
         this.utilityService.openSnackBar(errorMessage);
       }
     });
