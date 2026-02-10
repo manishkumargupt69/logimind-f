@@ -630,7 +630,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   getDocumentTypeLabel(documentType: string): string {
-    const option = this.documentTypeOptions.find(opt => opt.value === documentType);
+    const option = this.documentTypeOptions?.find(opt => opt.value === documentType);
     return option ? option.label : documentType;
   }
 

@@ -328,7 +328,7 @@ export class ContractFormComponent implements OnInit {
     if (this.isEditMode && initialValue?.id) {
       this.getContractDetails(initialValue.id);      
     }
-    if(this.selectedData.id){
+    if(this.selectedData?.id){
       this.isReadOnly = true;
       this.getContractDetails(this.selectedData.contractId);
     }
