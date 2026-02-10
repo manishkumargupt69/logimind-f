@@ -18139,7 +18139,7 @@ export class MasterFieldConfigService {
               },
               transformType: 'lowercase',
               placeholder: 'e.g. https://dev.tms.com',
-              specialCase: ':/.-'
+              specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
             },
             {
               name: 'icon',
@@ -18208,7 +18208,8 @@ export class MasterFieldConfigService {
                           required: true
                         }
                       },
-                      placeholder: 'Enter API Name'
+                      placeholder: 'Enter API Name',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'apiCode',
@@ -18221,7 +18222,8 @@ export class MasterFieldConfigService {
                           required: true
                         }
                       },
-                      placeholder: 'Enter API Code'
+                      placeholder: 'Enter API Code',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'apiUrl',
@@ -18234,7 +18236,8 @@ export class MasterFieldConfigService {
                           required: true
                         }
                       },
-                      placeholder: 'Enter API URL'
+                      placeholder: 'Enter API URL',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'fullUrl',
@@ -18248,7 +18251,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'e.g. https://api.example.com/api/v1/ticket/add-ticket',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'method',
@@ -18344,7 +18347,7 @@ export class MasterFieldConfigService {
                         required: 'Category is required'
                       },
                       placeholder: 'e.g. CRUD, Report, Integration',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'description',
@@ -18355,7 +18358,7 @@ export class MasterFieldConfigService {
                         editable: true,
                       },
                       placeholder: 'Enter Description',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'authType',
@@ -18394,7 +18397,7 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      specialCase: '.,;-_/:"()',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `',
                       placeholder: 'Enter JSON schema or example'
                     },
                     {
@@ -18409,7 +18412,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Enter JSON schema or example',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'requestExample',
@@ -18423,7 +18426,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Sample request payload',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'responseExample',
@@ -18437,14 +18440,14 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Sample response payload',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'requiredHeaders',
                       label: 'Required Headers',
                       colClass: 'col-span-3',
                       type: 'text',
-                      specialCase: '.,;-_/:"()',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `',
                       config: {
                         editable: true,
                         validations: {
@@ -18464,7 +18467,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'JSON array of optional headers'
+                      placeholder: 'JSON array of optional headers',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'pathParams',
@@ -18477,7 +18481,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'JSON array of path parameters'
+                      placeholder: 'JSON array of path parameters',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'queryParams',
@@ -18490,7 +18495,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'JSON array of query parameters'
+                      placeholder: 'JSON array of query parameters',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'swaggerPath',
@@ -18503,7 +18509,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'Enter Swagger path'
+                      placeholder: 'Enter Swagger path',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"<>,.?/~`'
                     },
                     {
                       name: 'documentationUrl',
@@ -18516,7 +18523,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'Enter documentation URL'
+                      placeholder: 'Enter documentation URL',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'tags',
@@ -18529,7 +18537,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'JSON array of tags'
+                      placeholder: 'JSON array of tags',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'rateLimit',
@@ -18569,7 +18578,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'API ID that replaces this',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'version',
@@ -18583,7 +18592,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'e.g. v1, v2',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'avgResponseTime',
@@ -18623,7 +18632,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Enter test URL',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'testToken',
@@ -18637,7 +18646,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Enter test token',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'testStatus',
@@ -18675,7 +18684,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'JSON array of roles',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'remarks',
@@ -18689,7 +18698,7 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'Additional remarks',
-                      specialCase: '.,;-_/:"()'
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'requiresAuth',
