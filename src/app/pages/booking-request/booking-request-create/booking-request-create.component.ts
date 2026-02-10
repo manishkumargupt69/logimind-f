@@ -123,7 +123,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     getShippoints: 'shipPoint/search-shipPoint',
     getRoleBasedDataSecurity: 'roleBaseDataSecurity/search-role-base-data-security',
     fetchRates: 'booking/contract-rate',
-    fetchInstructions:'instruction/search-instruction'
+    fetchInstructions: 'instruction/search-instruction'
   }
   selectedSubService: any = null;
   selectedAllServices: any[] = [];
@@ -534,7 +534,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return this.jobCache.get(cacheKey)!;
     }
 
-    this.serviceJobsData.forEach((service:any) => service?.SubService?.forEach((sub:any) => sub?.JobMaster?.sort((a:any, b:any) => a.sequence - b.sequence)));
+    this.serviceJobsData.forEach((service: any) => service?.SubService?.forEach((sub: any) => sub?.JobMaster?.sort((a: any, b: any) => a.sequence - b.sequence)));
 
     const service = this.serviceJobsData.find(s => s.id === selectedServiceId);
 
@@ -592,14 +592,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
 
-  onAdditionalSubServiceChange(index: number, addCharge:boolean=true): void {
+  onAdditionalSubServiceChange(index: number, addCharge: boolean = true): void {
     const serviceFormGroup = this.bookingServiceArray.at(index) as FormGroup;
     const jobOptions = this.getJobOptions(index);
     const allJobValues = jobOptions.map(job => job.value);
     const serviceid = serviceFormGroup.get('serviceId')?.value;
     const subServiceid = serviceFormGroup.get('subServiceId')?.value;
 
-    if(!subServiceid){
+    if (!subServiceid) {
       return;
     }
 
@@ -607,14 +607,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('This Service and Sub-Service combination is already added. Please select a different Sub-Service.');
       serviceFormGroup.patchValue({
         subServiceId: null
-      },{ emitEvent: false });
+      }, { emitEvent: false });
       return;
     }
 
     serviceFormGroup.patchValue({
       bookingServiceJob: allJobValues
-    },{ emitEvent: false });
-    if(addCharge){
+    }, { emitEvent: false });
+    if (addCharge) {
       this.buildBookingJobs();
       this.addChargetable();
     }
@@ -1177,31 +1177,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             });
           }
         }
-        if (consignorId) {
-          const consignorOpt = this.consignorOptions.find(opt => opt.value === consignorId);
-          if (consignorOpt) {
-            this.bookingForm.patchValue({
-              consignorId: consignorOpt.value,
-              consignorName: consignorOpt.label,
-              consignorCode: consignorOpt.data?.code,
-              consignorAddress: this.getFormattedAddress(consignorOpt.data),
-              consignorEmail: consignorOpt.data?.contactEmail,
-              consignorMobile: consignorOpt.data?.contactPhone
-            });
-          }
+        if (consignorId && mockBookingData.consignor) {
+          this.consignorOptions = [{
+            label: mockBookingData.consignor.nameCode,
+            value: mockBookingData.consignor.id,
+            data: mockBookingData.consignor
+          }];
+          this.bookingForm.patchValue({
+            consignorId: mockBookingData.consignor.id,
+            consignorName: mockBookingData.consignor.nameCode || mockBookingData.consignor.contactPerson,
+            consignorCode: mockBookingData.consignor.code,
+            consignorAddress: this.getFormattedAddress(mockBookingData.consignor),
+            consignorEmail: mockBookingData.consignor.contactEmail,
+            consignorMobile: mockBookingData.consignor.contactPhone
+          });
         }
-        if (consigneeId) {
-          const consigneeOpt = this.consigneeOptions.find(opt => opt.value === consigneeId);
-          if (consigneeOpt) {
-            this.bookingForm.patchValue({
-              consigneeId: consigneeOpt.value,
-              consigneeName: consigneeOpt.label,
-              consigneeCode: consigneeOpt.data?.code,
-              consigneeAddress: this.getFormattedAddress(consigneeOpt.data),
-              consigneeEmail: consigneeOpt.data?.contactEmail,
-              consigneeMobile: consigneeOpt.data?.contactPhone
-            });
-          }
+
+        if (consigneeId && mockBookingData.consignee) {
+          this.consigneeOptions = [{
+            label: mockBookingData.consignee.nameCode,
+            value: mockBookingData.consignee.id,
+            data: mockBookingData.consignee
+          }];
+          this.bookingForm.patchValue({
+            consigneeId: mockBookingData.consignee.id,
+            consigneeName: mockBookingData.consignee.nameCode,
+            consigneeCode: mockBookingData.consignee.code,
+            consigneeAddress: this.getFormattedAddress(mockBookingData.consignee),
+            consigneeEmail: mockBookingData.consignee.contactEmail,
+            consigneeMobile: mockBookingData.consignee.contactPhone
+          });
         }
         if (mockBookingData.Charge && Array.isArray(mockBookingData.Charge) && mockBookingData.Charge.length > 0) {
           mockBookingData.Charge.forEach((charge: any) => {
@@ -1748,30 +1753,30 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
   }
 
-  onInstructionTypeChange(event: any){
-    this.instructionNameOptions=[];
+  onInstructionTypeChange(event: any) {
+    this.instructionNameOptions = [];
     this.loadInstructionNameTypeOptions('');
   }
 
-  onInstructionNameChange(event: any){
-    this.tempInstructionForm.patchValue({description:event.value});
+  onInstructionNameChange(event: any) {
+    this.tempInstructionForm.patchValue({ description: event.value });
   }
 
   onInstructionnameTypeahead(event: any): void {
     this.loadInstructionNameTypeOptions(event?.filter ?? '');
   }
   loadInstructionNameTypeOptions(searchTerm: string = ''): void {
-    const instructionType=this.tempInstructionForm.get('instructionType')?.value;
+    const instructionType = this.tempInstructionForm.get('instructionType')?.value;
 
-    if(!instructionType){
-      this.instructionNameOptions=[];
+    if (!instructionType) {
+      this.instructionNameOptions = [];
       return;
     }
 
-    const selectedInstructionTypeid=this.instructionOptions.filter(item=>item.label===instructionType)[0]?.value;
+    const selectedInstructionTypeid = this.instructionOptions.filter(item => item.label === instructionType)[0]?.value;
 
-    if(!selectedInstructionTypeid){
-      this.instructionNameOptions=[];
+    if (!selectedInstructionTypeid) {
+      this.instructionNameOptions = [];
       return;
     }
 
@@ -1779,7 +1784,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'name',
       sortOrder: 'asc',
-      filters: {instructionTypeId: selectedInstructionTypeid}
+      filters: { instructionTypeId: selectedInstructionTypeid }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -1905,9 +1910,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadGHUOptions();
     this.loadServiveTypeOptions();
     this.loadMaterialMasterOptions();
-    this.loadConsignorConsigneeOptions();
+    // this.loadConsignorConsigneeOptions();
     // Initialize contract options with "Select Customer First" message
     this.customerContractOptions = [
+      { label: 'Select Customer First', value: '', disabled: true }
+    ];
+    this.consigneeOptions = [
+      { label: 'Select Customer First', value: '', disabled: true }
+    ];
+    this.consignorOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
     ];
     this.deliveryBranchOptions = [
@@ -3187,15 +3198,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading consignor options (typeahead or initial)
   private loadConsignorConsigneeOptions(searchTerm: string = '', type: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.getShippoints; // Adjust endpoint if needed
+    const endpoint = environment.baseUrl + this.endpoints.getShippoints;
+    const customerId = this.bookingForm.get('customerId')?.value;
+
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { type: { codeValue: 'Consignor-Consignee' } }
+      filters: {
+        type: { codeValue: 'Consignor-Consignee' }
+      }
     };
+
+    // Add customer filter if customer is selected
+    if (customerId) {
+      payload.filters.customerId = customerId;
+    }
+
     if (searchTerm) {
       payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
     }
+
     payload.include = {
       state: { select: { name: true } },
       city: { select: { name: true, pickupBranch: true, deliveryBranch: true } },
@@ -3206,6 +3228,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (payload.filter) {
       delete payload.filter;
     }
+
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', payload)
       .subscribe((response: any) => {
         if (type === 'consignor') {
@@ -3227,7 +3250,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             data: item
           }));
         }
-
       }, (error: any) => {
         if (type === 'consignor') {
           this.consignorOptions = [];
@@ -3479,11 +3501,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (index !== -1) {
         // Update existing entry
         this.bookingServiceArray.at(index).patchValue({
-        serviceId: this.selectedServiceId,
-        subServiceId: subServiceId,
-        bookingServiceJob: [],
-        isReadOnly: true
-      }, { emitEvent: false });
+          serviceId: this.selectedServiceId,
+          subServiceId: subServiceId,
+          bookingServiceJob: [],
+          isReadOnly: true
+        }, { emitEvent: false });
         this.onAdditionalSubServiceChange(index, false);
       } else {
         // Add new entry
@@ -3517,9 +3539,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   async addChargetable() {
     const serviceId = this.selectedServiceId;
     const serviceSubServiceIds = this.bookingServiceArray.value.map((item: any) => ({
-          serviceId: item.serviceId,
-          subServiceId: item.subServiceId
-      })) || [];
+      serviceId: item.serviceId,
+      subServiceId: item.subServiceId
+    })) || [];
     const fromCity = this.consignorCity;
     const toCity = this.consigneeCity;
     const customer = this.bookingForm.get('customerId')?.value;
@@ -4159,7 +4181,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.masterDataService.getServiceType(payload).subscribe((response: any) => {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
-      this.serviceJobsData.forEach((service:any) => service?.SubService?.forEach((sub:any) => sub?.JobMaster?.sort((a:any, b:any) => a.sequence - b.sequence)));
+      this.serviceJobsData.forEach((service: any) => service?.SubService?.forEach((sub: any) => sub?.JobMaster?.sort((a: any, b: any) => a.sequence - b.sequence)));
       // Map for additional services dropdown - using the correct field structure
       this.BookingServiceOptions = this.serviceJobsData?.map((item: any) => ({
         label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
@@ -4270,6 +4292,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm.get('customerContractId')?.reset();
       this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
+      this.loadConsignorConsigneeOptions('', 'consignor');
+      this.loadConsignorConsigneeOptions('', 'consignee');
+
       this.addChargetable();
     }
   }
