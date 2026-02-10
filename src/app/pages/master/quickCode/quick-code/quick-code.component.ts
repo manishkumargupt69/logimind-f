@@ -10,12 +10,20 @@ import { QuickCodeService } from '../quick-code.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { environment } from 'src/environment/environment';
+import { OrgService } from '../../org/org.service';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-quick-code',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, DialogModule, InputTextModule, ButtonModule, ReactiveFormsModule, MultiSelectModule, ConfirmDialogModule, CommonModule],
   templateUrl: './quick-code.component.html',
   styleUrl: './quick-code.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -30,6 +38,9 @@ export class QuickCodeComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
+  private route = inject(ActivatedRoute);
+  private fb = inject(FormBuilder);
+  private orgService = inject(OrgService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -38,6 +49,7 @@ export class QuickCodeComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  updateRole = false;
   moduleName = '';
   componentName = '';
   showAddCodeType = false;
@@ -60,6 +72,13 @@ export class QuickCodeComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+  showAliasDialog = false;
+  roleOptions: any[] = [];
+  aliasForm: FormGroup;
+  selectedTicket: any = null;
+  endpoints = {
+    role: 'role/search-role'
+  }
 
   buildPayload(extra = {}) {
     return {
@@ -70,9 +89,9 @@ export class QuickCodeComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
-      include:{
-        role:{select : {roleId:true, role: {select : {id:true,nameCode:true, roleName:true}}}}
-      }
+      // include: {
+      //  role: { select: { roleId: true, role: { select: { id: true, nameCode: true, roleName: true } } } }
+      // }
     };
   }
 
@@ -81,7 +100,12 @@ export class QuickCodeComponent implements OnDestroy {
     return this.quickService.getQuickCode(finalPayload);
   };
 
-  constructor(private route: ActivatedRoute) { }
+  constructor() {
+    this.aliasForm = this.fb.group({
+      roleIds: [null, Validators.required],
+      aliasName: ['', Validators.required]
+    });
+  }
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -113,6 +137,7 @@ export class QuickCodeComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showAddCodeType = permissions.includes('write');
+    this.updateRole = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -207,10 +232,87 @@ export class QuickCodeComponent implements OnDestroy {
     });
   }
 
-
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  loadRoleOptions(): void {
+    this.orgService.getRole({}).subscribe((res: any) => {
+      this.roleOptions = (res?.data?.data || []).map((role: any) => ({
+        label: role.nameCode,
+        value: role.id
+      }));
+    });
+  }
+  openAliasDialog(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to update alias.');
+      return;
+    }
+
+    const selected = Array.isArray(row) ? row[0] : row;
+
+    this.selectedTicket = selected;
+    this.loadRoleOptions();
+    // Pre-fill the alias from selected row
+    const clientWise = this.selectedTicket.clientWiseGeneralCode?.[0];
+    const aliasName = clientWise?.aliasName || '';
+    const roleIds = clientWise?.clientWiseRole?.map((r: any) => r.roleId) || [];
+
+    this.aliasForm.patchValue({
+      roleIds,
+      aliasName
+    });
+
+    this.showAliasDialog = true;
+  }
+
+  // Update the submitAliasUpdate function
+  submitAliasUpdate(): void {
+    if (this.aliasForm.invalid) {
+      this.utilityService.openSnackBar('Please fill all required fields.');
+      return;
+    }
+    const formValue = this.aliasForm.value;
+    const ticketId = this.selectedTicket.id;
+    const dataObject = {
+      generalCodeId: ticketId,
+      roleIds: formValue.roleIds,
+      aliasName: formValue.aliasName
+    }
+    this.quickService.upsertALias(dataObject).subscribe({
+      next: (response: any) => {
+        this.utilityService.openSnackBar(response?.message);
+        this.closeAliasDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (error) => {
+        this.utilityService.openSnackBar(error?.error?.message);
+      }
+    });
+  }
+
+  closeAliasDialog(): void {
+    this.showAliasDialog = false;
+    this.aliasForm.reset();
+    this.selectedTicket = null;
+  }
+
+  onRoleDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.role}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.roleOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.nameCode,
+      }));
+    });
   }
 }

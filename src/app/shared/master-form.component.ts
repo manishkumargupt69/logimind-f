@@ -285,7 +285,8 @@ export class MasterFormComponent implements OnInit {
           vendorRating: { select: { codeValue: true } },
           vendorBranches: {
             include: {
-              state: { select: { nameCode: true } }
+              state: { select: { nameCode: true } },
+              branch: { select: { nameCode: true } }
             }
           },
           bankDetails: {

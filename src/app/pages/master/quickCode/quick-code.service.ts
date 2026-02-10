@@ -42,4 +42,11 @@ export class QuickCodeService {
   getCodeType(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${CODETYPE_ENDPOINTS['GET_ALL']}`, payload);
   }
+
+  // upsert alias
+  upsertALias(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${QUICK_CODE_ENDPOINTS['UPSERT_ALIAS']}`, data
+    );
+  }
 }
