@@ -252,6 +252,7 @@
                       <ng-container *ngSwitchCase="'text'">
                         <input pInputText [id]="column.name" [formControlName]="column.name"
                           [placeholder]="column.placeholder || column.label"
+                          [specialCase]="column.specialCase"
                           [disabled]="column.config?.editable === false" [readonly]="column.config?.editable === false"
                           appInputTransform [transformType]="column.transformType"
                           [ngClass]="getResponsiveColClass(column)" />

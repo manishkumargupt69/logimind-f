@@ -45,6 +45,7 @@ export class VendorComponent implements OnDestroy {
   showViewLabel = "View";
   moduleName = '';
   componentName = '';
+  vendorTeam = false;
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -91,7 +92,8 @@ export class VendorComponent implements OnDestroy {
         vendorRating: { select: { codeValue: true } },
         vendorBranches: {
           include: {
-            state: { select: { nameCode: true } }
+            state: { select: { nameCode: true } },
+            branch: { select: { nameCode: true } }
           }
         },
         bankDetails: {
@@ -134,6 +136,7 @@ export class VendorComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.vendorTeam = permissions.includes('write');
   }
 
   async addData() {
@@ -146,6 +149,16 @@ export class VendorComponent implements OnDestroy {
       }
     });
   }
+
+  async openVendorTeamDialog(event: any) {
+    this.router.navigate(['/master/party/vendor-team-form'], {
+      info: {
+        returnUrl: this.router.url,
+        options: { showSubmitButton: false }
+      }
+    });
+  }
+
   viewData(row: any) {
     if (!row) {
       this.partyService.getVendor(this.buildPayload()).subscribe(response => {

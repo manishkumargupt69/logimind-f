@@ -147,7 +147,8 @@ export const QUICK_CODE_ENDPOINTS = {
     GET_ALL: `quick/search-generalCode`,
     UPDATE: `quick/update-generalCode`,
     DELETE: `quick/delete-generalCode`,
-    GET_DETAIL: `quick/details-generalCode`
+    GET_DETAIL: `quick/details-generalCode`,
+    UPSERT_ALIAS: `quick/upsert-alias`
 };
 
 export const ROLE_BASED_DATA_SECURITY_ENDPOINTS = {
