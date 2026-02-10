@@ -6563,7 +6563,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Customer Name',
-              showWhen: { field: 'consigneeType', value: 'OWN' },
+              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' },
               options: {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
