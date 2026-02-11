@@ -988,6 +988,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.isEditMode = true;
         this.bookingId = params['id'];
       }
+      if (params['mode'] === 'view' && params['id']) {
+        this.isViewMode = true;
+        this.isEditMode = true;
+        this.bookingId = params['id'];
+      }
       if (params['step']) {
         this.currentStep = parseInt(params['step'], 10) || 1;
       }
