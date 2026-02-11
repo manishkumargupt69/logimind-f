@@ -1787,7 +1787,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       filters: { instructionTypeId: selectedInstructionTypeid }
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
     }
     if (payload.filter) {
       delete payload.filter;
