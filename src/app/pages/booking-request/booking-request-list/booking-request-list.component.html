@@ -28,6 +28,7 @@
     [limit]="lastPayload.limit"
     (add)="addData()"
     (edit)="editData($event)"
+    (view)="viewData($event)"
     (delete)="confirmDelete($event)"
     (selectionChange)="onSelectionChange($event)"
     [showActionToolbar]="true"
