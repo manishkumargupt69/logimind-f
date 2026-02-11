@@ -1787,7 +1787,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       filters: { instructionTypeId: selectedInstructionTypeid }
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
     }
     if (payload.filter) {
       delete payload.filter;
@@ -3420,7 +3420,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const subServiceName = subService.name || '';
       const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
       const selectedJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? allJobs : allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
-      selectedJobs?.sort((a: any, b: any) => a.sequence - b.sequence);
+      selectedJobs?.sort((a: any, b: any) => (a?.sequence ?? 0) - (b?.sequence ?? 0))
+        ?.forEach((job: any) => {
+          if (job?.TaskMaster && Array.isArray(job.TaskMaster)) {
+            job.TaskMaster.sort((a: any, b: any) => (a?.sequence ?? 0) - (b?.sequence ?? 0));
+          }
+      });
+
       selectedJobs?.forEach((job: any, jobIdx: number) => {
         rows.push({
           id: rowId++,

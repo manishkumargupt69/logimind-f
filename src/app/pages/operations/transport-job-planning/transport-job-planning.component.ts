@@ -231,13 +231,13 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedBranchId = localStorage['selectBranchId'] || '';
     this.userCompany= JSON.parse(localStorage['loginInfo']||'[]')?.userData?.userCompany||[];
     this.selectedBranchObject=this.getBranchById(this.userCompany, this.selectedBranchId || '');
-    const label=this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '';
+    // const label=this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || '';
     
-    if(label){
-      this.locationOptions = [
-        { label: label, value: label},
-      ];
-    }    
+    // if(label){
+    //   this.locationOptions = [
+    //     { label: label, value: label},
+    //   ];
+    // }    
 
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
@@ -450,6 +450,10 @@ export class TransportJobPlanningComponent implements OnInit {
       });
   }
 
+  onLocationFilter(event: any): void {
+   this.loadToLocation(event?.filter ?? '','location');
+  }
+
   onDestinationFilter(event: any): void {
     this.loadToLocation(event?.filter ?? '','destination');
   }
@@ -483,22 +487,28 @@ export class TransportJobPlanningComponent implements OnInit {
             id: item.id,
             data: item
           }));
-          if(type === 'destination'){
+          if(type === 'location'){
+            this.locationOptions = options;
+          }else if(type === 'destination'){
             this.destinationOptions = options;
           }else if(type === 'toLocation'){
             this.toLocationOptions = options;
           }else{
             this.toLocationOptions = options;
             this.destinationOptions = options;
+             this.locationOptions = options;
           }
         }, (error: any) => {
-          if(type === 'destination'){
+          if(type === 'location'){
+            this.locationOptions = [];
+          }else if(type === 'destination'){
             this.destinationOptions = [];
           }else if(type === 'toLocation'){
             this.toLocationOptions = [];
           }else{
             this.toLocationOptions = [];
             this.destinationOptions = [];
+            this.locationOptions = [];
           }
         });
   }
