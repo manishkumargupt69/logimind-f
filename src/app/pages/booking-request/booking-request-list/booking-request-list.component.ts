@@ -51,13 +51,13 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showConfirmBr = true;
-  enableConfirmBr =  false;
+  enableConfirmBr = false;
   showView = false;
   showAddLabel = "Create BR";
   showEditLabel = "Edit BR";
   showDeleteLabel = "Delete BR";
   showViewLabel = "View BR";
-  
+
   // Service Jobs Dialog
   serviceJobsDialogVisible = false;
   moduleName = '';
@@ -85,7 +85,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.bookingService.getAllBookings(finalPayload);
   };
-  constructor(private route: ActivatedRoute ,  private masterDataService: MasterDataService,) { }
+  constructor(private route: ActivatedRoute, private masterDataService: MasterDataService,) { }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -110,7 +110,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
-    if(Array.isArray(selected) && selected.length > 1){
+    if (Array.isArray(selected) && selected.length > 1) {
       return this.utilityService.openSnackBar('Please Select Single record only.');
     }
     this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'SUBMITTED';
@@ -122,42 +122,54 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       limit: this.lastPayload.limit,
       include: {
         "customer": {
-          "select": { 
-            "nameCode": true } },
-          "shipmentDetails": {
-            "select": {
-            "ghuName": true ,  "ghuDescription": true, "quantity": true , "goodsValue": true, "weight": true } },
-          "invoice": {
-            "select": {
-            "invoiceNumber": true ,  "invoiceDate": true, "value": true , "eWaybill": true } },
-          "Charge": {
-              "select": {
-            "chargeName": true , "isAutoPopulated": true, "chargeRate": true, "chargeValue": true , "taxRate": true, "taxValue": true, "totalAmount": true } },
-          "instructions": {
-              "select": {
-            "instructionName": true , "isAutoPopulated": true,  "instructionType": true, "description": true } },
-          "articles": {
-            "select": {
-            "articleName": true ,  "quantity": true, "unitPrice": true, "totalPrice": true  } },
-          "brStatus": {
-            "select": { "codeValue": true }
-          },
-          "riskCover": {
-            "select": { "codeValue": true }
-          },
-          "bookingBranch": {
-            "select": { "branchName": true }
-          },
-          "servingBranch": {
-            "select": { "branchName": true }
-          },
-          "deliveryBranch": {
-            "select": { "branchName": true }
-          },
-          "customerContract": {
-            "select": { "contractName": true }
-          },
-          
+          "select": {
+            "nameCode": true
+          }
+        },
+        "shipmentDetails": {
+          "select": {
+            "ghuName": true, "ghuDescription": true, "quantity": true, "goodsValue": true, "weight": true
+          }
+        },
+        "invoice": {
+          "select": {
+            "invoiceNumber": true, "invoiceDate": true, "value": true, "eWaybill": true
+          }
+        },
+        "Charge": {
+          "select": {
+            "chargeName": true, "isAutoPopulated": true, "chargeRate": true, "chargeValue": true, "taxRate": true, "taxValue": true, "totalAmount": true
+          }
+        },
+        "instructions": {
+          "select": {
+            "instructionName": true, "isAutoPopulated": true, "instructionType": true, "description": true
+          }
+        },
+        "articles": {
+          "select": {
+            "articleName": true, "quantity": true, "unitPrice": true, "totalPrice": true
+          }
+        },
+        "brStatus": {
+          "select": { "codeValue": true }
+        },
+        "riskCover": {
+          "select": { "codeValue": true }
+        },
+        "bookingBranch": {
+          "select": { "branchName": true }
+        },
+        "servingBranch": {
+          "select": { "branchName": true }
+        },
+        "deliveryBranch": {
+          "select": { "branchName": true }
+        },
+        "customerContract": {
+          "select": { "contractName": true }
+        },
+
         "transportServiceType": {
           "select": {
             "serviceName": {
@@ -167,7 +179,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
             }
           }
         },
-        "transportSubService": {select : {subService:{select: {name: true, id: true}}}}
+        "transportSubService": { select: { subService: { select: { name: true, id: true } } } }
       },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
@@ -206,8 +218,9 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       queryParams: { fromPage: 'BR' }
     });
   }
-loadBookingStatus(){
-   const bookingRequestPayload = { filters: { codeType: 'BookingStatus' } };
+
+  loadBookingStatus() {
+    const bookingRequestPayload = { filters: { codeType: 'BookingStatus' } };
     this.masterDataService.getQuickCode(bookingRequestPayload).subscribe({
       next: (response: any) => {
         this.bookingStatusOptions = response?.data?.data
@@ -216,50 +229,67 @@ loadBookingStatus(){
         this.bookingStatusOptions = [];
       }
     });
-}
-bookingStatusOptions:any[] = [];
+  }
+
+  bookingStatusOptions: any[] = [];
+
+  async viewData(row: any) {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (true) {
+      this.router.navigate(['operations/booking-request/create'], {
+        info: {
+          master: 'BR',
+          initialValue: selected,
+          returnUrl: this.router.url
+        },
+        queryParams: {
+          mode: 'view',
+          id: selected.id,
+          fromPage: 'BR'
+        }
+      });
+    }
+  }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     // Set default to 'Draft' if not already set
-    //  const confirmed = this.bookingStatusOptions.find((opt:any) => opt.id === selected?.brStatusId);
-     if (true ) {
-   this.router.navigate(['operations/booking-request/create'], {
-      info: {
-        master: 'BR',
-        initialValue: selected,
-        returnUrl: this.router.url
-      },
-      queryParams: { 
-        mode: 'edit', 
-        id: selected.id,
-        fromPage: 'BR' 
-      } 
-    });
-       }else{
-          this.utilityService.openSnackBar('Only confirmed BR can be edited.');
-       }
-  
- 
-   
+    if (true) {
+      this.router.navigate(['operations/booking-request/create'], {
+        info: {
+          master: 'BR',
+          initialValue: selected,
+          returnUrl: this.router.url
+        },
+        queryParams: {
+          mode: 'edit',
+          id: selected.id,
+          fromPage: 'BR'
+        }
+      });
+    }
   }
+
   async confirmBr(row: any) {
-  if (!row) {
+    if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.bookingService.confirmBooking(selected?.id).subscribe(response => {
-      if(response && response['status'] === 'success'){
+    this.bookingService.confirmBooking(selected?.id).subscribe(response => {
+      if (response && response['status'] === 'success') {
         this.utilityService.openSnackBar('Booking confirmed successfully.');
         this.getData(this.lastPayload);
       }
-    }); 
+    });
   }
 
   navigateToServiceJobs(): void {

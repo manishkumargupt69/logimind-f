@@ -81,11 +81,12 @@
                       placeholder="Select Location"
                       class="w-full"
                       appendTo="body"
+                      [showClear]="true"
+                      (onFilter)="onLocationFilter($event)"
+                      [filter]="true"
                       optionLabel="label"
                       optionValue="value"
                       [required]="true"
-                      readonly="true"
-                      [disabled]="true"
                       >
                     </p-select>
                     <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
