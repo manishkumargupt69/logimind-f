@@ -1107,10 +1107,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         deliveryBranch: { select: { nameCode: true, id: true } },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
         consignor: {
-          include: { city: true }
+          include: { city: {include:{deliveryBranch:true,pickupBranch:true}} }
         },
         consignee: {
-          include: { city: true }
+          include: { city: {include:{pickupBranch:true,deliveryBranch:true}} }
         },
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
@@ -3337,6 +3337,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.addChargetable();
       if (this.bookingForm.get('needPickup')?.value) {
         this.fetchJobLegs();
+      }else{
+        this.buildBookingJobs();
       };
     }
   }
@@ -3416,6 +3418,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   buildBookingJobs(): void {
     const rows: any[] = [];
     let rowId = 0;
+    const servingBranchName= this.servingBranchOptions.find(opt => opt.value ===this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName= this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
     this.bookingServiceArray.value.forEach((selected: any) => {
       const service = this.serviceJobsData.find(s => s.id === selected.serviceId);
       if (!service) return;
@@ -3445,6 +3449,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           jobName: job.jobName?.codeValue || job.jobName || '',
           legBehavior: job.legBehavior || '',
           jobType: job.jobType || '',
+          jobLocation:job?.jobType && (job?.jobType==='NON_TRANSPORT') && job.jobLocation==='Serving' ? servingBranchName :(job.jobLocation==='Delivery'?deliveryBranchName:'')||'',
           sequence: jobIdx + 1,
           mandatory: job.mandatory ?? false,
           bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
@@ -3754,6 +3759,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.addChargetable();
       if (this.bookingForm.get('pickupByConsignee')?.value) {
         this.fetchJobLegs();
+      }else{
+        this.buildBookingJobs();
       };
     }
   }
@@ -4066,6 +4073,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobName: { select: { codeValue: true, id: true } },
                 instructions: true,
                 descriptions: true,
+                jobLocation:true,
                 jobType: true,
                 TaskMaster: {
                   select: {
@@ -4207,6 +4215,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 "instructions": true,
                 "descriptions": true,
                 "jobType": true,
+                "jobLocation":true,
                 "id": true,
                 "sequence": true,
                 "TaskMaster": {

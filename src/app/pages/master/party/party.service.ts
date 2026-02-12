@@ -60,6 +60,17 @@ export class PartyService {
     );
   }
 
+  upsertVendorTeam(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_ENDPOINTS['UPSERT_VENDOR_TEAM']}`, data
+    );
+  }
+
+  deleteVendorTeam(id: string) {
+    return this.http.delete<{ status: string }>(
+      `${environment.baseUrl}${VENDOR_ENDPOINTS['DELETE_VENDOR_TEAM']}/${id}`
+    );
+  }
   //  contract customer 
 
   getContract(payload: any): Observable<any> {

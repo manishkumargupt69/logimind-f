@@ -228,7 +228,9 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     DELETE: `vendor/delete-vendor`,
-    GET_DETAIL: `vendor/details-vendor`
+    GET_DETAIL: `vendor/details-vendor`,
+    UPSERT_VENDOR_TEAM: `vendor/upsert-vendorTeam`,
+    DELETE_VENDOR_TEAM: `vendor/delete-vendorTeam`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -859,4 +861,11 @@ export const TRANSACTION_ENDPOINTS = {
     UPDATE: `transactionConfiguration/update-transactionConfiguration`,
     DELETE: `transactionConfiguration/delete-transactionConfiguration`,
     GET_DETAIL: `transactionConfiguration/details-transactionConfiguration`
+}
+export const UOM_ENDPOINTS = {
+    ADD: `uom/add-uom`,
+    GET_ALL: `uom/search-uom`,
+    UPDATE: `uom/update-uom`,
+    DELETE: `uom/delete-uom`,
+    GET_DETAIL: `uom/details-uom`
 }
