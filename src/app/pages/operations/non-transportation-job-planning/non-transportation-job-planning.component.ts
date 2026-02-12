@@ -4,7 +4,7 @@ import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BookingRequestCreateComponent } from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
@@ -13,6 +13,8 @@ import { CalendarModule } from 'primeng/calendar';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { InputTextarea } from 'primeng/inputtextarea';
 import { HubManagementService } from '../hub-management/hub.service';
 import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
@@ -46,6 +48,9 @@ interface bookingJob {
   consignee: string;
   totalWeight: number;
   totalVolume: number;
+  ageingDays?: number;
+  expectedDeliveryDate?: string;
+  bookingRequest?: any;
 }
 
 @Component({
@@ -64,6 +69,8 @@ interface bookingJob {
     CheckboxModule,
     SelectModule,
     MultiSelectModule,
+    RadioButtonModule,
+    InputTextModule,
     BookingRequestCreateComponent,
     primeNgModules
   ],
@@ -75,18 +82,17 @@ interface bookingJob {
   templateUrl: './non-transportation-job-planning.component.html',
   styleUrl: './non-transportation-job-planning.component.scss'
 })
-export class NonTransportationJobPlanningComponent {
+export class NonTransportationJobPlanningComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
+  
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
+  
   fromPage: string = '';
   isFilterVisible = signal(false);
 
-  toggleFilter() {
-    this.isFilterVisible.update(value => !value);
-  }
-
+  // Options for dropdowns
   locationOptions: any[] = [];
   jobNameOptions: any[] = [];
   ghuOptions: any[] = [];
@@ -94,21 +100,170 @@ export class NonTransportationJobPlanningComponent {
   cnOptions: any[] = [];
   customerOptions: any[] = [];
   consigneeOptions: any[] = [];
+  handlerOptions: any[] = [];
+  equipmentOptions: any[] = [];
+
+  // Job lists
   filteredEligibleJobs: bookingJob[] = [];
-  selectedJobs: bookingJob[] = [];
+  selectedJob: bookingJob | null = null; // Changed to single selection
   selectedPlannedJobs: bookingJob[] = [];
   plannedJobs: bookingJob[] = [];
-  latestScannedConsignment: bookingJob | null = null;
   eligibleJobs: bookingJob[] = [];
-  selectedVehicleType: any = {};
+
+  // Dialog states
   openBookingDialog: boolean = false;
+  showResourceDialog: boolean = false;
   selectedBookingRequest: any = null;
+
+  // Forms
   ntJobPlanningForm!: FormGroup;
-  get totalWeight(): number {
-    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
+  resourceAllocationForm!: FormGroup;
+
+  ngOnInit(): void {
+    this.initializeForms();
+    this.initializeOptions();
+    this.loadHandlersAndEquipment();
   }
-  get totalVolume(): number {
-    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalVolume || 0), 0);
+
+  initializeForms(): void {
+    this.ntJobPlanningForm = this.fb.group({
+      location: [null, [Validators.required]],
+      jobName: [''],
+      ghu: [''],
+      br: [''],
+      cn: [''],
+      customer: [''],
+      consignee: ['']
+    });
+
+    this.resourceAllocationForm = this.fb.group({
+      handlers: [[], [Validators.required]],
+      equipment: [[], [Validators.required]],
+      remarks: ['']
+    });
+
+    this.plannedJobs = [];
+    this.filteredEligibleJobs = [...this.eligibleJobs];
+  }
+
+  toggleFilter() {
+    this.isFilterVisible.update(value => !value);
+  }
+
+  initializeOptions(): void {
+    this.loadJobName();
+    this.loadLocation();
+    this.loadGhu();
+    this.loadCustomer();
+    this.loadConsignorConsignee();
+    this.loadBr();
+    this.loadCn();
+  }
+
+  loadHandlersAndEquipment(): void {
+    // Dummy data for handlers - replace with actual API call
+    this.handlerOptions = [
+      { label: 'Handler 1 - John Doe', value: 'handler1' },
+      { label: 'Handler 2 - Jane Smith', value: 'handler2' },
+      { label: 'Handler 3 - Mike Johnson', value: 'handler3' },
+      { label: 'Handler 4 - Sarah Williams', value: 'handler4' },
+      { label: 'Handler 5 - Tom Brown', value: 'handler5' }
+    ];
+
+    // Dummy data for equipment - replace with actual API call
+    this.equipmentOptions = [
+      { label: 'Forklift - FK001', value: 'equip1' },
+      { label: 'Pallet Jack - PJ002', value: 'equip2' },
+      { label: 'Hand Truck - HT003', value: 'equip3' },
+      { label: 'Crane - CR004', value: 'equip4' },
+      { label: 'Conveyor Belt - CB005', value: 'equip5' }
+    ];
+  }
+
+  openResourceAllocationDialog(): void {
+    if (!this.selectedJob) {
+      this.utilityService.openSnackBar('Please select a job first', 'Close');
+      return;
+    }
+    this.resourceAllocationForm.reset();
+    this.showResourceDialog = true;
+  }
+
+  closeResourceDialog(): void {
+    this.showResourceDialog = false;
+    this.resourceAllocationForm.reset();
+  }
+
+  allocateResourceAndPlan(): void {
+    if (this.resourceAllocationForm.invalid || !this.selectedJob) {
+      this.utilityService.openSnackBar('Please fill all required fields', 'Close');
+      return;
+    }
+
+    const resourceData = this.resourceAllocationForm.value;
+    
+    // Prepare payload for planning API
+    const planningPayload = {
+      jobId: this.selectedJob.id,
+      handlers: resourceData.handlers,
+      equipment: resourceData.equipment,
+      remarks: resourceData.remarks
+    };
+
+    // Call planning API (using dummy endpoint for now)
+    this.planJob(planningPayload);
+  }
+
+  private planJob(payload: any): void {
+    // Dummy API endpoint - replace with actual endpoint
+    const endpoint = environment.baseUrl + '/api/booking-jobs/plan'; // Dummy endpoint
+    
+    // For now, simulate API call with timeout
+    setTimeout(() => {
+      // Move the selected job to planned section
+      if (this.selectedJob) {
+        const idx = this.eligibleJobs.findIndex(c => c.id === this.selectedJob!.id);
+        if (idx !== -1) {
+          const job = this.eligibleJobs.splice(idx, 1)[0];
+          if (!this.plannedJobs.some(p => p.id === job.id)) {
+            this.plannedJobs.push({ ...job, selected: false });
+          }
+        }
+      }
+
+      this.filteredEligibleJobs = [...this.eligibleJobs];
+      this.selectedJob = null;
+      this.closeResourceDialog();
+      this.utilityService.openSnackBar('Job planned successfully', 'Close');
+    }, 500);
+
+    // Uncomment when actual API is available:
+    /*
+    this.commonFunctionService.searchDropdown(endpoint, payload)
+      .subscribe((response: any) => {
+        // Move the selected job to planned section
+        if (this.selectedJob) {
+          const idx = this.eligibleJobs.findIndex(c => c.id === this.selectedJob!.id);
+          if (idx !== -1) {
+            const job = this.eligibleJobs.splice(idx, 1)[0];
+            if (!this.plannedJobs.some(p => p.id === job.id)) {
+              this.plannedJobs.push({ ...job, selected: false });
+            }
+          }
+        }
+        
+        this.filteredEligibleJobs = [...this.eligibleJobs];
+        this.selectedJob = null;
+        this.closeResourceDialog();
+        this.utilityService.openSnackBar('Job planned successfully', 'Close');
+      }, (error: any) => {
+        this.utilityService.openSnackBar(error.message || 'Error planning job', 'Close');
+      });
+    */
+  }
+
+  clearFilters(): void {
+    this.ntJobPlanningForm.reset();
   }
 
   onOpenBookingDialog(event: any, bookingRequest: any) {
@@ -125,74 +280,28 @@ export class NonTransportationJobPlanningComponent {
     this.selectedBookingRequest = { ...bookingRequest, id: bookingRequest?.gcId };
   }
 
-
-
   closeDialog(): void {
     this.openBookingDialog = false;
     this.selectedBookingRequest = null;
   }
 
-  onSelectAllEligible(event: any) {
-    if (event && event.checked) {
-      this.selectedJobs = [...this.filteredEligibleJobs]; // Select all consignments
-      this.filteredEligibleJobs.forEach(item => item.selected = true); // Update individual checkbox states
-    } else {
-      this.selectedJobs = []; // Deselect all
-      this.filteredEligibleJobs.forEach(item => item.selected = false); // Update individual checkbox states
-    }
-  }
-
-  onRowClick(event: any, row: any) {
-    row.selected = !row.selected;
-    event.checked = row.selected;
-    this.onRowSelect(event, row);
-  }
-
-  onRowSelect(event: any, row: any) {
-    // event?.stopPropagation();
-    // event?.preventDefault();
-    if (event.checked) {
-      this.selectedJobs.push(row); // Add row to selected list
-    } else {
-      const index = this.selectedJobs.findIndex(x => x.id === row.id);
-      if (index >= 0) {
-        this.selectedJobs.splice(index, 1); // Remove row from selected list
-      }
-    }
-    if (this.selectedJobs.length === this.filteredEligibleJobs.length) {
-      this.onSelectAllEligible({ checked: true });
-    } else {
-      this.selectedJobs = [...this.selectedJobs];
-      this.filteredEligibleJobs = [...this.filteredEligibleJobs];
-    }
-  }
-  // Handles select all/deselect all from header checkbox in scanned consignment table
-
   onSelectAllScanned(event: any) {
     if (event && event.checked) {
-      this.selectedPlannedJobs = [...this.plannedJobs]; // Select all consignments
-      this.plannedJobs.forEach(item => item.selected = true); // Update individual checkbox states
+      this.selectedPlannedJobs = [...this.plannedJobs];
+      this.plannedJobs.forEach(item => item.selected = true);
     } else {
-      this.selectedPlannedJobs = []; // Deselect all
-      this.plannedJobs.forEach(item => item.selected = false); // Update individual checkbox states
+      this.selectedPlannedJobs = [];
+      this.plannedJobs.forEach(item => item.selected = false);
     }
-  }
-
-  onRowClickScanned(event: any, row: any) {
-    row.selected = !row.selected;
-    event.checked = row.selected;
-    this.onRowSelectScanned(event, row);
   }
 
   onRowSelectScanned(event: any, row: any) {
-    // event?.stopPropagation();
-    // event?.preventDefault();
     if (event.checked) {
-      this.selectedPlannedJobs.push(row); // Add row to selected list
+      this.selectedPlannedJobs.push(row);
     } else {
       const index = this.selectedPlannedJobs.findIndex(x => x.id === row.id);
       if (index >= 0) {
-        this.selectedPlannedJobs.splice(index, 1); // Remove row from selected list
+        this.selectedPlannedJobs.splice(index, 1);
       }
     }
     if (this.selectedPlannedJobs.length === this.plannedJobs.length) {
@@ -203,38 +312,111 @@ export class NonTransportationJobPlanningComponent {
     }
   }
 
-  ngOnInit(): void {
-    this.ntJobPlanningForm = this.fb.group({
-      location: [null, [Validators.required]],
-      jobName: [''],
-      ghu: [''],
-      br: [''],
-      cn: [''],
-      customer: [''],
-      consignee: ['']
+  onUndoScanSelected(rows: bookingJob[] | bookingJob) {
+    let toUndo: bookingJob[] = [];
+    if (Array.isArray(rows)) {
+      toUndo = rows;
+    } else if (rows) {
+      toUndo = [rows];
+    }
+    
+    toUndo.forEach(row => {
+      row.selected = false;
+      const idx = this.plannedJobs.findIndex(c => c.id === row.id);
+      if (idx !== -1) {
+        this.plannedJobs.splice(idx, 1);
+      }
     });
-    this.plannedJobs = [];
+    
+    const newItems = toUndo.filter(
+      undoItem => !this.eligibleJobs.some(job => job.id === undoItem.id)
+    );
+    this.eligibleJobs = [...this.eligibleJobs, ...newItems];
     this.filteredEligibleJobs = [...this.eligibleJobs];
-    this.selectedJobs = [];
-    this.initializeOptions();
+    this.selectedPlannedJobs = [];
   }
 
-
-  initializeOptions(): void {
-    this.loadJobName();
-    this.loadLocation();
-    this.loadGhu();
-    this.loadCustomer();
-    this.loadConsignorConsignee();
-    this.loadBr();
-    this.loadCn();
-    this.ntJobPlanningForm.updateValueAndValidity();
+  cleanObject(obj: any): any {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([_, value]) => value)
+    );
   }
 
-  clearFilters(): void {
-    this.ntJobPlanningForm.reset();
+  getNonTransportationJobs(f: any) {
+    const { jobName, location, br, cn, consignee, customer } = this.cleanObject(f);
+    let filters: any = {
+      jobName: jobName ? { equals: jobName } : undefined,
+      jobLocation: location ? { equals: location } : undefined,
+    };
+
+    if (br) {
+      filters["bookingRequest"] = { id: { in: br } };
+    }
+
+    if (cn) {
+      filters["bookingRequest"] = { ...filters.bookingRequest, gcId: { in: cn } };
+    }
+
+    if (customer) {
+      filters["bookingRequest"] = { ...filters.bookingRequest, customerId: { equals: customer } };
+    }
+
+    if (consignee) {
+      filters["bookingRequest"] = { ...filters.bookingRequest, consigneeId: { equals: consignee } };
+    }
+
+    Object.keys(filters).forEach(
+      key => filters[key] === undefined && delete filters[key]
+    );
+    this.searchBookingJobs(filters);
   }
 
+  private searchBookingJobs(filters: any = {}): void {
+    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'jobName',
+      sortOrder: 'asc',
+      filters: {
+        ...filters,
+        jobType: 'NON_TRANSPORT',
+        status: "Pending"
+      }
+    };
+    
+    this.commonFunctionService.searchDropdown(endpoint, payload)
+      .subscribe((response: any) => {
+        this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
+          ...item
+        }));
+      }, (error: any) => {
+        this.eligibleJobs = [];
+      });
+  }
+
+  onFormSubmit() {
+    let { location } = this.ntJobPlanningForm.value;
+    let Payload = {
+      location: location,
+      jobIds: this.plannedJobs.map(j => j.id)
+    }
+    Payload = this.cleanObject(Payload);
+    this.allocate(Payload);
+  }
+
+  private allocate(payload: any = {}): void {
+    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
+    this.commonFunctionService.searchDropdown(endpoint, payload)
+      .subscribe((response: any) => {
+        this.utilityService.openSnackBar('Trip allocated successfully', 'Close');
+        window.location.reload();
+      }, (error: any) => {
+        this.utilityService.openSnackBar(error.message || 'Error allocating booking jobs', error.status || 'Unknown error');
+      });
+  }
+
+  // Filter methods
   onCnFilter(event: any): void {
     this.loadCn(event?.filter ?? '');
   }
@@ -301,13 +483,12 @@ export class NonTransportationJobPlanningComponent {
       });
   }
 
-
   onCustomerFilter(event: any): void {
     this.loadCustomer(event?.filter ?? '');
   }
 
   private loadCustomer(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + CUSTOMER_ENDPOINTS.GET_ALL; // Adjust if needed
+    const endpoint = environment.baseUrl + CUSTOMER_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       limit: 50,
@@ -329,7 +510,6 @@ export class NonTransportationJobPlanningComponent {
           data: item
         }));
       }, (error: any) => {
-        console.error('Error loading customers:', error);
         this.customerOptions = [];
       });
   }
@@ -363,7 +543,6 @@ export class NonTransportationJobPlanningComponent {
           value: item?.id,
           data: item
         }));
-
       }, (error: any) => {
         this.consigneeOptions = [];
       });
@@ -431,7 +610,7 @@ export class NonTransportationJobPlanningComponent {
           id: item.id,
           data: item
         }));
-      this.locationOptions = options;
+        this.locationOptions = options;
       }, (error: any) => {
         this.locationOptions = [];
       });
@@ -471,128 +650,4 @@ export class NonTransportationJobPlanningComponent {
         this.jobNameOptions = [];
       });
   }
-
-  cleanObject(obj: any): any {
-    return Object.fromEntries(
-      Object.entries(obj).filter(([_, value]) => value)
-    );
-  }
-
-  getNonTransportationJobs(f: any) {
-    const { jobName, location, br, cn, consignee, customer } = this.cleanObject(f);
-    let filters: any = {
-      jobName: jobName ? { equals: jobName } : undefined,
-      jobLocation: location ? { equals: location } : undefined,
-    };
-
-    if (br) {
-      filters["bookingRequest"] = { id: { in: br } };
-    }
-
-    if (cn) {
-      filters["bookingRequest"] = { ...filters.bookingRequest, gcId: { in: cn } };
-    }
-
-    if (customer) {
-      filters["bookingRequest"] = { ...filters.bookingRequest, customerId: { equals: customer } };
-    }
-
-    if (consignee) {
-      filters["bookingRequest"] = { ...filters.bookingRequest, consigneeId: { equals: consignee } };
-    }
-
-    Object.keys(filters).forEach(
-      key => filters[key] === undefined && delete filters[key]
-    );
-    this.searchBookingJobs(filters);
-
-  }
-
-
-  private searchBookingJobs(filters: any = {}): void {
-    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
-    const payload: any = {
-      page: 1,
-      limit: 50,
-      sortBy: 'jobName',
-      sortOrder: 'asc',
-      filters: {
-        ...filters,
-        jobType: 'NON_TRANSPORT',
-        status: "Pending"
-      }
-    };
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
-        this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
-          ...item
-        }));
-      }, (error: any) => {
-        this.eligibleJobs = [];
-      });
-  }
-
-  onScanSelected(rows: bookingJob[] | bookingJob) {
-    let toScan: bookingJob[] = [];
-    if (Array.isArray(rows)) {
-      toScan = rows;
-    } else if (rows) {
-      toScan = [rows];
-    }
-    toScan.forEach(row => {
-      const idx = this.eligibleJobs.findIndex(c => c.id === row.id);
-      if (idx !== -1) {
-        const consignment = this.eligibleJobs.splice(idx, 1)[0];
-        if (!this.plannedJobs.some(job => job.id === consignment.id)) {
-          this.plannedJobs.push({ ...consignment, selected: false });
-        }
-      }
-    });
-    this.filteredEligibleJobs = [...this.eligibleJobs];
-    this.selectedJobs = [];
-  }
-
-  onUndoScanSelected(rows: bookingJob[] | bookingJob) {
-    let toUndo: bookingJob[] = [];
-    if (Array.isArray(rows)) {
-      toUndo = rows;
-    } else if (rows) {
-      toUndo = [rows];
-    }
-    toUndo.forEach(row => {
-      row.selected = false;
-      const idx = this.plannedJobs.findIndex(c => c.id === row.id);
-      if (idx !== -1) {
-        this.plannedJobs.splice(idx, 1)[0];
-      }
-    });
-    const newItems = toUndo.filter(
-      undoItem => !this.eligibleJobs.some(job => job.id === undoItem.id)
-    );
-    this.eligibleJobs = [...this.eligibleJobs, ...newItems];
-    this.filteredEligibleJobs = [...this.eligibleJobs];
-    this.selectedPlannedJobs = [];
-  }
-
-  onFormSubmit() {
-    let {from} = this.ntJobPlanningForm.value;
-    let Payload = {
-      location: from,
-      jobIds: this.plannedJobs.map(j => j.id)
-    }
-    Payload = this.cleanObject(Payload);
-    this.allocate(Payload);
-  }
-
-  private allocate(payload: any = {}): void {
-    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
-        this.utilityService.openSnackBar('Trip allocated successfully', 'Close');
-        window.location.reload();
-      }, (error: any) => {
-        this.utilityService.openSnackBar(error.message || 'Error allocating booking jobs', error.status || 'Unknown error');
-      });
-  }
-
 }
