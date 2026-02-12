@@ -117,7 +117,7 @@
                 [options]="minimumChargeUomOptions" optionLabel="label" optionValue="value"
                 placeholder="Select Minimum Charge UOM"></p-dropdown>
         </div>
-        
+
     </div>
 
 
@@ -200,7 +200,14 @@
                                     type="number" step="0.01" min="0" class="form-input" placeholder="KMs" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label for="transitTime" class="form-label">Transit Time(hrs.)</label>
+                                <label for="transitUom" class="form-label">Transit UOM</label>
+                                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" [showClear]="!isReadOnly"
+                                    formControlName="transitUom" [options]="transitUom" optionLabel="label"
+                                    optionValue="value" placeholder="Select Transit UOM" class="form-dropdown"></p-dropdown>
+                            </div>                            
+                            <div class="form-field col-span-3">
+                                <label for="transitTime" class="form-label">Transit Time</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="transitTime" type="number" step="0.01" min="0" class="form-input"
                                     placeholder="Transit Time" />
@@ -300,7 +307,8 @@
                                         <th>From Geo Name</th>
                                         <th>To Geo Name</th>
                                         <th>KMs</th>
-                                        <th>Transit Time (hrs.)</th>
+                                        <th>Transit Uom</th>
+                                        <th>Transit Time</th>
                                         <th>Start Date</th>
                                         <th>End Date</th>
                                         <th>Rate Basis</th>
@@ -323,6 +331,7 @@
                                         <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
                                         <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
                                         <td>{{ rate.value.km }}</td>
+                                        <td>{{ rate.value.transitUom }}</td>
                                         <td>{{ rate.value.transitTime }}</td>
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
@@ -360,7 +369,7 @@
                                     [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                                 <span>Non Transport Rate Charts</span>
                                 <i *ngIf="true" class="pi"
-                                    [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+                                    [ ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                             </div>
                         </div>
 
@@ -552,13 +561,19 @@
             (click)="toggleTabularVisibility('liabilities')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>Liabilities</span>
+                <span>SLA Terms & Conditions</span>
                 <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
 
         <div *ngIf="!isReadOnly && tabularVisibility['liabilities']" class="tabular-input-form"
             [formGroup]="liabilitiesInputForm">
+            <div class="form-field col-span-3">
+                <label for="type" class="form-label">Type</label>
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                    formControlName="type" [options]="typeOptions" optionLabel="label"
+                    optionValue="value" placeholder="Select Type" class="w-full"></p-dropdown>
+            </div>            
             <div class="form-field col-span-3">
                 <label for="mainClauseCodeId" class="form-label">Main Clause</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
