@@ -28,6 +28,7 @@ export class JobMasterEditComponent implements OnInit {
         this.jobForm = this.fb.group({
             serviceId: [null, Validators.required],
             subServiceId: [null, Validators.required],
+            jobLocation: [null],
             jobNameId: [null, Validators.required],
             jobType: [null, Validators.required],
             purposeId: [null],
@@ -43,6 +44,16 @@ export class JobMasterEditComponent implements OnInit {
             jobResources: this.fb.array([]),
             materialIssues: this.fb.array([]),
             jobInstruction: this.fb.array([])
+        });
+        // Set conditional validator for jobLocation
+        this.jobForm.get('jobType')?.valueChanges.subscribe((jobType) => {
+            const jobLocationControl = this.jobForm.get('jobLocation');
+            if (jobType === 'NON_TRANSPORT') {
+                jobLocationControl?.setValidators([Validators.required]);
+            } else {
+                jobLocationControl?.clearValidators();
+            }
+            jobLocationControl?.updateValueAndValidity();
         });
      }
 
@@ -62,6 +73,11 @@ export class JobMasterEditComponent implements OnInit {
     jobTypeOptions = [
         { label: 'TRANSPORT', value: 'TRANSPORT' },
         { label: 'NON_TRANSPORT', value: 'NON_TRANSPORT' }
+    ];
+
+    jobLocationOptions = [
+        { label: 'Delivery', value: 'Delivery' },
+        { label: 'Serving', value: 'Serving' }
     ];
 
     // Centralized API endpoints as a class property
@@ -222,6 +238,7 @@ export class JobMasterEditComponent implements OnInit {
                     descriptions: state.row.descriptions || '',
                     timeDuration: state.row.timeDuration || 0,
                     jobType: state.row.jobType || null,
+                    jobLocation: state.row.jobLocation || null,
                     instructions: state.row.instructions || false,
                     sequence: state.row.sequence || 1,
                     mandatory: state.row.mandatory || false,
@@ -283,6 +300,7 @@ export class JobMasterEditComponent implements OnInit {
                 }
             }, 0);
         }
+        
     }
 
     resetForm() {
@@ -295,6 +313,7 @@ export class JobMasterEditComponent implements OnInit {
                 descriptions: this.initialState.descriptions || '',
                 timeDuration: this.initialState.timeDuration || 0,
                 jobType: this.initialState.jobType || null,
+                jobLocation: this.initialState.jobLocation || null,
                 instructions: this.initialState.instructions || false,
                 sequence: this.initialState.sequence || 1,
                 mandatory: this.initialState.mandatory || false,
@@ -812,6 +831,7 @@ export class JobMasterEditComponent implements OnInit {
         const sequence = this.jobForm.get('sequence')?.value;
         const mandatory = this.jobForm.get('mandatory')?.value;
         const jobType = this.jobForm.get('jobType')?.value;
+        const jobLocation = this.jobForm.get('jobLocation')?.value;
         const resources = this.jobForm.get('resources')?.value;
         const equipments = this.jobForm.get('equipments')?.value;
         const materials = this.jobForm.get('materials')?.value;
@@ -840,6 +860,7 @@ export class JobMasterEditComponent implements OnInit {
             descriptions: descriptions,
             timeDuration: timeDuration,
             jobType: jobType,
+            jobLocation: jobLocation,
             instructions: instructions,
             sequence: sequence,
             mandatory: mandatory,
