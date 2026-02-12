@@ -862,3 +862,10 @@ export const TRANSACTION_ENDPOINTS = {
     DELETE: `transactionConfiguration/delete-transactionConfiguration`,
     GET_DETAIL: `transactionConfiguration/details-transactionConfiguration`
 }
+export const UOM_ENDPOINTS = {
+    ADD: `uom/add-uom`,
+    GET_ALL: `uom/search-uom`,
+    UPDATE: `uom/update-uom`,
+    DELETE: `uom/delete-uom`,
+    GET_DETAIL: `uom/details-uom`
+}
