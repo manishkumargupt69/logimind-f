@@ -16,13 +16,6 @@
 
           <div class="grid grid-cols-12 gap-4">
 
-            <!-- Team Member -->
-            <div class="form-field col-span-3">
-              <label [for]="'teamMember_' + i" class="form-label">Team Member</label>
-              <input pInputText [id]="'teamMember_' + i" formControlName="teamMember" [readonly]="isReadOnly"
-                placeholder="Enter team member" class="form-input" />
-            </div>
-
             <!-- First Name -->
             <div class="form-field col-span-3">
               <label [for]="'firstName_' + i" class="form-label">First Name <span style="color: red">*</span></label>
@@ -119,8 +112,8 @@
 
             <!-- Date of Joining -->
             <div class="form-field col-span-3">
-              <label [for]="'dateOfJoining_' + i" class="form-label">Date of Joining</label>
-             <p-datepicker id="dateOfJoining" formControlName="dateOfJoining" dateFormat="dd-M-yy" placeholder="Select Date of Joining"
+              <label [for]="'doj' + i" class="form-label">Date of Joining</label>
+             <p-datepicker id="doj" formControlName="doj" dateFormat="dd-M-yy" placeholder="Select Date of Joining"
           class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
           [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
@@ -137,20 +130,6 @@
                             'width': '100%'
                             }">
         </p-datepicker>
-            </div>
-
-            <!-- Face Registered Checkbox -->
-            <div class="form-field col-span-1 flex items-center">
-              <label [for]="'faceRegistered_' + i" class="ml-2 form-label">Face Registered</label>
-              <p-checkbox formControlName="faceRegistered" [binary]="true" [disabled]="isReadOnly" 
-                [inputId]="'faceRegistered_' + i"></p-checkbox>
-            </div>
-
-            <!-- Is Active Checkbox -->
-            <div class="form-field col-span-1 flex items-center">
-              <label [for]="'isActive_' + i" class="ml-2 form-label">Is Active</label>
-              <p-checkbox formControlName="isActive" [binary]="true" [disabled]="isReadOnly" 
-                [inputId]="'isActive_' + i"></p-checkbox>
             </div>
 
           </div>

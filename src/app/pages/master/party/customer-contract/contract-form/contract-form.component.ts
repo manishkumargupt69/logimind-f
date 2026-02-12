@@ -90,6 +90,7 @@ export class ContractFormComponent implements OnInit {
   toGeoNameOptions: { label: string; value: string }[] = [];
   geoNameOptions: { label: string; value: string }[] = [];
   categories: any[] = [];
+  minimumChargeUomOptions: any[] = [];
   customers: any[] = [];
   materialTypes: any[] = [];
   vehicleTypes: any[] = [];
@@ -299,6 +300,7 @@ export class ContractFormComponent implements OnInit {
     this.geoTypeChangeListener();
     this.ntGeoTypeChangeListener();
     this.ntServiceChangeListener();
+    this.loadMinimumCharge();
 
 
     // Fetch geoType options
@@ -392,8 +394,11 @@ export class ContractFormComponent implements OnInit {
       rfpNumber: initialValue.rfpNumber || '',
       rfpDate: initialValue.rfpDate ? this.convertToDate(initialValue.rfpDate) : '',
       categoryId: initialValue.categoryId || null,
+      minimumChargeUomId: initialValue.minimumChargeUomId || null,
       contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
       contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
+      loadingCutOffTime: initialValue.loadingCutOffTime || '',
+      arrivalForUnloadingCutOffTime: initialValue.arrivalForUnloadingCutOffTime || '',
       standardContract: initialValue.standardContract || false,
       customerId: initialValue.customerId || null,
       vendorId: initialValue.vendorId || null,
@@ -570,6 +575,9 @@ export class ContractFormComponent implements OnInit {
       categoryId: [null, Validators.required],
       contractStartDate: ['', Validators.required],
       contractEndDate: ['', Validators.required],
+      loadingCutOffTime: [''],
+      arrivalForUnloadingCutOffTime: [''],
+      minimumChargeUomId: [null],
       standardContract: [false],
       customerId: [null],
       vendorId: [null],
@@ -803,6 +811,13 @@ export class ContractFormComponent implements OnInit {
         this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
       });
   }
+
+  loadMinimumCharge() {
+    this.quickCodeService.getQuickCode({ filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' })
+      .subscribe((res: any) => {
+        this.minimumChargeUomOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
+      });
+  }  
 
   loadCustomers() {
     this.partyService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
