@@ -1,0 +1,69 @@
+ <form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+  <div class="card w-full mt-1.5 p-8">
+    <div class="grid grid-cols-12 gap-4">
+
+      <!-- Document Type Dropdown -->
+      <div class="form-field col-span-3">
+        <label for="typeId" class="block text-gray-700 font-medium mb-2">
+          Type <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="typeId" formControlName="typeId" [options]="typeOptions" optionLabel="label"
+          optionValue="value" filter="true" (onFilter)="onTypeDropdownTypeahead($event)"
+          placeholder="Select type"
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
+          [appendTo]="'body'"></p-dropdown>
+        <div *ngIf="editForm.get('typeId')?.invalid && editForm.get('typeId')?.touched"
+          class="text-red-500 text-sm mt-1">
+          Type is required.
+        </div>
+      </div>      
+
+      <!-- Description Input -->
+      <div class="form-field col-span-3">
+        <label for="description" class="block text-gray-700 font-medium mb-2">
+          Description <span class="text-red-500">*</span>
+        </label>
+        <input pInputText id="description" type="text" formControlName="description"
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
+          style="min-height:2.5rem;" placeholder="Enter description" [readonly]="isReadOnly" />
+        <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched"
+          class="text-red-500 text-sm mt-1">
+          Description is required.
+        </div>
+      </div>
+
+      <!-- Options Multi-Input -->
+      <div class="form-field col-span-6">
+        <label for="options" class="block text-gray-700 font-medium mb-2">
+          Options <span class="text-red-500">*</span>
+        </label>
+        <p-chips 
+          id="options"
+          formControlName="options" 
+          placeholder="Enter option and press Enter"
+          [disabled]="isReadOnly"
+          [allowDuplicate]="false"
+          separator=","
+          styleClass="w-full">
+        </p-chips>
+        <div *ngIf="editForm.get('options')?.invalid && editForm.get('options')?.touched"
+          class="text-red-500 text-sm mt-1">
+          At least one option is required.
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+      class="p-button-primary"></button>
+    <button pButton type="reset" (click)="editForm.reset({ typeId: null, description: '', options: [] })" label="Reset"
+      icon="pi pi-refresh" class="p-button-primary"></button>
+  </div>
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+      [disabled]="!editForm.valid"></button>
+  </div>
+</div>

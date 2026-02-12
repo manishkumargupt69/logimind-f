@@ -1,4 +1,4 @@
- import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,19 +6,15 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
-import { ConfigService } from '@/pages/master/config/config.service';
 import { CommonModule } from '@angular/common';
+import { CheckboxModule } from 'primeng/checkbox';
+import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { DatePickerModule } from 'primeng/datepicker';
+import { PartyService } from '../party.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
-import { CheckboxModule } from 'primeng/checkbox';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
-import { ProcessService } from '../../process/process.service';
-import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
-import { CalendarModule } from 'primeng/calendar';
-import { DatePickerModule } from 'primeng/datepicker';
 
 @Component({
   selector: 'app-vendor-team',
@@ -31,7 +27,6 @@ import { DatePickerModule } from 'primeng/datepicker';
     ButtonModule,
     DropdownModule,
     CheckboxModule,
-    CalendarModule,
     DatePickerModule
   ],
   templateUrl: './vendor-team.component.html',
@@ -41,16 +36,18 @@ import { DatePickerModule } from 'primeng/datepicker';
 export class VendorTeamComponent implements OnInit {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
-  roleOptions: any[] = [];
+
   genderOptions: any[] = [
-    { label: 'Male', value: 'Male' },
-    { label: 'Female', value: 'Female' },
-    { label: 'Other', value: 'Other' }
+    { label: 'Male', value: 'MALE' },
+    { label: 'Female', value: 'FEMALE' },
+    { label: 'Other', value: 'OTHERS' }
   ];
-  addEditType: 'Save' | 'Update' = 'Save';
+
+  roleOptions: any[] = [];
+  addEditType: 'Save' = 'Save'
   isReadOnly = false;
+  vendorId: string | null = null;
   isEditMode = false;
-  ticketId: string | null = null;
 
   endpoints = {
     role: 'role/search-role',
@@ -82,27 +79,26 @@ export class VendorTeamComponent implements OnInit {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private configService: ConfigService,
+    private partyService: PartyService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private processService: ProcessService,
-    private quickService: QuickCodeService,
-    private networkService: NetworkService,
     private orgService: OrgService
   ) { }
 
   ngOnInit(): void {
     this.initForm();
     this.loadRoleOptions();
+
     const state = window.history.state;
-    if (state && state.row && state.row.id) {
-      this.isEditMode = true;
-      this.ticketId = state.row.id;
-      this.addEditType = 'Update';
-      this.getSupportTicketDetails(state.row.id);
+    if (state && state.row) {
+      this.vendorId = state.row.id;
+
+      if (state.row.vendorTeams && state.row.vendorTeams.length > 0) {
+        this.autofillTeamMembers(state.row.vendorTeams);
+      } else {
+        this.addTeamMember();
+      }
     } else {
-      this.addEditType = 'Save';
-      // Add one initial team member form
       this.addTeamMember();
     }
 
@@ -122,24 +118,23 @@ export class VendorTeamComponent implements OnInit {
     return this.editForm.get('teamMembers') as FormArray;
   }
 
-  createTeamMemberForm(): FormGroup {
+  createTeamMemberForm(data?: any): FormGroup {
     return this.fb.group({
-      teamMember: [''],
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      dob: [null, Validators.required],
-      fatherName: ['', Validators.required],
-      gender: ['', Validators.required],
-      roleId: ['', Validators.required],
-      faceRegistered: [false],
-      aadharNo: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
-      panNo: ['', Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/)],
-      mobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
-      isActive: [true],
-      dateOfJoining: [null],
-      lastWorkingDate: [null],
-      email: ['', Validators.email],
-      displayDocumentArray: [[]],
+      id: [data?.id || null],
+      teamMember: [data?.teamMember || ''],
+      firstName: [data?.firstName || '', Validators.required],
+      lastName: [data?.lastName || '', Validators.required],
+      dob: [data?.dob ? new Date(data.dob) : null, Validators.required],
+      fatherName: [data?.fatherName || '', Validators.required],
+      gender: [data?.gender || '', Validators.required],
+      roleId: [data?.roleId || '', Validators.required],
+      aadharNo: [data?.aadharNo || '', [Validators.required, Validators.pattern(/^\d{12}$/)]],
+      panNo: [data?.panNo || '', Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/)],
+      mobile: [data?.mobile || '', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+      doj: [data?.doj ? new Date(data.doj) : null],
+      lastWorkingDate: [data?.lastWorkingDate ? new Date(data.lastWorkingDate) : null],
+      email: [data?.email || '', Validators.email],
+      displayDocumentArray: [data?.attachments || []],
       uploadedFiles: [[]]
     });
   }
@@ -148,89 +143,63 @@ export class VendorTeamComponent implements OnInit {
     this.teamMembers.push(this.createTeamMemberForm());
   }
 
-  removeTeamMember(index: number): void {
-    if (this.teamMembers.length > 1) {
-      this.teamMembers.removeAt(index);
-    } else {
-      this.utilityService.openSnackBar('At least one team member is required');
-    }
-  }
 
-  getSupportTicketDetails(id: string): void {
-    if (!id) return;
+  autofillTeamMembers(vendorTeams: any[]): void {
+    this.teamMembers.clear();
 
-    const apiPayload = {
-      page: 1,
-      limit: 10,
-      include: {
-        attachments: true,
-        severity: { select: { codeValue: true } }
-      }
-    };
+    vendorTeams.forEach(member => {
+      const teamMemberForm = this.createTeamMemberForm({
+        id: member.id,
+        teamMember: member.teamMember,
+        firstName: member.firstName,
+        lastName: member.lastName,
+        dob: member.dob,
+        fatherName: member.fatherName,
+        gender: member.gender,
+        roleId: member.roleId,
+        aadharNo: member.aadharNo,
+        panNo: member.panNo,
+        mobile: member.mobile,
+        doj: member.doj,
+        lastWorkingDate: member.lastWorkingDate,
+        email: member.email,
+        attachments: member.attachments || []
+      });
 
-    this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
-      const ticketData = res?.data?.data || null;
-      this.patchFormWithInitialValue(ticketData);
+      this.teamMembers.push(teamMemberForm);
     });
   }
 
-  patchFormWithInitialValue(initialValue: any): void {
-    if (!initialValue) return;
+  removeTeamMember(index: number): void {
+    const memberForm = this.teamMembers.at(index);
+    const memberId = memberForm?.get('id')?.value;
 
-    // Clear existing form array
-    this.teamMembers.clear();
+    if (memberId) {
+      this.partyService.deleteVendorTeam(memberId).subscribe({
+        next: (response: any) => {
+          this.utilityService.openSnackBar(response?.message);
+          this.teamMembers.removeAt(index);
 
-    // If it's an array of team members
-    if (Array.isArray(initialValue)) {
-      initialValue.forEach(member => {
-        const memberForm = this.createTeamMemberForm();
-        memberForm.patchValue({
-          teamMember: member.teamMember || '',
-          firstName: member.firstName || '',
-          lastName: member.lastName || '',
-          dob: member.dob ? new Date(member.dob) : null,
-          fatherName: member.fatherName || '',
-          gender: member.gender || '',
-          roleId: member.roleId || '',
-          faceRegistered: member.faceRegistered || false,
-          aadharNo: member.aadharNo || '',
-          panNo: member.panNo || '',
-          mobile: member.mobile || '',
-          isActive: member.isActive !== undefined ? member.isActive : true,
-          dateOfJoining: member.dateOfJoining ? new Date(member.dateOfJoining) : null,
-          lastWorkingDate: member.lastWorkingDate ? new Date(member.lastWorkingDate) : null,
-          email: member.email || '',
-          displayDocumentArray: member.attachments || [],
-          uploadedFiles: []
-        });
-        this.teamMembers.push(memberForm);
+          if (this.teamMembers.length === 0) {
+            this.addTeamMember();
+          }
+        },
+        error: (err: any) => {
+          const errorMessage = err?.error?.message;
+          this.utilityService.openSnackBar(errorMessage);
+        }
       });
     } else {
-      // Single member object
-      const memberForm = this.createTeamMemberForm();
-      memberForm.patchValue({
-        teamMember: initialValue.teamMember || '',
-        firstName: initialValue.firstName || '',
-        lastName: initialValue.lastName || '',
-        dob: initialValue.dob ? new Date(initialValue.dob) : null,
-        fatherName: initialValue.fatherName || '',
-        gender: initialValue.gender || '',
-        roleId: initialValue.roleId || '',
-        faceRegistered: initialValue.faceRegistered || false,
-        aadharNo: initialValue.aadharNo || '',
-        panNo: initialValue.panNo || '',
-        mobile: initialValue.mobile || '',
-        isActive: initialValue.isActive !== undefined ? initialValue.isActive : true,
-        dateOfJoining: initialValue.dateOfJoining ? new Date(initialValue.dateOfJoining) : null,
-        lastWorkingDate: initialValue.lastWorkingDate ? new Date(initialValue.lastWorkingDate) : null,
-        email: initialValue.email || '',
-        displayDocumentArray: initialValue.attachments || [],
-        uploadedFiles: []
-      });
-      this.teamMembers.push(memberForm);
+      if (this.teamMembers.length > 1) {
+        this.teamMembers.removeAt(index);
+      } else {
+        this.utilityService.openSnackBar('At least one team member is required');
+      }
     }
+  }
 
-    this.editForm.updateValueAndValidity();
+  loadVendorTeamMembers(vendorId: string): void {
+    this.addTeamMember();
   }
 
   onFilesChange(files: any[], memberIndex: number): void {
@@ -267,15 +236,22 @@ export class VendorTeamComponent implements OnInit {
       return;
     }
 
+    if (!this.vendorId) {
+      this.utilityService.openSnackBar('Vendor ID is missing');
+      return;
+    }
+
     const formValue = this.editForm.value;
     const teamMembersArray = formValue.teamMembers || [];
 
     // Prepare FormData
     const formData = new FormData();
-    
+
     // Prepare team members payload
     const teamMembersPayload = teamMembersArray.map((member: any) => {
       const cleanedMember = this.cleanPayload({
+        // id: member.id || undefined,
+        vendorId: this.vendorId,
         teamMember: member.teamMember,
         firstName: member.firstName,
         lastName: member.lastName,
@@ -283,33 +259,29 @@ export class VendorTeamComponent implements OnInit {
         fatherName: member.fatherName,
         gender: member.gender,
         roleId: member.roleId,
-        faceRegistered: member.faceRegistered,
         aadharNo: member.aadharNo,
         panNo: member.panNo,
         mobile: member.mobile,
-        isActive: member.isActive,
-        dateOfJoining: member.dateOfJoining,
+        doj: member.doj,
         lastWorkingDate: member.lastWorkingDate,
         email: member.email
       });
 
       // Include existing attachments if in edit mode
-      if (this.isEditMode && member.displayDocumentArray && member.displayDocumentArray.length > 0) {
+      if (member.displayDocumentArray && member.displayDocumentArray.length > 0) {
         cleanedMember.attachments = member.displayDocumentArray.map((doc: any) => doc.id || doc);
       }
 
       return cleanedMember;
     });
-
-    formData.append('data', JSON.stringify({ teamMembers: teamMembersPayload }));
-
+    formData.append('data', JSON.stringify(teamMembersPayload));
     // Append files for each team member
     teamMembersArray.forEach((member: any, memberIndex: number) => {
       const uploadedFiles = member.uploadedFiles || [];
       if (uploadedFiles.length) {
         uploadedFiles.forEach((item: any) => {
           const uniqueId = item.id;
-          const meta = { ...item, uniqueId, memberIndex };
+          const meta = { ...item, uniqueId };
           const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
           formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
           formData.append(`filesMeta`, JSON.stringify(meta));
@@ -317,21 +289,14 @@ export class VendorTeamComponent implements OnInit {
       }
     });
 
-    // Submit
-    const request$ = this.isEditMode && this.ticketId
-      ? this.processService.updateSupportTicket(this.ticketId, formData)
-      : this.processService.uploadExcel(formData);
-
-    request$.subscribe({
-      next: () => {
-        this.utilityService.openSnackBar(
-          this.isEditMode ? 'Vendor team members updated successfully' : 'Vendor team members added successfully'
-        );
+    // Submit using PartyService upsertVendorTeam
+    this.partyService.upsertVendorTeam(formData).subscribe({
+      next: (response: any) => {
+        this.utilityService.openSnackBar(response?.message);
         this.router.navigate(['/master/party/vendor']);
       },
       error: (err: any) => {
-        const errorMessage = err?.error?.message ||
-          `Failed to ${this.isEditMode ? 'update' : 'add'} vendor team members.`;
+        const errorMessage = err?.error?.message;
         this.utilityService.openSnackBar(errorMessage);
       }
     });
@@ -344,6 +309,16 @@ export class VendorTeamComponent implements OnInit {
   onReset(): void {
     this.teamMembers.clear();
     this.addTeamMember();
+  }
+
+  getTeamMemberDisplayDocuments(index: number): any[] {
+    const member = this.teamMembers.at(index);
+    return member?.get('displayDocumentArray')?.value || [];
+  }
+
+  getTeamMemberUploadedFiles(index: number): any[] {
+    const member = this.teamMembers.at(index);
+    return member?.get('uploadedFiles')?.value || [];
   }
 
   loadRoleOptions(): void {
@@ -373,15 +348,5 @@ export class VendorTeamComponent implements OnInit {
         label: s.nameCode,
       }));
     });
-  }
-
-  getTeamMemberDisplayDocuments(index: number): any[] {
-    const member = this.teamMembers.at(index);
-    return member?.get('displayDocumentArray')?.value || [];
-  }
-
-  getTeamMemberUploadedFiles(index: number): any[] {
-    const member = this.teamMembers.at(index);
-    return member?.get('uploadedFiles')?.value || [];
   }
 }

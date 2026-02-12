@@ -100,6 +100,11 @@ export class VendorComponent implements OnDestroy {
           include: {
             bankName: { select: { codeValue: true } }
           }
+        },
+        vendorTeams: {
+          include: {
+            attachments: true
+          }
         }
       }
     };
@@ -151,8 +156,13 @@ export class VendorComponent implements OnDestroy {
   }
 
   async openVendorTeamDialog(event: any) {
+    if (!event) {
+      this.utilityService.openSnackBar('Please select a vendor to manage its team.');
+      return;
+    }
     this.router.navigate(['/master/party/vendor-team-form'], {
-      info: {
+      state: {
+        row: event,
         returnUrl: this.router.url,
         options: { showSubmitButton: false }
       }

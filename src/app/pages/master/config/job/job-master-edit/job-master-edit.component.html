@@ -3,10 +3,10 @@
     <!-- Form Fields Grid -->
     <div class="form-group">
       <div class="form-field">
-        <label for="serviceId">Service</label>
+        <label for="serviceId">Service<span class="required">*</span></label>
         <p-dropdown [options]="serviceOptions" formControlName="serviceId" optionLabel="codeValue" optionValue="id"
           placeholder="Select Service" inputId="serviceId" [appendTo]="'body'" [filter]="true"
-          (onChange)="onServiceChange(true)" (onFilter)="onServiceDropdownTypeahead($event)"
+          (onChange)="onServiceChange(true)" (onFilter)="onServiceDropdownTypeahead($event)" [showClear]="true"
           [disabled]="viewOnly"></p-dropdown>
         <div *ngIf="jobForm.get('serviceId')?.invalid && jobForm.get('serviceId')?.touched" class="error-text">Service
           is
@@ -14,27 +14,34 @@
       </div>
 
       <div class="form-field">
-        <label for="subServiceId">Sub Service</label>
+        <label for="subServiceId">Sub Service<span class="required">*</span></label>
         <p-dropdown [options]="subServiceOptions" formControlName="subServiceId" optionLabel="name" optionValue="id"
-          placeholder="Select Sub Service" inputId="subServiceId" [appendTo]="'body'" [filter]="true"
+          placeholder="Select Sub Service" inputId="subServiceId" [appendTo]="'body'" [filter]="true" [showClear]="true"
           (onFilter)="onSubServiceDropdownTypeahead($event)" [disabled]="viewOnly"></p-dropdown>
         <div *ngIf="jobForm.get('subServiceId')?.invalid && jobForm.get('subServiceId')?.touched" class="error-text">Sub
           Service is required</div>
       </div>
 
       <div class="form-field">
-        <label for="jobNameId">Job Name</label>
+        <label for="jobNameId">Job Name<span class="required">*</span></label>
         <p-dropdown [options]="quickCodeOptions" formControlName="jobNameId" optionLabel="codeValue" optionValue="id"
-          placeholder="Select Job Name" inputId="jobNameId" [appendTo]="'body'" [filter]="true"
+          placeholder="Select Job Name" inputId="jobNameId" [appendTo]="'body'" [filter]="true" [showClear]="true"
           (onFilter)="onQuickCodeDropdownTypeahead($event)" [disabled]="viewOnly"></p-dropdown>
         <div *ngIf="jobForm.get('jobNameId')?.invalid && jobForm.get('jobNameId')?.touched" class="error-text">Job
           Name is required</div>
       </div>
 
       <div class="form-field">
-        <label for="jobType">Job Type</label>
+        <label for="jobType">Job Type<span class="required">*</span></label>
         <p-dropdown [options]="jobTypeOptions" formControlName="jobType" placeholder="Select Job Type" inputId="jobType"
-          [appendTo]="'body'" class="w-full">
+          [appendTo]="'body'" [showClear]="true" class="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field" *ngIf="jobForm.get('jobType')?.value === 'NON_TRANSPORT'">
+        <label for="jobLocation">Job Location<span class="required">*</span></label>
+        <p-dropdown [options]="jobLocationOptions" formControlName="jobLocation" placeholder="Select Job Location" inputId="jobLocation"
+          [appendTo]="'body'" [showClear]="true" class="w-full">
         </p-dropdown>
       </div>
 
@@ -42,7 +49,7 @@
         <label for="purposeId">Job Purpose</label>
         <p-dropdown [options]="purposeOptions" formControlName="purposeId" optionLabel="label" optionValue="value"
           placeholder="Select Job Purpose" inputId="purposeId" [appendTo]="'body'" [filter]="true" (onChange)="onPurposeChange($event.value)"
-          (onFilter)="onPurposeDropdownTypeahead($event)" [disabled]="viewOnly"></p-dropdown>
+          (onFilter)="onPurposeDropdownTypeahead($event)" [showClear]="true" [disabled]="viewOnly"></p-dropdown>
         <div *ngIf="jobForm.get('purposeId')?.invalid && jobForm.get('purposeId')?.touched" class="error-text">Job
           Purpose is required</div>
       </div>
