@@ -869,3 +869,10 @@ export const UOM_ENDPOINTS = {
     DELETE: `uom/delete-uom`,
     GET_DETAIL: `uom/details-uom`
 }
+export const VEHICLE_MAPPING_ENDPOINTS = {
+    ADD: `customerVendorVehMap/add-customerVendorVehMap`,
+    GET_ALL: `customerVendorVehMap/search-customerVendorVehMap`,
+    UPDATE: `customerVendorVehMap/update-customerVendorVehMap`,
+    DELETE: `customerVendorVehMap/delete-customerVendorVehMap`,
+    GET_DETAIL: `customerVendorVehMap/details-customerVendorVehMap`
+}
