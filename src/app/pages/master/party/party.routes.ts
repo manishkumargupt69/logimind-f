@@ -46,12 +46,12 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'customer-contract',
-        data: { breadcrumb: 'Customer Contract Master' },
+        data: { breadcrumb: 'Contract Master' },
         component: CustomerContractComponent
     },
     {
         path: 'customer-contract/customer-contract-form',
-        data: { breadcrumb: 'Customer Contract Master Form' },
+        data: { breadcrumb: 'Contract Master Form' },
         component: ContractFormComponent,
         // canActivate: [FormAccessGuard]
     },
