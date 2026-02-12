@@ -77,6 +77,11 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./global/global.route').then(g => g.GLOBAL_ROUTES)
       },
       {
+        path: 'admin',
+        data: { breadcrumb: 'Admin' },
+        loadChildren: () => import('./admin/admin.route').then(a => a.ADMIN_ROUTES)
+      },
+      {
         path: '',
         redirectTo: '/dashboards',
         pathMatch: 'full'
