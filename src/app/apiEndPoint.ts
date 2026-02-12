@@ -228,7 +228,9 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     DELETE: `vendor/delete-vendor`,
-    GET_DETAIL: `vendor/details-vendor`
+    GET_DETAIL: `vendor/details-vendor`,
+    UPSERT_VENDOR_TEAM: `vendor/upsert-vendorTeam`,
+    DELETE_VENDOR_TEAM: `vendor/delete-vendorTeam`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
