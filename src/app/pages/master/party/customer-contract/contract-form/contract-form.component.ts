@@ -29,7 +29,9 @@ import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
-import {TabViewModule} from 'primeng/tabview';
+import { TabViewModule } from 'primeng/tabview';
+import { GlobalService } from '@/pages/master/global/global.service';
+import { ItemService } from '@/pages/master/item/item.service';
 
 @Component({
   selector: 'app-contract-form',
@@ -92,6 +94,7 @@ export class ContractFormComponent implements OnInit {
   categories: any[] = [];
   minimumChargeUomOptions: any[] = [];
   customers: any[] = [];
+  transitUom: any[] = [];
   materialTypes: any[] = [];
   vehicleTypes: any[] = [];
   rateChartEditIndex: number | null = null;
@@ -104,13 +107,17 @@ export class ContractFormComponent implements OnInit {
     { label: 'BUY', value: 'BUY' },
     { label: 'SELL', value: 'SELL' }
   ];
+  typeOptions: { label: string; value: string }[] = [
+    { label: 'SLA', value: 'SLA' },
+    { label: 'Terms & Conditions', value: 'TERMS_AND_CONDITIONS' }
+  ]
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
     ntRateCharts: false,
     liabilities: false
   };
   @Input() selectedData: any = null;
- private commonFunctionService = inject(CommonFunctionService);
+  private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
 
   private router = inject(Router);
@@ -167,7 +174,7 @@ export class ContractFormComponent implements OnInit {
 
   onFilesChange(files: any[]) {
     const newFiles = files.filter(f => f && f.originalFile);
-    if(newFiles && newFiles.length) {
+    if (newFiles && newFiles.length) {
       this.uploadedFiles = newFiles;
     }
   }
@@ -184,7 +191,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   onFileDelete(fileId: string) {
-   
+
   }
 
   conditionalRequiredValidator(dependentField: string, controlNames: string[]): ValidatorFn {
@@ -193,16 +200,16 @@ export class ContractFormComponent implements OnInit {
       const dependentValue = dependentControl?.value;
 
       // Check if incrementRate has a valid value (not null, not zero, not empty)
-      const hasValue = dependentValue !== null && 
-                      dependentValue !== '' && 
-                      dependentValue !== 0 && 
-                      dependentValue !== '0';
+      const hasValue = dependentValue !== null &&
+        dependentValue !== '' &&
+        dependentValue !== 0 &&
+        dependentValue !== '0';
 
       const errors: ValidationErrors = {};
 
       controlNames.forEach(controlName => {
         const control = formGroup.get(controlName);
-        
+
         if (control) {
           if (hasValue) {
             // incrementRate has value, so these fields are required
@@ -227,8 +234,10 @@ export class ContractFormComponent implements OnInit {
     private fb: FormBuilder,
     private quickCodeService: QuickCodeService,
     private partyService: PartyService,
+    private globalService: GlobalService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
+    private itemService: ItemService,
     private http: HttpClient
   ) {
     this.contractForm = this.fb.group({});
@@ -245,13 +254,14 @@ export class ContractFormComponent implements OnInit {
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       rateBasisCodeId: [null, Validators.required],
       chargeTypeId: [null, Validators.required],
+      transitUom: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       baseUomId: [null],
       includingChargeType: [[]]
-    },{
+    }, {
       validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
     });
     this.ntRateChartInputForm = this.fb.group({
@@ -269,11 +279,12 @@ export class ContractFormComponent implements OnInit {
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       baseUomId: [null],
       includingChargeType: [[]]
-    }, 
-    {
-      validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
-    });
+    },
+      {
+        validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
+      });
     this.liabilitiesInputForm = this.fb.group({
+      type: [null, Validators.required],
       mainClauseCodeId: [null, Validators.required],
       subClauseCodeId: [null, Validators.required],
       applicable: [false],
@@ -282,6 +293,7 @@ export class ContractFormComponent implements OnInit {
       clauseDetails: ['', Validators.required]
     });
   }
+  
   ngOnInit(): void {
     this.loadMainClauseCode();
     this.loadSubClauseCode();
@@ -301,6 +313,7 @@ export class ContractFormComponent implements OnInit {
     this.ntGeoTypeChangeListener();
     this.ntServiceChangeListener();
     this.loadMinimumCharge();
+    this.loadTransitUom();
 
 
     // Fetch geoType options
@@ -328,9 +341,9 @@ export class ContractFormComponent implements OnInit {
     } catch (e) { this.isEditMode = false; }
     // Patch immediately after form and arrays are initialized
     if (this.isEditMode && initialValue?.id) {
-      this.getContractDetails(initialValue.id);      
+      this.getContractDetails(initialValue.id);
     }
-    if(this.selectedData?.id){
+    if (this.selectedData?.id) {
       this.isReadOnly = true;
       this.getContractDetails(this.selectedData.contractId);
     }
@@ -339,7 +352,7 @@ export class ContractFormComponent implements OnInit {
 
   private getContractDetails(id: string): void {
     if (!id) return;
-    let apiPayload : any = {
+    let apiPayload: any = {
       page: 1,
       limit: 10,
       include: {
@@ -360,7 +373,7 @@ export class ContractFormComponent implements OnInit {
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
             vehicleType: { select: { vehicleType: true } },
-            includingChargeType: {select: {chargeType:{ select: {id: true, codeValue: true }}}}
+            includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
           }
         },
         ntRateCharts: {
@@ -369,17 +382,17 @@ export class ContractFormComponent implements OnInit {
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
-            includingChargeType: {select: {chargeType:{ select: {id: true, codeValue: true }}}}
+            includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
           }
         },
         status: { select: { codeValue: true } }
       }
     };
-    let versions=structuredClone(apiPayload.include);
+    let versions = structuredClone(apiPayload.include);
     delete versions.status;
-    apiPayload.include = {...apiPayload.include, versions:{include:versions}};
+    apiPayload.include = { ...apiPayload.include, versions: { include: versions } };
     const apiEndpoint = environment.baseUrl + this.endpoints.GET_DETAIL;
-    this.commonFunctionService.postApi(apiEndpoint, {id, ...apiPayload }).subscribe((res: any) => {
+    this.commonFunctionService.postApi(apiEndpoint, { id, ...apiPayload }).subscribe((res: any) => {
       const contractData = res?.data?.data || null;
       this.patchFormWithInitialValue(contractData);
     });
@@ -407,7 +420,7 @@ export class ContractFormComponent implements OnInit {
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
       initialValue.rateCharts.forEach((rc: any) => {
-        const includingChargeTypeIds = Array.isArray(rc.includingChargeType) 
+        const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean)
           : [];
         this.rateCharts.push(this.fb.group({
@@ -417,6 +430,7 @@ export class ContractFormComponent implements OnInit {
           fromGeoName: [rc.fromGeoName || null],
           toGeoName: [rc.toGeoName || null],
           transitTime: [rc.transitTime || 0],
+          transitUom: [rc.transitUom || null],
           km: [rc.km || 0],
           startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
@@ -436,7 +450,7 @@ export class ContractFormComponent implements OnInit {
     if (Array.isArray(initialValue.ntRateCharts)) {
       this.ntRateCharts.clear();
       initialValue.ntRateCharts.forEach((rc: any) => {
-        const includingChargeTypeIds = Array.isArray(rc.includingChargeType) 
+        const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean)
           : [];
         this.ntRateCharts.push(this.fb.group({
@@ -462,6 +476,7 @@ export class ContractFormComponent implements OnInit {
       this.liabilities.clear();
       initialValue.liabilities.forEach((liab: any) => {
         this.liabilities.push(this.fb.group({
+          type: liab.type || null,
           mainClauseCodeId: liab.mainClauseCodeId || null,
           subClauseCodeId: liab.subClauseCodeId || null,
           applicable: liab.applicable || false,
@@ -472,7 +487,7 @@ export class ContractFormComponent implements OnInit {
       });
     }
     if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
-        this.displayDocumentArray = initialValue.attachments;
+      this.displayDocumentArray = initialValue.attachments;
     }
     this.contractForm.updateValueAndValidity();
     this.cdr.markForCheck();
@@ -502,6 +517,7 @@ export class ContractFormComponent implements OnInit {
   addLiability() {
     if (this.liabilitiesInputForm.valid) {
       this.liabilities.push(this.fb.group({
+        type: this.liabilitiesInputForm.value.type,
         mainClauseCodeId: this.liabilitiesInputForm.value.mainClauseCodeId,
         subClauseCodeId: this.liabilitiesInputForm.value.subClauseCodeId,
         applicable: this.liabilitiesInputForm.value.applicable,
@@ -536,7 +552,7 @@ export class ContractFormComponent implements OnInit {
         this.toGeoNameOptions = [];
       }
 
-      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null});
+      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null });
     });
   }
 
@@ -561,7 +577,7 @@ export class ContractFormComponent implements OnInit {
         this.geoNameOptions = [];
       }
 
-      this.ntRateChartInputForm.patchValue({GeoName: null});
+      this.ntRateChartInputForm.patchValue({ GeoName: null });
     });
   }
 
@@ -581,7 +597,7 @@ export class ContractFormComponent implements OnInit {
       standardContract: [false],
       customerId: [null],
       vendorId: [null],
-      type: [null,Validators.required],
+      type: [null, Validators.required],
       rateCharts: this.fb.array([]),
       ntRateCharts: this.fb.array([]),
       liabilities: this.fb.array([]),
@@ -657,17 +673,17 @@ export class ContractFormComponent implements OnInit {
     // Handle array of IDs
     if (Array.isArray(id)) {
       if (id.length === 0) return fallback;
-      
+
       const labels = id
         .map(singleId => {
           const item = options.find(opt => opt.value === singleId);
           return item ? (item.label || item.name) : singleId?.toString();
         })
         .filter(label => label); // Remove any null/undefined values
-      
+
       return labels.length > 0 ? labels.join(', ') : fallback;
     }
-    
+
     // Handle single ID
     const item = options.find(opt => opt.value === id);
     return item ? (item.label || item.name) : (id?.toString() || fallback);
@@ -752,9 +768,9 @@ export class ContractFormComponent implements OnInit {
       payload = { ...payload, submit: true };
     }
 
-    if(payload.type === 'BUY'){
+    if (payload.type === 'BUY') {
       payload.customerId = null;
-    }else if(payload.type === 'SELL'){
+    } else if (payload.type === 'SELL') {
       payload.vendorId = null;
     }
 
@@ -763,9 +779,9 @@ export class ContractFormComponent implements OnInit {
     formData.append('data', JSON.stringify(payload));
 
 
-   this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item, idx) => {
+    this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item, idx) => {
       const uniqueId = item.id;
-      const meta={ ...item, uniqueId };
+      const meta = { ...item, uniqueId };
       const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
       formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
       formData.append(`filesMeta`, JSON.stringify(meta));
@@ -785,9 +801,9 @@ export class ContractFormComponent implements OnInit {
 
 
   isFormValid(): boolean {
-    if(!this.contractForm.valid || !this.contractForm.get('standardContract')?.value && (!this.contractForm.get('customerId')?.value && !this.contractForm.get('vendorId')?.value)){
+    if (!this.contractForm.valid || !this.contractForm.get('standardContract')?.value && (!this.contractForm.get('customerId')?.value && !this.contractForm.get('vendorId')?.value)) {
       return false;
-    }else{
+    } else {
       return true;
     }
   }
@@ -817,12 +833,28 @@ export class ContractFormComponent implements OnInit {
       .subscribe((res: any) => {
         this.minimumChargeUomOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
       });
-  }  
+  }
 
   loadCustomers() {
     this.partyService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => {
         this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
+      });
+  }
+
+  loadTransitUom() {
+    this.globalService.getUom({
+      filters: { type: { codeValue: 'Time' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    })
+      .subscribe((res: any) => {
+        this.transitUom = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
       });
   }
 
@@ -900,14 +932,13 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  loadChargeTypes() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'ChargeType' },
-      sortBy: 'codeValue',
+  loadChargeTypes() { 
+    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } },
+      sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
+        label: item.nameCode,
         value: item.id
       }));
     });
@@ -975,9 +1006,9 @@ export class ContractFormComponent implements OnInit {
 
   serviceChangeListener() {
     this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      if(serviceId){
+      if (serviceId) {
         this.loadSubServiceIdOptions(serviceId).then(() => {
-          if(this.ntRateChartEditIndex!=null){
+          if (this.ntRateChartEditIndex != null) {
             this.rateChartInputForm.patchValue({ subServiceId: null });
             this.cdr.markForCheck();
           }
@@ -988,9 +1019,9 @@ export class ContractFormComponent implements OnInit {
 
   ntServiceChangeListener() {
     this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      if(serviceId){
+      if (serviceId) {
         this.ntLoadSubServiceIdOptions(serviceId).then(() => {
-          if(this.ntRateChartEditIndex!=null){
+          if (this.ntRateChartEditIndex != null) {
             this.ntRateChartInputForm.patchValue({ subServiceId: null });
             this.cdr.markForCheck();
           }
@@ -998,7 +1029,7 @@ export class ContractFormComponent implements OnInit {
       }
     });
   }
-  
+
 
   loadAllSubServices() {
     const payload = {
@@ -1043,6 +1074,7 @@ export class ContractFormComponent implements OnInit {
         toGeoName: [formValue.toGeoName],
         km: [formValue.km],
         transitTime: [formValue.transitTime],
+        transitUom: [formValue.transitUom],
         startDate: [formValue.startDate],
         endDate: [formValue.endDate],
         freightRate: [formValue.freightRate],
@@ -1063,7 +1095,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   editRateChart(index: number) {
-    this.tabularVisibility['rateCharts']= true;
+    this.tabularVisibility['rateCharts'] = true;
     const rc = this.rateCharts.at(index).value;
     this.rateChartInputForm.patchValue({
       materialTypeId: rc.materialTypeId,
@@ -1073,6 +1105,7 @@ export class ContractFormComponent implements OnInit {
       toGeoName: rc.toGeoName,
       km: rc.km,
       transitTime: rc.transitTime,
+      transitUom: rc.transitUom,
       startDate: rc.startDate,
       endDate: rc.endDate,
       freightRate: rc.freightRate,
@@ -1151,7 +1184,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   editNtRateChart(index: number) {
-    this.tabularVisibility['ntRateCharts']= true;
+    this.tabularVisibility['ntRateCharts'] = true;
     const rc = this.ntRateCharts.at(index).value;
     this.ntRateChartInputForm.patchValue({
       materialTypeId: rc.materialTypeId,
@@ -1208,9 +1241,10 @@ export class ContractFormComponent implements OnInit {
   // Update Liability
 
   editLiability(index: number) {
-    this.tabularVisibility['liabilities']= true;
+    this.tabularVisibility['liabilities'] = true;
     const liab = this.liabilities.at(index).value;
     this.liabilitiesInputForm.patchValue({
+      type: liab.type,
       mainClauseCodeId: liab.mainClauseCodeId,
       subClauseCodeId: liab.subClauseCodeId,
       applicable: liab.applicable,
