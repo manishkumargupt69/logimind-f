@@ -89,7 +89,7 @@ export class MasterFormComponent implements OnInit {
       const urlSegments = this.router.url.split('/');
 
       const masterIndex = urlSegments.findIndex(segment =>
-        ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch',
+        ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch', 'mapping',
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap','status','transaction',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process','vehicle-event',
           'language', 'financialYear','activityMaster', 'processLevel','roleBasedDataSecurity', 'systemLevel', 'job', 'access-management', 'accessManagement',
@@ -490,7 +490,8 @@ export class MasterFormComponent implements OnInit {
       'api': '/master/api/api-module',
       'problem-type': '/master/process/problem-type',
       'vehicle-event': '/master/party/vehicle-event',
-      'transaction': '/master/config/transaction'
+      'transaction': '/master/config/transaction',
+      'mapping': '/master/admin/vehicle-mapping',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
