@@ -28,12 +28,12 @@ const routes: Routes = [
 
   {
     path: 'non-transport-job-planning',
-    loadComponent: () => import('./non-transport-job-planning/non-transport-job-planning.component').then(m => m.NonTransportJobPlanningComponent)
+    loadComponent: () => import('./non-transportation-job-planning/non-transportation-job-planning.component').then(m => m.NonTransportationJobPlanningComponent)
   },
 
   {
     path: 'app-non-transport-job-planning',
-    loadComponent: () => import('./non-transport-job-planning/non-transport-job-planning.component').then(m => m.NonTransportJobPlanningComponent)
+    loadComponent: () => import('./app-non-transport-job-planning/non-transport-job-planning.component').then(m => m.NonTransportJobPlanningComponent)
   },
 
   {

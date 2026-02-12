@@ -1,0 +1,345 @@
+<div class="p-card">
+    <div *ngIf="false" class="hub-header">
+        <div class="hub-header-content">
+            <div class="hub-title-section">
+                <h2 class="hub-main-title">
+                    <i class="pi pi-truck"></i>
+                    <span>Non Transport Job Planning <span class="hub-title-divider">/</span> Scan Out</span>
+                </h2>
+                <div class="hub-subtitle">Scan and load consignments for dispatch</div>
+            </div>
+        </div>
+    </div>
+    <form [formGroup]="ntJobPlanningForm">
+        <!-- Accordion for Filters -->
+
+        <!-- Custom Collapsible Panel -->
+        <div class="filter-card">
+            <!-- Filter Section -->
+            <div class="border-b border-gray-100">
+                <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" (click)="toggleFilter()">
+                    <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+                        <i class="pi" [ngClass]="isFilterVisible() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                        <span>Filters</span>
+                        <i *ngIf="true" class="pi" [ngClass]="isFilterVisible() ? 'pi-filter-slash' : 'pi-filter'"></i>
+                    </div>
+                </div>
+                <div *ngIf="isFilterVisible()" class="filter-content">
+                    <div class="filter-content">
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="location">Location<span class="required">*</span></label>
+                                <p-select id="location" [options]="locationOptions" formControlName="location"
+                                    placeholder="Select Location" class="w-full" appendTo="body" [showClear]="true"
+                                    (onFilter)="onLocationFilter($event)" [filter]="true" optionLabel="label"
+                                    optionValue="value" [required]="true">
+                                </p-select>
+                                <div class="error-message"
+                                    *ngIf="ntJobPlanningForm.get('location')?.value===null && ntJobPlanningForm.get('location')?.touched">
+                                    Location is required
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="jobName">Job Name<span *ngIf="false" class="required">*</span></label>
+                                <p-select id="jobName" [options]="jobNameOptions" formControlName="jobName"
+                                    placeholder="Select Job Name" class="w-full" appendTo="body"
+                                    optionLabel="labelGcNumber" optionValue="label" [showClear]="true" [filter]="true"
+                                    (onFilter)="onJobNameFilter($event)">
+                                </p-select>
+                                <div class="error-message"
+                                    *ngIf="ntJobPlanningForm.get('jobName')?.invalid && ntJobPlanningForm.get('jobName')?.touched">
+                                    Job Name is required
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="ghu">
+                                    GHU Name/Code <span *ngIf="false" class="required">*</span>
+                                </label>
+                                <p-multiselect [options]="ghuOptions" formControlName="ghu" placeholder="Select GHU"
+                                    [showClear]="true" appendTo="body" class="w-full" optionLabel="label"
+                                    optionValue="value" [filter]="'true'"
+                                    (onFilter)="onGhuFilter($event)"></p-multiselect>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="br">
+                                    BR# <span *ngIf="false" class="required">*</span>
+                                </label>
+                                <p-multiselect [options]="brOptions" formControlName="br" placeholder="Select BR"
+                                    [showClear]="true" appendTo="body" class="w-full" optionLabel="label"
+                                    optionValue="value" [filter]="'true'"
+                                    (onFilter)="onBrFilter($event)"></p-multiselect>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="cn">
+                                    CN# <span *ngIf="false" class="required">*</span>
+                                </label>
+                                <p-multiselect [options]="cnOptions" formControlName="cn" placeholder="Select CN"
+                                    [showClear]="true" appendTo="body" class="w-full" optionLabel="label"
+                                    optionValue="value" [filter]="'true'"
+                                    (onFilter)="onCnFilter($event)"></p-multiselect>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="customer">
+                                    Customer Name <span class="required" *ngIf="false">*</span>
+                                </label>
+                                <p-select id="customer" [options]="customerOptions" formControlName="customer"
+                                    placeholder="Select Customer Name" [showClear]="true" appendTo="body" class="w-full"
+                                    optionLabel="label" optionValue="value" [filter]="true"
+                                    (onFilter)="onCustomerFilter($event)"></p-select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="consignee">
+                                    Consignee Name <span *ngIf="false" class="required">*</span>
+                                </label>
+                                <p-select id="consignee" [options]="consigneeOptions" formControlName="consignee"
+                                    placeholder="Select Consignee" [showClear]="true" appendTo="body" class="w-full"
+                                    optionLabel="label" optionValue="value" [filter]="true"
+                                    (onFilter)="onConsigneeFilter($event)"></p-select>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Bar & Stats -->
+        <div
+            class="eligible-action-bar bg-white border border-gray-200 rounded-md p-3 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- Search Buttons -->
+            <div class="flex gap-2">
+                <button pButton type="button" label="Search" icon="pi pi-search" class="p-button-primary p-button-sm"
+                    (click)="getNonTransportationJobs(ntJobPlanningForm.value)"
+                    [disabled]="false && ntJobPlanningForm.invalid"></button>
+                <button pButton type="button" label="Clear" icon="pi pi-times"
+                    class="p-button-outlined p-button-secondary p-button-sm" (click)="clearFilters()"></button>
+            </div>
+
+            <!-- Plan & Resource Allocate Buttons -->
+            <div class="flex gap-2">
+                <button pButton type="button" label="Plan & Resource Allocate" icon="pi pi-arrow-right"
+                    class="p-button-success p-button-sm w-32" (click)="onScanSelected(selectedJobs)"
+                    [disabled]="!selectedJobs.length"></button>
+                <button pButton type="button" label="Undo" icon="pi pi-undo"
+                    class="p-button-danger p-button-outlined p-button-sm w-32"
+                    (click)="onUndoScanSelected(selectedPlannedJobs)" [disabled]="!selectedPlannedJobs.length"></button>
+            </div>
+        </div>
+
+        <div class="flex flex-col xl:flex-row gap-4 w-full h-full items-start p-2 bg-gray-50">
+            <!-- Section 1: Eligible Jobs -->
+            <div class="flex-1 min-w-0 w-full bg-white shadow-md rounded-lg border border-gray-200 overflow-hidden">
+                <!-- Card Header -->
+                <div class="bg-gray-100 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-md font-bold text-gray-700 m-0">Eligible Jobs</h3>
+                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{{filteredEligibleJobs.length
+                        || 0}} Items</span>
+                </div>
+
+                <!-- Scrollable Table Container -->
+                <div class="overflow-x-auto w-full">
+                    <p-table [value]="filteredEligibleJobs" dataKey="id"
+                        styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped" [selection]="selectedJobs"
+                        (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
+
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th class="w-12 text-center">
+                                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                                </th>
+                                <th class="min-w-[150px]">Job Name</th>
+                                <th class="min-w-[100px]">BR #</th>
+                                <th class="min-w-[100px]">CN #</th>
+                                <th class="min-w-[80px]">Weight</th>
+                                <th class="min-w-[80px]">Volume</th>
+                                <th class="min-w-[100px]">Mode</th>
+                                <th class="min-w-[120px]">Next Loc</th>
+                                <th class="min-w-[120px]">Destination</th>
+                                <th class="min-w-[150px]">Consignee</th>
+                                <th class="min-w-[80px]">Ageing</th>
+                                <th class="min-w-[100px]">Exp. Delivery</th>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template pTemplate="body" let-row>
+                            <tr [ngClass]="{'bg-blue-50': row.selected}"
+                                class="hover:bg-gray-100 transition-colors text-sm text-gray-700">
+                                <td class="text-center">
+                                    <p-checkbox (onChange)="onRowSelect($event, row)" [binary]="true"
+                                        [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                                </td>
+                                <td class="font-medium">{{ row.jobName }}</td>
+                                <td>
+                                    <span
+                                        class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors"
+                                        (click)="onOpenBookingDialog($event, row.bookingRequest)">
+                                        {{ row.bookingRequest?.bookingNo }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span
+                                        class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors"
+                                        (click)="onOpenGcDialog($event, row.bookingRequest)">
+                                        {{ row.bookingRequest?.gcNumber }}
+                                    </span>
+                                </td>
+                                <td>{{ row.totalWeight }}</td>
+                                <td>{{ row.totalVolume }}</td>
+                                <td>
+                                    <span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{
+                                        row.mode }}</span>
+                                </td>
+                                <td>{{ row.to }}</td>
+                                <td>{{ row.to }}</td>
+                                <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">
+                                    {{ row.bookingRequest?.consignee?.nameCode }}
+                                </td>
+                                <td>
+                                    <span [ngClass]="row.ageingDays > 5 ? 'text-red-600 font-bold' : 'text-gray-700'">
+                                        {{ row.ageingDays }}
+                                    </span>
+                                </td>
+                                <td>{{ row.expectedDeliveryDate ? (row.expectedDeliveryDate | date: 'dd-MMM-yy') : '-'
+                                    }}</td>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="12" class="text-center p-6 text-gray-500 italic">No eligible jobs found.
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </div>
+            <!-- Section 2: Planned Jobs -->
+            <div class="flex-1 min-w-0 w-full bg-white shadow-md rounded-lg border border-gray-200 overflow-hidden">
+                <!-- Card Header -->
+                <div class="bg-gray-100 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-md font-bold text-gray-700 m-0">Planned Jobs</h3>
+                    <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">{{plannedJobs.length || 0}}
+                        Items</span>
+                </div>
+
+                <!-- Scrollable Table Container -->
+                <div class="overflow-x-auto w-full">
+                    <p-table [value]="plannedJobs" dataKey="id"
+                        styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+                        [selection]="selectedPlannedJobs" (onHeaderCheckboxToggle)="onSelectAllScanned($event)">
+
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th class="w-12 text-center">
+                                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                                </th>
+                                <th class="min-w-[150px]">Job Name</th>
+                                <th class="min-w-[100px]">BR #</th>
+                                <th class="min-w-[100px]">CN #</th>
+                                <th class="min-w-[80px]">Weight</th>
+                                <th class="min-w-[80px]">Volume</th>
+                                <th class="min-w-[100px]">Mode</th>
+                                <th class="min-w-[120px]">Next Loc</th>
+                                <th class="min-w-[120px]">Destination</th>
+                                <th class="min-w-[150px]">Consignee</th>
+                                <th class="min-w-[80px]">Ageing</th>
+                                <th class="min-w-[100px]">Exp. Delivery</th>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template pTemplate="body" let-row>
+                            <tr [ngClass]="{'bg-green-50': row.selected}"
+                                class="hover:bg-gray-100 transition-colors text-sm text-gray-700">
+                                <td class="text-center">
+                                    <p-checkbox (onChange)="onRowSelectScanned($event, row)" [binary]="true"
+                                        [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                                </td>
+                                <td class="font-medium">{{ row.jobName }}</td>
+                                <td>
+                                    <span
+                                        class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors"
+                                        (click)="onOpenBookingDialog($event, row.bookingRequest)">
+                                        {{ row.bookingRequest?.bookingNo }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span
+                                        class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors"
+                                        (click)="onOpenGcDialog($event, row.bookingRequest)">
+                                        {{ row.bookingRequest?.gcNumber }}
+                                    </span>
+                                </td>
+                                <td>{{ row.totalWeight }}</td>
+                                <td>{{ row.totalVolume }}</td>
+                                <td>
+                                    <span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{
+                                        row.mode }}</span>
+                                </td>
+                                <td>{{ row.to }}</td>
+                                <td>{{ row.to }}</td>
+                                <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">
+                                    {{ row.bookingRequest?.consignee?.nameCode }}
+                                </td>
+                                <td>{{ row.ageingDays }}</td>
+                                <td>{{ row.expectedDeliveryDate ? (row.expectedDeliveryDate | date: 'dd-MMM-yy') : '-'
+                                    }}</td>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="12" class="text-center p-6 text-gray-500 italic">No planned jobs found.
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<!-- Navigation Footer -->
+<div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <div class="flex gap-2 flex-grow justify-start">
+
+    </div>
+
+    <div class="flex gap-2 justify-center flex-grow">
+
+    </div>
+
+    <div class="flex gap-2 justify-end flex-grow">
+
+        <button pButton type="button" [disabled]="ntJobPlanningForm.invalid || !plannedJobs.length"
+            (click)="onFormSubmit()" label="Save planning" icon="pi pi-save" class="p-button-primary"></button>
+
+    </div>
+
+</div>
+
+
+<!-- PrimeNG Dialog -->
+<p-dialog *ngIf="openBookingDialog"
+    header="{{fromPage}} Details - {{fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo }}"
+    [(visible)]="openBookingDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
+    [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
+
+    <div class="dialog-body" *ngIf="selectedBookingRequest">
+        <app-booking-request-create [selectedData]="selectedBookingRequest" [fromPage]="fromPage" [isViewMode]="true">
+        </app-booking-request-create>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <p-button label="Close" icon="pi pi-times" (onClick)="closeDialog()" styleClass="p-button-primary">
+        </p-button>
+    </ng-template>
+</p-dialog>
