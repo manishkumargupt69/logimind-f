@@ -71,6 +71,9 @@ export class VehicleTypeComponent implements OnDestroy {
       include: {
         status: {
           select: { codeValue: true }
+        },
+        uom: {
+          select: { codeValue: true }
         }
       }
     };

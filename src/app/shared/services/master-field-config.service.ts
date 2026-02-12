@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
-import { group } from '@angular/animations';
-import { filter } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -11268,19 +11266,43 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
+                step: 'any',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]+$',
-                  min: 0,
-                  max: 10000
+                  required: true
                 },
                 errorMessages: {
-                  pattern: 'Capacity must be a positive number',
-                  min: 'Capacity must be at least 0',
-                  max: 'Capacity cannot exceed 10,000'
+                  required: 'Capacity is required'
                 }
               },
-              placeholder: 'e.g. 4'
+              placeholder: 'e.g. 4',
+              specialCase: '.'
+            },
+            {
+              name: 'uomId',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'UOM is required'
+                }
+              },
+              placeholder: 'Select Uom',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'UOM' },
+                  sortBy: 'codeValue',
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             },
             {
               name: 'statusId',
@@ -19241,6 +19263,174 @@ export class MasterFieldConfigService {
               specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
             }
 
+          ]
+        }
+      ]
+    }
+    if (master === 'mapping') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'organizationType',
+              label: 'Organization Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select an Organization Type'
+                }
+              },
+              placeholder: 'Select an Organization Type',
+              options: {
+                type: 'static',
+                data: [{ label: 'Vendor', value: 'VENDOR' },
+                { label: 'Customer', value: 'CUSTOMER' }],
+                optionLabel: 'label',
+                optionValue: 'value'
+              }
+            },
+            {
+              name: 'customerId',
+              label: 'Customer',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                }
+              },
+              placeholder: 'Select Customer',
+              showWhen: { field: 'organizationType', value: 'CUSTOMER' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'vendorId',
+              label: 'Vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                }
+              },
+              placeholder: 'Select Vendor',
+              showWhen: { field: 'organizationType', value: 'VENDOR' },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'vehicleTypeId',
+              label: 'Vehicle Type',
+              colClass: 'col-span-3',
+              linkKey: 'vehicleTypeId',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Vehicle type is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicleType/search-vehicleType',
+                payload: { sortBy: 'vehicleType', sortOrder: 'asc' , include: { uom: { select: { codeValue: true } } } },
+                optionLabel: 'vehicleType',
+                optionValue: 'id'
+              },
+              placeholder: 'Enter vehicle type'
+            },
+            {
+              name: 'uom',
+              label: 'UOM',
+              colClass: 'col-span-3',
+              linkedTo: 'vehicleTypeId',
+              linkedField: 'uom.codeValue',
+              config: {
+                type: 'text',
+                editable: false,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'Select UOM'
+            },
+            {
+              name: 'capacity',
+              label: 'Capacity',
+              placeholder: 'Auto-filled based on selected vehicle type',
+              colClass: 'col-span-3',
+              linkedTo: 'vehicleTypeId',
+              linkedField: 'capacity',
+              config: {
+                type: 'number',
+                editable: false,
+                required: true,
+                validations: {
+                  required: false
+                }
+              },
+              specialCase: '.'
+            },
+            {
+              name: 'userType',
+              label: 'User Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'User Type is required'
+                }
+              },
+              placeholder: 'Enter user type',
+              transformType: 'uppercase',
+              specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+            },
+            {
+              name: 'userTypeCapacity',
+              label: 'User Type Capacity',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                step: 'any',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              placeholder: 'e.g. 12.5'
+            },
           ]
         }
       ]

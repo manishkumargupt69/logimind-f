@@ -89,7 +89,8 @@ import {
   API_MODULE_ENDPOINTS,
   PROBLEM_TYPE_ENDPOINTS,
   VEHICLE_EVENT_ENDPOINTS,
-  TRANSACTION_ENDPOINTS
+  TRANSACTION_ENDPOINTS,
+  VEHICLE_MAPPING_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -187,7 +188,8 @@ export class MasterApiService {
       'api': API_MODULE_ENDPOINTS,
       'problem-type': PROBLEM_TYPE_ENDPOINTS,
       'vehicle-event': VEHICLE_EVENT_ENDPOINTS,
-      'transaction': TRANSACTION_ENDPOINTS
+      'transaction': TRANSACTION_ENDPOINTS,
+      'mapping': VEHICLE_MAPPING_ENDPOINTS
     };
 
     return endpointMap[master] || null;
