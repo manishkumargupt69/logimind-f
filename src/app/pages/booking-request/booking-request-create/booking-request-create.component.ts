@@ -112,6 +112,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private networkService = inject(NetworkService);
 
   endpoints = {
+    item: 'item/search-item',
     customer: 'customer/search-customer',
     consignorConsignee: 'consignorConsignee/search-consignorConsignee',
     service: 'service/search-service',
@@ -283,7 +284,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consigneeOptions: any[] = [];
   customerContractOptions: any[] = [];
   deliveryBranchOptions: any[] = [];
-  taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   documentTypeOptionsConfig: any = {
     apiUrl: environment.baseUrl + 'quick/search-generalCode',
@@ -884,8 +884,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
         case 'chargeTypeId':
           return this.getLabelFromOptions(value, this.chargeTypeOptions);
-        case 'taxRate':
-          return this.getLabelFromOptions(value, this.taxRateOptions);
         case 'instructionType':
           return this.getLabelFromOptions(value, this.instructionOptions);
         case 'instructionName':
@@ -1107,10 +1105,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         deliveryBranch: { select: { nameCode: true, id: true } },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
         consignor: {
-          include: { city: {include:{deliveryBranch:true,pickupBranch:true}} }
+          include: { city: { include: { deliveryBranch: true, pickupBranch: true } } }
         },
         consignee: {
-          include: { city: {include:{pickupBranch:true,deliveryBranch:true}} }
+          include: { city: { include: { pickupBranch: true, deliveryBranch: true } } }
         },
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
@@ -1903,7 +1901,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadCustomerOptions();
     this.loadServiceTypeOptions();
     this.loadTransportServiceTypeOptions();
-    this.loadTaxRateOptions();
     this.loadChargeTypeOptions();
     this.loadArticleTypeOptions();
     this.loadArticleCategoryOptions();
@@ -2011,6 +2008,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
   }
 
+
+  onChargeTypeChange(event: any): void {
+    const selectedChargeTypeId = event.value;
+    const selectedChargeType = this.chargeTypeOptions.find(opt => opt.value === selectedChargeTypeId);
+
+    if (selectedChargeType && selectedChargeType.data) {
+      const gstRate = selectedChargeType.data?.hsnSacCode?.gstRate || 0;
+
+      // Auto-fill tax rate
+      this.tempChargeForm.patchValue({
+        taxRate: gstRate
+      });
+
+      // Trigger tax calculation
+      this.calculateTaxValue();
+    }
+  }
   // Charge management - Refactored to use common functions
   addCharge(): void {
     // When opening add charge, reset form and mark controls as untouched
@@ -2023,6 +2037,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Show the add charge form (UI logic)
     // Do not validate here; validation will be checked on save
     // If you use a dialog, open it here
+    this.addChargeCalculationListeners();
   }
 
   editCharge(index: number): void {
@@ -2628,15 +2643,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (this.currentStep > 1) {
       const targetStep = this.currentStep - 1;
       if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-      this.confirmationService.confirm({
-        message: 'Do you want to Save Changes?',
-        header: `Save ${this.fromPage}`,
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.submitBookingRequest(true, targetStep);
-        }
-      });
-    }
+        this.confirmationService.confirm({
+          message: 'Do you want to Save Changes?',
+          header: `Save ${this.fromPage}`,
+          icon: 'pi pi-exclamation-triangle',
+          accept: () => {
+            this.submitBookingRequest(true, targetStep);
+          }
+        });
+      }
       this.currentStep--;
       this.scrollToTop();
     }
@@ -2644,7 +2659,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onStepChange(event: any): void {
     const targetStep = event.index + 1;
-     if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
+    if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
       this.confirmationService.confirm({
         message: 'Do you want to Save Changes?',
         header: `Save ${this.fromPage}`,
@@ -2673,27 +2688,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.documentsArray,
       this.bookingServiceArray
     ];
-    
+
     return formArrays.some(array => array && array.dirty);
   }
 
   goToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
-    // Only show save confirmation if there are unsaved changes
-    if (!(this.currentStep === step) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-      this.confirmationService.confirm({
-        message: 'Do you want to Save Changes?',
-        header: `Save ${this.fromPage}`,
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.submitBookingRequest(true, step);
-        }
-      });
+      // Only show save confirmation if there are unsaved changes
+      if (!(this.currentStep === step) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
+        this.confirmationService.confirm({
+          message: 'Do you want to Save Changes?',
+          header: `Save ${this.fromPage}`,
+          icon: 'pi pi-exclamation-triangle',
+          accept: () => {
+            this.submitBookingRequest(true, step);
+          }
+        });
+      }
+      this.currentStep = step;
+      this.scrollToTop();
     }
-    this.currentStep = step;
-    this.scrollToTop();
   }
-}
 
   private validateCurrentStep(): boolean {
     const currentStepFields = this.getStepFields(this.currentStep);
@@ -3337,7 +3352,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.addChargetable();
       if (this.bookingForm.get('needPickup')?.value) {
         this.fetchJobLegs();
-      }else{
+      } else {
         this.buildBookingJobs();
       };
     }
@@ -3418,8 +3433,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   buildBookingJobs(): void {
     const rows: any[] = [];
     let rowId = 0;
-    const servingBranchName= this.servingBranchOptions.find(opt => opt.value ===this.bookingForm.get('servingBranchId')?.value)?.label || '';
-    const deliveryBranchName= this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
     this.bookingServiceArray.value.forEach((selected: any) => {
       const service = this.serviceJobsData.find(s => s.id === selected.serviceId);
       if (!service) return;
@@ -3434,7 +3449,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           if (job?.TaskMaster && Array.isArray(job.TaskMaster)) {
             job.TaskMaster.sort((a: any, b: any) => (a?.sequence ?? 0) - (b?.sequence ?? 0));
           }
-      });
+        });
 
       selectedJobs?.forEach((job: any, jobIdx: number) => {
         rows.push({
@@ -3449,7 +3464,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           jobName: job.jobName?.codeValue || job.jobName || '',
           legBehavior: job.legBehavior || '',
           jobType: job.jobType || '',
-          jobLocation:job?.jobType && (job?.jobType==='NON_TRANSPORT') && job.jobLocation==='Serving' ? servingBranchName :(job.jobLocation==='Delivery'?deliveryBranchName:'')||'',
+          jobLocation: job?.jobType && (job?.jobType === 'NON_TRANSPORT') && job.jobLocation === 'Serving' ? servingBranchName : (job.jobLocation === 'Delivery' ? deliveryBranchName : '') || '',
           sequence: jobIdx + 1,
           mandatory: job.mandatory ?? false,
           bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
@@ -3759,7 +3774,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.addChargetable();
       if (this.bookingForm.get('pickupByConsignee')?.value) {
         this.fetchJobLegs();
-      }else{
+      } else {
         this.buildBookingJobs();
       };
     }
@@ -3966,23 +3981,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadChargeTypeOptions(event?.filter ?? '');
   }
   loadChargeTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrl + this.endpoints.item;
     const payload: any = {
-      sortBy: 'codeValue',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { codeType: 'ChargeType' }
+      filters: { 'goodsService': { 'codeValue': 'Services' } },
+      include: {
+        hsnSacCode: { select: { gstRate: true, hsnSacCode: true } }
+      }
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
     }
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', payload)
       .subscribe((response: any) => {
         this.chargeTypeOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
+          label: item.nameCode || item.name || 'Unknown',
+          value: item.id,
+          data: item
         }));
       }, (error: any) => {
         this.chargeTypeOptions = [];
@@ -4016,33 +4035,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Typeahead handler and loader for Tax Rate
-  onTaxRateTypeahead(event: any): void {
-    this.loadTaxRateOptions(event?.filter ?? '');
-  }
-  loadTaxRateOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'codeValue',
-      sortOrder: 'asc',
-      filters: { codeType: 'TaxRate' }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
-      .subscribe((response: any) => {
-        this.taxRateOptions = (response?.data?.data || []).map((item: any) => ({
-          label: `${item.codeValue || 'Unknown'}%`,
-          value: parseFloat(item.codeValue || '0')
-        }));
-      }, (error: any) => {
-        this.taxRateOptions = [];
-      });
-  }
   onServiceTypeDropdownTypeahead(event: any): void {
     this.loadServiceTypeOptions(event?.filter ?? '');
   }
@@ -4073,7 +4065,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobName: { select: { codeValue: true, id: true } },
                 instructions: true,
                 descriptions: true,
-                jobLocation:true,
+                jobLocation: true,
                 jobType: true,
                 TaskMaster: {
                   select: {
@@ -4215,7 +4207,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 "instructions": true,
                 "descriptions": true,
                 "jobType": true,
-                "jobLocation":true,
+                "jobLocation": true,
                 "id": true,
                 "sequence": true,
                 "TaskMaster": {
