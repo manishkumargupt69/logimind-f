@@ -145,7 +145,7 @@
                             <div class="form-field col-span-3">
                                 <label for="serviceId" class="form-label">Service</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'"
+                                    [filter]="true" [showClear]="!isReadOnly" (onChange)="onChangeService($event)" [appendTo]="'body'"
                                     formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
                                     optionValue="value" placeholder="Select Service" class="form-dropdown"></p-dropdown>
                             </div>
@@ -369,7 +369,7 @@
                                     [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                                 <span>Non Transport Rate Charts</span>
                                 <i *ngIf="true" class="pi"
-                                    [ ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+                                    [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                             </div>
                         </div>
 
@@ -379,7 +379,7 @@
                             <div class="form-field col-span-3">
                                 <label for="serviceId" class="form-label">Service</label>
                                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
-                                    [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="serviceId"
+                                    [showClear]="!isReadOnly" (onChange)="onChangeNtService($event)" [appendTo]="'body'" formControlName="serviceId"
                                     [options]="serviceIdOptions" optionLabel="label" optionValue="value"
                                     placeholder="Select Service" class="form-dropdown"></p-dropdown>
                             </div>

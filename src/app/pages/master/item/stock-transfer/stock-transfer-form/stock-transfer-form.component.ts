@@ -542,7 +542,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     editStockTransferDetail(index: number) {
-        this.tabularVisibility['lines']= true;
+        this.tabularVisibility['lines'] = true;
         const detail = this.lines.at(index).value;
         const serialArray = Array.isArray(detail.internalStockSerial) ? detail.internalStockSerial.map((s: any) => s.serialNo) : [];
         this.stockTransferDetailsForm.patchValue({
@@ -567,6 +567,16 @@ export class StockTransferFormComponent implements OnInit {
     updateStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid && this.DetailsEditIndex !== null) {
             const formValue = { ...this.stockTransferDetailsForm.value };
+            const newItemId = formValue.itemId;
+            const isDuplicate = this.lines.controls.some((control, index) => {
+                if (index === this.DetailsEditIndex) return false; // Skip current row being edited
+                const existingItemId = control.get('itemId')?.value;
+                return existingItemId === newItemId;
+            });
+            if (isDuplicate) {
+                this.utilityService.openSnackBar('This item is already added in the list. Please select a different item.');
+                return;
+            }
             let itemLabel = '';
             if (formValue.itemId && this.itemOptions && this.itemOptions.length) {
                 const found = this.itemOptions.find((item: any) => item.value === formValue.itemId);
@@ -597,6 +607,16 @@ export class StockTransferFormComponent implements OnInit {
 
     addStockTransferDetail() {
         if (this.stockTransferDetailsForm.valid) {
+            const newItemId = this.stockTransferDetailsForm.get('itemId')?.value;
+            const isDuplicate = this.lines.controls.some((control) => {
+                const existingItemId = control.get('itemId')?.value;
+                return existingItemId === newItemId;
+            });
+
+            if (isDuplicate) {
+                this.utilityService.openSnackBar('This item is already added in the list. Please select a different item.');
+                return;
+            }
             this.lines.push(this.createStockTransferDetailFormGroup(this.stockTransferDetailsForm.value));
             this.stockTransferDetailsForm.reset();
             this.updateSrNoForStockTransferDetails();
