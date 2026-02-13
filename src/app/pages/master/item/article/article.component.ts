@@ -75,8 +75,6 @@ export class ArticleComponent implements OnDestroy {
       include: {
         articleCategory: { select: { codeValue: true } },
         articleLocation: { select: { codeValue: true } },
-        dimensionUom: { select: { codeValue: true } },
-        volumeUom: { select: { codeValue: true } },
         skills: {
           include: {
             skill: { select: { codeValue: true } }
@@ -84,9 +82,7 @@ export class ArticleComponent implements OnDestroy {
         },
         packingMaterials: {
           include: {
-            item: { select: { nameCode: true } },
-            requiredUom: { select: { codeValue: true } },
-            stockedUom: { select: { codeValue: true } }
+            item: { select: { nameCode: true } }
           }
         }
       }
