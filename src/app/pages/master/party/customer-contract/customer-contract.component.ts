@@ -72,7 +72,6 @@ export class CustomerContractComponent implements OnDestroy {
       ...extra,
       include: {
         attachments: true,
-        minimumChargeUom: true,
         customer: { select: { id: true, nameCode: true } },
         vendor: { select: { id: true, nameCode: true } },
         liabilities: {
@@ -82,6 +81,7 @@ export class CustomerContractComponent implements OnDestroy {
             rateUoMCode: { select: { codeValue: true } }
           }
         },
+        minimumChargeUom: { select: { codeValue: true } },
         category: { select: { codeValue: true } },
         rateCharts: {
           include: {
