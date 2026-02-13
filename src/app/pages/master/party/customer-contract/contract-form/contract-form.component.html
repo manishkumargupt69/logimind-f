@@ -112,8 +112,8 @@
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="minimumChargeUomId" class="form-label">Minimum Charge UOM</label>
-            <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="minimumChargeUomId"
+            <label for="minimumChargeUom" class="form-label">Minimum Charge UOM</label>
+            <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="minimumChargeUom"
                 [options]="minimumChargeUomOptions" optionLabel="label" optionValue="value"
                 placeholder="Select Minimum Charge UOM"></p-dropdown>
         </div>
@@ -245,9 +245,9 @@
                             </div>
 
                             <div class="form-field col-span-3">
-                                <label for="rateBasisCodeId" class="form-label">Rate Basis</label>
+                                <label for="rateBasisCode" class="form-label">Rate Basis</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="rateBasisCodeId" [options]="rateBasisCodeOptions"
+                                    formControlName="rateBasisCode" [options]="rateBasisCodeOptions"
                                     optionLabel="label" optionValue="value" placeholder="Select Rate Basis"
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
@@ -267,9 +267,9 @@
                             </div>
 
                             <div class="form-field col-span-3">
-                                <label for="baseUomId" class="form-label">Increment Base</label>
+                                <label for="baseUom" class="form-label">Increment Base</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="baseUomId" [options]="rateBasisCodeOptions" optionLabel="label"
+                                    formControlName="baseUom" [options]="rateBasisCodeOptions" optionLabel="label"
                                     optionValue="value" placeholder="Select Increment Base"
                                     class="form-dropdown"></p-dropdown>
                             </div>
@@ -335,12 +335,12 @@
                                         <td>{{ rate.value.transitTime }}</td>
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
-                                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
+                                        <td>{{ rate.value.rateBasisCode }}</td>
                                         <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                                         <td>{{ rate.value.freightRate }}</td>
                                         <td>{{ rate.value.baseValue }}</td>
                                         <td>{{ rate.value.incrementRate }}</td>
-                                        <td>{{ getRateBasisLabel(rate.value.baseUomId) }}</td>
+                                        <td>{{ rate.value.baseUom }}</td>
                                         <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
                                         <td>
                                             <div class="action-btn-group">
@@ -447,9 +447,9 @@
                             </div>
 
                             <div class="form-field col-span-3">
-                                <label for="rateBasisCodeId" class="form-label">Rate Basis</label>
+                                <label for="rateBasisCode" class="form-label">Rate Basis</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="rateBasisCodeId" [options]="rateBasisCodeOptions"
+                                    formControlName="rateBasisCode" [options]="rateBasisCodeOptions"
                                     optionLabel="label" optionValue="value" placeholder="Select Rate Basis"
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
@@ -469,9 +469,9 @@
                             </div>
 
                             <div class="form-field col-span-3">
-                                <label for="baseUomId" class="form-label">Increment Base</label>
+                                <label for="baseUom" class="form-label">Increment Base</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="baseUomId" [options]="rateBasisCodeOptions" optionLabel="label"
+                                    formControlName="baseUom" [options]="rateBasisCodeOptions" optionLabel="label"
                                     optionValue="value" placeholder="Select Increment Base"
                                     class="form-dropdown"></p-dropdown>
                             </div>
@@ -527,12 +527,12 @@
                                         <td>{{ getGeoNameLabel(rate.value.GeoName) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
-                                        <td>{{ getRateBasisLabel(rate.value.rateBasisCodeId) }}</td>
+                                        <td>{{ rate.value.rateBasisCode }}</td>
                                         <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                                         <td>{{ rate.value.freightRate }}</td>
                                         <td>{{ rate.value.baseValue }}</td>
                                         <td>{{ rate.value.incrementRate }}</td>
-                                        <td>{{ getRateBasisLabel(rate.value.baseUomId) }}</td>
+                                        <td>{{ rate.value.baseUom }}</td>
                                         <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
                                         <td>
                                             <div class="action-btn-group">
@@ -597,9 +597,9 @@
                     min="0" class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="rateUoMCodeId" class="form-label">Rate UoM</label>
+                <label for="rateUoMCode" class="form-label">Rate UoM</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="rateUoMCodeId" [options]="rateUoMCodeOptions" optionLabel="label"
+                    formControlName="rateUoMCode" [options]="rateUoMCodeOptions" optionLabel="label"
                     optionValue="value" placeholder="Select Rate UoM" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
@@ -641,7 +641,7 @@
                         <td>{{ getSubClauseLabel(liab.value.subClauseCodeId) }}</td>
                         <td>{{ liab.value.applicable ? 'Yes' : 'No' }}</td>
                         <td>{{ liab.value.rate }}</td>
-                        <td>{{ getRateUoMLabel(liab.value.rateUoMCodeId) }}</td>
+                        <td>{{ liab.value.rateUoMCode }}</td>
                         <td>{{ liab.value.clauseDetails }}</td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">

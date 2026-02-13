@@ -3848,7 +3848,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 35'
             },
             {
-              name: 'dimensionUomId',
+              name: 'dimensionUom',
               label: 'Dimension Unit',
               colClass: 'col-span-3',
               config: {
@@ -3861,15 +3861,28 @@ export class MasterFieldConfigService {
                   required: 'Dimension unit is required'
                 }
               },
-              syncKey: 'unitUom',
-              //    this key is uesd to sync fileds with each other 
               placeholder: 'Select unit',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
+                endpoint: 'uom/search-uom',
+                payload: {
+                  filters: { type: { codeValue: 'Area' } },
+                  sortBy: 'options',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                  return options
+                    .map((option: string) => ({
+                      label: option,
+                      value: option
+                    }))
+                    .sort((a: { label: string }, b: { label: string }) =>
+                      a.label.localeCompare(b.label)
+                    );
+                }
               }
 
             },
@@ -3919,7 +3932,7 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 0.1'
             },
             {
-              name: 'volumeUomId',
+              name: 'volumeUom',
               label: 'Volume Unit',
               colClass: 'col-span-3',
               config: {
@@ -3932,14 +3945,28 @@ export class MasterFieldConfigService {
                   required: 'Volume unit is required'
                 }
               },
-              syncKey: 'unitUom', // ✅ move here
               placeholder: 'Select volume unit',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id',
+                endpoint: 'uom/search-uom',
+                payload: {
+                  filters: { type: { codeValue: 'Volume' } },
+                  sortBy: 'options',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                  return options
+                    .map((option: string) => ({
+                      label: option,
+                      value: option
+                    }))
+                    .sort((a: { label: string }, b: { label: string }) =>
+                      a.label.localeCompare(b.label)
+                    );
+                }
               }
 
             }
@@ -4104,7 +4131,6 @@ export class MasterFieldConfigService {
                         type: 'dynamic',
                         endpoint: 'item/search-item',
                         payload: {
-                          include: { uom: { select: { codeValue: true } } },
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
                         },
@@ -4113,14 +4139,14 @@ export class MasterFieldConfigService {
                       },
                     },
                     {
-                      name: 'requiredUomId',
+                      name: 'requiredUom',
                       label: 'Required Uom',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item',
                       linkedTo: 'item', // should match the item dropdown field name
-                      linkedField: 'weightuomId',
-                      hidden: true,
+                      linkedField: 'weightuom',
+                      hidden: false,
                       config: {
                         editable: false
                       }
@@ -4134,8 +4160,8 @@ export class MasterFieldConfigService {
                       placeholder: 'Enter required quantity'
                     },
                     {
-                      name: 'stockedUomId',
-                      label: 'Stocked UOM ID',
+                      name: 'stockedUom',
+                      label: 'Stocked UOM',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -4144,20 +4170,31 @@ export class MasterFieldConfigService {
                           required: true
                         },
                         errorMessages: {
-                          required: 'Stocked UOM ID is required'
+                          required: 'Stocked UOM is required'
                         }
                       },
-                      placeholder: 'Select stocked UOM ID',
+                      placeholder: 'Select stocked UOM',
                       options: {
                         type: 'dynamic',
+                        endpoint: 'uom/search-uom',
                         payload: {
-                          filters: { codeType: 'UOM' },
-                          sortBy: 'codeValue',
+                          filters: { type: { codeValue: 'Item' } },
+                          sortBy: 'options',
                           sortOrder: 'asc'
                         },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'id'
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        responseTransform: (response: any) => {
+                          const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                          return options
+                            .map((option: string) => ({
+                              label: option,
+                              value: option
+                            }))
+                            .sort((a: { label: string }, b: { label: string }) =>
+                              a.label.localeCompare(b.label)
+                            );
+                        }
                       }
                     },
                     {
@@ -4324,7 +4361,7 @@ export class MasterFieldConfigService {
               specialCase: '-() '
             },
             {
-              name: 'uomId',
+              name: 'uom',
               label: 'UOM',
               colClass: 'col-span-3',
               config: {
@@ -4340,13 +4377,25 @@ export class MasterFieldConfigService {
               placeholder: 'Select Uom',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
+                endpoint: 'uom/search-uom',
                 payload: {
-                  filters: { codeType: 'UOM' },
-                  sortBy: 'codeValue',
+                  filters: { type: { codeValue: 'Item' } },
+                  sortBy: 'options',
+                  sortOrder: 'asc'
                 },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                  return options
+                    .map((option: string) => ({
+                      label: option,
+                      value: option
+                    }))
+                    .sort((a: { label: string }, b: { label: string }) =>
+                      a.label.localeCompare(b.label)
+                    );
+                }
               }
             },
             {
@@ -4445,7 +4494,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select an OEM'
             },
             {
-              name: 'weightuomId',
+              name: 'weightuom',
               label: 'Weight UOM',
               colClass: 'col-span-3',
               config: {
@@ -4461,14 +4510,25 @@ export class MasterFieldConfigService {
               placeholder: 'Select Weight UOM',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
+                endpoint: 'uom/search-uom',
                 payload: {
-                  filters: { codeType: 'UOM' },
-                  sortBy: 'codeValue',
+                  filters: { type: { codeValue: 'Weight' } },
+                  sortBy: 'options',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                  return options
+                    .map((option: string) => ({
+                      label: option,
+                      value: option
+                    }))
+                    .sort((a: { label: string }, b: { label: string }) =>
+                      a.label.localeCompare(b.label)
+                    );
+                }
               }
             },
             {
@@ -4493,7 +4553,7 @@ export class MasterFieldConfigService {
               specialCase: '.'
             },
             {
-              name: 'volumeUomId',
+              name: 'volumeUom',
               label: 'Volume UOM',
               colClass: 'col-span-3',
               config: {
@@ -4509,14 +4569,25 @@ export class MasterFieldConfigService {
               placeholder: 'Select Volume UOM',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
+                endpoint: 'uom/search-uom',
                 payload: {
-                  filters: { codeType: 'UOM' },
-                  sortBy: 'codeValue',
+                  filters: { type: { codeValue: 'Volume' } },
+                  sortBy: 'options',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                  return options
+                    .map((option: string) => ({
+                      label: option,
+                      value: option
+                    }))
+                    .sort((a: { label: string }, b: { label: string }) =>
+                      a.label.localeCompare(b.label)
+                    );
+                }
               }
             },
             {
@@ -19361,7 +19432,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vehicleType/search-vehicleType',
-                payload: { sortBy: 'vehicleType', sortOrder: 'asc' , include: { uom: { select: { codeValue: true } } } },
+                payload: { sortBy: 'vehicleType', sortOrder: 'asc', include: { uom: { select: { codeValue: true } } } },
                 optionLabel: 'vehicleType',
                 optionValue: 'id'
               },

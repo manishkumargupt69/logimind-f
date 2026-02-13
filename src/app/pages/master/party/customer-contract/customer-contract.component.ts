@@ -78,14 +78,11 @@ export class CustomerContractComponent implements OnDestroy {
           include: {
             mainClauseCode: { select: { codeValue: true } },
             subClauseCode: { select: { codeValue: true } },
-            rateUoMCode: { select: { codeValue: true } }
           }
         },
-        minimumChargeUom: { select: { codeValue: true } },
         category: { select: { codeValue: true } },
         rateCharts: {
           include: {
-            rateBasisCode: { select: { codeValue: true } },
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
@@ -98,8 +95,6 @@ export class CustomerContractComponent implements OnDestroy {
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
-            baseUom: { select: { codeValue: true } },
-            rateBasisCode: { select: { codeValue: true } },
             chargeType: { select: { nameCode: true } }
           }
         },
