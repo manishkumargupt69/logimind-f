@@ -72,7 +72,8 @@ export class CustomerContractComponent implements OnDestroy {
       ...extra,
       include: {
         attachments: true,
-        customer: { select: {id: true, nameCode: true } },
+        minimumChargeUom: true,
+        customer: { select: { id: true, nameCode: true } },
         vendor: { select: { id: true, nameCode: true } },
         liabilities: {
           include: {
@@ -88,7 +89,18 @@ export class CustomerContractComponent implements OnDestroy {
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
-            vehicleType: { select: { vehicleType: true } }
+            vehicleType: { select: { vehicleType: true } },
+            chargeType: { select: { nameCode: true } }
+          }
+        },
+        ntRateCharts: {
+          include: {
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            baseUom: { select: { codeValue: true } },
+            rateBasisCode: { select: { codeValue: true } },
+            chargeType: { select: { nameCode: true } }
           }
         },
         status: { select: { codeValue: true } }
@@ -138,17 +150,17 @@ export class CustomerContractComponent implements OnDestroy {
     });
   }
 
-async addData() {
-  this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
-    state: {
-      info: {
-        master: 'customerContract',
-        initialValue: null,
-        returnUrl: this.router.url
+  async addData() {
+    this.router.navigate(['/master/party/customer-contract/customer-contract-form'], {
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: null,
+          returnUrl: this.router.url
+        }
       }
-    }
-  });
-}
+    });
+  }
 
   async editData(row: any) {
     if (!row) {
