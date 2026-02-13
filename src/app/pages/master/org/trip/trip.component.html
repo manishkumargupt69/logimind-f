@@ -165,29 +165,75 @@
                                   Driver is required
                                 </div>
                               </div> 
+                            </div>
 
-                              <div *ngIf="ownershipType==='Leased'" class="flex flex-col w-full">
-                                <label for="vendorsId" class="mb-2 text-sm font-medium text-gray-700">
-                                  Vendor(s)<span class="text-red-500 ml-0.5">*</span>
-                                </label>
-                                <p-multi-select 
-                                  id="vendorsId" 
-                                  [options]="vendorOptions" 
-                                  formControlName="vendorsId"
-                                  placeholder="Select Vendor(s)"
-                                  (onChange)="onVendorChange($event)"
-                                  (onFilter)="onVendorFilter($event)"
-                                  class="w-full"
-                                  optionLabel="label"
-                                  optionValue="value"
-                                  [showClear]="true"
-                                  [filter]="true"
-                                  appendTo="body"
-                                >
-                                </p-multi-select>
-                                <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="resourceAllocationForm.get('vendorsId')?.invalid && resourceAllocationForm.get('vendorsId')?.touched">
-                                  Vendors is required
-                                </div>
+                            <!-- Vendors Table (Only for Leased) -->
+                            <div *ngIf="ownershipType==='Leased'" class="p-4 pt-0">
+                              <div class="bg-white shadow-sm border border-green-100 overflow-hidden rounded-lg">
+                                  <!-- Header -->
+                                  <div class="flex justify-between items-center px-4 py-3 bg-green-50 border-b border-green-200">
+                                      <div class="text-sm text-gray-700 font-semibold">
+                                        <i class="pi pi-building mr-2 text-green-600"></i>
+                                        <span *ngIf="vendors.length === 0">No vendors available. Please check vendor configuration.</span>
+                                        <span *ngIf="vendors.length > 0">Available Vendors ({{vendors.length}})</span>
+                                      </div>
+                                  </div>
+                                  
+                                  <!-- Empty State -->
+                                  <div *ngIf="vendors.length === 0" class="flex flex-col items-center justify-center py-12 text-gray-400">
+                                    <i class="pi pi-building text-6xl mb-4"></i>
+                                    <p class="text-lg">No vendors available</p>
+                                    <p class="text-sm">Add vendors to your branch configuration</p>
+                                  </div>
+
+                                  <!-- Table -->
+                                  <div *ngIf="vendors.length > 0" class="overflow-x-auto">
+                                    <table class="w-full">
+                                        <thead class="bg-green-50 border-b-2 border-green-200">
+                                            <tr>
+                                                <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Vendor Name</th>
+                                                <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact Person</th>
+                                                <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Phone Number</th>
+                                                <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody formArrayName="vendors">
+                                            <tr *ngFor="let row of vendors.controls; let i = index" [formGroupName]="i" class="border-b border-gray-100 hover:bg-green-50 transition-colors">
+                                                <td class="px-3 py-2">
+                                                    <input 
+                                                      type="text" 
+                                                      formControlName="vendorName"
+                                                      [readOnly]="true"
+                                                      [disabled]="true"
+                                                      class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
+                                                </td>
+                                                <td class="px-3 py-2">
+                                                    <input 
+                                                      type="text" 
+                                                      formControlName="contactPerson"
+                                                      [readOnly]="true"
+                                                      [disabled]="true"
+                                                      placeholder="N/A"
+                                                      class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
+                                                </td>
+                                                <td class="px-3 py-2">
+                                                    <input 
+                                                      type="text" 
+                                                      formControlName="phoneNumber"
+                                                      [readOnly]="true"
+                                                      [disabled]="true"
+                                                      placeholder="N/A"
+                                                      class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
+                                                </td>
+                                                <td class="px-3 py-2 text-center">
+                                                    <button (click)="removeVendor(i)" type="button" class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
+                                                        <i class="pi pi-trash text-sm"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                  </div>
                               </div>
                             </div>
                           </form>
