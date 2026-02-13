@@ -293,6 +293,24 @@ export class ContractFormComponent implements OnInit {
       clauseDetails: ['', Validators.required]
     });
   }
+
+  onChangeNtService(event: any) {
+    const startDate=this.contractForm.get('contractStartDate')?.value;
+    const endDate=this.contractForm.get('contractEndDate')?.value;
+    if(startDate && endDate){
+      !this.ntRateChartInputForm.get('startDate')?.value && this.ntRateChartInputForm.get('startDate')?.setValue(startDate);
+      !this.ntRateChartInputForm.get('endDate')?.value && this.ntRateChartInputForm.get('endDate')?.setValue(endDate);
+    }
+  }
+
+  onChangeService(event: any) {
+    const startDate=this.contractForm.get('contractStartDate')?.value;
+    const endDate=this.contractForm.get('contractEndDate')?.value;
+    if(startDate && endDate){
+      !this.rateChartInputForm.get('startDate')?.value && this.rateChartInputForm.get('startDate')?.setValue(startDate);
+      !this.rateChartInputForm.get('endDate')?.setValue(endDate) && this.rateChartInputForm.get('endDate')?.setValue(endDate);
+    }
+  }
   
   ngOnInit(): void {
     this.loadMainClauseCode();
@@ -314,6 +332,7 @@ export class ContractFormComponent implements OnInit {
     this.ntServiceChangeListener();
     this.loadMinimumCharge();
     this.loadTransitUom();
+     this.setupChargeTypeValidation();
 
 
     // Fetch geoType options
@@ -1026,6 +1045,60 @@ export class ContractFormComponent implements OnInit {
             this.cdr.markForCheck();
           }
         });
+      }
+    });
+  }
+
+  private setupChargeTypeValidation(): void {
+  
+    this.rateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
+      if (chargeTypeId) {
+        const includingChargeTypes = this.rateChartInputForm.get('includingChargeType')?.value || [];
+        if (includingChargeTypes.includes(chargeTypeId)) {
+          this.utilityService.openSnackBar('Charge Type cannot be same as Including Charge Type');
+          setTimeout(() => {
+            this.rateChartInputForm.patchValue({ chargeTypeId: null });
+            this.cdr.detectChanges();
+          }, 0);
+        }
+      }
+    });
+
+    this.rateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
+      const chargeTypeId = this.rateChartInputForm.get('chargeTypeId')?.value;
+      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        this.utilityService.openSnackBar('Including Charge Type cannot contain the same value as Charge Type');
+        setTimeout(() => {
+          const filtered = includingChargeTypes.filter(id => id !== chargeTypeId);
+          this.rateChartInputForm.patchValue({ includingChargeType: filtered });
+          this.cdr.detectChanges();
+        }, 0);
+      }
+    });
+
+    // For Non-Transport Rate Charts
+    this.ntRateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
+      if (chargeTypeId) {
+        const includingChargeTypes = this.ntRateChartInputForm.get('includingChargeType')?.value || [];
+        if (includingChargeTypes.includes(chargeTypeId)) {
+          this.utilityService.openSnackBar('Charge Type cannot be same as Including Charge Type');
+          setTimeout(() => {
+            this.ntRateChartInputForm.patchValue({ chargeTypeId: null });
+            this.cdr.detectChanges();
+          }, 0);
+        }
+      }
+    });
+
+    this.ntRateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
+      const chargeTypeId = this.ntRateChartInputForm.get('chargeTypeId')?.value;
+      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        this.utilityService.openSnackBar('Including Charge Type cannot contain the same value as Charge Type');
+        setTimeout(() => {
+          const filtered = includingChargeTypes.filter(id => id !== chargeTypeId);
+          this.ntRateChartInputForm.patchValue({ includingChargeType: filtered });
+          this.cdr.detectChanges();
+        }, 0);
       }
     });
   }
