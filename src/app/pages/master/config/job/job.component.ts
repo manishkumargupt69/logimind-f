@@ -78,8 +78,8 @@ export class JobComponent implements OnDestroy {
         jobEquipment: { select: { id: true, equipmentId: true, remark: true, quantity: true,locationId: true, equipment: { select: { nameCode: true } }, location: { select: { codeValue: true } } } },
         jobResources: {
           select: {
-            id: true, resourceType: true, roleId: true, baseUomId: true, baseQty: true, qty: true, remark: true,
-            role: { select: { nameCode: true } }, baseUom: { select: { codeValue: true } }
+            id: true, resourceType: true, roleId: true, baseQty: true, qty: true, remark: true,baseUom: true,
+            role: { select: { nameCode: true } }
           }
         },
         materialIssues: {

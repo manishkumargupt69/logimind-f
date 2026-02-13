@@ -252,17 +252,17 @@ export class ContractFormComponent implements OnInit {
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      rateBasisCodeId: [null, Validators.required],
+      rateBasisCode: [null, Validators.required],
       chargeTypeId: [null, Validators.required],
       transitUom: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      baseUomId: [null],
+      baseUom: [null],
       includingChargeType: [[]]
     }, {
-      validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
+      validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
     });
     this.ntRateChartInputForm = this.fb.group({
       materialTypeId: [null,],
@@ -271,17 +271,17 @@ export class ContractFormComponent implements OnInit {
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      rateBasisCodeId: [null, Validators.required],
+      rateBasisCode: [null, Validators.required],
       chargeTypeId: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      baseUomId: [null],
+      baseUom: [null],
       includingChargeType: [[]]
     },
       {
-        validators: this.conditionalRequiredValidator('incrementRate', ['baseUomId', 'includingChargeType'])
+        validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
       });
     this.liabilitiesInputForm = this.fb.group({
       type: [null, Validators.required],
@@ -289,29 +289,29 @@ export class ContractFormComponent implements OnInit {
       subClauseCodeId: [null, Validators.required],
       applicable: [false],
       rate: [0, [Validators.required, Validators.min(0)]],
-      rateUoMCodeId: [null, Validators.required],
+      rateUoMCode: [null, Validators.required],
       clauseDetails: ['', Validators.required]
     });
   }
 
   onChangeNtService(event: any) {
-    const startDate=this.contractForm.get('contractStartDate')?.value;
-    const endDate=this.contractForm.get('contractEndDate')?.value;
-    if(startDate && endDate){
+    const startDate = this.contractForm.get('contractStartDate')?.value;
+    const endDate = this.contractForm.get('contractEndDate')?.value;
+    if (startDate && endDate) {
       !this.ntRateChartInputForm.get('startDate')?.value && this.ntRateChartInputForm.get('startDate')?.setValue(startDate);
       !this.ntRateChartInputForm.get('endDate')?.value && this.ntRateChartInputForm.get('endDate')?.setValue(endDate);
     }
   }
 
   onChangeService(event: any) {
-    const startDate=this.contractForm.get('contractStartDate')?.value;
-    const endDate=this.contractForm.get('contractEndDate')?.value;
-    if(startDate && endDate){
+    const startDate = this.contractForm.get('contractStartDate')?.value;
+    const endDate = this.contractForm.get('contractEndDate')?.value;
+    if (startDate && endDate) {
       !this.rateChartInputForm.get('startDate')?.value && this.rateChartInputForm.get('startDate')?.setValue(startDate);
       !this.rateChartInputForm.get('endDate')?.setValue(endDate) && this.rateChartInputForm.get('endDate')?.setValue(endDate);
     }
   }
-  
+
   ngOnInit(): void {
     this.loadMainClauseCode();
     this.loadSubClauseCode();
@@ -330,9 +330,9 @@ export class ContractFormComponent implements OnInit {
     this.geoTypeChangeListener();
     this.ntGeoTypeChangeListener();
     this.ntServiceChangeListener();
-    this.loadMinimumCharge();
+    this.loadMinimumChargeUom();
     this.loadTransitUom();
-     this.setupChargeTypeValidation();
+    this.setupChargeTypeValidation();
 
 
     // Fetch geoType options
@@ -381,13 +381,11 @@ export class ContractFormComponent implements OnInit {
           include: {
             mainClauseCode: { select: { codeValue: true } },
             subClauseCode: { select: { codeValue: true } },
-            rateUoMCode: { select: { codeValue: true } }
           }
         },
         category: { select: { codeValue: true } },
         rateCharts: {
           include: {
-            rateBasisCode: { select: { codeValue: true } },
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
@@ -397,7 +395,6 @@ export class ContractFormComponent implements OnInit {
         },
         ntRateCharts: {
           include: {
-            rateBasisCode: { select: { codeValue: true } },
             service: { select: { nameCode: true } },
             subService: { select: { name: true } },
             materialType: { select: { nameCode: true } },
@@ -426,7 +423,7 @@ export class ContractFormComponent implements OnInit {
       rfpNumber: initialValue.rfpNumber || '',
       rfpDate: initialValue.rfpDate ? this.convertToDate(initialValue.rfpDate) : '',
       categoryId: initialValue.categoryId || null,
-      minimumChargeUomId: initialValue.minimumChargeUomId || null,
+      minimumChargeUom: initialValue.minimumChargeUom || null,
       contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
       contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
       loadingCutOffTime: initialValue.loadingCutOffTime || '',
@@ -454,13 +451,13 @@ export class ContractFormComponent implements OnInit {
           startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
           freightRate: [rc.freightRate || 0],
-          rateBasisCodeId: [rc.rateBasisCodeId || null],
+          rateBasisCode: [rc.rateBasisCode || null],
           chargeTypeId: [rc.chargeTypeId || null],
           serviceId: [rc.serviceId || null],
           subServiceId: [rc.subServiceId || null],
           baseValue: [rc.baseValue || 0],
           incrementRate: [rc.incrementRate || 0],
-          baseUomId: [rc.baseUomId || null],
+          baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
         }));
       });
@@ -479,13 +476,13 @@ export class ContractFormComponent implements OnInit {
           startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
           freightRate: [rc.freightRate || 0],
-          rateBasisCodeId: [rc.rateBasisCodeId || null],
+          rateBasisCode: [rc.rateBasisCode || null],
           chargeTypeId: [rc.chargeTypeId || null],
           serviceId: [rc.serviceId || null],
           subServiceId: [rc.subServiceId || null],
           baseValue: [rc.baseValue || 0],
           incrementRate: [rc.incrementRate || 0],
-          baseUomId: [rc.baseUomId || null],
+          baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
         }));
       });
@@ -500,7 +497,7 @@ export class ContractFormComponent implements OnInit {
           subClauseCodeId: liab.subClauseCodeId || null,
           applicable: liab.applicable || false,
           rate: liab.rate || 0,
-          rateUoMCodeId: liab.rateUoMCodeId || null,
+          rateUoMCode: liab.rateUoMCode || null,
           clauseDetails: liab.clauseDetails || ''
         }));
       });
@@ -541,7 +538,7 @@ export class ContractFormComponent implements OnInit {
         subClauseCodeId: this.liabilitiesInputForm.value.subClauseCodeId,
         applicable: this.liabilitiesInputForm.value.applicable,
         rate: this.liabilitiesInputForm.value.rate,
-        rateUoMCodeId: this.liabilitiesInputForm.value.rateUoMCodeId,
+        rateUoMCode: this.liabilitiesInputForm.value.rateUoMCode,
         clauseDetails: this.liabilitiesInputForm.value.clauseDetails
       }));
       this.liabilitiesInputForm.reset();
@@ -612,7 +609,7 @@ export class ContractFormComponent implements OnInit {
       contractEndDate: ['', Validators.required],
       loadingCutOffTime: [''],
       arrivalForUnloadingCutOffTime: [''],
-      minimumChargeUomId: [null],
+      minimumChargeUom: [null],
       standardContract: [false],
       customerId: [null],
       vendorId: [null],
@@ -847,10 +844,19 @@ export class ContractFormComponent implements OnInit {
       });
   }
 
-  loadMinimumCharge() {
-    this.quickCodeService.getQuickCode({ filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' })
+  loadMinimumChargeUom() {
+    this.globalService.getUom({
+      filters: { type: { codeValue: 'Weight' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    })
       .subscribe((res: any) => {
-        this.minimumChargeUomOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
+        this.minimumChargeUomOptions = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
       });
   }
 
@@ -926,33 +932,40 @@ export class ContractFormComponent implements OnInit {
   }
 
   loadRateUoMCode() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'RateBasisCode' },
-      sortBy: 'codeValue',
+    this.globalService.getUom({
+      filters: { type: { codeValue: 'Weight' } },
+      sortBy: 'options',
       sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.rateUoMCodeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
+    })
+      .subscribe((res: any) => {
+        this.rateUoMCodeOptions = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
+      });
   }
 
   loadRateBasisCode() {
-    this.quickCodeService.getQuickCode({
-      filters: { codeType: 'RateBasisCode' },
-      sortBy: 'codeValue',
+    this.globalService.getUom({
+      filters: { type: { codeValue: 'Weight' } },
+      sortBy: 'options',
       sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.rateBasisCodeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
+    })
+      .subscribe((res: any) => {
+        this.rateBasisCodeOptions = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
+      });
   }
 
-  loadChargeTypes() { 
-    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } },
+  loadChargeTypes() {
+    this.itemService.getItem({
+      filters: { 'goodsService': { 'codeValue': 'Services' } },
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
@@ -1050,7 +1063,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   private setupChargeTypeValidation(): void {
-  
+
     this.rateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
       if (chargeTypeId) {
         const includingChargeTypes = this.rateChartInputForm.get('includingChargeType')?.value || [];
@@ -1151,13 +1164,13 @@ export class ContractFormComponent implements OnInit {
         startDate: [formValue.startDate],
         endDate: [formValue.endDate],
         freightRate: [formValue.freightRate],
-        rateBasisCodeId: [formValue.rateBasisCodeId],
+        rateBasisCode: [formValue.rateBasisCode],
         chargeTypeId: [formValue.chargeTypeId],
         serviceId: [formValue.serviceId],
         subServiceId: [formValue.subServiceId],
         baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate],
-        baseUomId: [formValue.baseUomId],
+        baseUom: [formValue.baseUom],
         includingChargeType: [formValue.includingChargeType || []], // Ensure array
       }));
       this.rateChartInputForm.reset();
@@ -1182,13 +1195,13 @@ export class ContractFormComponent implements OnInit {
       startDate: rc.startDate,
       endDate: rc.endDate,
       freightRate: rc.freightRate,
-      rateBasisCodeId: rc.rateBasisCodeId,
+      rateBasisCode: rc.rateBasisCode,
       chargeTypeId: rc.chargeTypeId,
       serviceId: rc.serviceId,
       subServiceId: null,
       baseValue: rc.baseValue,
       incrementRate: rc.incrementRate,
-      baseUomId: rc.baseUomId,
+      baseUom: rc.baseUom,
       includingChargeType: rc.includingChargeType,
     });
     this.rateChartEditIndex = index;
@@ -1241,13 +1254,13 @@ export class ContractFormComponent implements OnInit {
         startDate: [formValue.startDate],
         endDate: [formValue.endDate],
         freightRate: [formValue.freightRate],
-        rateBasisCodeId: [formValue.rateBasisCodeId],
+        rateBasisCode: [formValue.rateBasisCode],
         chargeTypeId: [formValue.chargeTypeId],
         serviceId: [formValue.serviceId],
         subServiceId: [formValue.subServiceId],
         baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate],
-        baseUomId: [formValue.baseUomId],
+        baseUom: [formValue.baseUom],
         includingChargeType: [formValue.includingChargeType || []], // Ensure array
       }));
       this.ntRateChartInputForm.reset();
@@ -1266,13 +1279,13 @@ export class ContractFormComponent implements OnInit {
       startDate: rc.startDate,
       endDate: rc.endDate,
       freightRate: rc.freightRate,
-      rateBasisCodeId: rc.rateBasisCodeId,
+      rateBasisCode: rc.rateBasisCode,
       chargeTypeId: rc.chargeTypeId,
       serviceId: rc.serviceId,
       subServiceId: null,
       baseValue: rc.baseValue,
       incrementRate: rc.incrementRate,
-      baseUomId: rc.baseUomId,
+      baseUom: rc.baseUom,
       includingChargeType: rc.includingChargeType,
     });
     this.ntRateChartEditIndex = index;
@@ -1322,7 +1335,7 @@ export class ContractFormComponent implements OnInit {
       subClauseCodeId: liab.subClauseCodeId,
       applicable: liab.applicable,
       rate: liab.rate,
-      rateUoMCodeId: liab.rateUoMCodeId,
+      rateUoMCode: liab.rateUoMCode,
       clauseDetails: liab.clauseDetails
     });
     this.liabilityEditIndex = index;
@@ -1369,7 +1382,6 @@ export class ContractFormComponent implements OnInit {
   getMaterialLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
   getGeoLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
   getVehicleLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
-  getRateBasisLabel(id: number): string { return this.getLabel(this.rateBasisCodeOptions, id); }
   getChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
   getIncludingChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
   getServiceLabel(id: number): string { return this.getLabel(this.serviceIdOptions, id); }
@@ -1388,7 +1400,6 @@ export class ContractFormComponent implements OnInit {
   getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
   getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
   getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
-  getRateUoMLabel(id: number): string { return this.getLabel(this.rateUoMCodeOptions, id); }
   toggleTabularVisibility(fieldName: string): void {
     this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
   }

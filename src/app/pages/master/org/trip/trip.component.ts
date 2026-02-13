@@ -505,6 +505,13 @@ export class TripComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Vendor Form Array Methods
+  removeVendor(index: number): void {
+    if (this.vendors.length > 0) {
+      this.vendors.removeAt(index);
+    }
+  }
+
   openAllocateResourceDialog(row: any): void {
     console.log('Opening Resource Allocation Dialog for row:', row);
     this.selectedTrip = row;
@@ -518,9 +525,9 @@ export class TripComponent implements OnInit, OnDestroy {
       vehicleId: ['', [Validators.required]],
       driverId: ['', [Validators.required]],
       settlementId: [''],
-      vendorsId: [''],
       handlers: this.fb.array([]),
-      equipments: this.fb.array([])
+      equipments: this.fb.array([]),
+      vendors: this.fb.array([])
     });
     
     this.loadownershipType();
@@ -537,49 +544,52 @@ export class TripComponent implements OnInit, OnDestroy {
     return this.resourceAllocationForm.get('equipments') as FormArray;
   }
 
-  onVendorChange(event: any): void {
-    
+  get vendors(): FormArray {
+    return this.resourceAllocationForm.get('vendors') as FormArray;
   }
 
-  onVendorFilter(event: any): void {
-    this.loadVendor(event?.filter ?? '');
-  }
-    
-  private loadVendor(searchTerm: string = ''): void {
+  private loadAllVendors(): void {
+    // Clear existing vendors
+    while (this.vendors.length > 0) {
+      this.vendors.removeAt(0);
+    }
+
     const endpoint = environment.baseUrl + VENDOR_ENDPOINTS.GET_ALL;
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1,
+      limit: 1000, // Get all vendors
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      include:{
-        vendorBranches: {select:{branchId:true}}
+      include: {
+        vendorBranches: { select: { branchId: true } }
       },
       filters: {
         vendorBranches: {
-          some: {branchId: {equals: selectedBranchId}}
+          some: { branchId: { equals: selectedBranchId } }
         }
       },
     };
-
-    if (searchTerm && searchTerm?.length < 2) {
-      return;
-    }
-    
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
-    }
     
     this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
-        this.vendorOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item?.nameCode,
-          value: item?.id,
-          data: item
-        }));
+        const vendors = response?.data?.data || [];
+        
+        // Add all vendors to the FormArray
+        vendors.forEach((vendor: any) => {
+          const vendorGroup = this.fb.group({
+            vendorId: [vendor.id],
+            vendorName: [vendor.nameCode || 'N/A'],
+            contactPerson: [vendor.contactPerson || 'N/A'],
+            phoneNumber: [vendor.mobile || 'N/A']
+          });
+          this.vendors.push(vendorGroup);
+        });
+        
+        console.log(`Loaded ${this.vendors.length} vendors`);
       }, (error: any) => {
-        console.error('Error loading Vendors', error);
-        this.vendorOptions = [];
+        console.error('Error loading vendors', error);
+        this.utilityService.openSnackBar('Error loading vendors. Please try again.');
       });
   }
 
@@ -739,15 +749,20 @@ export class TripComponent implements OnInit, OnDestroy {
     
     this.resourceAllocationForm.get('vehicleId')?.reset();
     this.resourceAllocationForm.get('driverId')?.reset();
-    this.resourceAllocationForm.get('vendorsId')?.reset();
+    
+    // Clear vendors array
+    while (this.vendors.length > 0) {
+      this.vendors.removeAt(0);
+    }
     
     if (this.ownershipType === 'Own') {
       this.loadVehicle();
     }
+    
     if (this.ownershipType === 'Leased') {
-      this.loadVendor();
+      // Load all vendors automatically
+      this.loadAllVendors();
     }
-  
   }
 
   validateResourceAllocation(): boolean {
@@ -813,22 +828,15 @@ export class TripComponent implements OnInit, OnDestroy {
     
     const payload = {
       tripId: this.selectedTrip?.id,
-      tripNumber: this.selectedTrip?.tripNumber,
-      ownershipTypeId: formValue.ownershipType,
-      vehicleId: formValue.vehicleId,
-      driverId: formValue.driverId,
-      settlmentId: formValue.settlementId,
-      handlers: formValue.handlers.map((handler: any) => ({
-        handlerId: handler.handlerId,
-        employeeCode: handler.employeeCode,
+      tripsheetId: formValue.settlementId,
+      employees: formValue.handlers.map((handler: any) => ({
+        id: handler.handlerId,
         contact: handler.contact,
       })),
-      equipments: formValue.equipments.map((equipment: any) => ({
-        equipmentId: equipment.equipmentId,
-        equipmentCode: equipment.equipmentCode,
+      equipment: formValue.equipments.map((equipment: any) => ({
+        id: equipment.equipmentId,
         quantity: equipment.quantity,
-      })),
-      allocatedAt: new Date().toISOString()
+      }))
     };
 
     return payload;
@@ -874,17 +882,26 @@ export class TripComponent implements OnInit, OnDestroy {
       return false;
     }
 
+    // Check if at least one vendor is present
+    if (this.vendors.length === 0) {
+      this.utilityService.openSnackBar('No vendors available for bidding. Please check vendor configuration.');
+      return false;
+    }
+
     return true;
   }
 
   prepareBiddingPayload(): any {
     const formValue = this.resourceAllocationForm.value;
     
+    // Extract vendor IDs from the vendors array
+    const vendorIds = formValue.vendors.map((vendor: any) => vendor.vendorId);
+    
     const payload = {
       tripId: this.selectedTrip?.id,
       tripNumber: this.selectedTrip?.tripNumber,
       ownershipTypeId: formValue.ownershipType,
-      vendorsId: formValue.vendorsId,
+      vendorsId: vendorIds, // Array of all vendor IDs in the table
       source: this.selectedTrip?.source,
       destination: this.selectedTrip?.destination,
       vehicleType: this.selectedTrip?.vehicleType?.vehicleType,
@@ -935,6 +952,9 @@ export class TripComponent implements OnInit, OnDestroy {
     }
     while (this.equipments.length > 0) {
       this.equipments.removeAt(0);
+    }
+    while (this.vendors.length > 0) {
+      this.vendors.removeAt(0);
     }
   }
 }
