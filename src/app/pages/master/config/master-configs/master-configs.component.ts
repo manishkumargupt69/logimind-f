@@ -37,8 +37,8 @@ export class MasterConfigsComponent implements OnInit {
 
   // Define tabs array
   masterTabs: MasterTab[] = [
-    { title: 'System Level', selector: 'system-level', component: SystemLevelComponent, loaded: false },
-    { title: 'Form Config', selector: 'config-form', component: ConfigFormComponent, loaded: false },
+    { title: 'System Parameters', selector: 'system-level', component: SystemLevelComponent, loaded: false },
+    { title: 'Form Configs', selector: 'config-form', component: ConfigFormComponent, loaded: false },
     { title: 'Language', selector: 'language', component: LanguageComponent, loaded: false },
   ];
 
