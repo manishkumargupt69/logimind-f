@@ -76,7 +76,7 @@ export class UomFormComponent {
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
-          typeId: data.typeId?.id || null,
+          typeId: data.typeId || null,
           description: data.description || '',
           options: data.options || []
         });
