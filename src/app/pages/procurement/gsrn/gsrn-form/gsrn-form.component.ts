@@ -356,8 +356,7 @@ export class GsrnFormComponent implements OnInit {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       include: {
-        oem: { select: { nameCode: true } },
-        uom: { select: { codeValue: true } }
+        oem: { select: { nameCode: true } }
       }
     };
     if (itemSubGroupId) {
@@ -837,8 +836,8 @@ export class GsrnFormComponent implements OnInit {
         itemCode: data.itemCode ?? '',
         itemDescription: data.description ?? '',
         make: data.oem?.nameCode ?? '',
-        poUom: data.uom?.codeValue ?? '',
-        gsrnUom: data.uom?.codeValue ?? '',
+        poUom: data.uom ?? '',
+        gsrnUom: data.uom ?? '',
       });
     }
   }
