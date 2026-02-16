@@ -29,8 +29,14 @@ import { ActivityComponent } from "./activity/activity.component";
 import { ChargeHierarchyComponent } from "./charge-hierarchy/charge-hierarchy.component";
 import { RoleBasedDataSecurityComponent } from "./role-based-data-security/role-based-data-security.component";
 import { TransactionComponent } from "./transaction/transaction.component";
+import { MasterConfigsComponent } from "./master-configs/master-configs.component";
 
 export const CONFIG_ROUTES: Routes = [
+    {
+        path: 'master-configs',
+        data: { breadcrumb: 'Master Configs' },
+        component: MasterConfigsComponent,
+    },
     {
         path: 'service-job-map',
         data: { breadcrumb: 'Service Job Mapping' },
