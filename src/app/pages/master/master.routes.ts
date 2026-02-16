@@ -17,6 +17,11 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./client/client.routes').then(c => c.CLIENT_ROUTES)
       },
       {
+        path: 'oda',
+        data: { breadcrumb: 'ODA' },
+        loadChildren: () => import('./oda/oda.routes').then(c => c.ODA_ROUTES)
+      },
+      {
         path: 'config',
         data: { breadcrumb: 'Config' },
         loadChildren: () => import('./config/config.routes').then(c => c.CONFIG_ROUTES)

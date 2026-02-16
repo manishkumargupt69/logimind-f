@@ -16191,6 +16191,145 @@ export class MasterFieldConfigService {
         }
       ];
     }
+    if (master === 'oda') {
+      return [
+        {
+          group: 'System Information',
+          fields: [
+            {
+              name: 'odaName',
+              label: 'Name',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  pattern: 'Name can only contain letters, numbers, spaces, and common punctuation'
+                }
+              },
+              transformType: 'capitalizeWithNumbers',
+              placeholder: 'name',
+              specialCase: "-.,'/()"
+            },
+            {
+              name: 'geoTypeId',
+              label: 'Geo Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a geo type'
+                }
+              },
+              placeholder: 'Select a Geo Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'zoneTypeId',
+              label: 'Zone Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a zone type'
+                }
+              },
+              placeholder: 'Select a zone Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+            },
+            {
+              name: 'pricingType',
+              label: 'Pricing Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+              },
+              options: {
+                type: 'static',
+                data: [
+                  { label: 'PERCENTAGE', value: 'PERCENTAGE' },
+                  { label: 'FIXED', value: 'FIXED' },
+                  { label: 'BASE_RATE', value: 'BASE_RATE' }
+                ],
+                optionLabel: 'label',
+                optionValue: 'value'
+              },
+              placeholder: 'Select Type'
+            },
+            {
+              name: 'chargeValue',
+              label: 'Charge Value',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { min: 0, required: true },
+                errorMessages: { min: 'Charge Type must be positive', required: 'Charge is required' }
+              },
+              placeholder: 'e.g. 18',
+            },
+            {
+              name: 'additionalDays',
+              label: 'Additional Days',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { min: 0, required: true },
+                errorMessages: { min: 'Additional Days must be positive', required: 'Additional Days is required' }
+              },
+              placeholder: 'e.g. 18',
+            },
+            {
+              name: 'isServiceable',
+              label: 'Is Serviceable',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'requiresApproval',
+              label: 'Requires Approval',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            }
+          ]
+        },
+
+      ]
+    }
 
     if (master === 'codeType') {
       return [
