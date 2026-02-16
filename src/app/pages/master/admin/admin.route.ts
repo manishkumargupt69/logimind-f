@@ -9,12 +9,12 @@ import { FormAccessGuard } from "@/shared/guards/form-access.guard";
 export const ADMIN_ROUTES: Routes = [
     {
         path: 'vehicle-mapping',
-        data: { breadcrumb: 'Vehicle Customer Vendor Mapping' },
+        data: { breadcrumb: 'Customer-Vendor Vehicle Type' },
         component: VehicleMappingComponent
     },
     {
         path: 'vehicle-mapping/vehicle-mapping-form',
-        data: { breadcrumb: 'Vehicle Customer Vendor Mapping Form' },
+        data: { breadcrumb: 'Customer-Vendor Vehicle Type Form' },
         canActivate: [FormAccessGuard],
         component: MasterFormComponent
     }
