@@ -42,9 +42,7 @@ export class MasterConfigsComponent implements OnInit {
     { title: 'Language', selector: 'language', component: LanguageComponent, loaded: false },
   ];
 
-  ngOnInit(): void {
-    console.log('Master Tabs:', this.masterTabs); // Debug log
-    
+  ngOnInit(): void {    
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
