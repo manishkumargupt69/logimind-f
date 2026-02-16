@@ -765,6 +765,13 @@ export const SUB_EVENT_ENDPOINTS = {
     DELETE: `subEvent/delete-subEvent`,
     GET_DETAIL: `subEvent/details-subEvent`
 }
+export const ODA_ENDPOINTS = {
+    ADD: `oda/add-oda`,
+    GET_ALL: `oda/search-oda`,
+    UPDATE: `oda/update-oda`,
+    DELETE: `oda/delete-oda`,
+    GET_DETAIL: `oda/details-oda`
+}
 export const APPLICATION_ENDPOINTS = {
     ADD: `applicationMaster/add-applicationMaster`,
     GET_ALL: `applicationMaster/search-applicationMaster`,
