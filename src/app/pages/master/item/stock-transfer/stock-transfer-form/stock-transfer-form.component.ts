@@ -373,9 +373,6 @@ export class StockTransferFormComponent implements OnInit {
         const params: any = {
             sortBy: 'nameCode',
             sortOrder: 'asc',
-            include: {
-                uom: { select: { codeValue: true } }
-            }
         };
         if (itemSubGroupId) {
             params.filters = { itemSubGroupId };
