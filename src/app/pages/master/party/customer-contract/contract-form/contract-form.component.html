@@ -599,9 +599,9 @@
                     min="0" class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="rateUoMCode" class="form-label">Rate UoM</label>
+                <label for="rateUoM" class="form-label">Rate UoM</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="rateUoMCode" [options]="rateUoMCodeOptions" optionLabel="label" optionValue="value"
+                    formControlName="rateUoM" [options]="rateUoMCodeOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Rate UoM" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
@@ -643,7 +643,7 @@
                         <td>{{ getSubClauseLabel(liab.value.subClauseCodeId) }}</td>
                         <td>{{ liab.value.applicable ? 'Yes' : 'No' }}</td>
                         <td>{{ liab.value.rate }}</td>
-                        <td>{{ liab.value.rateUoMCode }}</td>
+                        <td>{{ liab.value.rateUoM }}</td>
                         <td>{{ liab.value.clauseDetails }}</td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">
