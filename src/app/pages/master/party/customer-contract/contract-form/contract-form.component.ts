@@ -310,7 +310,7 @@ export class ContractFormComponent implements OnInit {
       subClauseCodeId: [null, Validators.required],
       applicable: [false],
       rate: [0, [Validators.required, Validators.min(0)]],
-      rateUoMCode: [null, Validators.required],
+      rateUoM: [null, Validators.required],
       clauseDetails: ['', Validators.required]
     });
     this.dieselInputForm = this.fb.group({
@@ -550,7 +550,7 @@ export class ContractFormComponent implements OnInit {
           subClauseCodeId: liab.subClauseCodeId || null,
           applicable: liab.applicable || false,
           rate: liab.rate || 0,
-          rateUoMCode: liab.rateUoMCode || null,
+          rateUoM: liab.rateUoM || null,
           clauseDetails: liab.clauseDetails || ''
         }));
       });
@@ -621,7 +621,7 @@ export class ContractFormComponent implements OnInit {
         subClauseCodeId: this.liabilitiesInputForm.value.subClauseCodeId,
         applicable: this.liabilitiesInputForm.value.applicable,
         rate: this.liabilitiesInputForm.value.rate,
-        rateUoMCode: this.liabilitiesInputForm.value.rateUoMCode,
+        rateUoM: this.liabilitiesInputForm.value.rateUoM,
         clauseDetails: this.liabilitiesInputForm.value.clauseDetails
       }));
       this.liabilitiesInputForm.reset();
@@ -1127,7 +1127,7 @@ export class ContractFormComponent implements OnInit {
     this.dieselInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
       if (serviceId) {
         this.dieselLoadSubServiceIdOptions(serviceId).then(() => {
-          if (this.dieselEditIndex != null) {
+          if (this.dieselEditIndex == null) {
             this.dieselInputForm.patchValue({ subServiceId: null });
             this.cdr.markForCheck();
           }
@@ -1458,7 +1458,7 @@ export class ContractFormComponent implements OnInit {
       subClauseCodeId: liab.subClauseCodeId,
       applicable: liab.applicable,
       rate: liab.rate,
-      rateUoMCode: liab.rateUoMCode,
+      rateUoM: liab.rateUoM,
       clauseDetails: liab.clauseDetails
     });
     this.liabilityEditIndex = index;
