@@ -96,7 +96,7 @@
                     }">
             </p-datepicker>
         </div>
-        
+
         <div class="col-span-3 form-field">
             <label for="loadingCutOffTime" class="form-label">Loading Cut Off Time <span
                     class="required-mark">*</span></label>
@@ -113,9 +113,9 @@
 
         <div class="col-span-3 form-field">
             <label for="minimumChargeUom" class="form-label">Minimum Charge UOM</label>
-            <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="minimumChargeUom"
-                [options]="minimumChargeUomOptions" optionLabel="label" optionValue="value"
-                placeholder="Select Minimum Charge UOM"></p-dropdown>
+            <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                formControlName="minimumChargeUom" [options]="minimumChargeUomOptions" optionLabel="label"
+                optionValue="value" placeholder="Select Minimum Charge UOM"></p-dropdown>
         </div>
 
     </div>
@@ -145,9 +145,10 @@
                             <div class="form-field col-span-3">
                                 <label for="serviceId" class="form-label">Service</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    [filter]="true" [showClear]="!isReadOnly" (onChange)="onChangeService($event)" [appendTo]="'body'"
-                                    formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
-                                    optionValue="value" placeholder="Select Service" class="form-dropdown"></p-dropdown>
+                                    [filter]="true" [showClear]="!isReadOnly" (onChange)="onChangeService($event)"
+                                    [appendTo]="'body'" formControlName="serviceId" [options]="serviceIdOptions"
+                                    optionLabel="label" optionValue="value" placeholder="Select Service"
+                                    class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
                                 <label for="subServiceId" class="form-label">Sub Service</label>
@@ -202,10 +203,11 @@
                             <div class="form-field col-span-3">
                                 <label for="transitUom" class="form-label">Transit UOM</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" [showClear]="!isReadOnly"
-                                    formControlName="transitUom" [options]="transitUom" optionLabel="label"
-                                    optionValue="value" placeholder="Select Transit UOM" class="form-dropdown"></p-dropdown>
-                            </div>                            
+                                    [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'"
+                                    [showClear]="!isReadOnly" formControlName="transitUom" [options]="transitUom"
+                                    optionLabel="label" optionValue="value" placeholder="Select Transit UOM"
+                                    class="form-dropdown"></p-dropdown>
+                            </div>
                             <div class="form-field col-span-3">
                                 <label for="transitTime" class="form-label">Transit Time</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
@@ -247,8 +249,8 @@
                             <div class="form-field col-span-3">
                                 <label for="rateBasisCode" class="form-label">Rate Basis</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="rateBasisCode" [options]="rateBasisCodeOptions"
-                                    optionLabel="label" optionValue="value" placeholder="Select Rate Basis"
+                                    formControlName="rateBasisCode" [options]="rateBasisCodeOptions" optionLabel="label"
+                                    optionValue="value" placeholder="Select Rate Basis"
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
 
@@ -379,9 +381,9 @@
                             <div class="form-field col-span-3">
                                 <label for="serviceId" class="form-label">Service</label>
                                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
-                                    [showClear]="!isReadOnly" (onChange)="onChangeNtService($event)" [appendTo]="'body'" formControlName="serviceId"
-                                    [options]="serviceIdOptions" optionLabel="label" optionValue="value"
-                                    placeholder="Select Service" class="form-dropdown"></p-dropdown>
+                                    [showClear]="!isReadOnly" (onChange)="onChangeNtService($event)" [appendTo]="'body'"
+                                    formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
+                                    optionValue="value" placeholder="Select Service" class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
                                 <label for="subServiceId" class="form-label">Sub Service</label>
@@ -449,8 +451,8 @@
                             <div class="form-field col-span-3">
                                 <label for="rateBasisCode" class="form-label">Rate Basis</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="rateBasisCode" [options]="rateBasisCodeOptions"
-                                    optionLabel="label" optionValue="value" placeholder="Select Rate Basis"
+                                    formControlName="rateBasisCode" [options]="rateBasisCodeOptions" optionLabel="label"
+                                    optionValue="value" placeholder="Select Rate Basis"
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
 
@@ -570,10 +572,10 @@
             [formGroup]="liabilitiesInputForm">
             <div class="form-field col-span-3">
                 <label for="type" class="form-label">Type</label>
-                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="type" [options]="typeOptions" optionLabel="label"
-                    optionValue="value" placeholder="Select Type" class="w-full"></p-dropdown>
-            </div>            
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="type"
+                    [options]="typeOptions" optionLabel="label" optionValue="value" placeholder="Select Type"
+                    class="w-full"></p-dropdown>
+            </div>
             <div class="form-field col-span-3">
                 <label for="mainClauseCodeId" class="form-label">Main Clause</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
@@ -599,8 +601,8 @@
             <div class="form-field col-span-3">
                 <label for="rateUoMCode" class="form-label">Rate UoM</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="rateUoMCode" [options]="rateUoMCodeOptions" optionLabel="label"
-                    optionValue="value" placeholder="Select Rate UoM" class="w-full"></p-dropdown>
+                    formControlName="rateUoMCode" [options]="rateUoMCodeOptions" optionLabel="label" optionValue="value"
+                    placeholder="Select Rate UoM" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="clauseDetails" class="form-label">Clause Details</label>
@@ -649,6 +651,146 @@
                                     (click)="editLiability(i)"><i class="pi pi-pencil"></i></button>
                                 <button pButton type="button" class="action-btn action-btn-red"
                                     (click)="deleteLiability(i)"><i class="pi pi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+ <!-- diesel Section -->
+    <div class="tabular-field-container mt-8">
+        <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+            (click)="toggleTabularVisibility('diesels')">
+            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+                <i class="pi" [ngClass]="tabularVisibility['diesels'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <span>Diesel</span>
+                <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['diesels'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+            </div>
+        </div>
+
+        <div *ngIf="!isReadOnly && tabularVisibility['diesels']" class="tabular-input-form"
+            [formGroup]="dieselInputForm">
+
+            <div class="form-field col-span-3">
+                <label for="serviceId" class="form-label">Service <span class="required-mark">*</span></label>
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
+                    (onChange)="onChangeNtService($event)" [appendTo]="'body'" formControlName="serviceId"
+                    [options]="serviceIdOptions" optionLabel="label" optionValue="value" placeholder="Select Service"
+                    class="form-dropdown"></p-dropdown>
+            </div>
+            
+            <div class="form-field col-span-3">
+                <label for="subServiceId" class="form-label">Sub Service <span class="required-mark">*</span></label>
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
+                    [appendTo]="'body'" formControlName="subServiceId" [options]="dieselSubServiceIdOptions"
+                    optionLabel="label" optionValue="value" placeholder="Select Sub Service"
+                    class="form-dropdown"></p-dropdown>
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="baseValue" class="form-label">Base Value <span class="required-mark">*</span></label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="baseValue"
+                    type="number" step="0.01" min="0" placeholder="Base Value" class="w-full" />
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="fuelSurchargeRate" class="form-label">Fuel Surcharge Rate <span class="required-mark">*</span></label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="fuelSurchargeRate"
+                    type="number" step="0.01" min="0" placeholder="Fuel Surcharge Rate" class="w-full" />
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="fuelSurchargeUom" class="form-label">Fuel Surcharge UOM <span class="required-mark">*</span></label>
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                    formControlName="fuelSurchargeUom" [options]="dieselUomOptions" optionLabel="label"
+                    optionValue="value" placeholder="Select Fuel Surcharge UOM" class="w-full"></p-dropdown>
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="startDate" class="form-label">Start Date <span class="required-mark">*</span></label>
+                <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
+                    placeholder="Select Start Date" [appendTo]="'body'" [showIcon]="!isReadOnly"
+                    [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                    class="w-full" [style]="{ 'width': '100%' }">
+                </p-datepicker>
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="endDate" class="form-label">End Date <span class="required-mark">*</span></label>
+                <p-datepicker id="endDate" formControlName="endDate" dateFormat="dd-M-yy"
+                    placeholder="Select End Date" [appendTo]="'body'" [showIcon]="!isReadOnly"
+                    [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                    class="w-full" [style]="{ 'width': '100%' }">
+                </p-datepicker>
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="frightRate" class="form-label">Freight Rate <span class="required-mark">*</span></label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="frightRate"
+                    type="number" step="0.01" min="0" placeholder="Freight Rate" class="w-full" />
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="freightRateUom" class="form-label">Freight Rate UOM <span class="required-mark">*</span></label>
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                    formControlName="freightRateUom" [options]="dieselUomOptions" optionLabel="label"
+                    optionValue="value" placeholder="Select Freight Rate UOM" class="w-full"></p-dropdown>
+            </div>
+
+            <div class="col-span-3 justify-start">
+                <div class="form-actions">
+                    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+                        [disabled]="dieselInputForm.invalid"
+                        (click)="dieselEditIndex !== null ? updateDiesel() : addDiesel()">
+                        {{ dieselEditIndex !== null ? 'Update' : 'Add' }}
+                    </button>
+                    <button *ngIf="!isReadOnly && dieselEditIndex !== null" pButton type="button"
+                        class="p-button p-button-secondary ml-2" (click)="cancelDieselEdit()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabular-table-container mt-4">
+            <p-table [value]="diesels.controls">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Service</th>
+                        <th>Sub Service</th>
+                        <th>Base Value</th>
+                        <th>Fuel Surcharge Rate</th>
+                        <th>Fuel Surcharge UOM</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Freight Rate</th>
+                        <th>Freight Rate UOM</th>
+                        <th *ngIf="!isReadOnly">Actions</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-dies let-i="rowIndex">
+                    <tr>
+                        <td>{{ getServiceLabel(dies.value.serviceId) }}</td>
+                        <td>{{ getSubServiceLabel(dies.value.subServiceId) }}</td>
+                        <td>{{ dies.value.baseValue }}</td>
+                        <td>{{ dies.value.fuelSurchargeRate }}</td>
+                        <td>{{ dies.value.fuelSurchargeUom }}</td>
+                        <td>{{ formatDisplayDate(dies.value.startDate) }}</td>
+                        <td>{{ formatDisplayDate(dies.value.endDate) }}</td>
+                        <td>{{ dies.value.frightRate }}</td>
+                        <td>{{ dies.value.freightRateUom }}</td>
+                        <td *ngIf="!isReadOnly">
+                            <div class="action-btn-group">
+                                <button pButton type="button" class="action-btn action-btn-blue"
+                                    (click)="editDiesel(i)">
+                                    <i class="pi pi-pencil"></i>
+                                </button>
+                                <button pButton type="button" class="action-btn action-btn-red"
+                                    (click)="deleteDiesel(i)">
+                                    <i class="pi pi-trash"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
