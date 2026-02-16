@@ -424,7 +424,7 @@ export class MasterFormComponent implements OnInit {
       'systemLevel': '/master/config/master-configs',
       'processLevel': '/master/config/process-level',
       'roleBasedDataSecurity': '/master/config/role-based-data-security',
-      'language': '/master/config/language',
+      'language': '/master/config/master-configs',
       'financialYear': '/master/config/financial-year',
       'activityMaster': '/master/config/activity',
       'job': '/master/config/job',
