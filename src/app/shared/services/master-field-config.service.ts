@@ -13526,7 +13526,7 @@ export class MasterFieldConfigService {
                         parentField: 'itemSubGroupId',
                         endpoint: 'item/search-item',
                         payload: {
-                          include: { uom: { select: { codeValue: true } }, preferredVendor: { select: { id: true, code: true, name: true } }, },
+                          include: { preferredVendor: { select: { id: true, code: true, name: true } }, },
                           filters: { goodsService: { codeValue: "Goods" } },
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
@@ -13555,7 +13555,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item', // should match the item dropdown field name
-                      linkedField: 'uom.codeValue',
+                      linkedField: 'uom',
                       hidden: false,
                       config: {
                         editable: false
@@ -13815,7 +13815,6 @@ export class MasterFieldConfigService {
                         parentField: 'itemSubGroupId',
                         endpoint: 'item/search-item',
                         payload: {
-                          include: { uom: { select: { codeValue: true } } },
                           filters: { goodsService: { codeValue: "Goods" } },
                           sortBy: 'nameCode',
                           sortOrder: 'asc'
@@ -13844,7 +13843,7 @@ export class MasterFieldConfigService {
                       type: 'text',
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
-                      linkedField: 'uom.codeValue',
+                      linkedField: 'uom',
                       hidden: false,
                       config: {
                         editable: false
@@ -15317,7 +15316,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemGroupId',
-              label: 'Item Group Code',
+              label: 'Item Group',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -15601,7 +15600,7 @@ export class MasterFieldConfigService {
                         type: 'dependent',
                         parentField: 'itemSubGroupId',
                         endpoint: 'item/search-item',
-                        payload: { include: { uom: { select: { codeValue: true } }, hsnSacCode: { select: { hsnSacCode: true, gstRate: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: { include: { hsnSacCode: { select: { hsnSacCode: true, gstRate: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       }
@@ -15636,7 +15635,7 @@ export class MasterFieldConfigService {
                       config: { editable: false },
                       placeholder: 'Auto-filled from item code',
                       linkedTo: 'item',
-                      linkedField: 'uom.codeValue'
+                      linkedField: 'uom'
                     },
                     {
                       name: 'hsnCode',
