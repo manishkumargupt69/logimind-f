@@ -32,6 +32,7 @@ import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
 import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
+import { ThemeProvider } from 'primeng/config';
 
 @Component({
   selector: 'app-contract-form',
@@ -68,12 +69,15 @@ export class ContractFormComponent implements OnInit {
   mainClauseCodeOptions: any[] = [];
   subClauseCodeOptions: any[] = [];
   rateUoMCodeOptions: any[] = [];
+  dieselUomOptions: any[] = [];
   liabilitiesInputForm: FormGroup;
+  dieselInputForm: FormGroup;
   rateBasisCodeOptions: any[] = [];
   chargeTypeOptions: any[] = [];
   serviceIdOptions: any[] = [];
   subServiceIdOptions: any[] = [];
   ntSubServiceIdOptions: any[] = [];
+  dieselSubServiceIdOptions: any[] = [];
   allSubServices: any[] = []; // Master list for all subservices
   allGeoNames: any[] = []; // Master list for all geo names
   contractForm: FormGroup;
@@ -82,6 +86,7 @@ export class ContractFormComponent implements OnInit {
   ntRateCharts!: FormArray;
   rateCharts!: FormArray;
   liabilities!: FormArray;
+  diesels!: FormArray;
   documents!: FormArray;
   documentTypeOptions: any[] = [];
   isEditMode: boolean = false;
@@ -100,6 +105,7 @@ export class ContractFormComponent implements OnInit {
   rateChartEditIndex: number | null = null;
   ntRateChartEditIndex: number | null = null;
   liabilityEditIndex: number | null = null;
+  dieselEditIndex: number | null = null;
   isReadOnly: boolean = false;
   contractVersions: any[] = [];
   vendors: any[] = []; // Vendor options for dropdown
@@ -114,7 +120,8 @@ export class ContractFormComponent implements OnInit {
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
     ntRateCharts: false,
-    liabilities: false
+    liabilities: false,
+    diesels: false
   };
   @Input() selectedData: any = null;
   private commonFunctionService = inject(CommonFunctionService);
@@ -292,6 +299,17 @@ export class ContractFormComponent implements OnInit {
       rateUoMCode: [null, Validators.required],
       clauseDetails: ['', Validators.required]
     });
+    this.dieselInputForm = this.fb.group({
+      serviceId: [null, Validators.required],
+      subServiceId: [null, Validators.required],
+      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      fuelSurchargeRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      fuelSurchargeUom: [null, Validators.required],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+      freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      freightRateUom: [null, Validators.required]
+    })
   }
 
   onChangeNtService(event: any) {
@@ -316,6 +334,7 @@ export class ContractFormComponent implements OnInit {
     this.loadMainClauseCode();
     this.loadSubClauseCode();
     this.loadRateUoMCode();
+    this.loadDieselUom();
     this.loadRateBasisCode();
     this.loadChargeTypes();
     this.loadServiceOptions();
@@ -330,6 +349,7 @@ export class ContractFormComponent implements OnInit {
     this.geoTypeChangeListener();
     this.ntGeoTypeChangeListener();
     this.ntServiceChangeListener();
+    this.dieselServiceChangeListener();
     this.loadMinimumChargeUom();
     this.loadTransitUom();
     this.setupChargeTypeValidation();
@@ -381,6 +401,12 @@ export class ContractFormComponent implements OnInit {
           include: {
             mainClauseCode: { select: { codeValue: true } },
             subClauseCode: { select: { codeValue: true } },
+          }
+        },
+        fuelSurcharge: {
+          include: {
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
           }
         },
         category: { select: { codeValue: true } },
@@ -502,6 +528,22 @@ export class ContractFormComponent implements OnInit {
         }));
       });
     }
+    if (Array.isArray(initialValue.fuelSurcharge)) {
+      this.diesels.clear();
+      initialValue.fuelSurcharge.forEach((diesel: any) => {
+        this.diesels.push(this.fb.group({
+          serviceId: diesel.serviceId || null,
+          subServiceId: diesel.subServiceId || null,
+          baseValue: diesel.baseValue || 0,
+          fuelSurchargeRate: diesel.fuelSurchargeRate || 0,
+          fuelSurchargeUom: diesel.fuelSurchargeUom || null,
+          startDate: diesel.startDate ? this.convertToDate(diesel.startDate) : '',
+          endDate: diesel.endDate ? this.convertToDate(diesel.endDate) : '',
+          freightRate: diesel.freightRate || 0,
+          freightRateUom: diesel.freightRateUom || null
+        }));
+      });
+    }
     if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
       this.displayDocumentArray = initialValue.attachments;
     }
@@ -545,6 +587,23 @@ export class ContractFormComponent implements OnInit {
     }
   }
 
+  addDiesel() {
+    if (this.dieselInputForm.valid) {
+      this.diesels.push(this.fb.group({
+        serviceId: this.dieselInputForm.value.serviceId,
+        subServiceId: this.dieselInputForm.value.subServiceId,
+        baseValue: this.dieselInputForm.value.baseValue,
+        fuelSurchargeRate: this.dieselInputForm.value.fuelSurchargeRate,
+        fuelSurchargeUom: this.dieselInputForm.value.fuelSurchargeUom,
+        startDate: this.dieselInputForm.value.startDate,
+        endDate: this.dieselInputForm.value.endDate,
+        freightRate: this.dieselInputForm.value.freightRate,
+        freightRateUom: this.dieselInputForm.value.freightRateUom
+      }));
+      this.dieselInputForm.reset();
+      this.dieselSubServiceIdOptions = [];
+    }
+  }
 
   geoTypeChangeListener() {
     this.rateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
@@ -616,6 +675,7 @@ export class ContractFormComponent implements OnInit {
       type: [null, Validators.required],
       rateCharts: this.fb.array([]),
       ntRateCharts: this.fb.array([]),
+      fuelSurcharge: this.fb.array([]),
       liabilities: this.fb.array([]),
       documents: this.fb.array([]),
     });
@@ -624,6 +684,7 @@ export class ContractFormComponent implements OnInit {
     this.ntRateCharts = this.contractForm.get('ntRateCharts') as FormArray;
     this.liabilities = this.contractForm.get('liabilities') as FormArray;
     this.documents = this.contractForm.get('documents') as FormArray;
+    this.diesels = this.contractForm.get('fuelSurcharge') as FormArray;
   }
 
   onGeoNameDropdownTypeahead(event: { filter: string }) {
@@ -720,39 +781,6 @@ export class ContractFormComponent implements OnInit {
     if (!this.contractForm.valid) return;
 
     const { documents, ...formDataWithoutDocs } = this.contractForm.value;
-
-    // Utility to deeply clean objects/arrays
-    // const cleanDeep = (obj: any): any => {
-    //   if (Array.isArray(obj)) {
-    //     return obj.map(cleanDeep).filter(v => !isEmpty(v));
-    //   } else if (obj && typeof obj === 'object') {
-    //     return Object.entries(obj).reduce((acc, [key, val]) => {
-    //       if (!isEmpty(val)) acc[key] = cleanDeep(val);
-    //       return acc;
-    //     }, {} as any);
-    //   }
-    //   return obj;
-    // };
-
-    // const cleanDeep = (obj: any): any => {
-    //   if (Array.isArray(obj)) {
-    //     return obj.map(cleanDeep).filter(v => v instanceof Date || (v !== null && v !== undefined && v !== ''));
-    //   }
-    //   if (obj && typeof obj === 'object') {
-    //     return Object.entries(obj).reduce((acc, [key, val]) => {
-    //       if (val instanceof Date || (val !== null && val !== undefined && val !== '')) {
-    //         acc[key] = cleanDeep(val);
-    //       }
-    //       return acc;
-    //     }, {} as any);
-    //   }
-    //   return obj;
-    // };
-
-
-
-
-
 
     const isEmpty = (val: any) =>
       val === null ||
@@ -947,6 +975,22 @@ export class ContractFormComponent implements OnInit {
       });
   }
 
+  loadDieselUom() {
+    this.globalService.getUom({
+      filters: { type: { codeValue: 'Inventory' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    })
+      .subscribe((res: any) => {
+        this.dieselUomOptions = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
+      });
+  }
+
   loadRateBasisCode() {
     this.globalService.getUom({
       filters: { type: { codeValue: 'Weight' } },
@@ -1036,6 +1080,42 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
+  dieselServiceChangeListener() {
+    this.dieselInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
+      if (serviceId) {
+        this.dieselLoadSubServiceIdOptions(serviceId).then(() => {
+          if (this.dieselEditIndex != null) {
+            this.dieselInputForm.patchValue({ subServiceId: null });
+            this.cdr.markForCheck();
+          }
+        });
+      }
+    });
+  }
+
+  dieselLoadSubServiceIdOptions(serviceId: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!serviceId) {
+        this.dieselSubServiceIdOptions = [];
+        // this.dieselInputForm.patchValue({ subServiceId: null });
+        resolve();
+        return;
+      }
+      const payload = {
+        sortBy: 'name',
+        sortOrder: 'asc',
+        filters: { serviceMasterId: { equals: serviceId } }
+      };
+      this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+        .subscribe((res: any) => {
+          this.dieselSubServiceIdOptions = (res?.data?.data || []).map((item: any) => ({
+            label: item.name,
+            value: item.id
+          }));
+          resolve();
+        });
+    });
+  }
   serviceChangeListener() {
     this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
       if (serviceId) {
@@ -1361,18 +1441,68 @@ export class ContractFormComponent implements OnInit {
     }
   }
 
+  // update diesel
+  editDiesel(index: number) {
+    this.tabularVisibility['fuelSurcharge'] = true;
+    const diesel = this.diesels.at(index).value;
+    this.dieselInputForm.patchValue({
+      serviceId: diesel.serviceId || null,
+      subServiceId: diesel.subServiceId || null,
+      baseValue: diesel.baseValue || 0,
+      fuelSurchargeRate: diesel.fuelSurchargeRate || 0,
+      fuelSurchargeUom: diesel.fuelSurchargeUom || null,
+      startDate: diesel.startDate || '',
+      endDate: diesel.endDate || '',
+      freightRate: diesel.freightRate || 0,
+      freightRateUom: diesel.freightRateUom || null
+    });
+    this.dieselEditIndex = index;
+    if (diesel.serviceId) {
+      this.dieselLoadSubServiceIdOptions(diesel.serviceId).then(() => {
+        this.dieselInputForm.patchValue({ subServiceId: diesel.subServiceId });
+        this.cdr.markForCheck();
+      });
+    }
+  }
+
+  updateDiesel() {
+    if (this.dieselInputForm.valid && this.dieselEditIndex !== null) {
+      this.diesels.at(this.dieselEditIndex).patchValue(this.dieselInputForm.value);
+      this.dieselInputForm.reset();
+      this.dieselSubServiceIdOptions = [];
+      this.dieselEditIndex = null;
+    }
+  }
+  cancelDieselEdit() {
+    this.dieselInputForm.reset();
+    this.dieselSubServiceIdOptions = [];
+    this.dieselEditIndex = null;
+  }
+
+  deleteDiesel(index: number) {
+    this.diesels.removeAt(index);
+    if (this.dieselEditIndex === index) {
+      this.dieselInputForm.reset();
+      this.dieselSubServiceIdOptions = [];
+      this.dieselEditIndex = null;
+    }
+  }
+
   onReset(): void {
     this.contractForm.reset();
     this.rateChartInputForm.reset();
     this.liabilitiesInputForm.reset();
+    this.dieselInputForm.reset();
     this.rateCharts.clear();
     this.ntRateChartInputForm.reset();
     this.ntRateCharts.clear();
     this.liabilities.clear();
+    this.diesels.clear();
     this.uploadedFiles = [];
     this.displayDocumentArray = [];
     this.rateChartEditIndex = null;
     this.liabilityEditIndex = null;
+    this.dieselEditIndex = null;
   }
 
   onCancel(): void {
