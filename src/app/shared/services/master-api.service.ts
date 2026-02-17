@@ -90,7 +90,8 @@ import {
   PROBLEM_TYPE_ENDPOINTS,
   VEHICLE_EVENT_ENDPOINTS,
   TRANSACTION_ENDPOINTS,
-  VEHICLE_MAPPING_ENDPOINTS
+  VEHICLE_MAPPING_ENDPOINTS,
+  ODA_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -118,6 +119,7 @@ export class MasterApiService {
       'defaultComponent': DEFAULT_COMPONENT_ENDPOINTS,
       'userBranch': USER_BRANCH_ENDPOINTS,
       'systemLevel': SYSTEM_LEVEL_ENDPOINTS,
+      'oda':ODA_ENDPOINTS,
       'processLevel': PROCESS_LEVEL_ENDPOINTS,
       'language': LANGUAGE_ENDPOINTS,
       'financialYear': FINANCIAL_YEAR,

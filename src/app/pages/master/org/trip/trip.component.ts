@@ -521,9 +521,9 @@ export class TripComponent implements OnInit, OnDestroy {
   initResourceAllocation(): void {
     console.log('Initializing Resource Allocation');
     this.resourceAllocationForm = this.fb.group({
-      ownershipType: ['', [Validators.required]],
-      vehicleId: ['', [Validators.required]],
-      driverId: ['', [Validators.required]],
+      ownershipType: [''],
+      vehicleId: [''],
+      driverId: [''],
       settlementId: [''],
       handlers: this.fb.array([]),
       equipments: this.fb.array([]),
@@ -580,8 +580,12 @@ export class TripComponent implements OnInit, OnDestroy {
           const vendorGroup = this.fb.group({
             vendorId: [vendor.id],
             vendorName: [vendor.nameCode || 'N/A'],
-            contactPerson: [vendor.contactPerson || 'N/A'],
-            phoneNumber: [vendor.mobile || 'N/A']
+            vendorAddress: [vendor.address2 ? (vendor.address1+', '+ vendor.address2) : vendor.address1 || 'N/A'],
+            vendorCode: [vendor.code || 'N/A'],
+            contactPersonName: [vendor.contactPerson || 'N/A'],
+            contactPersonPhone: [vendor.mobile || 'N/A'],
+            contactPersonEmail: [vendor.email || 'N/A'],
+            remarks: [''],
           });
           this.vendors.push(vendorGroup);
         });
@@ -854,6 +858,11 @@ export class TripComponent implements OnInit, OnDestroy {
     const payload = this.prepareAllocationPayload();
     console.log('Allocation Payload:', payload);
 
+    if(!payload.tripId || !payload.tripsheetId || !payload.employees || !payload.equipment){
+      this.utilityService.openSnackBar('Please fill all mandatory fields.');
+      return;
+    }
+
     // Call API using service
     this.orgService.allocateResources(payload).subscribe({
       next: (response: any) => {
@@ -881,6 +890,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('Please fill all required fields correctly.');
       return false;
     }
+      
 
     // Check if at least one vendor is present
     if (this.vendors.length === 0) {
@@ -893,21 +903,26 @@ export class TripComponent implements OnInit, OnDestroy {
 
   prepareBiddingPayload(): any {
     const formValue = this.resourceAllocationForm.value;
-    
-    // Extract vendor IDs from the vendors array
-    const vendorIds = formValue.vendors.map((vendor: any) => vendor.vendorId);
-    
+    const suppliers = formValue.vendors.map((vendor: any) => ({
+        ...vendor
+      }));
     const payload = {
       tripId: this.selectedTrip?.id,
-      tripNumber: this.selectedTrip?.tripNumber,
-      ownershipTypeId: formValue.ownershipType,
-      vendorsId: vendorIds, // Array of all vendor IDs in the table
+      employees: formValue.handlers.map((handler: any) => ({
+        id: handler.handlerId,
+        contact: handler.contact,
+      })),
+      equipment: formValue.equipments.map((equipment: any) => ({
+        id: equipment.equipmentId,
+        quantity: equipment.quantity,
+      })),
+      ownershipType: this.ownershipType,
+      supplier: suppliers,
       source: this.selectedTrip?.source,
       destination: this.selectedTrip?.destination,
       vehicleType: this.selectedTrip?.vehicleType?.vehicleType,
       volume: this.selectedTrip?.volume,
       weight: this.selectedTrip?.vehicleType?.capacity,
-      allocatedAt: new Date().toISOString()
     };
     return payload;
   }
@@ -922,10 +937,16 @@ export class TripComponent implements OnInit, OnDestroy {
 
     // Prepare payload
     const payload = this.prepareBiddingPayload();
+
+    if(!payload.tripId || !payload.employees.length || !payload.equipment.length || !payload.ownershipType || !payload.supplier.length){
+      this.utilityService.openSnackBar('Please fill all mandatory fields.');
+      return;
+    }
+
     console.log('bidding Payload:', payload);
 
     // Call API using service
-    this.orgService.biddingProcess(payload).subscribe({
+    this.orgService.allocateResources(payload).subscribe({
       next: (response: any) => {
         console.log('Resource allocation response:', response);
         this.utilityService.openSnackBar('Requested for Bidding successfully!');
