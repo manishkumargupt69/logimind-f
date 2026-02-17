@@ -9,12 +9,12 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 export const GHU_ROUTES: Routes = [
     { 
         path: 'ghu', 
-        data: { breadcrumb: 'GHU' }, 
+        data: { breadcrumb: 'GHU Master' }, 
         component: GhuComponent
     },
     { 
         path: 'ghu/ghu-form', 
-        data: { breadcrumb: 'GHU Form' }, 
+        data: { breadcrumb: 'GHU Master Form' }, 
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
