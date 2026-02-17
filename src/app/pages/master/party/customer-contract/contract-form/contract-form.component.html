@@ -594,15 +594,21 @@
                     binary="true"></p-checkbox>
             </div>
             <div class="form-field col-span-3">
-                <label for="rate" class="form-label">Rate</label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rate" type="number"
+                <label for="chargeType" class="form-label">Charge Type</label>
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                    formControlName="chargeType" [options]="chargeTypeOption" optionLabel="label" optionValue="value"
+                    placeholder="Select Charge Type" class="w-full"></p-dropdown>
+            </div>            
+            <div class="form-field col-span-3">
+                <label for="chargeRate" class="form-label">Charge Rate</label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeRate" type="number"
                     min="0" class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="rateUoM" class="form-label">Rate UoM</label>
+                <label for="chargeBasis" class="form-label">Charge Basis</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="rateUoM" [options]="rateUoMCodeOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Rate UoM" class="w-full"></p-dropdown>
+                    formControlName="chargeBasis" [options]="chargeBasisOption" optionLabel="label" optionValue="value"
+                    placeholder="Select Charge Basis" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="clauseDetails" class="form-label">Clause Details</label>
@@ -631,8 +637,9 @@
                         <th>Main Clause</th>
                         <th>Sub Clause</th>
                         <th>Applicable</th>
-                        <th>Rate</th>
-                        <th>Rate UoM</th>
+                        <th>Charge Rate</th>
+                        <th>Charge Basis</th>
+                        <th>Charge Type</th>
                         <th>Clause Details</th>
                         <th>Actions</th>
                     </tr>
@@ -642,8 +649,9 @@
                         <td>{{ getMainClauseLabel(liab.value.mainClauseCodeId) }}</td>
                         <td>{{ getSubClauseLabel(liab.value.subClauseCodeId) }}</td>
                         <td>{{ liab.value.applicable ? 'Yes' : 'No' }}</td>
-                        <td>{{ liab.value.rate }}</td>
-                        <td>{{ liab.value.rateUoM }}</td>
+                        <td>{{ liab.value.chargeRate }}</td>
+                        <td>{{ liab.value.chargeBasis }}</td>
+                        <td>{{ liab.value.chargeType }}</td>
                         <td>{{ liab.value.clauseDetails }}</td>
                         <td>
                             <div *ngIf="!isReadOnly" class="action-btn-group">
@@ -805,7 +813,7 @@
             (click)="toggleTabularVisibility('exception')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['exception'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>Exception Time</span>
+                <span>Additional charges & transit time for exceptional delivery</span>
                 <i *ngIf="true" class="pi"
                     [ngClass]="tabularVisibility['exception'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
@@ -843,23 +851,23 @@
             </div>
 
             <div class="form-field col-span-3">
-                <label for="charge" class="form-label">Charge</label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="charge" type="text"
-                     placeholder="Charge" class="w-full" />
+                <label for="chargeType" class="form-label">Charge Type</label>
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                    formControlName="chargeType" [options]="chargeTypeOption" optionLabel="label" optionValue="value"
+                    placeholder="Select Charge Type" class="w-full"></p-dropdown>
+            </div>            
+
+            <div class="form-field col-span-3">
+                <label for="chargeRate" class="form-label">Charge Rate</label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeRate" type="text"
+                     placeholder="Charge Rate" class="w-full" />
             </div>
 
             <div class="form-field col-span-3">
-                <label for="chargeUom" class="form-label">Charge UOM</label>
+                <label for="chargeBasis" class="form-label">Charge Basis <span class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="chargeUom" [options]="chargeUomOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Charge UOM" class="w-full"></p-dropdown>
-            </div>
-
-            <div class="form-field col-span-3">
-                <label for="chargeBase" class="form-label">Charge Base <span class="required-mark">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="chargeBase" [options]="chargeBaseOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Charge Base" class="w-full"></p-dropdown>
+                    formControlName="chargeBasis" [options]="chargeBasisOption" optionLabel="label" optionValue="value"
+                    placeholder="Select Charge Basis" class="w-full"></p-dropdown>
             </div>
 
             <div class="col-span-3 justify-start">
@@ -885,9 +893,9 @@
                         <th>Geo Type</th>
                         <th>Area Name</th>
                         <th>Additional Days</th>
-                        <th>Charge</th>
-                        <th>Charge UOM</th>
-                        <th>Charge Base</th>
+                        <th>Charge Type</th>
+                        <th>Charge Rate</th>
+                        <th>Charge Basis</th>
                         <th *ngIf="!isReadOnly">Actions</th>
                     </tr>
                 </ng-template>
@@ -897,9 +905,9 @@
                         <td>{{ getExceptionGeoTypeLabel(et.value.geoType) }}</td>
                         <td>{{ getExceptionAreaNameLabel(et.value.areaName) }}</td>
                         <td>{{ et.value.additionDays }}</td>
-                        <td>{{ et.value.charge }}</td>
-                        <td>{{ et.value.chargeUom }}</td>
-                        <td>{{ getChargeBaseLabel(et.value.chargeBase) }}</td>
+                        <td>{{ et.value.chargeType }}</td>
+                        <td>{{ et.value.chargeRate }}</td>
+                        <td>{{ et.value.chargeBasis }}</td>
                         <td *ngIf="!isReadOnly">
                             <div class="action-btn-group">
                                 <button pButton type="button" class="action-btn action-btn-blue"
