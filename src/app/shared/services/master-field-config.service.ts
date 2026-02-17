@@ -16201,47 +16201,6 @@ export class MasterFieldConfigService {
           group: 'System Information',
           fields: [
             {
-              name: 'odaName',
-              label: 'Name',
-              colClass: 'col-span-6',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  pattern: 'Name can only contain letters, numbers, spaces, and common punctuation'
-                }
-              },
-              transformType: 'capitalizeWithNumbers',
-              placeholder: 'name',
-              specialCase: "-.,'/()"
-            },
-            {
-              name: 'geoTypeId',
-              label: 'Geo Type',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a geo type'
-                }
-              },
-              placeholder: 'Select a Geo Type',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-            },
-            {
               name: 'zoneTypeId',
               label: 'Zone Type',
               colClass: 'col-span-3',
@@ -16262,6 +16221,89 @@ export class MasterFieldConfigService {
                 payload: { filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
+              },
+            },
+            {
+              name: 'geoType',
+              label: 'Geo Type',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a geo type'
+                }
+              },
+              placeholder: 'Select a Geo Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+            },
+            {
+              name: 'odaName',
+              label: 'ODA Name',
+              colClass: 'col-span-3',
+              config: {
+                editable: true,
+                type: 'select',
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'ODA Name is required'
+                },
+              },
+              syncKey: 'odaName',
+              placeholder: 'Based on selected Geo Type',
+              options: {
+                type: 'dependent',
+                parentField: 'geoType',
+                // Dynamic endpoints based on geo type selection
+                dynamicEndpoints: {
+                  'State': {
+                    endpoint: 'state/search-state',
+                    optionLabel: 'nameCode',
+                    optionValue: 'nameCode',
+                    payload: {
+                      sortBy: 'nameCode',
+                      sortOrder: 'asc'
+                    },
+                  },
+                  'City': {
+                    endpoint: 'city/search-city',
+                    optionLabel: 'name',
+                    optionValue: 'name',
+                    payload: {
+                      sortBy: 'name',
+                      sortOrder: 'asc'
+                    },
+                  },
+                  'Country': {
+                    endpoint: 'country/search-country',
+                    optionLabel: 'nameCode',
+                    optionValue: 'nameCode',
+                    payload: {
+                      sortBy: 'nameCode',
+                      sortOrder: 'asc'
+                    },
+                  },
+                  'ShipPoint': {
+                    endpoint: 'shipPoint/search-shipPoint',
+                    optionLabel: 'nameCode',
+                    optionValue: 'nameCode',
+                    payload: {
+                      sortBy: 'nameCode',
+                      sortOrder: 'asc'
+                    },
+                  }
+                }
               },
             },
             {
