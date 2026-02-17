@@ -175,25 +175,42 @@
                             <div class="form-field col-span-3">
                                 <label for="geoType" class="form-label">Geo Type</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
+                                    formControlName="geoType" (onChange)="onChangeGeoTypeT($event)" [options]="geoTypeOptions" optionLabel="label"
                                     optionValue="value" [filter]="true" placeholder="Select Geo Type"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
                                 <label for="fromGeoName" class="form-label">From Geo Name</label>
-                                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                <p-dropdown [disabled]="isReadOnly" (onChange)="onChangeFromGeoName($event)"
+                                    [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="fromGeoName" [options]="fromGeoNameOptions" optionLabel="label"
                                     optionValue="value" [filter]="true" placeholder="Select From Geo Name"
                                     class="form-dropdown"
                                     (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label for="toGeoName" class="form-label">To Geo Name</label>
+                                <label for="fromDeliveryZone" class="form-label">From Delivery Zone</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    formControlName="fromDeliveryZone" [options]="fromDeliveryZoneOptions" optionLabel="label"
+                                    optionValue="label" [filter]="false" placeholder="Select From Delivery Zone"
+                                    class="form-dropdown"
+                                    (onFilter)="onFromDeliveryZoneChange($event)"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="toGeoName" class="form-label">To Geo Name</label>
+                                <p-dropdown [disabled]="isReadOnly" (onChange)="onChangeToGeoName($event)" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="toGeoName" [options]="toGeoNameOptions" optionLabel="label"
                                     optionValue="value" [filter]="true" placeholder="Select To Geo Name"
                                     class="form-dropdown"
                                     (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
+                                <label for="toDeliveryZone" class="form-label">To Delivery Zone</label>
+                                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    formControlName="toDeliveryZone" [options]="toDeliveryZoneOptions" optionLabel="label"
+                                    optionValue="label" [filter]="false" placeholder="Select To Delivery Zone"
+                                    class="form-dropdown"
+                                    (onFilter)="onToDeliveryZoneChange($event)"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
                                 <label for="km" class="form-label">KMs</label>
@@ -307,7 +324,9 @@
                                         <th>Vehicle Type</th>
                                         <th>Geo Type</th>
                                         <th>From Geo Name</th>
+                                        <th>From Delivery Zone</th>
                                         <th>To Geo Name</th>
+                                        <th>To Delivery Zone</th>
                                         <th>KMs</th>
                                         <th>Transit Uom</th>
                                         <th>Transit Time</th>
@@ -331,7 +350,9 @@
                                         <td>{{ getVehicleTypeLabel(rate.value.vehicleTypeId) }}</td>
                                         <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
                                         <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
+                                        <td>{{ rate.value.fromDeliveryZone }}</td>                                        
                                         <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
+                                        <td>{{ rate.value.toDeliveryZone }}</td>
                                         <td>{{ rate.value.km }}</td>
                                         <td>{{ rate.value.transitUom }}</td>
                                         <td>{{ rate.value.transitTime }}</td>
@@ -402,17 +423,27 @@
                             <div class="form-field col-span-3">
                                 <label for="geoType" class="form-label">Geo Type</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
+                                    formControlName="geoType" (onChange)="onChangeGeoType($event)" [options]="geoTypeOptions" optionLabel="label"
                                     optionValue="value" [filter]="true" placeholder="Select Geo Type"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
                                 <label for="GeoName" class="form-label">Geo Name</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="GeoName" [options]="geoNameOptions" optionLabel="label"
+                                    formControlName="GeoName" (onChange)="onChangeGeoName($event)" [options]="geoNameOptions" optionLabel="label"
                                     optionValue="value" [filter]="true" placeholder="Select Geo Name"
                                     class="form-dropdown" (onFilter)="onGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
+
+                            <div class="form-field col-span-3">
+                                <label for="deliveryZone" class="form-label">Delivery Zone</label>
+                                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    formControlName="deliveryZone" [options]="deliveryZoneOptions" optionLabel="label"
+                                    optionValue="label" [filter]="true" placeholder="Select Delivery Zone"
+                                    class="form-dropdown"
+                                    (onFilter)="onDeliveryZoneChange($event)"></p-dropdown>
+                            </div>
+
                             <div class="form-field col-span-3">
                                 <label for="startDate" class="form-label">Start Date</label>
                                 <p-datepicker id="startDate" formControlName="startDate" dateFormat="dd-M-yy"
@@ -508,6 +539,7 @@
                                         <th>Material Type</th>
                                         <th>Geo Type</th>
                                         <th>Geo Name</th>
+                                        <th>Delivery Zone</th>
                                         <th>Start Date</th>
                                         <th>End Date</th>
                                         <th>Rate Basis</th>
@@ -527,6 +559,7 @@
                                         <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
                                         <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
                                         <td>{{ getGeoNameLabel(rate.value.GeoName) }}</td>
+                                        <td>{{ rate.value.deliveryZone }}</td>
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
                                         <td>{{ rate.value.rateBasisCode }}</td>
@@ -784,14 +817,14 @@
 
             <div class="form-field col-span-3">
                 <label for="zoneTypeId" class="form-label">Zone Type <span class="required-mark">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
+                <p-dropdown [disabled]="isReadOnly" (onChange)="onZoneTypeChange($event)" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
                     [appendTo]="'body'" formControlName="zoneTypeId" [options]="zoneTypeOptions" optionLabel="label"
                     optionValue="value" placeholder="Select Zone Type" class="form-dropdown"></p-dropdown>
             </div>
 
             <div class="form-field col-span-3">
                 <label for="geoType" class="form-label">Geo Type <span class="required-mark">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
+                <p-dropdown [disabled]="isReadOnly" (onChange)="onGeoTypeChange($event)" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
                     [appendTo]="'body'" formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
                     optionValue="value" placeholder="Select Geo Type" class="form-dropdown"></p-dropdown>
             </div>
@@ -799,9 +832,9 @@
             <div class="form-field col-span-3">
                 <label for="areaName" class="form-label">Area Name <span class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
-                    [appendTo]="'body'" formControlName="areaName" [options]="exceptionGeoNameOptions"
-                    optionLabel="label" optionValue="value" placeholder="Select Area Name"
-                    (onFilter)="onExceptionGeoNameDropdownTypeahead($event)" class="form-dropdown"></p-dropdown>
+                    [appendTo]="'body'" formControlName="areaName" [options]="areaNameOptions"
+                    optionLabel="label" optionValue="label" placeholder="Select Area Name"
+                    class="form-dropdown"></p-dropdown>
             </div>
 
             <div class="form-field col-span-3">
@@ -863,7 +896,7 @@
                     <tr>
                         <td>{{ getZoneTypeLabel(et.value.zoneTypeId) }}</td>
                         <td>{{ getExceptionGeoTypeLabel(et.value.geoType) }}</td>
-                        <td>{{ getExceptionAreaNameLabel(et.value.areaName) }}</td>
+                        <td>{{ et.value.areaName }}</td>
                         <td>{{ et.value.additionDays }}</td>
                         <td>{{ et.value.chargeType }}</td>
                         <td>{{ et.value.chargeRate }}</td>
