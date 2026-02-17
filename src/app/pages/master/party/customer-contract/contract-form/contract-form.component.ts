@@ -68,7 +68,6 @@ export class ContractFormComponent implements OnInit {
   isSubmitted: boolean = false;
   mainClauseCodeOptions: any[] = [];
   subClauseCodeOptions: any[] = [];
-  rateUoMCodeOptions: any[] = [];
   dieselUomOptions: any[] = [];
   liabilitiesInputForm: FormGroup;
   dieselInputForm: FormGroup;
@@ -103,13 +102,14 @@ export class ContractFormComponent implements OnInit {
   minimumChargeUomOptions: any[] = [];
   customers: any[] = [];
   zoneTypeOptions: any[] = [];
-  chargeUomOptions: any[] = [];
-  chargeBaseOptions: { label: string; value: string }[] = [
+  chargeBasisOption: { label: string; value: string }[] = [
     { label: 'Invoice Value', value: 'INVOICE_VALUE' },
-    { label: 'Chargeable Weight', value: 'CHARGEABLE_WEIGHT' },
-    { label: 'Actual Weight', value: 'ACTUAL_WEIGHT' },
-    { label: 'Volumetric Weight', value: 'VOLUMETRIC_WEIGHT' },
-    { label: 'Shipment Count', value: 'SHIPMENT_COUNT' }
+    { label: 'Freight Value', value: 'FREIGHT_VALUE' }, 
+    { label: 'Other', value: 'OTHER' }
+  ];
+  chargeTypeOption: { label: string; value: string }[] = [
+    { label: 'Fixed', value: 'FIXED' },
+    { label: 'Percentage', value: 'PERCENTAGE' }
   ];
   transitUom: any[] = [];
   materialTypes: any[] = [];
@@ -309,8 +309,9 @@ export class ContractFormComponent implements OnInit {
       mainClauseCodeId: [null, Validators.required],
       subClauseCodeId: [null, Validators.required],
       applicable: [false],
-      rate: [0, [Validators.required, Validators.min(0)]],
-      rateUoM: [null, Validators.required],
+      chargeType: [null],
+      chargeRate: [0],
+      chargeBasis: [null],
       clauseDetails: ['', Validators.required]
     });
     this.dieselInputForm = this.fb.group({
@@ -329,9 +330,9 @@ export class ContractFormComponent implements OnInit {
       geoType: [null, Validators.required],
       areaName: [null, Validators.required],
       additionDays: [0],
-      charge: [''],
-      chargeUom: [null],
-      chargeBase: [null, Validators.required]
+      chargeType: [null],
+      chargeRate: [0],
+      chargeBasis: [null]
     })
   }
 
@@ -356,7 +357,6 @@ export class ContractFormComponent implements OnInit {
   ngOnInit(): void {
     this.loadMainClauseCode();
     this.loadSubClauseCode();
-    this.loadRateUoMCode();
     this.loadDieselUom();
     this.loadRateBasisCode();
     this.loadChargeTypes();
@@ -377,7 +377,6 @@ export class ContractFormComponent implements OnInit {
     this.loadMinimumChargeUom();
     this.loadTransitUom();
     this.loadZoneTypes();
-    this.loadChargeUom();
     this.setupChargeTypeValidation();
 
 
@@ -549,8 +548,9 @@ export class ContractFormComponent implements OnInit {
           mainClauseCodeId: liab.mainClauseCodeId || null,
           subClauseCodeId: liab.subClauseCodeId || null,
           applicable: liab.applicable || false,
-          rate: liab.rate || 0,
-          rateUoM: liab.rateUoM || null,
+          chargeRate: liab.chargeRate || 0,
+          chargeBasis: liab.chargeBasis || null,
+          chargeType: liab.chargeType || null,
           clauseDetails: liab.clauseDetails || ''
         }));
       });
@@ -579,9 +579,9 @@ export class ContractFormComponent implements OnInit {
           geoType: et.geoType || null,
           areaName: et.areaName || '',
           additionDays: et.additionDays || 0,
-          charge: et.charge || 0,
-          chargeUom: et.chargeUom || null,
-          chargeBase: et.chargeBase || null
+          chargeRate: et.chargeRate || 0,
+          chargeType: et.chargeType || null,
+          chargeBasis: et.chargeBasis  || null
         }));
       });
     }
@@ -620,8 +620,9 @@ export class ContractFormComponent implements OnInit {
         mainClauseCodeId: this.liabilitiesInputForm.value.mainClauseCodeId,
         subClauseCodeId: this.liabilitiesInputForm.value.subClauseCodeId,
         applicable: this.liabilitiesInputForm.value.applicable,
-        rate: this.liabilitiesInputForm.value.rate,
-        rateUoM: this.liabilitiesInputForm.value.rateUoM,
+        chargeRate: this.liabilitiesInputForm.value.chargeRate,
+        chargeBasis: this.liabilitiesInputForm.value.chargeBasis,
+        chargeType: this.liabilitiesInputForm.value.chargeType,
         clauseDetails: this.liabilitiesInputForm.value.clauseDetails
       }));
       this.liabilitiesInputForm.reset();
@@ -1002,21 +1003,6 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  loadRateUoMCode() {
-    this.globalService.getUom({
-      filters: { type: { codeValue: 'Weight' } },
-      sortBy: 'options',
-      sortOrder: 'asc'
-    })
-      .subscribe((res: any) => {
-        this.rateUoMCodeOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({
-            label: option,
-            value: option
-          }))
-        );
-      });
-  }
 
   loadDieselUom() {
     this.globalService.getUom({
@@ -1457,8 +1443,9 @@ export class ContractFormComponent implements OnInit {
       mainClauseCodeId: liab.mainClauseCodeId,
       subClauseCodeId: liab.subClauseCodeId,
       applicable: liab.applicable,
-      rate: liab.rate,
-      rateUoM: liab.rateUoM,
+      chargeRate: liab.chargeRate,
+      chargeBasis: liab.chargeBasis,
+      chargeType: liab.chargeType,
       clauseDetails: liab.clauseDetails
     });
     this.liabilityEditIndex = index;
@@ -1545,22 +1532,6 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  loadChargeUom() {
-    this.globalService.getUom({
-      filters: { type: { codeValue: 'Weight' } },
-      sortBy: 'options',
-      sortOrder: 'asc'
-    })
-      .subscribe((res: any) => {
-        this.chargeUomOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({
-            label: option,
-            value: option
-          }))
-        );
-      });
-  }
-
   exceptionGeoTypeChangeListener() {
     this.exceptionInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
       const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
@@ -1616,9 +1587,9 @@ export class ContractFormComponent implements OnInit {
         geoType: [formValue.geoType],
         areaName: [formValue.areaName],
         additionDays: [formValue.additionDays],
-        charge: [formValue.charge],
-        chargeUom: [formValue.chargeUom],
-        chargeBase: [formValue.chargeBase]
+        chargeRate: [formValue.chargeRate],
+        chargeType: [formValue.chargeType],
+        chargeBasis: [formValue.chargeBasis]
       }));
       this.exceptionInputForm.reset();
       this.exceptionGeoNameOptions = [];
@@ -1633,9 +1604,9 @@ export class ContractFormComponent implements OnInit {
       geoType: et.geoType,
       areaName: et.areaName,
       additionDays: et.additionDays,
-      charge: et.charge,
-      chargeUom: et.chargeUom,
-      chargeBase: et.chargeBase
+      chargeRate: et.chargeRate,
+      chargeType: et.chargeType,
+      chargeBasis: et.chargeBasis
     });
     this.exceptionTimeEditIndex = index;
     
@@ -1736,9 +1707,5 @@ export class ContractFormComponent implements OnInit {
   getExceptionAreaNameLabel(val: string): string { 
     const item = this.exceptionGeoNameOptions.find(opt => opt.value === val);
     return item ? item.label : (val || '');
-  }
-  getChargeBaseLabel(value: string): string {
-    const item = this.chargeBaseOptions.find(opt => opt.value === value);
-    return item ? item.label : value;
   }
 }
