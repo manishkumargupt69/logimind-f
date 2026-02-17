@@ -8,7 +8,9 @@ export const LOGIN_ENDPOINTS = {
     GET_USER_PROFILE_DETAILS: 'user/details-user',
     PROFILE_PIC_GET: 'user/signed-url?path=',
     SWITCH_ROLE: 'auth/switch-role',
-    NEW_MPIN: 'public/forgot-mpin'
+    NEW_MPIN: 'public/forgot-mpin',
+    CHANGE_LANGUAGE: 'auth/change-language',
+    UI_LABEL: 'auth/ui-labels'
 }
 
 export const LOGOUT_ENDPOINTS = {
