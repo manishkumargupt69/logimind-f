@@ -5241,7 +5241,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'sizeId',
+              name: 'size',
               label: 'Size',
               colClass: 'col-span-3',
               config: {
@@ -5251,17 +5251,32 @@ export class MasterFieldConfigService {
                   required: true
                 },
                 errorMessages: {
-                  required: 'Please select a Size'
+                  required: 'Size is required'
                 }
               },
-              placeholder: 'Select a size',
+              placeholder: 'Select Size',
               options: {
                 type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Size' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
+                endpoint: 'uom/search-uom',
+                payload: {
+                  filters: { type: { codeValue: 'Size' } },
+                  sortBy: 'options',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
+                  return options
+                    .map((option: string) => ({
+                      label: option,
+                      value: option
+                    }))
+                    .sort((a: { label: string }, b: { label: string }) =>
+                      a.label.localeCompare(b.label)
+                    );
+                }
+              }
             },
             {
               name: 'reUsable',
@@ -5451,7 +5466,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'tareWeight',
-              label: 'Tare Weight(kg)',
+              label: 'Tare Weight',
               placeholder: 'e.g., 5.5',
               colClass: 'col-span-3',
               linkedTo: 'item',
@@ -5473,7 +5488,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'maxWeight',
-              label: 'Max Weight (kg) ',
+              label: 'Max Weight',
               placeholder: 'e.g., 100',
               colClass: 'col-span-3',
               config: {
@@ -5490,26 +5505,19 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'uomId',
+              name: 'uom',
               label: 'Weight UOM',
               colClass: 'col-span-3',
               linkedTo: 'item',
-              linkedField: 'weightuomId',
+              linkedField: 'weightuom',
               config: {
-                type: 'select',
-                editable: true,
+                type: 'text',
+                editable: false,
                 validations: {
                   required: false
                 }
               },
-              placeholder: 'Select UOM',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
+              placeholder: 'Auto-fill from Item'
             },
           ]
         },
@@ -5622,27 +5630,19 @@ export class MasterFieldConfigService {
               specialCase: '.'
             },
             {
-              name: 'externalUomId',
+              name: 'externalUom',
               label: 'External UOM',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
-                editable: true,
+                type: 'text',
+                editable: false,
                 validations: {
                   required: false
                 }
               },
               linkedTo: 'item',
-              linkedField: 'volumeUomId',
-              syncKey: 'uom',
-              placeholder: 'Select External UOM',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
+              linkedField: 'volumeUom',
+              placeholder: 'Auto-fill from Item',
             },
           ]
         },
@@ -5713,27 +5713,19 @@ export class MasterFieldConfigService {
               specialCase: '.'
             },
             {
-              name: 'internalUomId',
-              label: 'UOM',
+              name: 'internalUom',
+              label: 'Internal UOM',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
-                editable: true,
+                type: 'text',
+                editable: false,
                 validations: {
                   required: false
                 }
               },
-              syncKey: 'uom',
               linkedTo: 'item',
-              linkedField: 'volumeUomId',
-              placeholder: 'Select Internal UOM',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
+              linkedField: 'volumeUom',
+              placeholder: 'Auto-fill from Item'
             },
           ]
         }
@@ -15807,7 +15799,8 @@ export class MasterFieldConfigService {
           ]
         }
       ]
-    } if (master === 'onHand') {
+    } 
+    if (master === 'onHand') {
       return [
         {
           group: 'Item Information',
@@ -15843,7 +15836,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'item/search-item',
-                payload: { "include": { "itemGroup": true, "itemSubGroup": true, "uom": true }, sortBy: 'nameCode', sortOrder: 'asc' },
+                payload: { "include": { "itemGroup": true, "itemSubGroup": true }, sortBy: 'nameCode', sortOrder: 'asc' },
                 optionLabel: 'nameCode',
                 optionValue: 'itemCode'
               }
@@ -15860,8 +15853,8 @@ export class MasterFieldConfigService {
                   required: 'Item group is required'
                 }
               },
-              placeholder: 'Select item group',
-              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              placeholder: 'Auto-fill from Item',
+              linkedTo: 'itemCode',
               linkedField: 'itemGroup.itemGroupName',
 
             },
@@ -15871,14 +15864,14 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
                 validations: { required: true },
                 errorMessages: {
                   required: 'Item sub group is required'
                 }
               },
-              placeholder: 'Select item sub group',
-              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
+              placeholder: 'Auto-fill from Item',
+              linkedTo: 'itemCode',
               linkedField: 'itemSubGroup.itemSubGroupName',
 
             },
@@ -15889,7 +15882,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
+                editable: false,
                 validations: {
                   required: true
                 },
@@ -15897,9 +15890,9 @@ export class MasterFieldConfigService {
                   required: 'UOM is required'
                 }
               },
-              placeholder: 'Select UOM',
-              linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-              linkedField: 'uom.codeValue',
+              placeholder: 'Auto-fill from Item',
+              linkedTo: 'itemCode',
+              linkedField: 'uom',
 
             },
             {
