@@ -165,6 +165,10 @@ export class AuthService {
     return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, {});
   }
 
+  changeLanguage(language: any) {
+    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['CHANGE_LANGUAGE']}`, language);
+  }
+
   /**
    * Switch user role by calling the API
    * @param roleId The roleId to switch to

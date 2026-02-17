@@ -62,12 +62,15 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li ngi>
-                        <span *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
+                        <marquee *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
                             <i class="pi pi-building" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ clientName }}
+                        </marquee>
+                        <span class="selected-company" pTooltip="User Name" style="font-size: 0.8rem">
+                            <i class="pi pi-users" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ userName }}
                         </span>
-                        <span *ngIf="selectedCompany || selectedBranch" class="selected-company" pTooltip="Company" style="font-size: 0.8rem">
+                        <!-- <span *ngIf="selectedCompany || selectedBranch" class="selected-company" pTooltip="Company" style="font-size: 0.8rem">
                             <i class="pi pi-building-columns" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ selectedBranch ? selectedCompany + ' - ' + selectedBranch : selectedCompany }}
-                        </span>
+                        </span> -->
                     </li>
                     <li>
                         <button class="app-config-button" (click)="toggleConfigSidebar()">
@@ -211,7 +214,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li>
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
                                         <i class="pi pi-user mr-2"></i>
-                                        <span>Select Role</span>
+                                        <span>Role</span>
                                         <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
@@ -282,14 +285,6 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 </li>
                             </ul>
                         </div>
-                    </li>
-                    <li>
-                        <span class="selected-company" pTooltip="User Name" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
-                            <i class="pi pi-users" style="font-size: 0.8rem;">&nbsp;&nbsp;</i>{{ userName }}
-                        </span>
-                        <span class="selected-company" pTooltip="Role" style="font-size: 0.8rem">
-                            <i class="pi pi-lock" style="font-size: 0.8rem;">&nbsp;&nbsp;</i>{{ currentRole }}
-                        </span>
                     </li>
                 </ul>
             </div>
@@ -414,7 +409,7 @@ export class AppTopbar {
     ngOnInit() {
         this.updateTime();
         this.timerId = window.setInterval(() => {
-        this.updateTime();
+            this.updateTime();
         }, 1000);
         this.fetchLanguage();
         this.financialYear();
@@ -429,26 +424,26 @@ export class AppTopbar {
     }
 
     private updateTime(): void {
-    const now = new Date();
+        const now = new Date();
 
-    // Format date as dd-MMM-yyyy
-    const day = String(now.getDate()).padStart(2, '0');           // 01-31
-    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const month = monthNames[now.getMonth()];
-    const year = now.getFullYear();
+        // Format date as dd-MMM-yyyy
+        const day = String(now.getDate()).padStart(2, '0');           // 01-31
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const month = monthNames[now.getMonth()];
+        const year = now.getFullYear();
 
-    const formattedDate = `${day}-${month}-${year}`;
+        const formattedDate = `${day}-${month}-${year}`;
 
-    // Format time as hh:mm:ss AM/PM
-    const formattedTime = now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-    });
+        // Format time as hh:mm:ss AM/PM
+        const formattedTime = now.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
 
-    this.currentTime = formattedTime;
-    this.currentDate = formattedDate;
+        this.currentTime = formattedTime;
+        this.currentDate = formattedDate;
     }
 
 
@@ -731,6 +726,19 @@ export class AppTopbar {
     selectLanguage(lang: any) {
         this.selectedLanguage = lang;
         this.persistLanguageSelection(this.selectedLanguage);
+
+        this.auth.changeLanguage({ langCode: this.selectedLanguage.code }).subscribe({
+            next: () => {
+                setTimeout(() => {
+                    this.router.navigate(['/dashboards/analytics']).then(() => {
+                        window.location.reload();
+                    });
+                }, 100);
+            },
+            error: (err) => {
+                console.error('Language change failed:', err);
+            }
+        });
     }
 
     financialYear() {
