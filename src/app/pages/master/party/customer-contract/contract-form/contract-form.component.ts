@@ -1596,9 +1596,6 @@ export class ContractFormComponent implements OnInit {
       baseUom: rc.baseUom,
       includingChargeType: rc.includingChargeType,
     });
-    this.deliveryZoneOptions=rc.deliveryZone && [{label:rc.deliveryZone,value:rc.deliveryZone}]||[];
-    this.geoType=rc.geoType;
-    this.geoName=rc.GeoName;
     this.ntRateChartEditIndex = index;
     if (rc.serviceId) {
       this.ntLoadSubServiceIdOptions(rc.serviceId).then(() => {
@@ -1606,6 +1603,9 @@ export class ContractFormComponent implements OnInit {
         this.cdr.markForCheck();
       });
     }
+    this.deliveryZoneOptions=rc.deliveryZone && [{label:rc.deliveryZone,value:rc.deliveryZone}]||[];
+    this.geoType=rc.geoType;
+    this.geoName=rc.GeoName;
   }
 
   updateNtRateChart() {
