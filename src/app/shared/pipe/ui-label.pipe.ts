@@ -41,8 +41,9 @@ export class UiLabelPipe implements PipeTransform {
         }
       }
 
-      // Final fallback - return key itself
-      return key;
+      // Final fallback - return label 
+      const fallback = key.split('.').pop()!;
+      return fallback.charAt(0).toUpperCase() + fallback.slice(1);
       
     } catch (e) {
       console.error('UI Label pipe error:', e);
