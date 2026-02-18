@@ -326,7 +326,7 @@ export class AppMenu implements OnInit {
             return {
                 label: module.componentName,
                 icon: (module?.icon && module.icon !== null) ? module?.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasModuleAccess(module?.componentName),
+                visible: module?.hasAccess || this.roleManagementService.hasModuleAccess(module?.componentName),
                 items: moduleMenuItems,
                 moduleName: module?.moduleName,
                 componentName: module?.componentName,
@@ -343,7 +343,7 @@ export class AppMenu implements OnInit {
             return {
                 label: module.componentName,
                 icon: (module?.icon && module.icon !== null) ? module?.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasModuleAccess(module?.componentName),
+                visible: module?.hasAccess || this.roleManagementService.hasModuleAccess(module?.componentName),
                 routerLink: [module.routeLink],
                 menuClick: true,
                 moduleName: module?.moduleName,
@@ -374,7 +374,7 @@ export class AppMenu implements OnInit {
             const menuItem: MenuItem = {
                 label: subModule?.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
+                visible: subModule?.hasAccess || this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 items: [],
                 moduleName: subModule?.moduleName,
                 componentName: subModule?.componentName,
@@ -403,7 +403,7 @@ export class AppMenu implements OnInit {
                 label: subModule.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
                 routerLink: [subModule?.routeLink],
-                visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
+                visible: subModule?.hasAccess || this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 menuClick: true,
                 moduleName: subModule?.moduleName,
                 componentName: subModule?.componentName,
@@ -422,7 +422,7 @@ export class AppMenu implements OnInit {
             return {
                 label: subModule.componentName,
                 icon: (subModule?.icon && subModule.icon !== null) ? subModule.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
+                visible: subModule?.hasAccess || this.roleManagementService.hasComponentAccess(subModule.moduleName || parentModuleName, subModule.componentName),
                 items: [], // Empty items array
                 moduleName: subModule?.moduleName,
                 componentName: subModule?.componentName,
@@ -453,7 +453,7 @@ export class AppMenu implements OnInit {
             const menuItem: MenuItem = {
                 label: component.componentName,
                 icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
+                visible: component?.hasAccess || this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
                 items: [],
                 moduleName: component?.moduleName,
                 componentName: component?.componentName,
@@ -482,7 +482,7 @@ export class AppMenu implements OnInit {
                 label: component.componentName,
                 icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
                 routerLink: [component?.routeLink],
-                visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
+                visible: component?.hasAccess || this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
                 menuClick: true,
                 moduleName: component?.moduleName,
                 componentName: component?.componentName,
@@ -501,7 +501,7 @@ export class AppMenu implements OnInit {
             return {
                 label: component.componentName,
                 icon: (component?.icon && component.icon !== null) ? component.icon : 'pi pi-fw pi-user',
-                visible: this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
+                visible: component?.hasAccess || this.roleManagementService.hasComponentAccess(component.moduleName || parentModuleName, component.componentName),
                 items: [], // Empty items array
                 moduleName: component?.moduleName,
                 componentName: component?.componentName,
@@ -531,7 +531,7 @@ export class AppMenu implements OnInit {
             label: subComponent.componentName,
             icon: (subComponent?.icon && subComponent.icon !== null) ? subComponent.icon : 'pi pi-fw pi-user',
             routerLink: [routePath],
-            visible: this.roleManagementService.hasComponentAccess(subComponent.moduleName || parentModuleName, subComponent.componentName),
+            visible: subComponent?.hasAccess || this.roleManagementService.hasComponentAccess(subComponent.moduleName || parentModuleName, subComponent.componentName),
             menuClick: true,
             moduleName: subComponent?.moduleName,
             componentName: subComponent?.componentName,
