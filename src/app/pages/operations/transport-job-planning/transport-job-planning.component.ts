@@ -269,18 +269,10 @@ export class TransportJobPlanningComponent implements OnInit {
     this.loadConsignorConsignee();
     this.loadBr();
     this.loadCn();
-
-    this.hubLoadingForm.patchValue({
-      from: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || ''
-    });
-    this.hubLoadingForm.updateValueAndValidity();
   }
 
   clearFilters(): void {
     this.hubLoadingForm.reset();
-     this.hubLoadingForm.patchValue({
-      from: this.selectedBranchObject?.city?.serviceOffice?.name || this.selectedBranchObject?.branchName || this.selectedBranch || ''
-    });
   }
 
   onCnFilter(event: any): void {
@@ -589,8 +581,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
-    // this.isFilterVisible.update(value => value=false);
-    const {jobName, mode, from, to, legBehavior, br, cn, ghu, consignee, customer} = this.cleanObject(f);
+    const {jobName, mode, from, to, legBehavior, br, cn, consignee, customer} = this.cleanObject(f);
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,
         mode: mode ? { equals: mode } : undefined,

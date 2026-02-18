@@ -15,7 +15,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const token = loginInfo?.token;
     const company = localStorage?.getItem('selectCompanyId') || '';
     const year = localStorage?.getItem('selectedYear') || '';
-    const language = localStorage?.getItem('selectedLanguage') || '';
+    const language = localStorage?.getItem('selectedLanguageCode') || '';
     const branch = localStorage?.getItem('selectBranchId') || '';
     const role = JSON.parse(localStorage?.getItem('selectedRole')!!);
     const roleId = role?.roleId || '';
