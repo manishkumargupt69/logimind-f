@@ -728,7 +728,10 @@ export class AppTopbar {
         this.persistLanguageSelection(this.selectedLanguage);
 
         this.auth.changeLanguage({ langCode: this.selectedLanguage.code }).subscribe({
-            next: () => {
+            next: (res: any) => {
+                if (res?.data?.uiLabels) {
+                    localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
+                }
                 setTimeout(() => {
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
