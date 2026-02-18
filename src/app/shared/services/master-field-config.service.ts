@@ -3501,6 +3501,44 @@ export class MasterFieldConfigService {
               }
             },
             {
+              name: 'mobileRouteLink',
+              label: 'Mobile Router path',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Router path is required',
+                }
+              },
+              showWhen: { allOf: [{ field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, { field: 'mobile', value: true }] },
+              placeholder: 'Mobile Router Path',
+              specialCase: '/-.\|}]{[-_+='
+            },
+            {
+              name: 'mobileIcon',
+              label: 'Mobile Icon Class',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                required: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Icon class is required',
+                }
+              },
+              placeholder: 'Mobile Icon Class',
+              showWhen: { field: 'mobile', value: true },
+              specialCase: '-'
+            },
+            {
               name: 'web',
               label: 'Web',
               colClass: 'col-span-1',
@@ -15799,7 +15837,7 @@ export class MasterFieldConfigService {
           ]
         }
       ]
-    } 
+    }
     if (master === 'onHand') {
       return [
         {
@@ -19617,7 +19655,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vehicleType/search-vehicleType',
-                payload: { sortBy: 'vehicleType', sortOrder: 'asc'},
+                payload: { sortBy: 'vehicleType', sortOrder: 'asc' },
                 optionLabel: 'vehicleType',
                 optionValue: 'id'
               },
