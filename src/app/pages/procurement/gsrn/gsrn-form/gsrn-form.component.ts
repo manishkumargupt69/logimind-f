@@ -30,6 +30,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import {primeNgModules} from '@/importPrimeNg';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -48,6 +49,7 @@ import {primeNgModules} from '@/importPrimeNg';
     CheckboxModule,
     MultiSelectModule,
     ConfirmDialogModule,
+    UiLabelPipe,
     ToastModule,
     TooltipModule,
     ProgressBarModule,
