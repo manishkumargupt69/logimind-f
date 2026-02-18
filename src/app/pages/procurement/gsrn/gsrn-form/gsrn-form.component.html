@@ -2,7 +2,7 @@
     <div class="grid grid-cols-12 gap-4">
         <!-- Contract fields -->
         <div class="col-span-3 form-field">
-            <label for="isPo" class="form-label">PO <span style="color: black">*</span></label>
+            <label for="isPo" class="form-label">{{ 'common.name' | uiLabel }} <span style="color: black">*</span></label>
             <p-dropdown formControlName="isPo" [options]="po" [readonly]="isReadOnly" optionLabel="label"
                 optionValue="value" placeholder="Select po" [showClear]="true"></p-dropdown>
         </div>
@@ -195,11 +195,11 @@
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="gsrnDetailsInputForm.invalid"
                         (click)="gsrnDetailsEditIndex !== null ? updateGsrnDetail() : addGsrnDetail()">
-                        {{ gsrnDetailsEditIndex !== null ? 'Update' : 'Add' }}
+                        {{ gsrnDetailsEditIndex !== null ? ('buttons.update' | uiLabel) : ('buttons.add' | uiLabel) }}
                     </button>
                     <button *ngIf="!isReadOnly && gsrnDetailsEditIndex !== null" pButton type="button"
                         class="p-button p-button-secondary ml-2" (click)="cancelGsrnDetailEdit()">
-                        Cancel
+                        {{ 'buttons.cancel' | uiLabel }}
                     </button>
                 </div>
             </div>
@@ -211,7 +211,7 @@
                     <tr>
                         <th>Sr No</th>
                         <th>Item Sub Group</th>
-                        <th>Item</th>
+                        <th>{{ 'common.name' | uiLabel }}</th>
                         <th>Item Code</th>
                         <th>Item Description</th>
                         <th>Make</th>
@@ -358,28 +358,28 @@
         <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
             created?</div>
         <div class="flex justify-end gap-4 mt-6">
-            <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-            <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitGsrn(true)"></button>
+            <button pButton type="button" label="{{ 'buttons.no' | uiLabel }}" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+            <button pButton type="button" label="{{ 'buttons.yes' | uiLabel }}" class="p-button-primary" (click)="onSubmitGsrn(true)"></button>
         </div>
     </p-dialog>
 </form>
 <div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
     <div class="flex gap-2 flex-grow justify-start">
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-            <i class="pi pi-times mr-1"></i> Cancel
+            <i class="pi pi-times mr-1"></i> {{ 'buttons.cancel' | uiLabel }}
         </button>
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-            <i class="pi pi-refresh mr-1"></i> Reset
+            <i class="pi pi-refresh mr-1"></i> {{ 'buttons.reset' | uiLabel }}
         </button>
     </div>
     <div class="flex gap-2">
         <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
             (click)="onSubmitGsrn()">
-            <i class="pi pi-save mr-1"></i>{{ isEditMode ? 'Update' : 'Save' }}
+            <i class="pi pi-save mr-1"></i>{{ isEditMode ? ('buttons.update' | uiLabel) : ('buttons.save' | uiLabel) }}
         </button>
         <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
             (click)="isSubmitDialogVisible = true">
-            <i class="pi pi-send mr-1"></i>Submit
+            <i class="pi pi-send mr-1"></i>{{ 'buttons.submit' | uiLabel }}
         </button>
     </div>
 </div>

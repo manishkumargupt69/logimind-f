@@ -1,0 +1,52 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'uiLabel',
+  standalone: true,
+  pure: false
+})
+export class UiLabelPipe implements PipeTransform {
+  transform(key: string): string {
+    try {
+      // First check currentUiLabels (language-specific)
+      const currentLabels = localStorage.getItem('currentUiLabels');
+      
+      if (currentLabels) {
+        const uiLabels = JSON.parse(currentLabels);
+        const keys = key.split('.');
+        let result = uiLabels;
+        
+        for (const k of keys) {
+          result = result?.[k];
+        }
+        
+        if (result) return result;
+      }
+
+      // Fallback to loginInfo uiLabels
+      const loginInfo = localStorage.getItem('loginInfo');
+      if (loginInfo) {
+        const parsed = JSON.parse(loginInfo);
+        const uiLabels = parsed?.uiLabels;
+        
+        if (uiLabels) {
+          const keys = key.split('.');
+          let result = uiLabels;
+          
+          for (const k of keys) {
+            result = result?.[k];
+          }
+          
+          if (result) return result;
+        }
+      }
+
+      // Final fallback - return key itself
+      return key;
+      
+    } catch (e) {
+      console.error('UI Label pipe error:', e);
+      return key;
+    }
+  }
+}
