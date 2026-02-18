@@ -34,6 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { ThemeProvider } from 'primeng/config';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-contract-form',
@@ -60,7 +61,8 @@ import { GeoServiceService } from '@/pages/master/geo-location/geo-service.servi
     TableModule,
     DialogModule,
     primeNgModules,
-    TabViewModule
+    TabViewModule,
+    UiLabelPipe
   ],
   templateUrl: './contract-form.component.html',
   styleUrls: ['./contract-form.component.scss']
