@@ -2627,6 +2627,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               o?.value === childValue ||
               o?.componentName === childValue ||
               o?.name === childValue ||
+              o?.nameCode===childValue ||
               o?.parentId === childValue  // Add this for parentId field
             );
 
