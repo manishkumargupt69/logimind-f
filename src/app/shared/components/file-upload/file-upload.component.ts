@@ -17,6 +17,7 @@ import { c } from "../../../../../node_modules/@angular/cdk/a11y-module.d-DBHGyK
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 export interface DropdownOptionsConfig {
   apiUrl?: string; // If provided, fetch options from here
@@ -69,7 +70,7 @@ export interface UploadedFile {
     TableModule,
     DialogModule,
     TooltipModule,
-
+    UiLabelPipe
   ]
 })
 export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {

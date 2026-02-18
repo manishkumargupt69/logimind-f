@@ -10,14 +10,15 @@ import {
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
+import { UiLabelPipe } from './pipe/ui-label.pipe';
 @Component({
   selector: 'app-export-buttons',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,UiLabelPipe],
   template:  `<div class="export-wrapper">
       <!-- Export Limit Dropdown Button -->
       <button pButton type="button" class="dropdown-toggle p-button-sm" (click)="toggleLimitDropdown()" #toggleBtn>
-        Export Limit: {{ selectedLabel }}
+        {{ 'buttons.exportLimit' | uiLabel }}: {{ selectedLabel }}
       </button>
 
       <!-- Export Limit Dropdown (opens upwards) -->
@@ -34,7 +35,7 @@ import { environment } from 'src/environment/environment';
       <!-- Download Dropdown Button with Icon -->
       <div class="download-dropdown" #downloadBtnWrapper>
      <button pButton type="button" class="export-btn p-button-sm" (click)="toggleDownloadDropdown()">
-  Download
+       {{ 'buttons.download' | uiLabel }}
   <svg
     class="icon"
     width="12"
@@ -57,9 +58,9 @@ import { environment } from 'src/environment/environment';
           *ngIf="downloadDropdownOpen"
           [ngStyle]="{ left: downloadLeft + 'px', top: downloadTop + 'px' }"
         >
-          <li (click)="exportExcel()">Export as Excel</li>
-          <li (click)="exportCsv()">Export as CSV</li>
-          <li (click)="exportPDF()">Export as PDF</li>
+          <li (click)="exportExcel()">{{ 'buttons.excel' | uiLabel }}</li>
+          <li (click)="exportCsv()">{{ 'buttons.csv' | uiLabel }}</li>
+          <li (click)="exportPDF()">{{ 'buttons.pdf' | uiLabel }}</li>
         </ul>
       </div>
     </div>
