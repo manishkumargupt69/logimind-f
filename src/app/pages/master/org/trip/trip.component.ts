@@ -548,6 +548,26 @@ export class TripComponent implements OnInit, OnDestroy {
     return this.resourceAllocationForm.get('vendors') as FormArray;
   }
 
+  getFormErrors(form: FormGroup): { [key: string]: any } {
+    const errors: { [key: string]: any } = {};
+
+    Object.keys(form.controls).forEach(field => {
+      const control = form.get(field);
+
+      // Fallback: handle nested FormGroup recursively
+      if (control instanceof FormGroup) {
+        const nestedErrors = this.getFormErrors(control);
+        if (Object.keys(nestedErrors).length > 0) {
+          errors[field] = nestedErrors;
+        }
+      } else if (control && control.invalid && (control.dirty || control.touched)) {
+        errors[field] = control.errors; // e.g. { required: true, minlength: {...} }
+      }
+    });
+
+    return errors;
+  }
+
   private loadAllVendors(): void {
     // Clear existing vendors
     while (this.vendors.length > 0) {
@@ -566,7 +586,10 @@ export class TripComponent implements OnInit, OnDestroy {
       },
       filters: {
         vendorBranches: {
-          some: { branchId: { equals: selectedBranchId } }
+          some: { branchId: { equals: selectedBranchId }}
+        },
+        vendorTypes: {
+          some: { type: { codeValue: "Market Vehicle" } }
         }
       },
     };
@@ -589,8 +612,6 @@ export class TripComponent implements OnInit, OnDestroy {
           });
           this.vendors.push(vendorGroup);
         });
-        
-        console.log(`Loaded ${this.vendors.length} vendors`);
       }, (error: any) => {
         console.error('Error loading vendors', error);
         this.utilityService.openSnackBar('Error loading vendors. Please try again.');
@@ -763,7 +784,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.loadVehicle();
     }
     
-    if (this.ownershipType === 'Leased') {
+    if (this.ownershipType === 'Market') {
       // Load all vendors automatically
       this.loadAllVendors();
     }
@@ -791,6 +812,8 @@ export class TripComponent implements OnInit, OnDestroy {
 
     // Check if form is valid
     if (this.resourceAllocationForm.invalid) {
+      const errors = this.getFormErrors(this.resourceAllocationForm);
+      console.log('Fields with errors:', errors);
       this.utilityService.openSnackBar('Please fill all required fields correctly.');
       return false;
     }
@@ -887,6 +910,8 @@ export class TripComponent implements OnInit, OnDestroy {
 
     // Check if form is valid
     if (this.resourceAllocationForm.invalid) {
+      const errors = this.getFormErrors(this.resourceAllocationForm);
+      console.log('Fields with errors:', errors);
       this.utilityService.openSnackBar('Please fill all required fields correctly.');
       return false;
     }
@@ -916,20 +941,12 @@ export class TripComponent implements OnInit, OnDestroy {
         id: equipment.equipmentId,
         quantity: equipment.quantity,
       })),
-      ownershipType: this.ownershipType,
-      supplier: suppliers,
-      source: this.selectedTrip?.source,
-      destination: this.selectedTrip?.destination,
-      vehicleType: this.selectedTrip?.vehicleType?.vehicleType,
-      volume: this.selectedTrip?.volume,
-      weight: this.selectedTrip?.vehicleType?.capacity,
+      supplier: suppliers
     };
     return payload;
   }
 
-  submitForVendorAllocation(): void {
-    console.log('Submitting Resource Allocation');
-    
+  submitForVendorAllocation(): void {    
     // Validate form
     if (!this.validatebiddingForm()) {
       return;
@@ -938,7 +955,7 @@ export class TripComponent implements OnInit, OnDestroy {
     // Prepare payload
     const payload = this.prepareBiddingPayload();
 
-    if(!payload.tripId || !payload.employees.length || !payload.equipment.length || !payload.ownershipType || !payload.supplier.length){
+    if(!payload.tripId || !payload.employees.length || !payload.equipment.length || !payload.supplier.length){
       this.utilityService.openSnackBar('Please fill all mandatory fields.');
       return;
     }
