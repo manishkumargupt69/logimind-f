@@ -857,7 +857,9 @@ export class MasterListComponent implements OnInit, OnChanges {
       next: (res: any) => {
         if (res?.data?.id) {
           this.settingId = res.data.id;
-          localStorage.setItem(`tableSetting_${this.tableKey}`, JSON.stringify(res?.data || null));
+          const tableSettings = JSON.parse(localStorage.getItem('tableSettings') || '{}');
+          tableSettings[this.tableKey] = res?.data || null;
+          localStorage.setItem('tableSettings', JSON.stringify(tableSettings));
         }
       },
       error: (err: any) => {
@@ -932,14 +934,16 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.settingId = null;
     this.hasAppliedSavedSettings = false;
     this.isSettingsLoaded = false;
-    const tableSetting = localStorage.getItem(`tableSetting_${this.tableKey}`);
+    const tableSetting = JSON.parse(localStorage.getItem('tableSettings') || '{}')[this.tableKey];
     if(tableSetting){
-      this.applyTableSettings(JSON.parse(tableSetting));
+      this.applyTableSettings(tableSetting);
     }else{
       this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
             next: (res) => {
               this.applyTableSettings(res?.data || null);
-              localStorage.setItem(`tableSetting_${this.tableKey}`, JSON.stringify(res?.data || null));
+              const tableSettings = JSON.parse(localStorage.getItem('tableSettings') || '{}');
+              tableSettings[this.tableKey] = res?.data || null;
+              localStorage.setItem('tableSettings', JSON.stringify(tableSettings));
               this.finishInit();
             },
             error: (err) => {
