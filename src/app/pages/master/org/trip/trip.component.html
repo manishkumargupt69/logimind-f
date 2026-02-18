@@ -167,8 +167,8 @@
                               </div> 
                             </div>
 
-                            <!-- Vendors Table (Only for Leased) -->
-                            <div *ngIf="ownershipType==='Leased'" class="p-4 pt-0">
+                            <!-- Vendors Table (Only for Market) -->
+                            <div *ngIf="ownershipType==='Market'" class="p-4 pt-0">
                               <div class="bg-white shadow-sm border border-green-100 overflow-hidden rounded-lg">
                                   <!-- Header -->
                                   <div class="flex justify-between items-center px-4 py-3 bg-green-50 border-b border-green-200">
@@ -461,7 +461,7 @@
       <div class="flex gap-2 justify-end p-1.5 bg-gray-50 border-t border-gray-200">
         <p-button 
           label="Allocate" 
-          *ngIf="ownershipType!='Leased'"
+          *ngIf="ownershipType!='Market'"
           icon="pi pi-check" 
           (onClick)="submitResourceAllocation()"
           styleClass="p-button-success shadow-md hover:shadow-lg transition-all duration-200"
@@ -470,7 +470,7 @@
 
         <p-button 
           label="Send For Bidding" 
-          *ngIf="ownershipType==='Leased'"
+          *ngIf="ownershipType==='Market'"
           icon="pi pi-check" 
           (onClick)="submitForVendorAllocation()"
           styleClass="p-button-success shadow-md hover:shadow-lg transition-all duration-200"
