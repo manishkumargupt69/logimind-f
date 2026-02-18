@@ -1,11 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: 'app-serial-no-dialog',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, UiLabelPipe, ReactiveFormsModule],
     template: `
         <div *ngIf="visible" class="modal-backdrop">
             <div class="serial-popup">
@@ -18,9 +19,9 @@ import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular
                         Enter serial numbers as singles or ranges. Total must match <span>{{ serialQty }}</span>.
                     </div>
                     <div class="serial-actions" *ngIf="!readonly">
-                        <button type="button" (click)="addSingleEntry()">+ Single</button>
-                        <button type="button" (click)="addRangeEntry()">+ Range</button>
-                        <button type="button" (click)="activateRandomMode()">+ Random</button>
+                        <button type="button" (click)="addSingleEntry()">+ {{ 'buttons.single' | uiLabel }}</button>
+                        <button type="button" (click)="addRangeEntry()">+ {{ 'buttons.range' | uiLabel }}</button>
+                        <button type="button" (click)="activateRandomMode()">+ {{ 'buttons.random' | uiLabel }}</button>
                     </div>
                     <div formArrayName="entries">
                         <div *ngFor="let entry of serialEntryControls; let idx = index" [formGroupName]="idx"
@@ -52,10 +53,10 @@ import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular
                     </div>
                 </form>
                 <div class="serial-popup-footer" *ngIf="!readonly">
-                    <button type="button" class="btn-delete" (click)="onDeleteAll()">Delete</button>
+                    <button type="button" class="btn-delete" (click)="onDeleteAll()">{{ 'buttons.delete' | uiLabel }}</button>
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn-cancel" (click)="close()">Cancel</button>
-                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">Save</button>
+                        <button type="button" class="btn-cancel" (click)="close()">{{ 'buttons.cancel' | uiLabel }}</button>
+                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ 'buttons.save' | uiLabel }}</button>
                     </div>
                 </div>
             </div>

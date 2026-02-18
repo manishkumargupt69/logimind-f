@@ -2,7 +2,7 @@
     <div class="grid grid-cols-12 gap-4">
         <!-- Contract fields -->
         <div class="col-span-3 form-field">
-            <label for="isPo" class="form-label">{{ 'common.name' | uiLabel }} <span style="color: black">*</span></label>
+            <label for="isPo" class="form-label">PO<span style="color: black">*</span></label>
             <p-dropdown formControlName="isPo" [options]="po" [readonly]="isReadOnly" optionLabel="label"
                 optionValue="value" placeholder="Select po" [showClear]="true"></p-dropdown>
         </div>
@@ -211,7 +211,7 @@
                     <tr>
                         <th>Sr No</th>
                         <th>Item Sub Group</th>
-                        <th>{{ 'common.name' | uiLabel }}</th>
+                        <th>Item</th>
                         <th>Item Code</th>
                         <th>Item Description</th>
                         <th>Make</th>
@@ -248,7 +248,7 @@
                             <ng-container *ngIf="isSerialRequired(detail)">
                                 <button pButton type="button" class="p-button p-button-sm p-button-info"
                                     (click)="openSerialDialog(i)" [disabled]="!detail.get('gsrnQty')?.value">
-                                    Add Serial Numbers
+                                    {{ 'buttons.serialNumber' | uiLabel }}
                                 </button>
                                 <div *ngIf="detail.value.serialNo">
                                     <span
@@ -329,7 +329,7 @@
                         <ng-container *ngIf="isSerialRequired(detail)">
                             <button pButton type="button" class="p-button p-button-sm p-button-info"
                                 (click)="openSerialDialog(i, true)" [disabled]="!detail.get('gsrnQty')?.value">
-                                Add Serial Numbers
+                                {{ 'buttons.serialNumber' | uiLabel }}
                             </button>
                             <div *ngIf="detail.value.serialNo && detail.value.serialNo.length > 0">
                                 <span
