@@ -695,7 +695,10 @@ export class AppTopbar {
         }));
 
         // Restore from localStorage if available
-        const storedLangCode = localStorage.getItem('selectedLanguageCode');
+        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        const userDefaultLangCode = userData?.defaultLanguage;
+        const savedLangCodeCode = localStorage.getItem('selectedLanguageCode');
+        const storedLangCode = savedLangCodeCode || userDefaultLangCode;
         const storedLangName = localStorage.getItem('selectedLanguage'); // backward compatibility
 
         if (storedLangCode) {
@@ -731,12 +734,17 @@ export class AppTopbar {
             next: (res: any) => {
                 if (res?.data?.uiLabels) {
                     localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
-                }
-                setTimeout(() => {
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData && res?.data?.menu) {
+                        loginInfo.userData.defaultRole.roleComponent = res.data.menu;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    if (this.roleDropdown) this.roleDropdown.hide();
+                    localStorage.removeItem('tableSettings');
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });
-                }, 100);
+                }
             },
             error: (err) => {
                 console.error('Language change failed:', err);
