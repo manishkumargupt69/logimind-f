@@ -99,6 +99,18 @@ export class ProcurementService {
     return this.http.post(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
+  getVehicleBiddingVendorPortal(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_LIST_SUPPLIERS']}`, payload);
+  }
+
+  getVehicleBiddingRfqDetails(tripId: string, vendorId: string) {
+    return this.http.get(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_DETAILS_SUPPLIERS']}/${tripId}?vendorId=${vendorId}`);
+  }
+
+  vendorVehicleBiddingShowInterest(tripid: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {
+    return this.http.put(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['SHOW_INTEREST_VEHICLE_BIDDING']}/${tripid}`, payload);
+  }
+
   getVendorPortalRfqDetails(rfqId: string, vendorId: string) {
     // Example: /vendorPortal/details-rfq/{rfqId}?vendorId=xxx
     return this.http.get(`${environment.baseUrl}vendorPortal/details-rfq/${rfqId}?vendorId=${vendorId}`);
