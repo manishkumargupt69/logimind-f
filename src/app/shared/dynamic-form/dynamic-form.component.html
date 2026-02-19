@@ -4,7 +4,7 @@
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">
           <div class="flex items-center mb-0.5">
-            <h3 class="underline font-semibold text-grey-800">{{ group?.group }}</h3>
+            <h3 class="underline font-semibold text-grey-800">{{ group?.group ? (group.group | uiLabel) : group?.group }}</h3>
           </div>
           <div class="grid grid-cols-12 gap-4 mb-0 pb-0">
             <ng-container *ngFor="let field of getVisibleFields(group?.fields)"8 class="mb-0 pb-0">
@@ -31,7 +31,7 @@
         [ngClass]="getResponsiveColClass(field)">
         <label *ngIf="field.label && !isTabularField(field)" [for]="field.name"
           class="block text-gray-700 font-medium mb-2">
-          {{ field.label }} <span *ngIf="isRequired(field)">*</span>
+          {{ field.label ? (field.label | uiLabel) : field.label }} <span *ngIf="isRequired(field)">*</span>
         </label>
 
         <ng-container [ngSwitch]="field.config?.type">
@@ -89,7 +89,7 @@
     </ng-template>
 
     <ng-template #textField let-field>
-      <input pInputText [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
+      <input pInputText [id]="field.name" [formControlName]="field.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [maxlength]="field.config?.validations?.maxlength" [disabled]="viewOnly ||field.config?.editable === false"
         [readonly]="viewOnly ||field.config?.editable === false" appInputTransform [transformType]="field.transformType"
         [specialCase]="field.specialCase"
@@ -97,7 +97,7 @@
     </ng-template>
 
     <ng-template #textareaField let-field>
-      <textarea pInputTextarea [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
+      <textarea pInputTextarea [id]="field.name" [formControlName]="field.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full '"></textarea>
@@ -107,7 +107,7 @@
       <ng-container *ngIf="!viewOnly; else selectViewOnly">
         <p-dropdown [id]="field?.name" [formControlName]="field?.name" [options]="getFieldOptions(field?.name)"
           [optionLabel]="resolveOptionLabel(field)" [optionValue]="resolveOptionValue(field)"
-          [placeholder]="field?.placeholder" [filter]="field?.filter ?? true"
+          placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}" [filter]="field?.filter ?? true"
           (onFilter)="onDropdownTypeahead($event, field)" [appendTo]="'body'" [showClear]="field.config?.editable === true"
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
@@ -129,7 +129,7 @@
       <ng-container *ngIf="!viewOnly; else multiSelectViewOnly">
         <p-multiSelect [id]="field?.name" [formControlName]="field?.name" [options]="getFieldOptions(field?.name)"
           [optionLabel]="resolveOptionLabel(field)" [optionValue]="resolveOptionValue(field)"
-          [placeholder]="field?.placeholder" [display]="'chip'" [filter]="true"
+          placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}" [display]="'chip'" [filter]="true"
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
@@ -166,7 +166,7 @@
     </ng-template>
 
     <ng-template #dateField let-field>
-      <p-datepicker [id]="field?.name" [formControlName]="field?.name" [placeholder]="field?.placeholder"
+      <p-datepicker [id]="field?.name" [formControlName]="field?.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" [dateFormat]="'dd-M-yy'"
         [disabled]="viewOnly || field.config?.editable === false" [appendTo]="'body'"
         [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="!viewOnly" [showOnFocus]="!viewOnly"
@@ -180,7 +180,7 @@
     </ng-template>
 
     <ng-template #numberField let-field>
-      <input pInputText type="number" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
+      <input pInputText type="number" [id]="field.name" [formControlName]="field.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [max]="field.config?.validations?.max" [min]="field.config?.validations?.min"
         [step]="field.config?.step || 'any'" [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false" (keydown)="onNumberKeydown($event, field)"
@@ -189,14 +189,14 @@
     </ng-template>
 
     <ng-template #emailField let-field>
-      <input pInputText type="email" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
+      <input pInputText type="email" [id]="field.name" [formControlName]="field.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full '" />
     </ng-template>
 
     <ng-template #passwordField let-field>
-      <input pPassword [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder"
+      <input pPassword [id]="field.name" [formControlName]="field.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full '" />
@@ -228,11 +228,11 @@
              (click)="toggleFilter(field.name)">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
               <i class="pi" [ngClass]="isFilterVisible(field.name) ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-              <span>{{ field?.label }}</span>
+              <span>{{ field?.label ? (field.label | uiLabel) :  field.label }}</span>
               <i *ngIf="true" class="pi" [ngClass]="isFilterVisible(field.name) ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
           </div>
-
+          
           <div *ngIf="isFilterVisible(field.name)" class="tabular-input-form">
             <form *ngIf="tabularForms[field.name] && getTabularColumns(field).length > 0"
               [formGroup]="tabularForms[field.name]" (ngSubmit)="onTabularSave(field.name)" class="tabular-form">
@@ -243,7 +243,7 @@
                   <div *ngIf="isTabularColumnVisible(column)" class="form-field"
                     [ngClass]="getResponsiveColClass(column)">
                     <label [for]="column?.name" class="form-label">
-                      {{ column?.label }}
+                      {{ column?.label ? (column?.label | uiLabel) : column.label }}
                       <span *ngIf="isRequired(column)" class="required-mark">*</span>
                     </label>
 
@@ -386,9 +386,9 @@
               <tr>
                 <th>#</th>
                 <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
-                  <th *ngIf="!column?.hidden">{{ column.label }}</th>
+                  <th *ngIf="!column?.hidden">{{ column.label ? (column.label | uiLabel) : column.label }}</th>
                 </ng-container>
-                <th *ngIf="!viewOnly">REMOVE</th>
+                <th *ngIf="!viewOnly">{{'label.remove' | uiLabel}}</th>
               </tr>
             </ng-template>
 
@@ -468,27 +468,27 @@
     <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
       created?</div>
     <div class="flex justify-end gap-4 mt-6">
-      <button pButton type="button" label="No" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-      <button pButton type="button" label="Yes" class="p-button-primary" (click)="onSubmitDialogYes()"></button>
+      <button pButton type="button" label="{{'buttons.no' | uiLabel}}" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+      <button pButton type="button" label="{{'buttons.yes' | uiLabel}}" class="p-button-primary" (click)="onSubmitDialogYes()"></button>
     </div>
   </p-dialog>
 
 </form>
 <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
     <div class="flex gap-2">
-      <button pButton *ngIf="showCancel" type="button" (click)="onCancel()" [label]="cancelLabel" icon="pi pi-times"
+      <button pButton *ngIf="showCancel" type="button" (click)="onCancel()" label="{{'buttons.cancel' | uiLabel}}" icon="pi pi-times"
         class="p-button"></button>
 
-      <button pButton *ngIf="showReset" type="button" (click)="onReset()" [label]="resetLabel" icon="pi pi-refresh"
+      <button pButton *ngIf="showReset" type="button" (click)="onReset()" label="{{'buttons.reset' | uiLabel}}" icon="pi pi-refresh"
         class="p-button"></button>
     </div>
 
     <div class="flex gap-2">
-      <button pButton *ngIf="!hideUpdateRfqButton" type="button" (click)="onSubmit()" [label]="submitLabel" [disabled]="!isFormValidForSave()"
+      <button pButton *ngIf="!hideUpdateRfqButton" type="button" (click)="onSubmit()" label="{{'buttons.save' | uiLabel}}" [disabled]="!isFormValidForSave()"
         icon="pi pi-save" class="p-button"></button>
 
       <!-- Dynamic Submit Button -->
-      <button pButton *ngIf="showSubmitButton" type="button" label="Submit" icon="pi pi-send" class="p-button-warning"
+      <button pButton *ngIf="showSubmitButton" type="button" label="{{ 'buttons.submit' | uiLabel }}" icon="pi pi-send" class="p-button-warning"
         (click)="isSubmitDialogVisible = true" [disabled]="!isFormValidForSubmission()"></button>
     </div>
   </div>
