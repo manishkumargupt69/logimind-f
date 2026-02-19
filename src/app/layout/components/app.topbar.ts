@@ -734,9 +734,16 @@ export class AppTopbar {
             next: (res: any) => {
                 if (res?.data?.uiLabels) {
                     localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
-                    const selectedRole = localStorage.getItem('selectedRole') ? JSON.parse(localStorage.getItem('selectedRole') || '{}').role : "";
-                    selectedRole && this.selectRole(selectedRole);
+                    const loginInfo = this.auth.getLoginInfo();
+                    if (loginInfo?.userData && res?.data?.menu) {
+                        loginInfo.userData.defaultRole.roleComponent = res.data.menu;
+                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    if (this.roleDropdown) this.roleDropdown.hide();
                     localStorage.removeItem('tableSettings');
+                    this.router.navigate(['/dashboards/analytics']).then(() => {
+                        window.location.reload();
+                    });
                 }
             },
             error: (err) => {
