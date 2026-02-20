@@ -251,7 +251,7 @@
                       <!-- Text input -->
                       <ng-container *ngSwitchCase="'text'">
                         <input pInputText [id]="column.name" [formControlName]="column.name"
-                          [placeholder]="column.placeholder || column.label"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}"
                           [specialCase]="column.specialCase"
                           [disabled]="column.config?.editable === false" [readonly]="column.config?.editable === false"
                           appInputTransform [transformType]="column.transformType"
@@ -261,7 +261,7 @@
                       <!-- Textarea input -->
                       <ng-container *ngSwitchCase="'textarea'">
                         <textarea pInputTextarea [id]="column.name" [formControlName]="column.name"
-                          [placeholder]="column.placeholder || column.label"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}"
                           [disabled]="column.config?.editable === false" [readonly]="column.config?.editable === false"
                           [ngClass]="getResponsiveColClass(column)"></textarea>
                       </ng-container>
@@ -271,7 +271,7 @@
                         <p-dropdown [id]="column.name" [formControlName]="column.name"
                           [options]="getTabularFieldOptions(column, field.name)"
                           [optionLabel]="column.options?.optionLabel" [optionValue]="column.options?.optionValue"
-                          [placeholder]="column.placeholder" [filter]="true"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}" [filter]="true"
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [appendTo]="'body'" 
                           [disabled]="viewOnly || column.config?.editable === false"
@@ -286,7 +286,7 @@
                           [options]="getTabularFieldOptions(column, field.name)"
                           [optionLabel]="column.options?.optionLabel || 'label'"
                           [optionValue]="column.options?.optionValue || 'value'"
-                          [placeholder]="column.placeholder || 'Select ' + column.label" [display]="'chip'"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : ('Select ' + (column.label | uiLabel))}}" [display]="'chip'"
                           [filter]="true"
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [showToggleAll]="true" [appendTo]="'body'" [disabled]="column.config?.editable === false"
@@ -314,7 +314,7 @@
                       <!-- Date input -->
                       <ng-container *ngSwitchCase="'date'">
                         <p-datepicker [id]="column.name" [formControlName]="column.name"
-                          [placeholder]="column.placeholder || column.label" [minDate]="column.config?.minDate"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}" [minDate]="column.config?.minDate"
                           [dateFormat]="'dd-M-yy'" [maxDate]="column.config?.maxDate"
                           [disabled]="viewOnly || column.config?.editable === false"
                           [appendTo]="'body'"
@@ -325,7 +325,7 @@
                       <!-- Number input -->
                       <ng-container *ngSwitchCase="'number'">
                         <input pInputText type="number" [id]="column.name" [formControlName]="column.name"
-                          [placeholder]="column.placeholder || column.label" [max]="column.validations?.max"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}" [max]="column.validations?.max"
                           [min]="column.validations?.min" [disabled]="column.config?.editable === false"
                           [readonly]="column.config?.editable === false" [ngClass]="getResponsiveColClass(column)" />
                       </ng-container>
@@ -333,7 +333,7 @@
                       <!-- Email input -->
                       <ng-container *ngSwitchCase="'email'">
                         <input pInputText type="email" [id]="column.name" [formControlName]="column.name"
-                          [placeholder]="column.placeholder || column.label"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}"
                           [disabled]="column.config?.editable === false" [readonly]="column.config?.editable === false"
                           [ngClass]="getResponsiveColClass(column)" />
                       </ng-container>
@@ -341,7 +341,7 @@
                       <!-- Password input -->
                       <ng-container *ngSwitchCase="'password'">
                         <input pPassword [id]="column.name" [formControlName]="column.name"
-                          [placeholder]="column.placeholder || column.label"
+                          placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}"
                           [disabled]="column.config?.editable === false" [readonly]="column.config?.editable === false"
                           [ngClass]="getResponsiveColClass(column)" />
                       </ng-container>
@@ -440,11 +440,11 @@
                   <div class="action-buttons">
                     <button type="button" pButton *ngIf="!field?.config?.hideEditButton && !item.sentToVendor"
                       icon="pi pi-pencil" class="p-button-sm p-button-outlined p-button-info"
-                      (click)="onTabularEdit(item, i, field?.name)" pTooltip="Edit" tooltipPosition="top"></button>
+                      (click)="onTabularEdit(item, i, field?.name)" pTooltip="{{'tooltips.edit' | uiLabel }}" tooltipPosition="top"></button>
                     <button type="button" pButton icon="pi pi-trash"
                       *ngIf="!field?.config?.hideDeleteButton && !item.sentToVendor"
                       class="p-button-sm p-button-outlined p-button-danger"
-                      (click)="onTabularDelete(item, i, field.name)" pTooltip="Delete" tooltipPosition="top"></button>
+                      (click)="onTabularDelete(item, i, field.name)" pTooltip="{{'tooltips.delete' | uiLabel }}" tooltipPosition="top"></button>
                     <!-- Send to Vendor Button: Only for RFQ/rfqSupplier in edit mode -->
                     <button *ngIf="false" type="button" pButton label="Send to Vendor"
                       class="p-button-warning p-button-sm" [disabled]="isAddMode || item.sentToVendor"
