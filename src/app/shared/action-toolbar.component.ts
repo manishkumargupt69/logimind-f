@@ -2,11 +2,12 @@ import { NgIf, NgClass, NgStyle } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { UiLabelPipe } from './pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-action-toolbar',
   standalone: true,
-  imports: [ButtonModule, TooltipModule, NgIf, NgClass, NgStyle],
+  imports: [ButtonModule, TooltipModule,UiLabelPipe, NgIf, NgClass, NgStyle],
   template: `
   <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '.5rem'} : {gap: '0.5rem'}">
       <div class="flex gap-2">
@@ -38,8 +39,8 @@ import { TooltipModule } from 'primeng/tooltip';
         <button *ngIf="showRejectApproval" pButton class="p-button-sm bg-red-600 rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Reject" tooltipPosition="top" [disabled]="!enableRejectApproval" (click)="rejectApproval.emit()">
           <i class="pi pi-times" style="margin-right: 8px;"></i> Reject
         </button>
-        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Add CodeType" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
-          <i class="pi pi-plus" style="margin-right: 8px;"></i> Add CodeType
+        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="{{'buttons.addCodeType' | uiLabel}}" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{'buttons.addCodeType' | uiLabel}}
         </button>
 
         <button *ngIf="showUpsert" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
