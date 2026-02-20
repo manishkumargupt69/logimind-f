@@ -10,12 +10,26 @@ import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { CommonModule } from '@angular/common';
+import { NetworkService } from '../../network/network.service';
 
 @Component({
   selector: 'app-city',
   standalone: true,
-  providers: [ConfirmationService,],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  providers: [ConfirmationService],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    ButtonModule,
+    DropdownModule,
+    ReactiveFormsModule,
+    CommonModule
+  ],
   templateUrl: './city.component.html',
   styleUrl: './city.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -29,7 +43,9 @@ export class CityComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private fb = inject(FormBuilder);
+  private networkService = inject(NetworkService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -38,9 +54,19 @@ export class CityComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  facilityType = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
+  showFacilityDialog = false;
+  facilityForm: FormGroup;
+  salesOfficeOptions: any[] = [];
+  serviceOfficeOptions: any[] = [];
+  pickupBranchOptions: any[] = [];
+  deliveryBranchOptions: any[] = [];
+  hubOptions: any[] = [];
+  selectedCity: any = null;
+
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -59,11 +85,22 @@ export class CityComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.geoService.getCity(finalPayload);
   };
-  constructor(private route: ActivatedRoute) { }
+
+  constructor(private route: ActivatedRoute) {
+    // Initialize Facility Form with 5 dropdowns
+    this.facilityForm = this.fb.group({
+      salesOfficeId: [null, Validators.required],
+      serviceOfficeId: [null],
+      pickupBranchId: [null, Validators.required],
+      deliveryBranchId: [null, Validators.required],
+      hubId: [null, Validators.required]
+    });
+  }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -82,19 +119,20 @@ export class CityComponent implements OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    // Removed MasterFormEventsService subscription
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.facilityType = permissions.includes('write');
   }
 
   buildPayload(extra = {}) {
@@ -110,12 +148,6 @@ export class CityComponent implements OnDestroy {
           select: { nameCode: true }
         },
         state: {
-          select: { nameCode: true }
-        },
-        salesOffice: {
-          select: { nameCode: true }
-        },
-        serviceOffice: {
           select: { nameCode: true }
         }
       },
@@ -145,7 +177,6 @@ export class CityComponent implements OnDestroy {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
@@ -162,10 +193,7 @@ export class CityComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.geoService.getCity(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+      this.utilityService.openSnackBar('Please select a row to view.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -212,8 +240,230 @@ export class CityComponent implements OnDestroy {
     });
   }
 
+  openDialog(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to update facility type.');
+      return;
+    }
 
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.selectedCity = selected;
 
+    // Load all location options
+    this.loadSalesOfficeOptions();
+    this.loadServiceOfficeOptions();
+    this.loadPickupBranchOptions();
+    this.loadDeliveryBranchOptions();
+    this.loadHubOptions();
+
+    const clientWiseCity = this.selectedCity.clientWiseCity?.[0] || {};
+
+    this.facilityForm.patchValue({
+      salesOfficeId: clientWiseCity.salesOfficeId || this.selectedCity.salesOfficeId || null,
+      serviceOfficeId: clientWiseCity.serviceOfficeId || this.selectedCity.serviceOfficeId || null,
+      pickupBranchId: clientWiseCity.pickupBranchId || this.selectedCity.pickupBranchId || null,
+      deliveryBranchId: clientWiseCity.deliveryBranchId || this.selectedCity.deliveryBranchId || null,
+      hubId: clientWiseCity.hubId || this.selectedCity.hubId || null
+    });
+
+    this.showFacilityDialog = true;
+  }
+
+  loadSalesOfficeOptions(): void {
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
+        label: location.nameCode,
+        value: location.id
+      }));
+    });
+  }
+
+  loadServiceOfficeOptions(): void {
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({
+        label: location.nameCode,
+        value: location.id
+      }));
+    });
+  }
+
+  loadPickupBranchOptions(): void {
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.pickupBranchOptions = (res?.data?.data || []).map((location: any) => ({
+        label: location.nameCode,
+        value: location.id
+      }));
+    });
+  }
+
+  loadDeliveryBranchOptions(): void {
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.deliveryBranchOptions = (res?.data?.data || []).map((location: any) => ({
+        label: location.nameCode,
+        value: location.id
+      }));
+    });
+  }
+
+  loadHubOptions(): void {
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        branchType: {
+          codeValue: 'Hub'
+        }
+      }
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.hubOptions = (res?.data?.data || []).map((location: any) => ({
+        label: location.nameCode,
+        value: location.id
+      }));
+    });
+  }
+
+  onSalesOfficeTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(searchTerm && { search: { nameCode: searchTerm } })
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
+        value: location.id,
+        label: location.nameCode
+      }));
+    });
+  }
+
+  onServiceOfficeTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(searchTerm && { search: { nameCode: searchTerm } })
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({
+        value: location.id,
+        label: location.nameCode
+      }));
+    });
+  }
+
+  onPickupBranchTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(searchTerm && { search: { nameCode: searchTerm } })
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.pickupBranchOptions = (res?.data?.data || []).map((location: any) => ({
+        value: location.id,
+        label: location.nameCode
+      }));
+    });
+  }
+
+  onDeliveryBranchTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(searchTerm && { search: { nameCode: searchTerm } })
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.deliveryBranchOptions = (res?.data?.data || []).map((location: any) => ({
+        value: location.id,
+        label: location.nameCode
+      }));
+    });
+  }
+
+  onHubTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const payload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        branchType: {
+          codeValue: 'Hub'
+        }
+      },
+      ...(searchTerm && { search: { nameCode: searchTerm } })
+    };
+
+    this.networkService.getLocation(payload).subscribe((res: any) => {
+      this.hubOptions = (res?.data?.data || []).map((location: any) => ({
+        value: location.id,
+        label: location.nameCode
+      }));
+    });
+  }
+
+  submitFacilityUpdate(): void {
+    if (this.facilityForm.invalid) {
+      this.utilityService.openSnackBar('Please fill all required fields.');
+      return;
+    }
+
+    const formValue = this.facilityForm.value;
+    const cityId = this.selectedCity.id;
+
+    const updatePayload = {
+      cityId: cityId,
+      salesOfficeId: formValue.salesOfficeId,
+      serviceOfficeId: formValue.serviceOfficeId,
+      pickupBranchId: formValue.pickupBranchId,
+      deliveryBranchId: formValue.deliveryBranchId,
+      hubId: formValue.hubId
+    };
+
+    this.geoService.facilityCity(updatePayload).subscribe({
+      next: (response: any) => {
+        this.utilityService.openSnackBar(response?.message);
+        this.closeFacilityDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (error) => {
+        this.utilityService.openSnackBar(error?.error?.message);
+      }
+    });
+  }
+
+  closeFacilityDialog(): void {
+    this.showFacilityDialog = false;
+    this.facilityForm.reset();
+    this.selectedCity = null;
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
