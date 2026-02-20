@@ -30,6 +30,7 @@ import { FileUploadComponent } from '../components/file-upload';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
+import { UiLabelPipe } from '../pipe/ui-label.pipe';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -112,7 +113,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   selector: 'app-dynamic-form',
   standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule,
+    CommonModule, ReactiveFormsModule,UiLabelPipe,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
