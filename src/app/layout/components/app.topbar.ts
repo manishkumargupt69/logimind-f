@@ -19,11 +19,12 @@ import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: '[app-topbar]',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule],
+    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe,UiLabelPipe, TooltipModule],
     template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
             <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
                 <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
@@ -102,7 +103,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li>
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
                                         <i class="pi pi-globe mr-2"></i>
-                                        <span>Language</span>
+                                        <span>{{'languageTheme.language' | uiLabel}}</span>
                                         <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
                                             <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
                                             {{ selectedLanguage?.name }}
@@ -132,7 +133,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li>
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="fyOverlay.toggle($event)">
                                         <i class="pi pi-calendar mr-2"></i>
-                                        <span>Financial Year</span>
+                                        <span>{{'navbar.financialYear' | uiLabel}}</span>
                                         <span class="ml-auto">{{ selectedYear }}</span>
                                     </button>
 
@@ -158,7 +159,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li *ngIf="company.length">
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="companyOverlay.toggle($event)">
                                         <i class="pi pi-briefcase mr-2"></i>
-                                        <span>Company</span>
+                                        <span>{{'navbar.company' | uiLabel}}</span>
                                         <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip">
                                             {{ selectedCompany | truncate: 15 : '...' }}
                                         </span>
@@ -186,7 +187,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li *ngIf="branch.length">
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="branchOverlay.toggle($event)">
                                         <i class="pi pi-map-marker mr-2"></i>
-                                        <span>Branch</span>
+                                        <span>{{'navbar.branch' | uiLabel}}</span>
                                         <span class="ml-auto" [pTooltip]="selectedBranch" tooltipPosition="top" tooltipStyleClass="branch-tooltip">
                                             {{ selectedBranch | truncate: 15 : '...' }}
                                         </span>
@@ -214,7 +215,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li>
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
                                         <i class="pi pi-user mr-2"></i>
-                                        <span>Role</span>
+                                        <span>{{'label.role' | uiLabel}}</span>
                                         <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
@@ -272,7 +273,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li>
                                     <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
                                         <i class="pi pi-power-off mr-2"></i>
-                                        <span>Logout</span>
+                                        <span>{{'dialogs.logout' | uiLabel}}</span>
                                     </button>
                                 </li>
 
@@ -280,7 +281,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
                                 <li>
                                     <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" pRipple (click)="router.navigate(['/auth/reset-password'])">
                                         <i class="pi pi-key mr-2"></i>
-                                        <span>Reset password</span>
+                                        <span>{{'newPassword.resetPassword' | uiLabel}}</span>
                                     </button>
                                 </li>
                             </ul>

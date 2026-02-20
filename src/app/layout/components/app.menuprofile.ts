@@ -9,12 +9,13 @@ import { Subscription, BehaviorSubject } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '@/pages/auth/auth.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 
 @Component({
     selector: '[app-menu-profile]',
     standalone: true,
-    imports: [CommonModule, TooltipModule, ButtonModule, RouterModule],
+    imports: [CommonModule, TooltipModule, ButtonModule,UiLabelPipe, RouterModule],
     template: `
     <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
             <img [src]="profileImageUrl" alt="avatar" style="width: 32px; height: 32px;" />
@@ -30,7 +31,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
             <li pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
                 <button [routerLink]="['/profile']">
                     <i class="pi pi-user pi-fw"></i>
-                    <span>Profile</span>
+                    <span>{{'navbar.profile' | uiLabel}}</span>
                 </button>
             </li>
             
@@ -38,7 +39,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
                 <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                         (click)="logout()" pRipple>
                     <i class="pi pi-power-off mr-2"></i>
-                    <span>Logout</span>
+                    <span>{{'dialogs.logout' | uiLabel}}</span>
                 </button>
             </li>
         </ul>`,

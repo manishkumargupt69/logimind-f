@@ -10,11 +10,12 @@ import { AuthService } from '../auth.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NgIf } from '@angular/common';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: 'app-new-password',
     standalone: true,
-    imports: [InputTextModule, ButtonModule, RouterModule, FormsModule, InputGroup, InputGroupAddon, Ripple, NgIf],
+    imports: [InputTextModule, ButtonModule, RouterModule, FormsModule, InputGroup, InputGroupAddon, Ripple, NgIf, UiLabelPipe],
     templateUrl: './newpassword.component.html',
     styleUrls: ['./newpassword.component.scss'],
 })
