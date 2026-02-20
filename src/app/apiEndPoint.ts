@@ -59,7 +59,8 @@ export const CITY_ENDPOINTS = {
     GET_ALL: `city/search-city`,
     UPDATE: `city/update-city`,
     DELETE: `city/delete-city`,
-    GET_DETAIL: `city/details-city`
+    GET_DETAIL: `city/details-city`,
+    FACILITY: `city/upsert-city-control`
 };
 
 export const ZONE_ENDPOINTS = {

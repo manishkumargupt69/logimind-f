@@ -1,6 +1,5 @@
 <app-master-list
   [tableKey]="'CITY'"
-
   [rowData]="rowData"
   [columnDefs]="columnDefs"
   [defaultColDef]="defaultColDef"
@@ -23,6 +22,157 @@
   [showDelete]="showDelete"
   [showView]="showView"
   [moduleName]="moduleName"
-  [componentName]="componentName">
+  [componentName]="componentName"
+  [button1Show]="facilityType"
+  [button1Label]="'Facility Type'"
+  [button1Icon]="'pi pi-building'"
+  [button1Tooltip]="'Update Facility Type'"
+  (button1Function)="openDialog($event)">
 </app-master-list>
+
 <p-confirmDialog></p-confirmDialog>
+
+<!-- ✅ Facility Type Dialog with 5 Dropdowns -->
+<p-dialog 
+  [(visible)]="showFacilityDialog" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '600px'}"
+  header="Update Facility Type">
+  
+  <form [formGroup]="facilityForm">
+    <div class="grid grid-cols-6 gap-4 p-4">
+
+      <!-- 1. Sales Office -->
+      <div class="form-field col-span-3">
+        <label for="salesOfficeId" class="form-label">
+          Sales Office <span style="color: red">*</span>
+        </label>
+        <p-dropdown 
+          formControlName="salesOfficeId" 
+          [options]="salesOfficeOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select Sales Office" 
+          class="w-full"
+          [filter]="true"
+          (onFilter)="onSalesOfficeTypeahead($event)"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <small 
+          class="text-red-500" 
+          *ngIf="facilityForm.get('salesOfficeId')?.invalid && facilityForm.get('salesOfficeId')?.touched">
+          Sales Office is required
+        </small>
+      </div>
+
+      <!-- 2. Service Office -->
+      <div class="form-field col-span-3">
+        <label for="serviceOfficeId" class="form-label">
+          Service Office
+        </label>
+        <p-dropdown 
+          formControlName="serviceOfficeId" 
+          [options]="serviceOfficeOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select Service Office" 
+          class="w-full"
+          [filter]="true"
+          (onFilter)="onServiceOfficeTypeahead($event)"
+          [appendTo]="'body'">
+        </p-dropdown>
+      </div>
+
+      <!-- 3. Pickup Branch -->
+      <div class="form-field col-span-3">
+        <label for="pickupBranchId" class="form-label">
+          Pickup Branch <span style="color: red">*</span>
+        </label>
+        <p-dropdown 
+          formControlName="pickupBranchId" 
+          [options]="pickupBranchOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select Pickup Branch" 
+          class="w-full"
+          [filter]="true"
+          (onFilter)="onPickupBranchTypeahead($event)"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <small 
+          class="text-red-500" 
+          *ngIf="facilityForm.get('pickupBranchId')?.invalid && facilityForm.get('pickupBranchId')?.touched">
+          Pickup Branch is required
+        </small>
+      </div>
+
+      <!-- 4. Delivery Branch -->
+      <div class="form-field col-span-3">
+        <label for="deliveryBranchId" class="form-label">
+          Delivery Branch <span style="color: red">*</span>
+        </label>
+        <p-dropdown 
+          formControlName="deliveryBranchId" 
+          [options]="deliveryBranchOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select Delivery Branch" 
+          class="w-full"
+          [filter]="true"
+          (onFilter)="onDeliveryBranchTypeahead($event)"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <small 
+          class="text-red-500" 
+          *ngIf="facilityForm.get('deliveryBranchId')?.invalid && facilityForm.get('deliveryBranchId')?.touched">
+          Delivery Branch is required
+        </small>
+      </div>
+
+      <!-- 5. HUB -->
+      <div class="form-field col-span-3">
+        <label for="hubId" class="form-label">
+          HUB <span style="color: red">*</span>
+        </label>
+        <p-dropdown 
+          formControlName="hubId" 
+          [options]="hubOptions" 
+          optionLabel="label"
+          optionValue="value" 
+          placeholder="Select HUB" 
+          class="w-full"
+          [filter]="true"
+          (onFilter)="onHubTypeahead($event)"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <small 
+          class="text-red-500" 
+          *ngIf="facilityForm.get('hubId')?.invalid && facilityForm.get('hubId')?.touched">
+          HUB is required
+        </small>
+      </div>
+
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button 
+        label="Cancel" 
+        icon="pi pi-times" 
+        (onClick)="closeFacilityDialog()" 
+        styleClass="p-button-text">
+      </p-button>
+      <p-button 
+        label="Update" 
+        icon="pi pi-check" 
+        (onClick)="submitFacilityUpdate()" 
+        [disabled]="facilityForm.invalid">
+      </p-button>
+    </div>
+  </ng-template>
+  
+</p-dialog>
