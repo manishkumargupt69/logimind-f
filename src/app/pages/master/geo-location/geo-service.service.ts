@@ -158,6 +158,10 @@ export class GeoServiceService {
     );
   }
 
+  facilityCity(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${CITY_ENDPOINTS['FACILITY']}`, payload);
+  }
+
   // zone api
   getZone(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${ZONE_ENDPOINTS['GET_ALL']}`, payload);
