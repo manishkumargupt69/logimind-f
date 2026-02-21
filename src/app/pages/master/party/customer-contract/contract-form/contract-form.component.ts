@@ -1127,7 +1127,12 @@ export class ContractFormComponent implements OnInit {
   editRateChart(index: number) {
     this.tabularVisibility['rateCharts'] = true;
     const rc = this.rateCharts.at(index).value;
-    this.rateChartInputForm.patchValue({ ...rc, subServiceId: null });
+    this.rateChartInputForm.patchValue({
+      ...rc,
+      subServiceId: null,
+      startDate: this.convertToDate(rc.startDate),
+      endDate:   this.convertToDate(rc.endDate),
+    });
     this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
     this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
     this.geoTypeT = rc.geoType; this.fromGeoName = rc.fromGeoName; this.toGeoName = rc.toGeoName;
@@ -1182,7 +1187,12 @@ export class ContractFormComponent implements OnInit {
   editNtRateChart(index: number) {
     this.tabularVisibility['ntRateCharts'] = true;
     const rc = this.ntRateCharts.at(index).value;
-    this.ntRateChartInputForm.patchValue({ ...rc, subServiceId: null });
+    this.ntRateChartInputForm.patchValue({
+      ...rc,
+      subServiceId: null,
+      startDate: this.convertToDate(rc.startDate),
+      endDate:   this.convertToDate(rc.endDate),
+    });
     this.ntRateChartEditIndex = index;
     if (rc.serviceId) {
       this.ntLoadSubServiceIdOptions(rc.serviceId).then(() => {
@@ -1969,9 +1979,9 @@ export class ContractFormComponent implements OnInit {
         freightRate:         [r.mapped.freightRate],
         baseValue:           [r.mapped.baseValue],
         incrementRate:       [r.mapped.incrementRate],
-        // Dates
-        startDate:           [r.mapped.startDate],
-        endDate:             [r.mapped.endDate],
+        // Dates — p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
+        startDate:           [this.convertToDate(r.mapped.startDate)],
+        endDate:             [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
       }));
@@ -2091,9 +2101,9 @@ export class ContractFormComponent implements OnInit {
         freightRate:         [r.mapped.freightRate],
         baseValue:           [r.mapped.baseValue],
         incrementRate:       [r.mapped.incrementRate],
-        // Dates
-        startDate:           [r.mapped.startDate],
-        endDate:             [r.mapped.endDate],
+        // Dates — p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
+        startDate:           [this.convertToDate(r.mapped.startDate)],
+        endDate:             [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
       }));
