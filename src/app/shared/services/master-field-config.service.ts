@@ -11286,29 +11286,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'statusId',
-              label: 'Status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Status is required'
-                }
-              },
-              placeholder: 'Select Status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-            },
-            {
               name: 'vehicleTypeDesc',
               label: 'Description',
               colClass: 'col-span-3',
