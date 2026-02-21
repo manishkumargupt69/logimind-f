@@ -1165,12 +1165,13 @@
                             <div *ngFor="let err of row.errors" class="excel-error-item">
                                 <i class="pi pi-exclamation-triangle"></i> {{ err }}
                             </div>
-                            <ng-container *ngIf="row.validated">
-                                <div *ngFor="let err of row.serverErrors" class="excel-error-item excel-error-item--server">
-                                    <i class="pi pi-server"></i> {{ err }}
-                                </div>
-                            </ng-container>
-                            <span *ngIf="!hasRowError(row)" style="color:#16a34a;">—</span>
+                            <div *ngFor="let err of row.serverErrors" class="excel-error-item excel-error-item--server">
+                                <i class="pi pi-server"></i> {{ err }}
+                            </div>
+                            <span *ngIf="row.serverValid && row.validated && !row.editing" style="color:#16a34a;font-size:0.8rem;font-weight:500;">
+                                <i class="pi pi-check-circle"></i> Validated successfully
+                            </span>
+                            <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)" style="color:#16a34a;">—</span>
                         </td>
 
                         <td class="excel-td excel-td--action">
@@ -1373,12 +1374,13 @@
                             <div *ngFor="let err of row.errors" class="excel-error-item">
                                 <i class="pi pi-exclamation-triangle"></i> {{ err }}
                             </div>
-                            <ng-container *ngIf="row.validated">
-                                <div *ngFor="let err of row.serverErrors" class="excel-error-item excel-error-item--server">
-                                    <i class="pi pi-server"></i> {{ err }}
-                                </div>
-                            </ng-container>
-                            <span *ngIf="!hasRowError(row)" style="color:#16a34a;">—</span>
+                            <div *ngFor="let err of row.serverErrors" class="excel-error-item excel-error-item--server">
+                                <i class="pi pi-server"></i> {{ err }}
+                            </div>
+                            <span *ngIf="row.serverValid && row.validated && !row.editing" style="color:#16a34a;font-size:0.8rem;font-weight:500;">
+                                <i class="pi pi-check-circle"></i> Validated successfully
+                            </span>
+                            <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)" style="color:#16a34a;">—</span>
                         </td>
 
                         <td class="excel-td excel-td--action">

@@ -1666,13 +1666,25 @@ export class ContractFormComponent implements OnInit {
   }
 
   // ─── Duplicate key builders ───────────────────────────────────────
+  // Normalize any date value to "YYYY-MM-DD" for consistent comparison
+  private normDateKey(val: any): string {
+    if (!val) return '';
+    if (val instanceof Date) {
+      const y = val.getFullYear(), m = String(val.getMonth()+1).padStart(2,'0'), d = String(val.getDate()).padStart(2,'0');
+      return `${y}-${m}-${d}`;
+    }
+    // ISO string like "2026-01-31T18:30:00.000Z" → take date part only
+    const s = String(val);
+    return s.length > 10 ? s.substring(0, 10) : s;
+  }
+
   private transportDuplicateKey(row: any): string {
     return [
       row.serviceId, row.subServiceId, row.geoType,
       row.fromGeoName, row.fromDeliveryZone,
       row.toGeoName, row.toDeliveryZone,
-      row.startDate instanceof Date ? row.startDate.toISOString() : row.startDate,
-      row.endDate instanceof Date ? row.endDate.toISOString() : row.endDate
+      this.normDateKey(row.startDate),
+      this.normDateKey(row.endDate)
     ].join('||');
   }
 
@@ -1680,8 +1692,8 @@ export class ContractFormComponent implements OnInit {
     return [
       row.serviceId, row.subServiceId,
       row.geoType, row.GeoName, row.deliveryZone,
-      row.startDate instanceof Date ? row.startDate.toISOString() : row.startDate,
-      row.endDate instanceof Date ? row.endDate.toISOString() : row.endDate
+      this.normDateKey(row.startDate),
+      this.normDateKey(row.endDate)
     ].join('||');
   }
 
@@ -1860,7 +1872,7 @@ export class ContractFormComponent implements OnInit {
   }
 
 
-  // ─── VALIDATE Transport Excel (dedup + API call) ──────────────────
+  // ─── VALIDATE Transport Excel (API call → then dedup with resolved IDs) ─────
   validateTransportExcel(): void {
     const selectedRows = this.transportExcelRows.filter(r => r.isValid && r.selected);
     if (!selectedRows.length) return;
@@ -1872,41 +1884,8 @@ export class ContractFormComponent implements OnInit {
     });
     this.transportValidated = false;
 
-    // Step 1 — dedup within selected rows
-    const seenKeys = new Set<string>();
-    selectedRows.forEach(r => {
-      const key = this.transportDuplicateKey(r.mapped);
-      if (seenKeys.has(key)) {
-        r.serverErrors.push('Duplicate row — same combination already exists in this upload');
-        r.serverValid = false;
-        r.validated = true;
-      } else {
-        seenKeys.add(key);
-      }
-    });
-
-    // Step 2 — dedup against already-saved table
-    const existingKeys = new Set<string>(
-      this.rateCharts.controls.map(c => this.transportDuplicateKey(c.value))
-    );
-    selectedRows.filter(r => !r.serverErrors.length).forEach(r => {
-      if (existingKeys.has(this.transportDuplicateKey(r.mapped))) {
-        r.serverErrors.push('Duplicate row — this combination already exists in the rate chart table');
-        r.serverValid = false;
-        r.validated = true;
-      }
-    });
-
-    const rowsToValidate = selectedRows.filter(r => !r.serverErrors.length);
-    if (!rowsToValidate.length) {
-      selectedRows.forEach(r => r.validated = true);
-      this.transportValidated = false;
-      this.cdr.markForCheck();
-      return;
-    }
-
     this.transportValidating = true;
-    const payload = rowsToValidate.map((r, idx) => ({
+    const payload = selectedRows.map((r, idx) => ({
       _rowIndex:           idx,
       service:             r.mapped.service,
       subService:          r.mapped.subService,
@@ -1927,25 +1906,51 @@ export class ContractFormComponent implements OnInit {
         next: (res: any) => {
           this.transportValidating = false;
           const results: TransportValidationResult[] =
-            res?.data ?? rowsToValidate.map((_: any, i: number) => ({ _rowIndex: i }));
+            res?.data ?? selectedRows.map((_: any, i: number) => ({ _rowIndex: i }));
 
+          // Apply API results first — this resolves all IDs into row.mapped
           results.forEach(result => {
-            const row = rowsToValidate[result._rowIndex];
+            const row = selectedRows[result._rowIndex];
             if (!row) return;
             row.validated = true;
-            // Attach delivery zones from API response
             if (result.fromDeliveryZone) row.mapped.fromDeliveryZone = result.fromDeliveryZone;
             if (result.toDeliveryZone)   row.mapped.toDeliveryZone   = result.toDeliveryZone;
             this.applyTransportValidationResult(row, result);
           });
 
-          selectedRows.filter(r => r.serverErrors.length && !r.validated).forEach(r => r.validated = true);
+          // Now IDs are resolved — run dedup on rows that passed API validation
+          const apiValidRows = selectedRows.filter(r => r.serverValid);
+
+          // Dedup within upload (against other api-valid rows)
+          const seenKeys = new Set<string>();
+          apiValidRows.forEach(r => {
+            const key = this.transportDuplicateKey(r.mapped);
+            if (seenKeys.has(key)) {
+              r.serverErrors.push('Duplicate row — same combination already exists in this upload');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            } else {
+              seenKeys.add(key);
+            }
+          });
+
+          // Dedup against already-saved table rows
+          const existingKeys = new Set<string>(
+            this.rateCharts.controls.map(c => this.transportDuplicateKey(c.value))
+          );
+          apiValidRows.filter(r => r.serverValid).forEach(r => {
+            if (existingKeys.has(this.transportDuplicateKey(r.mapped))) {
+              r.serverErrors.push('Duplicate row — this combination already exists in the rate chart table');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            }
+          });
+
+          selectedRows.filter(r => !r.validated).forEach(r => r.validated = true);
           this.transportValidated = true;
           this.cdr.markForCheck();
         },
         error: () => {
           this.transportValidating = false;
-          rowsToValidate.forEach(r => { r.validated = true; r.serverValid = true; });
+          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
           this.transportValidated = true;
           this.cdr.markForCheck();
         }
@@ -2004,41 +2009,8 @@ export class ContractFormComponent implements OnInit {
     });
     this.ntValidated = false;
 
-    // Step 1 — dedup within selected rows
-    const seenKeys = new Set<string>();
-    selectedRows.forEach(r => {
-      const key = this.ntDuplicateKey(r.mapped);
-      if (seenKeys.has(key)) {
-        r.serverErrors.push('Duplicate row — same combination already exists in this upload');
-        r.serverValid = false;
-        r.validated = true;
-      } else {
-        seenKeys.add(key);
-      }
-    });
-
-    // Step 2 — dedup against already-saved table
-    const existingKeys = new Set<string>(
-      this.ntRateCharts.controls.map(c => this.ntDuplicateKey(c.value))
-    );
-    selectedRows.filter(r => !r.serverErrors.length).forEach(r => {
-      if (existingKeys.has(this.ntDuplicateKey(r.mapped))) {
-        r.serverErrors.push('Duplicate row — this combination already exists in the NT rate chart table');
-        r.serverValid = false;
-        r.validated = true;
-      }
-    });
-
-    const rowsToValidate = selectedRows.filter(r => !r.serverErrors.length);
-    if (!rowsToValidate.length) {
-      selectedRows.forEach(r => r.validated = true);
-      this.ntValidated = false;
-      this.cdr.markForCheck();
-      return;
-    }
-
     this.ntValidating = true;
-    const payload = rowsToValidate.map((r, idx) => ({
+    const payload = selectedRows.map((r, idx) => ({
       _rowIndex:           idx,
       service:             r.mapped.service,
       subService:          r.mapped.subService,
@@ -2056,24 +2028,50 @@ export class ContractFormComponent implements OnInit {
         next: (res: any) => {
           this.ntValidating = false;
           const results: NtValidationResult[] =
-            res?.data ?? rowsToValidate.map((_: any, i: number) => ({ _rowIndex: i }));
+            res?.data ?? selectedRows.map((_: any, i: number) => ({ _rowIndex: i }));
 
+          // Apply API results first — this resolves all IDs into row.mapped
           results.forEach(result => {
-            const row = rowsToValidate[result._rowIndex];
+            const row = selectedRows[result._rowIndex];
             if (!row) return;
             row.validated = true;
-            // Attach deliveryZone from API response
             if (result.deliveryZone) row.mapped.deliveryZone = result.deliveryZone;
             this.applyNtValidationResult(row, result);
           });
 
-          selectedRows.filter(r => r.serverErrors.length && !r.validated).forEach(r => r.validated = true);
+          // Now IDs are resolved — run dedup on rows that passed API validation
+          const apiValidRows = selectedRows.filter(r => r.serverValid);
+
+          // Dedup within upload
+          const seenKeys = new Set<string>();
+          apiValidRows.forEach(r => {
+            const key = this.ntDuplicateKey(r.mapped);
+            if (seenKeys.has(key)) {
+              r.serverErrors.push('Duplicate row — same combination already exists in this upload');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            } else {
+              seenKeys.add(key);
+            }
+          });
+
+          // Dedup against already-saved table rows
+          const existingKeys = new Set<string>(
+            this.ntRateCharts.controls.map(c => this.ntDuplicateKey(c.value))
+          );
+          apiValidRows.filter(r => r.serverValid).forEach(r => {
+            if (existingKeys.has(this.ntDuplicateKey(r.mapped))) {
+              r.serverErrors.push('Duplicate row — this combination already exists in the NT rate chart table');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            }
+          });
+
+          selectedRows.filter(r => !r.validated).forEach(r => r.validated = true);
           this.ntValidated = true;
           this.cdr.markForCheck();
         },
         error: () => {
           this.ntValidating = false;
-          rowsToValidate.forEach(r => { r.validated = true; r.serverValid = true; });
+          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
           this.ntValidated = true;
           this.cdr.markForCheck();
         }
@@ -2228,6 +2226,23 @@ export class ContractFormComponent implements OnInit {
           if (result.fromDeliveryZone) row.mapped.fromDeliveryZone = result.fromDeliveryZone;
           if (result.toDeliveryZone)   row.mapped.toDeliveryZone   = result.toDeliveryZone;
           this.applyTransportValidationResult(row, result);
+
+          // Dedup only if API validation passed (IDs are now resolved)
+          if (row.serverValid) {
+            const otherRows = this.transportExcelRows.filter((_, i) => i !== index);
+            const isDupUpload = otherRows.some(r => this.transportDuplicateKey(r.mapped) === this.transportDuplicateKey(row.mapped));
+            if (isDupUpload) {
+              row.serverErrors.push('Duplicate row — same combination already exists in this upload');
+              row.serverValid = false; row.editing = true; row.selected = false;
+            } else {
+              const isDupTable = this.rateCharts.controls.some(c => this.transportDuplicateKey(c.value) === this.transportDuplicateKey(row.mapped));
+              if (isDupTable) {
+                row.serverErrors.push('Duplicate row — this combination already exists in the rate chart table');
+                row.serverValid = false; row.editing = true; row.selected = false;
+              }
+            }
+          }
+
           if (row.serverValid) { row.isValid = true; row.selected = true; }
           this.transportValidated = this.transportExcelRows.every(
             r => r.errors.length === 0 && r.serverErrors.length === 0 && r.validated
@@ -2275,6 +2290,23 @@ export class ContractFormComponent implements OnInit {
           row.validated = true;
           if (result.deliveryZone) row.mapped.deliveryZone = result.deliveryZone;
           this.applyNtValidationResult(row, result);
+
+          // Dedup only if API validation passed (IDs are now resolved)
+          if (row.serverValid) {
+            const otherRows = this.ntExcelRows.filter((_, i) => i !== index);
+            const isDupUpload = otherRows.some(r => this.ntDuplicateKey(r.mapped) === this.ntDuplicateKey(row.mapped));
+            if (isDupUpload) {
+              row.serverErrors.push('Duplicate row — same combination already exists in this upload');
+              row.serverValid = false; row.editing = true; row.selected = false;
+            } else {
+              const isDupTable = this.ntRateCharts.controls.some(c => this.ntDuplicateKey(c.value) === this.ntDuplicateKey(row.mapped));
+              if (isDupTable) {
+                row.serverErrors.push('Duplicate row — this combination already exists in the NT rate chart table');
+                row.serverValid = false; row.editing = true; row.selected = false;
+              }
+            }
+          }
+
           if (row.serverValid) { row.isValid = true; row.selected = true; }
           this.ntValidated = this.ntExcelRows.every(
             r => r.errors.length === 0 && r.serverErrors.length === 0 && r.validated
