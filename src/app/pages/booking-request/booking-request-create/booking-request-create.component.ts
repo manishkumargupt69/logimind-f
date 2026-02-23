@@ -1105,10 +1105,30 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         deliveryBranch: { select: { nameCode: true, id: true } },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
         consignor: {
-          include: { city: { include: { deliveryBranch: true, pickupBranch: true } } }
+          include: { city: {
+            "select": {
+                "name": true,
+                "clientWiseCity": {
+                "select":{
+                "pickupBranch": {
+                "select": { "nameCode": true, id:true } },
+                "deliveryBranch":  {
+                "select": {"nameCode": true , id:true}} } }
+            }
+        } }
         },
         consignee: {
-          include: { city: { include: { pickupBranch: true, deliveryBranch: true } } }
+          include: { city: {
+            "select": {
+                "name": true,
+                "clientWiseCity": {
+                "select":{
+                "pickupBranch": {
+                "select": { "nameCode": true, id:true } },
+                "deliveryBranch":  {
+                "select": {"nameCode": true , id:true}} } }
+            }
+        } }
         },
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
@@ -3281,7 +3301,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     payload.include = {
       state: { select: { name: true } },
-      city: { select: { name: true, pickupBranch: true, deliveryBranch: true } },
+      city: {
+            "select": {
+                "name": true,
+                "clientWiseCity": {
+                "select":{
+                "pickupBranch": {
+                "select": { "nameCode": true, id:true } },
+                "deliveryBranch":  {
+                "select": {"nameCode": true , id:true}} } }
+            }
+        },
       postalCode: { select: { code: true } },
       type: { select: { codeValue: true } }
     }
@@ -4114,15 +4144,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   loadDeliveryBranchOptions(): void {
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-    this.deliveryBranchOptions = selectedConsignee?.data?.city?.deliveryBranch?.id ? [{ label: selectedConsignee?.data?.city?.deliveryBranch?.nameCode || 'Select Consignee First', value: selectedConsignee?.data?.city?.deliveryBranch?.id || '' }] : [];
-    this.bookingForm.patchValue({ deliveryBranchId: selectedConsignee?.data?.city?.deliveryBranch?.id || '' });
+    this.deliveryBranchOptions = selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.id ? [{ label: selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.nameCode || 'Select Consignee First', value: selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.id || '' }] : [];
+    this.bookingForm.patchValue({ deliveryBranchId: selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.id || '' });
   }
 
   loadServingBranchOptions(): void {
     const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
-    this.servingBranchOptions = selectedConsignor?.data?.city?.pickupBranch?.id ? [{ label: selectedConsignor?.data?.city?.pickupBranch?.nameCode || 'Select Consignor First', value: selectedConsignor?.data?.city?.pickupBranch?.id || '' }] : [];
-    this.bookingForm.patchValue({ servingBranchId: selectedConsignor?.data?.city?.pickupBranch?.id || '' });
+    this.servingBranchOptions = selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.id ? [{ label: selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.nameCode || 'Select Consignor First', value: selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.id || '' }] : [];
+    this.bookingForm.patchValue({ servingBranchId: selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.id || '' });
   }
   // Typeahead handler for the material master dropdown
   onMaterialMasterDropdownTypeahead(event: any): void {
@@ -4480,74 +4510,61 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       filters: {},
-      "include": {
-        rateCharts:
-        {
-          include: {
-            "rateBasisCode":
-            {
-              "select":
-                { "codeValue": true }
-            },
-            "service": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "chargeType": {
-              "select": {
-                "codeValue": true
-              }
-            },
-            "subService": {
-              "select": {
-                "name": true
-              }
-            },
-            "materialType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "vehicleType": {
-              "select": {
-                "vehicleType": true
-              }
+      include: {
+        "rateCharts": {
+            "include": {
+                "service": {
+                    "select": {
+                        "nameCode": true
+                    }
+                },
+                "chargeType": {
+                    "select": {
+                        "nameCode": true
+                    }
+                },
+                "subService": {
+                    "select": {
+                        "name": true
+                    }
+                },
+                "materialType": {
+                    "select": {
+                        "nameCode": true
+                    }
+                },
+                "vehicleType": {
+                    "select": {
+                        "vehicleType": true
+                    }
+                }
             }
-          }
         },
-        ntRateCharts:
-        {
-          include: {
-            "rateBasisCode":
-            {
-              "select":
-                { "codeValue": true }
-            },
-            "service": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "chargeType": {
-              "select": {
-                "codeValue": true
-              }
-            },
-            "subService": {
-              "select": {
-                "name": true
-              }
-            },
-            "materialType": {
-              "select": {
-                "nameCode": true
-              }
+        "ntRateCharts": {
+            "include": {
+                "service": {
+                    "select": {
+                        "nameCode": true
+                    }
+                },
+                "chargeType": {
+                    "select": {
+                        "nameCode": true
+                    }
+                },
+                "subService": {
+                    "select": {
+                        "name": true
+                    }
+                },
+                "materialType": {
+                    "select": {
+                        "nameCode": true
+                    }
+                }
             }
-          }
         }
-
-      }
+    },
     };
 
     if (customerId) {
