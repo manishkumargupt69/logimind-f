@@ -213,7 +213,7 @@ export class VendorPortalComponent {
         interested: formValue.interested,
         price: biddingRow.price,
         remarks: biddingRow.remarks,
-        vendorId: this.responseRow?.vendorId,
+        vendorId: this.responseRow?.supplierInfo?.vendorId,
       };
     } else {
       if (!rfqId) {
