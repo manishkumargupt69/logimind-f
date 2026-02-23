@@ -141,6 +141,8 @@ export class VendorPortalComponent {
   // --- BIDDING_LIST: Trip details table ---
   biddingTableData: any[] = [];
   showBiddingTable = false;
+  equipmentData: any[] = [];
+  handlersData: any[] = [];
 
   uomOptions: any[] = [];
 
@@ -152,6 +154,8 @@ export class VendorPortalComponent {
   private resetBiddingTable() {
     this.biddingTableData = [];
     this.showBiddingTable = false;
+    this.equipmentData = [];
+    this.handlersData = [];
   }
 
   // Check if all table rows have uom, enteredPrice, and remarks filled
@@ -306,6 +310,8 @@ export class VendorPortalComponent {
               remarks: data.supplierResponse?.remarks ?? '',
             }];
             this.showBiddingTable = true;
+              this.equipmentData = data.equipment || [];
+              this.handlersData = data.handlers || [];
           },
           error: (err: any) => {
             this.utilityService.openSnackBar('Failed to fetch trip details!');

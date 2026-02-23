@@ -1,35 +1,49 @@
-// ===== COPIED FROM HUB-LOADING POPUP DIALOG & FORM FIELD STYLES =====
 .p-dialog {
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 8px 25px rgba(102,126,234,0.13);
 }
+
 .p-dialog .p-dialog-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #fff;
+  background: var(--topbar-bg);
+  color: var(--topbar-item-text-color);
   font-weight: 600;
   font-size: 1.1rem;
   padding: 1.2rem 1.7rem;
   letter-spacing: 0.5px;
 }
+
+.p-dialog .p-dialog-header .p-dialog-header-icon {
+  color: var(--topbar-item-text-color);
+}
+
+.p-dialog .p-dialog-header .p-dialog-header-icon:hover {
+  background: var(--topbar-bg);
+  border-radius: 50%;
+}
+
 .p-dialog .p-dialog-content {
   background: #f4f6fa;
   padding: 2rem 2rem 1rem 2rem;
 }
+
 .p-dialog .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
+
 @media (max-width: 900px) {
   .p-dialog .form-grid {
     grid-template-columns: 1fr;
   }
 }
+
 .p-dialog .form-row {
   display: contents;
 }
+
 .p-dialog .p-field, .p-dialog .form-field {
   display: flex;
   flex-direction: column;
@@ -40,15 +54,18 @@
   border: 1px solid #e2e8f0;
   font-size: 0.97rem;
 }
+
 .p-dialog .p-field label, .p-dialog .form-field label {
   font-size: 0.97rem;
   margin-bottom: 0.1rem;
 }
+
 .p-dialog .p-error {
   color: #e53935;
   font-size: 0.92rem;
   margin-top: 0.2rem;
 }
+
 .p-dialog .p-button, .p-dialog .p-button-sm, .p-dialog .p-button-primary {
   min-width: 100px;
   font-size: 0.97rem;
@@ -56,56 +73,69 @@
   font-weight: 600;
   transition: background 0.2s;
 }
+
 .p-dialog .p-button-primary {
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  color: #fff;
+  background: var(--topbar-menu-button-bg);
+  border: 1px solid var(--topbar-menu-button-bg);
+  color: var(--topbar-menu-button-text-color);
 }
+
 .p-dialog .p-button-primary:enabled:hover,
 .p-dialog .p-button-primary:focus {
-  background: linear-gradient(90deg, #5a67d8 0%, #6b21a8 100%);
+  background: var(--topbar-menu-button-bg);
+  border-color: var(--topbar-menu-button-bg);
 }
+
 .p-dialog .p-button-primary:disabled {
-  background: #b3d1f7;
-  color: #fff;
+  background: color-mix(in srgb, var(--topbar-menu-button-bg) 30%, white 70%);
+  border-color: color-mix(in srgb, var(--topbar-menu-button-bg) 30%, white 70%);
+  color: color-mix(in srgb, var(--topbar-menu-button-text-color) 40%, white 60%);
   cursor: not-allowed;
 }
+
 .p-dialog .p-button-text {
   background: transparent;
-  color: #667eea;
+  color: var(--topbar-menu-button-bg);
   border: none;
   box-shadow: none;
 }
+
 .p-dialog .p-button-text:enabled:hover,
 .p-dialog .p-button-text:focus {
-  background: #e3f2fd;
+  background: color-mix(in srgb, var(--topbar-menu-button-bg) 10%, white 90%);
 }
+
 .p-dialog input[pInputText],
 .p-dialog p-dropdown,
 .p-dialog textarea[pInputTextarea] {
   width: 100%;
   box-sizing: border-box;
 }
+
 .p-dialog .p-button-sm.p-button-primary {
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  color: #fff;
+  background: var(--topbar-menu-button-bg);
+  border: 1px solid var(--topbar-menu-button-bg);
+  color: var(--topbar-menu-button-text-color);
   font-size: 0.97rem;
   padding: 0.45rem 1.2rem;
   border-radius: 6px;
   font-weight: 600;
-  box-shadow: 0 2px 8px #667eea22;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--topbar-menu-button-bg) 25%, transparent 75%);
   margin-top: 12px;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
+
 .p-dialog .p-button-sm.p-button-primary:enabled:hover,
 .p-dialog .p-button-sm.p-button-primary:focus {
-  background: linear-gradient(90deg, #5a67d8 0%, #6b21a8 100%);
-  box-shadow: 0 4px 16px #764ba244;
+  background: var(--topbar-menu-button-bg);
+  border-color: var(--topbar-menu-button-bg);
+  box-shadow: 0 4px 16px var(--topbar-menu-button-bg);
 }
+
 .p-dialog .p-button-sm.p-button-primary:disabled {
-  background: #b3d1f7;
-  color: #fff;
+  background: color-mix(in srgb, var(--topbar-menu-button-bg) 30%, white 70%);
+  border-color: color-mix(in srgb, var(--topbar-menu-button-bg) 30%, white 70%);
+  color: color-mix(in srgb, var(--topbar-menu-button-text-color) 40%, white 60%);
   cursor: not-allowed;
   box-shadow: none;
 }
