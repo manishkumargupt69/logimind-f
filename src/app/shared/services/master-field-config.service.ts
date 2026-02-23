@@ -1504,7 +1504,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'panNo',
-              label: 'PAN No.',
+              label: 'PAN No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1524,7 +1524,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'gstNo',
-              label: 'GST No.',
+              label: 'GST No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1546,7 +1546,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'tanNo',
-              label: 'Tan No.',
+              label: 'Tan No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2268,7 +2268,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'panNo',
-              label: 'PAN No.',
+              label: 'PAN No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2287,7 +2287,7 @@ export class MasterFieldConfigService {
             },
             // {
             //   name: 'gstNo',
-            //   label: 'GST No.',
+            //   label: 'GST No',
             //   colClass: 'col-span-3',
             //   config: {
             //     type: 'text',
@@ -2308,7 +2308,7 @@ export class MasterFieldConfigService {
             // },
             {
               name: 'tanNo',
-              label: 'TAN No.',
+              label: 'TAN No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2422,7 +2422,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'gstNo',
-                      label: 'GST No.',
+                      label: 'GST No',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -6894,7 +6894,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'panNo',
-              label: 'PAN No.',
+              label: 'PAN No',
               colClass: 'col-span-3',
               type: 'text',
               config: {
@@ -6907,7 +6907,7 @@ export class MasterFieldConfigService {
                   pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
                 },
                 errorMessages: {
-                  required: 'Pan No. is required',
+                  required: 'Pan No is required',
                   pattern: 'PAN number must be in format: ABCDE1234F'
                 }
               },
@@ -6930,7 +6930,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   minlength: 'TIN number must be exactly 11 digits',
-                  required: 'Tan No. is required',
+                  required: 'Tan No is required',
                   maxlength: 'TIN number must be exactly 11 digits'
                 }
               },
@@ -7532,7 +7532,7 @@ export class MasterFieldConfigService {
                   pattern: '^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$'
                 },
                 errorMessages: {
-                  required: 'Cin No. is required',
+                  required: 'Cin No is required',
                   pattern: 'CIN must be in format: L12345MH2020PLC123456'
                 }
               },
@@ -7623,7 +7623,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'gstNo',
-                      label: 'GST No.',
+                      label: 'GST No',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -9190,7 +9190,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'gstNo',
-                      label: 'GST No.',
+                      label: 'GST No',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -10835,7 +10835,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'panNo',
-              label: 'PAN No.',
+              label: 'PAN No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -10855,7 +10855,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'gstNo',
-              label: 'GST No.',
+              label: 'GST No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -10877,7 +10877,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'tinNo',
-              label: 'TIN No.',
+              label: 'TIN No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -15428,7 +15428,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'srNumber',
-                      label: 'Sr. No.',
+                      label: 'Sr. No',
                       colClass: 'col-span-3',
                       type: 'number',
                       placeholder: 'Enter Sr No',
@@ -16564,7 +16564,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'phoneNumber',
-              label: 'Phone No.',
+              label: 'Phone No',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
