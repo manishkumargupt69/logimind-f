@@ -606,6 +606,7 @@ export class TripComponent implements OnInit, OnDestroy {
             vendorAddress: [vendor.address2 ? (vendor.address1+', '+ vendor.address2) : vendor.address1 || 'N/A'],
             vendorCode: [vendor.code || 'N/A'],
             contactPersonName: [vendor.contactPerson || 'N/A'],
+            askingPrice: [vendor.askingPrice || 'N/A'],
             contactPersonPhone: [vendor.mobile || 'N/A'],
             contactPersonEmail: [vendor.email || 'N/A'],
             remarks: [''],
