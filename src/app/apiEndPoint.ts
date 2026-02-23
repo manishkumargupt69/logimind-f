@@ -647,7 +647,7 @@ export const VENDOR_PORTAL_ENDPOINTS = {
     GET_SCORED_RANKING: 'vendorPortal/scoreRating',
     GET_LIST_SUPPLIERS:'vendorPortal/list-trip-supplier',
     GET_DETAILS_SUPPLIERS: 'vendorPortal/details-trip-supplier',
-    SHOW_INTEREST_VEHICLE_BIDDING: 'vendorPortal/show-interest-vehicle-bidding', // dummy api need to change with actual
+    SHOW_INTEREST_VEHICLE_BIDDING: `trip/update-supplier-response`, // dummy api need to change with actual
 };
 export const ACTIVITY_MASTER_ENDPOINTS = {
     GET_ALL: 'task/search-task',
