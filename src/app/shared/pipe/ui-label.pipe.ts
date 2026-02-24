@@ -6,7 +6,7 @@ import { Pipe, PipeTransform } from '@angular/core';
   pure: false
 })
 export class UiLabelPipe implements PipeTransform {
-  transform(key: string): string {
+  transform(key: string, defaultLabel?: string): string {
     try {
       // First check currentUiLabels (language-specific)
       const currentLabels = localStorage.getItem('currentUiLabels');
@@ -41,13 +41,15 @@ export class UiLabelPipe implements PipeTransform {
         }
       }
 
-      // Final fallback - return label 
+      // ✅ Use provided defaultLabel if given, otherwise auto-format the key
+      if (defaultLabel) return defaultLabel;
+
       const fallback = key.split('.').pop()!;
       return fallback.charAt(0).toUpperCase() + fallback.slice(1);
       
     } catch (e) {
       console.error('UI Label pipe error:', e);
-      return key;
+      return defaultLabel ?? key;
     }
   }
 }
