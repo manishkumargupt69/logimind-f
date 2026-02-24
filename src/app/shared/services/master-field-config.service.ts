@@ -7,7 +7,7 @@ export class MasterFieldConfigService {
     if (master === 'country') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'code',
@@ -50,7 +50,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Additional Information',
+          group: 'group.additionalInformation',
           fields: [
             {
               name: 'currency',
@@ -1406,7 +1406,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Address Information',
+          group: 'group.addressInformation',
           fields: [
             {
               name: 'address1',
@@ -1500,7 +1500,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Tax & Registration',
+          group: 'group.taxInformation',
           fields: [
             {
               name: 'panNo',
@@ -2463,7 +2463,7 @@ export class MasterFieldConfigService {
     if (master === 'quickCode') {
       return [
         {
-          group: 'Code Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'codeType',
@@ -2549,7 +2549,7 @@ export class MasterFieldConfigService {
     if (master === 'financialYear') {
       return [
         {
-          group: 'Year Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'code',
@@ -2647,7 +2647,7 @@ export class MasterFieldConfigService {
     if (master === 'language') {
       return [
         {
-          group: 'Language Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -2713,7 +2713,7 @@ export class MasterFieldConfigService {
     if (master === 'processLevel') {
       return [
         {
-          group: 'Process Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'processScope',
@@ -2863,7 +2863,7 @@ export class MasterFieldConfigService {
     if (master === 'roleBasedDataSecurity') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'processId',
@@ -2971,7 +2971,7 @@ export class MasterFieldConfigService {
     if (master === 'systemLevel') {
       return [
         {
-          group: 'System Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'level',
@@ -3077,7 +3077,7 @@ export class MasterFieldConfigService {
     if (master === 'component') {
       return [
         {
-          group: 'Component Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'componentType',
@@ -3424,7 +3424,7 @@ export class MasterFieldConfigService {
     if (master === 'role') {
       return [
         {
-          group: 'Role Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'roleName',
@@ -3466,7 +3466,7 @@ export class MasterFieldConfigService {
     if (master === 'roleComponent') {
       return [
         {
-          group: 'Role Component Mapping',
+          group: 'group.roleComponentInformation',
           fields: [
             {
               name: 'roleId',
@@ -3527,7 +3527,7 @@ export class MasterFieldConfigService {
     if (master === 'article') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'articleCategoryId',
@@ -3690,7 +3690,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Dimensions',
+          group: 'group.dimension',
           fields: [
             {
               name: 'dimensionLength',
@@ -3795,7 +3795,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Volume & Units',
+          group: 'group.volume',
           fields: [
             {
               name: 'volumeWithoutPacking',
@@ -3879,7 +3879,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Other Information',
+          group: 'group.otherInformation',
           fields: [
             {
               name: 'deinstallationRequired',
@@ -4144,7 +4144,7 @@ export class MasterFieldConfigService {
     if (master === 'item') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'goodsServiceId',
@@ -4563,7 +4563,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Maintenance Details',
+          group: 'group.maintenanceDetail',
           fields: [
             {
               name: 'workGroupId',
@@ -4693,7 +4693,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Classification & Control',
+          group: 'group.classificationDetails',
           fields: [
             {
               name: 'hsnSacCodeId',
@@ -4762,7 +4762,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Inventory Details',
+          group: 'group.inventoryDetails',
           fields: [
             {
               name: 'fsnCategoryId',
@@ -4921,7 +4921,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Pricing & Costing',
+          group: 'group.pricingAndCosting',
           fields: [
             {
               name: 'purchasePrice',
@@ -5048,7 +5048,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Asset Information',
+          group: 'group.assetInformation',
           fields: [
             {
               name: 'assetTypeId',
@@ -5368,7 +5368,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Weight',
+          group: 'group.weight',
           fields: [
             {
               name: 'tareWeight',
@@ -5428,7 +5428,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Volume',
+          group: 'group.volume',
           fields: [
             {
               name: 'internalVolume',
@@ -5473,7 +5473,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'External Dimensions',
+          group: 'group.externalDimension',
           fields: [
             {
               name: 'externalLength',
@@ -5553,7 +5553,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Internal Dimensions',
+          group: 'group.internalDimension',
           fields: [
             {
               name: 'internalLength',
@@ -5847,7 +5847,7 @@ export class MasterFieldConfigService {
     if (master === 'defaultComponent') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'action',
@@ -5901,7 +5901,7 @@ export class MasterFieldConfigService {
     if (master === 'branch') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'branchName',
@@ -6017,7 +6017,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Address Information',
+          group: 'group.addressInformation',
           fields: [
             {
               name: 'branchAddress1',
@@ -6144,7 +6144,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Geographic Information',
+          group: 'group.geographicalInformation',
           fields: [
             {
               name: 'latitude',
@@ -6207,7 +6207,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Contact Information',
+          group: 'group.contactInformation',
           fields: [
             {
               name: 'contactPerson',
@@ -6389,7 +6389,7 @@ export class MasterFieldConfigService {
     if (master === 'ship-point') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -6521,7 +6521,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Address Information',
+          group: 'group.addressInformation',
           fields: [
             {
               name: 'address1',
@@ -6688,7 +6688,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Geographic Information',
+          group: 'group.geographicInformation',
           fields: [
             {
               name: 'latitude',
@@ -6728,7 +6728,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Contact Information',
+          group: 'group.contactInformation',
           fields: [
             {
               name: 'contactPerson',
@@ -6800,7 +6800,7 @@ export class MasterFieldConfigService {
     if (master === 'customer') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -7288,7 +7288,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Address Information',
+          group: 'group.addressInformation',
           fields: [
             {
               name: 'address1',
@@ -7443,7 +7443,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Tax & Registration',
+          group: 'group.taxInformation',
           fields: [
             // {
             //   name: 'gstRegistered',
@@ -7866,7 +7866,7 @@ export class MasterFieldConfigService {
     if (master === 'customerContract') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'contractName',
@@ -8575,7 +8575,7 @@ export class MasterFieldConfigService {
     if (master === 'vendor') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -8739,7 +8739,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Address Details',
+          group: 'group.addressInformation',
           fields: [
             {
               name: 'address1',
@@ -8893,7 +8893,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Details',
+          group: 'group.details',
           fields: [
             {
               name: 'panVerified',
@@ -9232,7 +9232,7 @@ export class MasterFieldConfigService {
     if (master === 'equipment') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -9280,7 +9280,7 @@ export class MasterFieldConfigService {
     if (master === 'consignor-consignee') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -9507,7 +9507,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Contact Person Detail',
+          group: 'group.contactPersonDetails',
           fields: [
             {
               name: 'contactPerson',
@@ -9579,7 +9579,7 @@ export class MasterFieldConfigService {
     if (master === 'payment-terms') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -9648,7 +9648,7 @@ export class MasterFieldConfigService {
     if (master === 'material') {
       return [
         {
-          group: 'Material Details',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'materialName',
@@ -9742,7 +9742,7 @@ export class MasterFieldConfigService {
     if (master === 'stationary') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'bookName',
@@ -9881,7 +9881,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Numbering & Format',
+          group: 'group.numberingDetails',
           fields: [
             {
               name: 'prefix',
@@ -9960,7 +9960,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Validity Period',
+          group: 'group.validityPeriod',
           fields: [
             {
               name: 'startDate',
@@ -9997,7 +9997,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Status',
+          group: 'group.status',
           fields: [
             {
               name: 'statusId',
@@ -10026,450 +10026,10 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'service-network') {
-      return [
-        {
-          group: 'Basic Route Details',
-          fields: [
-            {
-              name: 'name',
-              label: 'Network Name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                template: '{{fromGeoName}} to {{toGeoName}} - {{serviceId}}-{{subServiceId}}',
-                validations: { required: true },
-                errorMessages: { required: 'Service Name is required' }
-              },
-              placeholder: 'e.g. Delhi-Mumbai Express'
-
-            },
-            {
-              name: 'geoType',
-              label: 'Geo Type',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'From geo type is required'
-                }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              },
-              placeholder: 'Select geo type',
-              syncKey: 'fromGeoType',
-
-            },
-            {
-              name: 'fromGeoName',
-              label: 'From Location ',
-              colClass: 'col-span-3',
-              config: {
-                editable: true,
-                type: 'select',
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'From geo name is required'
-                },
-              },
-              syncKey: 'fromGeoName',
-
-              placeholder: 'Enter from location',
-              options: {
-                type: 'dependent',
-                parentField: 'geoType',
-                // Dynamic endpoints based on geo type selection
-                dynamicEndpoints: {
-                  'State': {
-                    endpoint: 'state/search-state',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'City': {
-                    endpoint: 'city/search-city',
-                    optionLabel: 'name',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'name',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'District': {
-                    endpoint: 'district/search-district',
-                    optionLabel: 'name',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'name',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'Country': {
-                    endpoint: 'country/search-country',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'Suburb': {
-                    endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'Subzone': {
-                    endpoint: 'subzone/search-subZone',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'Zone': {
-                    endpoint: 'zone/search-zone',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'Region': {
-                    endpoint: 'region/search-region',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    },
-                  },
-                  'Postalcode': {
-                    endpoint: 'postalCode/search-postalCode',
-                    responseTransform: (response: any) => {
-                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                      return areas.sort((a: { code: string }, b: { code: string }) =>
-                        a.code.localeCompare(b.code)
-                      );
-                    },
-                    optionLabel: 'code',
-                    optionValue: 'id',
-                    payload: {
-                      include: { area: true }
-                    },
-                  }
-                }
-              },
-            },
-            {
-              name: 'toGeoName',
-              label: 'To Location ',
-              colClass: 'col-span-3',
-              cantSame: "fromGeoName",
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'To geo name is required',
-                  cantSame: 'from and to location cant be same'
-                }
-              },
-
-              placeholder: 'Enter to location',
-              options: {
-                type: 'dependent',
-                parentField: 'geoType',
-                // Dynamic endpoints based on geo type selection
-                dynamicEndpoints: {
-                  'State': {
-                    endpoint: 'state/search-state',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'City': {
-                    endpoint: 'city/search-city',
-                    optionLabel: 'name',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'name',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'District': {
-                    endpoint: 'district/search-district',
-                    optionLabel: 'name',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'name',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'Country': {
-                    endpoint: 'country/search-country',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'Suburb': {
-                    endpoint: 'Suburb/search-Suburb',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'Subzone': {
-                    endpoint: 'subzone/search-subZone',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'Zone': {
-                    endpoint: 'zone/search-zone',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'Region': {
-                    endpoint: 'region/search-region',
-                    optionLabel: 'nameCode',
-                    optionValue: 'name',
-                    payload: {
-                      sortBy: 'nameCode',
-                      sortOrder: 'asc'
-                    }
-                  },
-                  'Postalcode': {
-                    endpoint: 'postalCode/search-postalCode',
-                    responseTransform: (response: any) => {
-                      const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                      return areas.sort((a: { code: string }, b: { code: string }) =>
-                        a.code.localeCompare(b.code)
-                      );
-                    },
-                    optionLabel: 'code',
-                    optionValue: 'id',
-                    payload: {
-                      include: { area: true }
-                    },
-                  }
-                }
-              },
-            },
-            {
-              name: 'serviceId',
-              label: 'Main Service',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Service is required' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'service/search-service',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select main service'
-            },
-            {
-              name: 'subServiceId',
-              label: 'Sub Service',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              options: {
-                type: 'dependent',
-                endpoint: 'subService/search-subService',
-                parentField: 'serviceId',
-                parentKey: 'serviceMasterId',
-                payload: { sortBy: 'name', sortOrder: 'asc' },
-                optionLabel: 'name',
-                optionValue: 'id'
-              },
-              placeholder: 'Select sub service '
-            },
-            {
-              name: 'network',
-              label: 'Transport Legs',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'At least one leg is required' },
-                tabular: {
-                  columns: [
-                    {
-                      name: 'routeId',
-                      label: 'Route',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: { required: true },
-                        errorMessages: { required: 'Route is required' }
-                      },
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'transportRoute/search-transport',
-                        payload: {
-                          sortBy: 'name',
-                          sortOrder: 'asc'
-                        },
-                        optionLabel: 'name',
-                        optionValue: 'id',
-                        responseKey: 'transports'
-                      },
-                      placeholder: 'Select route',
-                      linkKey: 'route'
-                    },
-                    {
-                      name: 'from',
-                      label: 'From  ',
-                      colClass: 'col-span-3',
-                      type: 'text',
-                      linkedTo: 'route',
-                      linkedField: 'fromGeoName',
-                      config: {
-                        editable: false,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'From geo name is required'
-                        },
-                      },
-                      placeholder: 'Enter from location',
-                      options: {
-                        type: 'dependent',
-                        parentField: 'fromGeoType',
-                      },
-                    },
-                    {
-                      name: 'to',
-                      label: 'To  ',
-                      colClass: 'col-span-3',
-                      cantSame: "fromGeoName",
-                      type: 'text',
-                      linkedTo: 'route',
-                      linkedField: 'toGeoName',
-                      config: {
-                        editable: false,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'To geo name is required',
-                          cantSame: 'from and to location cant be same'
-                        }
-                      },
-                      placeholder: 'Enter to location',
-                      options: {
-                        type: 'dependent',
-                        parentField: 'fromGeoType',
-                      },
-                    },
-                    {
-                      name: 'mode',
-                      label: 'Mode of Transport',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Mode of Transport is required'
-                        }
-                      },
-                      placeholder: 'Select Mode of Transport',
-                      options: {
-                        type: 'dynamic',
-                        payload: {
-                          filters: { codeType: 'TransportModeId' },
-                          sortBy: 'codeValue',
-                          sortOrder: 'asc'
-                        },
-                        endpoint: 'quick/search-generalCode',
-                        optionLabel: 'codeValue',
-                        optionValue: 'codeValue'
-                      }
-                    },
-                    {
-                      name: 'transitTime',
-                      label: 'Transit Time (hrs)',
-                      type: 'number',
-                      placeholder: 'e.g. 5',
-                      linkedTo: 'route',
-                      linkedField: 't_hrs',
-                      config: {
-                        editable: false,
-                        validations: { required: true, min: 0 },
-                        errorMessages: {
-                          required: 'Transit time is required',
-                          min: 'Must be ≥ 0'
-                        }
-                      }
-                    }
-                  ],
-                  defaultData: [],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true
-                }
-              }
-            }
-          ]
-        }
-      ];
-    }
     if (master === 'billing-party') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -10604,7 +10164,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Contact Information',
+          group: 'group.contactInformation',
           fields: [
             {
               name: 'contactPerson',
@@ -10675,7 +10235,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Address Information',
+          group: 'group.addressInformation',
           fields: [
             {
               name: 'address1',
@@ -10808,7 +10368,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Tax Information',
+          group: 'group.taxInformation',
           fields: [
             {
               name: 'gstRegistered',
@@ -10899,7 +10459,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Billing Configuration',
+          group: 'group.billingConfiguration',
           fields: [
             {
               name: 'billSeries',
@@ -11014,7 +10574,7 @@ export class MasterFieldConfigService {
     if (master === 'prefix') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'typeId',
@@ -11207,7 +10767,7 @@ export class MasterFieldConfigService {
     if (master === 'vehicle-type') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'vehicleType',
@@ -11310,7 +10870,7 @@ export class MasterFieldConfigService {
     if (master === 'driver') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -11405,7 +10965,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'License Details',
+          group: 'group.licenseDetails',
           fields: [
             {
               name: 'licenseNumber',
@@ -11490,15 +11050,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: "^[A-Z]{2}[0-9]{1,2}$"
                 },
                 errorMessages: {
                   required: 'License authority is required',
-                  pattern: 'Enter a valid license authority (e.g. DL02, HR01)'
                 }
               },
               placeholder: 'Enter License Authority',
-              specialCase: ',',
+              specialCase: ',-.;:"/_\|',
               transformType: 'uppercaseWithNumbers',
               showWhen: { field: 'licenseVerified', value: true }
             },
@@ -11524,7 +11082,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Permanent Address Details',
+          group: 'group.permanentAddressDetails',
           fields: [
             {
               name: 'permAddressLine1',
@@ -11652,7 +11210,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Temporary Address Details',
+          group: 'group.temporaryAddressDetails',
           fields: [
             {
               name: 'tempAddressLine1',
@@ -11780,7 +11338,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: "Reference Details",
+          group: "group.referenceDetails",
           fields: [
             {
               name: "reference1Name",
@@ -11978,7 +11536,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Employment Details',
+          group: 'group.employmentDetails',
           fields: [
             {
               name: 'prevCompanyName',
@@ -12075,7 +11633,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Gurantor Details',
+          group: 'group.guarantorDetails',
           fields: [
             {
               name: 'guarantorName',
@@ -12135,7 +11693,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Assignment',
+          group: 'group.assignment',
           fields: [
             {
               name: 'statusId',
@@ -12182,7 +11740,7 @@ export class MasterFieldConfigService {
     if (master === 'vehicle') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'vehicleNumber',
@@ -12857,7 +12415,7 @@ export class MasterFieldConfigService {
     if (master === 'instruction') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'instructionTypeId',
@@ -12924,7 +12482,7 @@ export class MasterFieldConfigService {
     if (master === 'itemGroup') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'itemGroupName',
@@ -12965,7 +12523,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Additional Information',
+          group: 'group.additionalInformation',
           fields: [
             {
               name: 'departmentId',
@@ -13001,7 +12559,7 @@ export class MasterFieldConfigService {
     if (master === 'itemSubGroup') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'itemSubGroupName',
@@ -13121,7 +12679,7 @@ export class MasterFieldConfigService {
     if (master === 'department') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'hodId',
@@ -13193,7 +12751,7 @@ export class MasterFieldConfigService {
     if (master === 'PR') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'prDate',
@@ -13520,7 +13078,7 @@ export class MasterFieldConfigService {
     if (master === 'rfq') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'rfqDate',
@@ -13928,7 +13486,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Contact Person Details',
+          group: 'group.contactPersonDetails',
           fields: [
             {
               name: 'rfqContactName',
@@ -14000,7 +13558,7 @@ export class MasterFieldConfigService {
     if (master === 'istnDispatch') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'fromLocationId',
@@ -14097,7 +13655,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Dates & Remarks',
+          group: 'group.dateAndRemarks',
           fields: [
             {
               name: 'stockTransferDate',
@@ -14360,7 +13918,7 @@ export class MasterFieldConfigService {
     if (master === 'account-head') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'headName',
@@ -14407,7 +13965,7 @@ export class MasterFieldConfigService {
     if (master === 'account-group') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'accountHeadId',
@@ -14478,7 +14036,7 @@ export class MasterFieldConfigService {
     if (master === 'account-sub-group') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'accountHeadId',
@@ -14552,7 +14110,7 @@ export class MasterFieldConfigService {
     if (master === 'account') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'accountHeadId',
@@ -14836,7 +14394,7 @@ export class MasterFieldConfigService {
     if (master === 'store') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'storeName',
@@ -14929,7 +14487,7 @@ export class MasterFieldConfigService {
     if (master === 'workEngine') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'documentTypeId',
@@ -15066,7 +14624,7 @@ export class MasterFieldConfigService {
     if (master === 'po') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'poDate',
@@ -15614,7 +15172,7 @@ export class MasterFieldConfigService {
     if (master === 'baytransfer') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'hubName',
@@ -15686,7 +15244,7 @@ export class MasterFieldConfigService {
     if (master === 'onHand') {
       return [
         {
-          group: 'Item Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'itemId',
@@ -15886,7 +15444,7 @@ export class MasterFieldConfigService {
     if (master === 'trip') {
       return [
         {
-          group: 'Trip Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'tripNumber',
@@ -16081,7 +15639,7 @@ export class MasterFieldConfigService {
     if (master === 'oda') {
       return [
         {
-          group: 'System Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'zoneTypeId',
@@ -16263,7 +15821,7 @@ export class MasterFieldConfigService {
     if (master === 'codeType') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'key',
@@ -16310,7 +15868,7 @@ export class MasterFieldConfigService {
     if (master === 'fleet Traffic') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'branchId',
@@ -16403,7 +15961,7 @@ export class MasterFieldConfigService {
     if (master === 'HSN Code') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'hsnSacCode',
@@ -16461,7 +16019,7 @@ export class MasterFieldConfigService {
     if (master === 'employee') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'firstName',
@@ -16697,7 +16255,7 @@ export class MasterFieldConfigService {
       if (master === 'dailyFuelRate') {
         return [
           {
-            group: 'Basic Information',
+            group: 'group.basicInformation',
             fields: [
               {
                 name: 'Date',
@@ -16821,7 +16379,7 @@ export class MasterFieldConfigService {
     if (master === 'tripAdvanceBudgetMatrix') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'effectiveDateFrom',
@@ -17133,7 +16691,7 @@ export class MasterFieldConfigService {
     if (master === 'carrier') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'name',
@@ -17183,7 +16741,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Contact Information',
+          group: 'group.contactInformation',
           fields: [
             {
               name: 'contactPerson',
@@ -17274,7 +16832,7 @@ export class MasterFieldConfigService {
     if (master === 'schedule') {
       return [
         {
-          group: 'Transport Details',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'transportModeId',
@@ -17438,7 +16996,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Capacity Information',
+          group: 'group.capacityInformation',
           fields: [
             {
               name: 'capacity',
@@ -17531,7 +17089,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Schedule Days',
+          group: 'group.scheduleDays',
           fields: [
             {
               name: 'monday',
@@ -17599,7 +17157,7 @@ export class MasterFieldConfigService {
           ]
         },
         {
-          group: 'Route & Timing',
+          group: 'group.routeAndTiming',
           fields: [
             {
               name: 'fromShipPointId',
@@ -17704,7 +17262,7 @@ export class MasterFieldConfigService {
     if (master === 'application') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'applicationName',
@@ -17851,7 +17409,7 @@ export class MasterFieldConfigService {
     if (master === 'sub-process') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'departmentId',
@@ -18126,7 +17684,7 @@ export class MasterFieldConfigService {
     if (master === 'status') {
       return [
         {
-          group: 'Status Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'docTypeId',
@@ -18207,7 +17765,7 @@ export class MasterFieldConfigService {
     if (master === 'api') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'moduleName',
@@ -18898,7 +18456,7 @@ export class MasterFieldConfigService {
     if (master === 'problem-type') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'departmentId',
@@ -19041,7 +18599,7 @@ export class MasterFieldConfigService {
     if (master === 'vehicle-event') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'eventDate',
@@ -19124,7 +18682,7 @@ export class MasterFieldConfigService {
     if (master === 'transaction') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'processId',
@@ -19409,7 +18967,7 @@ export class MasterFieldConfigService {
     if (master === 'mapping') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'organizationType',
