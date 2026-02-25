@@ -38,30 +38,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'brStatusId', visible: true },
   { key: 'customerContractId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
-  {
-    key: 'transportSubService',
-    visible: true,
-    // Uncomment and configure condition as needed:
-    // condition: {
-    //   operator: 'OR',
-    //   rules: [
-    //     {
-    //       operator: 'AND',
-    //       rules: [
-    //         { field: 'transportServiceTypeId', operator: 'IN', value: ['LTL', 'FTL'] },
-    //         { field: 'brStatusId', operator: 'EQUALS', value: 'DELIVERED' }
-    //       ]
-    //     },
-    //     {
-    //       operator: 'OR',
-    //       rules: [
-    //         { field: 'quantity', operator: 'EQUALS', value: 7 },
-    //         { field: 'weight', operator: 'EQUALS', value: 8 }
-    //       ]
-    //     }
-    //   ]
-    // }
-  },
+  { key: 'transportSubService', visible: true },
   { key: 'bookingBranchId', visible: true },
   { key: 'servingBranchId', visible: true },
   { key: 'deliveryBranchId', visible: true },
@@ -124,23 +101,6 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'gcStatusId', visible: true },
 ];
 
-// ── Tab visibility rules ──────────────────────────────────────────────────────
-// Each entry maps to a stepper step. Set visible: false or add a condition
-// to conditionally hide an entire tab/step.
-//
-// Example — hide Charges tab unless a customer contract is selected:
-// {
-//   key: 'tab_charges',
-//   configType: 'tab',
-//   visible: true,
-//   condition: {
-//     operator: 'AND',
-//     rules: [
-//       { field: 'customerContractId', operator: 'NOT_EQUALS', value: '' },
-//       { field: 'customerContractId', operator: 'NOT_EQUALS', value: null }
-//     ]
-//   }
-// }
 export const BOOKING_FORM_TAB_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'tab_basic_info',     configType: 'tab', visible: true },
   { key: 'tab_article_list',   configType: 'tab', visible: true },
