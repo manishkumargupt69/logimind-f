@@ -50,6 +50,7 @@ import { cnManagementService } from '../../operations/cn-management/services/cn-
 interface StepItem {
   label: string;
   command: () => void;
+  tabKey?: string;
 }
 interface ServiceOption {
   label: string;
@@ -124,7 +125,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     getShippoints: 'shipPoint/search-shipPoint',
     getRoleBasedDataSecurity: 'roleBaseDataSecurity/search-role-base-data-security',
     fetchRates: 'booking/contract-rate',
-    fetchInstructions: 'instruction/search-instruction'
+    fetchInstructions: 'instruction/search-instruction',
+    fetchFormConfig:'formConfig/search-formConfig'
   }
   selectedSubService: any = null;
   selectedAllServices: any[] = [];
@@ -142,11 +144,201 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     chargeValue: false
   };
 
+
+
+  formControlOptionMap: Record<string, string> = {
+    // --- Step 1: Basic Information & Services ---
+    gcTypeId: "gcTypeOptions",
+    customerId: "customerOptions",
+    customerContractId: "customerContractOptions",
+    consignorId: "consignorOptions",
+    consigneeId: "consigneeOptions",
+    transportServiceTypeId: "transportServiceTypeOptions",
+    transportSubService: "transportSubServiceIdOptions",
+    riskCoverId: "riskCoverOptions",
+    servingBranchId: "servingBranchOptions",
+    deliveryBranchId: "deliveryBranchOptions",
+    
+    // --- Step 1: Additional Services Table ---
+    serviceId: "BookingServiceOptions",
+
+    // --- Step 2: Article Details ---
+    articleCategoryId: "articleCategoryOptions",
+    articleId: "articleTypeOptions",
+    articleLocationId: "articleLocationOptions",
+
+    // --- Step 3: Shipment Details ---
+    ghuid: "ghuOptions",
+    materialId: "containsOptions",
+    isHazardous: "hazardousOptions",
+
+    // --- Step 4: Charge Details ---
+    chargeTypeId: "chargeTypeOptions",
+    chargeable: "hazardousOptions",
+    rateBasisCodeId: "rateBasisCodeIdOptions",
+
+    // --- Step 5: Instructions ---
+    instructionType: "instructionOptions",
+    instructionName: "instructionNameOptions",
+
+    // --- Step 6: Invoice Details ---
+    eWaybill: "eWaybillOptions"
+  };
+
+  formConfigs: any[] = []; 
+
   docType: string | null = "BR";
 
   @Input() selectedData: any = null;
   @Input() fromPage: any = 'BR';
   @Input() isViewMode: boolean = false;
+
+
+  loadFormConfig(): void {
+    const endpoint = environment.baseUrl + this.endpoints.fetchFormConfig;
+    const payload = {
+      filters: { formName: 'BookingForm' },
+      page: 1,
+      limit: 100
+    };
+    this.commonFunctionService.postApi(endpoint, payload).subscribe({
+      next: (response: any) => {
+        this.formConfigs = response?.data?.data || [];
+      },
+      error: () => { this.formConfigs = []; }
+    });
+  }
+
+
+  // getDisplayValue(fieldKey: string): any {
+  //   const control = this.bookingForm?.get(fieldKey);
+  //   if (!control) return '';
+
+  //   const value = control.value;
+
+  //   const optionKey = this.formControlOptionMap[fieldKey];
+  //   if (!optionKey) return value; // no mapping → return as is
+
+  //   const options = (this as any)[optionKey] as Array<{ label: string; value: any }>;
+  //   if (!Array.isArray(options)) return value;
+
+  //   const match = options.find(opt => opt.value === value);
+
+  //   return match?.label ?? value; // return label else raw value
+  // }
+
+  getDisplayValue(fieldKey: string): any {
+    const control = this.bookingForm?.get(fieldKey);
+    if (!control) return '';
+
+    const value = control.value;
+
+    const optionKey = this.formControlOptionMap[fieldKey];
+    if (!optionKey) return value;
+
+    const options = (this as any)[optionKey] as Array<{ label: string; value: any }>;
+    if (!Array.isArray(options)) return value;
+
+    if (Array.isArray(value)) {
+      const labels = value.map(val => options.find(opt => opt.value === val)?.label ?? val);
+      return labels;
+    }
+    const match = options.find(opt => opt.value === value);
+    return match?.label ?? value;
+  }
+
+
+  private evaluateApiCondition(condition: any): boolean {
+    if (!condition) return true;
+
+    // New nested structure: { operator, conditions: [...] }
+    if (condition.operator && Array.isArray(condition.conditions)) {
+      const results = condition.conditions.map((c: any) => this.evaluateApiCondition(c));
+      return condition.operator === 'OR' ? results.some(Boolean) : results.every(Boolean);
+    }
+
+    // New nested structure: { operator, rules: [...] }
+    if (condition.operator && Array.isArray(condition.rules)) {
+      const results = condition.rules.map((c: any) => this.evaluateApiCondition(c));
+      return condition.operator === 'OR' ? results.some(Boolean) : results.every(Boolean);
+    }
+
+    // Leaf rule: { field/key, value, operator }
+    const fieldKey = condition.field || condition.key;
+    if (!fieldKey) return true;
+
+    let formValue = '';
+    if(this.formControlOptionMap[fieldKey]){
+      formValue=this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
+    }else{
+     formValue=this.bookingForm?.get(fieldKey)?.value;
+    }
+
+    const op = (condition.operator || 'EQUALS').toUpperCase();
+
+    switch (op) {
+      case 'EQUALS':
+        if (Array.isArray(formValue) && Array.isArray(condition.value)) {
+          return formValue.some(v => condition.value.includes(v));
+        }
+        if (Array.isArray(formValue)) {
+          return formValue.includes(condition.value);
+        }
+        if (Array.isArray(condition.value)) {
+          return condition.value.includes(formValue);
+        }
+        return formValue === condition.value;
+      case 'IN':
+        if (Array.isArray(formValue) && Array.isArray(condition.value)) {
+          return formValue.some(v => condition.value.includes(v));
+        }
+        if (Array.isArray(formValue)) {
+          return formValue.includes(condition.value);
+        }
+        return Array.isArray(condition.value) && condition.value.includes(formValue);
+
+      case 'NOT_EQUALS':
+        if (Array.isArray(formValue) && Array.isArray(condition.value)) {
+          return !formValue.some(v => condition.value.includes(v));
+        }
+        if (Array.isArray(formValue)) {
+          return !formValue.includes(condition.value);
+        }
+        if (Array.isArray(condition.value)) {
+          return !condition.value.includes(formValue);
+        }
+        return formValue !== condition.value;
+
+      case 'NOT_IN':
+        if (Array.isArray(formValue) && Array.isArray(condition.value)) {
+          return !formValue.some(v => condition.value.includes(v));
+        }
+        if (Array.isArray(formValue)) {
+          return !formValue.includes(condition.value);
+        }
+        return Array.isArray(condition.value) && !condition.value.includes(formValue);
+
+      default:
+        return true;
+    }
+  }
+
+
+  isTabVisible(tabKey: string): boolean {
+    const tabConfigs = this.formConfigs.filter(
+      c => c.configType === 'tab' && c.tabKey === tabKey
+    );
+    if (!tabConfigs.length) return true; // no config = always visible
+
+    return tabConfigs.every(config => {
+      if (!config.condition) return config.visible !== false;
+      return this.evaluateApiCondition(config.condition) ? config.visible !== false : true;
+    });
+  }
+
+  get visibleStepsCount(): number {
+    return this.steps.filter(s => this.isTabVisible(s.tabKey || '')).length;
+  }
 
   // Controls visibility of shipment form  /**
   /**
@@ -245,16 +437,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Steps configuration
   steps: StepItem[] = [
-    { label: 'Basic Info', command: () => this.goToStep(1) },
-    { label: 'Article List', command: () => this.goToStep(2) },
-    { label: 'Goods Info', command: () => this.goToStep(3) },
-    { label: 'Charges', command: () => this.goToStep(4) },
-    { label: 'Instructions', command: () => this.goToStep(5) },
-    { label: 'Invoice', command: () => this.goToStep(6) },
-    { label: 'Documents', command: () => this.goToStep(7) },
-    { label: 'Booking Execution Plan', command: () => this.goToStep(8) },
-    { label: 'Review', command: () => this.goToStep(9) }
-  ];
+  { label: 'Basic Info', command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+  { label: 'Article List', command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+  { label: 'Goods Info', command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+  { label: 'Charges', command: () => this.goToStep(4), tabKey: 'tab_charges' },
+  { label: 'Instructions', command: () => this.goToStep(5), tabKey: 'tab_instructions' },
+  { label: 'Invoice', command: () => this.goToStep(6), tabKey: 'tab_invoice' },
+  { label: 'Documents', command: () => this.goToStep(7), tabKey: 'tab_documents' },
+  { label: 'Booking Execution Plan', command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
+  { label: 'Review', command: () => this.goToStep(9), tabKey: 'tab_review' }
+];
 
   // Dropdown options
   gcTypeOptions: any[] = [];
@@ -841,6 +1033,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   isFieldVisible(fieldKey: string): boolean {
+
+    // Check API-driven field configs
+    // const apiFieldConfigs = this.formConfigs.filter(
+    //   c => (c.configType === 'field' || !c.configType) && c.key === fieldKey
+    // );
+    // for (const apiConfig of apiFieldConfigs) {
+    //   if (apiConfig.condition && !this.evaluateApiCondition(apiConfig.condition)) {
+    //     return apiConfig.visible !== false ? false : true;
+    //   }
+    //   if (apiConfig.visible === false) return false;
+    // }
+
     const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
     if (!config) return true;
     if (config.visible === false) return false;
@@ -976,6 +1180,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Check for edit mode from query parameters
+    this.loadFormConfig();
     this.loadRoleBasedSecuTypeOptions();
     this.loadInstructionTypeOptions();
     this.route.queryParams.subscribe(params => {
