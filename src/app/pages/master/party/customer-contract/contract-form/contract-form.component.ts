@@ -34,6 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import * as ExcelJS from 'exceljs';
 
 export interface ExcelRow {
   raw: any;
@@ -50,33 +51,33 @@ export interface ExcelRow {
 // ── Typed API result shapes ───────────────────────────────────────────────────
 interface TransportValidationResult {
   _rowIndex: number;
-  service?: string;             serviceId?: string | null;
-  subService?: string;          subServiceId?: string | null;
-  materialType?: string;        materialTypeId?: string | null;
-  vehicleType?: string;         vehicleTypeId?: string | null;
+  service?: string; serviceId?: string | null;
+  subService?: string; subServiceId?: string | null;
+  materialType?: string; materialTypeId?: string | null;
+  vehicleType?: string; vehicleTypeId?: string | null;
   geoType?: string;             // no geoTypeId in response — geoType is used as-is
-  fromGeoName?: string;         fromGeoNameId?: string | null;
+  fromGeoName?: string; fromGeoNameId?: string | null;
   fromDeliveryZone?: string;    // auto-resolved by backend — returned as string, no ID
-  toGeoName?: string;           toGeoNameId?: string | null;
+  toGeoName?: string; toGeoNameId?: string | null;
   toDeliveryZone?: string;      // auto-resolved by backend — returned as string, no ID
-  transitUom?: string;          transitUomId?: string | null;
-  chargeType?: string;          chargeTypeId?: string | null;
-  rateBasis?: string;           rateBasisId?: string | null;
-  incrementBase?: string;       incrementBaseId?: string | null;
+  transitUom?: string; transitUomId?: string | null;
+  chargeType?: string; chargeTypeId?: string | null;
+  rateBasis?: string; rateBasisId?: string | null;
+  incrementBase?: string; incrementBaseId?: string | null;
   includingChargeType?: string; includingChargeTypeIds?: (string | null)[] | null;
 }
 
 interface NtValidationResult {
   _rowIndex: number;
-  service?: string;             serviceId?: string | null;
-  subService?: string;          subServiceId?: string | null;
-  materialType?: string;        materialTypeId?: string | null;
+  service?: string; serviceId?: string | null;
+  subService?: string; subServiceId?: string | null;
+  materialType?: string; materialTypeId?: string | null;
   geoType?: string;             // no geoTypeId in response — geoType is used as-is
-  GeoName?: string;             GeoNameId?: string | null;
+  GeoName?: string; GeoNameId?: string | null;
   deliveryZone?: string;        // auto-resolved by backend — returned as string, no ID
-  chargeType?: string;          chargeTypeId?: string | null;
-  rateBasis?: string;           rateBasisId?: string | null;
-  incrementBase?: string;       incrementBaseId?: string | null;
+  chargeType?: string; chargeTypeId?: string | null;
+  rateBasis?: string; rateBasisId?: string | null;
+  incrementBase?: string; incrementBaseId?: string | null;
   includingChargeType?: string; includingChargeTypeIds?: (string | null)[] | null;
 }
 
@@ -125,6 +126,7 @@ export class ContractFormComponent implements OnInit {
   chargeTypeOptions: any[] = [];
   serviceIdOptions: any[] = [];
   subServiceIdOptions: any[] = [];
+  subServiceLov: any[] = [];
   ntSubServiceIdOptions: any[] = [];
   allSubServices: any[] = [];
   allGeoNames: any[] = [];
@@ -428,6 +430,7 @@ export class ContractFormComponent implements OnInit {
     this.loadTransitUom();
     this.loadZoneTypes();
     this.setupChargeTypeValidation();
+    this.loadSubServiceLov();
 
     this.http.post<any>(
       environment.baseUrl + 'quick/search-generalCode',
@@ -961,6 +964,11 @@ export class ContractFormComponent implements OnInit {
     if (event?.filter) payload.filters = { ...payload.filters, odaName: event.filter };
     this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
+  loadSubServiceLov() {
+    const payload = { sortBy: 'name', sortOrder: 'asc' };
+    this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+      .subscribe((res: any) => { this.subServiceLov = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
+  }
 
   private loadDeliveryZoneOdaOptions(payload: any, type: string = ''): void {
     if (!payload) return;
@@ -1131,7 +1139,7 @@ export class ContractFormComponent implements OnInit {
       ...rc,
       subServiceId: null,
       startDate: this.convertToDate(rc.startDate),
-      endDate:   this.convertToDate(rc.endDate),
+      endDate: this.convertToDate(rc.endDate),
     });
     this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
     this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
@@ -1191,7 +1199,7 @@ export class ContractFormComponent implements OnInit {
       ...rc,
       subServiceId: null,
       startDate: this.convertToDate(rc.startDate),
-      endDate:   this.convertToDate(rc.endDate),
+      endDate: this.convertToDate(rc.endDate),
     });
     this.ntRateChartEditIndex = index;
     if (rc.serviceId) {
@@ -1361,89 +1369,254 @@ export class ContractFormComponent implements OnInit {
   // ─── Excel Upload Methods ─────────────────────────────────────────
 
   downloadTransportSample(): void {
-    import('xlsx').then(XLSX => {
-      const sampleData = [{
-        'Service*': 'Road Transport', 'Sub Service*': 'FTL', 'Material Type': 'General',
-        'Vehicle Type*': '20ft Container', 'Geo Type*': 'City',
-        'From Geo Name*': 'Mumbai', 'From Delivery Zone*': 'Normal',
-        'To Geo Name*': 'Delhi', 'To Delivery Zone*': 'Normal',
-        'KM*': 1400, 'Transit UOM*': 'Days', 'Transit Time*': 2,
-        'Start Date* (YYYY-MM-DD)': '2025-01-01', 'End Date* (YYYY-MM-DD)': '2025-12-31',
-        'Charge Type*': 'Freight Charge', 'Rate*': 50000, 'Rate Basis*': 'MT',
-        'Base Value*': 1000, 'Increment Rate*': 100, 'Increment Base': 'MT',
-        'Including Charge Type (comma separated)': 'Toll Charge,Fuel Charge'
-      }];
-      const ws = XLSX.utils.json_to_sheet(sampleData);
-      ws['!cols'] = Object.keys(sampleData[0]).map(() => ({ wch: 28 }));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Transport Rate Chart');
-      const instructionsData = [
-        { 'Column': 'Service*', 'Description': 'Required. Must match an existing Service name exactly.' },
-        { 'Column': 'Sub Service*', 'Description': 'Required. Must match an existing Sub Service name exactly.' },
-        { 'Column': 'Material Type', 'Description': 'Optional. Must match an existing Material Type name.' },
-        { 'Column': 'Vehicle Type*', 'Description': 'Required. Must match an existing Vehicle Type.' },
-        { 'Column': 'Geo Type*', 'Description': 'Required. E.g. City, State, Country, ShipPoint.' },
-        { 'Column': 'From Geo Name*', 'Description': 'Required. Name of the origin location.' },
-        { 'Column': 'From Delivery Zone*', 'Description': 'Required. E.g. Normal or specific zone name.' },
-        { 'Column': 'To Geo Name*', 'Description': 'Required. Name of the destination location.' },
-        { 'Column': 'To Delivery Zone*', 'Description': 'Required. E.g. Normal or specific zone name.' },
-        { 'Column': 'KM*', 'Description': 'Required. Numeric distance in kilometers.' },
-        { 'Column': 'Transit UOM*', 'Description': 'Required. Must match a time UOM option (e.g. Days, Hours).' },
-        { 'Column': 'Transit Time*', 'Description': 'Required. Whole number (integer).' },
-        { 'Column': 'Start Date* (YYYY-MM-DD)', 'Description': 'Required. Format: YYYY-MM-DD' },
-        { 'Column': 'End Date* (YYYY-MM-DD)', 'Description': 'Required. Format: YYYY-MM-DD. Must be after Start Date.' },
-        { 'Column': 'Charge Type*', 'Description': 'Required. Must match an existing Charge Type name.' },
-        { 'Column': 'Rate*', 'Description': 'Required. Numeric freight rate.' },
-        { 'Column': 'Rate Basis*', 'Description': 'Required. Must match a weight UOM (e.g. MT, KG).' },
-        { 'Column': 'Base Value*', 'Description': 'Required. Numeric base value.' },
-        { 'Column': 'Increment Rate*', 'Description': 'Required. Numeric increment rate.' },
-        { 'Column': 'Increment Base', 'Description': 'Optional (required if Increment Rate > 0). Must match weight UOM.' },
-        { 'Column': 'Including Charge Type (comma separated)', 'Description': 'Optional. Comma-separated charge type names. Cannot include the same as Charge Type.' },
-      ];
-      const wsInstr = XLSX.utils.json_to_sheet(instructionsData);
-      wsInstr['!cols'] = [{ wch: 38 }, { wch: 65 }];
-      XLSX.utils.book_append_sheet(wb, wsInstr, 'Instructions');
-      XLSX.writeFile(wb, 'transport_rate_chart_sample.xlsx');
+    // ExcelJS implementation for styled Excel
+    const workbook = new ExcelJS.Workbook();
+
+    // Transport Rate Chart Sheet
+    const transportSheet = workbook.addWorksheet('Transport Rate Chart');
+    const transportHeaders = [
+      'Service*', 'Sub Service*', 'Material Type', 'Vehicle Type*', 'Geo Type*',
+      'From Geo Name*', 'To Geo Name*', 'KM*', 'Transit UOM*', 'Transit Time*',
+      'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)', 'Charge Type*', 'Rate*',
+      'Rate Basis*', 'Base Value*', 'Increment Rate*', 'Increment Base', 'Including Charge Type (comma separated)'
+    ];
+    transportSheet.addRow(transportHeaders);
+    const sampleRow = [
+      'Road Transport', 'FTL', 'General', '20ft Container', 'City',
+      'Mumbai', 'Delhi', 1400, 'Days', 2,
+      '2025-01-01', '2025-12-31', 'Freight Charge', 50000, 'MT',
+      1000, 100, 'MT', 'Toll Charge,Fuel Charge'
+    ];
+    transportSheet.addRow(sampleRow);
+    // Style header
+    transportSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFDDEBF7' }
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    transportSheet.columns.forEach(col => col.width = 22);
+
+    // Instructions Sheet
+    const instructionsSheet = workbook.addWorksheet('Instructions');
+    const instructionsData = [
+      ['Column', 'Description'],
+      ['Service*', 'Required. Must match an existing Service name exactly.'],
+      ['Sub Service*', 'Required. Must match an existing Sub Service name exactly.'],
+      ['Material Type', 'Optional. Must match an existing Material Type name.'],
+      ['Vehicle Type*', 'Required. Must match an existing Vehicle Type.'],
+      ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
+      ['From Geo Name*', 'Required. Name of the origin location.'],
+      ['From Delivery Zone*', 'Required. E.g. Normal or specific zone name.'],
+      ['To Geo Name*', 'Required. Name of the destination location.'],
+      ['To Delivery Zone*', 'Required. E.g. Normal or specific zone name.'],
+      ['KM*', 'Required. Numeric distance in kilometers.'],
+      ['Transit UOM*', 'Required. Must match a time UOM option (e.g. Days, Hours).'],
+      ['Transit Time*', 'Required. Whole number (integer).'],
+      ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
+      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be after Start Date.'],
+      ['Charge Type*', 'Required. Must match an existing Charge Type name.'],
+      ['Rate*', 'Required. Numeric freight rate.'],
+      ['Rate Basis*', 'Required. Must match a weight UOM (e.g. MT, KG).'],
+      ['Base Value*', 'Required. Numeric base value.'],
+      ['Increment Rate*', 'Required. Numeric increment rate.'],
+      ['Increment Base', 'Optional (required if Increment Rate > 0). Must match weight UOM.'],
+      ['Including Charge Type (comma separated)', 'Optional. Comma-separated charge type names. Cannot include the same as Charge Type.']
+    ];
+    instructionsSheet.addRows(instructionsData);
+    // Style header
+    instructionsSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFFFF2CC' }
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    instructionsSheet.columns.forEach(col => col.width = 38);
+
+    // LOV Sheet
+    const lovSheet = workbook.addWorksheet('LOV');
+    const lovHeaders = [
+      'Service', 'Sub Service', 'Material Type', 'Vehicle Type', 'Geo Type', 'Transit UOM', 'Charge Type', 'Rate Basis'
+    ];
+    lovSheet.addRow(lovHeaders);
+    const maxLen = Math.max(
+      this.serviceIdOptions.length,
+      this.subServiceLov.length,
+      this.materialTypes.length,
+      this.vehicleTypes.length,
+      this.geoTypeOptions.length,
+      this.transitUom.length,
+      this.chargeTypeOptions.length,
+      this.rateBasisCodeOptions.length
+    );
+    for (let i = 0; i < maxLen; i++) {
+      lovSheet.addRow([
+        this.serviceIdOptions[i]?.label || '',
+        this.subServiceLov[i]?.label || '',
+        this.materialTypes[i]?.label || '',
+        this.vehicleTypes[i]?.label || '',
+        this.geoTypeOptions[i]?.label || '',
+        this.transitUom[i]?.label || '',
+        this.chargeTypeOptions[i]?.label || '',
+        this.rateBasisCodeOptions[i]?.label || ''
+      ]);
+    }
+    // Style header
+    lovSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFD9EAD3' }
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    lovSheet.columns.forEach(col => col.width = 28);
+
+    // Download
+    workbook.xlsx.writeBuffer().then(buffer => {
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'transport_rate_chart_sample.xlsx';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 500);
     });
   }
 
   downloadNtSample(): void {
-    import('xlsx').then(XLSX => {
-      const sampleData = [{
-        'Service*': 'Warehousing', 'Sub Service*': 'Storage', 'Material Type': 'General',
-        'Geo Type*': 'City', 'Geo Name*': 'Mumbai', 'Delivery Zone*': 'Normal',
-        'Start Date* (YYYY-MM-DD)': '2025-01-01', 'End Date* (YYYY-MM-DD)': '2025-12-31',
-        'Charge Type*': 'Storage Charge', 'Rate*': 5000, 'Rate Basis*': 'MT',
-        'Base Value*': 100, 'Increment Rate*': 10, 'Increment Base': 'MT',
-        'Including Charge Type (comma separated)': ''
-      }];
-      const ws = XLSX.utils.json_to_sheet(sampleData);
-      ws['!cols'] = Object.keys(sampleData[0]).map(() => ({ wch: 28 }));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'NT Rate Chart');
-      const instructionsData = [
-        { 'Column': 'Service*', 'Description': 'Required. Must match an existing Service name exactly.' },
-        { 'Column': 'Sub Service*', 'Description': 'Required. Must match an existing Sub Service name exactly.' },
-        { 'Column': 'Material Type', 'Description': 'Optional. Must match an existing Material Type name.' },
-        { 'Column': 'Geo Type*', 'Description': 'Required. E.g. City, State, Country, ShipPoint.' },
-        { 'Column': 'Geo Name*', 'Description': 'Required. Name of the location.' },
-        { 'Column': 'Delivery Zone*', 'Description': 'Required. E.g. Normal or specific zone name.' },
-        { 'Column': 'Start Date* (YYYY-MM-DD)', 'Description': 'Required. Format: YYYY-MM-DD' },
-        { 'Column': 'End Date* (YYYY-MM-DD)', 'Description': 'Required. Format: YYYY-MM-DD. Must be after Start Date.' },
-        { 'Column': 'Charge Type*', 'Description': 'Required. Must match an existing Charge Type name.' },
-        { 'Column': 'Rate*', 'Description': 'Required. Numeric freight rate.' },
-        { 'Column': 'Rate Basis*', 'Description': 'Required. Must match a weight UOM (e.g. MT, KG).' },
-        { 'Column': 'Base Value*', 'Description': 'Required. Numeric base value.' },
-        { 'Column': 'Increment Rate*', 'Description': 'Required. Numeric increment rate.' },
-        { 'Column': 'Increment Base', 'Description': 'Optional. Must match weight UOM.' },
-        { 'Column': 'Including Charge Type (comma separated)', 'Description': 'Optional. Comma-separated charge type names.' },
-      ];
-      const wsInstr = XLSX.utils.json_to_sheet(instructionsData);
-      wsInstr['!cols'] = [{ wch: 38 }, { wch: 65 }];
-      XLSX.utils.book_append_sheet(wb, wsInstr, 'Instructions');
-      XLSX.writeFile(wb, 'nt_rate_chart_sample.xlsx');
+    const workbook = new ExcelJS.Workbook();
+    // NT Rate Chart Sheet
+    const ntSheet = workbook.addWorksheet('NT Rate Chart');
+    const ntHeaders = [
+      'Service*', 'Sub Service*',
+      'Geo Type*', 'Geo Name*',
+      'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)',
+      'Charge Type*', 'Rate*', 'Rate Basis*',
+      'Base Value*', 'Increment Rate*', 'Increment Base',
+      'Including Charge Type (comma separated)'
+    ];
+    ntSheet.addRow(ntHeaders);
+    const sampleRow = [
+      'Warehousing', 'Storage',
+      'City', 'Mumbai',
+      '2025-01-01', '2025-12-31',
+      'Storage Charge', 5000, 'MT',
+      100, 10, 'MT',
+      ''];
+    ntSheet.addRow(sampleRow);
+    ntSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFDDEBF7' }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+    });
+    ntSheet.columns.forEach(col => col.width = 22);
+    // Instructions Sheet
+    const instructionsSheet = workbook.addWorksheet('Instructions');
+    const instructionsData = [
+      ['Column', 'Description'],
+      ['Service*', 'Required. Must match an existing Service name exactly.'],
+      ['Sub Service*', 'Required. Must match an existing Sub Service name exactly.'],
+      ['Material Type', 'Optional. Must match an existing Material Type name.'],
+      ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
+      ['Geo Name*', 'Required. Name of the location.'],
+      ['Delivery Zone*', 'Required. E.g. Normal or specific zone name.'],
+      ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
+      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be after Start Date.'],
+      ['Charge Type*', 'Required. Must match an existing Charge Type name.'],
+      ['Rate*', 'Required. Numeric freight rate.'],
+      ['Rate Basis*', 'Required. Must match a weight UOM (e.g. MT, KG).'],
+      ['Base Value*', 'Required. Numeric base value.'],
+      ['Increment Rate*', 'Required. Numeric increment rate.'],
+      ['Increment Base', 'Optional. Must match weight UOM.'],
+      ['Including Charge Type (comma separated)', 'Optional. Comma-separated charge type names.']
+    ];
+    instructionsSheet.addRows(instructionsData);
+
+    instructionsSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFFFF2CC' }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+    });
+    instructionsSheet.columns.forEach(col => col.width = 44);
+    // LOV Sheet
+    const lovSheet = workbook.addWorksheet('LOV');
+    const lovHeaders = [
+      'Service',
+      'Sub Service',
+      'Geo Type',
+      'Charge Type',
+      'Rate Basis',
+      'Increment Base',
+      'Including Charge Type'
+    ];
+    lovSheet.addRow(lovHeaders);
+    const maxLen = Math.max(
+      this.serviceIdOptions.length,
+      this.subServiceLov.length,
+      this.geoTypeOptions.length,
+      this.chargeTypeOptions.length,
+      this.rateBasisCodeOptions.length
+    );
+    for (let i = 0; i < maxLen; i++) {
+      lovSheet.addRow([
+        this.serviceIdOptions[i]?.label || '',
+        this.subServiceLov[i]?.label || '',
+        this.geoTypeOptions[i]?.label || '',
+        this.chargeTypeOptions[i]?.label || '',
+        this.rateBasisCodeOptions[i]?.label || '',
+        this.rateBasisCodeOptions[i]?.label || '',
+        this.chargeTypeOptions[i]?.label || ''
+      ]);
+    }
+    lovSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFD9EAD3' }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+    });
+    lovSheet.columns.forEach(col => col.width = 22);
+    workbook.xlsx.writeBuffer().then(buffer => {
+      const blob = new Blob(
+        [buffer],
+        { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+      );
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'nt_rate_chart_sample.xlsx';
+      link.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(link.href);
+      }, 500);
     });
   }
+
 
   onTransportExcelUpload(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -1527,25 +1700,25 @@ export class ContractFormComponent implements OnInit {
     const d = this.parseExcelDate(val);
     if (!d) return null;
     const yyyy = d.getFullYear();
-    const mm   = String(d.getMonth() + 1).padStart(2, '0');
-    const dd   = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   }
 
   private validateTransportRow(row: any, rowNum: number): ExcelRow {
     const errors: string[] = [];
 
-    if (!row['Service']?.toString().trim())           errors.push('Service is required');
-    if (!row['Sub Service']?.toString().trim())        errors.push('Sub Service is required');
-    if (!row['Vehicle Type']?.toString().trim())       errors.push('Vehicle Type is required');
-    if (!row['Geo Type']?.toString().trim())           errors.push('Geo Type is required');
-    if (!row['From Geo Name']?.toString().trim())      errors.push('From Geo Name is required');
+    if (!row['Service']?.toString().trim()) errors.push('Service is required');
+    if (!row['Sub Service']?.toString().trim()) errors.push('Sub Service is required');
+    if (!row['Vehicle Type']?.toString().trim()) errors.push('Vehicle Type is required');
+    if (!row['Geo Type']?.toString().trim()) errors.push('Geo Type is required');
+    if (!row['From Geo Name']?.toString().trim()) errors.push('From Geo Name is required');
     if (!row['From Delivery Zone']?.toString().trim()) errors.push('From Delivery Zone is required');
-    if (!row['To Geo Name']?.toString().trim())        errors.push('To Geo Name is required');
-    if (!row['To Delivery Zone']?.toString().trim())   errors.push('To Delivery Zone is required');
-    if (!row['Transit UOM']?.toString().trim())        errors.push('Transit UOM is required');
-    if (!row['Charge Type']?.toString().trim())        errors.push('Charge Type is required');
-    if (!row['Rate Basis']?.toString().trim())         errors.push('Rate Basis is required');
+    if (!row['To Geo Name']?.toString().trim()) errors.push('To Geo Name is required');
+    if (!row['To Delivery Zone']?.toString().trim()) errors.push('To Delivery Zone is required');
+    if (!row['Transit UOM']?.toString().trim()) errors.push('Transit UOM is required');
+    if (!row['Charge Type']?.toString().trim()) errors.push('Charge Type is required');
+    if (!row['Rate Basis']?.toString().trim()) errors.push('Rate Basis is required');
 
     const km = parseFloat(row['KM']);
     if (row['KM'] === '' || row['KM'] === undefined || row['KM'] === null) errors.push('KM is required');
@@ -1567,12 +1740,12 @@ export class ContractFormComponent implements OnInit {
     if (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null) errors.push('Increment Rate is required');
     else if (isNaN(incrementRate) || incrementRate < 0) errors.push('Increment Rate must be a non-negative number');
 
-    const startDate    = this.parseExcelDate(row['Start Date']);
+    const startDate = this.parseExcelDate(row['Start Date']);
     const startDateStr = this.parseExcelDateString(row['Start Date']);
     if (!row['Start Date']?.toString().trim()) errors.push('Start Date is required');
     else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid — use YYYY-MM-DD`);
 
-    const endDate    = this.parseExcelDate(row['End Date']);
+    const endDate = this.parseExcelDate(row['End Date']);
     const endDateStr = this.parseExcelDateString(row['End Date']);
     if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
     else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid — use YYYY-MM-DD`);
@@ -1583,26 +1756,26 @@ export class ContractFormComponent implements OnInit {
       raw: row, errors, serverErrors: [], isValid: errors.length === 0,
       serverValid: false, validated: false, selected: errors.length === 0, editing: false,
       mapped: {
-        service:             row['Service']?.toString().trim()            || null,
-        subService:          row['Sub Service']?.toString().trim()        || null,
-        materialType:        row['Material Type']?.toString().trim()      || null,
-        vehicleType:         row['Vehicle Type']?.toString().trim()       || null,
-        geoType:             row['Geo Type']?.toString().trim()           || null,
-        fromGeoName:         row['From Geo Name']?.toString().trim()      || null,
-        fromDeliveryZone:    row['From Delivery Zone']?.toString().trim() || null,
-        toGeoName:           row['To Geo Name']?.toString().trim()        || null,
-        toDeliveryZone:      row['To Delivery Zone']?.toString().trim()   || null,
-        km:                  isNaN(km) ? null : km,
-        transitUom:          row['Transit UOM']?.toString().trim()        || null,
-        transitTime:         isNaN(transitTime) ? null : transitTime,
-        startDate:           startDateStr,
-        endDate:             endDateStr,
-        chargeType:          row['Charge Type']?.toString().trim()        || null,
-        freightRate:         isNaN(freightRate) ? null : freightRate,
-        rateBasisCode:       row['Rate Basis']?.toString().trim()         || null,
-        baseValue:           isNaN(baseValue) ? null : baseValue,
-        incrementRate:       isNaN(incrementRate) ? null : incrementRate,
-        incrementBase:       row['Increment Base']?.toString().trim()     || null,
+        service: row['Service']?.toString().trim() || null,
+        subService: row['Sub Service']?.toString().trim() || null,
+        materialType: row['Material Type']?.toString().trim() || null,
+        vehicleType: row['Vehicle Type']?.toString().trim() || null,
+        geoType: row['Geo Type']?.toString().trim() || null,
+        fromGeoName: row['From Geo Name']?.toString().trim() || null,
+        fromDeliveryZone: row['From Delivery Zone']?.toString().trim() || null,
+        toGeoName: row['To Geo Name']?.toString().trim() || null,
+        toDeliveryZone: row['To Delivery Zone']?.toString().trim() || null,
+        km: isNaN(km) ? null : km,
+        transitUom: row['Transit UOM']?.toString().trim() || null,
+        transitTime: isNaN(transitTime) ? null : transitTime,
+        startDate: startDateStr,
+        endDate: endDateStr,
+        chargeType: row['Charge Type']?.toString().trim() || null,
+        freightRate: isNaN(freightRate) ? null : freightRate,
+        rateBasisCode: row['Rate Basis']?.toString().trim() || null,
+        baseValue: isNaN(baseValue) ? null : baseValue,
+        incrementRate: isNaN(incrementRate) ? null : incrementRate,
+        incrementBase: row['Increment Base']?.toString().trim() || null,
         includingChargeType: row['Including Charge Type']?.toString().trim() || null,
       }
     };
@@ -1611,12 +1784,12 @@ export class ContractFormComponent implements OnInit {
   private validateNtRow(row: any, rowNum: number): ExcelRow {
     const errors: string[] = [];
 
-    if (!row['Service']?.toString().trim())      errors.push('Service is required');
-    if (!row['Sub Service']?.toString().trim())   errors.push('Sub Service is required');
-    if (!row['Geo Type']?.toString().trim())      errors.push('Geo Type is required');
-    if (!row['Geo Name']?.toString().trim())      errors.push('Geo Name is required');
-    if (!row['Charge Type']?.toString().trim())   errors.push('Charge Type is required');
-    if (!row['Rate Basis']?.toString().trim())    errors.push('Rate Basis is required');
+    if (!row['Service']?.toString().trim()) errors.push('Service is required');
+    if (!row['Sub Service']?.toString().trim()) errors.push('Sub Service is required');
+    if (!row['Geo Type']?.toString().trim()) errors.push('Geo Type is required');
+    if (!row['Geo Name']?.toString().trim()) errors.push('Geo Name is required');
+    if (!row['Charge Type']?.toString().trim()) errors.push('Charge Type is required');
+    if (!row['Rate Basis']?.toString().trim()) errors.push('Rate Basis is required');
 
     const freightRate = parseFloat(row['Rate']);
     if (row['Rate'] === '' || row['Rate'] === undefined || row['Rate'] === null) errors.push('Rate is required');
@@ -1630,12 +1803,12 @@ export class ContractFormComponent implements OnInit {
     if (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null) errors.push('Increment Rate is required');
     else if (isNaN(incrementRate) || incrementRate < 0) errors.push('Increment Rate must be a non-negative number');
 
-    const startDate    = this.parseExcelDate(row['Start Date']);
+    const startDate = this.parseExcelDate(row['Start Date']);
     const startDateStr = this.parseExcelDateString(row['Start Date']);
     if (!row['Start Date']?.toString().trim()) errors.push('Start Date is required');
     else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid — use YYYY-MM-DD`);
 
-    const endDate    = this.parseExcelDate(row['End Date']);
+    const endDate = this.parseExcelDate(row['End Date']);
     const endDateStr = this.parseExcelDateString(row['End Date']);
     if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
     else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid — use YYYY-MM-DD`);
@@ -1646,20 +1819,20 @@ export class ContractFormComponent implements OnInit {
       raw: row, errors, serverErrors: [], isValid: errors.length === 0,
       serverValid: false, validated: false, selected: errors.length === 0, editing: false,
       mapped: {
-        service:             row['Service']?.toString().trim()        || null,
-        subService:          row['Sub Service']?.toString().trim()    || null,
-        materialType:        row['Material Type']?.toString().trim()  || null,
-        geoType:             row['Geo Type']?.toString().trim()       || null,
-        GeoName:             row['Geo Name']?.toString().trim()       || null,
-        deliveryZone:        row['Delivery Zone']?.toString().trim()  || null,
-        startDate:           startDateStr,
-        endDate:             endDateStr,
-        chargeType:          row['Charge Type']?.toString().trim()    || null,
-        freightRate:         isNaN(freightRate) ? null : freightRate,
-        rateBasisCode:       row['Rate Basis']?.toString().trim()     || null,
-        baseValue:           isNaN(baseValue) ? null : baseValue,
-        incrementRate:       isNaN(incrementRate) ? null : incrementRate,
-        incrementBase:       row['Increment Base']?.toString().trim() || null,
+        service: row['Service']?.toString().trim() || null,
+        subService: row['Sub Service']?.toString().trim() || null,
+        materialType: row['Material Type']?.toString().trim() || null,
+        geoType: row['Geo Type']?.toString().trim() || null,
+        GeoName: row['Geo Name']?.toString().trim() || null,
+        deliveryZone: row['Delivery Zone']?.toString().trim() || null,
+        startDate: startDateStr,
+        endDate: endDateStr,
+        chargeType: row['Charge Type']?.toString().trim() || null,
+        freightRate: isNaN(freightRate) ? null : freightRate,
+        rateBasisCode: row['Rate Basis']?.toString().trim() || null,
+        baseValue: isNaN(baseValue) ? null : baseValue,
+        incrementRate: isNaN(incrementRate) ? null : incrementRate,
+        incrementBase: row['Increment Base']?.toString().trim() || null,
         includingChargeType: row['Including Charge Type']?.toString().trim() || null,
       }
     };
@@ -1670,7 +1843,7 @@ export class ContractFormComponent implements OnInit {
   private normDateKey(val: any): string {
     if (!val) return '';
     if (val instanceof Date) {
-      const y = val.getFullYear(), m = String(val.getMonth()+1).padStart(2,'0'), d = String(val.getDate()).padStart(2,'0');
+      const y = val.getFullYear(), m = String(val.getMonth() + 1).padStart(2, '0'), d = String(val.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
     // ISO string like "2026-01-31T18:30:00.000Z" → take date part only
@@ -1702,25 +1875,25 @@ export class ContractFormComponent implements OnInit {
     const errs: string[] = [];
 
     // Service → ID
-    if (result.serviceId)                  row.mapped.serviceId = result.serviceId;
+    if (result.serviceId) row.mapped.serviceId = result.serviceId;
     else if (result.service !== undefined) errs.push(`Service "${row.mapped.service}" not found`);
 
     // Sub Service → ID
-    if (result.subServiceId)                  row.mapped.subServiceId = result.subServiceId;
+    if (result.subServiceId) row.mapped.subServiceId = result.subServiceId;
     else if (result.subService !== undefined) errs.push(`Sub Service "${row.mapped.subService}" not found`);
 
     // Material Type → ID (optional)
     if (row.mapped.materialType) {
-      if (result.materialTypeId)                  row.mapped.materialTypeId = result.materialTypeId;
+      if (result.materialTypeId) row.mapped.materialTypeId = result.materialTypeId;
       else if (result.materialType !== undefined) errs.push(`Material Type "${row.mapped.materialType}" not found`);
     }
 
     // Vehicle Type → ID
-    if (result.vehicleTypeId)                  row.mapped.vehicleTypeId = result.vehicleTypeId;
+    if (result.vehicleTypeId) row.mapped.vehicleTypeId = result.vehicleTypeId;
     else if (result.vehicleType !== undefined) errs.push(`Vehicle Type "${row.mapped.vehicleType}" not found`);
 
     // Charge Type → ID
-    if (result.chargeTypeId)                  row.mapped.chargeTypeId = result.chargeTypeId;
+    if (result.chargeTypeId) row.mapped.chargeTypeId = result.chargeTypeId;
     else if (result.chargeType !== undefined) errs.push(`Charge Type "${row.mapped.chargeType}" not found`);
 
     // Geo Type → plain string (e.g. "City") — table stores string
@@ -1782,14 +1955,14 @@ export class ContractFormComponent implements OnInit {
 
     if (errs.length) {
       row.serverErrors = errs;
-      row.serverValid  = false;
-      row.selected     = false;
-      row.editing      = true;  // keep inputs editable — still has errors
+      row.serverValid = false;
+      row.selected = false;
+      row.editing = true;  // keep inputs editable — still has errors
     } else {
       row.serverErrors = [];
-      row.serverValid  = true;
-      row.editing      = false; // all resolved — switch to readonly display
-      row.selected     = true;
+      row.serverValid = true;
+      row.editing = false; // all resolved — switch to readonly display
+      row.selected = true;
     }
   }
 
@@ -1800,21 +1973,21 @@ export class ContractFormComponent implements OnInit {
     const errs: string[] = [];
 
     // Service → ID
-    if (result.serviceId)                  row.mapped.serviceId = result.serviceId;
+    if (result.serviceId) row.mapped.serviceId = result.serviceId;
     else if (result.service !== undefined) errs.push(`Service "${row.mapped.service}" not found`);
 
     // Sub Service → ID
-    if (result.subServiceId)                  row.mapped.subServiceId = result.subServiceId;
+    if (result.subServiceId) row.mapped.subServiceId = result.subServiceId;
     else if (result.subService !== undefined) errs.push(`Sub Service "${row.mapped.subService}" not found`);
 
     // Material Type → ID (optional)
     if (row.mapped.materialType) {
-      if (result.materialTypeId)                  row.mapped.materialTypeId = result.materialTypeId;
+      if (result.materialTypeId) row.mapped.materialTypeId = result.materialTypeId;
       else if (result.materialType !== undefined) errs.push(`Material Type "${row.mapped.materialType}" not found`);
     }
 
     // Charge Type → ID
-    if (result.chargeTypeId)                  row.mapped.chargeTypeId = result.chargeTypeId;
+    if (result.chargeTypeId) row.mapped.chargeTypeId = result.chargeTypeId;
     else if (result.chargeType !== undefined) errs.push(`Charge Type "${row.mapped.chargeType}" not found`);
 
     // Geo Type → plain string (e.g. "City") — table stores string
@@ -1860,14 +2033,14 @@ export class ContractFormComponent implements OnInit {
 
     if (errs.length) {
       row.serverErrors = errs;
-      row.serverValid  = false;
-      row.selected     = false;
-      row.editing      = true;  // keep inputs editable — still has errors
+      row.serverValid = false;
+      row.selected = false;
+      row.editing = true;  // keep inputs editable — still has errors
     } else {
       row.serverErrors = [];
-      row.serverValid  = true;
-      row.editing      = false; // all resolved — switch to readonly display
-      row.selected     = true;
+      row.serverValid = true;
+      row.editing = false; // all resolved — switch to readonly display
+      row.selected = true;
     }
   }
 
@@ -1886,18 +2059,18 @@ export class ContractFormComponent implements OnInit {
 
     this.transportValidating = true;
     const payload = selectedRows.map((r, idx) => ({
-      _rowIndex:           idx,
-      service:             r.mapped.service,
-      subService:          r.mapped.subService,
-      materialType:        r.mapped.materialType,
-      vehicleType:         r.mapped.vehicleType,
-      geoType:             r.mapped.geoType,
-      fromGeoName:         r.mapped.fromGeoName,
-      toGeoName:           r.mapped.toGeoName,
-      transitUom:          r.mapped.transitUom,
-      chargeType:          r.mapped.chargeType,
-      rateBasis:           r.mapped.rateBasisCode,
-      incrementBase:       r.mapped.incrementBase,
+      _rowIndex: idx,
+      service: r.mapped.service,
+      subService: r.mapped.subService,
+      materialType: r.mapped.materialType,
+      vehicleType: r.mapped.vehicleType,
+      geoType: r.mapped.geoType,
+      fromGeoName: r.mapped.fromGeoName,
+      toGeoName: r.mapped.toGeoName,
+      transitUom: r.mapped.transitUom,
+      chargeType: r.mapped.chargeType,
+      rateBasis: r.mapped.rateBasisCode,
+      incrementBase: r.mapped.incrementBase,
       includingChargeType: r.mapped.includingChargeType,
     }));
 
@@ -1914,7 +2087,7 @@ export class ContractFormComponent implements OnInit {
             if (!row) return;
             row.validated = true;
             if (result.fromDeliveryZone) row.mapped.fromDeliveryZone = result.fromDeliveryZone;
-            if (result.toDeliveryZone)   row.mapped.toDeliveryZone   = result.toDeliveryZone;
+            if (result.toDeliveryZone) row.mapped.toDeliveryZone = result.toDeliveryZone;
             this.applyTransportValidationResult(row, result);
           });
 
@@ -1964,29 +2137,29 @@ export class ContractFormComponent implements OnInit {
     validRows.forEach(r => {
       this.rateCharts.push(this.fb.group({
         // IDs resolved by API
-        serviceId:           [r.mapped.serviceId      ?? null],
-        subServiceId:        [r.mapped.subServiceId   ?? null],
-        materialTypeId:      [r.mapped.materialTypeId ?? null],
-        vehicleTypeId:       [r.mapped.vehicleTypeId  ?? null],
-        chargeTypeId:        [r.mapped.chargeTypeId   ?? null],
+        serviceId: [r.mapped.serviceId ?? null],
+        subServiceId: [r.mapped.subServiceId ?? null],
+        materialTypeId: [r.mapped.materialTypeId ?? null],
+        vehicleTypeId: [r.mapped.vehicleTypeId ?? null],
+        chargeTypeId: [r.mapped.chargeTypeId ?? null],
         // Strings used as-is (table dropdowns bind by label/value=string)
-        geoType:             [r.mapped.geoType          ?? null],  // e.g. "City"
-        fromGeoName:         [r.mapped.fromGeoName      ?? null],  // label string, not ID
-        fromDeliveryZone:    [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
-        toGeoName:           [r.mapped.toGeoName        ?? null],  // label string, not ID
-        toDeliveryZone:      [r.mapped.toDeliveryZone   ?? null],  // auto from API
-        transitUom:          [r.mapped.transitUom       ?? null],  // label string e.g. "Month (mo)"
-        rateBasisCode:       [r.mapped.rateBasisCode    ?? null],  // label string e.g. "Milligram (mg)"
-        baseUom:             [r.mapped.baseUom          ?? null],  // label string (incrementBase)
+        geoType: [r.mapped.geoType ?? null],  // e.g. "City"
+        fromGeoName: [r.mapped.fromGeoName ?? null],  // label string, not ID
+        fromDeliveryZone: [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
+        toGeoName: [r.mapped.toGeoName ?? null],  // label string, not ID
+        toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
+        transitUom: [r.mapped.transitUom ?? null],  // label string e.g. "Month (mo)"
+        rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string e.g. "Milligram (mg)"
+        baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
         // Numerics
-        km:                  [r.mapped.km],
-        transitTime:         [r.mapped.transitTime],
-        freightRate:         [r.mapped.freightRate],
-        baseValue:           [r.mapped.baseValue],
-        incrementRate:       [r.mapped.incrementRate],
+        km: [r.mapped.km],
+        transitTime: [r.mapped.transitTime],
+        freightRate: [r.mapped.freightRate],
+        baseValue: [r.mapped.baseValue],
+        incrementRate: [r.mapped.incrementRate],
         // Dates — p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
-        startDate:           [this.convertToDate(r.mapped.startDate)],
-        endDate:             [this.convertToDate(r.mapped.endDate)],
+        startDate: [this.convertToDate(r.mapped.startDate)],
+        endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
       }));
@@ -2011,15 +2184,15 @@ export class ContractFormComponent implements OnInit {
 
     this.ntValidating = true;
     const payload = selectedRows.map((r, idx) => ({
-      _rowIndex:           idx,
-      service:             r.mapped.service,
-      subService:          r.mapped.subService,
-      materialType:        r.mapped.materialType,
-      geoType:             r.mapped.geoType,
-      GeoName:             r.mapped.GeoName,
-      chargeType:          r.mapped.chargeType,
-      rateBasis:           r.mapped.rateBasisCode,
-      incrementBase:       r.mapped.incrementBase,
+      _rowIndex: idx,
+      service: r.mapped.service,
+      subService: r.mapped.subService,
+      materialType: r.mapped.materialType,
+      geoType: r.mapped.geoType,
+      GeoName: r.mapped.GeoName,
+      chargeType: r.mapped.chargeType,
+      rateBasis: r.mapped.rateBasisCode,
+      incrementBase: r.mapped.incrementBase,
       includingChargeType: r.mapped.includingChargeType,
     }));
 
@@ -2085,23 +2258,23 @@ export class ContractFormComponent implements OnInit {
     validRows.forEach(r => {
       this.ntRateCharts.push(this.fb.group({
         // IDs resolved by API
-        serviceId:           [r.mapped.serviceId      ?? null],
-        subServiceId:        [r.mapped.subServiceId   ?? null],
-        materialTypeId:      [r.mapped.materialTypeId ?? null],
-        chargeTypeId:        [r.mapped.chargeTypeId   ?? null],
+        serviceId: [r.mapped.serviceId ?? null],
+        subServiceId: [r.mapped.subServiceId ?? null],
+        materialTypeId: [r.mapped.materialTypeId ?? null],
+        chargeTypeId: [r.mapped.chargeTypeId ?? null],
         // Strings used as-is (table dropdowns bind by label/value=string)
-        geoType:             [r.mapped.geoType        ?? null],  // e.g. "City"
-        GeoName:             [r.mapped.GeoName        ?? null],  // string, not ID
-        deliveryZone:        [r.mapped.deliveryZone   ?? null],  // auto from API e.g. "Normal"
-        rateBasisCode:       [r.mapped.rateBasisCode  ?? null],  // label string
-        baseUom:             [r.mapped.baseUom        ?? null],  // label string (incrementBase)
+        geoType: [r.mapped.geoType ?? null],  // e.g. "City"
+        GeoName: [r.mapped.GeoName ?? null],  // string, not ID
+        deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
+        rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string
+        baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
         // Numerics
-        freightRate:         [r.mapped.freightRate],
-        baseValue:           [r.mapped.baseValue],
-        incrementRate:       [r.mapped.incrementRate],
+        freightRate: [r.mapped.freightRate],
+        baseValue: [r.mapped.baseValue],
+        incrementRate: [r.mapped.incrementRate],
         // Dates — p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
-        startDate:           [this.convertToDate(r.mapped.startDate)],
-        endDate:             [this.convertToDate(r.mapped.endDate)],
+        startDate: [this.convertToDate(r.mapped.startDate)],
+        endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
       }));
@@ -2134,17 +2307,17 @@ export class ContractFormComponent implements OnInit {
   onTransportRowFieldChange(row: ExcelRow): void {
     const m = row.mapped;
     const errs: string[] = [];
-    if (!m.service?.trim())            errs.push('Service is required');
-    if (!m.subService?.trim())         errs.push('Sub Service is required');
-    if (!m.vehicleType?.trim())        errs.push('Vehicle Type is required');
-    if (!m.geoType?.trim())            errs.push('Geo Type is required');
-    if (!m.fromGeoName?.trim())        errs.push('From Geo Name is required');
-    if (!m.fromDeliveryZone?.trim())   errs.push('From Delivery Zone is required');
-    if (!m.toGeoName?.trim())          errs.push('To Geo Name is required');
-    if (!m.toDeliveryZone?.trim())     errs.push('To Delivery Zone is required');
-    if (!m.transitUom?.trim())         errs.push('Transit UOM is required');
-    if (!m.chargeType?.trim())         errs.push('Charge Type is required');
-    if (!m.rateBasisCode?.trim())      errs.push('Rate Basis is required');
+    if (!m.service?.trim()) errs.push('Service is required');
+    if (!m.subService?.trim()) errs.push('Sub Service is required');
+    if (!m.vehicleType?.trim()) errs.push('Vehicle Type is required');
+    if (!m.geoType?.trim()) errs.push('Geo Type is required');
+    if (!m.fromGeoName?.trim()) errs.push('From Geo Name is required');
+    if (!m.fromDeliveryZone?.trim()) errs.push('From Delivery Zone is required');
+    if (!m.toGeoName?.trim()) errs.push('To Geo Name is required');
+    if (!m.toDeliveryZone?.trim()) errs.push('To Delivery Zone is required');
+    if (!m.transitUom?.trim()) errs.push('Transit UOM is required');
+    if (!m.chargeType?.trim()) errs.push('Charge Type is required');
+    if (!m.rateBasisCode?.trim()) errs.push('Rate Basis is required');
     if (m.km === null || m.km === undefined || isNaN(Number(m.km))) errs.push('KM must be a non-negative number');
     if (m.transitTime === null || m.transitTime === undefined || isNaN(Number(m.transitTime))) errs.push('Transit Time must be a non-negative integer');
     if (m.freightRate === null || m.freightRate === undefined || isNaN(Number(m.freightRate))) errs.push('Rate must be a non-negative number');
@@ -2165,11 +2338,11 @@ export class ContractFormComponent implements OnInit {
   onNtRowFieldChange(row: ExcelRow): void {
     const m = row.mapped;
     const errs: string[] = [];
-    if (!m.service?.trim())       errs.push('Service is required');
-    if (!m.subService?.trim())    errs.push('Sub Service is required');
-    if (!m.geoType?.trim())       errs.push('Geo Type is required');
-    if (!m.GeoName?.trim())       errs.push('Geo Name is required');
-    if (!m.chargeType?.trim())    errs.push('Charge Type is required');
+    if (!m.service?.trim()) errs.push('Service is required');
+    if (!m.subService?.trim()) errs.push('Sub Service is required');
+    if (!m.geoType?.trim()) errs.push('Geo Type is required');
+    if (!m.GeoName?.trim()) errs.push('Geo Name is required');
+    if (!m.chargeType?.trim()) errs.push('Charge Type is required');
     if (!m.rateBasisCode?.trim()) errs.push('Rate Basis is required');
     if (m.freightRate === null || m.freightRate === undefined || isNaN(Number(m.freightRate))) errs.push('Rate must be a non-negative number');
     if (m.baseValue === null || m.baseValue === undefined || isNaN(Number(m.baseValue))) errs.push('Base Value must be a non-negative number');
@@ -2197,18 +2370,18 @@ export class ContractFormComponent implements OnInit {
     row.validated = false;
 
     const payload = [{
-      _rowIndex:           0,
-      service:             row.mapped.service,
-      subService:          row.mapped.subService,
-      materialType:        row.mapped.materialType,
-      vehicleType:         row.mapped.vehicleType,
-      geoType:             row.mapped.geoType,
-      fromGeoName:         row.mapped.fromGeoName,
-      toGeoName:           row.mapped.toGeoName,
-      transitUom:          row.mapped.transitUom,
-      chargeType:          row.mapped.chargeType,
-      rateBasis:           row.mapped.rateBasisCode,
-      incrementBase:       row.mapped.incrementBase,
+      _rowIndex: 0,
+      service: row.mapped.service,
+      subService: row.mapped.subService,
+      materialType: row.mapped.materialType,
+      vehicleType: row.mapped.vehicleType,
+      geoType: row.mapped.geoType,
+      fromGeoName: row.mapped.fromGeoName,
+      toGeoName: row.mapped.toGeoName,
+      transitUom: row.mapped.transitUom,
+      chargeType: row.mapped.chargeType,
+      rateBasis: row.mapped.rateBasisCode,
+      incrementBase: row.mapped.incrementBase,
       includingChargeType: row.mapped.includingChargeType,
     }];
 
@@ -2224,7 +2397,7 @@ export class ContractFormComponent implements OnInit {
           }
           row.validated = true;
           if (result.fromDeliveryZone) row.mapped.fromDeliveryZone = result.fromDeliveryZone;
-          if (result.toDeliveryZone)   row.mapped.toDeliveryZone   = result.toDeliveryZone;
+          if (result.toDeliveryZone) row.mapped.toDeliveryZone = result.toDeliveryZone;
           this.applyTransportValidationResult(row, result);
 
           // Dedup only if API validation passed (IDs are now resolved)
@@ -2265,15 +2438,15 @@ export class ContractFormComponent implements OnInit {
     row.validated = false;
 
     const payload = [{
-      _rowIndex:           0,
-      service:             row.mapped.service,
-      subService:          row.mapped.subService,
-      materialType:        row.mapped.materialType,
-      geoType:             row.mapped.geoType,
-      GeoName:             row.mapped.GeoName,
-      chargeType:          row.mapped.chargeType,
-      rateBasis:           row.mapped.rateBasisCode,
-      incrementBase:       row.mapped.incrementBase,
+      _rowIndex: 0,
+      service: row.mapped.service,
+      subService: row.mapped.subService,
+      materialType: row.mapped.materialType,
+      geoType: row.mapped.geoType,
+      GeoName: row.mapped.GeoName,
+      chargeType: row.mapped.chargeType,
+      rateBasis: row.mapped.rateBasisCode,
+      incrementBase: row.mapped.incrementBase,
       includingChargeType: row.mapped.includingChargeType,
     }];
 
