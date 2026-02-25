@@ -11,7 +11,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -26,11 +26,11 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'Code'
+              placeholder: 'placeholder.name'
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -54,7 +54,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'currency',
-              label: 'Currency',
+              label: 'label.currency',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -71,7 +71,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'callingCode',
-              label: 'Calling Code',
+              label: 'label.callingCode',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -88,7 +88,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'continent',
-              label: 'Continent',
+              label: 'label.continent',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -106,7 +106,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'timezone',
-              label: 'Time Zone',
+              label: 'label.timezone',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -132,7 +132,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -151,7 +151,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateCode',
-              label: 'State Code',
+              label: 'label.stateCode',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -170,7 +170,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -189,7 +189,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'countryId',
-              label: 'Country Code',
+              label: 'label.countryCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -224,7 +224,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -243,7 +243,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'sequence',
-              label: 'Sequence',
+              label: 'label.sequence',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -263,7 +263,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'mandatory',
-              label: 'Mandatory',
+              label: 'label.mandatory',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -273,7 +273,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'repeat',
-              label: 'Repeat',
+              label: 'label.repeat',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -283,7 +283,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'multiUser',
-              label: 'Multi User',
+              label: 'label.multiUser',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -293,7 +293,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'taskActions',
-              label: 'Actions',
+              label: 'label.actions',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -308,7 +308,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'actionType',
-                      label: 'Action Type',
+                      label: 'label.actionType',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -329,7 +329,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'actionText',
-                      label: 'Action Text',
+                      label: 'label.actionText',
                       colClass: 'col-span-3',
                       unique: false,
                       type: 'text',
@@ -339,7 +339,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'mandatory',
-                      label: 'Mandatory',
+                      label: 'label.mandatory',
                       colClass: 'col-span-1',
                       type: 'checkbox',
                       config: {
@@ -362,7 +362,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'taskInstructions',
-              label: 'Instructions',
+              label: 'label.instructions',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -377,7 +377,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'instructionId',
-                      label: 'Instruction',
+                      label: 'label.instruction',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -402,7 +402,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'remarks',
-                      label: 'Remarks',
+                      label: 'label.remarks',
                       colClass: 'col-span-3',
                       unique: false,
                       type: 'text',
@@ -432,7 +432,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'countryId',
-              label: 'Country Code',
+              label: 'label.countryCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -458,7 +458,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateId',
-              label: 'State Name',
+              label: 'label.stateName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -486,7 +486,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -513,7 +513,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'countryId',
-              label: 'Country Code',
+              label: 'label.countryCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -539,7 +539,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateId',
-              label: 'State Name',
+              label: 'label.stateName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -567,7 +567,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'cityId',
-              label: 'City Name',
+              label: 'label.cityName',
               colClass: 'col-span-3',
               linkKey: 'city',
               config: {
@@ -596,7 +596,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'salesOfficeId',
-              label: 'Sales Office',
+              label: 'label.salesOffice',
               colClass: 'col-span-3',
               linkedField: 'salesOfficeId',
               linkedTo: 'city',
@@ -607,7 +607,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'serviceOfficeId',
-              label: 'Service Office',
+              label: 'label.serviceOffice',
               colClass: 'col-span-3',
               linkedTo: 'city',
               linkedField: 'serviceOfficeId',
@@ -618,7 +618,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'area',
-              label: 'Postal Code Area',
+              label: 'label.postalCodeArea',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -633,7 +633,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'code',
-                      label: 'Code',
+                      label: 'label.code',
                       colClass: 'col-span-3',
                       unique: true,
                       type: 'text',
@@ -643,7 +643,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'name',
-                      label: 'City Area',
+                      label: 'label.cityArea',
                       colClass: 'col-span-3',
                       unique: true,
                       type: 'text',
@@ -674,7 +674,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'countryId',
-              label: 'Country Code',
+              label: 'label.countryCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -700,7 +700,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateId',
-              label: 'State Name',
+              label: 'label.stateName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -727,7 +727,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'cityId',
-              label: 'City Name',
+              label: 'label.cityName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -755,7 +755,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'postalCode',
-              label: 'Postal Code',
+              label: 'label.postalCode',
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
@@ -788,7 +788,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -807,7 +807,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -834,7 +834,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -853,7 +853,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -872,7 +872,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'geoType',
-              label: 'Geo Type',
+              label: 'label.geoType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -895,7 +895,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'geo',
-              label: 'From Geo Name',
+              label: 'label.fromGeoName',
               colClass: 'col-span-3',
               config: {
                 editable: true,
@@ -978,7 +978,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'type',
-              label: 'Zone Type',
+              label: 'label.zoneType',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -997,7 +997,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1016,7 +1016,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1035,7 +1035,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'geoType',
-              label: 'Geo Type',
+              label: 'label.geoType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1058,7 +1058,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'geo',
-              label: 'From Geo Name',
+              label: 'label.fromGeoName',
               colClass: 'col-span-3',
               config: {
                 editable: true,
@@ -1141,7 +1141,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'type',
-              label: 'Type',
+              label: 'label.type',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1160,7 +1160,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1179,7 +1179,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1198,7 +1198,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'geoType',
-              label: 'Geo Type',
+              label: 'label.geoType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1221,7 +1221,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'geo',
-              label: 'From Geo Name',
+              label: 'label.fromGeoName',
               colClass: 'col-span-3',
               config: {
                 editable: true,
@@ -1304,7 +1304,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1323,7 +1323,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'displayName',
-              label: 'Display Name',
+              label: 'label.displayName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1342,7 +1342,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'mobile',
-              label: 'Mobile',
+              label: 'label.mobile',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1365,7 +1365,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'email',
-              label: 'Email',
+              label: 'label.email',
               colClass: 'col-span-3',
               config: {
                 type: 'email',
@@ -1385,7 +1385,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'employeeCount',
-              label: 'Employee Count',
+              label: 'label.employeeCount',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -1410,7 +1410,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'address1',
-              label: 'Address 1',
+              label: 'label.address1',
               colClass: 'col-span-6',
               config: {
                 type: 'text',
@@ -1428,7 +1428,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'address2',
-              label: 'Address 2',
+              label: 'label.address2',
               colClass: 'col-span-6',
               config: {
                 type: 'text',
@@ -1445,7 +1445,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateId',
-              label: 'State Name',
+              label: 'label.stateName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1471,7 +1471,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'cityId',
-              label: 'City Name',
+              label: 'label.cityName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1504,7 +1504,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'panNo',
-              label: 'PAN No',
+              label: 'label.panNo',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1524,7 +1524,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'gstNo',
-              label: 'GST No',
+              label: 'label.gstNo',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1546,7 +1546,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'tanNo',
-              label: 'Tan No',
+              label: 'label.tanNo',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1568,11 +1568,11 @@ export class MasterFieldConfigService {
     if (master === 'user') {
       return [
         {
-          group: 'Basic Information',
+          group: 'group.basicInformation',
           fields: [
             {
               name: 'userType',
-              label: 'User Type',
+              label: 'label.userType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1594,7 +1594,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'employeeId',
-              label: 'Employee',
+              label: 'label.employee',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1618,7 +1618,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'vendorId',
-              label: 'Vendor',
+              label: 'label.vendor',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1642,7 +1642,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'driverId',
-              label: 'Driver',
+              label: 'label.driver',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1666,7 +1666,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'customerId',
-              label: 'Customer',
+              label: 'label.customer',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1690,7 +1690,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1709,7 +1709,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'mobile',
-              label: 'Mobile',
+              label: 'label.mobile',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1732,7 +1732,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'email',
-              label: 'Email',
+              label: 'label.email',
               colClass: 'col-span-3',
               config: {
                 type: 'email',
@@ -1753,7 +1753,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'userId',
-              label: 'User',
+              label: 'label.user',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -1769,7 +1769,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'dob',
-              label: 'DOB',
+              label: 'label.dob',
               colClass: 'col-span-3',
               config: {
                 type: 'date',
@@ -1787,7 +1787,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'pwdHash',
-              label: 'Password',
+              label: 'label.password',
               colClass: 'col-span-3',
               config: {
                 type: 'password',
@@ -1804,7 +1804,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'departmentId',
-              label: 'Department',
+              label: 'label.department',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1823,7 +1823,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateId',
-              label: 'State Name',
+              label: 'label.stateName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1849,7 +1849,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'cityId',
-              label: 'City Name',
+              label: 'label.cityName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1877,7 +1877,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'postalCodeId',
-              label: 'Postal Code',
+              label: 'label.postalCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -1909,7 +1909,7 @@ export class MasterFieldConfigService {
 
             {
               name: 'userVendor',
-              label: 'Vendor',
+              label: 'label.vendor',
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
@@ -1931,7 +1931,7 @@ export class MasterFieldConfigService {
 
             {
               name: 'userCustomer',
-              label: 'Customer',
+              label: 'label.customer',
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
@@ -1951,7 +1951,7 @@ export class MasterFieldConfigService {
 
             {
               name: 'userCompany',
-              label: 'Company Details',
+              label: 'label.companyDetails',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -1966,7 +1966,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'companyId',
-                      label: 'Company',
+                      label: 'label.company',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -1989,7 +1989,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'userBranch',
-                      label: 'Branches',
+                      label: 'label.branches',
                       colClass: 'col-span-3',
                       type: 'multi-select',
                       config: {
@@ -2011,7 +2011,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'userRole',
-                      label: 'Roles',
+                      label: 'label.roles',
                       colClass: 'col-span-3',
                       type: 'multi-select',
                       config: {
@@ -2053,7 +2053,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2072,7 +2072,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'legalName',
-              label: 'Display Name',
+              label: 'label.displayName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2092,7 +2092,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'phone',
-              label: 'Phone',
+              label: 'label.phone',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2115,7 +2115,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'email',
-              label: 'Email',
+              label: 'label.email',
               colClass: 'col-span-3',
               config: {
                 type: 'email',
@@ -2141,7 +2141,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'address1',
-              label: 'Address',
+              label: 'label.address',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2160,7 +2160,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'address2',
-              label: 'Address 2',
+              label: 'label.address2',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2177,7 +2177,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'stateId',
-              label: 'State Name',
+              label: 'label.stateName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2203,7 +2203,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'cityId',
-              label: 'City Name',
+              label: 'label.cityName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2231,7 +2231,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'postalCodeId',
-              label: 'Postal Code',
+              label: 'label.postalCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2268,7 +2268,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'panNo',
-              label: 'PAN No',
+              label: 'label.panNo',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2308,7 +2308,7 @@ export class MasterFieldConfigService {
             // },
             {
               name: 'tanNo',
-              label: 'TAN No',
+              label: 'label.tanNo',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2325,7 +2325,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'CIN',
-              label: 'CIN',
+              label: 'label.cin',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2342,7 +2342,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'gstDetail',
-              label: 'GST Details',
+              label: 'label.gstDetails',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -2357,7 +2357,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'address1',
-                      label: 'Address',
+                      label: 'label.address',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -2377,7 +2377,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'address2',
-                      label: 'Address 2',
+                      label: 'label.address2',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -2395,7 +2395,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'stateId',
-                      label: 'State Name',
+                      label: 'label.stateName',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -2422,7 +2422,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'gstNo',
-                      label: 'GST No',
+                      label: 'label.gstNo',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -2467,7 +2467,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'codeType',
-              label: 'Code Type',
+              label: 'label.codeType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2486,7 +2486,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'codeValue',
-              label: 'Code Value',
+              label: 'label.codeValue',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2505,7 +2505,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'moduleName',
-              label: 'Module Name',
+              label: 'label.moduleName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2524,7 +2524,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'description',
-              label: 'Description',
+              label: 'label.description',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2553,7 +2553,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2572,7 +2572,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'label',
-              label: 'Label',
+              label: 'label.label',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2591,7 +2591,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'startDate',
-              label: 'Start Date',
+              label: 'label.startDate',
               colClass: 'col-span-3',
               config: {
                 type: 'date',
@@ -2616,7 +2616,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'endDate',
-              label: 'End Date',
+              label: 'label.endDate',
               colClass: 'col-span-3',
               config: {
                 type: 'date',
@@ -2651,7 +2651,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'name',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2670,7 +2670,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'code',
-              label: 'Code',
+              label: 'label.code',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2688,7 +2688,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'nativeName',
-              label: 'Native Name',
+              label: 'label.nativeName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2717,7 +2717,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'processScope',
-              label: 'Process Scope',
+              label: 'label.processScope',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2740,7 +2740,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'processName',
-              label: 'Process Name',
+              label: 'label.processName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2759,7 +2759,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'subProcess',
-              label: 'Sub Process',
+              label: 'label.subProcess',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2778,7 +2778,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'parameterName',
-              label: 'Parameter Name',
+              label: 'label.parameterName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2797,7 +2797,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'parameterValue',
-              label: 'Parameter Value',
+              label: 'label.parameterValue',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2817,7 +2817,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'impact',
-              label: 'Impact',
+              label: 'label.impact',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2838,7 +2838,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'remark',
-              label: 'Remark',
+              label: 'label.remarks',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2867,7 +2867,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'processId',
-              label: 'Process',
+              label: 'label.process',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2893,7 +2893,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'subProcessId',
-              label: 'Sub Process',
+              label: 'label.subProcess',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -2920,7 +2920,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'roleIds',
-              label: 'Roles',
+              label: 'label.roles',
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
@@ -2941,7 +2941,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'field',
-              label: 'Fields',
+              label: 'label.fields',
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
@@ -2975,7 +2975,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'level',
-              label: 'System Level',
+              label: 'label.systemLevel',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -2994,7 +2994,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'parameterName',
-              label: 'Parameter Name',
+              label: 'label.parameterName',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3013,7 +3013,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'parameterValue',
-              label: 'Parameter Value',
+              label: 'label.parameterValue',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -3033,7 +3033,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'impact',
-              label: 'Impact',
+              label: 'label.impact',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3052,7 +3052,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'remark',
-              label: 'Remark',
+              label: 'label.remarks',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3081,7 +3081,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'componentType',
-              label: 'Component Type',
+              label: 'label.componentType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3104,7 +3104,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'moduleName',
-              label: 'Module Name',
+              label: 'label.moduleName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3186,7 +3186,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'componentName',
-              label: 'Component Name',
+              label: 'label.componentName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3220,7 +3220,7 @@ export class MasterFieldConfigService {
             {
 
               name: 'orderNo',
-              label: 'Order Number',
+              label: 'label.orderNumber',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -3240,7 +3240,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'parentId',
-              label: 'Parent ID',
+              label: 'label.parentId',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3305,7 +3305,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'routeLink',
-              label: 'Router path',
+              label: 'label.routerPath',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3324,7 +3324,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'icon',
-              label: 'Icon Class',
+              label: 'label.iconClass',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3342,7 +3342,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'description',
-              label: 'Description',
+              label: 'label.description',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3360,7 +3360,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'mobile',
-              label: 'Mobile',
+              label: 'label.mobile',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -3370,7 +3370,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'mobileRouteLink',
-              label: 'Mobile Router path',
+              label: 'label.mobileRouterPath',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3389,7 +3389,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'mobileIcon',
-              label: 'Mobile Icon Class',
+              label: 'label.mobileIconClass',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3408,7 +3408,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'web',
-              label: 'Web',
+              label: 'label.web',
               colClass: 'col-span-1',
               defaultValue: true,
               config: {
@@ -3428,7 +3428,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'roleName',
-              label: 'Role Name',
+              label: 'label.roleName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3451,7 +3451,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'admin',
-              label: 'Admin',
+              label: 'label.admin',
               colClass: 'col-span-1',
               defaultValue: false,
               config: {
@@ -3470,7 +3470,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'roleId',
-              label: 'Role Name',
+              label: 'label.roleName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3496,7 +3496,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'componentId',
-              label: 'Component Name',
+              label: 'label.componentName',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3531,7 +3531,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'articleCategoryId',
-              label: 'Category',
+              label: 'label.category',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3554,7 +3554,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'articleName',
-              label: 'Name',
+              label: 'label.name',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3574,7 +3574,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'articleLocationId',
-              label: 'Location',
+              label: 'label.location',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3597,7 +3597,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'weightKg',
-              label: 'Weight (kg)',
+              label: 'label.weightKg',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -3618,7 +3618,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'pieces',
-              label: 'Pieces',
+              label: 'label.pieces',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -3636,7 +3636,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'skills',
-              label: 'Skills',
+              label: 'label.skills',
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
@@ -3659,7 +3659,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'remarks',
-              label: 'Remark',
+              label: 'label.remarks',
               placeholder: 'Enter Remark',
               colClass: 'col-span-3',
               config: {
@@ -3677,7 +3677,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'articleDescription',
-              label: 'Description',
+              label: 'label.description',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -3694,7 +3694,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'dimensionLength',
-              label: 'Length',
+              label: 'label.length',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3714,7 +3714,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'dimensionWidth',
-              label: 'Width',
+              label: 'label.width',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3736,7 +3736,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'dimensionHeight',
-              label: 'Height',
+              label: 'label.height',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3755,7 +3755,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'dimensionUom',
-              label: 'Dimension Unit',
+              label: 'label.dimensionUnit',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3799,7 +3799,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'volumeWithoutPacking',
-              label: 'Volume Without Packing',
+              label: 'label.volumeWithoutPacking',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3818,7 +3818,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'volumeWithPacking',
-              label: 'Volume With Packing',
+              label: 'label.volumeWithPacking',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3839,7 +3839,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'volumeUom',
-              label: 'Volume Unit',
+              label: 'label.volumeUnit',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -3883,7 +3883,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'deinstallationRequired',
-              label: 'Deinstallation Required',
+              label: 'label.deinstallationRequired',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -3893,7 +3893,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'installationRequired',
-              label: 'Installation Required',
+              label: 'label.installationRequired',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -3903,7 +3903,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'isActive',
-              label: 'Is Active',
+              label: 'label.isActive',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -3923,7 +3923,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'cratingRequired',
-              label: 'Crating Required',
+              label: 'label.cratingRequired',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -3933,7 +3933,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'deinstallationEffortHrs',
-              label: 'Deinstallation Effort (hrs)',
+              label: 'label.deinstallationEffortHrs',
               colClass: 'col-span-3',
               config: {
                 step: 'any',
@@ -3951,7 +3951,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'deinstallationCost',
-              label: 'Deinstallation Cost',
+              label: 'label.deinstallationCost',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -3968,7 +3968,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'installationCostPerUnit',
-              label: 'Installation Cost Per Unit',
+              label: 'label.installationCostPerUnit',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -3985,7 +3985,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'installationEffortHrs',
-              label: 'Installation Effort (hrs)',
+              label: 'label.installationEffortHrs',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -4003,7 +4003,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'packingMaterials',
-              label: 'Packing Materials',
+              label: 'label.packingMaterials',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -4018,7 +4018,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'itemId',
-                      label: 'Item',
+                      label: 'label.item',
                       colClass: 'col-span-3',
                       unique: true,
                       type: 'select',
@@ -4046,7 +4046,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'requiredUom',
-                      label: 'Required Uom',
+                      label: 'label.requiredUom',
                       colClass: 'col-span-3',
                       type: 'text',
                       placeholder: 'Auto-filled from item',
@@ -4067,7 +4067,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'stockedUom',
-                      label: 'Stocked UOM',
+                      label: 'label.stockedUom',
                       colClass: 'col-span-3',
                       type: 'select',
                       config: {
@@ -4105,7 +4105,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'stockedQty',
-                      label: 'Stocked Quantity',
+                      label: 'label.stockedQty',
                       type: 'number',
                       validations: { required: true, min: 0 },
                       errorMessages: { required: 'Stocked quantity is required' },
@@ -4113,7 +4113,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'stockedToRequiredRatio',
-                      label: 'Stocked to Required Ratio',
+                      label: 'label.stockedToRequiredRatio',
                       type: 'number',
                       validations: { required: true, min: 0 },
                       errorMessages: { required: 'Ratio is required' },
@@ -4121,7 +4121,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'remarks',
-                      label: 'Remarks',
+                      label: 'label.remarks',
                       type: 'text',
                       validations: { required: false },
                       placeholder: 'Enter remarks'
@@ -4148,7 +4148,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'goodsServiceId',
-              label: 'Item Nature',
+              label: 'label.itemNature',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4175,7 +4175,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemGroupId',
-              label: 'Item Group',
+              label: 'label.itemGroup',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4201,7 +4201,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemSubGroupId',
-              label: 'Item Sub Group',
+              label: 'label.itemSubGroup',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4228,7 +4228,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemCode',
-              label: 'Item Code',
+              label: 'label.itemCode',
               placeholder: 'e.g., ABCD123',
               colClass: 'col-span-3',
               config: {
@@ -4248,7 +4248,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemName',
-              label: 'Item Name',
+              label: 'label.itemName',
               placeholder: 'e.g., Fridge - Double Door',
               colClass: 'col-span-3',
               config: {
@@ -4268,7 +4268,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'uom',
-              label: 'UOM',
+              label: 'label.uom',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4306,7 +4306,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'itemTypeId',
-              label: 'Item Type',
+              label: 'label.itemType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4333,7 +4333,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'purposeId',
-              label: 'Purpose',
+              label: 'label.purpose',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4360,7 +4360,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'partModel',
-              label: 'Part/Model',
+              label: 'label.partModel',
               placeholder: 'e.g., PMX-220',
               colClass: 'col-span-3',
               config: {
@@ -4375,7 +4375,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'oemid',
-              label: 'OEM',
+              label: 'label.oem',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4401,7 +4401,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'weightuom',
-              label: 'Weight UOM',
+              label: 'label.weightUom',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4439,7 +4439,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'weightKg',
-              label: 'Weight',
+              label: 'label.weight',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -4460,7 +4460,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'volumeUom',
-              label: 'Volume UOM',
+              label: 'label.volumeUom',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4498,7 +4498,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'volume',
-              label: 'Volume',
+              label: 'label.volume',
               colClass: 'col-span-3',
               config: {
                 type: 'number',
@@ -4518,7 +4518,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'description',
-              label: 'Description',
+              label: 'label.description',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -4537,7 +4537,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'ghu',
-              label: 'GHU',
+              label: 'label.ghu',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -4549,7 +4549,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'serialNumber',
-              label: 'Serial Number',
+              label: 'label.serialNo',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -4567,7 +4567,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'workGroupId',
-              label: 'Work Group',
+              label: 'label.workGroup',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4591,7 +4591,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'workSubGroupId',
-              label: 'Work Sub Group',
+              label: 'label.workSubGroup',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4615,7 +4615,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'usedInItemCodeId',
-              label: 'Used In Item Code',
+              label: 'label.usedInItemCode',
               placeholder: 'e.g., ABC123',
               colClass: 'col-span-3',
               config: {
@@ -4638,7 +4638,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'defaultFitmentPos',
-              label: 'Default Fitment Position',
+              label: 'label.defaultFitmentPos',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -4656,7 +4656,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'afterUse',
-              label: 'After Use',
+              label: 'label.afterUse',
               placeholder: 'e.g., Scrap',
               colClass: 'col-span-3',
               config: {
@@ -4674,7 +4674,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'expectedLife',
-              label: 'Expected Life (months)',
+              label: 'label.expectedLife',
               placeholder: 'e.g., 60',
               colClass: 'col-span-3',
               config: {
@@ -4697,7 +4697,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'hsnSacCodeId',
-              label: 'HSN/SAC Code',
+              label: 'label.hsnSacCode',
               placeholder: 'select code',
               colClass: 'col-span-3',
               config: {
@@ -4723,7 +4723,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'invTracking',
-              label: 'Inv Tracking',
+              label: 'label.invTracking',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -4733,7 +4733,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'invTrackingMethodId',
-              label: 'Inventory Tracking',
+              label: 'label.inventoryTracking',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4766,7 +4766,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'fsnCategoryId',
-              label: 'FSN Category',
+              label: 'label.fsnCategory',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4793,7 +4793,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'minStockLevel',
-              label: 'Min Stock Level',
+              label: 'label.minStockLevel',
               placeholder: 'e.g., 10',
               colClass: 'col-span-3',
               config: {
@@ -4811,7 +4811,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'maxStockLevel',
-              label: 'Max Stock Level',
+              label: 'label.maxStockLevel',
               placeholder: 'e.g., 100',
               colClass: 'col-span-3',
               config: {
@@ -4829,7 +4829,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'reorderLevel',
-              label: 'Reorder Level',
+              label: 'label.reorderLevel',
               placeholder: 'e.g., 20',
               colClass: 'col-span-3',
               config: {
@@ -4847,7 +4847,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'reorderQty',
-              label: 'Reorder Quantity',
+              label: 'label.reorderQty',
               placeholder: 'e.g., 50',
               colClass: 'col-span-3',
               config: {
@@ -4865,7 +4865,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'leadTime',
-              label: 'Lead Time (days)',
+              label: 'label.leadTime',
               placeholder: 'e.g., 7',
               colClass: 'col-span-3',
               config: {
@@ -4884,7 +4884,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'defaultLocation',
-              label: 'Default Location',
+              label: 'label.defaultLocation',
               placeholder: 'e.g., WH-A01',
               colClass: 'col-span-3',
               config: {
@@ -4902,7 +4902,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'safetyStock',
-              label: 'Safety Stock',
+              label: 'label.safetyStock',
               placeholder: 'e.g., 5',
               colClass: 'col-span-3',
               config: {
@@ -4925,7 +4925,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'purchasePrice',
-              label: 'Purchase Price',
+              label: 'label.purchasePrice',
               placeholder: 'e.g., 1999.99',
               colClass: 'col-span-3',
               config: {
@@ -4944,7 +4944,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'preferredVendorId',
-              label: 'Preferred Vendor',
+              label: 'label.preferredVendor',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4967,7 +4967,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'vendorPartCode',
-              label: 'Vendor Part Code',
+              label: 'label.vendorPartCode',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -4994,7 +4994,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'vendorLeadTime',
-              label: 'Vendor Lead Time(Days)',
+              label: 'label.vendorLeadTime',
               placeholder: 'e.g., 14',
               colClass: 'col-span-3',
               config: {
@@ -5011,7 +5011,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'moq',
-              label: 'Minimum Order Quantity (MOQ)',
+              label: 'label.moq',
               placeholder: 'e.g., 25',
               colClass: 'col-span-3',
               config: {
@@ -5029,7 +5029,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'warrantyPeriod',
-              label: 'Warranty Period (months)',
+              label: 'label.warrantyPeriod',
               placeholder: 'e.g., 12',
               colClass: 'col-span-3',
               config: {
@@ -5052,7 +5052,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'assetTypeId',
-              label: 'Asset Type',
+              label: 'label.assetType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -5076,7 +5076,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'assetId',
-              label: 'Asset',
+              label: 'label.asset',
               colClass: 'col-span-3',
               placeholder: 'e.g., AST-1001',
               config: {
@@ -5095,7 +5095,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'depreciationMethodId',
-              label: 'Depreciation Method',
+              label: 'label.depreciationMethod',
               placeholder: 'e.g., Straight Line',
               colClass: 'col-span-3',
               config: {
@@ -5124,7 +5124,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'ghuCodeId',
-              label: 'GHU',
+              label: 'label.ghu',
               placeholder: "Name",
               colClass: 'col-span-3',
               linkKey: 'item',
@@ -5148,7 +5148,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'size',
-              label: 'Size',
+              label: 'label.size',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -5186,7 +5186,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'reUsable',
-              label: 'Reusable',
+              label: 'label.reusable',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -5195,7 +5195,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'materialTypeId',
-              label: 'Material',
+              label: 'label.material',
               placeholder: 'e.g., Plastic / Steel',
               colClass: 'col-span-3',
               config: {
@@ -5218,7 +5218,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'description',
-              label: 'Description',
+              label: 'label.description',
               placeholder: "e.g., Plastic Container - Large",
               colClass: 'col-span-3',
               transformType: 'capitalize',
@@ -5237,7 +5237,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'checkWeightConstraints',
-              label: 'Check Weight Constraints',
+              label: 'label.checkWeightConstraints',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -5247,7 +5247,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'checkVolumeConstraints',
-              label: 'Check Volume Constraints',
+              label: 'label.checkVolumeConstraints',
               colClass: 'col-span-1',
               config: {
                 type: 'checkbox',
@@ -5256,7 +5256,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'equipment',
-              label: 'Handling Equipments',
+              label: 'label.handlingEquipments',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -5268,7 +5268,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'equipmentId',
-                      label: 'Equipment',
+                      label: 'label.equipment',
                       unique: true,
                       placeholder: 'Select Equipment',
                       type: 'select',
@@ -5284,7 +5284,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'quantity',
-                      label: 'Quantity',
+                      label: 'label.quantity',
                       type: 'number',
                       validations: {
                         required: true,
@@ -5296,7 +5296,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'instruction',
-                      label: 'Instruction ',
+                      label: 'label.instruction',
                       unique: true,
                       type: 'text',
                       validations: {
@@ -5318,7 +5318,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'incompatibility',
-              label: 'Trip Incompatibility',
+              label: 'label.tripIncompatibility',
               colClass: 'col-span-12',
               config: {
                 type: 'tabular',
@@ -5330,7 +5330,7 @@ export class MasterFieldConfigService {
                   columns: [
                     {
                       name: 'toId',
-                      label: 'GHU',
+                      label: 'label.ghu',
                       unique: true,
                       type: 'select',
                       placeholder: 'Select ghu',
@@ -5346,7 +5346,7 @@ export class MasterFieldConfigService {
                     },
                     {
                       name: 'description',
-                      label: 'Description ',
+                      label: 'label.description',
                       unique: true,
                       type: 'text',
                       validations: {
@@ -5372,7 +5372,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'tareWeight',
-              label: 'Tare Weight',
+              label: 'label.tareWeight',
               placeholder: 'e.g., 5.5',
               colClass: 'col-span-3',
               linkedTo: 'item',
@@ -5394,7 +5394,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'maxWeight',
-              label: 'Max Weight',
+              label: 'label.maxWeight',
               placeholder: 'e.g., 100',
               colClass: 'col-span-3',
               config: {
@@ -5412,7 +5412,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'uom',
-              label: 'Weight UOM',
+              label: 'label.weightUOM',
               colClass: 'col-span-3',
               linkedTo: 'item',
               linkedField: 'weightuom',
@@ -5432,7 +5432,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'internalVolume',
-              label: 'Internal Volume',
+              label: 'label.internalVolume',
               placeholder: 'e.g., 5.5',
               colClass: 'col-span-3',
               config: {
@@ -5451,7 +5451,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'externalVolume',
-              label: 'External Volume',
+              label: 'label.externalVolume',
               placeholder: 'e.g., 5.5',
               colClass: 'col-span-3',
               linkedTo: 'item',
@@ -5477,7 +5477,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'externalLength',
-              label: 'External Length',
+              label: 'label.externalLength',
               placeholder: 'e.g., 110.5',
               colClass: 'col-span-3',
               config: {
@@ -5497,7 +5497,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'externalWidth',
-              label: 'External Width',
+              label: 'label.externalWidth',
               placeholder: 'e.g., 85.0',
               colClass: 'col-span-3',
               config: {
@@ -5517,7 +5517,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'externalHeight',
-              label: 'External Height',
+              label: 'label.externalHeight',
               placeholder: 'e.g., 65.0',
               colClass: 'col-span-3',
               config: {
@@ -5537,7 +5537,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'externalUom',
-              label: 'External UOM',
+              label: 'label.externalUom',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -5557,7 +5557,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'internalLength',
-              label: 'Internal Length',
+              label: 'label.internalLength',
               placeholder: 'e.g., 100.5',
               colClass: 'col-span-3',
               config: {
@@ -5578,7 +5578,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'internalWidth',
-              label: 'Internal Width',
+              label: 'label.internalWidth',
               placeholder: 'e.g., 80.0',
               colClass: 'col-span-3',
               config: {
@@ -5599,7 +5599,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'internalHeight',
-              label: 'Internal Height',
+              label: 'label.internalHeight',
               placeholder: 'e.g., 60.0',
               colClass: 'col-span-3',
               config: {
@@ -5620,7 +5620,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'internalUom',
-              label: 'Internal UOM',
+              label: 'label.internalUom',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
