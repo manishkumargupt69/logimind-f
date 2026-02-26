@@ -1,6 +1,17 @@
-import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  ViewEncapsulation,
+  inject,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup, FormArray, Validators, FormControl, FormBuilder } from '@angular/forms';
+import {
+  FormGroup,
+  FormArray,
+  Validators,
+  FormBuilder,
+} from '@angular/forms';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -9,17 +20,17 @@ import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { filter, Subject } from 'rxjs';
-import {primeNgModules} from "@/importPrimeNg";
+import { Subject } from 'rxjs';
+import { primeNgModules } from '@/importPrimeNg';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
-import { 
+import {
   QUICK_CODE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
   EQUIPMENT_ENDPOINTS,
   EMPLOYEE_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
-  VENDOR_ENDPOINTS
+  VENDOR_ENDPOINTS,
 } from '../../../../apiEndPoint';
 
 @Component({
@@ -29,9 +40,10 @@ import {
   imports: [MasterListComponent, ConfirmDialogModule, primeNgModules],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
 })
 export class TripComponent implements OnInit, OnDestroy {
+  // ─── Injected Services ────────────────────────────────────────────────────────
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private confirmationService = inject(ConfirmationService);
@@ -40,23 +52,35 @@ export class TripComponent implements OnInit, OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
-  private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
+  private destroy$ = new Subject<void>();
 
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder) {}
 
+  // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = {
+    page: 1,
+    limit: 25,
+    search: '',
+    sortBy: '',
+    sortOrder: '',
+  };
 
+  // ─── Toolbar Permissions ──────────────────────────────────────────────────────
   showAdd = false;
   showEdit = false;
   showDelete = false;
   showView = false;
   showAllocateResource = false;
+
+  // ─── Resource Allocation State ────────────────────────────────────────────────
   selectedTrip: any = {};
   resourceAllocationForm!: FormGroup;
+  openResourceAllocationDialog = false;
 
+  // ─── Dropdown Options ─────────────────────────────────────────────────────────
   ownershipOptions: any[] = [];
   driverOptions: any[] = [];
   vehicleOptions: any[] = [];
@@ -65,19 +89,23 @@ export class TripComponent implements OnInit, OnDestroy {
   equipmentOptions: any[] = [];
   locationOptions: any[] = [];
 
-  // Separate ownership type trackers for each tab
+  // ─── Ownership Type Trackers (per tab) ───────────────────────────────────────
   vehicleOwnershipType: string = '';
   handlerOwnershipType: string = '';
   equipmentOwnershipType: string = '';
 
-  // Keep legacy alias for template compatibility
-  get ownershipType(): string { return this.vehicleOwnershipType; }
+  /** Legacy alias for template compatibility */
+  get ownershipType(): string {
+    return this.vehicleOwnershipType;
+  }
 
+  // ─── Module / Component ───────────────────────────────────────────────────────
   moduleName = '';
   componentName = '';
-  openResourceAllocationDialog = false;
 
+  // ─── Grid Config ──────────────────────────────────────────────────────────────
   columnDefs = [];
+
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -86,21 +114,23 @@ export class TripComponent implements OnInit, OnDestroy {
     flex: 1,
     minWidth: 150,
     suppressSorting: false,
-    suppressFilterSync: true
+    suppressFilterSync: true,
   };
 
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
-      headerCheckbox: true
-    }
+      headerCheckbox: true,
+    },
   };
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.orgService.getTrip(finalPayload);
   };
+
+  // ─── Lifecycle ────────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -119,31 +149,20 @@ export class TripComponent implements OnInit, OnDestroy {
     this.setToolbarPermissions();
   }
 
-  // ─── Location Helpers ────────────────────────────────────────────────────────
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-  /**
-   * Builds the locationOptions from a selected trip's source, via, destination.
-   * optionLabel = "source → destination", optionValue = the location string itself.
-   */
-  // private buildLocationOptions(trip: any): void {
-  //   const locs: { label: string; value: string }[] = [];
-  //   if (trip?.source) {
-  //     locs.push({ label: trip.source, value: trip.source });
-  //   }
-  //   if (trip?.via) {
-  //     locs.push({ label: trip.via, value: trip.via });
-  //   }
-  //   if (trip?.destination) {
-  //     locs.push({ label: trip.destination, value: trip.destination });
-  //   }
-  //   // Deduplicate
-  //   this.locationOptions = locs.filter(
-  //     (loc, idx, arr) => arr.findIndex(l => l.value === loc.value) === idx
-  //   );
-  // }
-    buildLocationOptions() {
-    this.orgService.getTrip({})
-      .subscribe((res: any) => { this.locationOptions = (res?.data?.data || []).map((item: any) => ({ label: `${item.source} , ${item.destination}`, value: `${item.source},${item.destination}` })); });
+  // ─── Location Helpers ─────────────────────────────────────────────────────────
+
+  buildLocationOptions(): void {
+    this.orgService.getTrip({}).subscribe((res: any) => {
+      this.locationOptions = (res?.data?.data || []).map((item: any) => ({
+        label: `${item.source} , ${item.destination}`,
+        value: `${item.source},${item.destination}`,
+      }));
+    });
   }
 
   // ─── Duplicate Checks ────────────────────────────────────────────────────────
@@ -164,71 +183,95 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
+  private hasDuplicateHandlers(): boolean {
+    const handlerIds = this.handlers.controls
+      .map((control) => control.get('handlerId')?.value)
+      .filter((id) => id);
+    return handlerIds.length !== new Set(handlerIds).size;
+  }
+
+  private hasDuplicateEquipment(): boolean {
+    const equipmentIds = this.equipments.controls
+      .map((control) => control.get('equipmentId')?.value)
+      .filter((id) => id);
+    return equipmentIds.length !== new Set(equipmentIds).size;
+  }
+
+  // ─── Last-Row Validation ──────────────────────────────────────────────────────
+
   private isLastHandlerRowValid(): boolean {
     if (this.handlers.length === 0) return true;
+
     const lastGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
 
     if (this.handlerOwnershipType === 'Own') {
-      const handlerId = lastGroup.get('handlerId')?.value;
-      const employeeCode = lastGroup.get('employeeCode')?.value;
-      const contact = lastGroup.get('contact')?.value;
-      const timeFrom = lastGroup.get('timeFrom')?.value;
-      const timeTo = lastGroup.get('timeTo')?.value;
-      const location = lastGroup.get('location')?.value;
-      return !!(handlerId && employeeCode && contact && timeFrom && timeTo && location && lastGroup.valid);
-    } else {
-      // Market
-      const handlerCount = lastGroup.get('handlerCount')?.value;
-      const timeFrom = lastGroup.get('timeFrom')?.value;
-      const timeTo = lastGroup.get('timeTo')?.value;
-      const location = lastGroup.get('location')?.value;
-      return !!(handlerCount && timeFrom && timeTo && location && lastGroup.valid);
+      const { handlerId, employeeCode, contact, timeFrom, timeTo, location } =
+        lastGroup.controls;
+      return !!(
+        handlerId?.value &&
+        employeeCode?.value &&
+        contact?.value &&
+        timeFrom?.value &&
+        timeTo?.value &&
+        location?.value &&
+        lastGroup.valid
+      );
     }
+
+    // Market
+    const { handlerCount, timeFrom, timeTo, location } = lastGroup.controls;
+    return !!(
+      handlerCount?.value &&
+      timeFrom?.value &&
+      timeTo?.value &&
+      location?.value &&
+      lastGroup.valid
+    );
   }
 
   private isLastEquipmentRowValid(): boolean {
     if (this.equipments.length === 0) return true;
-    const lastGroup = this.equipments.at(this.equipments.length - 1) as FormGroup;
 
-    if (this.equipmentOwnershipType === 'Own') {
-      const equipmentId = lastGroup.get('equipmentId')?.value;
-      const equipmentCode = lastGroup.get('equipmentCode')?.value;
-      const quantity = lastGroup.get('quantity')?.value;
-      const timeFrom = lastGroup.get('timeFrom')?.value;
-      const timeTo = lastGroup.get('timeTo')?.value;
-      const location = lastGroup.get('location')?.value;
-      return !!(equipmentId && equipmentCode && quantity && timeFrom && timeTo && location && lastGroup.valid);
-    } else {
-      // Market
-      const equipmentId = lastGroup.get('equipmentId')?.value;
-      const equipmentCode = lastGroup.get('equipmentCode')?.value;
-      const quantity = lastGroup.get('quantity')?.value;
-      const timeFrom = lastGroup.get('timeFrom')?.value;
-      const timeTo = lastGroup.get('timeTo')?.value;
-      const location = lastGroup.get('location')?.value;
-      return !!(equipmentId && equipmentCode && quantity && timeFrom && timeTo && location && lastGroup.valid);
-    }
+    const lastGroup = this.equipments.at(
+      this.equipments.length - 1,
+    ) as FormGroup;
+
+    const { equipmentId, equipmentCode, quantity, timeFrom, timeTo, location } =
+      lastGroup.controls;
+    return !!(
+      equipmentId?.value &&
+      equipmentCode?.value &&
+      quantity?.value &&
+      timeFrom?.value &&
+      timeTo?.value &&
+      location?.value &&
+      lastGroup.valid
+    );
   }
 
-  // ─── Handler Change ───────────────────────────────────────────────────────────
+  // ─── Handler Events ───────────────────────────────────────────────────────────
 
   onHandlerChange(event: any, index: number): void {
     const handlerGroup = this.handlers.at(index) as FormGroup;
     const selectedHandlerId = event?.value;
 
     if (this.isHandlerDuplicate(selectedHandlerId, index)) {
-      this.utilityService.openSnackBar('This handler has already been added. Please select a different handler.');
+      this.utilityService.openSnackBar(
+        'This handler has already been added. Please select a different handler.',
+      );
       handlerGroup.patchValue({ handlerId: '', employeeCode: '', contact: '' });
       return;
     }
 
     handlerGroup.patchValue({ employeeCode: '', contact: '' });
 
-    const selectedHandler = this.handlerOptions.find(option => option.value === selectedHandlerId);
+    const selectedHandler = this.handlerOptions.find(
+      (option) => option.value === selectedHandlerId,
+    );
     if (selectedHandler?.data) {
       handlerGroup.patchValue({
         employeeCode: selectedHandler.data.employeeCode || '',
-        contact: selectedHandler.data.phoneNumber || ''
+        contact: selectedHandler.data.phoneNumber || '',
       });
     }
   }
@@ -236,49 +279,62 @@ export class TripComponent implements OnInit, OnDestroy {
   onHandlerFilter(event: any): void {
     this.loadHandler(event?.filter ?? '');
   }
-    
+
   private loadHandler(searchTerm: string = ''): void {
     const endpoint = environment.baseUrl + EMPLOYEE_ENDPOINTS.GET_ALL;
     const payload: any = { page: 1, sortBy: 'fullName', sortOrder: 'asc' };
-    
-    if (searchTerm && searchTerm?.length < 2) return;
+
+    if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) {
-      payload.filters = { ...payload.filters, fullName: { contains: searchTerm } };
+      payload.filters = {
+        ...payload.filters,
+        fullName: { contains: searchTerm },
+      };
     }
-    
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
+
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
         this.handlerOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.fullName,
           value: item.id,
-          data: item
+          data: item,
         }));
-      }, (error: any) => {
+      },
+      (error: any) => {
         console.error('Error loading handlers', error);
         this.handlerOptions = [];
-      });
+      },
+    );
   }
 
-  // ─── Equipment Change ─────────────────────────────────────────────────────────
+  // ─── Equipment Events ─────────────────────────────────────────────────────────
 
   onEquipmentChange(event: any, index: number): void {
     const equipmentGroup = this.equipments.at(index) as FormGroup;
     const selectedEquipmentId = event?.value;
 
     if (this.isEquipmentDuplicate(selectedEquipmentId, index)) {
-      this.utilityService.openSnackBar('This equipment has already been added. Please select a different equipment.');
-      equipmentGroup.patchValue({ equipmentId: '', equipmentCode: '', quantity: '' });
+      this.utilityService.openSnackBar(
+        'This equipment has already been added. Please select a different equipment.',
+      );
+      equipmentGroup.patchValue({
+        equipmentId: '',
+        equipmentCode: '',
+        quantity: '',
+      });
       return;
     }
 
     equipmentGroup.patchValue({ equipmentCode: '', quantity: '' });
 
-    const selectedEquipment = this.equipmentOptions.find(option => option.value === selectedEquipmentId);
+    const selectedEquipment = this.equipmentOptions.find(
+      (option) => option.value === selectedEquipmentId,
+    );
     if (selectedEquipment?.data) {
       equipmentGroup.patchValue({
         equipmentId: selectedEquipment.data.id || '',
         equipmentCode: selectedEquipment.data.code || '',
-        quantity: 1
+        quantity: 1,
       });
     }
   }
@@ -286,38 +342,48 @@ export class TripComponent implements OnInit, OnDestroy {
   onEquipmentFilter(event: any): void {
     this.loadEquipment(event?.filter ?? '');
   }
-    
+
   private loadEquipment(searchTerm: string = ''): void {
     const endpoint = environment.baseUrl + EQUIPMENT_ENDPOINTS.GET_ALL;
     const payload: any = { page: 1, sortBy: 'nameCode', sortOrder: 'asc' };
-    
-    if (searchTerm && searchTerm?.length < 2) return;
+
+    if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) {
-      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
+      payload.filters = {
+        ...payload.filters,
+        nameCode: { contains: searchTerm },
+      };
     }
-    
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
-        this.equipmentOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.nameCode,
-          value: item.id,
-          data: item
-        }));
-      }, (error: any) => {
+
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
+        this.equipmentOptions = (response?.data?.data || []).map(
+          (item: any) => ({
+            label: item.nameCode,
+            value: item.id,
+            data: item,
+          }),
+        );
+      },
+      (error: any) => {
         console.error('Error loading Equipment:', error);
         this.equipmentOptions = [];
-      });
+      },
+    );
   }
 
-  // ─── Table Payload ────────────────────────────────────────────────────────────
+  // ─── Table / Data ─────────────────────────────────────────────────────────────
 
-  onTablePayload(payload: any) {
+  onTablePayload(payload: any): void {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
 
-  setToolbarPermissions() {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+  setToolbarPermissions(): void {
+    const permissions = this.roleManagementService.getPermissionsForComponent(
+      this.moduleName,
+      this.componentName,
+    );
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
@@ -325,7 +391,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.showAllocateResource = permissions.includes('write');
   }
 
-  getData(payload: any) {
+  getData(payload: any): void {
     this.orgService.getTrip(this.buildPayload()).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
@@ -334,15 +400,17 @@ export class TripComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error fetching trip data:', err);
         this.utilityService.openSnackBar('Error fetching trip data.');
-      }
+      },
     });
   }
 
-  buildPayload(extra = {}) {
+  buildPayload(extra = {}): any {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.search
+        ? { search: { name: this.lastPayload.search } }
+        : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
@@ -353,43 +421,56 @@ export class TripComponent implements OnInit, OnDestroy {
         vehicle: true,
         cnTrackings: true,
         hubLoadings: true,
-        hubReceivings: true
-      }
+        hubReceivings: true,
+      },
     };
   }
 
-  viewData(row: any) {
+  // ─── CRUD Actions ─────────────────────────────────────────────────────────────
+
+  viewData(row: any): void {
     if (!row) {
-      this.orgService.getTrip(this.buildPayload()).subscribe(response => {
+      this.orgService.getTrip(this.buildPayload()).subscribe((response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
+
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/org/trip/trip-form'], {
-      info: { master: 'trip', initialValue: selected, returnUrl: this.router.url, viewOnly: true }
+      info: {
+        master: 'trip',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true,
+      },
     });
   }
 
-  async addData() {
+  async addData(): Promise<void> {
     this.router.navigate(['/master/org/trip/trip-form'], {
-      info: { master: 'trip', initialValue: {}, returnUrl: this.router.url }
+      info: { master: 'trip', initialValue: {}, returnUrl: this.router.url },
     });
   }
 
-  async editData(row: any) {
+  async editData(row: any): Promise<void> {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;
     }
+
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/org/trip/trip-form'], {
-      info: { master: 'trip', initialValue: selected, returnUrl: this.router.url }
+      info: {
+        master: 'trip',
+        initialValue: selected,
+        returnUrl: this.router.url,
+      },
     });
   }
 
-  confirmDelete(item: string | any | any[]) {
+  confirmDelete(item: string | any | any[]): void {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
       : typeof item === 'string'
@@ -399,7 +480,9 @@ export class TripComponent implements OnInit, OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.openSnackBar(
+        'Please select at least one row to delete.',
+      );
       return;
     }
 
@@ -416,69 +499,58 @@ export class TripComponent implements OnInit, OnDestroy {
           error: (err) => {
             console.error('Delete API error:', err);
             this.utilityService.openSnackBar('Error deleting trip(s).');
-          }
+          },
         });
-      }
+      },
     });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  // ─── Duplicate Final Checks ───────────────────────────────────────────────────
-
-  private hasDuplicateHandlers(): boolean {
-    const handlerIds = this.handlers.controls
-      .map(control => control.get('handlerId')?.value)
-      .filter(id => id);
-    return handlerIds.length !== new Set(handlerIds).size;
-  }
-
-  private hasDuplicateEquipment(): boolean {
-    const equipmentIds = this.equipments.controls
-      .map(control => control.get('equipmentId')?.value)
-      .filter(id => id);
-    return equipmentIds.length !== new Set(equipmentIds).size;
   }
 
   // ─── Handler Form Array ───────────────────────────────────────────────────────
 
   addHandler(): void {
     if (!this.handlerOwnershipType) {
-      this.utilityService.openSnackBar('Please select an Ownership Type first.');
+      this.utilityService.openSnackBar(
+        'Please select an Ownership Type first.',
+      );
       return;
     }
 
     if (!this.isLastHandlerRowValid()) {
-      this.utilityService.openSnackBar('Please complete the current handler row before adding a new one.');
+      this.utilityService.openSnackBar(
+        'Please complete the current handler row before adding a new one.',
+      );
       if (this.handlers.length > 0) {
-        const lastGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
-        Object.keys(lastGroup.controls).forEach(key => lastGroup.get(key)?.markAsTouched());
+        const lastGroup = this.handlers.at(
+          this.handlers.length - 1,
+        ) as FormGroup;
+        Object.keys(lastGroup.controls).forEach((key) =>
+          lastGroup.get(key)?.markAsTouched(),
+        );
       }
       return;
     }
 
     if (this.handlerOwnershipType === 'Own') {
-      const handlerGroup = this.fb.group({
-        handlerId: ['', Validators.required],
-        employeeCode: ['', Validators.required],
-        contact: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-        timeFrom: [null, Validators.required],
-        timeTo: [null, Validators.required],
-        location: ['', Validators.required],
-      });
-      this.handlers.push(handlerGroup);
+      this.handlers.push(
+        this.fb.group({
+          handlerId: ['', Validators.required],
+          employeeCode: ['', Validators.required],
+          contact: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
+          timeFrom: [null, Validators.required],
+          timeTo: [null, Validators.required],
+          location: ['', Validators.required],
+        }),
+      );
     } else {
       // Market
-      const handlerGroup = this.fb.group({
-        handlerCount: [null, [Validators.required, Validators.min(1)]],
-        timeFrom: [null, Validators.required],
-        timeTo: [null, Validators.required],
-        location: ['', Validators.required],
-      });
-      this.handlers.push(handlerGroup);
+      this.handlers.push(
+        this.fb.group({
+          handlerCount: [null, [Validators.required, Validators.min(1)]],
+          timeFrom: [null, Validators.required],
+          timeTo: [null, Validators.required],
+          location: ['', Validators.required],
+        }),
+      );
     }
   }
 
@@ -490,48 +562,45 @@ export class TripComponent implements OnInit, OnDestroy {
 
   addEquipment(): void {
     if (!this.equipmentOwnershipType) {
-      this.utilityService.openSnackBar('Please select an Ownership Type first.');
+      this.utilityService.openSnackBar(
+        'Please select an Ownership Type first.',
+      );
       return;
     }
 
     if (!this.isLastEquipmentRowValid()) {
-      this.utilityService.openSnackBar('Please complete the current equipment row before adding a new one.');
+      this.utilityService.openSnackBar(
+        'Please complete the current equipment row before adding a new one.',
+      );
       if (this.equipments.length > 0) {
-        const lastGroup = this.equipments.at(this.equipments.length - 1) as FormGroup;
-        Object.keys(lastGroup.controls).forEach(key => lastGroup.get(key)?.markAsTouched());
+        const lastGroup = this.equipments.at(
+          this.equipments.length - 1,
+        ) as FormGroup;
+        Object.keys(lastGroup.controls).forEach((key) =>
+          lastGroup.get(key)?.markAsTouched(),
+        );
       }
       return;
     }
 
-    if (this.equipmentOwnershipType === 'Own') {
-      const equipmentGroup = this.fb.group({
+    // Own and Market share the same fields for equipment
+    this.equipments.push(
+      this.fb.group({
         equipmentId: ['', Validators.required],
         equipmentCode: ['', Validators.required],
         quantity: [1, [Validators.required, Validators.min(1)]],
         timeFrom: [null, Validators.required],
         timeTo: [null, Validators.required],
         location: ['', Validators.required],
-      });
-      this.equipments.push(equipmentGroup);
-    } else {
-      // Market
-      const equipmentGroup = this.fb.group({
-        equipmentId: ['', Validators.required],
-        equipmentCode: ['', Validators.required],
-        quantity: [1, [Validators.required, Validators.min(1)]],
-        timeFrom: [null, Validators.required],
-        timeTo: [null, Validators.required],
-        location: ['', Validators.required],
-      });
-      this.equipments.push(equipmentGroup);
-    }
+      }),
+    );
   }
 
   removeEquipment(index: number): void {
     if (this.equipments.length > 0) this.equipments.removeAt(index);
   }
 
-  // ─── Vendor Form Array ────────────────────────────────────────────────────────
+  // ─── Vendor Form Array Removals ───────────────────────────────────────────────
 
   removeVendor(index: number): void {
     if (this.vendors.length > 0) this.vendors.removeAt(index);
@@ -542,10 +611,11 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   removeEquipmentVendor(index: number): void {
-    if (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(index);
+    if (this.equipmentVendors.length > 0)
+      this.equipmentVendors.removeAt(index);
   }
 
-  // ─── Open Dialog ──────────────────────────────────────────────────────────────
+  // ─── Dialog ───────────────────────────────────────────────────────────────────
 
   openAllocateResourceDialog(row: any): void {
     this.selectedTrip = row;
@@ -585,6 +655,23 @@ export class TripComponent implements OnInit, OnDestroy {
     this.openResourceAllocationDialog = true;
   }
 
+  closeAllocateResourceDialog(): void {
+    this.openResourceAllocationDialog = false;
+    this.selectedTrip = null;
+    this.vehicleOwnershipType = '';
+    this.handlerOwnershipType = '';
+    this.equipmentOwnershipType = '';
+    this.resourceAllocationForm.reset();
+
+    while (this.handlers.length > 0) this.handlers.removeAt(0);
+    while (this.equipments.length > 0) this.equipments.removeAt(0);
+    while (this.vendors.length > 0) this.vendors.removeAt(0);
+    while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
+    while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
+
+    this.locationOptions = [];
+  }
+
   // ─── Form Array Getters ───────────────────────────────────────────────────────
 
   get handlers(): FormArray {
@@ -610,7 +697,9 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Ownership Type Changes ───────────────────────────────────────────────────
 
   onOwnershipTypeChange(event: any): void {
-    const selectedOption = this.ownershipOptions.find(option => option.value === event?.value);
+    const selectedOption = this.ownershipOptions.find(
+      (option) => option.value === event?.value,
+    );
     this.vehicleOwnershipType = selectedOption?.label || '';
 
     this.resourceAllocationForm.get('vehicleId')?.reset();
@@ -618,47 +707,39 @@ export class TripComponent implements OnInit, OnDestroy {
 
     while (this.vendors.length > 0) this.vendors.removeAt(0);
 
-    if (this.vehicleOwnershipType === 'Own') {
-      this.loadVehicle();
-    }
-    if (this.vehicleOwnershipType === 'Market') {
+    if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
+    if (this.vehicleOwnershipType === 'Market')
       this.loadAllVendorsInto(this.vendors);
-    }
   }
 
   onHandlerOwnershipTypeChange(event: any): void {
-    const selectedOption = this.ownershipOptions.find(option => option.value === event?.value);
+    const selectedOption = this.ownershipOptions.find(
+      (option) => option.value === event?.value,
+    );
     this.handlerOwnershipType = selectedOption?.label || '';
 
-    // Clear handler rows
     while (this.handlers.length > 0) this.handlers.removeAt(0);
-    // Clear handler vendors
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
 
-    if (this.handlerOwnershipType === 'Market') {
+    if (this.handlerOwnershipType === 'Market')
       this.loadAllVendorsInto(this.handlerVendors);
-    }
   }
 
   onEquipmentOwnershipTypeChange(event: any): void {
-    const selectedOption = this.ownershipOptions.find(option => option.value === event?.value);
+    const selectedOption = this.ownershipOptions.find(
+      (option) => option.value === event?.value,
+    );
     this.equipmentOwnershipType = selectedOption?.label || '';
 
-    // Clear equipment rows
     while (this.equipments.length > 0) this.equipments.removeAt(0);
-    // Clear equipment vendors
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
 
-    if (this.equipmentOwnershipType === 'Market') {
+    if (this.equipmentOwnershipType === 'Market')
       this.loadAllVendorsInto(this.equipmentVendors);
-    }
   }
 
-  // ─── Vendor Loading (shared) ──────────────────────────────────────────────────
+  // ─── Vendor Loading ───────────────────────────────────────────────────────────
 
-  /**
-   * Generic: loads all vendors and pushes into the given FormArray.
-   */
   private loadAllVendorsInto(targetArray: FormArray): void {
     while (targetArray.length > 0) targetArray.removeAt(0);
 
@@ -670,39 +751,48 @@ export class TripComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       include: {
-        vendorBranches: { select: { branchId: true } }
+        vendorBranches: { select: { branchId: true } },
       },
       filters: {
         vendorBranches: {
-          some: { branchId: { equals: selectedBranchId } }
+          some: { branchId: { equals: selectedBranchId } },
         },
         vendorTypes: {
-          some: { type: { codeValue: "Market Vehicle" } }
-        }
+          some: { type: { codeValue: 'Market Vehicle' } },
+        },
       },
     };
-    
-    this.commonFunctionService.postApi(endpoint, payload)
-      .subscribe((response: any) => {
+
+    this.commonFunctionService.postApi(endpoint, payload).subscribe(
+      (response: any) => {
         const vendorsList = response?.data?.data || [];
         vendorsList.forEach((vendor: any) => {
-          const vendorGroup = this.fb.group({
-            vendorId: [vendor.id],
-            vendorName: [vendor.nameCode || 'N/A'],
-            vendorAddress: [vendor.address2 ? (vendor.address1 + ', ' + vendor.address2) : vendor.address1 || 'N/A'],
-            vendorCode: [vendor.code || 'N/A'],
-            contactPersonName: [vendor.contactPerson || 'N/A'],
-            askingPrice: [vendor.askingPrice || null],
-            contactPersonPhone: [vendor.mobile || 'N/A'],
-            contactPersonEmail: [vendor.email || 'N/A'],
-            remarks: [''],
-          });
-          targetArray.push(vendorGroup);
+          targetArray.push(
+            this.fb.group({
+              vendorId: [vendor.id],
+              vendorName: [vendor.nameCode || 'N/A'],
+              vendorAddress: [
+                vendor.address2
+                  ? `${vendor.address1}, ${vendor.address2}`
+                  : vendor.address1 || 'N/A',
+              ],
+              vendorCode: [vendor.code || 'N/A'],
+              contactPersonName: [vendor.contactPerson || 'N/A'],
+              askingPrice: [vendor.askingPrice || null],
+              contactPersonPhone: [vendor.mobile || 'N/A'],
+              contactPersonEmail: [vendor.email || 'N/A'],
+              remarks: [''],
+            }),
+          );
         });
-      }, (error: any) => {
+      },
+      (error: any) => {
         console.error('Error loading vendors', error);
-        this.utilityService.openSnackBar('Error loading vendors. Please try again.');
-      });
+        this.utilityService.openSnackBar(
+          'Error loading vendors. Please try again.',
+        );
+      },
+    );
   }
 
   /** Legacy alias used by vehicle tab */
@@ -712,8 +802,10 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Vehicle / Driver Loading ─────────────────────────────────────────────────
 
-  onVehicleFilter(event: any): void { this.loadVehicle(event?.filter ?? ''); }
-    
+  onVehicleFilter(event: any): void {
+    this.loadVehicle(event?.filter ?? '');
+  }
+
   private loadVehicle(searchTerm: string = ''): void {
     const endpoint = environment.baseUrl + TRIPSHEET_ENDPOINTS.GET_ALL;
     const payload: any = {
@@ -722,75 +814,103 @@ export class TripComponent implements OnInit, OnDestroy {
       sortBy: 'vehicle.vehicleNumber',
       sortOrder: 'asc',
       filters: {
-        vehicle: { ownershipType: { codeValue: "Own" } },
-        status: { codeValue: "Created" }
+        vehicle: { ownershipType: { codeValue: 'Own' } },
+        status: { codeValue: 'Created' },
       },
       include: {
-        "vehicle": { "select": { "vehicleNumber": true } },
-        "driver": { "select": { "nameCode": true } },
-        "status": { "select": { "codeValue": true } },
-        "shipPoint": { "select": { "nameCode": true } }
-      } 
+        vehicle: { select: { vehicleNumber: true } },
+        driver: { select: { nameCode: true } },
+        status: { select: { codeValue: true } },
+        shipPoint: { select: { nameCode: true } },
+      },
     };
 
-    if (searchTerm && searchTerm?.length < 2) return;
+    if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) {
-      payload.filters = { ...payload.filters, vehicleNumber: { contains: searchTerm } };
+      payload.filters = {
+        ...payload.filters,
+        vehicleNumber: { contains: searchTerm },
+      };
     }
-    
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
+
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
         this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
           label: item?.vehicle?.vehicleNumber,
           value: item.vehicleId,
-          data: item
+          data: item,
         }));
-      }, (error: any) => {
+      },
+      (error: any) => {
         console.error('Error loading vehicle types:', error);
         this.vehicleOptions = [];
-      });
+      },
+    );
   }
 
   onVehicleChange(event: any): void {
     this.resourceAllocationForm.get('driverId')?.reset();
-    const selectedSettlement = this.vehicleOptions.find(option => option.value === event?.value)?.data;
-    
+
+    const selectedSettlement = this.vehicleOptions.find(
+      (option) => option.value === event?.value,
+    )?.data;
+
     if (selectedSettlement) {
-      this.driverOptions = [{
-        label: selectedSettlement?.driver?.nameCode,
-        value: selectedSettlement?.driverId
-      }];
-      this.resourceAllocationForm.controls['driverId']?.setValue(selectedSettlement?.driverId);
-      this.resourceAllocationForm.controls['settlementId']?.setValue(selectedSettlement?.id);
+      this.driverOptions = [
+        {
+          label: selectedSettlement?.driver?.nameCode,
+          value: selectedSettlement?.driverId,
+        },
+      ];
+      this.resourceAllocationForm.controls['driverId']?.setValue(
+        selectedSettlement?.driverId,
+      );
+      this.resourceAllocationForm.controls['settlementId']?.setValue(
+        selectedSettlement?.id,
+      );
     }
   }
 
-  onDriverFilter(event: any): void { this.loadDriver(event?.filter ?? ''); }
-    
+  onDriverFilter(event: any): void {
+    this.loadDriver(event?.filter ?? '');
+  }
+
   private loadDriver(searchTerm: string = ''): void {
     const endpoint = environment.baseUrl + DRIVER_MASTER_ENDPOINTS.GET_ALL;
-    const payload: any = { page: 1, limit: 25, sortBy: 'nameCode', sortOrder: 'asc' };
-    
-    if (searchTerm && searchTerm?.length < 2) return;
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+    };
+
+    if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) {
-      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
+      payload.filters = {
+        ...payload.filters,
+        nameCode: { contains: searchTerm },
+      };
     }
-    
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
+
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
         this.driverOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
           value: item.id,
-          data: item
+          data: item,
         }));
-      }, (error: any) => {
+      },
+      (error: any) => {
         console.error('Error loading drivers:', error);
         this.driverOptions = [];
-      });
+      },
+    );
   }
 
-  onOwnershipTypeFilter(event: any): void { this.loadownershipType(event?.filter ?? ''); }
-    
+  onOwnershipTypeFilter(event: any): void {
+    this.loadownershipType(event?.filter ?? '');
+  }
+
   private loadownershipType(searchTerm: string = ''): void {
     const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
     const payload: any = {
@@ -798,37 +918,48 @@ export class TripComponent implements OnInit, OnDestroy {
       limit: 25,
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: "OwnershipType" }
+      filters: { codeType: 'OwnershipType' },
     };
-    
-    if (searchTerm && searchTerm?.length < 2) return;
+
+    if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters = {
+        ...payload.filters,
+        codeValue: { contains: searchTerm },
+      };
     }
-    
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
-        this.ownershipOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue,
-          value: item.id,
-          data: item
-        }));
-      }, (error: any) => {
+
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
+        this.ownershipOptions = (response?.data?.data || []).map(
+          (item: any) => ({
+            label: item.codeValue,
+            value: item.id,
+            data: item,
+          }),
+        );
+      },
+      (error: any) => {
         console.error('Error loading ownership types:', error);
         this.ownershipOptions = [];
-      });
+      },
+    );
   }
 
   // ─── Form Errors ──────────────────────────────────────────────────────────────
 
   getFormErrors(form: FormGroup): { [key: string]: any } {
     const errors: { [key: string]: any } = {};
-    Object.keys(form.controls).forEach(field => {
+    Object.keys(form.controls).forEach((field) => {
       const control = form.get(field);
       if (control instanceof FormGroup) {
         const nestedErrors = this.getFormErrors(control);
         if (Object.keys(nestedErrors).length > 0) errors[field] = nestedErrors;
-      } else if (control && control.invalid && (control.dirty || control.touched)) {
+      } else if (
+        control &&
+        control.invalid &&
+        (control.dirty || control.touched)
+      ) {
         errors[field] = control.errors;
       }
     });
@@ -847,10 +978,14 @@ export class TripComponent implements OnInit, OnDestroy {
 
   validateResourceAllocation(): boolean {
     this.handlers.controls.forEach((control) => {
-      Object.keys((control as FormGroup).controls).forEach(key => control.get(key)?.markAsTouched());
+      Object.keys((control as FormGroup).controls).forEach((key) =>
+        control.get(key)?.markAsTouched(),
+      );
     });
     this.equipments.controls.forEach((control) => {
-      Object.keys((control as FormGroup).controls).forEach(key => control.get(key)?.markAsTouched());
+      Object.keys((control as FormGroup).controls).forEach((key) =>
+        control.get(key)?.markAsTouched(),
+      );
     });
 
     if (this.handlers.length === 0) {
@@ -863,29 +998,62 @@ export class TripComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (this.handlerOwnershipType === 'Own' && this.hasDuplicateHandlers()) {
-      this.utilityService.openSnackBar('Duplicate handlers are not allowed. Please remove duplicate entries.');
+    if (
+      this.handlerOwnershipType === 'Own' &&
+      this.hasDuplicateHandlers()
+    ) {
+      this.utilityService.openSnackBar(
+        'Duplicate handlers are not allowed. Please remove duplicate entries.',
+      );
       return false;
     }
 
-    if (this.equipmentOwnershipType === 'Own' && this.hasDuplicateEquipment()) {
-      this.utilityService.openSnackBar('Duplicate equipment is not allowed. Please remove duplicate entries.');
+    if (
+      this.equipmentOwnershipType === 'Own' &&
+      this.hasDuplicateEquipment()
+    ) {
+      this.utilityService.openSnackBar(
+        'Duplicate equipment is not allowed. Please remove duplicate entries.',
+      );
       return false;
     }
 
-    if (this.vehicleOwnershipType === 'Own' && !this.resourceAllocationForm?.value?.settlementId) {
-      this.utilityService.openSnackBar('Please select a vehicle to auto-assign the settlement.');
+    if (
+      this.vehicleOwnershipType === 'Own' &&
+      !this.resourceAllocationForm?.value?.settlementId
+    ) {
+      this.utilityService.openSnackBar(
+        'Please select a vehicle to auto-assign the settlement.',
+      );
       return false;
     }
 
     return true;
   }
 
+  validatebiddingForm(): boolean {
+    if (this.handlers.length === 0) {
+      this.utilityService.openSnackBar('Please add at least one handler.');
+      return false;
+    }
+    if (this.equipments.length === 0) {
+      this.utilityService.openSnackBar('Please add at least one equipment.');
+      return false;
+    }
+    if (
+      this.vehicleOwnershipType === 'Market' &&
+      this.vendors.length === 0
+    ) {
+      this.utilityService.openSnackBar(
+        'No vendors available for vehicle bidding. Please check vendor configuration.',
+      );
+      return false;
+    }
+    return true;
+  }
+
   // ─── Payload Builders ─────────────────────────────────────────────────────────
 
-  /**
-   * Builds the handlers section of the payload based on ownershipType (OWN or MARKET).
-   */
   private buildHandlersPayload(): any {
     const formValue = this.resourceAllocationForm.value;
 
@@ -898,36 +1066,33 @@ export class TripComponent implements OnInit, OnDestroy {
           location: h.location,
           timeFrom: this.toISOString(h.timeFrom),
           timeTo: this.toISOString(h.timeTo),
-        }))
-      };
-    } else {
-      // Market
-      return {
-        ownershipType: 'MARKET',
-        askingPrice: formValue.handlerAskingPrice || 0,
-        remarks: formValue.handlerRemarks || '',
-        details: formValue.handlers.map((h: any) => ({
-          handlerCount: h.handlerCount,
-          location: h.location,
-          timeFrom: this.toISOString(h.timeFrom),
-          timeTo: this.toISOString(h.timeTo),
         })),
-        suppliers: formValue.handlerVendors.map((v: any) => ({
-          vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
-          bidSupplierName: v.contactPersonName,
-          bidSupplierEmail: v.contactPersonEmail,
-          bidSupplierPhone: v.contactPersonPhone,
-        }))
       };
     }
+
+    // Market
+    return {
+      ownershipType: 'MARKET',
+      askingPrice: formValue.handlerAskingPrice || 0,
+      remarks: formValue.handlerRemarks || '',
+      details: formValue.handlers.map((h: any) => ({
+        handlerCount: h.handlerCount,
+        location: h.location,
+        timeFrom: this.toISOString(h.timeFrom),
+        timeTo: this.toISOString(h.timeTo),
+      })),
+      suppliers: formValue.handlerVendors.map((v: any) => ({
+        vendorId: v.vendorId,
+        vendorCode: v.vendorCode,
+        vendorName: v.vendorName,
+        vendorAddress: v.vendorAddress,
+        bidSupplierName: v.contactPersonName,
+        bidSupplierEmail: v.contactPersonEmail,
+        bidSupplierPhone: v.contactPersonPhone,
+      })),
+    };
   }
 
-  /**
-   * Builds the equipments section of the payload based on ownershipType (OWN or MARKET).
-   */
   private buildEquipmentsPayload(): any {
     const formValue = this.resourceAllocationForm.value;
 
@@ -940,33 +1105,33 @@ export class TripComponent implements OnInit, OnDestroy {
           location: e.location,
           timeFrom: this.toISOString(e.timeFrom),
           timeTo: this.toISOString(e.timeTo),
-        }))
-      };
-    } else {
-      // Market
-      return {
-        ownershipType: 'MARKET',
-        askingPrice: formValue.equipmentAskingPrice || 0,
-        remarks: formValue.equipmentRemarks || '',
-        details: formValue.equipments.map((e: any) => ({
-          equipmentId: e.equipmentId,
-          equipmentCode: e.equipmentCode,
-          quantity: e.quantity,
-          location: e.location,
-          timeFrom: this.toISOString(e.timeFrom),
-          timeTo: this.toISOString(e.timeTo),
         })),
-        suppliers: formValue.equipmentVendors.map((v: any) => ({
-          vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
-          bidSupplierName: v.contactPersonName,
-          bidSupplierEmail: v.contactPersonEmail,
-          bidSupplierPhone: v.contactPersonPhone,
-        }))
       };
     }
+
+    // Market
+    return {
+      ownershipType: 'MARKET',
+      askingPrice: formValue.equipmentAskingPrice || 0,
+      remarks: formValue.equipmentRemarks || '',
+      details: formValue.equipments.map((e: any) => ({
+        equipmentId: e.equipmentId,
+        equipmentCode: e.equipmentCode,
+        quantity: e.quantity,
+        location: e.location,
+        timeFrom: this.toISOString(e.timeFrom),
+        timeTo: this.toISOString(e.timeTo),
+      })),
+      suppliers: formValue.equipmentVendors.map((v: any) => ({
+        vendorId: v.vendorId,
+        vendorCode: v.vendorCode,
+        vendorName: v.vendorName,
+        vendorAddress: v.vendorAddress,
+        bidSupplierName: v.contactPersonName,
+        bidSupplierEmail: v.contactPersonEmail,
+        bidSupplierPhone: v.contactPersonPhone,
+      })),
+    };
   }
 
   prepareAllocationPayload(): any {
@@ -978,7 +1143,6 @@ export class TripComponent implements OnInit, OnDestroy {
       equipments: this.buildEquipmentsPayload(),
     };
 
-    // OWN vehicle
     if (this.vehicleOwnershipType === 'Own') {
       payload.tripsheetId = formValue.settlementId;
     }
@@ -995,7 +1159,6 @@ export class TripComponent implements OnInit, OnDestroy {
       equipments: this.buildEquipmentsPayload(),
     };
 
-    // Vehicle suppliers (Market vehicle tab)
     if (this.vehicleOwnershipType === 'Market') {
       payload.vehicleSuppliers = {
         askingPrice: formValue.vehicleAskingPrice || 0,
@@ -1007,8 +1170,8 @@ export class TripComponent implements OnInit, OnDestroy {
           vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
-          bidSupplierPhone: v.contactPersonPhone
-        }))
+          bidSupplierPhone: v.contactPersonPhone,
+        })),
       };
     }
 
@@ -1029,33 +1192,19 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     this.orgService.allocateResources(payload).subscribe({
-      next: (response: any) => {
+      next: () => {
         this.utilityService.openSnackBar('Resources allocated successfully!');
         this.closeAllocateResourceDialog();
         this.getData(this.lastPayload);
       },
       error: (error: any) => {
         console.error('Error allocating resources:', error);
-        const errorMessage = error?.error?.message || 'Error allocating resources. Please try again.';
+        const errorMessage =
+          error?.error?.message ||
+          'Error allocating resources. Please try again.';
         this.utilityService.openSnackBar(errorMessage);
-      }
+      },
     });
-  }
-
-  validatebiddingForm(): boolean {
-    if (this.handlers.length === 0) {
-      this.utilityService.openSnackBar('Please add at least one handler.');
-      return false;
-    }
-    if (this.equipments.length === 0) {
-      this.utilityService.openSnackBar('Please add at least one equipment.');
-      return false;
-    }
-    if (this.vehicleOwnershipType === 'Market' && this.vendors.length === 0) {
-      this.utilityService.openSnackBar('No vendors available for vehicle bidding. Please check vendor configuration.');
-      return false;
-    }
-    return true;
   }
 
   submitForVendorAllocation(): void {
@@ -1070,35 +1219,17 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     this.orgService.allocateResources(payload).subscribe({
-      next: (response: any) => {
+      next: () => {
         this.utilityService.openSnackBar('Requested for Bidding successfully!');
         this.closeAllocateResourceDialog();
         this.getData(this.lastPayload);
       },
       error: (error: any) => {
         console.error('Error in bidding request:', error);
-        const errorMessage = error?.error?.message || 'Error bidding request. Please try again.';
+        const errorMessage =
+          error?.error?.message || 'Error bidding request. Please try again.';
         this.utilityService.openSnackBar(errorMessage);
-      }
+      },
     });
-  }
-
-  // ─── Close Dialog ─────────────────────────────────────────────────────────────
-
-  closeAllocateResourceDialog(): void {
-    this.openResourceAllocationDialog = false;
-    this.selectedTrip = null;
-    this.vehicleOwnershipType = '';
-    this.handlerOwnershipType = '';
-    this.equipmentOwnershipType = '';
-    this.resourceAllocationForm.reset();
-    
-    while (this.handlers.length > 0) this.handlers.removeAt(0);
-    while (this.equipments.length > 0) this.equipments.removeAt(0);
-    while (this.vendors.length > 0) this.vendors.removeAt(0);
-    while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
-    while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
-    
-    this.locationOptions = [];
   }
 }
