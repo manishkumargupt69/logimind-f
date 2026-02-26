@@ -210,23 +210,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
-  // getDisplayValue(fieldKey: string): any {
-  //   const control = this.bookingForm?.get(fieldKey);
-  //   if (!control) return '';
-
-  //   const value = control.value;
-
-  //   const optionKey = this.formControlOptionMap[fieldKey];
-  //   if (!optionKey) return value; // no mapping → return as is
-
-  //   const options = (this as any)[optionKey] as Array<{ label: string; value: any }>;
-  //   if (!Array.isArray(options)) return value;
-
-  //   const match = options.find(opt => opt.value === value);
-
-  //   return match?.label ?? value; // return label else raw value
-  // }
-
   getDisplayValue(fieldKey: string): any {
     const control = this.bookingForm?.get(fieldKey);
     if (!control) return '';
@@ -1035,15 +1018,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   isFieldVisible(fieldKey: string): boolean {
 
     // Check API-driven field configs
-    // const apiFieldConfigs = this.formConfigs.filter(
-    //   c => (c.configType === 'field' || !c.configType) && c.key === fieldKey
-    // );
-    // for (const apiConfig of apiFieldConfigs) {
-    //   if (apiConfig.condition && !this.evaluateApiCondition(apiConfig.condition)) {
-    //     return apiConfig.visible !== false ? false : true;
-    //   }
-    //   if (apiConfig.visible === false) return false;
-    // }
+    const apiFieldConfigs = this.formConfigs.filter(
+      c => (c.configType === 'field' || !c.configType) && c.key === fieldKey
+    );
+    for (const apiConfig of apiFieldConfigs) {
+      if (apiConfig.condition && !this.evaluateApiCondition(apiConfig.condition)) {
+        return apiConfig.visible !== false ? false : true;
+      }
+      if (apiConfig.visible === false) return false;
+    }
 
     const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
     if (!config) return true;
