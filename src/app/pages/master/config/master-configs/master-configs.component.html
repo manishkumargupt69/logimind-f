@@ -20,8 +20,11 @@
           <ng-container *ngIf="tab.loaded; else loading">
             <ng-container [ngSwitch]="tab.selector">
               <app-system-level *ngSwitchCase="'system-level'"></app-system-level>
-              <app-config-form *ngSwitchCase="'config-form'"></app-config-form>
+              <app-config-form-list *ngSwitchCase="'config-form'"></app-config-form-list>
               <app-language *ngSwitchCase="'language'"></app-language>
+              <app-process-level *ngSwitchCase="'process-level'"></app-process-level>
+              <app-financial-year *ngSwitchCase="'financial-year'"></app-financial-year>
+              <app-charge-hierarchy *ngSwitchCase="'charge-hierarchy'"></app-charge-hierarchy>
             </ng-container>
           </ng-container>
           
