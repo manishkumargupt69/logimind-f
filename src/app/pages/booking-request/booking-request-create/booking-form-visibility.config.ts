@@ -29,6 +29,8 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   {key:'gcDate', visible: true},
   { key: 'brDateTime', visible: true },
   { key: 'customerId', visible: true },
+  { key: 'loadWeightUom', visible: true },
+  { key: 'loadWeight', visible: true },
   { key: 'consignorName', visible: true },
   { key: 'consignorAddress', visible: true },
   { key: 'consigneeId', visible: true },

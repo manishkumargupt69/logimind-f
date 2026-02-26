@@ -5,6 +5,8 @@ export const FORM_FIELD_LABELS: Record<string, Record<string, string>> = {
     gcTypeId: 'CN Type',
     gcDate:'CN Date',
     customerId: 'Customer',
+    loadWeightUom:'Load Weight UOM',
+    loadWeight:'Load Weight',
     customerCode: 'Customer Code',
     customerName: 'Customer Name',
     transportServiceTypeId: 'Transport Service Type',
