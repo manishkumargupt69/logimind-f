@@ -1,7 +1,9 @@
 export const FORM_FIELD_LABELS: Record<string, Record<string, string>> = {
   BookingForm: {
-    customerPRRef: 'Customer PR Ref',
+    customerPRRef: 'Customer Ref',
     brDateTime: 'Booking Date/Time',
+    gcTypeId: 'CN Type',
+    gcDate:'CN Date',
     customerId: 'Customer',
     customerCode: 'Customer Code',
     customerName: 'Customer Name',

@@ -1163,7 +1163,7 @@
                         placeholder="Select e-Waybill" class="w-full" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
-                    <div class="form-field" *ngFeildVisible="isFieldVisible('expiryDate')">
+                    <div class="form-field" *ngIf="isFieldVisible('expiryDate')">
                       <label>
                         Expiry Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
