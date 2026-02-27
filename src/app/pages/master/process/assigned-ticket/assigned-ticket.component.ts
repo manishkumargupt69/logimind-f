@@ -193,16 +193,19 @@ export class AssignedTicketComponent {
   }
 
   // New function to load status options
-  loadStatusOptions(): void {
+  loadStatusOptions(currentStatusId?: any): void {
     this.processService.getStatus({
       include: {
         nextStatusIds: {
           include: { nextStatus: { select: { codeValue: true, id: true } } }
-        }
+        },
+        currentStatus: { select: { codeValue: true, id: true } }
+      },
+      filters: {
+        ...(currentStatusId ? { currentStatusId } : {})
       }
     }).subscribe((res: any) => {
-      // Flatten all nextStatusIds from all items
-      const allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
+      let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
         Array.isArray(item.nextStatusIds)
           ? item.nextStatusIds.map((statusObj: any) => ({
               label: statusObj.nextStatus?.codeValue,
@@ -210,6 +213,16 @@ export class AssignedTicketComponent {
             }))
           : []
       );
+      const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
+      if (currentStatusObj && currentStatusObj.currentStatus) {
+        const currentStatusOption = {
+          label: currentStatusObj.currentStatus.codeValue,
+          value: currentStatusObj.currentStatus.id
+        };
+        if (!allStatusOptions.some((opt: any) => opt.value === currentStatusOption.value)) {
+          allStatusOptions = [currentStatusOption, ...allStatusOptions];
+        }
+      }
       this.statusOptions = allStatusOptions;
     });
   }
@@ -255,7 +268,7 @@ export class AssignedTicketComponent {
     }
 
     this.selectedTicket = selected;
-    this.loadStatusOptions();
+    this.loadStatusOptions(selected.statusId);
     this.loadUserOptions();
     // Pre-fill the status from selected row
     this.statusForm.patchValue({

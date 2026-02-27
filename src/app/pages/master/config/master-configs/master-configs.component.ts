@@ -5,8 +5,11 @@ import { TabViewModule } from 'primeng/tabview';
 import { ActivatedRoute } from '@angular/router';
 
 import { SystemLevelComponent } from '../system-level/system-level.component';
-import { ConfigFormComponent } from '../../../operations/config-form/config-form.component';
+import { ConfigFormListComponent } from '../../../operations/config-form-list/config-form-list.component';
 import { LanguageComponent } from '../language/language.component';
+import {ProcessLevelComponent} from '../process-level/process-level.component';
+import { FinancialYearComponent } from "../financial-year/financial-year.component";
+import { ChargeHierarchyComponent } from '../charge-hierarchy/charge-hierarchy.component';
 
 interface MasterTab {
   title: string;
@@ -22,9 +25,12 @@ interface MasterTab {
     CommonModule,
     TabViewModule,
     SystemLevelComponent,
-    ConfigFormComponent,
-    LanguageComponent
-  ],
+    ConfigFormListComponent,
+    LanguageComponent,
+    ProcessLevelComponent,
+    FinancialYearComponent,
+    ChargeHierarchyComponent
+],
   templateUrl: './master-configs.component.html',
   styleUrl: './master-configs.component.scss'
 })
@@ -38,8 +44,11 @@ export class MasterConfigsComponent implements OnInit {
   // Define tabs array
   masterTabs: MasterTab[] = [
     { title: 'System Parameters', selector: 'system-level', component: SystemLevelComponent, loaded: false },
-    { title: 'Form Configs', selector: 'config-form', component: ConfigFormComponent, loaded: false },
+    { title: 'Form Configs', selector: 'config-form', component: ConfigFormListComponent, loaded: false },
     { title: 'Language', selector: 'language', component: LanguageComponent, loaded: false },
+    { title: 'Process Parameters', selector: 'process-level', component: ProcessLevelComponent, loaded: false },
+    { title: 'Financial Year', selector: 'financial-year', component: FinancialYearComponent, loaded: false },
+    { title: 'Charge Hierarchy', selector: 'charge-hierarchy', component: ChargeHierarchyComponent, loaded: false }
   ];
 
   ngOnInit(): void {    

@@ -25,8 +25,12 @@ export interface FieldVisibilityConfig {
 export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   // Step 1: Basic Info
   { key: 'customerPRRef', visible: true },
+  {key:'gcTypeId', visible: true},
+  {key:'gcDate', visible: true},
   { key: 'brDateTime', visible: true },
   { key: 'customerId', visible: true },
+  { key: 'loadWeightUom', visible: true },
+  { key: 'loadWeight', visible: true },
   { key: 'consignorName', visible: true },
   { key: 'consignorAddress', visible: true },
   { key: 'consigneeId', visible: true },
@@ -64,8 +68,9 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'ghuid', visible: true },
   { key: 'ghuDescription', visible: true },
   { key: 'weight', visible: true },
+  { key: 'totalWeight', visible: true },
   { key: 'dimensions', visible: true },
-  { key: 'volume', visible: true },
+  { key: 'totalVolume', visible: true },
   { key: 'ghuSrNo', visible: true },
   { key: 'materialId', visible: true },
   { key: 'goodsValue', visible: true },
