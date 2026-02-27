@@ -1014,9 +1014,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
       weight: [null, [Validators.required, Validators.min(1)]],
-      totalWeight: [null, [Validators.required, Validators.min(1)]],
+      totalWeight: [1, [Validators.required, Validators.min(1)]],
       dimensions: [''],
-      totalVolume: [null, [Validators.required, Validators.min(1)]],
+      totalVolume: [1, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
       goodsValue: [''],
       hsnCode: [''],
@@ -1652,7 +1652,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             quantity: [item.quantity],
             weight: [item.weight],
             totalWeight: [item.totalWeight],
-            dimensions: [''], // You may want to format this
+            dimensions: [item.dimensions],
             totalVolume: [item.totalVolume],
             materialId: [item.materialId],
             goodsValue: [item.goodsValue],
@@ -2547,8 +2547,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   addShipmentDetail(): void {
     // When opening add goods, add a default entry and reset form
     const defaultValues = {
-      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight:null,
-      dimensions: '', totalVolume: null, materialId: '', goodsValue: null,
+      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight:1,
+      dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
