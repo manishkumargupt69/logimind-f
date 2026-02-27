@@ -126,7 +126,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     getRoleBasedDataSecurity: 'roleBaseDataSecurity/search-role-base-data-security',
     fetchRates: 'booking/contract-rate',
     fetchInstructions: 'instruction/search-instruction',
-    fetchFormConfig:'formConfig/search-formConfig'
+    fetchFormConfig:'formConfig/search-formConfig',
+    uom:'uom/search-uom'
   }
   selectedSubService: any = null;
   selectedAllServices: any[] = [];
@@ -134,6 +135,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedServiceId: string | null = null;
   selectedSubServiceId: any[] = [];
   bookingJobs: any[] = [];
+  loadUomOptions:any[]=[];
   isBookingSubmitted: boolean = false;
   isReadOnly: boolean = false;
   consignorId: string | null = null;
@@ -158,6 +160,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     riskCoverId: "riskCoverOptions",
     servingBranchId: "servingBranchOptions",
     deliveryBranchId: "deliveryBranchOptions",
+    loadWeightUom:"loadUomOptions",
     
     // --- Step 1: Additional Services Table ---
     serviceId: "BookingServiceOptions",
@@ -209,23 +212,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
   }
 
-
-  // getDisplayValue(fieldKey: string): any {
-  //   const control = this.bookingForm?.get(fieldKey);
-  //   if (!control) return '';
-
-  //   const value = control.value;
-
-  //   const optionKey = this.formControlOptionMap[fieldKey];
-  //   if (!optionKey) return value; // no mapping → return as is
-
-  //   const options = (this as any)[optionKey] as Array<{ label: string; value: any }>;
-  //   if (!Array.isArray(options)) return value;
-
-  //   const match = options.find(opt => opt.value === value);
-
-  //   return match?.label ?? value; // return label else raw value
-  // }
 
   getDisplayValue(fieldKey: string): any {
     const control = this.bookingForm?.get(fieldKey);
@@ -543,7 +529,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   dimensions = {
     length: 1,
     width: 1,
-    height: 1
+    height: 1,
+    quantity:1
   };
 
   private subServiceCache: Map<string, SubServiceOption[]> = new Map();
@@ -952,6 +939,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  
+    onUOMTypeahead(event: any): void {
+        this.loadWeightUomOptions(event?.filter ?? '');
+    }
+
+    loadWeightUomOptions(searchTerm: string = ''): void {
+        const endpoint = environment.baseUrl + this.endpoints.uom;
+        const payload: any = {
+            filters: { type: { codeValue: 'Weight' } },
+            sortBy: 'options',
+            sortOrder: 'asc'
+        };
+
+        if (searchTerm) {
+            payload.filters.options = { contains: searchTerm };
+        }
+
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
+            .subscribe((response: any) => {
+                this.loadUomOptions = (response?.data?.data || []).flatMap((item: any) =>
+                    (item.options || []).map((option: string) => ({
+                        label: option,
+                        value: option
+                    }))
+                );
+            }, (error: any) => {
+                this.loadUomOptions = [];
+            });
+    }
+
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
     this.tempInvoiceForm = this.fb.group({
@@ -997,8 +1014,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
       weight: [null, [Validators.required, Validators.min(1)]],
+      totalWeight: [1, [Validators.required, Validators.min(1)]],
       dimensions: [''],
-      volume: [null, [Validators.required, Validators.min(1)]],
+      totalVolume: [1, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
       goodsValue: [''],
       hsnCode: [''],
@@ -1035,15 +1053,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   isFieldVisible(fieldKey: string): boolean {
 
     // Check API-driven field configs
-    // const apiFieldConfigs = this.formConfigs.filter(
-    //   c => (c.configType === 'field' || !c.configType) && c.key === fieldKey
-    // );
-    // for (const apiConfig of apiFieldConfigs) {
-    //   if (apiConfig.condition && !this.evaluateApiCondition(apiConfig.condition)) {
-    //     return apiConfig.visible !== false ? false : true;
-    //   }
-    //   if (apiConfig.visible === false) return false;
-    // }
+    const apiFieldConfigs = this.formConfigs.filter(
+      c => (c.configType === 'field' || !c.configType) && c.key === fieldKey
+    );
+    for (const apiConfig of apiFieldConfigs) {
+      if (apiConfig.condition && !this.evaluateApiCondition(apiConfig.condition)) {
+        return apiConfig.visible !== false ? false : true;
+      }
+      if (apiConfig.visible === false) return false;
+    }
 
     const config = this.fieldVisibilityConfig.find(f => f.key === fieldKey);
     if (!config) return true;
@@ -1064,8 +1082,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.customerOptions);
         case 'consignorId':
           return this.getLabelFromOptions(value, this.consignorOptions);
-        case 'consigneeId':
+        case 'consigneeId':  
           return this.getLabelFromOptions(value, this.consigneeOptions);
+        case 'loadWeightUom':  
+          return this.getLabelFromOptions(value, this.loadUomOptions);  
         case 'riskCoverId':
           return this.getLabelFromOptions(value, this.riskCoverOptions);
         case 'brStatusId':
@@ -1183,6 +1203,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadFormConfig();
     this.loadRoleBasedSecuTypeOptions();
     this.loadInstructionTypeOptions();
+    this.loadWeightUomOptions();
     this.route.queryParams.subscribe(params => {
       if (params['fromPage']) {
         this.fromPage = params['fromPage'];
@@ -1483,7 +1504,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           { key: 'transportSubService', options: this.transportSubServiceIdOptions },
           { key: 'BookingService', options: this.BookingServiceOptions },
           { key: 'gcTypeId', options: this.gcTypeOptions },
-          { key: 'riskCoverId', options: this.riskCoverOptions },
+          { key: 'riskCoverId', options: this.loadUomOptions },
+          { key : 'loadWeightUom', options: this.containsOptions},
           { key: 'brStatusId', options: this.bookingStatusOptions },
           { key: 'customerContractId', options: this.customerContractOptions }
         ];
@@ -1629,8 +1651,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             ghuCode: [item.ghuCode],
             quantity: [item.quantity],
             weight: [item.weight],
-            dimensions: [''], // You may want to format this
-            volume: [item.volume],
+            totalWeight: [item.totalWeight],
+            dimensions: [item.dimensions],
+            totalVolume: [item.totalVolume],
             materialId: [item.materialId],
             goodsValue: [item.goodsValue],
             hsnCode: [item.hsnCode],
@@ -1906,7 +1929,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         gcDate: [new Date(),],// for CN page
         customerPRRef: ['',], // Should be Unique for same customer
         brDateTime: [new Date(),], // Default System Date
-
+        loadWeightUom:[''],
+        loadWeight:[0],
         riskCoverAmount: ['',], // Risk Cover Amount,
         remarks: ['',], // Remarks
         pickupDateTime: [new Date(), Validators.required], // Default System Date
@@ -2523,8 +2547,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   addShipmentDetail(): void {
     // When opening add goods, add a default entry and reset form
     const defaultValues = {
-      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null,
-      dimensions: '', volume: null, materialId: '', goodsValue: null,
+      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight:1,
+      dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
@@ -2535,9 +2559,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.get(key)?.setErrors(null);
     });
     // Reset local dimensions object
-    this.dimensions = { length: 1, width: 1, height: 1 };
-    // Auto-calculate volume from dimensions
-    const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+    this.dimensions = {quantity:1, length: 1, width: 1, height: 1 };
+    // Auto-calculate totalVolume from dimensions
+    const volume = this.dimensions.quantity * this.dimensions.length * this.dimensions.width * this.dimensions.height;
     this.tempShipmentForm.patchValue({ dimensions: '', volume });
     // Show the add goods form (UI logic)
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
@@ -2556,8 +2580,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         ghuCode: values.ghuCode ?? '',
         quantity: values.quantity ?? 1,
         weight: values.weight ?? null,
+        totalWeight: values.totalWeight ?? null,
         dimensions: values.dimensions ?? '',
-        volume: values.volume ?? null,
+        totalVolume: values.totalVolume ?? null,
         materialId: values.materialId ?? '',
         goodsValue: values.goodsValue ?? null,
         hsnCode: values.hsnCode ?? '',
@@ -2569,7 +2594,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (dimensionsString) {
         this.parseDimensionsString(dimensionsString);
       } else {
-        this.dimensions = { length: 1, width: 1, height: 1 };
+        this.dimensions = {quantity:1, length: 1, width: 1, height: 1 };
       }
     }
   }
@@ -2984,7 +3009,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight','loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -3285,6 +3310,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  onQtyWeightchange(): void {
+    const quantity = this.tempShipmentForm.get('quantity')?.value;
+    const weight = this.tempShipmentForm.get('weight')?.value;
+
+    if (quantity != null && weight != null) {
+      const totalWeight = parseFloat((quantity * weight).toFixed(3));
+      this.tempShipmentForm.get('totalWeight')?.setValue(totalWeight, { emitEvent: false });
+    } else {
+      this.tempShipmentForm.get('totalWeight')?.setValue(null, { emitEvent: false });
+    }
+  }
+
   // Helper methods for summary display
   getTotalWeight(): number {
     let totalWeight = 0;
@@ -3300,7 +3338,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     let totalVolume = 0;
     if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
       this.shipmentDetailsArray.controls.forEach((control: any) => {
-        totalVolume += control.get('volume')?.value || 0;
+        totalVolume += control.get('totalVolume')?.value || 0;
       });
     }
     return totalVolume;
@@ -5310,7 +5348,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Update the temp form controls
     this.tempShipmentForm.patchValue({
       dimensions: dimensionsString,
-      volume: roundedVolume
+      totalVolume: roundedVolume
     });
     // Also update local dimensions object for debugging
     // Update the hidden form control
@@ -5319,13 +5357,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   getCalculatedVolume(): number {
     // Always return rounded to 3 decimals for consistency
-    const volume = this.dimensions.length * this.dimensions.width * this.dimensions.height;
+    const qty= this.tempShipmentForm.get('quantity')?.value || 0;
+    const volume = qty * this.dimensions.length * this.dimensions.width * this.dimensions.height;
     return this.roundToDecimals(volume, 3);
   }
 
   getDimensionsString(): string {
     if (this.dimensions.length > 0 || this.dimensions.width > 0 || this.dimensions.height > 0) {
-      return `${this.dimensions.length} × ${this.dimensions.width} × ${this.dimensions.height}`;
+      return `${this.dimensions.quantity} × ${this.dimensions.length} × ${this.dimensions.width} × ${this.dimensions.height}`;
     }
     return '';
   }
@@ -5340,7 +5379,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const volume = this.getCalculatedVolume();
         currentShipment.patchValue({
           dimensions: this.getDimensionsString(),
-          volume: volume > 0 ? volume : 0
+          totalVolume: volume > 0 ? volume : 0
         });
       }
     }
