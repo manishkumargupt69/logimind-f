@@ -15,17 +15,17 @@ import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
+import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-vendor-portal',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule, DropdownModule, DialogModule, FormsModule, TableModule],
+  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule,ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule],
   templateUrl: './vendor-portal.component.html',
   styleUrl: './vendor-portal.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-
 export class VendorPortalComponent {
   vendorDetail: any;
   private router = inject(Router);
@@ -36,13 +36,14 @@ export class VendorPortalComponent {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private cdr = inject(ChangeDetectorRef);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   selectedRows: any[] = [];
-  tableKey='VENDOR_PORTAL';
-  columnDefs = []
+  tableKey = 'VENDOR_PORTAL';
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -61,23 +62,43 @@ export class VendorPortalComponent {
       headerCheckbox: true
     }
   };
+
+  // --- Dialog state ---
+  showResponseDialog = false;
+  responseForm!: FormGroup;
+  responseRow: any = null;
+  detailedResponse: any = {};
+
+  // --- VENDOR_PORTAL: RFQ items table ---
+  itemsTableData: any[] = [];
+  showItemsTable = false;
+
+  // --- BIDDING_LIST ---
+  showBiddingTable = false;
+  vehicleBidRow: any = null;
+  equipmentData: any[] = [];
+  handlersData: any[] = [];
+
+  uomOptions: any[] = [];
+  setAllUomValue: any = null;
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.process_Service.getVendorPortal(finalPayload);
   };
 
   hasMarketVehicle(userVendor: any[]): boolean {
-  return userVendor?.some(item =>
-    item?.vendor?.vendorTypes?.some((vt: any) =>
-      vt?.type?.codeValue === 'Market Vehicle'
-    )
-  ) ?? false;
-}
+    return userVendor?.some(item =>
+      item?.vendor?.vendorTypes?.some((vt: any) =>
+        vt?.type?.codeValue === 'Market Vehicle'
+      )
+    ) ?? false;
+  }
 
   ngOnInit(): void {
     this.vendorDetail = JSON.parse(localStorage.getItem('loginInfo') || '{}');
-    if(this.hasMarketVehicle(this.vendorDetail?.userData?.userVendor||[])){
-      this.tableKey='BIDDING_LIST';
+    if (this.hasMarketVehicle(this.vendorDetail?.userData?.userVendor || [])) {
+      this.tableKey = 'BIDDING_LIST';
     }
     this.responseForm = new FormGroup({
       rfqNumber: new FormControl(''),
@@ -105,7 +126,7 @@ export class VendorPortalComponent {
     const apiKey = apiKeyMap[this.tableKey] ?? 'getVendorPortal' as keyof ProcurementService;
 
     (this.process_Service[apiKey] as (payload: any) => Observable<any>)(apiPayload)
-      .subscribe((response:any) => {
+      .subscribe((response: any) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -121,30 +142,10 @@ export class VendorPortalComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       vendorId: this.vendorDetail?.userData?.vendorId,
       responded: false,
-      include: {
-        rfq: true
-      },
+      include: { rfq: true },
       ...extra
     };
   }
-
-  showResponseDialog = false;
-  private cdr = inject(ChangeDetectorRef);
-  responseForm!: FormGroup;
-  responseRow: any = null;
-  detailedResponse: any = {};
-
-  // --- VENDOR_PORTAL: RFQ items table ---
-  itemsTableData: any[] = [];
-  showItemsTable = false;
-
-  // --- BIDDING_LIST: Trip details table ---
-  biddingTableData: any[] = [];
-  showBiddingTable = false;
-  equipmentData: any[] = [];
-  handlersData: any[] = [];
-
-  uomOptions: any[] = [];
 
   private resetItemsTable() {
     this.itemsTableData = [];
@@ -152,26 +153,16 @@ export class VendorPortalComponent {
   }
 
   private resetBiddingTable() {
-    this.biddingTableData = [];
     this.showBiddingTable = false;
+    this.vehicleBidRow = null;
     this.equipmentData = [];
     this.handlersData = [];
   }
 
-  // Check if all table rows have uom, enteredPrice, and remarks filled
   isTableValid(): boolean {
     if (!this.showItemsTable || !(Array.isArray(this.itemsTableData) && this.itemsTableData.length)) return false;
     return this.itemsTableData.every((item: any) =>
       !!item.uom && item.price !== undefined && item.price !== null && item.remarks && item.remarks.trim() !== ''
-    );
-  }
-
-  // Check if bidding table rows are valid (price and remarks required)
-  isBiddingTableValid(): boolean {
-    if (!this.showBiddingTable || !this.biddingTableData.length) return false;
-    return this.biddingTableData.every((row: any) =>
-      row.price !== undefined && row.price !== null && row.price !== '' &&
-      row.remarks && row.remarks.trim() !== ''
     );
   }
 
@@ -190,10 +181,10 @@ export class VendorPortalComponent {
       rfqDate: row.rfqDate ?? '',
       rfqStatus: row.rfqStatus ?? '',
       remarks: row.remarks ?? '',
-      interested: row.interested ?? '',
+      interested: true,
     });
     Object.values(this.responseForm.controls).forEach(ctrl => ctrl.updateValueAndValidity());
-    this.onInterestedChange(this.responseForm.get('interested')?.value);
+    this.onInterestedChange(true);
     this.showResponseDialog = true;
     this.cdr.detectChanges();
   }
@@ -202,62 +193,70 @@ export class VendorPortalComponent {
     this.showResponseDialog = false;
   }
 
+  // Called only for VENDOR_PORTAL (RFQ submit all items at once)
   onSubmitResponse() {
     if (this.responseForm.invalid) return;
+    if (this.tableKey === 'BIDDING_LIST') return; // BIDDING_LIST uses onSubmitSingleBid per row
+
     const formValue = this.responseForm.getRawValue();
     const rfqId = this.responseRow?.rfqId;
-    const tripId = this.responseRow?.tripId;
-    let id = rfqId;
-    let payload: any = {};
-
-    if (this.tableKey === 'BIDDING_LIST') {
-      id = tripId;
-      const biddingRow = this.biddingTableData[0] || {};
-      payload = {
-        interested: formValue.interested,
-        price: biddingRow.price,
-        remarks: biddingRow.remarks,
-        vendorId: this.responseRow?.supplierInfo?.vendorId,
-      };
-    } else {
-      if (!rfqId) {
-        this.utilityService.openSnackBar('RFQ ID not found!');
-        return;
-      }
-
-      const responseParty = this.itemsTableData.map(item => {
-        const { uomId, ...rest } = item;
-        return rest;
-      });
-
-      payload = {
-        ...this.responseRow,
-        ...formValue,
-        vendorId: this.responseRow?.vendorId,
-        responseParty
-      };
+    if (!rfqId) {
+      this.utilityService.openSnackBar('RFQ ID not found!');
+      return;
     }
 
-    const apiKeyMap: Record<string, keyof typeof this.process_Service> = {
-      BIDDING_LIST: 'vendorVehicleBiddingShowInterest',
+    const responseParty = this.itemsTableData.map(item => {
+      const { uomId, ...rest } = item;
+      return rest;
+    });
+
+    const payload = {
+      ...this.responseRow,
+      ...formValue,
+      vendorId: this.responseRow?.vendorId,
+      responseParty
     };
 
-    const apiKey = (apiKeyMap[this.tableKey] ?? 'vendorShowInterest') as keyof typeof this.process_Service;
-
-    (this.process_Service[apiKey] as CallableFunction)(id, payload).subscribe({
+    (this.process_Service['vendorShowInterest'] as CallableFunction)(rfqId, payload).subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar('Response submitted!');
+        this.utilityService.openSnackBar(res?.message);
         this.showResponseDialog = false;
         this.getData(this.lastPayload);
         this.router.navigate(['procurement/vendor-portal']);
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar('Failed to submit response!');
+        this.utilityService.openSnackBar(err?.error?.message);
       }
     });
   }
 
-  setAllUomValue: any = null;
+  // Called per row for BIDDING_LIST (vehicle bid or equipment bid)
+  onSubmitSingleBid(row: any) {
+    if (!row?.bidSupplierId) {
+      this.utilityService.openSnackBar('Bid supplier ID not found!');
+      return;
+    }
+
+    const formValue = this.responseForm.getRawValue();
+    const payload = {
+      interested: formValue.interested,
+      price: row.price,
+      remarks: row.remarks,
+    };
+
+    (this.process_Service['vendorVehicleBiddingShowInterest'] as CallableFunction)(
+      row.bidSupplierId,
+      payload
+    ).subscribe({
+      next: (res: any) => {
+        this.utilityService.openSnackBar(res?.message);
+        row.submitted = true;
+      },
+      error: (err: any) => {
+        this.utilityService.openSnackBar(err?.error?.message);
+      }
+    });
+  }
 
   onSetAllUom(uom: any) {
     if (uom) {
@@ -278,49 +277,86 @@ export class VendorPortalComponent {
       rfqId: this.responseRow?.rfqId,
       itemId: row.itemId,
       price: row.price
-    }
+    };
     this.process_Service.getScoreRanking(payload).subscribe({
       next: (res: any) => {
         row.scoreRanking = res?.data?.rank || 0;
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar('Failed to fetch score ranking!');
+        this.utilityService.openSnackBar(err?.error?.message);
       }
     });
   }
 
   onInterestedChange(value: boolean) {
     if (value === true) {
+
+      // ── BIDDING_LIST ────────────────────────────────────────────
       if (this.tableKey === 'BIDDING_LIST' && this.responseRow?.tripId) {
         const tripId = this.responseRow?.tripId;
         const vendorId = this.responseRow?.supplierInfo?.vendorId;
+
         (this.process_Service['getVehicleBiddingRfqDetails'] as CallableFunction)(tripId, vendorId).subscribe({
           next: (res: any) => {
             const data = res?.data || {};
             this.detailedResponse = data;
-            // Build a single-row table from trip details
-            this.biddingTableData = [{
-              tripNumber: data.tripNumber,
-              source: data.source,
-              via: data.via,
-              destination: data.destination,
-              mode: data.mode,
-              vehicleType: data.vehicleType,
-              price: data.supplierResponse?.price ?? null,
-              remarks: data.supplierResponse?.remarks ?? '',
-            }];
+
+            // Vehicle bid — autofill if already responded
+            this.vehicleBidRow = data.vehicleBid?.supplier?.bidSupplierId ? {
+              bidSupplierId: data.vehicleBid.supplier.bidSupplierId,
+              askingPrice: data.vehicleBid.askingPrice,
+              price: data.vehicleBid.supplier.response?.price ?? null,
+              remarks: data.vehicleBid.supplier.response?.remarks ?? '',
+              ranking: data.vehicleBid.supplier.response?.ranking ?? null,
+              scoreRanking: data.vehicleBid.supplier.response?.scoreRanking ?? null,
+              responseDate: data.vehicleBid.supplier.response?.responseDate ?? null,
+              submitted: !!data.vehicleBid.supplier.response,
+            } : null;
+
+            // Equipment rows — autofill if already responded
+            this.equipmentData = (data.equipments || []).map((eq: any) => ({
+              ownershipType: eq.ownershipType,
+              quantity: eq.details?.[0]?.quantity ?? '-',
+              bidNumber: eq.bid?.bidNumber ?? '-', 
+              askingPrice: eq.bid?.askingPrice ?? null,
+              bidSupplierId: eq.bid?.supplier?.bidSupplierId ?? null,
+              price: eq.bid?.supplier?.response?.price ?? null,
+              remarks: eq.bid?.supplier?.response?.remarks ?? '',
+              ranking: eq.bid?.supplier?.response?.ranking ?? null,
+              scoreRanking: eq.bid?.supplier?.response?.scoreRanking ?? null,
+              responseDate: eq.bid?.supplier?.response?.responseDate ?? null,
+              submitted: !!eq.bid?.supplier?.response,
+            }));
+
+            // Handlers — now have bids too, autofill if already responded
+            this.handlersData = (data.handlers || []).map((h: any) => ({
+              ownershipType: h.ownershipType,
+              handlerCount: h.details?.[0]?.handlerCount ?? '-',
+              bidNumber: h.bid?.bidNumber ?? '-',
+              location: h.details?.[0]?.location ?? '-',
+              askingPrice: h.bid?.askingPrice ?? null,
+              bidSupplierId: h.bid?.supplier?.bidSupplierId ?? null,
+              price: h.bid?.supplier?.response?.price ?? null,
+              remarks: h.bid?.supplier?.response?.remarks ?? '',
+              ranking: h.bid?.supplier?.response?.ranking ?? null,
+              scoreRanking: h.bid?.supplier?.response?.scoreRanking ?? null,
+              responseDate: h.bid?.supplier?.response?.responseDate ?? null,
+              submitted: !!h.bid?.supplier?.response,
+            }));
+
             this.showBiddingTable = true;
-              this.equipmentData = data.equipment || [];
-              this.handlersData = data.handlers || [];
           },
           error: (err: any) => {
-            this.utilityService.openSnackBar('Failed to fetch trip details!');
+            this.utilityService.openSnackBar(err?.error?.message);
             this.showBiddingTable = false;
           }
         });
+
+        // ── VENDOR_PORTAL ───────────────────────────────────────────
       } else if (this.tableKey !== 'BIDDING_LIST' && this.responseRow?.rfqId) {
         const rfqId = this.responseRow?.rfqId;
         const vendorId = this.responseRow?.vendorId;
+
         (this.process_Service['getVendorPortalRfqDetails'] as CallableFunction)(rfqId, vendorId).subscribe({
           next: (res: any) => {
             this.detailedResponse = res?.data || {};
@@ -330,14 +366,16 @@ export class VendorPortalComponent {
             }
           },
           error: (err: any) => {
-            this.utilityService.openSnackBar('Failed to fetch RFQ details!');
+            this.utilityService.openSnackBar(err?.error?.message);
             this.showItemsTable = false;
           }
         });
+
         this.uomService.getUomOptions().subscribe(res => {
           this.uomOptions = Array.isArray(res?.data) ? res.data : (res?.data?.data || []);
         });
       }
+
     } else {
       this.resetItemsTable();
       this.resetBiddingTable();
