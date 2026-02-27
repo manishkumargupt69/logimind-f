@@ -578,10 +578,34 @@
           <!-- UPDATED: Added Tab Visibility Check -->
           <div *ngIf="currentStep === 2 && isTabVisible('tab_article_list')" class="step-panel">
             <div class="charges-section">
-              <div class="charges-header">
+              <!-- <div class="charges-header">
                 <h4>Article Details</h4>
                 <button pButton type="button" label="Add Article" *ngIf="!isReadOnly" icon="pi pi-plus"
                   class="p-button-outlined p-button-success" (click)="addArticle()"></button>
+              </div> -->
+
+              <div class="tabular-section-header mb-4">
+                <div class="tabular-section-header__toggle">
+                    <i class="pi pi-box mr-2"></i>
+                    <h4 class="m-0">Article Details</h4>
+                </div>
+                <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
+                    <span *ngIf="ArticleArray.length > 0" class="excel-upload-bar__count mr-2">
+                        {{ ArticleArray.length }} record(s)
+                    </span>
+                    <button type="button" class="excel-upload-bar__btn-sample"
+                        pTooltip="Download sample Excel with instructions"
+                        (click)="downloadArticleSample()">
+                        <i class="pi pi-download"></i> Download Sample
+                    </button>
+                    <label class="excel-upload-bar__btn-upload ml-2">
+                        <i class="pi pi-upload"></i> Upload Excel
+                        <input type="file" accept=".xlsx,.xls" style="display:none"
+                            (change)="onArticleExcelUpload($event)" />
+                    </label>
+                    <button pButton type="button" label="Add Article" icon="pi pi-plus"
+                      class="p-button-success p-button-sm ml-2" (click)="addArticle()"></button>
+                </div>
               </div>
 
 
@@ -1609,3 +1633,105 @@
 
   <p-toast></p-toast>
 </div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ARTICLE LIST — Excel Preview Dialog
+════════════════════════════════════════════════════════════════ -->
+<p-dialog header="Article List — Excel Import Preview" [(visible)]="articleExcelDialogVisible" [modal]="true"
+    [style]="{'width': '96vw', 'max-width': '1400px'}" [contentStyle]="{'max-height': '70vh', 'padding': '0'}">
+
+    <!-- Summary Bar (Same as Contract Form) -->
+    <div class="excel-dialog-summary">
+        <span class="excel-badge excel-badge--green"><i class="pi pi-check-circle"></i> {{ articleValidCount }} Valid</span>
+        <span class="excel-badge excel-badge--red"><i class="pi pi-times-circle"></i> {{ articleInvalidCount }} Invalid</span>
+        <div class="excel-dialog-summary__select-all">
+            <p-checkbox [binary]="true" label="Select all valid" [ngModel]="articleValidCount > 0 && articleSelectedCount === articleValidCount"
+                (onChange)="toggleAllArticleRows($event.checked)"></p-checkbox>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="excel-preview-table">
+        <thead>
+            <tr>
+                <th class="excel-th excel-th--num">#</th>
+                <th class="excel-th excel-th--cb"></th>
+                <th class="excel-th">Status</th>
+                <th class="excel-th">Category</th>
+                <th class="excel-th">Article</th>
+                <th class="excel-th">Location</th> <!-- Always Dropdown -->
+                <th class="excel-th">Qty</th>      <!-- Always Readonly -->
+                <th class="excel-th">Price</th>
+                <th class="excel-th">Total</th>
+                <th class="excel-th excel-th--errors">Errors</th>
+                <th class="excel-th excel-th--action"></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of articleExcelRows; let i = index" 
+                [class.excel-row--valid-selected]="row.serverValid && row.selected"
+                [class.excel-row--invalid]="!row.serverValid && row.validated">
+
+                <td class="excel-td excel-td--num">{{ i + 2 }}</td>
+                <td class="excel-td excel-td--cb">
+                    <p-checkbox *ngIf="row.serverValid" [binary]="true" [(ngModel)]="row.selected"></p-checkbox>
+                    <i *ngIf="!row.serverValid && row.validated" class="pi pi-ban" style="color:#dc2626"></i>
+                </td>
+                <td class="excel-td">
+                    <span *ngIf="row.serverValid && !row.editing" class="excel-status excel-status--ok">Ready</span>
+                    <span *ngIf="!row.serverValid && row.validated" class="excel-status excel-status--err">Error</span>
+                </td>
+
+                <!-- Category: Editable as text only if in error -->
+                <td class="excel-td">
+                    <input *ngIf="row.editing" class="excel-inline-input" [(ngModel)]="row.mapped.categoryName" (ngModelChange)="onArticleRowFieldChange(row)" />
+                    <span *ngIf="!row.editing">{{ row.mapped.categoryName }}</span>
+                </td>
+
+                <!-- Article: Editable as text only if in error -->
+                <td class="excel-td">
+                    <input *ngIf="row.editing" class="excel-inline-input" [(ngModel)]="row.mapped.articleName" (ngModelChange)="onArticleRowFieldChange(row)" />
+                    <span *ngIf="!row.editing">{{ row.mapped.articleName }}</span>
+                </td>
+
+                <!-- Location: ALWAYS EDITABLE DROPDOWN -->
+                <td class="excel-td" style="overflow: visible; min-width: 180px;">
+                    <p-dropdown [options]="articleLocationOptions" 
+                                [(ngModel)]="row.mapped.articleLocationId" 
+                                [appendTo]="'body'" 
+                                (onChange)="onExcelLocationChange(row, $event.value)"
+                                placeholder="Select Location"
+                                class="w-full"></p-dropdown>
+                </td>
+
+                <!-- Quantity: ALWAYS READONLY -->
+                <td class="excel-td">
+                    <span class="font-semibold">{{ row.mapped.quantity }}</span>
+                </td>
+
+                <td class="excel-td">{{ row.mapped.unitPrice | number:'1.2-2' }}</td>
+                <td class="excel-td">{{ row.mapped.totalPrice | number:'1.2-2' }}</td>
+
+                <td class="excel-td excel-td--errors">
+                    <div *ngFor="let err of row.serverErrors" class="excel-error-item"><i class="pi pi-server"></i> {{ err }}</div>
+                </td>
+
+                <td class="excel-td excel-td--action">
+                    <button type="button" class="excel-row-validate-btn" (click)="validateArticleExcel()" [disabled]="articleValidating">
+                        <i class="pi pi-refresh"></i>
+                    </button>
+                    <button type="button" class="excel-remove-btn" (click)="removeArticleExcelRow(i)"><i class="pi pi-trash"></i></button>
+                </td>
+              </tr>
+          </tbody>
+      </table>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="excel-dialog-footer">
+            <button pButton type="button" class="p-button-secondary" label="Cancel" (click)="articleExcelDialogVisible = false"></button>
+            <button pButton type="button" class="p-button-warning" label="Validate All" (click)="validateArticleExcel()" [loading]="articleValidating"></button>
+            <button pButton type="button" class="p-button-success" label="Import" [disabled]="!articleCanImport" (click)="submitArticleExcel()"></button>
+        </div>
+    </ng-template>
+</p-dialog>

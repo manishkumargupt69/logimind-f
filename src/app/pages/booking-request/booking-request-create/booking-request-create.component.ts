@@ -1,6 +1,6 @@
 
 
-import { Component, OnInit, OnDestroy, inject, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, Input, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -19,6 +19,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterApiService } from '@/shared/services/master-api.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
+import * as ExcelJS from 'exceljs';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -69,6 +70,32 @@ interface JobOption {
   value: string;
   data?: any;
 }
+
+export interface ExcelRow {
+  raw: any;
+  errors: string[];        // basic/required errors — shown immediately
+  serverErrors: string[];  // backend errors — shown only after Validate clicked
+  isValid: boolean;        // false if basic errors exist
+  serverValid: boolean;    // set true/false after API validation
+  validated: boolean;      // true once this row went through API validation
+  selected: boolean;
+  editing: boolean;        // stays true while user is fixing; cleared only on successful validate
+  mapped: any;
+}
+
+
+export interface ArticleExcelRow {
+  raw: any;
+  errors: string[];
+  serverErrors: string[];
+  isValid: boolean;
+  serverValid: boolean;
+  validated: boolean;
+  selected: boolean;
+  editing: boolean; // Controls whether to show text inputs for fixing
+  mapped: any;
+}
+
 
 @Component({
   selector: 'app-booking-request-create',
@@ -632,6 +659,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     private cnManagementService: cnManagementService,
     private sanitizer: DomSanitizer,
     private bookingService: BookingService,
+    private cdr: ChangeDetectorRef,
     private configService: ConfigService,
     private partyService: PartyService,
     private masterDataService: MasterDataService,
@@ -640,6 +668,212 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   }
 
+
+  articleExcelDialogVisible: boolean = false;
+  articleExcelRows: ArticleExcelRow[] = [];
+  articleValidated: boolean = false;
+  articleValidating: boolean = false;
+  rowValidating: { [index: number]: boolean } = {};
+
+  // Getters for Dialog Counts
+  get articleValidCount(): number { return this.articleExcelRows.filter(r => r.isValid).length; }
+  get articleInvalidCount(): number { return this.articleExcelRows.filter(r => !r.isValid).length; }
+  get articleSelectedCount(): number { return this.articleExcelRows.filter(r => r.isValid && r.selected).length; }
+  get articleCanImport(): boolean {
+    return this.articleValidated && 
+           this.articleExcelRows.length > 0 && 
+           this.articleExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+  }
+
+
+  downloadArticleSample(): void {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Article List');
+    
+    const headers = ['Category*', 'Article*', 'Location*', 'Quantity*', 'Unit Price*', 'Packing Required (Y/N)'];
+    sheet.addRow(headers);
+    sheet.addRow(['Furniture', 'Dining Table', 'Living Room', 1, 5000, 'Y']);
+
+    // Style Header
+    sheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDDEBF7' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    sheet.columns.forEach(col => col.width = 25);
+
+    // LOV Sheet for reference
+    const lovSheet = workbook.addWorksheet('LOV');
+    lovSheet.addRow(['Categories', 'Locations']);
+    const maxLen = Math.max(this.articleCategoryOptions.length, this.articleLocationOptions.length);
+    for (let i = 0; i < maxLen; i++) {
+      lovSheet.addRow([
+        this.articleCategoryOptions[i]?.label || '',
+        this.articleLocationOptions[i]?.label || ''
+      ]);
+    }
+
+    workbook.xlsx.writeBuffer().then(buffer => {
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'article_import_sample.xlsx';
+      link.click();
+    });
+  }
+
+  onArticleExcelUpload(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      import('xlsx').then(XLSX => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        
+        this.articleExcelRows = rows.map((row, idx) => this.validateArticleRowLocal(row, idx + 2));
+        this.articleValidated = false;
+        this.articleExcelDialogVisible = true;
+      });
+    };
+    reader.readAsArrayBuffer(file);
+    (event.target as HTMLInputElement).value = '';
+  }
+
+  private validateArticleRowLocal(row: any, rowNum: number): ArticleExcelRow {
+    const errors: string[] = [];
+    const n: any = {};
+    Object.keys(row).forEach(k => { n[k.replace(/\*/g, '').trim()] = row[k]; });
+
+    const qty = parseFloat(n['Quantity']) || 0;
+    const price = parseFloat(n['Unit Price']) || 0;
+
+    // Try to find matching Location ID from the master list loaded in the form
+    const locMatch = this.articleLocationOptions.find(opt => 
+        opt.label?.toLowerCase().trim() === n['Location']?.toString().toLowerCase().trim()
+    );
+
+    return {
+        raw: row, errors: [], serverErrors: [], isValid: true,
+        serverValid: false, validated: false, selected: true, editing: true,
+        mapped: {
+            categoryName: n['Category'] || '',
+            articleName: n['Article'] || '',
+            locationName: locMatch ? locMatch.label : (n['Location'] || ''),
+            articleLocationId: locMatch ? locMatch.value : null, // Prefill ID if label matches
+            quantity: qty,
+            unitPrice: price,
+            packingRequired: n['Packing Required (Y/N)']?.toString().toUpperCase() === 'Y',
+            totalPrice: qty * price
+        }
+    };
+}
+
+
+  validateArticleExcel(): void {
+    const selectedRows = this.articleExcelRows.filter(r => r.selected);
+    if (!selectedRows.length) return;
+
+    this.articleValidating = true;
+    const uniqueArticleNames = [...new Set(selectedRows.map(r => r.mapped.articleName.trim()))];
+
+    const payload = {
+        filters: { articleName: { in: uniqueArticleNames } },
+        include: { articleCategory: { select: { codeValue: true, id: true } } },
+        limit: 1000
+    };
+
+    this.commonFunctionService.postApi(environment.baseUrl + this.endpoints.article, payload)
+        .subscribe({
+            next: (res: any) => {
+                this.articleValidating = false;
+                const apiArticles = res?.data?.data || [];
+
+                selectedRows.forEach(row => {
+                    row.serverErrors = [];
+                    const match = apiArticles.find((a: any) => 
+                        a.articleName?.toLowerCase().trim() === row.mapped.articleName?.toLowerCase().trim()
+                    );
+
+                    if (match) {
+                        // Category Validation
+                        const excelCat = row.mapped.categoryName?.toLowerCase().trim();
+                        const masterCat = match.articleCategory?.codeValue?.toLowerCase().trim();
+                        
+                        if (excelCat === masterCat) {
+                            row.mapped.articleId = match.id;
+                            row.mapped.articleCategoryId = match.articleCategoryId;
+                            
+                            // NEW: Prefill location from API if the Excel value was empty/unmatched
+                            if (!row.mapped.articleLocationId && match.articleLocationId) {
+                                row.mapped.articleLocationId = match.articleLocationId;
+                                row.mapped.locationName = this.getLabelFromOptions(match.articleLocationId, this.articleLocationOptions);
+                            }
+                            
+                            // Check if location is still missing after API fallback
+                            if (!row.mapped.articleLocationId) {
+                                row.serverErrors.push('Please select a Location');
+                                row.serverValid = false;
+                            } else {
+                                row.serverValid = true;
+                                row.editing = false;
+                            }
+                        } else {
+                            row.serverErrors.push(`Category mismatch. Master: "${match.articleCategory?.codeValue}"`);
+                            row.serverValid = false;
+                        }
+                    } else {
+                        row.serverErrors.push(`Article "${row.mapped.articleName}" not found`);
+                        row.serverValid = false;
+                    }
+                    row.validated = true;
+                });
+                this.articleValidated = true;
+                this.cdr.markForCheck();
+            },
+            error: () => { this.articleValidating = false; }
+        });
+  }
+
+  onExcelLocationChange(row: ArticleExcelRow, newId: any) {
+      row.mapped.articleLocationId = newId;
+      row.mapped.locationName = this.getLabelFromOptions(newId, this.articleLocationOptions);
+      this.onArticleRowFieldChange(row);
+  }
+
+  submitArticleExcel(): void {
+    const validRows = this.articleExcelRows.filter(r => r.isValid && r.serverValid && r.selected);
+    validRows.forEach(r => {
+      this.ArticleArray.push(this.fb.group({
+        articleId: [r.mapped.articleId],
+        articleName: [r.mapped.articleName],
+        articleCategoryId: [r.mapped.articleCategoryId],
+        articleLocationId: [r.mapped.articleLocationId],
+        categoryName: [r.mapped.categoryName],
+        locationName: [r.mapped.locationName],
+        packingRequired: [r.mapped.packingRequired],
+        quantity: [r.mapped.quantity],
+        unitPrice: [r.mapped.unitPrice],
+        totalPrice: [r.mapped.totalPrice]
+      }));
+    });
+    this.articleExcelDialogVisible = false;
+    this.articleExcelRows = [];
+    this.messageService.add({ severity: 'success', summary: 'Imported', detail: `${validRows.length} articles added.` });
+  }
+
+  // UI Helpers for Dialog
+  toggleAllArticleRows(checked: boolean) { this.articleExcelRows.filter(r => r.isValid).forEach(r => r.selected = checked); }
+  removeArticleExcelRow(index: number) { this.articleExcelRows.splice(index, 1); }
+
+  onArticleRowFieldChange(row: ArticleExcelRow) {
+    row.editing = true; 
+    row.serverValid = false;
+    row.validated = false;
+    row.mapped.totalPrice = row.mapped.quantity * row.mapped.unitPrice;
+}
 
   createServiceFormGroup(obj: any): FormGroup {
     return this.fb.group({
@@ -5320,7 +5554,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
    * @param labelField - The field to use for label (default: 'label')
    * @returns The label or the original value if not found
    */
-  private getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
+  getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
     const option = optionsArray.find(opt => opt.value === value);
     return option ? option[labelField] : value;
   }
