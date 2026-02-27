@@ -10,6 +10,12 @@ import { LanguageComponent } from '../language/language.component';
 import {ProcessLevelComponent} from '../process-level/process-level.component';
 import { FinancialYearComponent } from "../financial-year/financial-year.component";
 import { ChargeHierarchyComponent } from '../charge-hierarchy/charge-hierarchy.component';
+import {StatusManagementComponent} from '../../process/status-management/status-management.component';
+import {RoleBasedDataSecurityComponent} from '../role-based-data-security/role-based-data-security.component';
+import { TransactionComponent } from '../transaction/transaction.component';
+import { WorkEngineComponent } from '../../org/work-engine/work-engine.component';
+import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
+
 
 interface MasterTab {
   title: string;
@@ -29,7 +35,12 @@ interface MasterTab {
     LanguageComponent,
     ProcessLevelComponent,
     FinancialYearComponent,
-    ChargeHierarchyComponent
+    ChargeHierarchyComponent,
+    StatusManagementComponent,
+    RoleBasedDataSecurityComponent,
+    TransactionComponent,
+    WorkEngineComponent,
+    ChangeLogConfigurationComponent
 ],
   templateUrl: './master-configs.component.html',
   styleUrl: './master-configs.component.scss'
@@ -48,7 +59,12 @@ export class MasterConfigsComponent implements OnInit {
     { title: 'Language', selector: 'language', component: LanguageComponent, loaded: false },
     { title: 'Process Parameters', selector: 'process-level', component: ProcessLevelComponent, loaded: false },
     { title: 'Financial Year', selector: 'financial-year', component: FinancialYearComponent, loaded: false },
-    { title: 'Charge Hierarchy', selector: 'charge-hierarchy', component: ChargeHierarchyComponent, loaded: false }
+    { title: 'Charge Hierarchy', selector: 'charge-hierarchy', component: ChargeHierarchyComponent, loaded: false },
+    { title: 'Status Management', selector: 'status-management', component: StatusManagementComponent, loaded: false },
+    { title: 'Role Based Data Security', selector: 'role-based-data-security', component: RoleBasedDataSecurityComponent, loaded: false },
+    { title: 'Transaction', selector: 'transaction', component: TransactionComponent, loaded: false },
+    { title: 'Work Engine', selector: 'work-engine', component: WorkEngineComponent, loaded: false },
+    { title: 'Change Log Configuration', selector: 'change-log-configuration', component: ChangeLogConfigurationComponent, loaded: false }
   ];
 
   ngOnInit(): void {    
