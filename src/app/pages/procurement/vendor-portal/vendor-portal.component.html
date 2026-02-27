@@ -1,216 +1,374 @@
-<app-master-list [tableKey]="tableKey"
-[rowData]="rowData" 
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions" 
-[totalItems]="totalItems" 
-[page]="lastPayload.page"
-[limit]="lastPayload.limit" 
-[showGlobalSearch]="true" 
-[showExportButtons]="true" 
-[showPagination]="true"
-[exportFn]="exportFn" 
-[showResponse]="true" 
-[enableResponse]="!!selectedRows && selectedRows.length > 0"
-(response)="onResponse()" (payloadChange)="onTablePayload($event)"
-(selectionChange)="onSelectionChange($event)"></app-master-list>
+ <app-master-list [tableKey]="tableKey"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  [showResponse]="true"
+  [enableResponse]="!!selectedRows && selectedRows.length > 0"
+  (response)="onResponse()"
+  (payloadChange)="onTablePayload($event)"
+  (selectionChange)="onSelectionChange($event)">
+</app-master-list>
+
 <p-confirmDialog></p-confirmDialog>
-<p-dialog header="Vendor Response" [(visible)]="showResponseDialog" [modal]="true"
-	[style]="{width: '900px', minWidth: '800px', maxWidth: '98vw', height: '500px', minHeight: '400px'}"
-	[closable]="true" (onHide)="onCloseResponseDialog()">
-	<form [formGroup]="responseForm" (ngSubmit)="onSubmitResponse()">
-		<div class="form-grid">
-			<div class="form-row" style="display: flex; align-items: flex-end; gap: 2rem;">
-				<div class="p-field" style="margin-bottom: 0;">
-					<label for="interested">Interested</label>
-					<p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
-						formControlName="interested" placeholder="Select interest"
-						(onChange)="onInterestedChange($event.value)"
-						   [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
-					   ></p-dropdown>
-				</div>
 
-				<div *ngIf="detailedResponse.lastResponseDate" class="p-field" style="margin-bottom: 0;">
-					   <label [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}" for="interested">Last Response Date: {{ detailedResponse.lastResponseDate | date:'dd-MMM-yyyy' }}</label>
-					   <span *ngIf="showlastResponseDateError()" style="color: red; font-size: 12px;">You cannot Response beyond last response date</span>
-				</div>
+<p-dialog
+  header="Vendor Response"
+  [(visible)]="showResponseDialog"
+  [modal]="true"
+  [style]="{width: '1100px', minWidth: '900px', maxWidth: '98vw'}"
+  [closable]="true"
+  (onHide)="onCloseResponseDialog()">
 
-				<ng-container *ngIf="false && showItemsTable">
-					<div class="p-field" style="margin-bottom: 0;">
-						<label for="setAllUom" style="font-weight: 500;">Set All UOM</label>
-					   <p-dropdown
-						 id="setAllUom"
-						 [options]="uomOptions"
-						 [(ngModel)]="setAllUomValue"
-						 [ngModelOptions]="{standalone: true}"
-						 optionLabel="codeValue"
-						 optionValue="codeValue"
-						 placeholder="Select UOM for all"
-						 [showClear]="true"
-						 [autoDisplayFirst]="false"
-						 appendTo="body"
-						 [style]="{width: '180px', minWidth: '120px'}"
-						 (onChange)="onSetAllUom($event.value)"
-					   ></p-dropdown>
-					</div>
-				</ng-container>
-			</div>
-		</div>
+  <form [formGroup]="responseForm" (ngSubmit)="onSubmitResponse()">
 
-		<!-- VENDOR_PORTAL: RFQ Items Table -->
-		<div *ngIf="tableKey !== 'BIDDING_LIST' && showItemsTable" style="margin-top: 1.5rem; overflow-x: auto;">
-			<div style="min-width: 800px; max-height: 320px; overflow-y: auto;">
-								 <p-table [value]="itemsTableData" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-					<ng-template pTemplate="header">
-						<tr>
-							<th>Item Code</th>
-							<th>Description</th>
-							<th>Quantity</th>
-							<th>UOM <span style="color: red">*</span></th>
-							<th>Entered Price <span style="color: red">*</span></th>
-							<th>Cost Ranking</th>
-							<th>Remarks <span style="color: red">*</span></th>
-						</tr>
-					</ng-template>
-					<ng-template pTemplate="body" let-row let-i="rowIndex">
-						<tr>
-							<td>{{row.itemCode}}</td>
-							<td>{{row.itemDescription}}</td>
-							<td>{{row.quantity}}</td>
-							<td>
-							<p-dropdown
-								[options]="uomOptions"
-								[(ngModel)]="itemsTableData[i].uom"
-								[ngModelOptions]="{standalone: true}"
-								optionLabel="codeValue"
-								optionValue="codeValue"
-								placeholder="Select UOM"
-								[showClear]="true"
-								[autoDisplayFirst]="false"
-								appendTo="body"
-								[ngStyle]="{width: '140px', minWidth: '120px', margin: '0 auto', verticalAlign: 'middle'}"
-							></p-dropdown>
-							</td>
-							<td>
-							<input pInputText type="number" [(ngModel)]="itemsTableData[i].price" [ngModelOptions]="{standalone: true}"
-									(ngModelChange)="getScoreRanking(itemsTableData[i])"
-									style="width: 100px; border: none; outline: none; background: transparent; box-shadow: none;"
-								placeholder="Enter price"
-								min="0"
-							/>
-							</td>
-							<td>{{itemsTableData[i].scoreRanking || row.scoreRanking}}</td>
-							<td>
-							<input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks" [ngModelOptions]="{standalone: true}"
-									style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
-									placeholder="Enter remarks" />
-							</td>
-						</tr>
-					</ng-template>
-				</p-table>
-			</div>
-		</div>
+    <!-- ── Interested + Last Response Date ── -->
+    <div style="display: flex; align-items: flex-end; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+      <div class="p-field" style="margin-bottom: 0;">
+        <label for="interested">Interested</label>
+        <p-dropdown
+          id="interested"
+          [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
+          formControlName="interested"
+          placeholder="Select interest"
+          (onChange)="onInterestedChange($event.value)"
+          [ngStyle]="{width: '220px', marginTop: '4px'}">
+        </p-dropdown>
+        <span style="font-size: 12px; color: #666; margin-top: 4px;">
+          If interested, enter the amount. Otherwise, select "No".
+        </span>
+      </div>
 
-		<!-- BIDDING_LIST: Trip Details Table -->
-		<div *ngIf="tableKey === 'BIDDING_LIST' && showBiddingTable" style="margin-top: 1.5rem; overflow-x: auto;">
-			<div style="min-width: 800px; max-height: 320px; overflow-y: auto;">
-				   <p-table [value]="biddingTableData" styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-					<ng-template pTemplate="header">
-						<tr>
-							<th>Trip Number</th>
-							<th>Source</th>
-							<th>Via</th>
-							<th>Destination</th>
-							<th>Mode</th>
-							<th>Vehicle Type</th>
-							<th>Charge Amount <span style="color: red">*</span></th>
-							<th>Remarks <span style="color: red">*</span></th>
-						</tr>
-					</ng-template>
-					<ng-template pTemplate="body" let-row let-i="rowIndex">
-						<tr>
-							<td>{{row.tripNumber}}</td>
-							<td>{{row.source}}</td>
-							<td>{{row.via || '-'}}</td>
-							<td>{{row.destination}}</td>
-							<td>{{row.mode}}</td>
-							<td>{{row.vehicleType}}</td>
-							<td>
-								   <input pInputText type="number"
-									   [(ngModel)]="biddingTableData[i].price"
-									[ngModelOptions]="{standalone: true}"
-									style="width: 120px; border: none; outline: none; background: transparent; box-shadow: none;"
-									   placeholder="Enter amount"
-									   min="0"
-								   />
-							</td>
-							<td>
-								   <input pInputText type="text"
-									   [(ngModel)]="biddingTableData[i].remarks"
-									[ngModelOptions]="{standalone: true}"
-									style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
-									   placeholder="Enter remarks"
-								   />
-							</td>
-						</tr>
-					</ng-template>
-				</p-table>
-			</div>
-		</div>
+      <div *ngIf="detailedResponse?.lastResponseDate" class="p-field" style="margin-bottom: 0;">
+        <label style="font-weight: 500;">Last Response Date</label>
+        <span style="font-size: 1rem; margin-top: 4px;">
+          {{ detailedResponse.lastResponseDate | date:'dd-MMM-yyyy' }}
+        </span>
+        <span *ngIf="showlastResponseDateError()" style="color: red; font-size: 12px; margin-top: 2px;">
+          You cannot respond beyond the last response date.
+        </span>
+      </div>
+    </div>
 
-		<!-- Equipment Table -->
-		<div *ngIf="tableKey === 'BIDDING_LIST' && equipmentData.length > 0"
-			style="margin-top: 1.5rem; overflow-x: auto;">
-			<h5 style="margin-bottom: 0.5rem; font-weight: 600;">Equipment</h5>
-			<div style="min-width: 400px;">
-				<p-table [value]="equipmentData"
-					styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-					<ng-template pTemplate="header">
-						<tr>
-							<th>Name</th>
-							<th>Quantity</th>
-						</tr>
-					</ng-template>
-					<ng-template pTemplate="body" let-row>
-						<tr>
-							<td>{{ row.name }}</td>
-							<td>{{ row.quantity }}</td>
-						</tr>
-					</ng-template>
-				</p-table>
-			</div>
-		</div>
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- VENDOR_PORTAL: RFQ Items Table                            -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="tableKey !== 'BIDDING_LIST' && showItemsTable">
+      <h5 style="margin: 1.5rem 0 0.5rem; font-weight: 600;">RFQ Items</h5>
+      <div style="overflow-x: auto;">
+        <div style="min-width: 800px; max-height: 320px; overflow-y: auto;">
+          <p-table
+            [value]="itemsTableData"
+            styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Item Code</th>
+                <th>Description</th>
+                <th>Quantity</th>
+                <th>UOM <span style="color: red">*</span></th>
+                <th>Entered Price <span style="color: red">*</span></th>
+                <th>Cost Ranking</th>
+                <th>Remarks <span style="color: red">*</span></th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row let-i="rowIndex">
+              <tr>
+                <td>{{ row.itemCode }}</td>
+                <td>{{ row.itemDescription }}</td>
+                <td>{{ row.quantity }}</td>
+                <td>
+                  <p-dropdown
+                    [options]="uomOptions"
+                    [(ngModel)]="itemsTableData[i].uom"
+                    [ngModelOptions]="{standalone: true}"
+                    optionLabel="codeValue"
+                    optionValue="codeValue"
+                    placeholder="Select UOM"
+                    [showClear]="true"
+                    [autoDisplayFirst]="false"
+                    appendTo="body"
+                    [ngStyle]="{width: '140px', minWidth: '120px'}">
+                  </p-dropdown>
+                </td>
+                <td>
+                  <input pInputText type="number"
+                    [(ngModel)]="itemsTableData[i].price"
+                    [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="getScoreRanking(itemsTableData[i])"
+                    style="width: 110px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter price" min="0"/>
+                </td>
+                <td>{{ itemsTableData[i].scoreRanking || row.scoreRanking || '-' }}</td>
+                <td>
+                  <input pInputText type="text"
+                    [(ngModel)]="itemsTableData[i].remarks"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 140px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter remarks"/>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="7" style="text-align:center; color:#888;">No items found.</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-start; margin-top: 1.5rem;">
+        <button pButton type="submit" label="Submit" class="p-button-sm p-button-primary"
+          [disabled]="
+            responseForm.get('interested')?.value === null ||
+            responseForm.get('interested')?.value === '' ||
+            showlastResponseDateError() ||
+            (responseForm.get('interested')?.value === true && !isTableValid())
+          "
+          style="min-width: 120px;">
+          Submit
+        </button>
+      </div>
+    </ng-container>
 
-		<!-- Handlers Table -->
-		<div *ngIf="tableKey === 'BIDDING_LIST' && handlersData.length > 0"
-			style="margin-top: 1.5rem; overflow-x: auto;">
-			<h5 style="margin-bottom: 0.5rem; font-weight: 600;">Handlers</h5>
-			<div style="min-width: 400px;">
-				<p-table [value]="handlersData"
-					styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-					<ng-template pTemplate="header">
-						<tr>
-							<th>Full Name</th>
-						</tr>
-					</ng-template>
-					<ng-template pTemplate="body" let-row>
-						<tr>
-							<td>{{ row.fullName }}</td>
-						</tr>
-					</ng-template>
-				</p-table>
-			</div>
-		</div>
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- BIDDING_LIST SECTION                                       -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="tableKey === 'BIDDING_LIST' && showBiddingTable">
 
-		<!-- Submit button -->
-		<div style="display: flex; justify-content: left; width: 100%; margin-top: 1.5rem;">
-			   <button pButton type="submit" label="Submit" class="p-button-sm p-button-primary"
-				   [disabled]="
-					   !(responseForm.get('interested')?.value===true || responseForm.get('interested')?.value===false) ||
-					   showlastResponseDateError() ||
-					   (tableKey === 'BIDDING_LIST' && responseForm.get('interested')?.value === true && !isBiddingTableValid())
-				   "
-				   style="min-width: 120px;">Submit</button>
-		</div>
-	</form>
+      <!-- 1. Trip Info Card -->
+      <div style="background: #f0f4ff; border: 1px solid #c7d7f7; border-radius: 10px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;">
+        <h5 style="margin: 0 0 0.75rem; font-weight: 700; color: #1a237e;">Trip Information</h5>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem 1.5rem;">
+          <div>
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Trip Number</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.tripNumber || '-' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Mode</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.mode || '-' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Vehicle Type</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.vehicleType || '-' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Trip Status</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.tripStatus || '-' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Source</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.source || '-' }}</div>
+          </div>
+          <div *ngIf="detailedResponse.via">
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Via</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.via }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Destination</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.destination || '-' }}</div>
+          </div>
+          <div *ngIf="detailedResponse.legBehavior">
+            <div style="font-size: 11px; color: #666; font-weight: 600; text-transform: uppercase;">Leg Behavior</div>
+            <div style="font-weight: 600; margin-top: 2px;">{{ detailedResponse.legBehavior }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Vehicle Bid -->
+      <ng-container *ngIf="vehicleBidRow">
+        <h5 style="margin: 0 0 0.5rem; font-weight: 700;">Vehicle Bid : {{ detailedResponse.vehicleBid.bidNumber }}</h5>
+        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+          <p-table
+            [value]="[vehicleBidRow]"
+            styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Asking Price</th>
+                <th>Your Price <span style="color: red">*</span></th>
+                <th>Remarks <span style="color: red">*</span></th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body">
+              <tr>
+                <td><strong>{{ vehicleBidRow.askingPrice | number }}</strong></td>
+                <td>
+                  <input pInputText type="number"
+                    [(ngModel)]="vehicleBidRow.price"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 130px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter amount" min="0"/>
+                </td>
+                <td>
+                  <input pInputText type="text"
+                    [(ngModel)]="vehicleBidRow.remarks"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 180px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter remarks"/>
+                </td>
+                <td>
+                  <button pButton type="button"
+                    [label]="vehicleBidRow.submitted ? 'Resubmit' : 'Submit'"
+                    class="p-button-sm"
+                    [ngClass]="vehicleBidRow.submitted ? 'p-button-warning' : 'p-button-primary'"
+                    [disabled]="
+                      showlastResponseDateError() ||
+                      !vehicleBidRow.price ||
+                      !vehicleBidRow.remarks?.trim() ||
+                      responseForm.get('interested')?.value !== true
+                    "
+                    (click)="onSubmitSingleBid(vehicleBidRow)">
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </ng-container>
+
+      <!-- 3. Equipment -->
+      <ng-container *ngIf="equipmentData.length > 0">
+        <h5 style="margin: 0 0 0.5rem; font-weight: 700;">Equipment Bid : {{ equipmentData[0]?.bidNumber }}</h5>
+        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+          <p-table
+            [value]="equipmentData"
+            styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Quantity</th>
+                <th>Asking Price</th>
+                <th>Your Price <span style="color: red">*</span></th>
+                <th>Remarks <span style="color: red">*</span></th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row let-i="rowIndex">
+              <tr>
+                <td>{{ row.quantity }}</td>
+                <td>
+                  <strong *ngIf="row.askingPrice !== null">{{ row.askingPrice | number }}</strong>
+                  <span *ngIf="row.askingPrice === null">-</span>
+                </td>
+                <td>
+                  <input *ngIf="row.bidSupplierId" pInputText type="number"
+                    [(ngModel)]="equipmentData[i].price"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 130px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter amount" min="0"/>
+                  <span *ngIf="!row.bidSupplierId">-</span>
+                </td>
+                <td>
+                  <input *ngIf="row.bidSupplierId" pInputText type="text"
+                    [(ngModel)]="equipmentData[i].remarks"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 180px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter remarks"/>
+                  <span *ngIf="!row.bidSupplierId">-</span>
+                </td>
+                <td>
+                  <button *ngIf="row.bidSupplierId" pButton type="button"
+                    [label]="row.submitted ? 'Resubmit' : 'Submit'"
+                    class="p-button-sm"
+                    [ngClass]="row.submitted ? 'p-button-warning' : 'p-button-primary'"
+                    [disabled]="
+                      showlastResponseDateError() ||
+                      !row.price ||
+                      !row.remarks?.trim() ||
+                      responseForm.get('interested')?.value !== true
+                    "
+                    (click)="onSubmitSingleBid(equipmentData[i])">
+                  </button>
+                  <span *ngIf="!row.bidSupplierId">-</span>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="8" style="text-align:center; color:#888;">No equipment found.</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </ng-container>
+
+      <!-- 4. Handlers (now with bid inputs) -->
+      <ng-container *ngIf="handlersData.length > 0">
+        <h5 style="margin: 0 0 0.5rem; font-weight: 700;">Handlers Bid : {{ handlersData[0]?.bidNumber }}</h5>
+        <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+          <p-table
+            [value]="handlersData"
+            styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Handler Count</th>
+                <th>Asking Price</th>
+                <th>Your Price <span style="color: red">*</span></th>
+                <th>Remarks <span style="color: red">*</span></th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row let-i="rowIndex">
+              <tr>
+                <td>{{ row.handlerCount }}</td>
+                <td>
+                  <strong *ngIf="row.askingPrice !== null">{{ row.askingPrice | number }}</strong>
+                  <span *ngIf="row.askingPrice === null">-</span>
+                </td>
+                <td>
+                  <input *ngIf="row.bidSupplierId" pInputText type="number"
+                    [(ngModel)]="handlersData[i].price"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 130px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter amount" min="0"/>
+                  <span *ngIf="!row.bidSupplierId">-</span>
+                </td>
+                <td>
+                  <input *ngIf="row.bidSupplierId" pInputText type="text"
+                    [(ngModel)]="handlersData[i].remarks"
+                    [ngModelOptions]="{standalone: true}"
+                    style="width: 180px; border: none; outline: none; background: transparent; box-shadow: none;"
+                    placeholder="Enter remarks"/>
+                  <span *ngIf="!row.bidSupplierId">-</span>
+                </td>
+                <td>
+                  <button *ngIf="row.bidSupplierId" pButton type="button"
+                    [label]="row.submitted ? 'Resubmit' : 'Submit'"
+                    class="p-button-sm"
+                    [ngClass]="row.submitted ? 'p-button-warning' : 'p-button-primary'"
+                    [disabled]="
+                      showlastResponseDateError() ||
+                      !row.price ||
+                      !row.remarks?.trim() ||
+                      responseForm.get('interested')?.value !== true
+                    "
+                    (click)="onSubmitSingleBid(handlersData[i])">
+                  </button>
+                  <span *ngIf="!row.bidSupplierId">-</span>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="8" style="text-align:center; color:#888;">No handlers found.</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </ng-container>
+
+    </ng-container>
+    <!-- END BIDDING_LIST -->
+
+    <!-- VENDOR_PORTAL: Not interested submit -->
+    <div *ngIf="tableKey !== 'BIDDING_LIST' && !showItemsTable && responseForm.get('interested')?.value === false"
+      style="display: flex; justify-content: flex-start; margin-top: 1.5rem;">
+      <button pButton type="submit" label="Submit" class="p-button-sm p-button-primary"
+        [disabled]="showlastResponseDateError()"
+        style="min-width: 120px;">
+        Submit
+      </button>
+    </div>
+
+  </form>
 </p-dialog>
