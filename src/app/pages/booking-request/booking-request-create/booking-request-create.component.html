@@ -221,6 +221,34 @@
               </div>
 
 
+              <div class="form-field" *ngIf="isFieldVisible('loadWeightUom')">
+                <label for="loadWeightUom">
+                  Load Weight UOM <span class="required" *ngIf="isFieldRequired('loadWeightUom')">*</span>
+                </label>
+                <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions" formControlName="loadWeightUom"
+                  placeholder="Select Load UOM" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
+                  optionLabel="label" optionValue="value" [filter]="true"
+                  ></p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('loadWeightUom')?.invalid && bookingForm.get('loadWeightUom')?.touched">
+                  Load Weight UOM is required
+                </div>
+              </div>
+
+
+              <div class="form-field" *ngIf="isFieldVisible('loadWeight')">
+                <label>
+                  Load Weight<span class="required" *ngIf="isFieldRequired('loadWeight')"></span>
+                </label>
+                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
+                  formControlName="loadWeight" placeholder="Enter Load Weight" class="w-full" />
+                <div class="error-message"
+                  *ngIf="isFieldRequired('loadWeight') && bookingForm.get('loadWeight')?.invalid && bookingForm.get('loadWeight')?.touched">
+                  Load Weight is required
+                </div>
+              </div>
+
+
 
               <div class="form-field" *ngIf="isFieldVisible('transportServiceTypeId')">
                 <label for="transportServiceTypeId">
@@ -719,7 +747,7 @@
                         Qty <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="quantity" placeholder="Enter Quantity"
-                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
+                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange();" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weight')">
@@ -727,6 +755,14 @@
                         Weight <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="weight" placeholder="Enter Weight" class="w-full"
+                        step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange()" />
+                    </div>
+
+                    <div class="form-field" *ngIf="isFieldVisible('totalWeight')">
+                      <label>
+                        Total Weight <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'totalWeight')">*</span>
+                      </label>
+                      <input pInputText type="number" [readonly]="true" formControlName="totalWeight" placeholder="Total Weight" class="w-full"
                         step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
@@ -751,10 +787,10 @@
 
                     <div class="form-field">
                       <label>
-                        Volume <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'volume')">*</span>
+                        Total Volume <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'totalVolume')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="volume" placeholder="Volume is auto-calculated"
-                        class="w-full" [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : ''" readonly />
+                      <input pInputText type="number" formControlName="totalVolume" placeholder="Volume is auto-calculated"
+                        class="w-full" [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('ghuSrNo')">
@@ -823,8 +859,9 @@
                       <th>GHU Description</th>
                       <th>Qty</th>
                       <th>Weight</th>
-                      <th>LxWxH</th>
-                      <th>Volume</th>
+                      <th>Total Weight</th>
+                      <th>QxLxWxH</th>
+                      <th>Total Volume</th>
                       <th>GHU S.No.</th>
                       <th>Contains</th>
                       <th>Goods Value</th>
@@ -839,8 +876,9 @@
                       <td>{{ shipment?.ghuDescription }}</td>
                       <td>{{ shipment?.quantity }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
+                      <td>{{ shipment?.totalWeight | number:'1.2-2' }}</td>
                       <td>{{ shipment?.dimensions }}</td>
-                      <td>{{ shipment?.volume | number:'1.2-2' }}</td>
+                      <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
                       <td>{{ shipment?.ghuSrNo }}</td>
                       <td>{{ getContainsLabel(shipment?.materialId) }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
@@ -1163,7 +1201,7 @@
                         placeholder="Select e-Waybill" class="w-full" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
-                    <div class="form-field" *ngFeildVisible="isFieldVisible('expiryDate')">
+                    <div class="form-field" *ngIf="isFieldVisible('expiryDate')">
                       <label>
                         Expiry Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
@@ -1245,12 +1283,23 @@
 
           <!-- Step 9: Review & Submit -->
           <div *ngIf="currentStep === 9" class="step-panel">
+            <!-- <h5 class="step-title">Review & Submit</h5> -->
+
+            <!-- Warning about incomplete form -->
+            <div *ngIf="!bookingForm.valid" class="warning-message">
+              <i class="pi pi-exclamation-triangle"></i>
+              <span>Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to
+                complete all fields.</span>
+            </div>
+
+            <!-- Form completion status -->
             <div class="completion-status">
               <div class="completion-bar">
                 <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
               </div>
               <div class="completion-text">
-                Form Completion: {{ getFormCompletionStatus().percentage }}%
+                Form Completion: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} fields
+                ({{ getFormCompletionStatus().percentage }}%)
               </div>
             </div>
 
@@ -1258,60 +1307,269 @@
               <div class="review-summary">
                 <h4>Booking Request Summary</h4>
 
-                <!-- UPDATED: Summary sections now check tab visibility -->
-
-                <div class="summary-section" *ngIf="isTabVisible('tab_basic_info')">
+                <!-- Basic Information Summary -->
+                <div class="summary-section">
                   <h5 class="section-title">Basic Information</h5>
                   <div class="summary-grid">
                     <div class="summary-item">
                       <span class="label">Customer:</span>
                       <span class="value">{{ bookingForm.get('customerName')?.value }}</span>
                     </div>
+                    <div class="summary-item">
+                      <span class="label">Transport Service Type:</span>
+                      <span class="value">{{
+                        getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
+                    </div>
+                    <div class="summary-item">
+                      <span class="label">Origin:</span>
+                      <span class="value">{{ bookingForm.get('consignorAddress')?.value }}</span>
+                    </div>
+                    <div class="summary-item">
+                      <span class="label">Pickup Date:</span>
+                      <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd-M-yyyy' }}</span>
+                    </div>
+                    <div class="summary-item">
+                      <span class="label">RDD:</span>
+                      <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd-M-yyyy' }}</span>
+                    </div>
+                    <div class="summary-item">
+                      <span class="label">EDD:</span>
+                      <span class="value">{{ bookingForm.get('edd')?.value | date:'dd-M-yyyy' }}</span>
+                    </div>
                   </div>
                 </div>
 
-                <div class="summary-section" *ngIf="shipmentDetailsArray.length > 0 && isTabVisible('tab_goods_info')">
+                <!-- Goods Information Summary -->
+                <div class="summary-section" *ngIf="shipmentDetailsArray.length > 0">
                   <h5 class="section-title">Goods Information</h5>
-                  <div class="summary-stats">
+                  <div class="table-summary">
+                    <div class="summary-stats">
                       <div class="stat-item">
                         <span class="stat-label">Total Weight:</span>
                         <span class="stat-value">{{ getTotalWeight() }} kg</span>
                       </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Total Volume:</span>
+                        <span class="stat-value">{{ getTotalVolume() }} cft</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Total Value:</span>
+                        <span class="stat-value">{{ getTotalGoodsValue() | currency:'INR' }}</span>
+                      </div>
+                    </div>
+                    <div class="table-preview">
+                      <h6>Shipment Details ({{ shipmentDetailsArray.length }} items)</h6>
+                      <div class="preview-table">
+                        <div class="preview-header">
+                          <span>GHU</span>
+                          <span>GHU Description</span>
+                          <span>Qty</span>
+                          <span>Weight</span>
+                          <span>QxLxWxH</span>
+                          <span>Total Volume</span>
+                          <span>GHU S.No.</span>
+                          <span>Contains</span>
+                          <span>Goods Value</span>
+                          <span>HSN Code</span>
+                          <span>Hazardous</span>
+                        </div>
+                        <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index"
+                          [class.even]="i % 2 === 0">
+                          <span>{{ getGHULabel(shipment.get('ghuid')?.value) }}</span>
+                          <span>{{ shipment.get('ghuDescription')?.value }}</span>
+                          <span>{{ shipment.get('quantity')?.value }}</span>
+                          <span>{{ shipment.get('weight')?.value }} kg</span>
+                          <span>{{ shipment.get('dimensions')?.value }}</span>
+                          <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
+                          <span>{{ shipment.get('ghuSrNo')?.value }}</span>
+                          <span>{{ getContainsLabel(shipment.get('materialId')?.value) }}</span>
+                          <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
+                          <span>{{ shipment.get('hsnCode')?.value }}</span>
+                          <span>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="summary-section" *ngIf="ChargeArray.length > 0 && isTabVisible('tab_charges')">
+                <!-- Charges Summary -->
+                <div class="summary-section" *ngIf="ChargeArray.length > 0">
                   <h5 class="section-title">Charges & Amounts</h5>
-                  <div class="summary-stats">
+                  <div class="table-summary">
+                    <div class="summary-stats">
+                      <div class="stat-item">
+                        <span class="stat-label">Total Charges:</span>
+                        <span class="stat-value">{{ ChargeArray.length }} items</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Total Charge Value:</span>
+                        <span class="stat-value">{{ getTotalchargeValue() | currency:'INR' }}</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Total Tax Value:</span>
+                        <span class="stat-value">{{ getTotalTaxValue() | currency:'INR' }}</span>
+                      </div>
                       <div class="stat-item total-amount">
                         <span class="stat-label">Total Amount:</span>
                         <span class="stat-value">{{ getTotalChargeAmount() | currency:'INR' }}</span>
                       </div>
+                    </div>
+                    <div class="table-preview">
+                      <h6>Charge Details</h6>
+                      <div class="preview-table">
+                        <div class="preview-header">
+                          <span>Charge Type</span>
+                          <span>Rate</span>
+                          <span>Value</span>
+                        </div>
+                        <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index"
+                          [class.even]="i % 2 === 0">
+                          <span>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
+                          <span>{{ charge.get('chargeRate')?.value }}%</span>
+                          <span>{{ charge.get('chargeValue')?.value | currency:'INR' }}</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="summary-section" *ngIf="ArticleArray.length > 0 && isTabVisible('tab_article_list')">
+                <!-- Article Summary -->
+                <div class="summary-section" *ngIf="ArticleArray.length > 0">
                   <h5 class="section-title">Articles</h5>
-                  <div class="stat-item">
+                  <div class="table-summary">
+                    <div class="summary-stats">
+                      <div class="stat-item">
                         <span class="stat-label">Total Articles:</span>
                         <span class="stat-value">{{ ArticleArray.length }} items</span>
+                      </div>
+                    </div>
+                    <div class="table-preview">
+                      <h6>Article Details</h6>
+                      <div class="preview-table">
+                        <div class="preview-header">
+                          <span>Article Category</span>
+                          <span>Article Name</span>
+                          <span>Article Location</span>
+                          <span>Packing Required</span>
+                          <span>Article Qty.</span>
+                          <span>Unit Price</span>
+                          <span>Total Price</span>
+                        </div>
+                        <div class="preview-row" *ngFor="let article of ArticleArray.controls; let i = index"
+                          [class.even]="i % 2 === 0">
+                          <span>{{ article.get('categoryName')?.value }}</span>
+                          <span>{{ article.get('articleName')?.value }}</span>
+                          <span>{{ article.get('locationName')?.value }}</span>
+                          <span>{{ article.get('packingRequired')?.value?"Yes":"No"}}</span>
+                          <span>{{ article.get('quantity')?.value }}</span>
+                          <span>{{ article.get('unitPrice')?.value }}</span>
+                          <span>{{ article.get('totalPrice')?.value }}</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="summary-section" *ngIf="instructionsArray.length > 0 && isTabVisible('tab_instructions')">
+                <!-- Instructions Summary -->
+                <div class="summary-section" *ngIf="instructionsArray.length > 0">
                   <h5 class="section-title">Special Instructions</h5>
+                  <div class="table-summary">
+                    <div class="summary-stats">
+                      <div class="stat-item">
+                        <span class="stat-label">Total Instructions:</span>
+                        <span class="stat-value">{{ instructionsArray.length }} items</span>
+                      </div>
+                    </div>
+                    <div class="table-preview">
+                      <h6>Instruction Details</h6>
+                      <div class="preview-table">
+                        <div class="preview-header">
+                          <span>Type</span>
+                          <span>Name</span>
+                          <span>Description</span>
+                        </div>
+                        <div class="preview-row" *ngFor="let instruction of instructionsArray.controls; let i = index"
+                          [class.even]="i % 2 === 0">
+                          <span>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</span>
+                          <span>{{ instruction.get('instructionName')?.value }}</span>
+                          <span>{{ instruction.get('description')?.value }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="summary-section" *ngIf="invoiceArray.length > 0 && isTabVisible('tab_invoice')">
+                <!-- Invoice Summary -->
+                <div class="summary-section" *ngIf="invoiceArray.length > 0">
                   <h5 class="section-title">Invoices</h5>
+                  <div class="table-summary">
+                    <div class="summary-stats">
+                      <div class="stat-item">
+                        <span class="stat-label">Total Invoices:</span>
+                        <span class="stat-value">{{ invoiceArray.length }} items</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Total Invoice Value:</span>
+                        <span class="stat-value">{{ getTotalInvoiceValue() | currency:'INR' }}</span>
+                      </div>
+                    </div>
+                    <div class="table-preview">
+                      <h6>Invoice Details</h6>
+                      <div class="preview-table">
+                        <div class="preview-header">
+                          <span>Invoice #</span>
+                          <span>Date</span>
+                          <span>Value</span>
+                          <span>e-Waybill</span>
+                        </div>
+                        <div class="preview-row" *ngFor="let invoice of invoiceArray.controls; let i = index"
+                          [class.even]="i % 2 === 0">
+                          <span>{{ invoice.get('invoiceNumber')?.value }}</span>
+                          <span>{{ invoice.get('invoiceDate')?.value | date:'dd-M-yyyy' }}</span>
+                          <span>{{ invoice.get('value')?.value | currency:'INR' }}</span>
+                          <span>{{ invoice.get('eWaybill')?.value }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="summary-section" *ngIf="documentsArray.length > 0 && isTabVisible('tab_documents')">
+                <!-- Documents Summary -->
+                <div class="summary-section" *ngIf="documentsArray.length > 0">
                   <h5 class="section-title">Documents</h5>
+                  <div class="table-summary">
+                    <div class="summary-stats">
+                      <div class="stat-item">
+                        <span class="stat-label">Total Documents:</span>
+                        <span class="stat-value">{{ documentsArray.length }} items</span>
+                      </div>
+                    </div>
+                    <div class="table-preview">
+                      <h6>Document Details</h6>
+                      <div class="preview-table">
+                        <div class="preview-header">
+                          <span>Document Number</span>
+                          <span>Document Type</span>
+                          <span>File Name</span>
+                          <span>Description</span>
+                          <span>Upload Date</span>
+                        </div>
+                        <div class="preview-row" *ngFor="let document of documentsArray.controls; let i = index"
+                          [class.even]="i % 2 === 0">
+                          <span>{{ document.get('documentNumber')?.value }}</span>
+                          <span>{{ document.get('documentType')?.value }}</span>
+                          <span>{{ document.get('fileUpload')?.value?.name || 'N/A' }}</span>
+                          <span>{{ document.get('description')?.value || 'N/A' }}</span>
+                          <span>{{ document.get('createdAt')?.value | date:'dd-M-yyyy' }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+
         </form>
       </div>
     </p-card>
