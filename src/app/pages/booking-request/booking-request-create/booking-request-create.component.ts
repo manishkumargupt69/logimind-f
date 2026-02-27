@@ -86,15 +86,16 @@ export interface ExcelRow {
 
 export interface ArticleExcelRow {
   raw: any;
-  errors: string[];
-  serverErrors: string[];
-  isValid: boolean;
-  serverValid: boolean;
-  validated: boolean;
+  errors: string[];        // Basic format errors
+  serverErrors: string[];  // API/Master data errors
+  isValid: boolean;        // Local format is okay
+  serverValid: boolean;    // API validated successfully
+  validated: boolean;      // API call has been made
   selected: boolean;
-  editing: boolean; // Controls whether to show text inputs for fixing
-  mapped: any;
+  editing: boolean;        // Show text inputs for fixing names
+  mapped: any;             // The data that will actually be imported
 }
+
 
 
 @Component({
@@ -153,8 +154,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     getRoleBasedDataSecurity: 'roleBaseDataSecurity/search-role-base-data-security',
     fetchRates: 'booking/contract-rate',
     fetchInstructions: 'instruction/search-instruction',
-    fetchFormConfig:'formConfig/search-formConfig',
-    uom:'uom/search-uom'
+    fetchFormConfig: 'formConfig/search-formConfig',
+    uom: 'uom/search-uom'
   }
   selectedSubService: any = null;
   selectedAllServices: any[] = [];
@@ -162,7 +163,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedServiceId: string | null = null;
   selectedSubServiceId: any[] = [];
   bookingJobs: any[] = [];
-  loadUomOptions:any[]=[];
+  loadUomOptions: any[] = [];
   isBookingSubmitted: boolean = false;
   isReadOnly: boolean = false;
   consignorId: string | null = null;
@@ -187,8 +188,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     riskCoverId: "riskCoverOptions",
     servingBranchId: "servingBranchOptions",
     deliveryBranchId: "deliveryBranchOptions",
-    loadWeightUom:"loadUomOptions",
-    
+    loadWeightUom: "loadUomOptions",
+
     // --- Step 1: Additional Services Table ---
     serviceId: "BookingServiceOptions",
 
@@ -215,7 +216,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     eWaybill: "eWaybillOptions"
   };
 
-  formConfigs: any[] = []; 
+  formConfigs: any[] = [];
 
   docType: string | null = "BR";
 
@@ -281,10 +282,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (!fieldKey) return true;
 
     let formValue = '';
-    if(this.formControlOptionMap[fieldKey]){
-      formValue=this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
-    }else{
-     formValue=this.bookingForm?.get(fieldKey)?.value;
+    if (this.formControlOptionMap[fieldKey]) {
+      formValue = this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
+    } else {
+      formValue = this.bookingForm?.get(fieldKey)?.value;
     }
 
     const op = (condition.operator || 'EQUALS').toUpperCase();
@@ -450,16 +451,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Steps configuration
   steps: StepItem[] = [
-  { label: 'Basic Info', command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-  { label: 'Article List', command: () => this.goToStep(2), tabKey: 'tab_article_list' },
-  { label: 'Goods Info', command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
-  { label: 'Charges', command: () => this.goToStep(4), tabKey: 'tab_charges' },
-  { label: 'Instructions', command: () => this.goToStep(5), tabKey: 'tab_instructions' },
-  { label: 'Invoice', command: () => this.goToStep(6), tabKey: 'tab_invoice' },
-  { label: 'Documents', command: () => this.goToStep(7), tabKey: 'tab_documents' },
-  { label: 'Booking Execution Plan', command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
-  { label: 'Review', command: () => this.goToStep(9), tabKey: 'tab_review' }
-];
+    { label: 'Basic Info', command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+    { label: 'Article List', command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+    { label: 'Goods Info', command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+    { label: 'Charges', command: () => this.goToStep(4), tabKey: 'tab_charges' },
+    { label: 'Instructions', command: () => this.goToStep(5), tabKey: 'tab_instructions' },
+    { label: 'Invoice', command: () => this.goToStep(6), tabKey: 'tab_invoice' },
+    { label: 'Documents', command: () => this.goToStep(7), tabKey: 'tab_documents' },
+    { label: 'Booking Execution Plan', command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
+    { label: 'Review', command: () => this.goToStep(9), tabKey: 'tab_review' }
+  ];
 
   // Dropdown options
   gcTypeOptions: any[] = [];
@@ -557,7 +558,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     length: 1,
     width: 1,
     height: 1,
-    quantity:1
+    quantity: 1
   };
 
   private subServiceCache: Map<string, SubServiceOption[]> = new Map();
@@ -680,16 +681,29 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   get articleInvalidCount(): number { return this.articleExcelRows.filter(r => !r.isValid).length; }
   get articleSelectedCount(): number { return this.articleExcelRows.filter(r => r.isValid && r.selected).length; }
   get articleCanImport(): boolean {
-    return this.articleValidated && 
-           this.articleExcelRows.length > 0 && 
-           this.articleExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+    const selectedRows = this.articleExcelRows.filter(r => r.selected);
+    if (selectedRows.length === 0) return false;
+
+    return selectedRows.every(row => 
+      row.mapped.articleId && 
+      row.mapped.articleLocationId && 
+      row.mapped.quantity > 0 &&
+      row.serverValid &&             // Must be marked valid by API/Dedup
+      row.serverErrors.length === 0  // Must have zero error messages
+    );
+  }
+
+
+  private getArticleKey(articleId: any, locationId: any): string {
+    if (!articleId || !locationId) return '';
+    return `${articleId}||${locationId}`;
   }
 
 
   downloadArticleSample(): void {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Article List');
-    
+
     const headers = ['Category*', 'Article*', 'Location*', 'Quantity*', 'Unit Price*', 'Packing Required (Y/N)'];
     sheet.addRow(headers);
     sheet.addRow(['Furniture', 'Dining Table', 'Living Room', 1, 5000, 'Y']);
@@ -732,7 +746,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const workbook = XLSX.read(data, { type: 'array' });
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
         const rows: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-        
+
         this.articleExcelRows = rows.map((row, idx) => this.validateArticleRowLocal(row, idx + 2));
         this.articleValidated = false;
         this.articleExcelDialogVisible = true;
@@ -743,33 +757,34 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   private validateArticleRowLocal(row: any, rowNum: number): ArticleExcelRow {
-    const errors: string[] = [];
     const n: any = {};
+    // Normalize keys from Excel (remove * and spaces)
     Object.keys(row).forEach(k => { n[k.replace(/\*/g, '').trim()] = row[k]; });
 
     const qty = parseFloat(n['Quantity']) || 0;
     const price = parseFloat(n['Unit Price']) || 0;
 
-    // Try to find matching Location ID from the master list loaded in the form
-    const locMatch = this.articleLocationOptions.find(opt => 
-        opt.label?.toLowerCase().trim() === n['Location']?.toString().toLowerCase().trim()
+    // Try matching Excel Location string to existing Dropdown Options immediately
+    const locMatch = this.articleLocationOptions.find(opt =>
+      opt.label?.toLowerCase().trim() === n['Location']?.toString().toLowerCase().trim()
     );
 
     return {
-        raw: row, errors: [], serverErrors: [], isValid: true,
-        serverValid: false, validated: false, selected: true, editing: true,
-        mapped: {
-            categoryName: n['Category'] || '',
-            articleName: n['Article'] || '',
-            locationName: locMatch ? locMatch.label : (n['Location'] || ''),
-            articleLocationId: locMatch ? locMatch.value : null, // Prefill ID if label matches
-            quantity: qty,
-            unitPrice: price,
-            packingRequired: n['Packing Required (Y/N)']?.toString().toUpperCase() === 'Y',
-            totalPrice: qty * price
-        }
+      raw: row, errors: [], serverErrors: [],
+      isValid: true, serverValid: false, validated: false,
+      selected: true, editing: true,
+      mapped: {
+        categoryName: n['Category'] || '',
+        articleName: n['Article'] || '',
+        locationName: locMatch ? locMatch.label : (n['Location'] || ''),
+        articleLocationId: locMatch ? locMatch.value : null, // Prefilled if matched
+        quantity: qty,
+        unitPrice: price,
+        packingRequired: n['Packing Required (Y/N)']?.toString().toUpperCase() === 'Y',
+        totalPrice: qty * price
+      }
     };
-}
+  }
 
 
   validateArticleExcel(): void {
@@ -777,70 +792,92 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (!selectedRows.length) return;
 
     this.articleValidating = true;
+    this.articleValidated = false;
+
     const uniqueArticleNames = [...new Set(selectedRows.map(r => r.mapped.articleName.trim()))];
 
     const payload = {
-        filters: { articleName: { in: uniqueArticleNames } },
-        include: { articleCategory: { select: { codeValue: true, id: true } } },
-        limit: 1000
+      filters: { articleName: { in: uniqueArticleNames } },
+      include: { articleCategory: { select: { codeValue: true, id: true } } },
+      limit: 1000
     };
 
     this.commonFunctionService.postApi(environment.baseUrl + this.endpoints.article, payload)
-        .subscribe({
-            next: (res: any) => {
-                this.articleValidating = false;
-                const apiArticles = res?.data?.data || [];
+      .subscribe({
+        next: (res: any) => {
+          this.articleValidating = false;
+          const apiArticles = res?.data?.data || [];
 
-                selectedRows.forEach(row => {
-                    row.serverErrors = [];
-                    const match = apiArticles.find((a: any) => 
-                        a.articleName?.toLowerCase().trim() === row.mapped.articleName?.toLowerCase().trim()
-                    );
+          // Keys of articles already saved in the main table
+          const savedKeys = new Set(this.ArticleArray.value.map((a: any) => this.getArticleKey(a.articleId, a.articleLocationId)));
+          
+          // Tracking keys within the current upload to find internal duplicates
+          const currentUploadKeys = new Set<string>();
 
-                    if (match) {
-                        // Category Validation
-                        const excelCat = row.mapped.categoryName?.toLowerCase().trim();
-                        const masterCat = match.articleCategory?.codeValue?.toLowerCase().trim();
-                        
-                        if (excelCat === masterCat) {
-                            row.mapped.articleId = match.id;
-                            row.mapped.articleCategoryId = match.articleCategoryId;
-                            
-                            // NEW: Prefill location from API if the Excel value was empty/unmatched
-                            if (!row.mapped.articleLocationId && match.articleLocationId) {
-                                row.mapped.articleLocationId = match.articleLocationId;
-                                row.mapped.locationName = this.getLabelFromOptions(match.articleLocationId, this.articleLocationOptions);
-                            }
-                            
-                            // Check if location is still missing after API fallback
-                            if (!row.mapped.articleLocationId) {
-                                row.serverErrors.push('Please select a Location');
-                                row.serverValid = false;
-                            } else {
-                                row.serverValid = true;
-                                row.editing = false;
-                            }
-                        } else {
-                            row.serverErrors.push(`Category mismatch. Master: "${match.articleCategory?.codeValue}"`);
-                            row.serverValid = false;
-                        }
-                    } else {
-                        row.serverErrors.push(`Article "${row.mapped.articleName}" not found`);
-                        row.serverValid = false;
-                    }
-                    row.validated = true;
-                });
-                this.articleValidated = true;
-                this.cdr.markForCheck();
-            },
-            error: () => { this.articleValidating = false; }
-        });
+          selectedRows.forEach(row => {
+            row.serverErrors = [];
+            const match = apiArticles.find((a: any) => 
+              a.articleName?.toLowerCase().trim() === row.mapped.articleName?.toLowerCase().trim()
+            );
+
+            if (match) {
+              const excelCat = row.mapped.categoryName?.toLowerCase().trim();
+              const masterCat = match.articleCategory?.codeValue?.toLowerCase().trim();
+
+              if (excelCat === masterCat) {
+                row.mapped.articleId = match.id;
+                row.mapped.articleCategoryId = match.articleCategoryId;
+
+                // Prefill Location from Master if Excel match failed
+                if (!row.mapped.articleLocationId && match.articleLocationId) {
+                  row.mapped.articleLocationId = match.articleLocationId;
+                  row.mapped.locationName = this.getLabelFromOptions(match.articleLocationId, this.articleLocationOptions);
+                }
+
+                // --- DEDUPLICATION LOGIC ---
+                const key = this.getArticleKey(row.mapped.articleId, row.mapped.articleLocationId);
+                
+                if (!row.mapped.articleLocationId) {
+                  row.serverErrors.push('Location is required.');
+                  row.serverValid = false;
+                } else if (savedKeys.has(key)) {
+                  row.serverErrors.push('Duplicate: This article already exists in the table below.');
+                  row.serverValid = false;
+                  row.editing = true;
+                } else if (currentUploadKeys.has(key)) {
+                  row.serverErrors.push('Duplicate: This article appears multiple times in this Excel file.');
+                  row.serverValid = false;
+                  row.editing = true;
+                } else {
+                  // Not a duplicate - mark as valid and add to tracking set
+                  currentUploadKeys.add(key);
+                  row.serverValid = true;
+                  row.editing = false;
+                }
+              } else {
+                row.serverErrors.push(`Category mismatch. Master says: "${match.articleCategory?.codeValue}"`);
+                row.serverValid = false;
+              }
+            } else {
+              row.serverErrors.push(`Article "${row.mapped.articleName}" not found.`);
+              row.serverValid = false;
+            }
+            row.validated = true;
+          });
+          this.articleValidated = true;
+          this.cdr.markForCheck();
+        },
+        error: () => { this.articleValidating = false; }
+      });
   }
 
   onExcelLocationChange(row: ArticleExcelRow, newId: any) {
-      row.mapped.articleLocationId = newId;
-      row.mapped.locationName = this.getLabelFromOptions(newId, this.articleLocationOptions);
-      this.onArticleRowFieldChange(row);
+    row.mapped.articleLocationId = newId;
+    row.mapped.locationName = this.getLabelFromOptions(newId, this.articleLocationOptions);
+
+    // If the row was previously invalid due to missing location, clear that specific error
+    row.serverErrors = row.serverErrors.filter(e => !e.includes('Location'));
+    this.cdr.markForCheck();
   }
 
   submitArticleExcel(): void {
@@ -869,11 +906,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   removeArticleExcelRow(index: number) { this.articleExcelRows.splice(index, 1); }
 
   onArticleRowFieldChange(row: ArticleExcelRow) {
-    row.editing = true; 
+    row.editing = true;
     row.serverValid = false;
     row.validated = false;
     row.mapped.totalPrice = row.mapped.quantity * row.mapped.unitPrice;
-}
+  }
 
   createServiceFormGroup(obj: any): FormGroup {
     return this.fb.group({
@@ -1173,35 +1210,35 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  
-    onUOMTypeahead(event: any): void {
-        this.loadWeightUomOptions(event?.filter ?? '');
+
+  onUOMTypeahead(event: any): void {
+    this.loadWeightUomOptions(event?.filter ?? '');
+  }
+
+  loadWeightUomOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + this.endpoints.uom;
+    const payload: any = {
+      filters: { type: { codeValue: 'Weight' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    if (searchTerm) {
+      payload.filters.options = { contains: searchTerm };
     }
 
-    loadWeightUomOptions(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + this.endpoints.uom;
-        const payload: any = {
-            filters: { type: { codeValue: 'Weight' } },
-            sortBy: 'options',
-            sortOrder: 'asc'
-        };
-
-        if (searchTerm) {
-            payload.filters.options = { contains: searchTerm };
-        }
-
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
-            .subscribe((response: any) => {
-                this.loadUomOptions = (response?.data?.data || []).flatMap((item: any) =>
-                    (item.options || []).map((option: string) => ({
-                        label: option,
-                        value: option
-                    }))
-                );
-            }, (error: any) => {
-                this.loadUomOptions = [];
-            });
-    }
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
+      .subscribe((response: any) => {
+        this.loadUomOptions = (response?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
+      }, (error: any) => {
+        this.loadUomOptions = [];
+      });
+  }
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
@@ -1316,10 +1353,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.customerOptions);
         case 'consignorId':
           return this.getLabelFromOptions(value, this.consignorOptions);
-        case 'consigneeId':  
+        case 'consigneeId':
           return this.getLabelFromOptions(value, this.consigneeOptions);
-        case 'loadWeightUom':  
-          return this.getLabelFromOptions(value, this.loadUomOptions);  
+        case 'loadWeightUom':
+          return this.getLabelFromOptions(value, this.loadUomOptions);
         case 'riskCoverId':
           return this.getLabelFromOptions(value, this.riskCoverOptions);
         case 'brStatusId':
@@ -1565,30 +1602,42 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         deliveryBranch: { select: { nameCode: true, id: true } },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
         consignor: {
-          include: { city: {
-            "select": {
+          include: {
+            city: {
+              "select": {
                 "name": true,
                 "clientWiseCity": {
-                "select":{
-                "pickupBranch": {
-                "select": { "nameCode": true, id:true } },
-                "deliveryBranch":  {
-                "select": {"nameCode": true , id:true}} } }
+                  "select": {
+                    "pickupBranch": {
+                      "select": { "nameCode": true, id: true }
+                    },
+                    "deliveryBranch": {
+                      "select": { "nameCode": true, id: true }
+                    }
+                  }
+                }
+              }
             }
-        } }
+          }
         },
         consignee: {
-          include: { city: {
-            "select": {
+          include: {
+            city: {
+              "select": {
                 "name": true,
                 "clientWiseCity": {
-                "select":{
-                "pickupBranch": {
-                "select": { "nameCode": true, id:true } },
-                "deliveryBranch":  {
-                "select": {"nameCode": true , id:true}} } }
+                  "select": {
+                    "pickupBranch": {
+                      "select": { "nameCode": true, id: true }
+                    },
+                    "deliveryBranch": {
+                      "select": { "nameCode": true, id: true }
+                    }
+                  }
+                }
+              }
             }
-        } }
+          }
         },
         attachments: true,
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
@@ -1739,7 +1788,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           { key: 'BookingService', options: this.BookingServiceOptions },
           { key: 'gcTypeId', options: this.gcTypeOptions },
           { key: 'riskCoverId', options: this.loadUomOptions },
-          { key : 'loadWeightUom', options: this.containsOptions},
+          { key: 'loadWeightUom', options: this.containsOptions },
           { key: 'brStatusId', options: this.bookingStatusOptions },
           { key: 'customerContractId', options: this.customerContractOptions }
         ];
@@ -2163,8 +2212,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         gcDate: [new Date(),],// for CN page
         customerPRRef: ['',], // Should be Unique for same customer
         brDateTime: [new Date(),], // Default System Date
-        loadWeightUom:[''],
-        loadWeight:[0],
+        loadWeightUom: [''],
+        loadWeight: [0],
         riskCoverAmount: ['',], // Risk Cover Amount,
         remarks: ['',], // Remarks
         pickupDateTime: [new Date(), Validators.required], // Default System Date
@@ -2781,7 +2830,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   addShipmentDetail(): void {
     // When opening add goods, add a default entry and reset form
     const defaultValues = {
-      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight:1,
+      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight: 1,
       dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', isHazardous: false
     };
@@ -2793,7 +2842,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.get(key)?.setErrors(null);
     });
     // Reset local dimensions object
-    this.dimensions = {quantity:1, length: 1, width: 1, height: 1 };
+    this.dimensions = { quantity: 1, length: 1, width: 1, height: 1 };
     // Auto-calculate totalVolume from dimensions
     const volume = this.dimensions.quantity * this.dimensions.length * this.dimensions.width * this.dimensions.height;
     this.tempShipmentForm.patchValue({ dimensions: '', volume });
@@ -2828,7 +2877,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (dimensionsString) {
         this.parseDimensionsString(dimensionsString);
       } else {
-        this.dimensions = {quantity:1, length: 1, width: 1, height: 1 };
+        this.dimensions = { quantity: 1, length: 1, width: 1, height: 1 };
       }
     }
   }
@@ -3243,7 +3292,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight','loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -3779,16 +3828,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     payload.include = {
       state: { select: { name: true } },
       city: {
+        "select": {
+          "name": true,
+          "clientWiseCity": {
             "select": {
-                "name": true,
-                "clientWiseCity": {
-                "select":{
-                "pickupBranch": {
-                "select": { "nameCode": true, id:true } },
-                "deliveryBranch":  {
-                "select": {"nameCode": true , id:true}} } }
+              "pickupBranch": {
+                "select": { "nameCode": true, id: true }
+              },
+              "deliveryBranch": {
+                "select": { "nameCode": true, id: true }
+              }
             }
-        },
+          }
+        }
+      },
       postalCode: { select: { code: true } },
       type: { select: { codeValue: true } }
     }
@@ -4989,59 +5042,59 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       filters: {},
       include: {
         "rateCharts": {
-            "include": {
-                "service": {
-                    "select": {
-                        "nameCode": true
-                    }
-                },
-                "chargeType": {
-                    "select": {
-                        "nameCode": true
-                    }
-                },
-                "subService": {
-                    "select": {
-                        "name": true
-                    }
-                },
-                "materialType": {
-                    "select": {
-                        "nameCode": true
-                    }
-                },
-                "vehicleType": {
-                    "select": {
-                        "vehicleType": true
-                    }
-                }
+          "include": {
+            "service": {
+              "select": {
+                "nameCode": true
+              }
+            },
+            "chargeType": {
+              "select": {
+                "nameCode": true
+              }
+            },
+            "subService": {
+              "select": {
+                "name": true
+              }
+            },
+            "materialType": {
+              "select": {
+                "nameCode": true
+              }
+            },
+            "vehicleType": {
+              "select": {
+                "vehicleType": true
+              }
             }
+          }
         },
         "ntRateCharts": {
-            "include": {
-                "service": {
-                    "select": {
-                        "nameCode": true
-                    }
-                },
-                "chargeType": {
-                    "select": {
-                        "nameCode": true
-                    }
-                },
-                "subService": {
-                    "select": {
-                        "name": true
-                    }
-                },
-                "materialType": {
-                    "select": {
-                        "nameCode": true
-                    }
-                }
+          "include": {
+            "service": {
+              "select": {
+                "nameCode": true
+              }
+            },
+            "chargeType": {
+              "select": {
+                "nameCode": true
+              }
+            },
+            "subService": {
+              "select": {
+                "name": true
+              }
+            },
+            "materialType": {
+              "select": {
+                "nameCode": true
+              }
             }
+          }
         }
-    },
+      },
     };
 
     if (customerId) {
@@ -5591,7 +5644,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   getCalculatedVolume(): number {
     // Always return rounded to 3 decimals for consistency
-    const qty= this.tempShipmentForm.get('quantity')?.value || 0;
+    const qty = this.tempShipmentForm.get('quantity')?.value || 0;
     const volume = qty * this.dimensions.length * this.dimensions.width * this.dimensions.height;
     return this.roundToDecimals(volume, 3);
   }
