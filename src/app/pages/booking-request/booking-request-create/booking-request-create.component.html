@@ -747,7 +747,7 @@
                         Qty <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="quantity" placeholder="Enter Quantity"
-                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange(); getCalculatedVolume()" />
+                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange();" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weight')">
@@ -790,7 +790,7 @@
                         Total Volume <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'totalVolume')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="totalVolume" placeholder="Volume is auto-calculated"
-                        class="w-full" [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : ''" readonly />
+                        class="w-full" [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('ghuSrNo')">
