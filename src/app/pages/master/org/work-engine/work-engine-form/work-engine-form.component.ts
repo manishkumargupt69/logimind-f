@@ -339,7 +339,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   onBack() {
-    this.router.navigate(['/master/org/work-engine']);
+    this.router.navigate(['/master/config/master-configs']);
   }
 
   onLevelChange(index: number) {
