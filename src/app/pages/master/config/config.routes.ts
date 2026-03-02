@@ -30,6 +30,8 @@ import { ChargeHierarchyComponent } from "./charge-hierarchy/charge-hierarchy.co
 import { RoleBasedDataSecurityComponent } from "./role-based-data-security/role-based-data-security.component";
 import { TransactionComponent } from "./transaction/transaction.component";
 import { MasterConfigsComponent } from "./master-configs/master-configs.component";
+import { FaceLogComponent } from "./face-log/face-log.component";
+import { FaceLogFormComponent } from "./face-log/face-log-form/face-log-form.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -232,7 +234,7 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Service/Sub Service Master Form' },
         component: ServiceEditComponent
     },
-        {
+    {
         path: 'employee',
         data: { breadcrumb: 'Employee Master' },
         component: EmployeeComponent,
@@ -259,7 +261,7 @@ export const CONFIG_ROUTES: Routes = [
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
     },
-        {
+    {
         path: 'schedule',
         data: { breadcrumb: 'Schedule Master' },
         component: ScheduleComponent
@@ -285,5 +287,15 @@ export const CONFIG_ROUTES: Routes = [
         data: { breadcrumb: 'Transaction Configuration Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'face-log',
+        data: { breadcrumb: 'Face Registration Log' },
+        component: FaceLogComponent
+    },
+    {
+        path: 'face-log-form/:id',
+        data: { breadcrumb: 'Face Registration Log Form' },
+        component: FaceLogFormComponent
     }
 ]
