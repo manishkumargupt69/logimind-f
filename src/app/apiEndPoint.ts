@@ -889,3 +889,7 @@ export const VEHICLE_MAPPING_ENDPOINTS = {
     DELETE: `customerVendorVehMap/delete-customerVendorVehMap`,
     GET_DETAIL: `customerVendorVehMap/details-customerVendorVehMap`
 }
+export const FACE_LOG_ENDPOINTS = {
+    GET_ALL: `faceLog/search-faceLog`,
+    GET_DETAIL: `faceLog/details-faceLog`
+}
