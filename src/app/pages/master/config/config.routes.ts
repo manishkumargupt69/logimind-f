@@ -290,12 +290,12 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'face-log',
-        data: { breadcrumb: 'Face Log' },
+        data: { breadcrumb: 'Face Registration Log' },
         component: FaceLogComponent
     },
     {
         path: 'face-log-form/:id',
-        data: { breadcrumb: 'Face Log Form' },
+        data: { breadcrumb: 'Face Registration Log Form' },
         component: FaceLogFormComponent
     }
 ]
