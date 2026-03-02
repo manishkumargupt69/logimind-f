@@ -80,6 +80,15 @@ export class TripComponent implements OnInit, OnDestroy {
   resourceAllocationForm!: FormGroup;
   openResourceAllocationDialog = false;
 
+  /**
+   * True when opening the dialog for a trip that already has allocation data.
+   * In edit mode, ownership-type dropdowns are locked (read-only).
+   */
+  isEditableV = false;
+  isEditableH = false;
+  isEditableE = false;
+
+
   // ─── Dropdown Options ─────────────────────────────────────────────────────────
   ownershipOptions: any[] = [];
   driverOptions: any[] = [];
@@ -154,15 +163,23 @@ export class TripComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  private parseDate(dateStr: any): Date | null {
+    return dateStr ? new Date(dateStr) : null;
+  }
+
   // ─── Location Helpers ─────────────────────────────────────────────────────────
 
   buildLocationOptions(): void {
-    this.orgService.getTrip({}).subscribe((res: any) => {
-      this.locationOptions = (res?.data?.data || []).map((item: any) => ({
-        label: `${item.source} , ${item.destination}`,
-        value: `${item.source},${item.destination}`,
-      }));
-    });
+    this.locationOptions = [
+      {
+        label: this.selectedTrip.source,
+        value: this.selectedTrip.source
+      },
+      {
+        label: this.selectedTrip.destination,
+        value: this.selectedTrip.destination
+      }
+    ];
   }
 
   // ─── Duplicate Checks ────────────────────────────────────────────────────────
@@ -357,17 +374,19 @@ export class TripComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
       (response: any) => {
-        this.equipmentOptions = (response?.data?.data || []).map(
-          (item: any) => ({
-            label: item.nameCode,
-            value: item.id,
-            data: item,
-          }),
-        );
+        // Merge API results with any already-seeded options from edit mode prefill
+        const apiOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item,
+        }));
+        // Keep existing seeded options not in the API response
+        const existingIds = new Set(apiOptions.map((o: any) => o.value));
+        const seeded = this.equipmentOptions.filter((o) => !existingIds.has(o.value));
+        this.equipmentOptions = [...seeded, ...apiOptions];
       },
       (error: any) => {
         console.error('Error loading Equipment:', error);
-        this.equipmentOptions = [];
       },
     );
   }
@@ -415,14 +434,85 @@ export class TripComponent implements OnInit, OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        vehicleType: true,
-        status: true,
-        driver: true,
-        vehicle: true,
-        cnTrackings: true,
-        hubLoadings: true,
-        hubReceivings: true,
-      },
+        "status": {
+          "select": { "codeValue": true }
+        },
+        "vehicleType": {
+          "select": { "vehicleType": true }
+        },
+        "vendor": {
+          "select": { "id": true, "name": true, "code": true }
+        },
+        "tripHandlers": {
+          "include": {
+            "tripHandlerDetails": {
+              "include": {
+                "employee": {
+                  "select": { "id": true, "fullName": true, "employeeCode": true }
+                },
+                "vendor": {
+                  "select": { "id": true, "name": true, "code": true }
+                }
+              }
+            },
+            "bidHeader": {
+              "include": {
+                "bidSuppliers": {
+                  "include": {
+                    "bidSupplierResponses": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tripEquipments": {
+          "include": {
+            "tripEquipmentDetails": {
+              "include": {
+                "equipment": {
+                  "select": { "id": true, "name": true, "code": true }
+                },
+                "vendor": {
+                  "select": { "id": true, "name": true, "code": true }
+                }
+              }
+            },
+            "bidHeader": {
+              "include": {
+                "bidSuppliers": {
+                  "include": {
+                    "bidSupplierResponses": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "bids": {
+          "where": {
+            "tripHandlerId": null,
+            "tripEquipmentId": null
+          },
+          "include": {
+            "bidSuppliers": {
+              "include": {
+                "bidSupplierResponses": true
+              }
+            }
+          }
+        },
+        "tripsheet": {
+          "include": {
+            "vehicle": {
+              "select": { "id": true, "vehicleNumber": true, "vehicleCode": true }
+            },
+            "driver": {
+              "select": { "id": true, "nameCode": true }
+            }
+          }
+        }
+      }
     };
   }
 
@@ -603,26 +693,72 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Vendor Form Array Removals ───────────────────────────────────────────────
 
   removeVendor(index: number): void {
-    if (this.vendors.length > 0) this.vendors.removeAt(index);
+    const vendor = this.vendors.at(index);
+    if (vendor.get('hasResponses')?.value) {
+      this.utilityService.openSnackBar('Cannot remove vendor: Bids have already been received.');
+      return;
+    }
+    this.vendors.removeAt(index);
   }
 
   removeHandlerVendor(index: number): void {
-    if (this.handlerVendors.length > 0) this.handlerVendors.removeAt(index);
+    const vendor = this.handlerVendors.at(index);
+    if (vendor.get('hasResponses')?.value) {
+      this.utilityService.openSnackBar('Cannot remove vendor: Bids have already been received.');
+      return;
+    }
+    this.handlerVendors.removeAt(index);
   }
 
   removeEquipmentVendor(index: number): void {
-    if (this.equipmentVendors.length > 0)
-      this.equipmentVendors.removeAt(index);
+    const vendor = this.equipmentVendors.at(index);
+    if (vendor.get('hasResponses')?.value) {
+      this.utilityService.openSnackBar('Cannot remove vendor: Bids have already been received.');
+      return;
+    }
+    this.equipmentVendors.removeAt(index);
+  }
+
+  // ─── Ownership Lookup Helper ──────────────────────────────────────────────────
+
+  /**
+   * Resolves the option object for a given ownership type string (e.g. "MARKET" or "OWN").
+   * Returns { id, label } or null.
+   */
+  private resolveOwnershipOption(apiType: string): { value: any; label: string } | null {
+    if (!apiType) return null;
+    const normalised = apiType.toUpperCase() === 'OWN' ? 'Own' : 'Market';
+    const option = this.ownershipOptions.find((o) => o.label === normalised);
+    return option ? option : null;
+  }
+
+  /** @deprecated Use resolveOwnershipOption instead */
+  private getOwnershipValueByString(apiType: string): any {
+    return this.resolveOwnershipOption(apiType)?.value ?? null;
   }
 
   // ─── Dialog ───────────────────────────────────────────────────────────────────
 
+  /**
+   * Opens the resource allocation dialog.
+   * Detects edit mode when the trip row already has allocation data.
+   */
   openAllocateResourceDialog(row: any): void {
     this.selectedTrip = row;
-    this.initResourceAllocation();
+
+    // Edit mode: trip already has an ownershipType set at root level
+    // OR already has handler / equipment records
+    this.isEditableV = row?.ownershipType;
+    this.isEditableH = row?.tripHandlers?.length > 0;
+    this.isEditableE = row?.tripEquipments?.length > 0;
+    this.initResourceAllocation(row);
   }
 
-  initResourceAllocation(): void {
+  /**
+   * Initialises the reactive form, loads ownership options first (required for
+   * patching), then patches existing data once the options are available.
+   */
+  initResourceAllocation(existingData?: any): void {
     this.resourceAllocationForm = this.fb.group({
       // Vehicle tab
       ownershipType: [''],
@@ -648,16 +784,377 @@ export class TripComponent implements OnInit, OnDestroy {
       equipmentVendors: this.fb.array([]),
     });
 
-    this.loadownershipType();
+    this.openResourceAllocationDialog = true;
+
+    // Load ownership options first; patch existing data only once options are ready.
+    // Other dropdowns (handler, equipment) load in parallel.
+    this.loadownershipType('', () => {
+      if (existingData) {
+        this.patchExistingData(existingData);
+      }
+    });
+
     this.loadHandler();
     this.loadEquipment();
     this.buildLocationOptions();
-    this.openResourceAllocationDialog = true;
+  }
+
+  // ─── Prefill (Edit Mode) ──────────────────────────────────────────────────────
+
+  /**
+   * Prefills all three tabs from the API response.
+   * Called AFTER ownershipOptions have been loaded to guarantee lookups succeed.
+   */
+  patchExistingData(data: any): void {
+    if (!data) return;
+
+    // ── Tab 1: Vehicle / Driver ──────────────────────────────────────────────────
+    if (data.ownershipType) {
+      const rootOption = this.resolveOwnershipOption(data.ownershipType);
+      if (rootOption) {
+        this.vehicleOwnershipType = rootOption.label; // 'Own' | 'Market'
+        this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption.value);
+
+        if (this.vehicleOwnershipType === 'Own' && data.tripsheet) {
+          // Seed vehicle & driver options so the p-select can display the value
+          this.vehicleOptions = [
+            {
+              label: data.tripsheet.vehicle?.vehicleNumber || 'N/A',
+              value: data.tripsheet.vehicleId,
+              data: data.tripsheet,
+            },
+          ];
+          this.driverOptions = [
+            {
+              label: data.tripsheet.driver?.nameCode || 'N/A',
+              value: data.tripsheet.driverId,
+            },
+          ];
+          this.resourceAllocationForm.patchValue({
+            vehicleId: data.tripsheet.vehicleId,
+            driverId: data.tripsheet.driverId,
+            settlementId: data.tripsheet.id,
+          });
+        } else if (this.vehicleOwnershipType === 'Market') {
+          // Vehicle bid: the bid where both tripHandlerId and tripEquipmentId are null
+          const vehicleBid = (data.bids || []).find(
+            (b: any) => !b.tripHandlerId && !b.tripEquipmentId,
+          );
+          if (vehicleBid) {
+            this.resourceAllocationForm.patchValue({
+              vehicleAskingPrice: vehicleBid.askingPrice ?? null,
+              vehicleRemarks: vehicleBid.remark ?? '',
+            });
+            this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || []);
+          }
+        }
+      }
+    }
+
+    // ── Tab 2: Handlers ──────────────────────────────────────────────────────────
+    if (data.tripHandlers?.length > 0) {
+      const handlerHeader = data.tripHandlers[0];
+
+      if (handlerHeader.ownershipType) {
+        const hOption = this.resolveOwnershipOption(handlerHeader.ownershipType);
+        if (hOption) {
+          this.handlerOwnershipType = hOption.label; // 'Own' | 'Market'
+          this.resourceAllocationForm.get('handlerOwnershipType')?.setValue(hOption.value);
+        }
+      }
+
+      const rawHandlerDetails: any[] = handlerHeader.tripHandlerDetails || [];
+      // Deduplicate: for Own mode key = employeeId+location+timeFrom+timeTo,
+      // for Market mode key = handlerCount+location+timeFrom+timeTo.
+      // Keep only the latest record per key (highest createdAt).
+      const uniqueHandlerDetails = this.deduplicateDetails(
+        rawHandlerDetails,
+        (det) =>
+          this.handlerOwnershipType === 'Own'
+            ? `${det.employeeId}|${det.location}|${det.timeFrom}|${det.timeTo}`
+            : `${det.handlerCount}|${det.location}|${det.timeFrom}|${det.timeTo}`,
+      );
+
+      if (uniqueHandlerDetails.length > 0) {
+        this.handlers.clear();
+
+        if (this.handlerOwnershipType === 'Own') {
+          // Seed handlerOptions so the p-dropdown can display selected names
+          const seeded = uniqueHandlerDetails
+            .filter((det) => det.employeeId && det.employee)
+            .map((det) => ({
+              label: det.employee.fullName || '',
+              value: det.employeeId,
+              data: det.employee,
+            }));
+          // Merge with existing options (loaded by loadHandler()) without duplicates
+          const existingIds = new Set(this.handlerOptions.map((o) => o.value));
+          seeded.forEach((opt) => {
+            if (!existingIds.has(opt.value)) {
+              this.handlerOptions.push(opt);
+              existingIds.add(opt.value);
+            }
+          });
+
+          uniqueHandlerDetails.forEach((det: any) => {
+            this.handlers.push(
+              this.fb.group({
+                handlerId: [det.employeeId || '', Validators.required],
+                id: [det.id || ''],
+                employeeCode: [det.employee?.employeeCode || ''],
+                contact: [
+                  det.contact || det.employee?.phoneNumber || '',
+                  [Validators.required, Validators.pattern(/^[0-9]{10}$/)],
+                ],
+                timeFrom: [this.parseDate(det.timeFrom), Validators.required],
+                timeTo: [this.parseDate(det.timeTo), Validators.required],
+                location: [det.location || '', Validators.required],
+              }),
+            );
+          });
+        } else {
+          // Market: form group only has handlerCount + time + location
+          uniqueHandlerDetails.forEach((det: any) => {
+            this.handlers.push(
+              this.fb.group({
+                handlerCount: [
+                  det.handlerCount ?? null,
+                  [Validators.required, Validators.min(1)],
+                ],
+                id: [det.id || ''],
+                timeFrom: [this.parseDate(det.timeFrom), Validators.required],
+                timeTo: [this.parseDate(det.timeTo), Validators.required],
+                location: [det.location || '', Validators.required],
+              }),
+            );
+          });
+        }
+      }
+
+      // Market: prefill asking price, remarks and vendor suppliers
+      if (this.handlerOwnershipType === 'Market' && handlerHeader.bidHeader?.length > 0) {
+        const bid = handlerHeader.bidHeader[0];
+        this.resourceAllocationForm.patchValue({
+          handlerAskingPrice: bid.askingPrice ?? null,
+          handlerRemarks: bid.remark ?? '',
+        });
+        this.fillVendorArray(this.handlerVendors, bid.bidSuppliers || []);
+      }
+    }
+
+    // ── Tab 3: Equipment ─────────────────────────────────────────────────────────
+    if (data.tripEquipments?.length > 0) {
+      const equipHeader = data.tripEquipments[0];
+
+      if (equipHeader.ownershipType) {
+        const eOption = this.resolveOwnershipOption(equipHeader.ownershipType);
+        if (eOption) {
+          this.equipmentOwnershipType = eOption.label; // 'Own' | 'Market'
+          this.resourceAllocationForm.get('equipmentOwnershipType')?.setValue(eOption.value);
+        }
+      }
+
+      const rawEquipDetails: any[] = equipHeader.tripEquipmentDetails || [];
+      // Deduplicate: key = equipmentId+location+quantity+timeFrom+timeTo.
+      // Keep only the latest record per key (highest createdAt).
+      const uniqueEquipDetails = this.deduplicateDetails(
+        rawEquipDetails,
+        (det) =>
+          `${det.equipmentId}|${det.location}|${det.quantity}|${det.timeFrom}|${det.timeTo}`,
+      );
+
+      if (uniqueEquipDetails.length > 0) {
+        this.equipments.clear();
+
+        // Seed equipmentOptions so the p-dropdown can display selected names.
+        const equipMap = new Map<string, any>();
+        uniqueEquipDetails.forEach((det: any) => {
+          if (det.equipmentId && det.equipment && !equipMap.has(det.equipmentId)) {
+            equipMap.set(det.equipmentId, {
+              label: det.equipment.name || det.equipment.code || '',
+              value: det.equipmentId,
+              data: det.equipment,
+            });
+          }
+        });
+        // Merge with already-loaded equipment options without duplicates
+        const existingEqIds = new Set(this.equipmentOptions.map((o) => o.value));
+        equipMap.forEach((opt, id) => {
+          if (!existingEqIds.has(id)) {
+            this.equipmentOptions.push(opt);
+          }
+        });
+
+        uniqueEquipDetails.forEach((det: any) => {
+          this.equipments.push(
+            this.fb.group({
+              equipmentId: [det.equipmentId || '', Validators.required],
+              id: [det.id || ''],
+              equipmentCode: [det.equipment?.code || ''],
+              quantity: [
+                det.quantity ?? 1,
+                [Validators.required, Validators.min(1)],
+              ],
+              timeFrom: [this.parseDate(det.timeFrom), Validators.required],
+              timeTo: [this.parseDate(det.timeTo), Validators.required],
+              location: [det.location || '', Validators.required],
+            }),
+          );
+        });
+      }
+
+      // Market: prefill asking price, remarks and vendor suppliers
+      if (this.equipmentOwnershipType === 'Market' && equipHeader.bidHeader?.length > 0) {
+        const bid = equipHeader.bidHeader[0];
+        this.resourceAllocationForm.patchValue({
+          equipmentAskingPrice: bid.askingPrice ?? null,
+          equipmentRemarks: bid.remark ?? '',
+        });
+        this.fillVendorArray(this.equipmentVendors, bid.bidSuppliers || []);
+      }
+    }
+  }
+
+  // ─── Deduplication Helper ─────────────────────────────────────────────────────
+
+  /**
+   * Removes duplicate detail rows from tripHandlerDetails / tripEquipmentDetails.
+   *
+   * The API accumulates one set of rows per save, so opening the dialog on an
+   * already-allocated trip would show every row doubled (or more).
+   *
+   * Strategy:
+   *  1. Sort descending by createdAt so the most-recent record is processed first.
+   *  2. Walk the sorted list; the FIRST record seen for each composite key wins.
+   *  3. Reverse the surviving records back to ascending createdAt order so the
+   *     display order matches what the user originally entered.
+   *
+   * @param details   Raw array from the API (tripHandlerDetails / tripEquipmentDetails)
+   * @param keyFn     Function that returns a string key unique to each logical row
+   */
+  private deduplicateDetails<T extends { createdAt?: string }>(
+    details: T[],
+    keyFn: (item: T) => string,
+  ): T[] {
+    if (!details?.length) return [];
+
+    // Sort newest-first so the latest version of a duplicate is kept
+    const sorted = [...details].sort((a, b) => {
+      const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return tB - tA; // descending
+    });
+
+    const seen = new Set<string>();
+    const unique: T[] = [];
+
+    for (const item of sorted) {
+      const key = keyFn(item);
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(item);
+      }
+    }
+
+    // Restore original ascending order for display
+    return unique.reverse();
+  }
+
+  // ─── Vendor Helpers ───────────────────────────────────────────────────────────
+
+  /**
+   * Fills a vendor FormArray from an array of bid-supplier objects.
+   * Marks rows with existing responses as non-deletable.
+   */
+  private fillVendorArray(formArray: FormArray, suppliers: any[]): void {
+    formArray.clear();
+    suppliers.forEach((s) => {
+      formArray.push(
+        this.fb.group({
+          vendorId: [s.vendorId],
+          vendorName: [s.vendorName || 'N/A'],
+          vendorCode: [s.vendorCode || 'N/A'],
+          vendorAddress: [s.vendorAddress || 'N/A'],
+          contactPersonName: [s.bidSupplierName || 'N/A'],
+          contactPersonPhone: [s.bidSupplierPhone || 'N/A'],
+          contactPersonEmail: [s.bidSupplierEmail || 'N/A'],
+          hasResponses: [
+            !!(s.bidSupplierResponses && s.bidSupplierResponses.length > 0),
+          ],
+        }),
+      );
+    });
+  }
+
+  /**
+   * Fetches vendors from the API and adds any not already present in the target FormArray.
+   * Used only for NEW allocations (not edit mode).
+   */
+  private loadAllVendorsInto(targetArray: FormArray): void {
+    const endpoint = environment.baseUrl + VENDOR_ENDPOINTS.GET_ALL;
+    const selectedBranchId = localStorage.getItem('selectBranchId');
+
+    const payload: any = {
+      page: 1,
+      limit: 1000,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: {
+        vendorBranches: { select: { branchId: true } },
+      },
+      filters: {
+        vendorBranches: {
+          some: { branchId: { equals: selectedBranchId } },
+        },
+        vendorTypes: {
+          some: { type: { codeValue: 'Market Vehicle' } },
+        },
+      },
+    };
+
+    this.commonFunctionService.postApi(endpoint, payload).subscribe(
+      (response: any) => {
+        const apiVendorsList = response?.data?.data || [];
+        const existingVendorIds = new Set(
+          targetArray.controls.map((c) => c.get('vendorId')?.value),
+        );
+
+        apiVendorsList.forEach((vendor: any) => {
+          if (!existingVendorIds.has(vendor.id)) {
+            targetArray.push(
+              this.fb.group({
+                vendorId: [vendor.id],
+                vendorName: [vendor.nameCode || 'N/A'],
+                vendorAddress: [
+                  vendor.address2
+                    ? `${vendor.address1}, ${vendor.address2}`
+                    : vendor.address1 || 'N/A',
+                ],
+                vendorCode: [vendor.code || 'N/A'],
+                contactPersonName: [vendor.contactPerson || 'N/A'],
+                contactPersonPhone: [vendor.mobile || 'N/A'],
+                contactPersonEmail: [vendor.email || 'N/A'],
+                askingPrice: [null],
+                remarks: [''],
+                hasResponses: [false],
+              }),
+            );
+          }
+        });
+      },
+      (error: any) => {
+        console.error('Error loading vendors from API:', error);
+        this.utilityService.openSnackBar('Error loading additional vendors.');
+      },
+    );
   }
 
   closeAllocateResourceDialog(): void {
     this.openResourceAllocationDialog = false;
     this.selectedTrip = null;
+    this.isEditableV = false;
+    this.isEditableH = false;
+    this.isEditableE = false;
     this.vehicleOwnershipType = '';
     this.handlerOwnershipType = '';
     this.equipmentOwnershipType = '';
@@ -697,6 +1194,9 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Ownership Type Changes ───────────────────────────────────────────────────
 
   onOwnershipTypeChange(event: any): void {
+    // Blocked in edit mode – the template disables the control, but guard here too.
+    if (this.isEditableV) return;
+
     const selectedOption = this.ownershipOptions.find(
       (option) => option.value === event?.value,
     );
@@ -708,11 +1208,12 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.vendors.length > 0) this.vendors.removeAt(0);
 
     if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
-    if (this.vehicleOwnershipType === 'Market')
-      this.loadAllVendorsInto(this.vendors);
+    if (this.vehicleOwnershipType === 'Market') this.loadAllVendorsInto(this.vendors);
   }
 
   onHandlerOwnershipTypeChange(event: any): void {
+    if (this.isEditableH) return;
+
     const selectedOption = this.ownershipOptions.find(
       (option) => option.value === event?.value,
     );
@@ -721,11 +1222,12 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
 
-    if (this.handlerOwnershipType === 'Market')
-      this.loadAllVendorsInto(this.handlerVendors);
+    if (this.handlerOwnershipType === 'Market') this.loadAllVendorsInto(this.handlerVendors);
   }
 
   onEquipmentOwnershipTypeChange(event: any): void {
+    if (this.isEditableE) return;
+
     const selectedOption = this.ownershipOptions.find(
       (option) => option.value === event?.value,
     );
@@ -734,70 +1236,7 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
 
-    if (this.equipmentOwnershipType === 'Market')
-      this.loadAllVendorsInto(this.equipmentVendors);
-  }
-
-  // ─── Vendor Loading ───────────────────────────────────────────────────────────
-
-  private loadAllVendorsInto(targetArray: FormArray): void {
-    while (targetArray.length > 0) targetArray.removeAt(0);
-
-    const endpoint = environment.baseUrl + VENDOR_ENDPOINTS.GET_ALL;
-    const selectedBranchId = localStorage.getItem('selectBranchId');
-    const payload: any = {
-      page: 1,
-      limit: 1000,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      include: {
-        vendorBranches: { select: { branchId: true } },
-      },
-      filters: {
-        vendorBranches: {
-          some: { branchId: { equals: selectedBranchId } },
-        },
-        vendorTypes: {
-          some: { type: { codeValue: 'Market Vehicle' } },
-        },
-      },
-    };
-
-    this.commonFunctionService.postApi(endpoint, payload).subscribe(
-      (response: any) => {
-        const vendorsList = response?.data?.data || [];
-        vendorsList.forEach((vendor: any) => {
-          targetArray.push(
-            this.fb.group({
-              vendorId: [vendor.id],
-              vendorName: [vendor.nameCode || 'N/A'],
-              vendorAddress: [
-                vendor.address2
-                  ? `${vendor.address1}, ${vendor.address2}`
-                  : vendor.address1 || 'N/A',
-              ],
-              vendorCode: [vendor.code || 'N/A'],
-              contactPersonName: [vendor.contactPerson || 'N/A'],
-              askingPrice: [vendor.askingPrice || null],
-              contactPersonPhone: [vendor.mobile || 'N/A'],
-              contactPersonEmail: [vendor.email || 'N/A'],
-              remarks: [''],
-            }),
-          );
-        });
-      },
-      (error: any) => {
-        console.error('Error loading vendors', error);
-        this.utilityService.openSnackBar(
-          'Error loading vendors. Please try again.',
-        );
-      },
-    );
-  }
-
-  /** Legacy alias used by vehicle tab */
-  private loadAllVendors(): void {
-    this.loadAllVendorsInto(this.vendors);
+    if (this.equipmentOwnershipType === 'Market') this.loadAllVendorsInto(this.equipmentVendors);
   }
 
   // ─── Vehicle / Driver Loading ─────────────────────────────────────────────────
@@ -911,7 +1350,13 @@ export class TripComponent implements OnInit, OnDestroy {
     this.loadownershipType(event?.filter ?? '');
   }
 
-  private loadownershipType(searchTerm: string = ''): void {
+  /**
+   * Loads ownership-type quick-codes.
+   * @param searchTerm  Optional filter string
+   * @param callback    Invoked after the options array is populated (used for
+   *                    guaranteed-order patching in edit mode).
+   */
+  private loadownershipType(searchTerm: string = '', callback?: () => void): void {
     const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
@@ -921,7 +1366,11 @@ export class TripComponent implements OnInit, OnDestroy {
       filters: { codeType: 'OwnershipType' },
     };
 
-    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm && searchTerm.length < 2) {
+      // Still invoke callback so caller is not blocked
+      if (callback) callback();
+      return;
+    }
     if (searchTerm) {
       payload.filters = {
         ...payload.filters,
@@ -938,10 +1387,13 @@ export class TripComponent implements OnInit, OnDestroy {
             data: item,
           }),
         );
+        // ⚠️ Callback MUST run after ownershipOptions is populated
+        if (callback) callback();
       },
       (error: any) => {
         console.error('Error loading ownership types:', error);
         this.ownershipOptions = [];
+        if (callback) callback();
       },
     );
   }
@@ -988,30 +1440,24 @@ export class TripComponent implements OnInit, OnDestroy {
       );
     });
 
-    if (this.handlers.length === 0) {
-      this.utilityService.openSnackBar('Please add at least one handler.');
-      return false;
-    }
+    // if (this.handlers.length === 0) {
+    //   this.utilityService.openSnackBar('Please add at least one handler.');
+    //   return false;
+    // }
 
-    if (this.equipments.length === 0) {
-      this.utilityService.openSnackBar('Please add at least one equipment.');
-      return false;
-    }
+    // if (this.equipments.length === 0) {
+    //   this.utilityService.openSnackBar('Please add at least one equipment.');
+    //   return false;
+    // }
 
-    if (
-      this.handlerOwnershipType === 'Own' &&
-      this.hasDuplicateHandlers()
-    ) {
+    if (this.handlerOwnershipType === 'Own' && this.hasDuplicateHandlers()) {
       this.utilityService.openSnackBar(
         'Duplicate handlers are not allowed. Please remove duplicate entries.',
       );
       return false;
     }
 
-    if (
-      this.equipmentOwnershipType === 'Own' &&
-      this.hasDuplicateEquipment()
-    ) {
+    if (this.equipmentOwnershipType === 'Own' && this.hasDuplicateEquipment()) {
       this.utilityService.openSnackBar(
         'Duplicate equipment is not allowed. Please remove duplicate entries.',
       );
@@ -1040,10 +1486,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('Please add at least one equipment.');
       return false;
     }
-    if (
-      this.vehicleOwnershipType === 'Market' &&
-      this.vendors.length === 0
-    ) {
+    if (this.vehicleOwnershipType === 'Market' && this.vendors.length === 0) {
       this.utilityService.openSnackBar(
         'No vendors available for vehicle bidding. Please check vendor configuration.',
       );
@@ -1077,6 +1520,7 @@ export class TripComponent implements OnInit, OnDestroy {
       remarks: formValue.handlerRemarks || '',
       details: formValue.handlers.map((h: any) => ({
         handlerCount: h.handlerCount,
+        id:h.id,
         location: h.location,
         timeFrom: this.toISOString(h.timeFrom),
         timeTo: this.toISOString(h.timeTo),
@@ -1116,6 +1560,7 @@ export class TripComponent implements OnInit, OnDestroy {
       remarks: formValue.equipmentRemarks || '',
       details: formValue.equipments.map((e: any) => ({
         equipmentId: e.equipmentId,
+        id:e.id,
         equipmentCode: e.equipmentCode,
         quantity: e.quantity,
         location: e.location,
@@ -1186,7 +1631,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const payload = this.prepareAllocationPayload();
     console.log('Allocation Payload:', payload);
 
-    if (!payload.tripId || !payload.handlers || !payload.equipments) {
+    if (!payload.tripId) {
       this.utilityService.openSnackBar('Please fill all mandatory fields.');
       return;
     }
