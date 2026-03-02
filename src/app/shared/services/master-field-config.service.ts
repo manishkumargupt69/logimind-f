@@ -1311,13 +1311,12 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Client name is required',
-                  pattern: 'Name can only contain letters and spaces'
                 }
               },
+              specialCase: '.,:;<>{}[]\|`~!@#$%^&*()_-+=\/',
               transformType: 'capitalize',
               placeholder: 'Name',
             },
@@ -1330,15 +1329,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\.\\s]+$'
                 },
                 errorMessages: {
-                  pattern: 'Display name can only contain letters, spaces'
                 }
               },
               transformType: 'capitalize',
               placeholder: 'Display Name',
-              specialCase: '.'
+              specialCase: '.,:;<>{}[]\|`~!@#$%^&*()_-+=\/'
             },
             {
               name: 'mobile',
@@ -1373,12 +1370,10 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
                 },
                 errorMessages: {
                   required: 'Email address is required',
                   email: 'Please enter a valid email address',
-                  pattern: 'Please enter a valid email address format'
                 }
               },
               placeholder: 'e.g. example@email.com',
@@ -1417,14 +1412,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                 },
                 errorMessages: {
                   pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
               placeholder: "e.g. 123 Main St, Apt 4B",
-              specialCase: "-./#&, ()'"
+              specialCase: "-./#&,.,:;<>{}[]\|`~!@#$%^&*()_-+=\/ ()'"
             },
             {
               name: 'address2',
@@ -1432,16 +1426,10 @@ export class MasterFieldConfigService {
               colClass: 'col-span-6',
               config: {
                 type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                },
-                errorMessages: {
-                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                }
+                editable: true
               },
               placeholder: 'e.g. 12 Main St, Apt 4C',
-              specialCase: "-./#&, ()'"
+              specialCase: "-./#&,.,:;<>{}[]\|`~!@#$%^&*()_-+=\/ ()'"
             },
             {
               name: 'stateId',
