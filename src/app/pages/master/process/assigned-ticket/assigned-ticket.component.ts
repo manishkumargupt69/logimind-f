@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common'; // Add this import
 import { Textarea } from 'primeng/inputtextarea';
 import { environment } from 'src/environment/environment';
 import { OrgService } from '../../org/org.service';
+import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -31,6 +32,7 @@ import { OrgService } from '../../org/org.service';
     Textarea,
     ButtonModule,
     ReactiveFormsModule,
+    QuickFilterComponent,
     CommonModule
   ],
   templateUrl: './assigned-ticket.component.html',
@@ -84,7 +86,9 @@ export class AssignedTicketComponent {
   selectedTicket: any = null;
   endpoints = {
     quickCode: 'quick/search-generalCode'
-  }
+  };
+  activeStatusFilter: string | null = null;
+  statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
 
   constructor() {
     // Initialize the form
@@ -93,6 +97,28 @@ export class AssignedTicketComponent {
       assignedToId: [null],
       remarks: ['', Validators.required]
     });
+  }
+
+    private buildFilterOptionsFromResponse(data: any[]): void {
+    if (this.statusFilterOptions.length > 1) return;
+    const seen = new Set<string>();
+    const options: QuickFilterOption[] = [{ label: 'All', value: null }];
+
+    data.forEach(ticket => {
+      const id: string = ticket.statusId;
+      const label: string = ticket.status?.codeValue;
+      if (id && label && !seen.has(id)) {
+        seen.add(id);
+        options.push({ label, value: id });
+      }
+    });
+
+    this.statusFilterOptions = options;
+  }
+
+  onStatusFilterChange(statusId: string | null): void {
+    this.activeStatusFilter = statusId;
+    this.getData(this.lastPayload);
   }
 
   buildPayload(extra = {}) {
@@ -118,7 +144,7 @@ export class AssignedTicketComponent {
         assignedTo: { select: { nameCode: true } },
         severity: { select: { codeValue: true } },
         priority: { select: { codeValue: true } },
-        statusQuick: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
         appEnvironment: { select: { codeValue: true } },
         history: {
           include: {
@@ -129,7 +155,8 @@ export class AssignedTicketComponent {
       filters: {
         assignedToId: {
           equals: userId
-        }
+        },
+        ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {})
       },
     };
     return basePayload;
@@ -170,8 +197,10 @@ export class AssignedTicketComponent {
 
   getData(payload: any) {
     this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
+      const data: any[] = response?.data?.data || [];
+      this.rowData = data;
       this.totalItems = response?.data?.totalRecords || 0;
+      this.buildFilterOptionsFromResponse(data);
     });
   }
 
@@ -208,9 +237,9 @@ export class AssignedTicketComponent {
       let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
         Array.isArray(item.nextStatusIds)
           ? item.nextStatusIds.map((statusObj: any) => ({
-              label: statusObj.nextStatus?.codeValue,
-              value: statusObj.nextStatusId
-            }))
+            label: statusObj.nextStatus?.codeValue,
+            value: statusObj.nextStatusId
+          }))
           : []
       );
       const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
@@ -227,7 +256,7 @@ export class AssignedTicketComponent {
     });
   }
 
-    loadUserOptions(): void {
+  loadUserOptions(): void {
     this.orgService.getUser({}).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((user: any) => ({
         label: user.nameCode,

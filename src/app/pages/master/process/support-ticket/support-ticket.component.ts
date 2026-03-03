@@ -1,12 +1,10 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+ import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
@@ -18,17 +16,28 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { CommonModule } from '@angular/common';
 import { environment } from 'src/environment/environment';
+import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 
 @Component({
   selector: 'app-support-ticket',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, DropdownModule, Textarea, CommonModule, ButtonModule, ReactiveFormsModule],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    DropdownModule,
+    Textarea,
+    CommonModule,
+    ButtonModule,
+    ReactiveFormsModule,
+    QuickFilterComponent,
+  ],
   templateUrl: './support-ticket.component.html',
   styleUrl: './support-ticket.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class SupportTicketComponent implements OnDestroy {
+export class SupportTicketComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -50,7 +59,7 @@ export class SupportTicketComponent implements OnDestroy {
   updateStatus = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -69,13 +78,14 @@ export class SupportTicketComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   showStatusDialog = false;
   userOptions: any[] = [];
   statusForm: FormGroup;
   selectedTicket: any = null;
-  endpoints = {
-    user: 'user/search-user'
-  }
+  endpoints = { user: 'user/search-user' };
+  activeStatusFilter: string | null = null;
+  statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -84,47 +94,6 @@ export class SupportTicketComponent implements OnDestroy {
     });
   }
 
-  buildPayload(extra = {}) {
-    const userDataStr = localStorage.getItem('userData');
-    const userData = userDataStr ? JSON.parse(userDataStr) : null;
-    const userId = userData?.id;
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
-      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra,
-      filters: {
-        createdById: userId,
-      },
-      include: {
-        attachments: true,
-        application: { select: { applicationName: true } },
-        process: { select: { nameCode: true } },
-        subProcess: { select: { nameCode: true } },
-        reportedBy: { select: { nameCode: true } },
-        resolvedBy: { select: { nameCode: true } },
-        assignedTo: { select: { nameCode: true } },
-        severity: { select: { codeValue: true } },
-        priority: { select: { codeValue: true } },
-        statusQuick: { select: { codeValue: true } },
-        appEnvironment: { select: { codeValue: true } },
-        department: { select: { nameCode: true } },
-        history: {
-          include: {
-            changedByUser: { select: { nameCode: true } }
-          }
-        }
-      },
-    };
-  }
-
-  exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload);
-    return this.processService.getSupportTicket(finalPayload);
-  };
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -142,6 +111,73 @@ export class SupportTicketComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+
+  private buildFilterOptionsFromResponse(data: any[]): void {
+    if (this.statusFilterOptions.length > 1) return;
+    const seen = new Set<string>();
+    const options: QuickFilterOption[] = [{ label: 'All', value: null }];
+
+    data.forEach(ticket => {
+      const id: string = ticket.statusId;
+      const label: string = ticket.status?.codeValue;
+      if (id && label && !seen.has(id)) {
+        seen.add(id);
+        options.push({ label, value: id });
+      }
+    });
+
+    this.statusFilterOptions = options;
+  }
+
+  onStatusFilterChange(statusId: string | null): void {
+    this.activeStatusFilter = statusId;
+    // this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.getData(this.lastPayload);
+  }
+
+  buildPayload(extra = {}) {
+    const userDataStr = localStorage.getItem('userData');
+    const userData = userDataStr ? JSON.parse(userDataStr) : null;
+    const userId = userData?.id;
+
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      filters: {
+        createdById: userId,
+        ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {}),
+      },
+      include: {
+        attachments: true,
+        application: { select: { applicationName: true } },
+        process: { select: { nameCode: true } },
+        subProcess: { select: { nameCode: true } },
+        reportedBy: { select: { nameCode: true } },
+        resolvedBy: { select: { nameCode: true } },
+        assignedTo: { select: { nameCode: true } },
+        severity: { select: { codeValue: true } },
+        priority: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
+        appEnvironment: { select: { codeValue: true } },
+        department: { select: { nameCode: true } },
+        history: {
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          }
+        }
+      },
+    };
+  }
+
+  exportFn = (payload: any) => {
+    return this.processService.getSupportTicket(this.buildPayload(payload));
+  };
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -158,17 +194,17 @@ export class SupportTicketComponent implements OnDestroy {
 
   getData(payload: any) {
     this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
+      const data: any[] = response?.data?.data || [];
+      this.rowData = data;
       this.totalItems = response?.data?.totalRecords || 0;
+
+      this.buildFilterOptionsFromResponse(data);
     });
   }
 
   addData() {
     this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
-      queryParams: {
-        mode: 'add',
-        returnUrl: this.router.url
-      }
+      queryParams: { mode: 'add', returnUrl: this.router.url }
     });
   }
 
@@ -197,21 +233,16 @@ export class SupportTicketComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
-      state: {
-        row: selected,
-        viewOnly: true
-      }
+      state: { row: selected, viewOnly: true }
     });
   }
 
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
-
     if (idArray.length === 0) {
       this.utilityService.openSnackBar('Please select at least one support ticket to delete.');
       return;
     }
-
     this.confirmationService.confirm({
       message: `Are you sure you want to delete ${idArray.length} support ticket(s)?`,
       header: 'Delete Confirmation',
@@ -243,32 +274,26 @@ export class SupportTicketComponent implements OnDestroy {
       }));
     });
   }
-  // New function to open status update dialog
+
   openStatusUpdateDialog(row: any): void {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to update status.');
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
-
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to update this record.');
       return;
     }
-
     this.selectedTicket = selected;
     this.loadUserOptions();
-    // Pre-fill the status from selected row
     this.statusForm.patchValue({
       assignedToId: selected.assignedToId || null,
       remarks: ''
     });
-
     this.showStatusDialog = true;
   }
 
-  // Update the submitStatusUpdate function
   submitStatusUpdate(): void {
     if (this.statusForm.invalid) {
       this.utilityService.openSnackBar('Please fill all required fields.');
@@ -277,12 +302,10 @@ export class SupportTicketComponent implements OnDestroy {
     const formValue = this.statusForm.value;
     const formData = new FormData();
     const ticketId = this.selectedTicket.id;
-    const dataObject = {
+    formData.append('data', JSON.stringify({
       assignedToId: formValue.assignedToId,
       remarks: formValue.remarks
-    }
-    formData.append('data', JSON.stringify(dataObject));
-
+    }));
     this.processService.updateSupportTicket(ticketId, formData).subscribe({
       next: (response: any) => {
         this.utilityService.openSnackBar(response?.message);
@@ -295,7 +318,6 @@ export class SupportTicketComponent implements OnDestroy {
     });
   }
 
-  // New function to close dialog
   closeStatusDialog(): void {
     this.showStatusDialog = false;
     this.statusForm.reset();
@@ -306,17 +328,11 @@ export class SupportTicketComponent implements OnDestroy {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
     this.commonfunctionservice.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'nameCode',
+      endpoint, searchTerm, 'nameCode',
       { sortBy: 'nameCode', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.userOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode,
-      }));
+      this.userOptions = arr.map((s: any) => ({ value: s.id, label: s.nameCode }));
     });
   }
-
 }
