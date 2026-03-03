@@ -1,0 +1,27 @@
+.quick-filter-bar {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.quick-filter-pill {
+    margin: 0.1rem 0;
+    border-radius: 9999px;
+    /* fully rounded */
+    padding: 0.2rem 0.4rem;
+    border: none;
+    color: var(--topbar-item-text-color);
+    background-color: var(--topbar-bg);
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.quick-filter-pill.active {
+    background: var(--topbar-menu-button-bg);
+    border: var(--topbar-menu-button-bg);
+    color: var(--topbar-menu-button-text-color);
+}
+
+// .quick-filter-pill:focus {
+//     outline: 2px solid #747576;
+// }
