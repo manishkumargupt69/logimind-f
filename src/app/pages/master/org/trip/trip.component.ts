@@ -1478,14 +1478,14 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   validatebiddingForm(): boolean {
-    if (this.handlers.length === 0) {
-      this.utilityService.openSnackBar('Please add at least one handler.');
-      return false;
-    }
-    if (this.equipments.length === 0) {
-      this.utilityService.openSnackBar('Please add at least one equipment.');
-      return false;
-    }
+    // if (this.handlers.length === 0) {
+    //   this.utilityService.openSnackBar('Please add at least one handler.');
+    //   return false;
+    // }
+    // if (this.equipments.length === 0) {
+    //   this.utilityService.openSnackBar('Please add at least one equipment.');
+    //   return false;
+    // }
     if (this.vehicleOwnershipType === 'Market' && this.vendors.length === 0) {
       this.utilityService.openSnackBar(
         'No vendors available for vehicle bidding. Please check vendor configuration.',
@@ -1504,37 +1504,40 @@ export class TripComponent implements OnInit, OnDestroy {
       return {
         ownershipType: 'OWN',
         details: formValue.handlers.map((h: any) => ({
-          id: h.handlerId,
+          id: h.id,
+          employeeId: h.handlerId,
+          employeeCode: h.employeeCode,
           contact: h.contact,
           location: h.location,
           timeFrom: this.toISOString(h.timeFrom),
           timeTo: this.toISOString(h.timeTo),
         })),
       };
+    }else if(this.handlerOwnershipType){
+      return {
+        ownershipType: 'MARKET',
+        askingPrice: formValue.handlerAskingPrice || 0,
+        remarks: formValue.handlerRemarks || '',
+        details: formValue.handlers.map((h: any) => ({
+          handlerCount: h.handlerCount,
+          id:h.id,
+          location: h.location,
+          timeFrom: this.toISOString(h.timeFrom),
+          timeTo: this.toISOString(h.timeTo),
+        })),
+        suppliers: formValue.handlerVendors.map((v: any) => ({
+          vendorId: v.vendorId,
+          vendorCode: v.vendorCode,
+          vendorName: v.vendorName,
+          vendorAddress: v.vendorAddress,
+          bidSupplierName: v.contactPersonName,
+          bidSupplierEmail: v.contactPersonEmail,
+          bidSupplierPhone: v.contactPersonPhone,
+        })),
+      };
+    }else {
+      return [];
     }
-
-    // Market
-    return {
-      ownershipType: 'MARKET',
-      askingPrice: formValue.handlerAskingPrice || 0,
-      remarks: formValue.handlerRemarks || '',
-      details: formValue.handlers.map((h: any) => ({
-        handlerCount: h.handlerCount,
-        id:h.id,
-        location: h.location,
-        timeFrom: this.toISOString(h.timeFrom),
-        timeTo: this.toISOString(h.timeTo),
-      })),
-      suppliers: formValue.handlerVendors.map((v: any) => ({
-        vendorId: v.vendorId,
-        vendorCode: v.vendorCode,
-        vendorName: v.vendorName,
-        vendorAddress: v.vendorAddress,
-        bidSupplierName: v.contactPersonName,
-        bidSupplierEmail: v.contactPersonEmail,
-        bidSupplierPhone: v.contactPersonPhone,
-      })),
-    };
   }
 
   private buildEquipmentsPayload(): any {
@@ -1544,39 +1547,42 @@ export class TripComponent implements OnInit, OnDestroy {
       return {
         ownershipType: 'OWN',
         details: formValue.equipments.map((e: any) => ({
-          id: e.equipmentId,
+          id: e.id||'',
+          equipmentId: e.equipmentId,
+          equipmentCode: e.equipmentCode,
           quantity: e.quantity,
           location: e.location,
           timeFrom: this.toISOString(e.timeFrom),
           timeTo: this.toISOString(e.timeTo),
         })),
       };
-    }
-
-    // Market
-    return {
-      ownershipType: 'MARKET',
-      askingPrice: formValue.equipmentAskingPrice || 0,
-      remarks: formValue.equipmentRemarks || '',
-      details: formValue.equipments.map((e: any) => ({
-        equipmentId: e.equipmentId,
-        id:e.id,
-        equipmentCode: e.equipmentCode,
-        quantity: e.quantity,
-        location: e.location,
-        timeFrom: this.toISOString(e.timeFrom),
-        timeTo: this.toISOString(e.timeTo),
-      })),
-      suppliers: formValue.equipmentVendors.map((v: any) => ({
-        vendorId: v.vendorId,
-        vendorCode: v.vendorCode,
-        vendorName: v.vendorName,
-        vendorAddress: v.vendorAddress,
-        bidSupplierName: v.contactPersonName,
-        bidSupplierEmail: v.contactPersonEmail,
-        bidSupplierPhone: v.contactPersonPhone,
-      })),
-    };
+    }else if(this.equipmentOwnershipType){
+       return {
+        ownershipType: 'MARKET',
+        askingPrice: formValue.equipmentAskingPrice || 0,
+        remarks: formValue.equipmentRemarks || '',
+        details: formValue.equipments.map((e: any) => ({
+          equipmentId: e.equipmentId,
+          id:e.id,
+          equipmentCode: e.equipmentCode,
+          quantity: e.quantity,
+          location: e.location,
+          timeFrom: this.toISOString(e.timeFrom),
+          timeTo: this.toISOString(e.timeTo),
+        })),
+        suppliers: formValue.equipmentVendors.map((v: any) => ({
+          vendorId: v.vendorId,
+          vendorCode: v.vendorCode,
+          vendorName: v.vendorName,
+          vendorAddress: v.vendorAddress,
+          bidSupplierName: v.contactPersonName,
+          bidSupplierEmail: v.contactPersonEmail,
+          bidSupplierPhone: v.contactPersonPhone,
+        })),
+      };
+    }else{
+      return [];
+    }   
   }
 
   prepareAllocationPayload(): any {
@@ -1584,8 +1590,8 @@ export class TripComponent implements OnInit, OnDestroy {
 
     const payload: any = {
       tripId: this.selectedTrip?.id,
-      handlers: this.buildHandlersPayload(),
-      equipments: this.buildEquipmentsPayload(),
+      handlers: this.buildHandlersPayload()||[],
+      equipments: this.buildEquipmentsPayload()||[],
     };
 
     if (this.vehicleOwnershipType === 'Own') {
