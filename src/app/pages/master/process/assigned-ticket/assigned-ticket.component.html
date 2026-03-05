@@ -30,8 +30,8 @@
   [button1Label]="'Update Status'"
   [button1Icon]="'pi pi-times'"
   [button1Tooltip]="'Update Task Status'"
-  (button1Function)="openStatusUpdateDialog($event)"
-></app-master-list>
+  (button1Function)="openStatusUpdateDialog($event)">
+</app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
 
@@ -49,11 +49,12 @@
     <div class="flex flex-col gap-4 p-4">
       
       <!-- Status Dropdown -->
-      <div class="form-field">
+      <div class="form-field col-span-3">
         <label for="statusId" class="form-label">
-          Status <span style="color: rgb(0, 0, 0)">*</span>
+          Status <span class="text-red-500">*</span>
         </label>
         <p-dropdown 
+          id="statusId"
           formControlName="statusId" 
           [options]="statusOptions" 
           optionLabel="label"
@@ -61,44 +62,88 @@
           placeholder="Select Status" 
           class="w-full"
           [showClear]="true"
-          filter="true"
-          >
+          [filter]="true">
         </p-dropdown>
-        <small class="text-red-500" *ngIf="statusForm.get('statusId')?.invalid && statusForm.get('statusId')?.touched">
+        <small 
+          class="text-red-500" 
+          *ngIf="statusForm.get('statusId')?.invalid && statusForm.get('statusId')?.touched">
           Status is required
         </small>
       </div>
 
       <!-- Assigned To Dropdown -->
-      <div class="form-field">
+      <div class="form-field col-span-3">
         <label for="assignedToId" class="form-label">
-         Re-Assigned To
+          Re-Assigned To
         </label>
         <p-dropdown 
+          id="assignedToId"
           formControlName="assignedToId" 
           [options]="userOptions" 
           optionLabel="label"
           optionValue="value" 
           placeholder="Select Assigned To" 
           class="w-full"
-          filter="true"
-          >
+          [filter]="true">
         </p-dropdown>
       </div>
 
-      <!-- Remarks Field -->
+      <!-- RCA Field -->
+      <div class="form-field col-span-3">
+        <label for="RCA" class="form-label">
+          RCA
+        </label>
+        <input 
+          pInputText 
+          id="RCA" 
+          type="text" 
+          formControlName="RCA" 
+          class="w-full"
+          placeholder="Enter RCA" />
+      </div>
+
+      <!-- Support Type Detail Field -->
       <div class="form-field">
+        <label for="supportTypeDetail" class="form-label">
+          Support Type Detail
+        </label>
+        <input 
+          pInputText 
+          id="supportTypeDetail" 
+          type="text" 
+          formControlName="supportTypeDetail" 
+          class="w-full"
+          placeholder="Enter support type detail" />
+      </div>
+
+      <!-- Repeat Checkbox -->
+      <div class="form-field flex align-items-center gap-2">
+        <p-checkbox 
+          formControlName="repeat" 
+          [binary]="true" 
+          inputId="repeat">
+        </p-checkbox>
+        <label for="repeat" class="form-label mb-0 cursor-pointer">
+          Repeat
+        </label>
+      </div>
+
+            <!-- Remarks Field -->
+      <div class="form-field col-span-3">
         <label for="remarks" class="form-label">
-          Remarks <span style="color: red">*</span>
+          Remarks <span class="text-red-500">*</span>
         </label>
         <textarea 
+          id="remarks"
           pInputTextarea 
           formControlName="remarks" 
           rows="4" 
           placeholder="Enter remarks"
           class="w-full">
         </textarea>
-        <small class="text-red-500" *ngIf="statusForm.get('remarks')?.invalid && statusForm.get('remarks')?.touched">
+        <small 
+          class="text-red-500" 
+          *ngIf="statusForm.get('remarks')?.invalid && statusForm.get('remarks')?.touched">
           Remarks are required
         </small>
       </div>
