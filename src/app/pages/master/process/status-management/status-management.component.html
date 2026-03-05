@@ -153,10 +153,9 @@
           (onChange)="onCurrentstatusChanged($event)"
           placeholder="Select Status"
           [filter]="true"
-          filterBy="label"
           [readonly]="readOnlyStatus"
           [disabled]="readOnlyStatus"
-          [showClear]="!readOnlyStatus"
+          [showClear]="true"
           class="w-full"
           appendTo="body"
         ></p-dropdown>
@@ -173,10 +172,9 @@
           optionValue="id"
           placeholder="Select Next Status"
           [filter]="true"
-          filterBy="label"
           [readonly]="readOnlyStatus"
           [disabled]="readOnlyStatus"
-          [showClear]="!readOnlyStatus"
+          [showClear]="true"
           class="w-full"
           appendTo="body"
         ></p-multi-select>
