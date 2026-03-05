@@ -101,7 +101,7 @@ export class AssignedTicketComponent {
       assignedToId: [null],
       remarks: ['', Validators.required],
       RCA: [''],
-      supportTypeDetail: [''],
+      solutionProvide: [''],
       repeat: [false]
     });
   }
@@ -308,7 +308,7 @@ export class AssignedTicketComponent {
       assignedToId: selected.assignedToId || null,
       remarks: selected.remarks || '',
       RCA: selected.RCA || '',
-      supportTypeDetail: selected.supportTypeDetail || '',
+      solutionProvide: selected.solutionProvide || '',
       repeat: selected.repeat || false
     });
     this.showStatusDialog = true;
@@ -327,7 +327,7 @@ export class AssignedTicketComponent {
       assignedToId: formValue.assignedToId,
       remarks: formValue.remarks,
       RCA: formValue.RCA,
-      supportTypeDetail: formValue.supportTypeDetail,
+      solutionProvide: formValue.solutionProvide,
       repeat: formValue.repeat
     };
     formData.append('data', JSON.stringify(dataObject));
