@@ -156,6 +156,7 @@ export class AssignedTicketComponent {
         priority: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
         appEnvironment: { select: { codeValue: true } },
+        department: { select: { nameCode: true } },
         history: {
           include: {
             changedByUser: { select: { nameCode: true } }
@@ -236,9 +237,9 @@ export class AssignedTicketComponent {
       let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
         Array.isArray(item.nextStatusIds)
           ? item.nextStatusIds.map((statusObj: any) => ({
-              label: statusObj.nextStatus?.codeValue,
-              value: statusObj.nextStatusId
-            }))
+            label: statusObj.nextStatus?.codeValue,
+            value: statusObj.nextStatusId
+          }))
           : []
       );
       const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
@@ -297,7 +298,7 @@ export class AssignedTicketComponent {
     this.statusForm.patchValue({
       statusId: selected.statusId || null,
       assignedToId: selected.assignedToId || null,
-      remarks: ''
+      remarks: selected.remarks || ''
     });
     this.showStatusDialog = true;
   }
@@ -318,13 +319,17 @@ export class AssignedTicketComponent {
     formData.append('data', JSON.stringify(dataObject));
 
     this.processService.updateSupportTicket(ticketId, formData).subscribe({
-      next: (response) => {
-        this.utilityService.openSnackBar(response?.data?.message);
+      next: (res: any) => {
+        this.utilityService.openSnackBar(res?.message);
         this.closeStatusDialog();
+        this.activeStatusFilter = null;
+        this.statusFilterOptions = [{ label: 'All', value: null }];
+        this.lastPayload = { ...this.lastPayload, page: 1 };
+
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.openSnackBar(error?.message);
       }
     });
   }
