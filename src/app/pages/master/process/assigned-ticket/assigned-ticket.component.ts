@@ -6,19 +6,21 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
+import { repeat, Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'; // Add this import
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { Textarea } from 'primeng/inputtextarea';
+import { CheckboxModule } from 'primeng/checkbox';
 import { environment } from 'src/environment/environment';
 import { OrgService } from '../../org/org.service';
 import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
+import { InputTextModule } from 'primeng/inputtext';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -30,9 +32,11 @@ import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/qui
     DialogModule,
     DropdownModule,
     Textarea,
+    InputTextModule,
     ButtonModule,
     ReactiveFormsModule,
     QuickFilterComponent,
+    CheckboxModule,
     CommonModule
   ],
   templateUrl: './assigned-ticket.component.html',
@@ -51,7 +55,7 @@ export class AssignedTicketComponent {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private fb = inject(FormBuilder); // Add this
+  private fb = inject(FormBuilder);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -95,7 +99,10 @@ export class AssignedTicketComponent {
     this.statusForm = this.fb.group({
       statusId: [null, Validators.required],
       assignedToId: [null],
-      remarks: ['', Validators.required]
+      remarks: ['', Validators.required],
+      RCA: [''],
+      supportTypeDetail: [''],
+      repeat: [false]
     });
   }
 
@@ -177,6 +184,7 @@ export class AssignedTicketComponent {
     const finalPayload = this.buildPayload(payload);
     return this.processService.getSupportTicket(finalPayload);
   };
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -298,7 +306,10 @@ export class AssignedTicketComponent {
     this.statusForm.patchValue({
       statusId: selected.statusId || null,
       assignedToId: selected.assignedToId || null,
-      remarks: selected.remarks || ''
+      remarks: selected.remarks || '',
+      RCA: selected.RCA || '',
+      supportTypeDetail: selected.supportTypeDetail || '',
+      repeat: selected.repeat || false
     });
     this.showStatusDialog = true;
   }
@@ -314,8 +325,11 @@ export class AssignedTicketComponent {
     const dataObject = {
       statusId: formValue.statusId,
       assignedToId: formValue.assignedToId,
-      remarks: formValue.remarks
-    }
+      remarks: formValue.remarks,
+      RCA: formValue.RCA,
+      supportTypeDetail: formValue.supportTypeDetail,
+      repeat: formValue.repeat
+    };
     formData.append('data', JSON.stringify(dataObject));
 
     this.processService.updateSupportTicket(ticketId, formData).subscribe({
