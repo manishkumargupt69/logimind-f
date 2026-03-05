@@ -23,8 +23,9 @@
   header="Vendor Response"
   [(visible)]="showResponseDialog"
   [modal]="true"
-  [style]="{width: '1100px', minWidth: '900px', maxWidth: '98vw'}"
+  [style]="{ width: '99vw', height: '99vh', overflow: 'auto'}"
   [closable]="true"
+  [draggable]="true" [resizable]="true"
   (onHide)="onCloseResponseDialog()">
 
   <form [formGroup]="responseForm" (ngSubmit)="onSubmitResponse()">
