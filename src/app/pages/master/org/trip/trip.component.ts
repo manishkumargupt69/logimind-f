@@ -3,6 +3,7 @@ import {
   ViewEncapsulation,
   inject,
   OnDestroy,
+  ChangeDetectorRef,
   OnInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -55,7 +56,9 @@ export class TripComponent implements OnInit, OnDestroy {
   private commonFunctionService = inject(CommonFunctionService);
   private destroy$ = new Subject<void>();
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
@@ -766,6 +769,7 @@ export class TripComponent implements OnInit, OnDestroy {
       driverId: [''],
       settlementId: [''],
       vehicleAskingPrice: [null],
+      lastResponseDate: [null],
       vehicleRemarks: [''],
       vendors: this.fb.array([]),
 
@@ -843,6 +847,9 @@ export class TripComponent implements OnInit, OnDestroy {
           if (vehicleBid) {
             this.resourceAllocationForm.patchValue({
               vehicleAskingPrice: vehicleBid.askingPrice ?? null,
+              lastResponseDate: vehicleBid.lastResponseDate
+                ? new Date(vehicleBid.lastResponseDate)
+                : null,
               vehicleRemarks: vehicleBid.remark ?? '',
             });
             this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || []);
@@ -1457,6 +1464,11 @@ export class TripComponent implements OnInit, OnDestroy {
       return false;
     }
 
+    if(!this.resourceAllocationForm.get('lastResponseDate')?.value){
+      this.utilityService.openSnackBar('Please select Last Response Date.');
+      return false;
+    }
+
     if (this.equipmentOwnershipType === 'Own' && this.hasDuplicateEquipment()) {
       this.utilityService.openSnackBar(
         'Duplicate equipment is not allowed. Please remove duplicate entries.',
@@ -1486,6 +1498,12 @@ export class TripComponent implements OnInit, OnDestroy {
     //   this.utilityService.openSnackBar('Please add at least one equipment.');
     //   return false;
     // }
+
+    if(!this.resourceAllocationForm.get('lastResponseDate')?.value){
+      this.utilityService.openSnackBar('Please select Last Response Date.');
+      return false;
+    }
+
     if (this.vehicleOwnershipType === 'Market' && this.vendors.length === 0) {
       this.utilityService.openSnackBar(
         'No vendors available for vehicle bidding. Please check vendor configuration.',
@@ -1585,11 +1603,18 @@ export class TripComponent implements OnInit, OnDestroy {
     }   
   }
 
+  onLasteResponseDateChange(event: any): void {
+    this.resourceAllocationForm.get('lastResponseDate')?.setValue(event);
+    this.cdr.detectChanges();
+  }
+
+
   prepareAllocationPayload(): any {
     const formValue = this.resourceAllocationForm.value;
 
     const payload: any = {
       tripId: this.selectedTrip?.id,
+      lastResponseDate: this.toISOString(formValue.lastResponseDate),
       handlers: this.buildHandlersPayload()||[],
       equipments: this.buildEquipmentsPayload()||[],
     };
@@ -1606,6 +1631,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
     const payload: any = {
       tripId: this.selectedTrip?.id,
+      lastResponseDate: this.toISOString(formValue.lastResponseDate),
       handlers: this.buildHandlersPayload(),
       equipments: this.buildEquipmentsPayload(),
     };
