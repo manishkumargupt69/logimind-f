@@ -180,8 +180,7 @@ export class VendorPortalComponent {
       rfqNumber: row.rfqNumber ?? '',
       rfqDate: row.rfqDate ?? '',
       rfqStatus: row.rfqStatus ?? '',
-      remarks: row.remarks ?? '',
-      interested: true,
+      remarks: row.remarks ?? ''
     });
     Object.values(this.responseForm.controls).forEach(ctrl => ctrl.updateValueAndValidity());
     this.onInterestedChange(true);
@@ -293,10 +292,8 @@ export class VendorPortalComponent {
 
       // ── BIDDING_LIST ────────────────────────────────────────────
       if (this.tableKey === 'BIDDING_LIST' && this.responseRow?.tripId) {
-        const tripId = this.responseRow?.tripId;
-        const vendorId = this.responseRow?.supplierInfo?.vendorId;
-
-        (this.process_Service['getVehicleBiddingRfqDetails'] as CallableFunction)(tripId, vendorId).subscribe({
+        const bidId = this.responseRow?.bidId;
+        (this.process_Service['getVehicleBiddingRfqDetails'] as CallableFunction)(bidId).subscribe({
           next: (res: any) => {
             const data = res?.data || {};
             this.detailedResponse = data;

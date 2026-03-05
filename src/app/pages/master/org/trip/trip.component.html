@@ -116,6 +116,8 @@
                     <div class="flex flex-col w-full">
                       <label for="ownershipType" class="mb-2 text-sm font-medium text-gray-700">
                         Ownership Type<span class="text-red-500 ml-0.5">*</span>
+                        <!-- Lock icon shown in edit mode -->
+                        <i *ngIf="isEditableV" class="pi pi-lock ml-1 text-gray-400 text-xs" title="Locked in edit mode"></i>
                       </label>
                       <p-select
                         id="ownershipType"
@@ -124,8 +126,10 @@
                         placeholder="Select Ownership Type"
                         optionLabel="label"
                         optionValue="value"
-                        [showClear]="true"
-                        [filter]="true"
+                        [showClear]="!isEditableV"
+                        [filter]="!isEditableV"
+                        [disabled]="isEditableV"
+                        [readonly]="isEditableV"
                         required="true"
                         appendTo="body"
                         class="w-full"
@@ -276,11 +280,15 @@
                               </td>
                               <td class="px-3 py-2 text-center">
                                 <button
+                                  *ngIf="!row.get('hasResponses')?.value"
                                   (click)="removeVendor(i)"
                                   type="button"
                                   class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
                                   <i class="pi pi-trash text-sm"></i>
                                 </button>
+                                <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">
+                                  Bids Received
+                                </span>
                               </td>
                             </tr>
                           </tbody>
@@ -310,6 +318,7 @@
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
+                      <i *ngIf="isEditableH" class="pi pi-lock ml-1 text-gray-400 text-xs" title="Locked in edit mode"></i>
                     </label>
                     <p-select
                       [options]="ownershipOptions"
@@ -317,8 +326,10 @@
                       placeholder="Select Ownership Type"
                       optionLabel="label"
                       optionValue="value"
-                      [showClear]="true"
-                      [filter]="true"
+                      [showClear]="!isEditableH"
+                      [filter]="!isEditableH"
+                      [disabled]="isEditableH"
+                      [readonly]="isEditableH"
                       appendTo="body"
                       class="w-full"
                       (onChange)="onHandlerOwnershipTypeChange($event)">
@@ -698,11 +709,15 @@
                             </td>
                             <td class="px-3 py-2 text-center">
                               <button
+                                *ngIf="!row.get('hasResponses')?.value"
                                 (click)="removeHandlerVendor(i)"
                                 type="button"
                                 class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
                                 <i class="pi pi-trash text-sm"></i>
                               </button>
+                              <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">
+                                Bids Received
+                              </span>
                             </td>
                           </tr>
                         </tbody>
@@ -731,6 +746,7 @@
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
+                      <i *ngIf="isEditableE" class="pi pi-lock ml-1 text-gray-400 text-xs" title="Locked in edit mode"></i>
                     </label>
                     <p-select
                       [options]="ownershipOptions"
@@ -738,8 +754,10 @@
                       placeholder="Select Ownership Type"
                       optionLabel="label"
                       optionValue="value"
-                      [showClear]="true"
-                      [filter]="true"
+                      [showClear]="!isEditableE"
+                      [filter]="!isEditableE"
+                      [disabled]="isEditableE"
+                      [readonly]="isEditableE"
                       appendTo="body"
                       class="w-full"
                       (onChange)="onEquipmentOwnershipTypeChange($event)">
@@ -1010,11 +1028,15 @@
                             </td>
                             <td class="px-3 py-2 text-center">
                               <button
+                                *ngIf="!row.get('hasResponses')?.value"
                                 (click)="removeEquipmentVendor(i)"
                                 type="button"
                                 class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
                                 <i class="pi pi-trash text-sm"></i>
                               </button>
+                              <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">
+                                Bids Received
+                              </span>
                             </td>
                           </tr>
                         </tbody>
