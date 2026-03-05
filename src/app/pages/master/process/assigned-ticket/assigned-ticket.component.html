@@ -1,3 +1,9 @@
+<app-quick-filter
+  [options]="statusFilterOptions"
+  [activeValue]="activeStatusFilter"
+  (filterChange)="onStatusFilterChange($event)">
+</app-quick-filter>
+
 <app-master-list
   [tableKey]="'SUPPORT-TICKET'"
   [rowData]="rowData"
