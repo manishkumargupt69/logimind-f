@@ -1,4 +1,4 @@
- import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -112,26 +112,19 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
 
-  private buildFilterOptionsFromResponse(data: any[]): void {
-    if (this.statusFilterOptions.length > 1) return;
-    const seen = new Set<string>();
-    const options: QuickFilterOption[] = [{ label: 'All', value: null }];
-
-    data.forEach(ticket => {
-      const id: string = ticket.statusId;
-      const label: string = ticket.status?.codeValue;
-      if (id && label && !seen.has(id)) {
-        seen.add(id);
-        options.push({ label, value: id });
-      }
-    });
-
-    this.statusFilterOptions = options;
+  private buildFilterOptionsFromStatusSummary(byStatus: any[]): void {
+    this.statusFilterOptions = [
+      { label: 'All', value: null },
+      ...byStatus.map(s => ({
+        label: `${s.statusName} (${s.count})`,
+        value: s.statusId
+      }))
+    ];
   }
 
   onStatusFilterChange(statusId: string | null): void {
     this.activeStatusFilter = statusId;
-    // this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.lastPayload = { ...this.lastPayload, page: 1 };
     this.getData(this.lastPayload);
   }
 
@@ -194,11 +187,16 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-      const data: any[] = response?.data?.data || [];
-      this.rowData = data;
-      this.totalItems = response?.data?.totalRecords || 0;
+      const innerData = response?.data?.data;
+      this.rowData = innerData?.data || [];
+      this.totalItems = innerData?.totalRecords || 0;
 
-      this.buildFilterOptionsFromResponse(data);
+      if (this.activeStatusFilter === null && this.statusFilterOptions.length <= 1) {
+        const byStatus = response?.data?.statusSummary?.byStatus || [];
+        if (byStatus.length > 0) {
+          this.buildFilterOptionsFromStatusSummary(byStatus);
+        }
+      }
     });
   }
 
@@ -226,8 +224,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   viewData(row: any) {
     if (!row) {
       this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
+        this.rowData = response?.data?.data?.data || [];
+        this.totalItems = response?.data?.data?.totalRecords || 0;
       });
       return;
     }
@@ -301,12 +299,11 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     }
     const formValue = this.statusForm.value;
     const formData = new FormData();
-    const ticketId = this.selectedTicket.id;
     formData.append('data', JSON.stringify({
       assignedToId: formValue.assignedToId,
       remarks: formValue.remarks
     }));
-    this.processService.updateSupportTicket(ticketId, formData).subscribe({
+    this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
       next: (response: any) => {
         this.utilityService.openSnackBar(response?.message);
         this.closeStatusDialog();
