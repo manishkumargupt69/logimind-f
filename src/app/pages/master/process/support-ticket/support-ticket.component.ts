@@ -265,7 +265,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({}).subscribe((res: any) => {
+    this.orgService.getUser({filters: {
+      departmentId: this.selectedTicket?.departmentId,
+    }}).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((user: any) => ({
         label: user.nameCode,
         value: user.id
