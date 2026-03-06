@@ -4,7 +4,7 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { Subject } from 'rxjs';
+import { filter, Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
@@ -265,9 +265,11 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({filters: {
-      departmentId: this.selectedTicket?.departmentId,
-    }}).subscribe((res: any) => {
+    this.orgService.getUser({
+      filters: {
+        departmentId: { equals: this.selectedTicket?.departmentId }
+      }
+    }).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((user: any) => ({
         label: user.nameCode,
         value: user.id
@@ -328,7 +330,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
     this.commonfunctionservice.typeaheadDropdown(
       endpoint, searchTerm, 'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      { sortBy: 'nameCode', sortOrder: 'asc', filters: { departmentId: { equals: this.selectedTicket?.departmentId } } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.userOptions = arr.map((s: any) => ({ value: s.id, label: s.nameCode }));
