@@ -90,7 +90,8 @@ export class AssignedTicketComponent {
   statusForm: FormGroup;
   selectedTicket: any = null;
   endpoints = {
-    quickCode: 'quick/search-generalCode'
+    quickCode: 'quick/search-generalCode',
+    user: 'users/search-user'
   };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
@@ -265,11 +266,27 @@ export class AssignedTicketComponent {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({}).subscribe((res: any) => {
+    this.orgService.getUser({
+      filters: {
+        departmentId: { equals: this.selectedTicket?.departmentId }
+      }
+    }).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((user: any) => ({
         label: user.nameCode,
         value: user.id
       }));
+    });
+  }
+
+  onUserDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
+    this.commonfunctionservice.typeaheadDropdown(
+      endpoint, searchTerm, 'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc', filters: { departmentId: { equals: this.selectedTicket?.departmentId } } }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.userOptions = arr.map((s: any) => ({ value: s.id, label: s.nameCode }));
     });
   }
 
@@ -306,7 +323,7 @@ export class AssignedTicketComponent {
     this.statusForm.patchValue({
       statusId: selected.statusId || null,
       assignedToId: selected.assignedToId || null,
-      remarks: selected.remarks || '',
+      remarks: '',
       RCA: selected.RCA || '',
       solutionProvide: selected.solutionProvide || '',
       repeat: selected.repeat || false
