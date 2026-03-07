@@ -306,6 +306,14 @@
                 </div>
                 <div class="bid-response-field">
                   <label class="bid-response-field__label">
+                    Score Ranking<span class="required-star">*</span>
+                  </label>
+                  <span class="bid-response-field__hint">
+                    <strong>{{ bidDetailData?.supplier?.response?.scoreRanking | number }}</strong>
+                  </span>
+                </div>
+                <div class="bid-response-field">
+                  <label class="bid-response-field__label">
                     Remarks <span class="required-star">*</span>
                   </label>
                   <input pInputText
@@ -341,6 +349,7 @@
                       <th *ngIf="responseForm.get('interested')?.value === true">
                         Your Price
                       </th>
+                      <th>Score Ranking</th>
                       <th *ngIf="responseForm.get('interested')?.value === true">
                         Remarks
                       </th>
@@ -364,6 +373,7 @@
                             placeholder="0.00" min="0"/>
                         </div>
                       </td>
+                      <td>{{ row?.response?.scoreRanking }}</td>
                       <td *ngIf="responseForm.get('interested')?.value === true">
                         <input pInputText
                           [(ngModel)]="detailResponseItems[i].remarks"
@@ -406,6 +416,7 @@
                       <th *ngIf="responseForm.get('interested')?.value === true">
                         Your Price
                       </th>
+                      <th>Score Ranking</th>
                       <th *ngIf="responseForm.get('interested')?.value === true">
                         Remarks
                       </th>
@@ -429,6 +440,7 @@
                             placeholder="0.00" min="0"/>
                         </div>
                       </td>
+                      <td>{{ row?.response?.scoreRanking }}</td>
                       <td *ngIf="responseForm.get('interested')?.value === true">
                         <input pInputText
                           [(ngModel)]="detailResponseItems[i].remarks"
