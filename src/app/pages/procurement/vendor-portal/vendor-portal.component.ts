@@ -239,12 +239,12 @@ export class VendorPortalComponent {
         // Pre-fill interested from supplier's previous response
         const prevInterested = data.supplier?.interested;
         if (prevInterested !== null && prevInterested !== undefined) {
-          this.responseForm.patchValue({ interested: prevInterested, remark: data.supplier?.remark || ''});
+          this.responseForm.patchValue({ interested: prevInterested, remark: data.supplier?.remark || '', remarks: data.supplier?.response?.remarks || ''});
         }
 
         if (data.type === 'VEHICLE') {
           this.vehiclePrice = data.supplier?.price ?? null;
-          this.vehicleRemarks = data.supplier?.remark ?? '';
+          this.vehicleRemarks = data.supplier?.remark ?? data.supplier?.response?.remarks ?? '';
         } else {
           // HANDLER or EQUIPMENT — map details array
           this.detailResponseItems = (data.details || []).map((d: any) => ({

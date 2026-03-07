@@ -80,16 +80,27 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   };
 
   showStatusDialog = false;
+  showUpdateStatusDialog = false;
   userOptions: any[] = [];
+  statusOptions: any[] = [];
   statusForm: FormGroup;
+  updateStatusForm: FormGroup;
   selectedTicket: any = null;
-  endpoints = { user: 'user/search-user' };
+  endpoints = { 
+    user: 'user/search-user',
+    quickCode: 'quick/search-generalCode'
+  };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
 
   constructor() {
     this.statusForm = this.fb.group({
       assignedToId: [null, Validators.required],
+      remarks: ['', Validators.required]
+    });
+
+    this.updateStatusForm = this.fb.group({
+      statusId: [null, Validators.required],
       remarks: ['', Validators.required]
     });
   }
@@ -277,14 +288,45 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     });
   }
 
-  openStatusUpdateDialog(row: any): void {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to update status.');
-      return;
-    }
+  loadStatusOptions(currentStatusId?: any): void {
+    this.processService.getStatus({
+      include: {
+        nextStatusIds: {
+          include: { nextStatus: { select: { codeValue: true, id: true } } }
+        },
+        currentStatus: { select: { codeValue: true, id: true } }
+      },
+      filters: {
+        ...(currentStatusId ? { currentStatusId } : {})
+      }
+    }).subscribe((res: any) => {
+      let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
+        Array.isArray(item.nextStatusIds)
+          ? item.nextStatusIds.map((statusObj: any) => ({
+            label: statusObj.nextStatus?.codeValue,
+            value: statusObj.nextStatusId
+          }))
+          : []
+      );
+      const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
+      if (currentStatusObj && currentStatusObj.currentStatus) {
+        const currentStatusOption = {
+          label: currentStatusObj.currentStatus.codeValue,
+          value: currentStatusObj.currentStatus.id
+        };
+        if (!allStatusOptions.some((opt: any) => opt.value === currentStatusOption.value)) {
+          allStatusOptions = [currentStatusOption, ...allStatusOptions];
+        }
+      }
+      this.statusOptions = allStatusOptions;
+    });
+  }
+
+  openAssignDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to update this record.');
+    
+    if (selected?.assignedToId !== null) {
+      this.utilityService.openSnackBar('This ticket is already assigned.');
       return;
     }
     this.selectedTicket = selected;
@@ -296,7 +338,23 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     this.showStatusDialog = true;
   }
 
-  submitStatusUpdate(): void {
+  openUpdateStatusDialog(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to update status.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.selectedTicket = selected;
+    this.loadStatusOptions(selected.statusId);
+    this.loadUserOptions();
+    this.updateStatusForm.patchValue({
+      statusId: selected.statusId || null,
+      remarks: ''
+    });
+    this.showUpdateStatusDialog = true;
+  }
+
+  submitAssignTo(): void {
     if (this.statusForm.invalid) {
       this.utilityService.openSnackBar('Please fill all required fields.');
       return;
@@ -319,9 +377,43 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     });
   }
 
+  submitUpdateStatus(): void {
+    if (this.updateStatusForm.invalid) {
+      this.utilityService.openSnackBar('Please fill all required fields.');
+      return;
+    }
+    const formValue = this.updateStatusForm.value;
+    const formData = new FormData();
+    const dataObject = {
+      statusId: formValue.statusId,
+      remarks: formValue.remarks
+    };
+    formData.append('data', JSON.stringify(dataObject));
+
+    this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
+      next: (res: any) => {
+        this.utilityService.openSnackBar(res?.message);
+        this.closeUpdateStatusDialog();
+        this.activeStatusFilter = null;
+        this.statusFilterOptions = [{ label: 'All', value: null }];
+        this.lastPayload = { ...this.lastPayload, page: 1 };
+        this.getData(this.lastPayload);
+      },
+      error: (error) => {
+        this.utilityService.openSnackBar(error?.message);
+      }
+    });
+  }
+
   closeStatusDialog(): void {
     this.showStatusDialog = false;
     this.statusForm.reset();
+    this.selectedTicket = null;
+  }
+
+  closeUpdateStatusDialog(): void {
+    this.showUpdateStatusDialog = false;
+    this.updateStatusForm.reset();
     this.selectedTicket = null;
   }
 
@@ -334,6 +426,23 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.userOptions = arr.map((s: any) => ({ value: s.id, label: s.nameCode }));
+    });
+  }
+
+  onStatusDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    this.commonfunctionservice.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.statusOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.codeValue,
+      }));
     });
   }
 }
