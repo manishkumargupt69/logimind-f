@@ -84,7 +84,8 @@
           optionValue="value" 
           placeholder="Select Assigned To" 
           class="w-full"
-          [filter]="true">
+          [filter]="true"
+          (onFilter)="onUserDropdownTypeahead($event)">
         </p-dropdown>
       </div>
 
