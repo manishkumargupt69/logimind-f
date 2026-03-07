@@ -113,7 +113,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   selector: 'app-dynamic-form',
   standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule,UiLabelPipe,
+    CommonModule, ReactiveFormsModule, UiLabelPipe,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
@@ -2628,7 +2628,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
               o?.value === childValue ||
               o?.componentName === childValue ||
               o?.name === childValue ||
-              o?.nameCode===childValue ||
+              o?.nameCode === childValue ||
               o?.parentId === childValue  // Add this for parentId field
             );
 
@@ -2854,7 +2854,16 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       }
 
       const fieldValue = formValue[condition.field];
-      const expectedValue = condition.value;
+      let expectedValue = condition.value;
+
+      // Ressolve label to value if matchByLabel is true
+      if (condition.matchByLabel) {
+        // Handle both string and array of strings
+        if (typeof expectedValue === 'string' || Array.isArray(expectedValue)) {
+          const resolvedValue = this.resolveValueFromLabel(condition.field, expectedValue);
+          expectedValue = resolvedValue;
+        }
+      }
 
       // Additional safety check for field value
       if (fieldValue === undefined || fieldValue === null) {
@@ -2867,6 +2876,59 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
 
     return true; // Default: show the field if condition cannot be evaluated
+  }
+  
+  // Resolve optionLabel to optionValue for a given field and label(s) in showWhen condition
+  private resolveValueFromLabel(fieldName: string, labelOrLabels: string | string[]): any {
+    const key = fieldName;
+    const options = this.fieldOptions[key];
+
+    if (!options || !Array.isArray(options)) {
+      return labelOrLabels; // Fallback to original value if options not loaded yet
+    }
+
+    // Find the field definition to get optionLabel and optionValue config
+    const field = this.findFieldByName(fieldName);
+
+    if (!field) {
+      return labelOrLabels;
+    }
+
+    const optionLabelKey = field.options?.optionLabel || 'label';
+    const optionValueKey = field.options?.optionValue || 'value';
+
+    // Handle array of labels
+    if (Array.isArray(labelOrLabels)) {
+      const resolvedValues = labelOrLabels.map(label => {
+        const matchedOption = options.find(opt => opt[optionLabelKey] === label);
+
+        if (!matchedOption) {
+          return label;
+        }
+
+        return matchedOption[optionValueKey];
+      });
+
+      return resolvedValues;
+    }
+
+    // Handle single label
+    const matchedOption = options.find(opt => opt[optionLabelKey] === labelOrLabels);
+
+    if (!matchedOption) {
+      console.warn(`No option found with label "${labelOrLabels}" for field: ${fieldName}`);
+      return labelOrLabels;
+    }
+
+    return matchedOption[optionValueKey];
+  }
+
+  private findFieldByName(fieldName: string): any {
+    const allFields = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
+
+    return allFields?.find(f => f.name === fieldName);
   }
 
   getGroupedFields(fields: any[]): any[] {
