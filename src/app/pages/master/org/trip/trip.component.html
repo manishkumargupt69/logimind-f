@@ -13,11 +13,19 @@
   (edit)="editData($event)"
   (delete)="confirmDelete($event)"
   (view)="viewData($event)"
+
   [button1Show]="showAllocateResource"
   [button1Label]="'Allocate Resource'"
   [button1Icon]="'pi pi-sitemap'"
   [button1Tooltip]="'Allocate Resource'"
   (button1Function)="openAllocateResourceDialog($event)"
+
+  [button2Show]="viewBidResponse"
+  [button2Label]="'View Bid Response'"
+  [button2Icon]="'pi pi-eye'"
+  [button2Tooltip]="'View Bid Response'"
+  (button2Function)="openViewBidResponseDialog($event)"
+
   [showActionToolbar]="true"
   [showGlobalSearch]="true"
   [showExportButtons]="true"
@@ -116,7 +124,6 @@
                     <div class="flex flex-col w-full">
                       <label for="ownershipType" class="mb-2 text-sm font-medium text-gray-700">
                         Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                        <!-- Lock icon shown in edit mode -->
                         <i *ngIf="isEditableV" class="pi pi-lock ml-1 text-gray-400 text-xs" title="Locked in edit mode"></i>
                       </label>
                       <p-select
@@ -244,28 +251,18 @@
                   <!-- Market: Vendors Table -->
                   <div *ngIf="vehicleOwnershipType === 'Market'" class="p-4 pt-0">
                     <div class="bg-white shadow-sm border border-green-100 overflow-hidden rounded-lg">
-
-                      <!-- Vendors Header -->
                       <div class="flex justify-between items-center px-4 py-3 bg-green-50 border-b border-green-200">
                         <div class="text-sm text-gray-700 font-semibold">
                           <i class="pi pi-building mr-2 text-green-600"></i>
-                          <span *ngIf="vendors.length === 0">
-                            No vendors available. Please check vendor configuration.
-                          </span>
-                          <span *ngIf="vendors.length > 0">
-                            Available Vendors ({{ vendors.length }})
-                          </span>
+                          <span *ngIf="vendors.length === 0">No vendors available. Please check vendor configuration.</span>
+                          <span *ngIf="vendors.length > 0">Available Vendors ({{ vendors.length }})</span>
                         </div>
                       </div>
-
-                      <!-- Empty State -->
                       <div *ngIf="vendors.length === 0" class="flex flex-col items-center justify-center py-12 text-gray-400">
                         <i class="pi pi-building text-6xl mb-4"></i>
                         <p class="text-lg">No vendors available</p>
                         <p class="text-sm">Add vendors to your branch configuration</p>
                       </div>
-
-                      <!-- Vendors Table -->
                       <div *ngIf="vendors.length > 0" class="overflow-x-auto">
                         <table class="w-full">
                           <thead class="bg-green-50 border-b-2 border-green-200">
@@ -277,9 +274,7 @@
                             </tr>
                           </thead>
                           <tbody formArrayName="vendors">
-                            <tr
-                              *ngFor="let row of vendors.controls; let i = index"
-                              [formGroupName]="i"
+                            <tr *ngFor="let row of vendors.controls; let i = index" [formGroupName]="i"
                               class="border-b border-gray-100 hover:bg-green-50 transition-colors">
                               <td class="px-3 py-2">
                                 <input type="text" formControlName="vendorName" [readOnly]="true" [disabled]="true"
@@ -287,431 +282,195 @@
                               </td>
                               <td class="px-3 py-2">
                                 <input type="text" formControlName="contactPersonName" [readOnly]="true" [disabled]="true"
-                                  placeholder="N/A"
-                                  class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
+                                  placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
                               </td>
                               <td class="px-3 py-2">
                                 <input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
-                                  placeholder="N/A"
-                                  class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
+                                  placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
                               </td>
                               <td class="px-3 py-2 text-center">
-                                <button
-                                  *ngIf="!row.get('hasResponses')?.value"
-                                  (click)="removeVendor(i)"
-                                  type="button"
+                                <button *ngIf="!row.get('hasResponses')?.value" (click)="removeVendor(i)" type="button"
                                   class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
                                   <i class="pi pi-trash text-sm"></i>
                                 </button>
-                                <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">
-                                  Bids Received
-                                </span>
+                                <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">Bids Received</span>
                               </td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
-
                     </div>
-                  </div><!-- /Vendors Table -->
+                  </div>
 
                 </form>
               </div>
             </div>
           </p-tabpanel>
 
-          <!-- ═══════════════════════════════════════════════════════════════ -->
-          <!--  Tab 1 – Handlers                                              -->
-          <!-- ═══════════════════════════════════════════════════════════════ -->
+          <!-- Handlers Tab -->
           <p-tabpanel value="1">
             <div class="p-0" [formGroup]="resourceAllocationForm">
               <div class="bg-white shadow-sm border border-purple-100 overflow-hidden">
-
-                <!-- Handler Ownership Row -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4
-                            border-b border-purple-100 bg-purple-50">
-
-                  <!-- Ownership Type -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4 border-b border-purple-100 bg-purple-50">
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                      <i *ngIf="isEditableH" class="pi pi-lock ml-1 text-gray-400 text-xs" title="Locked in edit mode"></i>
+                      <i *ngIf="isEditableH" class="pi pi-lock ml-1 text-gray-400 text-xs"></i>
                     </label>
-                    <p-select
-                      [options]="ownershipOptions"
-                      formControlName="handlerOwnershipType"
-                      placeholder="Select Ownership Type"
-                      optionLabel="label"
-                      optionValue="value"
-                      [showClear]="!isEditableH"
-                      [filter]="!isEditableH"
-                      [disabled]="isEditableH"
-                      [readonly]="isEditableH"
-                      appendTo="body"
-                      class="w-full"
+                    <p-select [options]="ownershipOptions" formControlName="handlerOwnershipType" placeholder="Select Ownership Type"
+                      optionLabel="label" optionValue="value" [showClear]="!isEditableH" [filter]="!isEditableH"
+                      [disabled]="isEditableH" [readonly]="isEditableH" appendTo="body" class="w-full"
                       (onChange)="onHandlerOwnershipTypeChange($event)">
                     </p-select>
-                    <div
-                      class="text-red-500 text-xs mt-1.5 min-h-[1rem]"
-                      *ngIf="resourceAllocationForm.get('handlerOwnershipType')?.invalid
-                            && resourceAllocationForm.get('handlerOwnershipType')?.touched">
-                      Ownership Type is required
-                    </div>
                   </div>
-
-                  <!-- Market: Asking Price -->
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Asking Price</label>
-                    <input
-                      type="number"
-                      formControlName="handlerAskingPrice"
-                      placeholder="Enter asking price"
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
-                             focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
+                    <input type="number" formControlName="handlerAskingPrice" placeholder="Enter asking price"
+                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none">
                   </div>
-
                   <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
-                      <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
-                      <p-datePicker
-                            formControlName="lastResponseDate"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            (onSelect)="onLasteResponseDateChange($event)"
-                            placeholder="Select Date & Time"
-                            required="true"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': resourceAllocationForm.get('lastResponseDate')?.invalid && resourceAllocationForm.get('lastResponseDate')?.touched }">
-                          </p-datePicker>
-                    </div>
-
-                  <!-- Market: Remarks -->
+                    <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
+                    <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
+                      dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
+                      placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                    </p-datePicker>
+                  </div>
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
-                    <input
-                      type="text"
-                      formControlName="handlerRemarks"
-                      placeholder="Enter remarks"
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
-                             focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
+                    <input type="text" formControlName="handlerRemarks" placeholder="Enter remarks"
+                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none">
                   </div>
-
-                </div><!-- /Handler Ownership Row -->
-
-                <!-- Add Handler Button Bar -->
-                <div
-                  *ngIf="handlerOwnershipType"
-                  class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
+                </div>
+                <div *ngIf="handlerOwnershipType" class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                   <div class="text-sm text-gray-600">
-                    <i *ngIf="handlers.length === 0" class="pi pi-info-circle mr-2"></i>
-                    <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Own'">
-                      Add handlers for this trip. At least one handler is required.
-                    </span>
-                    <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Market'">
-                      Add handler requirements. At least one row is required.
-                    </span>
+                    <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Own'">Add handlers for this trip.</span>
+                    <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Market'">Add handler requirements.</span>
                   </div>
-                  <button
-                    (click)="addHandler()"
-                    type="button"
-                    class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white
-                           rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
-                    <i class="pi pi-plus text-xs"></i>
-                    <span class="font-semibold">Add Handler</span>
+                  <button (click)="addHandler()" type="button"
+                    class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
+                    <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Handler</span>
                   </button>
                 </div>
-
-                <!-- Empty: No Ownership Selected -->
                 <div *ngIf="!handlerOwnershipType" class="flex flex-col items-center justify-center py-8 text-gray-400">
                   <i class="pi pi-arrow-up text-4xl mb-3"></i>
                   <p class="text-base">Please select an Ownership Type above to proceed</p>
                 </div>
-
-                <!-- Empty: No Handlers Added -->
-                <div
-                  *ngIf="handlerOwnershipType && handlers.length === 0"
-                  class="flex flex-col items-center justify-center py-10 text-gray-400">
+                <div *ngIf="handlerOwnershipType && handlers.length === 0" class="flex flex-col items-center justify-center py-10 text-gray-400">
                   <i class="pi pi-users text-5xl mb-4"></i>
                   <p class="text-lg">No handlers added yet</p>
-                  <p class="text-sm">Click "Add Handler" to get started</p>
                 </div>
-
-                <!-- Own: Handlers Table -->
+                <!-- Own Handlers Table -->
                 <div *ngIf="handlerOwnershipType === 'Own' && handlers.length > 0" class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Handler Name<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Employee ID<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Contact<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Time From<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Time To<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Location<span class="text-red-500">*</span>
-                        </th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Name<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Employee ID<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                       </tr>
                     </thead>
                     <tbody formArrayName="handlers">
-                      <tr
-                        *ngFor="let row of handlers.controls; let i = index"
-                        [formGroupName]="i"
+                      <tr *ngFor="let row of handlers.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
-
-                        <!-- Handler Name -->
                         <td class="px-3 py-2">
-                          <p-dropdown
-                            [options]="handlerOptions"
-                            formControlName="handlerId"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Select Handler"
-                            [showClear]="true"
-                            [filter]="true"
-                            [appendTo]="'body'"
-                            [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                            styleClass="w-full min-w-[180px]"
-                            name="handlerOptions_{{ i }}"
-                            (onChange)="onHandlerChange($event, i)"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('handlerId')?.invalid && row.get('handlerId')?.touched }">
+                          <p-dropdown [options]="handlerOptions" formControlName="handlerId" optionLabel="label" optionValue="value"
+                            placeholder="Select Handler" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[180px]" (onChange)="onHandlerChange($event, i)">
                           </p-dropdown>
-                          <small class="text-red-500" *ngIf="row.get('handlerId')?.invalid && row.get('handlerId')?.touched">
-                            Handler is required
-                          </small>
                         </td>
-
-                        <!-- Employee ID -->
                         <td class="px-3 py-2">
                           <input type="text" formControlName="employeeCode" [readOnly]="true" [disabled]="true"
-                            placeholder="EMP-001"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none">
-                          <small class="text-red-500" *ngIf="row.get('employeeCode')?.invalid && row.get('employeeCode')?.touched">
-                            Employee ID is required
-                          </small>
                         </td>
-
-                        <!-- Contact -->
                         <td class="px-3 py-2">
                           <input type="tel" formControlName="contact" [readOnly]="true" [disabled]="true"
-                            placeholder="Contact"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none">
-                          <small class="text-red-500" *ngIf="row.get('contact')?.invalid && row.get('contact')?.touched">
-                            Valid 10-digit contact is required
-                          </small>
                         </td>
-
-                        <!-- Time From -->
                         <td class="px-3 py-2">
-                          <p-datePicker
-                            formControlName="timeFrom"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('timeFrom')?.invalid && row.get('timeFrom')?.touched }">
+                          <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
+                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
-                          <small class="text-red-500" *ngIf="row.get('timeFrom')?.invalid && row.get('timeFrom')?.touched">
-                            Time From is required
-                          </small>
                         </td>
-
-                        <!-- Time To -->
                         <td class="px-3 py-2">
-                          <p-datePicker
-                            formControlName="timeTo"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('timeTo')?.invalid && row.get('timeTo')?.touched }">
+                          <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
+                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
-                          <small class="text-red-500" *ngIf="row.get('timeTo')?.invalid && row.get('timeTo')?.touched">
-                            Time To is required
-                          </small>
                         </td>
-
-                        <!-- Location -->
                         <td class="px-3 py-2">
-                          <p-dropdown
-                            [options]="locationOptions"
-                            formControlName="location"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Select Location"
-                            [showClear]="true"
-                            [filter]="true"
-                            [appendTo]="'body'"
-                            [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                            styleClass="w-full min-w-[160px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('location')?.invalid && row.get('location')?.touched }">
+                          <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label" optionValue="value"
+                            placeholder="Select Location" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px]">
                           </p-dropdown>
-                          <small class="text-red-500" *ngIf="row.get('location')?.invalid && row.get('location')?.touched">
-                            Location is required
-                          </small>
                         </td>
-
-                        <!-- Actions -->
                         <td class="px-3 py-2 text-center">
-                          <button
-                            (click)="removeHandler(i)"
-                            type="button"
-                            class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
+                          <button (click)="removeHandler(i)" type="button"
+                            class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                             <i class="pi pi-trash text-sm"></i>
                           </button>
                         </td>
-
                       </tr>
                     </tbody>
                   </table>
-                </div><!-- /Own Handlers Table -->
-
-                <!-- Market: Handler Requirements Table -->
+                </div>
+                <!-- Market Handlers Table -->
                 <div *ngIf="handlerOwnershipType === 'Market' && handlers.length > 0" class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Handler Count<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Time From<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Time To<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Location<span class="text-red-500">*</span>
-                        </th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                       </tr>
                     </thead>
                     <tbody formArrayName="handlers">
-                      <tr
-                        *ngFor="let row of handlers.controls; let i = index"
-                        [formGroupName]="i"
+                      <tr *ngFor="let row of handlers.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
-
-                        <!-- Handler Count -->
                         <td class="px-3 py-2">
                           <input type="number" formControlName="handlerCount" placeholder="Count" min="1"
-                            [ngClass]="{ 'border-red-500': row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched }"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md
-                                   focus:ring-2 focus:ring-purple-500 outline-none">
-                          <small class="text-red-500" *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
-                            Count is required (min 1)
-                          </small>
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none">
                         </td>
-
-                        <!-- Time From -->
                         <td class="px-3 py-2">
-                          <p-datePicker
-                            formControlName="timeFrom"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('timeFrom')?.invalid && row.get('timeFrom')?.touched }">
+                          <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
+                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
-                          <small class="text-red-500" *ngIf="row.get('timeFrom')?.invalid && row.get('timeFrom')?.touched">
-                            Time From is required
-                          </small>
                         </td>
-
-                        <!-- Time To -->
                         <td class="px-3 py-2">
-                          <p-datePicker
-                            formControlName="timeTo"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('timeTo')?.invalid && row.get('timeTo')?.touched }">
+                          <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
+                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
-                          <small class="text-red-500" *ngIf="row.get('timeTo')?.invalid && row.get('timeTo')?.touched">
-                            Time To is required
-                          </small>
                         </td>
-
-                        <!-- Location -->
                         <td class="px-3 py-2">
-                          <p-dropdown
-                            [options]="locationOptions"
-                            formControlName="location"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Select Location"
-                            [showClear]="true"
-                            [filter]="true"
-                            [appendTo]="'body'"
-                            [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                            styleClass="w-full min-w-[160px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('location')?.invalid && row.get('location')?.touched }">
+                          <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label" optionValue="value"
+                            placeholder="Select Location" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px]">
                           </p-dropdown>
-                          <small class="text-red-500" *ngIf="row.get('location')?.invalid && row.get('location')?.touched">
-                            Location is required
-                          </small>
                         </td>
-
-                        <!-- Actions -->
                         <td class="px-3 py-2 text-center">
-                          <button
-                            (click)="removeHandler(i)"
-                            type="button"
-                            class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
+                          <button (click)="removeHandler(i)" type="button"
+                            class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                             <i class="pi pi-trash text-sm"></i>
                           </button>
                         </td>
-
                       </tr>
                     </tbody>
                   </table>
-                </div><!-- /Market Handlers Table -->
-
-                <!-- Market: Handler Suppliers Table -->
+                </div>
+                <!-- Market Handler Suppliers -->
                 <div *ngIf="handlerOwnershipType === 'Market'" class="p-4 pt-3">
                   <div class="bg-white shadow-sm border border-purple-100 overflow-hidden rounded-lg">
-
                     <div class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                       <div class="text-sm text-gray-700 font-semibold">
                         <i class="pi pi-building mr-2 text-purple-600"></i>
-                        <span *ngIf="handlerVendors.length === 0">
-                          No vendors available. Please check vendor configuration.
-                        </span>
-                        <span *ngIf="handlerVendors.length > 0">
-                          Handler Suppliers ({{ handlerVendors.length }})
-                        </span>
+                        <span *ngIf="handlerVendors.length === 0">No vendors available.</span>
+                        <span *ngIf="handlerVendors.length > 0">Handler Suppliers ({{ handlerVendors.length }})</span>
                       </div>
                     </div>
-
-                    <div *ngIf="handlerVendors.length === 0" class="flex flex-col items-center justify-center py-8 text-gray-400">
-                      <i class="pi pi-building text-5xl mb-3"></i>
-                      <p class="text-base">No vendors available</p>
-                    </div>
-
                     <div *ngIf="handlerVendors.length > 0" class="overflow-x-auto">
                       <table class="w-full">
                         <thead class="bg-purple-50 border-b-2 border-purple-200">
@@ -723,331 +482,148 @@
                           </tr>
                         </thead>
                         <tbody formArrayName="handlerVendors">
-                          <tr
-                            *ngFor="let row of handlerVendors.controls; let i = index"
-                            [formGroupName]="i"
+                          <tr *ngFor="let row of handlerVendors.controls; let i = index" [formGroupName]="i"
                             class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
-                            <td class="px-3 py-2">
-                              <input type="text" formControlName="vendorName" [readOnly]="true" [disabled]="true"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                            </td>
-                            <td class="px-3 py-2">
-                              <input type="text" formControlName="contactPersonName" [readOnly]="true" [disabled]="true"
-                                placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                            </td>
-                            <td class="px-3 py-2">
-                              <input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
-                                placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                            </td>
+                            <td class="px-3 py-2"><input type="text" formControlName="vendorName" [readOnly]="true" [disabled]="true"
+                              class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
+                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonName" [readOnly]="true" [disabled]="true"
+                              placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
+                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
+                              placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
                             <td class="px-3 py-2 text-center">
-                              <button
-                                *ngIf="!row.get('hasResponses')?.value"
-                                (click)="removeHandlerVendor(i)"
-                                type="button"
-                                class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
+                              <button *ngIf="!row.get('hasResponses')?.value" (click)="removeHandlerVendor(i)" type="button"
+                                class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                                 <i class="pi pi-trash text-sm"></i>
                               </button>
-                              <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">
-                                Bids Received
-                              </span>
+                              <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">Bids Received</span>
                             </td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
-
                   </div>
-                </div><!-- /Market Handler Suppliers -->
-
+                </div>
               </div>
             </div>
           </p-tabpanel>
 
-          <!-- ═══════════════════════════════════════════════════════════════ -->
-          <!--  Tab 2 – Equipment                                             -->
-          <!-- ═══════════════════════════════════════════════════════════════ -->
+          <!-- Equipment Tab -->
           <p-tabpanel value="2">
             <div class="p-0" [formGroup]="resourceAllocationForm">
               <div class="bg-white shadow-sm border border-orange-100 overflow-hidden">
-
-                <!-- Equipment Ownership Row -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4
-                            border-b border-orange-100 bg-orange-50">
-
-                  <!-- Ownership Type -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4 border-b border-orange-100 bg-orange-50">
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                      <i *ngIf="isEditableE" class="pi pi-lock ml-1 text-gray-400 text-xs" title="Locked in edit mode"></i>
+                      <i *ngIf="isEditableE" class="pi pi-lock ml-1 text-gray-400 text-xs"></i>
                     </label>
-                    <p-select
-                      [options]="ownershipOptions"
-                      formControlName="equipmentOwnershipType"
-                      placeholder="Select Ownership Type"
-                      optionLabel="label"
-                      optionValue="value"
-                      [showClear]="!isEditableE"
-                      [filter]="!isEditableE"
-                      [disabled]="isEditableE"
-                      [readonly]="isEditableE"
-                      appendTo="body"
-                      class="w-full"
+                    <p-select [options]="ownershipOptions" formControlName="equipmentOwnershipType" placeholder="Select Ownership Type"
+                      optionLabel="label" optionValue="value" [showClear]="!isEditableE" [filter]="!isEditableE"
+                      [disabled]="isEditableE" [readonly]="isEditableE" appendTo="body" class="w-full"
                       (onChange)="onEquipmentOwnershipTypeChange($event)">
                     </p-select>
-                    <div
-                      class="text-red-500 text-xs mt-1.5 min-h-[1rem]"
-                      *ngIf="resourceAllocationForm.get('equipmentOwnershipType')?.invalid
-                            && resourceAllocationForm.get('equipmentOwnershipType')?.touched">
-                      Ownership Type is required
-                    </div>
                   </div>
-
-                  <!-- Market: Asking Price -->
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Asking Price</label>
-                    <input
-                      type="number"
-                      formControlName="equipmentAskingPrice"
-                      placeholder="Enter asking price"
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
-                             focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none">
+                    <input type="number" formControlName="equipmentAskingPrice" placeholder="Enter asking price"
+                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none">
                   </div>
-
                   <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
-                      <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
-                      <p-datePicker
-                            formControlName="lastResponseDate"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            (onSelect)="onLasteResponseDateChange($event)"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            required="true"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': resourceAllocationForm.get('lastResponseDate')?.invalid && resourceAllocationForm.get('lastResponseDate')?.touched }">
-                          </p-datePicker>
-                    </div>
-
-                  <!-- Market: Remarks -->
+                    <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
+                    <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
+                      dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
+                      placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                    </p-datePicker>
+                  </div>
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
-                    <input
-                      type="text"
-                      formControlName="equipmentRemarks"
-                      placeholder="Enter remarks"
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
-                             focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none">
+                    <input type="text" formControlName="equipmentRemarks" placeholder="Enter remarks"
+                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none">
                   </div>
-
-                </div><!-- /Equipment Ownership Row -->
-
-                <!-- Add Equipment Button Bar -->
-                <div
-                  *ngIf="equipmentOwnershipType"
-                  class="flex justify-between items-center px-4 py-3 bg-orange-50 border-b border-orange-200">
-                  <div class="text-sm text-gray-600">
-                    <i *ngIf="equipments.length === 0" class="pi pi-info-circle mr-2"></i>
-                    <span *ngIf="equipments.length === 0">
-                      Add equipment for this trip. At least one equipment is required.
-                    </span>
-                  </div>
-                  <button
-                    (click)="addEquipment()"
-                    type="button"
-                    class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white
-                           rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm">
-                    <i class="pi pi-plus text-xs"></i>
-                    <span class="font-semibold">Add Equipment</span>
+                </div>
+                <div *ngIf="equipmentOwnershipType" class="flex justify-between items-center px-4 py-3 bg-orange-50 border-b border-orange-200">
+                  <span class="text-sm text-gray-600">
+                    <span *ngIf="equipments.length === 0">Add equipment for this trip.</span>
+                  </span>
+                  <button (click)="addEquipment()" type="button"
+                    class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm">
+                    <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Equipment</span>
                   </button>
                 </div>
-
-                <!-- Empty: No Ownership Selected -->
                 <div *ngIf="!equipmentOwnershipType" class="flex flex-col items-center justify-center py-8 text-gray-400">
                   <i class="pi pi-arrow-up text-4xl mb-3"></i>
                   <p class="text-base">Please select an Ownership Type above to proceed</p>
                 </div>
-
-                <!-- Empty: No Equipment Added -->
-                <div
-                  *ngIf="equipmentOwnershipType && equipments.length === 0"
-                  class="flex flex-col items-center justify-center py-10 text-gray-400">
+                <div *ngIf="equipmentOwnershipType && equipments.length === 0" class="flex flex-col items-center justify-center py-10 text-gray-400">
                   <i class="pi pi-cog text-5xl mb-4"></i>
                   <p class="text-lg">No equipment added yet</p>
-                  <p class="text-sm">Click "Add Equipment" to get started</p>
                 </div>
-
-                <!-- Shared Equipment Table (Own + Market share the same columns) -->
                 <div *ngIf="equipmentOwnershipType && equipments.length > 0" class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-orange-50 border-b-2 border-orange-200">
                       <tr>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Equipment Name<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Equipment Code<span *ngIf="equipmentOwnershipType === 'Own'" class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Quantity<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Time From<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Time To<span class="text-red-500">*</span>
-                        </th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
-                          Location<span class="text-red-500">*</span>
-                        </th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Equipment Name<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Equipment Code</th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Quantity<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                       </tr>
                     </thead>
                     <tbody formArrayName="equipments">
-                      <tr
-                        *ngFor="let row of equipments.controls; let i = index"
-                        [formGroupName]="i"
+                      <tr *ngFor="let row of equipments.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-orange-50 transition-colors">
-
-                        <!-- Equipment Name -->
                         <td class="px-3 py-2">
-                          <p-dropdown
-                            [options]="equipmentOptions"
-                            formControlName="equipmentId"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Select Equipment"
-                            [showClear]="true"
-                            [filter]="true"
-                            [appendTo]="'body'"
-                            [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                            styleClass="w-full min-w-[180px]"
-                            name="equipmentOptions_{{ i }}"
-                            (onChange)="onEquipmentChange($event, i)"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('equipmentId')?.invalid && row.get('equipmentId')?.touched }">
+                          <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" optionLabel="label" optionValue="value"
+                            placeholder="Select Equipment" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[180px]" (onChange)="onEquipmentChange($event, i)">
                           </p-dropdown>
-                          <small class="text-red-500" *ngIf="row.get('equipmentId')?.invalid && row.get('equipmentId')?.touched">
-                            Equipment is required
-                          </small>
                         </td>
-
-                        <!-- Equipment Code -->
                         <td class="px-3 py-2">
-                          <input type="text" formControlName="equipmentCode" placeholder="Equipment Code" readonly
-                            [ngClass]="{ 'border-red-500': row.get('equipmentCode')?.invalid && row.get('equipmentCode')?.touched }"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md
-                                   focus:ring-2 focus:ring-orange-500 outline-none">
-                          <small class="text-red-500" *ngIf="row.get('equipmentCode')?.invalid && row.get('equipmentCode')?.touched">
-                            Equipment Code is required
-                          </small>
+                          <input type="text" formControlName="equipmentCode" placeholder="Code" readonly
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none">
                         </td>
-
-                        <!-- Quantity -->
                         <td class="px-3 py-2">
                           <input type="number" formControlName="quantity" placeholder="Qty" min="1"
-                            [ngClass]="{ 'border-red-500': row.get('quantity')?.invalid && row.get('quantity')?.touched }"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md
-                                   focus:ring-2 focus:ring-orange-500 outline-none">
-                          <small class="text-red-500" *ngIf="row.get('quantity')?.invalid && row.get('quantity')?.touched">
-                            Quantity must be at least 1
-                          </small>
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none">
                         </td>
-
-                        <!-- Time From -->
                         <td class="px-3 py-2">
-                          <p-datePicker
-                            formControlName="timeFrom"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('timeFrom')?.invalid && row.get('timeFrom')?.touched }">
+                          <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
+                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
-                          <small class="text-red-500" *ngIf="row.get('timeFrom')?.invalid && row.get('timeFrom')?.touched">
-                            Time From is required
-                          </small>
                         </td>
-
-                        <!-- Time To -->
                         <td class="px-3 py-2">
-                          <p-datePicker
-                            formControlName="timeTo"
-                            [showTime]="true"
-                            [showSeconds]="false"
-                            dateFormat="dd/mm/yy"
-                            hourFormat="24"
-                            placeholder="Select Date & Time"
-                            appendTo="body"
-                            styleClass="w-full min-w-[180px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('timeTo')?.invalid && row.get('timeTo')?.touched }">
+                          <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
+                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
-                          <small class="text-red-500" *ngIf="row.get('timeTo')?.invalid && row.get('timeTo')?.touched">
-                            Time To is required
-                          </small>
                         </td>
-
-                        <!-- Location -->
                         <td class="px-3 py-2">
-                          <p-dropdown
-                            [options]="locationOptions"
-                            formControlName="location"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Select Location"
-                            [showClear]="true"
-                            [filter]="true"
-                            [appendTo]="'body'"
-                            [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                            styleClass="w-full min-w-[160px]"
-                            [ngClass]="{ 'ng-invalid ng-dirty': row.get('location')?.invalid && row.get('location')?.touched }">
+                          <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label" optionValue="value"
+                            placeholder="Select Location" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px]">
                           </p-dropdown>
-                          <small class="text-red-500" *ngIf="row.get('location')?.invalid && row.get('location')?.touched">
-                            Location is required
-                          </small>
                         </td>
-
-                        <!-- Actions -->
                         <td class="px-3 py-2 text-center">
-                          <button
-                            (click)="removeEquipment(i)"
-                            type="button"
-                            class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
+                          <button (click)="removeEquipment(i)" type="button"
+                            class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                             <i class="pi pi-trash text-sm"></i>
                           </button>
                         </td>
-
                       </tr>
                     </tbody>
                   </table>
-                </div><!-- /Equipment Table -->
-
-                <!-- Market: Equipment Suppliers Table -->
+                </div>
+                <!-- Market Equipment Suppliers -->
                 <div *ngIf="equipmentOwnershipType === 'Market'" class="p-4 pt-3">
                   <div class="bg-white shadow-sm border border-orange-100 overflow-hidden rounded-lg">
-
                     <div class="flex justify-between items-center px-4 py-3 bg-orange-50 border-b border-orange-200">
                       <div class="text-sm text-gray-700 font-semibold">
                         <i class="pi pi-building mr-2 text-orange-600"></i>
-                        <span *ngIf="equipmentVendors.length === 0">
-                          No vendors available. Please check vendor configuration.
-                        </span>
-                        <span *ngIf="equipmentVendors.length > 0">
-                          Equipment Suppliers ({{ equipmentVendors.length }})
-                        </span>
+                        <span *ngIf="equipmentVendors.length === 0">No vendors available.</span>
+                        <span *ngIf="equipmentVendors.length > 0">Equipment Suppliers ({{ equipmentVendors.length }})</span>
                       </div>
                     </div>
-
-                    <div *ngIf="equipmentVendors.length === 0" class="flex flex-col items-center justify-center py-8 text-gray-400">
-                      <i class="pi pi-building text-5xl mb-3"></i>
-                      <p class="text-base">No vendors available</p>
-                    </div>
-
                     <div *ngIf="equipmentVendors.length > 0" class="overflow-x-auto">
                       <table class="w-full">
                         <thead class="bg-orange-50 border-b-2 border-orange-200">
@@ -1059,44 +635,27 @@
                           </tr>
                         </thead>
                         <tbody formArrayName="equipmentVendors">
-                          <tr
-                            *ngFor="let row of equipmentVendors.controls; let i = index"
-                            [formGroupName]="i"
+                          <tr *ngFor="let row of equipmentVendors.controls; let i = index" [formGroupName]="i"
                             class="border-b border-gray-100 hover:bg-orange-50 transition-colors">
-                            <td class="px-3 py-2">
-                              <input type="text" formControlName="vendorName" [readOnly]="true" [disabled]="true"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                            </td>
-                            <td class="px-3 py-2">
-                              <input type="text" formControlName="contactPersonName" [readOnly]="true" [disabled]="true"
-                                placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                            </td>
-                            <td class="px-3 py-2">
-                              <input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
-                                placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                            </td>
+                            <td class="px-3 py-2"><input type="text" formControlName="vendorName" [readOnly]="true" [disabled]="true"
+                              class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
+                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonName" [readOnly]="true" [disabled]="true"
+                              placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
+                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
+                              placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
                             <td class="px-3 py-2 text-center">
-                              <button
-                                *ngIf="!row.get('hasResponses')?.value"
-                                (click)="removeEquipmentVendor(i)"
-                                type="button"
-                                class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
+                              <button *ngIf="!row.get('hasResponses')?.value" (click)="removeEquipmentVendor(i)" type="button"
+                                class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                                 <i class="pi pi-trash text-sm"></i>
                               </button>
-                              <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">
-                                Bids Received
-                              </span>
+                              <span *ngIf="row.get('hasResponses')?.value" class="text-xs text-orange-500 font-medium">Bids Received</span>
                             </td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
-
                   </div>
-                </div><!-- /Market Equipment Suppliers -->
-
+                </div>
               </div>
             </div>
           </p-tabpanel>
@@ -1107,37 +666,364 @@
     </div>
   </div>
 
-  <!-- Dialog Footer -->
   <ng-template pTemplate="footer">
     <div class="flex gap-2 justify-end p-1.5 bg-gray-50 border-t border-gray-200">
-
-      <p-button
-        *ngIf="vehicleOwnershipType !== 'Market'"
-        label="Allocate"
-        icon="pi pi-check"
-        styleClass="p-button-success shadow-md hover:shadow-lg transition-all duration-200"
-        class="px-3 py-1"
-        (onClick)="submitResourceAllocation()">
+      <p-button *ngIf="vehicleOwnershipType !== 'Market'" label="Allocate" icon="pi pi-check"
+        styleClass="p-button-success shadow-md" (onClick)="submitResourceAllocation()">
       </p-button>
-
-      <p-button
-        *ngIf="vehicleOwnershipType === 'Market'"
-        label="Send For Bidding"
-        icon="pi pi-check"
-        styleClass="p-button-success shadow-md hover:shadow-lg transition-all duration-200"
-        class="px-3 py-1"
-        (onClick)="submitForVendorAllocation()">
+      <p-button *ngIf="vehicleOwnershipType === 'Market'" label="Send For Bidding" icon="pi pi-check"
+        styleClass="p-button-success shadow-md" (onClick)="submitForVendorAllocation()">
       </p-button>
-
-      <p-button
-        label="Close"
-        icon="pi pi-times"
-        styleClass="p-button-secondary shadow-md hover:shadow-lg transition-all duration-200"
-        class="px-3 py-1"
-        (onClick)="closeAllocateResourceDialog()">
+      <p-button label="Close" icon="pi pi-times" styleClass="p-button-secondary shadow-md" (onClick)="closeAllocateResourceDialog()">
       </p-button>
-
     </div>
   </ng-template>
 
 </p-dialog>
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  View Bid Response Dialog                                                  -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<p-dialog
+  *ngIf="showBidResponseDialog"
+  [(visible)]="showBidResponseDialog"
+  [modal]="true"
+  [style]="{ width: '96vw', height: '92vh' }"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="false"
+  [baseZIndex]="200"
+  styleClass="brd-dialog"
+  (onHide)="closeBidResponseDialog()">
+
+  <ng-template pTemplate="header">
+    <div class="brd-header">
+      <div class="brd-header__left">
+        <span class="brd-header__title">Bid Response</span>
+        <span class="brd-header__divider">—</span>
+        <span class="brd-header__trip">{{ selectedTrip?.tripNumber || 'N/A' }}</span>
+      </div>
+      <div class="brd-header__tags" *ngIf="!bidSummaryLoading && bidSummaryData">
+        <span class="brd-tag" *ngIf="bidSummaryData.vehicle">Vehicle</span>
+        <span class="brd-tag" *ngIf="bidSummaryData.handler">Handler</span>
+        <span class="brd-tag" *ngIf="bidSummaryData.equipment">Equipment</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Body -->
+  <div class="brd-body">
+
+    <!-- Loading -->
+    <div *ngIf="bidSummaryLoading" class="brd-state-center">
+      <i class="pi pi-spin pi-spinner" style="font-size:1.4rem; color:#94a3b8;"></i>
+      <span class="brd-state-text">Loading bid responses…</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!bidSummaryLoading && bidSummaryError" class="brd-state-center brd-state-center--error">
+      <i class="pi pi-exclamation-circle" style="font-size:1.2rem;"></i>
+      <span>{{ bidSummaryError }}</span>
+    </div>
+
+    <!-- Main Content -->
+    <ng-container *ngIf="!bidSummaryLoading && !bidSummaryError && bidSummaryData">
+      <p-tabs value="0">
+        <p-tablist class="brd-tablist">
+          <p-tab value="0" *ngIf="bidSummaryData.vehicle">
+            <span class="brd-tab-item">
+              Vehicle
+              <span class="brd-tab-count">{{ getRespondedCount(bidSummaryData.vehicle?.vendors || []) }}/{{ bidSummaryData.vehicle?.vendors?.length || 0 }}</span>
+            </span>
+          </p-tab>
+          <p-tab value="1" *ngIf="bidSummaryData.handler">
+            <span class="brd-tab-item">
+              Handler
+              <span class="brd-tab-count">{{ bidSummaryData.handler?.details?.length || 0 }} rows</span>
+            </span>
+          </p-tab>
+          <p-tab value="2" *ngIf="bidSummaryData.equipment">
+            <span class="brd-tab-item">
+              Equipment
+              <span class="brd-tab-count">{{ bidSummaryData.equipment?.details?.length || 0 }} rows</span>
+            </span>
+          </p-tab>
+        </p-tablist>
+
+        <p-tabpanels class="brd-tabpanels">
+
+          <!-- ── VEHICLE TAB ── -->
+          <p-tabpanel value="0" *ngIf="bidSummaryData.vehicle">
+            <ng-container *ngTemplateOutlet="vehiclePanel; context: { $implicit: bidSummaryData.vehicle }"></ng-container>
+          </p-tabpanel>
+
+          <!-- ── HANDLER TAB ── -->
+          <p-tabpanel value="1" *ngIf="bidSummaryData.handler">
+            <ng-container *ngTemplateOutlet="detailPanel; context: {
+              data: bidSummaryData.handler,
+              type: 'handler',
+              selectionMap: selectedHandlerVendors
+            }"></ng-container>
+          </p-tabpanel>
+
+          <!-- ── EQUIPMENT TAB ── -->
+          <p-tabpanel value="2" *ngIf="bidSummaryData.equipment">
+            <ng-container *ngTemplateOutlet="detailPanel; context: {
+              data: bidSummaryData.equipment,
+              type: 'equipment',
+              selectionMap: selectedEquipmentVendors
+            }"></ng-container>
+          </p-tabpanel>
+
+        </p-tabpanels>
+      </p-tabs>
+    </ng-container>
+  </div>
+
+  <!-- Footer -->
+  <ng-template pTemplate="footer">
+    <div class="brd-footer">
+      <div class="brd-footer__summary">
+        <ng-container *ngIf="hasAnyBidSelection(); else noSelectionHint">
+          <span *ngIf="selectedVehicleVendor" class="brd-sel-chip">
+            <i class="pi pi-check-circle"></i> Vehicle selected
+          </span>
+          <span *ngIf="getSelectedCount(selectedHandlerVendors) > 0" class="brd-sel-chip">
+            <i class="pi pi-check-circle"></i> {{ getSelectedCount(selectedHandlerVendors) }} handler row(s)
+          </span>
+          <span *ngIf="getSelectedCount(selectedEquipmentVendors) > 0" class="brd-sel-chip">
+            <i class="pi pi-check-circle"></i> {{ getSelectedCount(selectedEquipmentVendors) }} equipment row(s)
+          </span>
+        </ng-container>
+        <ng-template #noSelectionHint>
+          <span class="brd-footer__hint">Select a vendor using the radio buttons in each tab.</span>
+        </ng-template>
+      </div>
+      <div class="brd-footer__actions">
+        <button class="brd-btn brd-btn--ghost" (click)="closeBidResponseDialog()">Cancel</button>
+        <button class="brd-btn brd-btn--primary" [disabled]="!hasAnyBidSelection()" (click)="confirmBidSelection()">
+          <i class="pi pi-check"></i> Confirm Selection
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  VEHICLE PANEL TEMPLATE                                                    -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<ng-template #vehiclePanel let-data>
+  <!-- Meta row -->
+  <div class="brd-meta-row">
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Bid Number</span>
+      <span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Asking Price</span>
+      <span class="brd-meta-value">₹{{ data.askingPrice | number }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Deadline</span>
+      <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Responded</span>
+      <span class="brd-meta-value">{{ getRespondedCount(data.vendors || []) }} of {{ data.vendors?.length || 0 }}</span>
+    </div>
+  </div>
+
+  <!-- No responses -->
+  <div *ngIf="getRespondedCount(data.vendors || []) === 0" class="brd-empty">
+    <i class="pi pi-inbox"></i>
+    <span>No vendor responses received yet.</span>
+  </div>
+
+  <!-- Vendor Table -->
+  <div *ngIf="getRespondedCount(data.vendors || []) > 0" class="brd-table-wrap">
+    <table class="brd-table">
+      <thead>
+        <tr>
+          <th style="width:40px;"></th>
+          <th>Vendor</th>
+          <th>Quoted Price</th>
+          <th>vs Asking</th>
+          <th>Ranking</th>
+          <th>Score</th>
+          <th>Remarks</th>
+          <th>Responded On</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let vendor of data.vendors">
+          <tr *ngIf="vendor.response !== null && vendor.interested"
+            class="brd-table__row"
+            [class.brd-table__row--selected]="selectedVehicleVendor === vendor.bidSupplierId"
+            (click)="selectedVehicleVendor = vendor.bidSupplierId">
+            <td>
+              <input type="radio" name="vehicle_radio"
+                [value]="vendor.bidSupplierId"
+                [(ngModel)]="selectedVehicleVendor"
+                class="brd-radio"/>
+            </td>
+            <td>
+              <div class="brd-vendor-name">{{ vendor.vendorName }}</div>
+              <div class="brd-vendor-code">{{ vendor.vendorCode }}</div>
+            </td>
+            <td class="brd-price">₹{{ vendor.response?.price | number }}</td>
+            <td>
+              <span class="brd-diff"
+                [class.brd-diff--over]="vendor.response?.price > data.askingPrice"
+                [class.brd-diff--under]="vendor.response?.price <= data.askingPrice">
+                <i class="pi" [ngClass]="vendor.response?.price > data.askingPrice ? 'pi-arrow-up' : 'pi-arrow-down'"></i>
+                {{ (((vendor.response?.price - data.askingPrice) / data.askingPrice) * 100) | number:'1.1-1' }}%
+              </span>
+            </td>
+            <td>
+              <span class="brd-rank" [ngClass]="getRankClass(vendor.response?.ranking)">
+                {{ vendor.response?.ranking || '—' }}
+              </span>
+            </td>
+            <td class="brd-score">#{{ vendor.response?.scoreRanking }}</td>
+            <td class="brd-remarks">{{ vendor.response?.remarks || '—' }}</td>
+            <td class="brd-date">{{ vendor.response?.responseDate | date:'dd MMM, HH:mm' }}</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Declined vendors -->
+  <div *ngIf="getDeclinedCount(data.vendors || []) > 0" class="brd-declined">
+    <span class="brd-declined__label">Not interested:</span>
+    <ng-container *ngFor="let vendor of data.vendors">
+      <span *ngIf="!vendor.interested || vendor.response === null" class="brd-declined__chip">
+        {{ vendor.vendorName }}
+      </span>
+    </ng-container>
+  </div>
+</ng-template>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  DETAIL PANEL TEMPLATE  (Handler / Equipment)                             -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<ng-template #detailPanel let-data="data" let-type="type" let-selectionMap="selectionMap">
+  <!-- Meta row -->
+  <div class="brd-meta-row">
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Bid Number</span>
+      <span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Asking Price</span>
+      <span class="brd-meta-value">₹{{ data.askingPrice | number }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Deadline</span>
+      <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Detail Rows</span>
+      <span class="brd-meta-value">{{ data.details?.length || 0 }}</span>
+    </div>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!data.details?.length" class="brd-empty">
+    <i class="pi pi-inbox"></i>
+    <span>No detail rows found.</span>
+  </div>
+
+  <!-- Matrix Table -->
+  <div *ngIf="data.details?.length" class="brd-table-wrap">
+    <table class="brd-table brd-table--matrix">
+      <thead>
+        <tr>
+          <!-- Fixed columns: Handler -->
+          <ng-container *ngIf="type === 'handler'">
+            <th class="brd-th--sticky">Location</th>
+            <th>Count</th>
+            <th>From</th>
+            <th>To</th>
+          </ng-container>
+          <!-- Fixed columns: Equipment -->
+          <ng-container *ngIf="type === 'equipment'">
+            <th class="brd-th--sticky">Equipment</th>
+            <th>Code</th>
+            <th>Qty</th>
+            <th>Location</th>
+            <th>From</th>
+            <th>To</th>
+          </ng-container>
+          <!-- Dynamic vendor columns -->
+          <th *ngFor="let vendor of getRespondingVendors(data.details)" class="brd-th--vendor">
+            <div class="brd-vendor-th-name">{{ vendor.vendorName }}</div>
+            <div class="brd-vendor-th-code">{{ vendor.vendorCode }}</div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let detail of data.details; let di = index"
+          class="brd-table__row"
+          [class.brd-table__row--has-selection]="hasDetailSelection(selectionMap, detail.detailId)">
+
+          <!-- Handler fixed cells -->
+          <ng-container *ngIf="type === 'handler'">
+            <td class="brd-td--sticky">{{ detail.location }}</td>
+            <td class="brd-td--center">{{ detail.handlerCount }}</td>
+            <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
+            <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>
+          </ng-container>
+
+          <!-- Equipment fixed cells -->
+          <ng-container *ngIf="type === 'equipment'">
+            <td class="brd-td--sticky">
+              <div class="brd-equip-name">{{ detail.equipmentName }}</div>
+            </td>
+            <td><code class="brd-code">{{ detail.equipmentCode }}</code></td>
+            <td class="brd-td--center">{{ detail.quantity }}</td>
+            <td>{{ detail.location }}</td>
+            <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
+            <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>
+          </ng-container>
+
+          <!-- Dynamic vendor response cells -->
+          <td *ngFor="let vendor of getRespondingVendors(data.details)"
+            class="brd-td--response"
+            [class.brd-td--selected]="isVendorSelectedForDetail(selectionMap, detail.detailId, getVendorForDetail(detail, vendor.vendorId)?.bidSupplierId)">
+
+            <ng-container *ngIf="getVendorForDetail(detail, vendor.vendorId) as vd">
+              <!-- Has response -->
+              <div *ngIf="vd.response !== null; else declined"
+                class="brd-resp-cell"
+                [class.brd-resp-cell--active]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
+                (click)="selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)">
+                <div class="brd-resp-cell__top">
+                  <input type="radio"
+                    [name]="type + '_radio_' + di"
+                    [value]="vd.bidSupplierId"
+                    [checked]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
+                    (change)="selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)"
+                    class="brd-radio"/>
+                  <span class="brd-rank brd-rank--sm" [ngClass]="getRankClass(vd.response?.ranking)">
+                    {{ vd.response?.ranking }}
+                  </span>
+                </div>
+                <div class="brd-resp-price">₹{{ vd.response?.price | number }}</div>
+                <div class="brd-resp-remarks" *ngIf="vd.response?.remarks">{{ vd.response.remarks }}</div>
+              </div>
+
+              <!-- Declined / no response -->
+              <ng-template #declined>
+                <div class="brd-resp-nil">
+                  <span>{{ vd.interested === false ? 'Declined' : 'Pending' }}</span>
+                </div>
+              </ng-template>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-template>
