@@ -679,7 +679,7 @@ export class TransportRouteFormComponent implements OnInit {
     // Fetch transport modes from API with sorting
     this.http.post<any>(
       environment.baseUrl + 'quick/search-generalCode',
-      { filters: { codeType: 'TransportModeId' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'TransportMode' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
         this.transportModes = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));

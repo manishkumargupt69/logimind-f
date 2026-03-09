@@ -212,7 +212,7 @@ export class WorkEngineFormComponent implements OnInit {
 
   loadLevelOptions() {
     const url = environment.baseUrl + 'quick/search-generalCode';
-    const payload = { filters: { codeType: 'Level' }, sortBy: 'codeValue', sortOrder: 'asc' };
+    const payload = { filters: { codeType: 'WorkFlowLevel' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
         this.levelOptions = res?.data?.data || [];
