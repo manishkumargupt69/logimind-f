@@ -6,19 +6,21 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
+import { repeat, Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'; // Add this import
-import { DialogModule } from 'primeng/dialog'; // Add this import
-import { DropdownModule } from 'primeng/dropdown'; // Add this import
-import { ButtonModule } from 'primeng/button'; // Add this import
-import { CommonModule } from '@angular/common'; // Add this import
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { DropdownModule } from 'primeng/dropdown';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
 import { Textarea } from 'primeng/inputtextarea';
+import { CheckboxModule } from 'primeng/checkbox';
 import { environment } from 'src/environment/environment';
 import { OrgService } from '../../org/org.service';
 import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
+import { InputTextModule } from 'primeng/inputtext';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -30,9 +32,11 @@ import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/qui
     DialogModule,
     DropdownModule,
     Textarea,
+    InputTextModule,
     ButtonModule,
     ReactiveFormsModule,
     QuickFilterComponent,
+    CheckboxModule,
     CommonModule
   ],
   templateUrl: './assigned-ticket.component.html',
@@ -51,7 +55,7 @@ export class AssignedTicketComponent {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private fb = inject(FormBuilder); // Add this
+  private fb = inject(FormBuilder);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -60,7 +64,7 @@ export class AssignedTicketComponent {
   updateStatus = true;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -79,50 +83,64 @@ export class AssignedTicketComponent {
       headerCheckbox: true
     }
   };
+
   showStatusDialog = false;
   statusOptions: any[] = [];
   userOptions: any[] = [];
   statusForm: FormGroup;
   selectedTicket: any = null;
   endpoints = {
-    quickCode: 'quick/search-generalCode'
+    quickCode: 'quick/search-generalCode',
+    user: 'users/search-user'
   };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
 
   constructor() {
-    // Initialize the form
     this.statusForm = this.fb.group({
       statusId: [null, Validators.required],
       assignedToId: [null],
-      remarks: ['', Validators.required]
+      remarks: ['', Validators.required],
+      RCA: [''],
+      solutionProvide: [''],
+      repeat: [false]
     });
   }
 
-    private buildFilterOptionsFromResponse(data: any[]): void {
-    if (this.statusFilterOptions.length > 1) return;
-    const seen = new Set<string>();
-    const options: QuickFilterOption[] = [{ label: 'All', value: null }];
-
-    data.forEach(ticket => {
-      const id: string = ticket.statusId;
-      const label: string = ticket.status?.codeValue;
-      if (id && label && !seen.has(id)) {
-        seen.add(id);
-        options.push({ label, value: id });
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
 
-    this.statusFilterOptions = options;
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+  }
+
+  private buildFilterOptionsFromStatusSummary(byStatus: any[], total: number): void {
+    this.statusFilterOptions = [
+      { label: `All (${total})`, value: null },
+      ...byStatus.map((s: any) => ({
+        label: `${s.statusName} (${s.count})`,
+        value: s.statusId
+      }))
+    ];
   }
 
   onStatusFilterChange(statusId: string | null): void {
     this.activeStatusFilter = statusId;
+    this.lastPayload = { ...this.lastPayload, page: 1 };
     this.getData(this.lastPayload);
   }
 
   buildPayload(extra = {}) {
-    // Base payload structure
     const userDataStr = localStorage.getItem('userData');
     const userData = userDataStr ? JSON.parse(userDataStr) : null;
     const userId = userData?.id;
@@ -146,6 +164,7 @@ export class AssignedTicketComponent {
         priority: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
         appEnvironment: { select: { codeValue: true } },
+        department: { select: { nameCode: true } },
         history: {
           include: {
             changedByUser: { select: { nameCode: true } }
@@ -167,23 +186,6 @@ export class AssignedTicketComponent {
     return this.processService.getSupportTicket(finalPayload);
   };
 
-  ngOnInit(): void {
-    this.route.queryParams.subscribe((params: any) => {
-      if (params['moduleName'] && params['componentName']) {
-        this.moduleName = params['moduleName'];
-        this.componentName = params['componentName'];
-        sessionStorage.setItem('currentModule', this.moduleName);
-        sessionStorage.setItem('currentComponent', this.componentName);
-      } else {
-        this.moduleName = sessionStorage.getItem('currentModule') || '';
-        this.componentName = sessionStorage.getItem('currentComponent') || '';
-      }
-    });
-
-    this.getData(this.lastPayload);
-    this.setToolbarPermissions();
-  }
-
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -192,23 +194,31 @@ export class AssignedTicketComponent {
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
-    this.updateStatus = permissions.includes('write')
+    this.updateStatus = permissions.includes('write');
   }
 
   getData(payload: any) {
     this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-      const data: any[] = response?.data?.data || [];
-      this.rowData = data;
-      this.totalItems = response?.data?.totalRecords || 0;
-      this.buildFilterOptionsFromResponse(data);
+      const innerData = response?.data?.data;
+      this.rowData = innerData?.data || [];
+      this.totalItems = innerData?.totalRecords || 0;
+
+      if (this.activeStatusFilter === null && this.statusFilterOptions.length <= 1) {
+        const byStatus = response?.data?.statusSummary?.byStatus || [];
+        const total = response?.data?.statusSummary?.total || 0;
+        if (byStatus.length > 0) {
+          this.buildFilterOptionsFromStatusSummary(byStatus, total);
+        }
+      }
     });
   }
 
   viewData(row: any) {
     if (!row) {
       this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
+        const innerData = response?.data?.data;
+        this.rowData = innerData?.data || [];
+        this.totalItems = innerData?.totalRecords || 0;
       });
       return;
     }
@@ -221,7 +231,6 @@ export class AssignedTicketComponent {
     });
   }
 
-  // New function to load status options
   loadStatusOptions(currentStatusId?: any): void {
     this.processService.getStatus({
       include: {
@@ -257,11 +266,27 @@ export class AssignedTicketComponent {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({}).subscribe((res: any) => {
+    this.orgService.getUser({
+      filters: {
+        departmentId: { equals: this.selectedTicket?.departmentId }
+      }
+    }).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((user: any) => ({
         label: user.nameCode,
         value: user.id
       }));
+    });
+  }
+
+  onUserDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
+    this.commonfunctionservice.typeaheadDropdown(
+      endpoint, searchTerm, 'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc', filters: { departmentId: { equals: this.selectedTicket?.departmentId } } }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.userOptions = arr.map((s: any) => ({ value: s.id, label: s.nameCode }));
     });
   }
 
@@ -282,34 +307,30 @@ export class AssignedTicketComponent {
     });
   }
 
-  // New function to open status update dialog
   openStatusUpdateDialog(row: any): void {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to update status.');
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
-
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.openSnackBar('You are not allowed to update this record.');
       return;
     }
-
     this.selectedTicket = selected;
     this.loadStatusOptions(selected.statusId);
     this.loadUserOptions();
-    // Pre-fill the status from selected row
     this.statusForm.patchValue({
       statusId: selected.statusId || null,
       assignedToId: selected.assignedToId || null,
-      remarks: ''
+      remarks: '',
+      RCA: selected.RCA || '',
+      solutionProvide: selected.solutionProvide || '',
+      repeat: selected.repeat || false
     });
-
     this.showStatusDialog = true;
   }
 
-  // Update the submitStatusUpdate function
   submitStatusUpdate(): void {
     if (this.statusForm.invalid) {
       this.utilityService.openSnackBar('Please fill all required fields.');
@@ -321,24 +342,29 @@ export class AssignedTicketComponent {
     const dataObject = {
       statusId: formValue.statusId,
       assignedToId: formValue.assignedToId,
-      remarks: formValue.remarks
-    }
+      remarks: formValue.remarks,
+      RCA: formValue.RCA,
+      solutionProvide: formValue.solutionProvide,
+      repeat: formValue.repeat
+    };
     formData.append('data', JSON.stringify(dataObject));
 
     this.processService.updateSupportTicket(ticketId, formData).subscribe({
-      next: (response) => {
-        this.utilityService.openSnackBar('Status updated successfully');
+      next: (res: any) => {
+        this.utilityService.openSnackBar(res?.message);
         this.closeStatusDialog();
+        this.activeStatusFilter = null;
+        this.statusFilterOptions = [{ label: 'All', value: null }];
+        this.lastPayload = { ...this.lastPayload, page: 1 };
+
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.openSnackBar('Failed to update status');
-        console.error('Error updating status:', error);
+        this.utilityService.openSnackBar(error?.message);
       }
     });
   }
 
-  // New function to close dialog
   closeStatusDialog(): void {
     this.showStatusDialog = false;
     this.statusForm.reset();
