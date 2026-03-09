@@ -14,11 +14,12 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-event-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule,UiLabelPipe, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-event-form.component.html',
   styleUrl: './sub-event-form.component.scss'
 })
@@ -97,6 +98,7 @@ export class SubEventFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
+  private uiLabelPipe = inject(UiLabelPipe);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
     private partyService = inject(PartyService);
@@ -241,7 +243,9 @@ export class SubEventFormComponent {
     if (this.selectedServiceSubServices.length > 0) {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subEventNameId) {
-        this.utilityService.openSnackBar('Please select a sub event in the current row before adding a new one.');
+        this.utilityService.openSnackBar(
+          this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
+        );
         return;
       }
     }
@@ -259,13 +263,17 @@ export class SubEventFormComponent {
 
   saveSubServiceEdit(sub: any) {
     if (!sub.subEventNameId) {
-      this.utilityService.openSnackBar('Please select a sub event.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event.')
+      );
       return;
     }
     // Check for duplicate subEventNameId in other rows
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subEventNameId === sub.subEventNameId);
     if (isDuplicate) {
-      this.utilityService.openSnackBar('Duplicate sub event is not allowed.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
+      );
       return;
     }
     if (!sub.id) {
@@ -280,7 +288,7 @@ export class SubEventFormComponent {
         }
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar('Sub event added successfully');
+        this.utilityService.openSnackBar(response?.message);
       });
     } else {
       // Existing sub event, call update API
@@ -288,10 +296,10 @@ export class SubEventFormComponent {
         subEventNameId: sub.subEventNameId,
         eventId: this.model.eventId
       };
-      this.partyService.updateSubEvent(sub.id, payload).subscribe(() => {
+      this.partyService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar('Sub event updated successfully');
+        this.utilityService.openSnackBar(response?.message);
       });
     }
   }
@@ -312,9 +320,9 @@ export class SubEventFormComponent {
 
   deleteSubServiceRow(sub: any) {
     if (sub.id) {
-      this.partyService.deleteSubEvent([sub.id]).subscribe(() => {
+      this.partyService.deleteSubEvent([sub.id]).subscribe((response: any) => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
-        this.utilityService.openSnackBar('Sub event deleted successfully');
+        this.utilityService.openSnackBar(response?.message);
       });
     } else {
       this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
@@ -322,7 +330,7 @@ export class SubEventFormComponent {
     }
   }
   loadSubEventOptions() {
-    const payload = {
+    const payload = { 
       filters: { codeType: 'SubEventName' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
@@ -390,14 +398,14 @@ export class SubEventFormComponent {
       description: this.newServiceDescription
     };
     this.http.post(url, payload).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.closeAddServiceDialog();
         this.errorMessage = '';
-        this.utilityService.openSnackBar('service added successfully ');
+        this.utilityService.openSnackBar(response?.message);
         this.loadServiceOptions(); // Reload the service options so the new service appears
       },
       error: (err) => {
-        this.errorMessage = err?.error?.message || 'Failed to add service.';
+        this.errorMessage = err?.message;
       }
     });
   }

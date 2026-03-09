@@ -8,6 +8,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { ConfigService } from '../config.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-charge-hierarchy',
@@ -19,7 +20,8 @@ import { UtilityService } from '@/layout/service/utility.service';
     DropdownModule,
     TableModule,
     ButtonModule,
-    InputNumberModule
+    InputNumberModule,
+    UiLabelPipe
   ],
   templateUrl: './charge-hierarchy.component.html',
   styleUrl: './charge-hierarchy.component.scss'
@@ -35,6 +37,7 @@ export class ChargeHierarchyComponent implements OnInit {
     private quickService: QuickCodeService,
     private configService: ConfigService,
     private utilityService: UtilityService,
+    private uiLabelPipe: UiLabelPipe
   ) {
     this.hierarchyForm = this.fb.group({
       rows: this.fb.array([])
@@ -80,7 +83,7 @@ export class ChargeHierarchyComponent implements OnInit {
       },
       error: (error: any) => {
         this.isLoading = false;
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.openSnackBar(error?.message);
       }
     });
   }
@@ -93,7 +96,9 @@ export class ChargeHierarchyComponent implements OnInit {
     // Check if the selected geo is already present in the rows
     const alreadyExists = this.rows.controls.some(row => row.get('hierarchy')?.value === selectedValue);
     if (alreadyExists) {
-      this.utilityService.openSnackBar('Duplicate geography types found in the request. Each geography type can only appear once.');
+      this.utilityService.openSnackBar(
+          this.uiLabelPipe.transform('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
+      );
       // Clear dropdown immediately after selection
       setTimeout(() => {
         this.selectedGeo = null;
@@ -131,7 +136,9 @@ export class ChargeHierarchyComponent implements OnInit {
 
   onSubmit() {
     if (this.hierarchyForm.invalid) {
-      this.utilityService.openSnackBar('Please fix validation errors before submitting');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.')
+      );
       return;
     }
 
@@ -146,7 +153,7 @@ export class ChargeHierarchyComponent implements OnInit {
         this.loadExistingHierarchy();
       },
       error: (error: any) => {
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.openSnackBar(error?.message);
       }
     });
   }
