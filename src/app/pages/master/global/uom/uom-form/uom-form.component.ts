@@ -137,7 +137,7 @@ export class UomFormComponent {
 
   loadTypeOptions() {
     this.quickService.getQuickCode({
-      filters: { codeType: 'UOM Type' },
+      filters: { codeType: 'UOMType' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.typeOptions = (res?.data?.data || []).map((item: any) => ({
@@ -154,7 +154,7 @@ export class UomFormComponent {
       endpoint,
       searchTerm,
       'codeValue',
-      { filters: { codeType: 'UOM Type' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'UOMType' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.typeOptions = arr.map((s: any) => ({

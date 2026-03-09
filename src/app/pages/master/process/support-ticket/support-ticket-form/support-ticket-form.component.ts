@@ -552,7 +552,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   loadPriorityOptions(): void {
     this.quickService.getQuickCode({
-      filters: { codeType: 'SupportTicketPriority' },
+      filters: { codeType: 'Priority' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
@@ -672,7 +672,7 @@ export class SupportTicketFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filters: { codeType: 'SupportTicketPriority' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'Priority' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.priorityOptions = arr.map((s: any) => ({
