@@ -473,7 +473,7 @@ export class JobMasterEditComponent implements OnInit {
             page: 1,
             sortBy: "codeValue", sortOrder: "asc",
             select: { id: true, codeType: true, codeValue: true },
-            filters: { codeType: 'Purpose' }
+            filters: { codeType: 'ItemPurpose' }
 
         };
         if (searchTerm && searchTerm?.length < 2) {
