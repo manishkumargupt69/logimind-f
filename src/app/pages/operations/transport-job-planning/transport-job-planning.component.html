@@ -155,6 +155,25 @@
                   </div>
 
                   <div class="form-field">
+                    <label for="startDate">Start Date<span class="required">*</span></label>
+                    <p-datePicker
+                      formControlName="startDate"
+                      [showTime]="true"
+                      [showSeconds]="false"
+                      dateFormat="dd/mm/yy"
+                      hourFormat="24"
+                      placeholder="Select Date & Time"
+                      required="true"
+                      appendTo="body"
+                      styleClass="w-full min-w-[180px]"
+                      [ngClass]="{ 'ng-invalid ng-dirty': hubLoadingForm.get('startDate')?.invalid && hubLoadingForm.get('startDate')?.touched }">
+                    </p-datePicker>
+                    <div class="error-message" *ngIf="hubLoadingForm.get('startDate')?.invalid && hubLoadingForm.get('startDate')?.touched">
+                      Start Date is required
+                    </div>
+                  </div>
+
+                  <div class="form-field">
                     <label for="jobName">Job Name<span *ngIf="false" class="required">*</span></label>
                     <p-select 
                       id="jobName" 
