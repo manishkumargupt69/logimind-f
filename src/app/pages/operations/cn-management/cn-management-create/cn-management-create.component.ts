@@ -2878,7 +2878,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'ArticleCategory' }
+      filters: { codeType: 'HHGArticleType' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -2908,7 +2908,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'ArticleLocation' }
+      filters: { codeType: 'HHGArticleLocation' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };

@@ -3535,7 +3535,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'HHGArticleType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
@@ -3578,7 +3578,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleLocation' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'HHGArticleLocation' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -3640,7 +3640,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'ArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'HHGArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -4338,7 +4338,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
                 payload: {
-                  filters: { codeType: 'Purpose' },
+                  filters: { codeType: 'ItemPurpose' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -4569,7 +4569,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
                 payload: {
-                  filters: { codeType: 'WorkGroup' },
+                  filters: { codeType: 'ItemWorkGroup' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -4593,7 +4593,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
                 payload: {
-                  filters: { codeType: 'WorkSubGroup' },
+                  filters: { codeType: 'ItemWorkSubGroup' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -5199,7 +5199,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Material Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'ItemMaterialType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -5788,47 +5788,51 @@ export class MasterFieldConfigService {
     if (master === 'oem') {
       return [
         {
-          name: 'name',
-          label: 'label.name',
-          placeholder: 'e.g., Honda Motors',
-          colClass: 'col-span-3',
-          config: {
-            type: 'text',
-            editable: true,
-            required: true,
-            validations: {
+          group: 'group.basicInformation',
+          fields: [{
+            name: 'name',
+            label: 'label.name',
+            placeholder: 'e.g., Honda Motors',
+            colClass: 'col-span-3',
+            config: {
+              type: 'text',
+              editable: true,
               required: true,
-              pattern: '^[A-Za-z\\s]+$'
+              validations: {
+                required: true,
+                pattern: '^[A-Za-z\\s]+$'
+              },
+              errorMessages: {
+                required: 'OEM name is required',
+                pattern: 'OEM name can only contain letters and spaces'
+              }
             },
-            errorMessages: {
-              required: 'OEM name is required',
-              pattern: 'OEM name can only contain letters and spaces'
-            }
+            transformType: 'capitalize',
           },
-          transformType: 'capitalize',
-        },
-        {
-          name: 'productId',
-          label: 'label.product',
-          colClass: 'col-span-3',
-          config: {
-            type: 'select',
-            editable: true,
-            validations: {
-              required: true
+          {
+            name: 'productId',
+            label: 'label.product',
+            colClass: 'col-span-3',
+            config: {
+              type: 'select',
+              editable: true,
+              validations: {
+                required: true
+              },
+              errorMessages: {
+                required: 'Product is required'
+              }
             },
-            errorMessages: {
-              required: 'Product is required'
-            }
-          },
-          placeholder: 'Select Product',
-          options: {
-            type: 'dynamic',
-            endpoint: 'itemGroup/search-itemGroup',
-            payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-            optionLabel: 'nameCode',
-            optionValue: 'id'
-          },
+            placeholder: 'Select Product',
+            options: {
+              type: 'dynamic',
+              endpoint: 'itemGroup/search-itemGroup',
+              payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+              optionLabel: 'nameCode',
+              optionValue: 'id'
+            },
+          }
+          ]
         }
       ]
     }
@@ -7677,7 +7681,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'Address Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                        payload: { filters: { codeType: 'AddressType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                         optionLabel: 'codeValue',
                         optionValue: 'id'
                       }
@@ -9026,7 +9030,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         payload: {
-                          filters: { codeType: 'BankName' },
+                          filters: { codeType: 'Bank' },
                           sortBy: 'codeValue',
                           sortOrder: 'asc'
                         },
@@ -10998,7 +11002,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Vehicle Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'VehicleType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -11613,7 +11617,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Employment Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'EmploymentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -11846,10 +11850,12 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Company',
-              showWhen: { field: 'ownershipTypeId',
-    value: 'Own',  // Now you can use the label instead of ID
-    matchByLabel: true} // Show when ownership type is own 
-            },            
+              showWhen: {
+                field: 'ownershipTypeId',
+                value: 'Own',  // Now you can use the label instead of ID
+                matchByLabel: true
+              } // Show when ownership type is own 
+            },
             {
               name: 'ownerName',
               label: 'label.ownerName',
@@ -11925,7 +11931,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Segment' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'VehicleSegment' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
@@ -14567,7 +14573,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Level',
               options: {
                 type: 'dynamic',
-                payload: { filters: { codeType: 'Level' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'WorkFlowLevel' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 endpoint: 'quick/search-generalCode',
                 optionLabel: 'codeValue',
                 optionValue: 'id'
@@ -14925,7 +14931,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Payment Mode',
               options: {
                 payload: {
-                  filters: { codeType: 'Payment Mode' },
+                  filters: { codeType: 'PaymentMode' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -14952,7 +14958,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Delivery Mode',
               options: {
                 payload: {
-                  filters: { codeType: 'Delivery Mode' },
+                  filters: { codeType: 'PODeliveryMode' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -14979,7 +14985,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select PO Payment Status',
               options: {
                 payload: {
-                  filters: { codeType: 'PO Payment Status' },
+                  filters: { codeType: 'PaymentStatus' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -16280,7 +16286,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Designation' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'EMPDesignation' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -16385,7 +16391,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'codeValue',
                     sortOrder: 'asc',
-                    filters: { codeType: 'Fuel Type' }
+                    filters: { codeType: 'FuelType' }
                   }
                 }
               },
@@ -16896,7 +16902,7 @@ export class MasterFieldConfigService {
                 payload: {
                   sortBy: 'codeValue',
                   sortOrder: 'asc',
-                  filters: { codeType: 'TransportModeId' }
+                  filters: { codeType: 'TransportMode' }
                 }
               }
             },
@@ -16953,7 +16959,7 @@ export class MasterFieldConfigService {
                 payload: {
                   sortBy: 'codeValue',
                   sortOrder: 'asc',
-                  filters: { codeType: 'Schedule Type' }
+                  filters: { codeType: 'ScheduleType' }
                 }
               }
             },
