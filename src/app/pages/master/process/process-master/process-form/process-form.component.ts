@@ -13,11 +13,12 @@ import { ProcessService } from '../../process.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-process-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, UiLabelPipe],
   templateUrl: './process-form.component.html',
   styleUrl: './process-form.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -91,23 +92,23 @@ export class ProcessFormComponent {
       };
       if (id) {
         this.processService.updateProcess(id, data).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Process updated successfully');
+          next: (response: any) => {
+            this.utilityService.openSnackBar(response?.message);
             this.router.navigate(['/master/process/process']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
+            const errorMessage = err?.message;
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
         this.processService.addProcess(data).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Process added successfully');
+          next: (response: any) => {
+            this.utilityService.openSnackBar(response?.message);
             this.router.navigate(['/master/process/process']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
+            const errorMessage = err?.message;
             this.utilityService.openSnackBar(errorMessage);
           }
         });
