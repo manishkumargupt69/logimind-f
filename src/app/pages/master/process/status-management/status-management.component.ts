@@ -16,12 +16,12 @@ import { CommonModule } from '@angular/common';
 import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { environment } from 'src/environment/environment';
 import { MultiSelect } from "primeng/multiselect";
-import {DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS} from '@/apiEndPoint'
+import { DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint'
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-status-management',
   standalone: true,
-  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -30,8 +30,9 @@ import {DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOI
     DropdownModule,
     FormsModule,
     CommonModule,
-    MultiSelect
-],
+    MultiSelect,
+    UiLabelPipe
+  ],
   templateUrl: './status-management.component.html',
   styleUrl: './status-management.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -45,7 +46,8 @@ export class StatusManagementComponent {
   private commonFunctionService = inject(CommonFunctionService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -66,12 +68,12 @@ export class StatusManagementComponent {
   showUpsertStatusDialog = false;
   readOnlyStatus = false;
   upsertStatusData = {
-    id:null,
+    id: null,
     docTypeId: null,
     currentStatusId: null,
     nextStatusIds: []
   };
-  statusType:string='';
+  statusType: string = '';
   allStatusOptions: any[] = [];
   currentStatusOptions: any[] = [];
   nextStatusOptions: any[] = [];
@@ -179,12 +181,16 @@ export class StatusManagementComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.router.navigate(['/master/process/status-management/status-management-form'], {
@@ -219,23 +225,28 @@ export class StatusManagementComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} status(es)?`,
-      header: 'Delete Confirmation',
+      message: this.uiLabelPipe.transform(
+        'dialog.deleteConfirmMessage',
+        `Are you sure you want to delete ${idArray.length} status(es)?`
+      ),
+      header: this.uiLabelPipe.transform('dialog.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteStatus(idArray).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Status(es) deleted successfully.');
+            this.utilityService.openSnackBar(res?.data?.message || res?.message);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting status(es).');
+            this.utilityService.openSnackBar(err?.error?.message);
           }
         });
       }
@@ -267,7 +278,7 @@ export class StatusManagementComponent {
         label: item.codeValue,
         value: item.id
       }));
-      if(this.showUpsertStatusDialog && this.upsertStatusData.docTypeId){
+      if (this.showUpsertStatusDialog && this.upsertStatusData.docTypeId) {
         this.fetchDoctypelink(this.upsertStatusData.docTypeId);
       }
     });
@@ -299,7 +310,9 @@ export class StatusManagementComponent {
   submitDocumentStatus() {
     // Validate inputs
     if (!this.documentStatusData.statusType || !this.documentStatusData.docTypeId) {
-      this.utilityService.openSnackBar('Please fill in all fields.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.fillAllFields', 'Please fill in all fields.')
+      );
       return;
     }
 
@@ -312,7 +325,7 @@ export class StatusManagementComponent {
     // Call addStatus API
     this.processService.addDocStatus(payload).subscribe({
       next: (response) => {
-        this.utilityService.openSnackBar('Data Create Successfully');
+        this.utilityService.openSnackBar(response?.data?.message);
         this.closeDocumentStatusDialog();
         // Optionally refresh the data
         this.getData(this.lastPayload);
@@ -356,13 +369,13 @@ export class StatusManagementComponent {
       }));
     });
   }
-  
+
   // Open Document Status Dialog
   addStatus() {
     this.readOnlyStatus = false;
     this.showUpsertStatusDialog = true;
     this.upsertStatusData = {
-      id:null,
+      id: null,
       docTypeId: null,
       currentStatusId: null,
       nextStatusIds: []
@@ -373,103 +386,111 @@ export class StatusManagementComponent {
   editStatus(row: any) {
     this.readOnlyStatus = false;
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.showUpsertStatusDialog = true;
     this.upsertStatusData = {
-      id:selected.id,
+      id: selected.id,
       docTypeId: selected.docTypeId,
       currentStatusId: selected.currentStatusId,
-      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId)|| []
+      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId) || []
     };
     this.loadDocumentOptions();
   }
 
   viewStatus(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToView', 'You are not allowed to view this record.')
+      );
       return;
     }
     this.showUpsertStatusDialog = true;
     this.readOnlyStatus = true;
     this.upsertStatusData = {
-      id:selected.id,
+      id: selected.id,
       docTypeId: selected.docTypeId,
       currentStatusId: selected.currentStatusId,
-      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId)|| []
+      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId) || []
     };
     this.loadDocumentOptions();
   }
 
-  onChangeDocumentType(event: any){
+  onChangeDocumentType(event: any) {
     this.upsertStatusData.docTypeId = event.value;
     this.upsertStatusData.currentStatusId = null;
     this.upsertStatusData.nextStatusIds = [];
-    this.nextStatusOptions=[];
+    this.nextStatusOptions = [];
     this.fetchDoctypelink(event.value);
   }
 
-  fetchDoctypelink(id: string){
-    if(!id){
+  fetchDoctypelink(id: string) {
+    if (!id) {
       return;
     }
     const url = environment.baseUrl + DOCTYPE_STATUS_ENDPOINTS.GET_ALL;
     const payload: any = {
-        limit: 25,
-        page: 1,
-        sortBy: "statusType", sortOrder: "asc",
-        select: {id : true, statusType : true, docTypeId:true},
-        filters: { docTypeId: id }
+      limit: 25,
+      page: 1,
+      sortBy: "statusType", sortOrder: "asc",
+      select: { id: true, statusType: true, docTypeId: true },
+      filters: { docTypeId: id }
     };
     this.commonFunctionService.postApi(url, payload)
-        .subscribe((response: any) => {
-            this.statusType = response?.data?.data?.[0]?.statusType || '';
-            this.loadQuickCodeOptions();
-        }, (error: any) => {
-            this.statusType=''
-        });
+      .subscribe((response: any) => {
+        this.statusType = response?.data?.data?.[0]?.statusType || '';
+        this.loadQuickCodeOptions();
+      }, (error: any) => {
+        this.statusType = ''
+      });
   }
 
   loadQuickCodeOptions() {
-    if(!this.statusType){
+    if (!this.statusType) {
       return;
     }
     const url = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
     const payload = { filters: { codeType: this.statusType }, sortBy: "codeValue", sortOrder: "asc" };
     this.commonFunctionService.postApi(url, payload)
-        .subscribe((response: any) => {
-          this.currentStatusOptions = (response?.data?.data || []).map((item: any) => ({
-            id: item.id,
-            codeValue: item.codeValue || '',
-          }));
-          this.allStatusOptions=[...this.currentStatusOptions];
-          this.loadNextStatusOptions();
-        }, (error: any) => {
-            this.currentStatusOptions=[];
-            this.allStatusOptions=[];
-        });
+      .subscribe((response: any) => {
+        this.currentStatusOptions = (response?.data?.data || []).map((item: any) => ({
+          id: item.id,
+          codeValue: item.codeValue || '',
+        }));
+        this.allStatusOptions = [...this.currentStatusOptions];
+        this.loadNextStatusOptions();
+      }, (error: any) => {
+        this.currentStatusOptions = [];
+        this.allStatusOptions = [];
+      });
   }
 
-  onCurrentstatusChanged(event: any){
+  onCurrentstatusChanged(event: any) {
     this.upsertStatusData.currentStatusId = event.value;
-    this.nextStatusOptions=[];
-    this.upsertStatusData.nextStatusIds=[];
+    this.nextStatusOptions = [];
+    this.upsertStatusData.nextStatusIds = [];
     this.loadNextStatusOptions();
   }
 
   loadNextStatusOptions() {
-    if(!this.upsertStatusData.currentStatusId){
+    if (!this.upsertStatusData.currentStatusId) {
       return;
     }
     this.nextStatusOptions = this.allStatusOptions.filter((item: any) => item.id !== this.upsertStatusData.currentStatusId);
@@ -479,44 +500,47 @@ export class StatusManagementComponent {
   closeStatusDialog() {
     this.showUpsertStatusDialog = false;
     this.upsertStatusData = {
-      id:null,
+      id: null,
       docTypeId: null,
       currentStatusId: null,
       nextStatusIds: []
     };
   }
 
-  submitStatus(){
+  submitStatus() {
     let url = environment.baseUrl;
     let payload: any = {};
     let apiMethod: 'postApi' | 'putApi' = 'postApi';
-    
-    if(this.upsertStatusData.id){
+
+    if (this.upsertStatusData.id) {
       apiMethod = 'putApi';
       url += STATUS_MANAGEMENT_ENDPOINTS.UPDATE + '/' + this.upsertStatusData.id;
     } else {
       url += STATUS_MANAGEMENT_ENDPOINTS.ADD;
     }
-    
+
     payload = {
       docTypeId: this.upsertStatusData.docTypeId,
       currentStatusId: this.upsertStatusData.currentStatusId,
       nextStatusIds: this.upsertStatusData.nextStatusIds || []
     };
 
-    if(!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length){
-      this.utilityService.openSnackBar('Please fill all mandatory fields.');
+    if (!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length) {
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all mandatory fields.')
+      );
       return;
     }
 
     this.commonFunctionService[apiMethod](url, payload)
-        .subscribe((response: any) => {
-          this.utilityService.openSnackBar('Data saved successfully.');
-          this.closeStatusDialog();
-          this.getData(this.lastPayload);
-        }, (error: any) => {
-            console.log(error);
-        });
+      .subscribe((response: any) => {
+        this.utilityService.openSnackBar(response?.data?.message);
+        this.closeStatusDialog();
+        this.getData(this.lastPayload);
+      }, (error: any) => {
+        console.log(error);
+        this.utilityService.openSnackBar(error?.error?.message);
+      });
   }
 
 

@@ -16,11 +16,12 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-event-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
+   imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, UiLabelPipe],
   templateUrl: './event-form.component.html',
   styleUrl: './event-form.component.scss'
 })
@@ -107,19 +108,19 @@ export class EventFormComponent {
       };
       if (id) {
         this.partyService.updateEvent(id, data).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Event updated successfully');
+          next: (res : any) => {
+            this.utilityService.openSnackBar(res?.data?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message || 'Failed to update event.';
+            const errorMessage = err?.error?.message;
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
         this.partyService.addEvent(data).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Event added successfully');
+          next: (res: any) => {
+            this.utilityService.openSnackBar(res?.data?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {

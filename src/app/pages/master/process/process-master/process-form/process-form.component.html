@@ -5,43 +5,44 @@
             <!-- name -->
             <div class="form-field col-span-3">
                 <label for="name" class="block text-gray-700 font-medium mb-2">
-                    Name <span class="text-red-500">*</span>
+                    {{ 'label.name' | uiLabel: 'Name' }} <span class="text-red-500">*</span>
                 </label>
                 <input pInputText id="name" type="text" formControlName="name"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
-                    style="min-height:2.5rem;" placeholder="Enter name" [readonly]="isReadOnly" />
+                    style="min-height:2.5rem;" [placeholder]="'placeholder.name' | uiLabel: 'Enter name'" [readonly]="isReadOnly" />
                 <div *ngIf="editForm.get('name')?.invalid && editForm.get('name')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    Name is required.
+                    {{ 'errorMessages.nameRequired' | uiLabel: 'Name is required.' }}
                 </div>
             </div>
 
             <!-- Department Dropdown -->
             <div class="form-field col-span-3">
                <label for="departmentId" class="block text-gray-700 font-medium mb-2">
-                Department <span class="text-red-500">*</span>
+                {{ 'label.department' | uiLabel: 'Department' }} <span class="text-red-500">*</span>
                </label>
                <p-dropdown id="departmentId" formControlName="departmentId" [options]="departmentOptions" optionLabel="label"
-                optionValue="value" filter="true" (onFilter)="onDepartmentDropdownTypeahead($event)" placeholder="Select a department"
+                optionValue="value" filter="true" (onFilter)="onDepartmentDropdownTypeahead($event)" 
+                [placeholder]="'placeholder.department' | uiLabel: 'Select a department'"
                 class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                 [appendTo]="'body'"></p-dropdown>
                <div *ngIf="editForm.get('departmentId')?.invalid && editForm.get('departmentId')?.touched"
                class="text-red-500 text-sm mt-1">
-               Department is required.
+               {{ 'errorMessages.departmentRequired' | uiLabel: 'Department is required.' }}
                </div>
             </div>
             
             <!-- Description Input -->
             <div class="form-field col-span-3">
                 <label for="description" class="block text-gray-700 font-medium mb-2">
-                    Description <span class="text-red-500">*</span>
+                    {{ 'label.description' | uiLabel: 'Description' }} <span class="text-red-500">*</span>
                 </label>
                 <input pInputText id="description" type="text" formControlName="description"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
-                    style="min-height:2.5rem;" placeholder="Enter description" [readonly]="isReadOnly" />
+                    style="min-height:2.5rem;" [placeholder]="'placeholder.description' | uiLabel: 'Enter description'" [readonly]="isReadOnly" />
                 <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    Description is required.
+                    {{ 'errorMessages.descriptionRequired' | uiLabel: 'Description is required.' }}
                 </div>
             </div>
         </div>
@@ -50,13 +51,13 @@
 
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
     <div class="flex gap-2">
-        <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+        <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
             class="p-button-primary"></button>
-        <button pButton type="reset" (click)="editForm.reset({ name: '', description: '' })" label="Reset"
+        <button pButton type="reset" (click)="editForm.reset({ name: '', description: '' })" [label]="'buttons.reset' | uiLabel: 'Reset'"
             icon="pi pi-refresh" class="p-button-primary"></button>
     </div>
     <div class="flex gap-2">
-        <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+        <button pButton type="button" (click)="onSubmit()" [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')" icon="pi pi-save" class="p-button-primary"
             [disabled]="!editForm.valid"></button>
     </div>
 </div>

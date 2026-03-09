@@ -14,11 +14,12 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProcessService } from '../../process.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-process-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
+ imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, UiLabelPipe],
   templateUrl: './sub-process-form.component.html',
   styleUrl: './sub-process-form.component.scss'
 })
@@ -72,6 +73,7 @@ export class SubProcessFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
+  private uilabelPipe = inject(UiLabelPipe);
   selectedProcessSubProcesses: any[] = [];
   editingSubProcess: any = null;
   private http = inject(HttpClient);
@@ -182,7 +184,9 @@ export class SubProcessFormComponent {
     if (this.selectedProcessSubProcesses.length > 0) {
       const last = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
       if (!last.name || !last.description) {
-        this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
+        this.utilityService.openSnackBar(
+         this.uilabelPipe.transform( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
+        );
         return;
       }
     }
@@ -197,14 +201,18 @@ export class SubProcessFormComponent {
 
   saveSubProcessEdit(sub: any) {
     if (!sub.name || sub.name.trim() === '') {
-      this.utilityService.openSnackBar('Please enter a name for the subprocess.');
+      this.utilityService.openSnackBar(
+        this.uilabelPipe.transform('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
+      );
       return;
     }
     // Check for duplicate name (case-insensitive, trimmed) in other rows
     const nameToCheck = sub.name.trim().toLowerCase();
     const isDuplicate = this.selectedProcessSubProcesses.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.openSnackBar('Duplicate subprocess name is not allowed.');
+      this.utilityService.openSnackBar(
+        this.uilabelPipe.transform('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
+      );
       return;
     }
     if (!sub.id) {
@@ -220,7 +228,7 @@ export class SubProcessFormComponent {
         }
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.openSnackBar('Subprocess added successfully');
+        this.utilityService.openSnackBar(response?.data?.message);
       });
     } else {
       // Existing subprocess, call update API
@@ -229,10 +237,10 @@ export class SubProcessFormComponent {
         description: sub.description,
         processId: this.model.processId
       };
-      this.processService.updateSubProcessForm(sub.id, payload).subscribe(() => {
+      this.processService.updateSubProcessForm(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.openSnackBar('Subprocess updated successfully');
+        this.utilityService.openSnackBar(response?.data?.message);
       });
     }
   }
@@ -257,16 +265,18 @@ export class SubProcessFormComponent {
       }
     };
     if (sub.id) {
-      this.processService.deleteSubProcessForm([sub.id]).subscribe(() => {
+      this.processService.deleteSubProcessForm([sub.id]).subscribe((response: any) => {
         this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
         updateTabularFromField();
         this.loadProcessOptions();
-        this.utilityService.openSnackBar('Subprocess deleted successfully');
+        this.utilityService.openSnackBar(response?.data?.message);
       });
     } else {
       this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
       updateTabularFromField();
-      this.utilityService.openSnackBar('Subprocess deleted successfully');
+      this.utilityService.openSnackBar(
+        this.uilabelPipe.transform('successMessages.subProcessDeleted', 'Sub process deleted successfully')
+      );
     }
   }
 
