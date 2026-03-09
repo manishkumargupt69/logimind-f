@@ -288,7 +288,7 @@ export class SubEventFormComponent {
         }
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
       });
     } else {
       // Existing sub event, call update API
@@ -299,7 +299,7 @@ export class SubEventFormComponent {
       this.partyService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
       });
     }
   }
@@ -322,7 +322,7 @@ export class SubEventFormComponent {
     if (sub.id) {
       this.partyService.deleteSubEvent([sub.id]).subscribe((response: any) => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
-        this.utilityService.openSnackBar(response?.data?.messagei);
+        this.utilityService.openSnackBar(response?.message);
       });
     } else {
       this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
@@ -330,7 +330,7 @@ export class SubEventFormComponent {
     }
   }
   loadSubEventOptions() {
-    const payload = {
+    const payload = { 
       filters: { codeType: 'SubEventName' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
@@ -401,11 +401,11 @@ export class SubEventFormComponent {
       next: (response: any) => {
         this.closeAddServiceDialog();
         this.errorMessage = '';
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
         this.loadServiceOptions(); // Reload the service options so the new service appears
       },
       error: (err) => {
-        this.errorMessage = err?.error?.message;
+        this.errorMessage = err?.message;
       }
     });
   }

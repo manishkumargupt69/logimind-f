@@ -83,7 +83,7 @@ export class ChargeHierarchyComponent implements OnInit {
       },
       error: (error: any) => {
         this.isLoading = false;
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.openSnackBar(error?.message);
       }
     });
   }
@@ -153,7 +153,7 @@ export class ChargeHierarchyComponent implements OnInit {
         this.loadExistingHierarchy();
       },
       error: (error: any) => {
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.openSnackBar(error?.message);
       }
     });
   }

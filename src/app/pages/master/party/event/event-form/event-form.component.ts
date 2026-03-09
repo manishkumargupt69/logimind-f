@@ -109,22 +109,22 @@ export class EventFormComponent {
       if (id) {
         this.partyService.updateEvent(id, data).subscribe({
           next: (res : any) => {
-            this.utilityService.openSnackBar(res?.data?.message);
+            this.utilityService.openSnackBar(res?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
+            const errorMessage = err?.message;
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
         this.partyService.addEvent(data).subscribe({
           next: (res: any) => {
-            this.utilityService.openSnackBar(res?.data?.message);
+            this.utilityService.openSnackBar(res?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
+            const errorMessage = err?.message;
             this.utilityService.openSnackBar(errorMessage);
           }
         });

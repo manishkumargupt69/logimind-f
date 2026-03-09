@@ -22,6 +22,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 @Component({
   selector: 'app-status-management',
   standalone: true,
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -242,11 +243,11 @@ export class StatusManagementComponent {
         this.processService.deleteStatus(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar(res?.data?.message || res?.message);
+            this.utilityService.openSnackBar(res?.message || res?.message);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message);
+            this.utilityService.openSnackBar(err?.message);
           }
         });
       }
@@ -324,14 +325,14 @@ export class StatusManagementComponent {
 
     // Call addStatus API
     this.processService.addDocStatus(payload).subscribe({
-      next: (response) => {
-        this.utilityService.openSnackBar(response?.data?.message);
+      next: (response: any) => {
+        this.utilityService.openSnackBar(response?.message);
         this.closeDocumentStatusDialog();
         // Optionally refresh the data
         this.getData(this.lastPayload);
       },
-      error: (err) => {
-        this.utilityService.openSnackBar(err?.error?.message);
+      error: (err: any) => {
+        this.utilityService.openSnackBar(err?.message);
       }
     });
   }
@@ -534,12 +535,12 @@ export class StatusManagementComponent {
 
     this.commonFunctionService[apiMethod](url, payload)
       .subscribe((response: any) => {
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       }, (error: any) => {
         console.log(error);
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.openSnackBar(error?.message);
       });
   }
 

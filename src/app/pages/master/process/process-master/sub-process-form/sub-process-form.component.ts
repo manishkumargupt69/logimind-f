@@ -228,7 +228,7 @@ export class SubProcessFormComponent {
         }
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
       });
     } else {
       // Existing subprocess, call update API
@@ -240,7 +240,7 @@ export class SubProcessFormComponent {
       this.processService.updateSubProcessForm(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
       });
     }
   }
@@ -269,7 +269,7 @@ export class SubProcessFormComponent {
         this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
         updateTabularFromField();
         this.loadProcessOptions();
-        this.utilityService.openSnackBar(response?.data?.message);
+        this.utilityService.openSnackBar(response?.message);
       });
     } else {
       this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
