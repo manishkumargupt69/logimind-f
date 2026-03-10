@@ -2720,49 +2720,64 @@ export class MasterFieldConfigService {
               placeholder: 'Select a Process Scope',
               options: {
                 type: 'static',
-                data: [{ label: 'ENTITY_LEVEL', value: 'ENTITY_LEVEL' },
-                { label: 'PROCESS_LEVEL', value: 'PROCESS_LEVEL' }],
+                data: [{ label: 'Company', value: 'Company' },
+                { label: 'Module', value: 'Module' }],
                 optionLabel: 'label',
                 optionValue: 'value'
               }
             },
             {
-              name: 'processName',
-              label: 'label.processName',
+              name: 'moduleId',
+              label: 'label.moduleName',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Process name is required',
-                  pattern: 'Process name can only contain letters and spaces'
+                  required: 'Module is required',
                 }
               },
-              placeholder: 'Process Name',
-              transformType: 'capitalize'
+              options: {
+                type: 'dynamic',
+                endpoint: 'module/search-module',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'select module'
             },
             {
-              name: 'subProcess',
-              label: 'label.subProcess',
+              name: 'subModuleId',
+              label: 'label.subModule',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Sub process is required',
-                  pattern: 'Sub process can only contain letters and spaces'
+                  required: 'Sub module is required',
                 }
               },
-              placeholder: 'Enter Sub Process',
-              transformType: 'capitalize'
+              options: {
+                type: 'dependent',
+                endpoint: 'subModule/search-sub-Module',
+                parentField: 'moduleId',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              },
+              placeholder: 'Select SubModule'
             },
             {
               name: 'parameterName',
@@ -2792,11 +2807,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$',
                 },
                 errorMessages: {
                   required: 'Parameter is required',
-                  pattern: 'Parameter can contain letters, numbers, spaces, hyphens, underscores, dots, and slashes only',
                 }
               },
               specialCase: '-_./',
@@ -4771,7 +4784,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
                 payload: {
-                  filters: { codeType: 'FSNCategory' },
+                  filters: { codeType: 'ItemFSNCategory' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -5084,7 +5097,7 @@ export class MasterFieldConfigService {
             {
               name: 'depreciationMethodId',
               label: 'label.depreciationMethod',
-              placeholder: 'e.g., Straight Line',
+              placeholder: 'Select Depreciation Method',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -5096,7 +5109,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Depreciation Method' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'FADepreciationMethod' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
@@ -5981,7 +5994,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Branch Open Date'
             },
             {
-              name: 'branchManager',
+              name: 'branchManagerId',
               label: 'label.manager',
               colClass: 'col-span-3',
               config: {
@@ -6947,7 +6960,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'LOB' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CustomerLOB' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
@@ -9745,15 +9758,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-]+$'
                 },
                 errorMessages: {
                   required: 'Book Name is required',
-                  pattern: 'Only alphanumeric characters, spaces, and hyphens allowed'
                 }
               },
               transformType: 'alphanumeric',
-              placeholder: 'e.g. Customer Bill Book - Branch 101'
+              placeholder: 'e.g. Customer Bill Book - Branch 101',
+              specialCase: '-=_+[]|\}{;:\'",.<>?/~`'
             },
             {
               name: 'bookTypeId',
@@ -9773,14 +9785,14 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'BookType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
             },
             {
               name: 'bookForId',
-              label: 'label.bookFor',
+              label: 'label.issueTo',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -9796,9 +9808,86 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'BookFor' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'BookIssueTo' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
+              }
+            },
+            {
+              name: 'vendorId',
+              label: 'label.vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Vendor selection is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vendor',
+              showWhen: { field: 'bookForId', value: 'Vendor', matchByLabel: true }
+            },
+            {
+              name: 'customerId',
+              label: 'label.customer',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Customer selection is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Customer',
+              showWhen: {
+                field: 'bookForId',
+                value: 'Customer',
+                matchByLabel: true
+              }
+            },
+            {
+              name: 'partyId',
+              label: 'label.party',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              placeholder: 'Select Party (optional)',
+              options: {
+                type: 'dynamic',
+                endpoint: 'billingParty/search-billingParty',
+                optionLabel: 'name',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'name',
+                  sortOrder: 'asc'
+                }
+              },
+              showWhen: {
+                field: 'bookForId',
+                value: 'Party',
+                matchByLabel: true
               }
             },
             {
@@ -9828,26 +9917,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'partyId',
-              label: 'label.party',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true
-              },
-              placeholder: 'Select Party (optional)',
-              options: {
-                type: 'dynamic',
-                endpoint: 'billingParty/search-billingParty',
-                optionLabel: 'name',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'name',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
               name: 'natureId',
               label: 'label.nature',
               colClass: 'col-span-3',
@@ -9869,6 +9938,29 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
+            },
+            {
+              name: 'statusId',
+              label: 'label.status',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Status is required'
+                }
+              },
+              placeholder: 'Select status',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'BookStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
             }
           ]
         },
@@ -9884,15 +9976,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Z]{2,10}$'
                 },
                 errorMessages: {
                   required: 'Prefix is required',
-                  pattern: 'Only uppercase letters (2–10) allowed'
                 }
               },
               transformType: 'uppercase',
-              placeholder: 'e.g. BR101'
+              placeholder: 'e.g. BR101',
+              specialCase: '-./?,.<,>_";:\|]'
             },
             {
               name: 'suffix',
@@ -9900,16 +9991,11 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Z]{1,5}$'
-                },
-                errorMessages: {
-                  pattern: 'Only uppercase letters (1–5) allowed'
-                }
+                editable: true
               },
               transformType: 'uppercase',
-              placeholder: 'e.g. CB'
+              placeholder: 'e.g. CB',
+              specialCase: '-./?,.<,>_";:\|]'
             },
             {
               name: 'startNumber',
@@ -9920,11 +10006,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  min: 1
                 },
                 errorMessages: {
                   required: 'Start Number is required',
-                  min: 'Start Number must be at least 1'
                 }
               },
               transformType: 'numbers-only',
@@ -9939,11 +10023,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  min: 1
                 },
                 errorMessages: {
                   required: 'End Number is required',
-                  min: 'End Number must be at least 1'
                 }
               },
               transformType: 'numbers-only',
@@ -9985,34 +10067,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select end date'
-            }
-          ]
-        },
-        {
-          group: 'group.status',
-          fields: [
-            {
-              name: 'statusId',
-              label: 'label.status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Status is required'
-                }
-              },
-              placeholder: 'Select status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'BookStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
             }
           ]
         }
@@ -12363,7 +12417,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'ClaimStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                        payload: { filters: { codeType: 'VehicleClaimStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
                         optionLabel: 'codeValue',
                         optionValue: 'id'
                       },
@@ -12385,7 +12439,7 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'quick/search-generalCode',
-                        payload: { filters: { codeType: 'Insurance Type' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                        payload: { filters: { codeType: 'InsuranceType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                         optionLabel: 'codeValue',
                         optionValue: 'id'
                       },

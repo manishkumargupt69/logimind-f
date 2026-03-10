@@ -105,17 +105,17 @@ export const PROCESS_ROUTES: Routes = [
     },
     {
         path: 'module',
-        data: { breadcrumb: 'Module Master' },
+        data: { breadcrumb: 'Module/Sub-Module' },
         component: ModuleComponent
     },
     {
-        path: 'module/module-form',
-        data: { breadcrumb: 'Module Master Form' },
+        path: 'module-form',
+        data: { breadcrumb: 'Module/Sub-Module Form' },
         component: ModuleFormComponent
     },
     {
         path: 'module/sub-module-form',
-        data: { breadcrumb: 'Sub Module Master Form' },
+        data: { breadcrumb: 'Module/Sub-Module Form' },
         component: SubModuleComponent
     }
 ]

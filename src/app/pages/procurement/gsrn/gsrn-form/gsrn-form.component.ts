@@ -343,7 +343,7 @@ export class GsrnFormComponent implements OnInit {
 
   loadGsrnBasisOptions() {
     this.quickService.getQuickCode({
-      filters: { codeType: 'Gsrn Basis' },
+      filters: { codeType: 'GSRNBasis' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.gsrnBasisOptions = (res?.data?.data || []).map((item: any) => ({
