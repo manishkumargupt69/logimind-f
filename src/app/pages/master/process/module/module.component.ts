@@ -38,7 +38,7 @@ export class ModuleComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
-  showSubProcessForm = false;
+  showSubModuleForm = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -70,16 +70,16 @@ export class ModuleComponent implements OnDestroy {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
-      include: {
-        subProcesses: true,
-        department: { select: { nameCode: true } }
-      }
+      // include: {
+      //   subProcesses: true,
+      //   department: { select: { nameCode: true } }
+      // }
     };
   }
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.processService.getProcess(finalPayload);
+    return this.processService.getModule(finalPayload);
   };
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -109,18 +109,18 @@ export class ModuleComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
-    this.showSubProcessForm = permissions.includes('write');
+    this.showSubModuleForm = permissions.includes('write');
   }
 
   getData(payload: any) {
-    this.processService.getProcess(this.buildPayload()).subscribe(response => {
+    this.processService.getModule(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   addData() {
-    this.router.navigate(['/master/process/module/module-form'], {
+    this.router.navigate(['/master/process/module-form'], {
       queryParams: {
         mode: 'add',
         returnUrl: this.router.url
@@ -138,21 +138,21 @@ export class ModuleComponent implements OnDestroy {
       this.utilityService.openSnackBar('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/process/module/module-form'], {
+    this.router.navigate(['/master/process/module-form'], {
       state: { row: selected }
     });
   }
 
   viewData(row: any) {
     if (!row) {
-      this.processService.getProcess(this.buildPayload()).subscribe(response => {
+      this.processService.getModule(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/process/module/module-form'], {
+    this.router.navigate(['/master/process/module-form'], {
       state: {
         row: selected,
         viewOnly: true
@@ -173,7 +173,7 @@ export class ModuleComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.processService.deleteProcess(idArray).subscribe({
+        this.processService.deleteModule(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
             this.utilityService.openSnackBar('Service(s) deleted successfully.');
@@ -186,7 +186,7 @@ export class ModuleComponent implements OnDestroy {
     });
   }
 
-  onSubProcess(row: any) {
+  onSubModule(row: any) {
     if (!row) {
       this.utilityService.openSnackBar('Please select a row to edit.');
       return;

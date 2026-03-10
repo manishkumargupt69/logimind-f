@@ -105,8 +105,10 @@ export class StationaryComponent implements OnDestroy {
         bookType: { select: { codeValue: true } },
         bookFor: { select: { codeValue: true } },
         nature: { select: { codeValue: true } },
-        status: { select: { codeValue: true } }
-
+        status: { select: { codeValue: true } },
+        party: true,
+        vendor: { select: { nameCode: true } },
+        customer: { select: { nameCode: true } }
       }
     };
 
