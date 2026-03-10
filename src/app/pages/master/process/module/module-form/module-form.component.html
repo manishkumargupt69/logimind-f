@@ -2,33 +2,19 @@
     <div class="card w-full mt-1.5 p-8">
         <div class="grid grid-cols-12 gap-4">
 
-            <!-- name -->
+            <!-- Module Dropdown -->
             <div class="form-field col-span-3">
-                <label for="name" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.name' | uiLabel: 'Name' }} <span class="text-red-500">*</span>
-                </label>
-                <input pInputText id="name" type="text" formControlName="name"
-                    class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
-                    style="min-height:2.5rem;" [placeholder]="'placeholder.name' | uiLabel: 'Enter name'" [readonly]="isReadOnly" />
-                <div *ngIf="editForm.get('name')?.invalid && editForm.get('name')?.touched"
-                    class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.nameRequired' | uiLabel: 'Name is required.' }}
-                </div>
-            </div>
-
-            <!-- Department Dropdown -->
-            <div class="form-field col-span-3">
-               <label for="departmentId" class="block text-gray-700 font-medium mb-2">
-                {{ 'label.department' | uiLabel: 'Department' }} <span class="text-red-500">*</span>
+               <label for="moduleNameId" class="block text-gray-700 font-medium mb-2">
+                {{ 'label.module' | uiLabel: 'Module' }} <span class="text-red-500">*</span>
                </label>
-               <p-dropdown id="departmentId" formControlName="departmentId" [options]="departmentOptions" optionLabel="label"
-                optionValue="value" filter="true" (onFilter)="onDepartmentDropdownTypeahead($event)" 
-                [placeholder]="'placeholder.department' | uiLabel: 'Select a department'"
+               <p-dropdown id="moduleNameId" formControlName="moduleNameId" [options]="moduleOptions" optionLabel="label"
+                optionValue="value" filter="true" (onFilter)="onModuleDropdownTypeahead($event)" 
+                [placeholder]="'placeholder.module' | uiLabel: 'Select a module'"
                 class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                 [appendTo]="'body'"></p-dropdown>
-               <div *ngIf="editForm.get('departmentId')?.invalid && editForm.get('departmentId')?.touched"
+               <div *ngIf="editForm.get('moduleNameId')?.invalid && editForm.get('moduleNameId')?.touched"
                class="text-red-500 text-sm mt-1">
-               {{ 'errorMessages.departmentRequired' | uiLabel: 'Department is required.' }}
+               {{ 'errorMessages.moduleRequired' | uiLabel: 'Module is required.' }}
                </div>
             </div>
             

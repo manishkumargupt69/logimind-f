@@ -106,7 +106,7 @@ ModuleRegistry.registerModules([]);
       (upsert)="upsert.emit(selectedRow)"
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT'
-      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY')  && button1Show"
+      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"

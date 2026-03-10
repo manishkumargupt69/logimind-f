@@ -13,8 +13,8 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ProcessService } from '../../process.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { ProcessService } from '../../process.service';
 
 @Component({
   selector: 'app-sub-module',
@@ -23,23 +23,44 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   templateUrl: './sub-module.component.html',
   styleUrl: './sub-module.component.scss'
 })
-export class SubModuleComponent {
+export class SubModuleComponent implements OnInit {
   public isEditMode = false;
   viewOnly = false;
 
   private commonFunctionService = inject(CommonFunctionService);
-  private processService = inject(ProcessService);
+  endpoints = {
+    searchModule: 'module/search-module',
+    quickCode: 'quick/search-generalCode'
+  };
 
-  // Typeahead handler for the process dropdown
-  onProcessDropdownTypeahead(event: any) {
+  onModuleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const payload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { nameCode: searchTerm } };
-    this.processService.getProcess(payload).subscribe((response: any) => {
-      this.optionsMap['processId'] = (response?.data?.data || []).map((p: any) => ({
-        id: p.id,
-        nameCode: p.nameCode,
-        SubProcess: p.SubProcess || []
+    const endpoint = environment.baseUrl + this.endpoints.searchModule;
+    const filterKey = 'nameCode';
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      filterKey,
+      { sortBy: 'nameCode', sortOrder: 'asc', include: { moduleName: true } }
+    ).subscribe((response: any) => {
+      this.optionsMap['moduleId'] = (response?.data?.data || []).map((e: any) => ({
+        id: e.id,
+        moduleName: e.moduleName?.moduleName || e.moduleName,
+        nameCode: e.nameCode
       }));
+    });
+  }
+
+  onSubModuleDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = environment.baseUrl + this.endpoints.quickCode;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'Sub-Module' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((response: any) => {
+      this.subModuleOptions = response?.data?.data || [];
     });
   }
 
@@ -47,14 +68,14 @@ export class SubModuleComponent {
   showDeleteDialog: boolean = false;
   deleteTarget: any = null;
 
-  confirmDeleteSubProcessRow(sub: any): void {
+  confirmDeleteSubModuleRow(sub: any): void {
     this.deleteTarget = sub;
     this.showDeleteDialog = true;
   }
 
   handleDeleteConfirmed(): void {
     if (this.deleteTarget) {
-      this.deleteSubProcessRow(this.deleteTarget);
+      this.deleteSubModuleRow(this.deleteTarget);
       this.showDeleteDialog = false;
       this.deleteTarget = null;
     }
@@ -64,48 +85,55 @@ export class SubModuleComponent {
     this.showDeleteDialog = false;
     this.deleteTarget = null;
   }
+
   mainFormErrorMessage: string = '';
   private router = inject(Router);
   private navigationDataService = inject(NavigationDataService);
 
-  goBack() {
-    this.router.navigate(['/master/config/service']);
-  }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private uilabelPipe = inject(UiLabelPipe);
-  selectedProcessSubProcesses: any[] = [];
-  editingSubProcess: any = null;
+  private uiLabelPipe = inject(UiLabelPipe);
+  selectedSubModules: any[] = [];
+  subModuleOptions: any[] = [];
+  private processService = inject(ProcessService);
+
+  // Helper to get sub module name from id
+  getSubModuleName(id: string): string {
+    const found = this.subModuleOptions.find(opt => opt.id === id);
+    return found ? found.codeValue : '';
+  }
+
+  editingSubService: any = null;
   private http = inject(HttpClient);
 
-  fields: any[] = [
-    { name: 'processId', label: 'Process', config: { type: 'select', validations: { required: true }, optionLabel: 'nameCode', optionValue: 'id' }, placeholder: 'Select process' },
-    {
-      name: 'subProcesses',
-      label: 'Sub Processes',
-      config: {
-        type: 'tabular',
-        tabular: {
-          columns: [
-            { name: 'subProcessName', label: 'Sub Process Name', type: 'text', placeholder: 'Enter sub process name', validations: { required: true } },
-            { name: 'description', label: 'Description', type: 'text', placeholder: 'Enter description' }
-          ]
-        }
-      }
-    }
-  ];
+  // fields: any[] = [
+  //   { name: 'moduleId', label: 'Module', config: { type: 'select', validations: { required: true }, optionLabel: 'moduleName', optionValue: 'id' }, placeholder: 'Select module' },
+  //   {
+  //     name: 'subModules',
+  //     label: 'Sub Modules',
+  //     config: {
+  //       type: 'tabular',
+  //       tabular: {
+  //         columns: [
+  //           { name: 'subModuleName', label: 'Sub Module Name', type: 'text', placeholder: 'Enter sub module name', validations: { required: true } },
+  //           { name: 'description', label: 'Description', type: 'text', placeholder: 'Enter description' }
+  //         ]
+  //       }
+  //     }
+  //   }
+  // ];
 
   optionsMap: { [key: string]: any[] } = {
-    processId: [],
-    subProcesses: []
+    moduleId: [],
+    subModules: []
   };
-  model: any = { processId: '', subProcesses: [] };
+  model: any = { moduleId: '', subModules: [], description: '' };
   loading = true;
   editingRow: any = null;
-  showAddProcessDialog = false;
+  showAddModuleDialog = false;
   quickCodeOptions: any[] = [];
   selectedQuickCode: any = null;
-  newProcessDescription: string = '';
+  newServiceDescription: string = '';
 
   ngOnInit(): void {
     // Detect viewOnly mode from navigation state
@@ -114,174 +142,225 @@ export class SubModuleComponent {
       this.viewOnly = true;
     }
     // Prefill form if data is passed via router state
-    const formData = this.navigationDataService.getData() || nav?.row?.SubProcess?.[0] || { processId: nav?.row?.id };
+    const formData = this.navigationDataService.getData() || nav?.row?.SubModule?.[0] || { moduleId: nav?.row?.id };
     if (formData) {
       this.model = { ...this.model, ...formData };
-      // Set the dropdown selection if processId is present
-      if (formData.processId) {
-        this.model.processId = formData.processId;
+      // Set the dropdown selection if moduleId is present
+      if (formData.moduleId) {
+        this.model.moduleId = formData.moduleId;
         this.isEditMode = true;
+        this.fetchAndPatchSubModules(this.model.moduleId);
       }
-      // If subProcesses is present in formData, use it
-      if (formData.subProcesses) {
-        this.selectedProcessSubProcesses = formData.subProcesses.map((s: any) => ({ ...s }));
+      // If subModules is present in formData, use it (legacy)
+      if (formData.subModules) {
+        this.selectedSubModules = formData.subModules.map((s: any) => ({ ...s }));
       }
     }
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
-    this.loadProcessOptions();
-    if (!this.model.subProcesses || this.model.subProcesses.length === 0) {
-      this.model.subProcesses = [this.getEmptySubProcessRow()];
+    this.loadModuleOptions();
+    if (!this.model.subModules || this.model.subModules.length === 0) {
+      this.model.subModules = [this.getEmptySubModuleRow()];
     }
+  }
+
+  fetchAndPatchSubModules(moduleId: string) {
+    if (!moduleId) return;
+    // Always load all sub module options first
+    const quickCodePayload = {
+      filters: { codeType: 'Sub-Module' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    };
+    this.http.post(environment.baseUrl + this.endpoints.quickCode, quickCodePayload).subscribe((quickCodeRes: any) => {
+      this.subModuleOptions = quickCodeRes?.data?.data || [];
+      // Now fetch selected sub modules for this module
+      const payload = {
+        filters: { moduleId },
+        include: { subModule: { select: { codeValue: true } } }
+      };
+      this.processService.getSubModule(payload).subscribe((response: any) => {
+        const subModules = response?.data?.data || [];
+        this.selectedSubModules = subModules.map((s: any) => ({
+          id: s.id,
+          subModuleId: s.subModuleId,
+          description: s.description || '',
+          editing: false
+        }));
+      });
+    });
   }
 
   checkMobile() {
     this.isMobile = window.innerWidth <= 768;
   }
 
-  loadProcessOptions() {
-    // Only fetch process list, not subProcesses here
-    const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.processService.getProcess(payload).subscribe((response: any) => {
-      this.optionsMap['processId'] = (response?.data?.data || []).map((p: any) => ({
-        id: p.id,
-        nameCode: p.nameCode
+  loadModuleOptions() {
+    // Use real API base URL from environment
+    const url = environment.baseUrl + this.endpoints.searchModule;
+    const payload = { include: { moduleName: true }, sortBy: 'nameCode', sortOrder: 'asc' };
+    this.http.post(url, payload).subscribe((response: any) => {
+      this.optionsMap['moduleId'] = (response?.data?.data || []).map((e: any) => ({
+        id: e.id,
+        moduleName: e.moduleName?.moduleName || e.moduleName,
+        nameCode: e.nameCode
       }));
       this.loading = false;
-      // After loading options, if processId is set, load sub processes
-      if (this.model.processId) {
-        this.onProcessChange();
+      // After loading options, if moduleId is set, load sub modules
+      if (this.model.moduleId) {
+        this.onModuleChange();
       }
     });
   }
 
-  onProcessChange() {
-    // Call detailProcess API to get subProcesses for selected process
-    if (!this.model.processId) {
-      this.selectedProcessSubProcesses = [];
-      this.editingSubProcess = null;
-      return;
-    }
-    const payload = {
-      include: { subProcesses: true },
-      id: this.model.processId
-    };
-    this.processService.detailProcess(this.model.processId, payload).subscribe((response: any) => {
-      const subProcesses = response?.data?.data?.subProcesses || [];
-      this.selectedProcessSubProcesses = subProcesses.map((sub: any) => ({
-        id: sub.id,
-        name: sub.name,
-        description: sub.description,
-        editing: false
-      }));
-      this.model.subProcesses = this.selectedProcessSubProcesses.map((sub: any) => ({ ...sub }));
-      this.editingSubProcess = null;
-    });
+  onModuleChange() {
+    // Find selected module
+    const selected = this.optionsMap['moduleId'].find((e: any) => e.id === this.model.moduleId);
+    // Clear existing sub modules when changing module
+    this.selectedSubModules = [];
+    this.editingSubService = null;
   }
 
-  addNewSubProcessRow() {
+  addNewSubModuleRow() {
     // Validation: Only add new row if previous row is filled
-    if (this.selectedProcessSubProcesses.length > 0) {
-      const last = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
-      if (!last.name || !last.description) {
+    if (this.selectedSubModules.length > 0) {
+      const last = this.selectedSubModules[this.selectedSubModules.length - 1];
+      if (!last.subModuleId) {
         this.utilityService.openSnackBar(
-          this.uilabelPipe.transform('errorMessages.subProcessAddValidation', 'Please fill all fields in the current row before adding a new one.')
+          this.uiLabelPipe.transform('errorMessages.selectSubModule', 'Please select a sub module in the current row before adding a new one.')
         );
         return;
       }
     }
-    this.selectedProcessSubProcesses.push({ name: '', description: '', editing: true });
-    this.editingSubProcess = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
+    this.selectedSubModules.push({ subModuleId: '', description: '', editing: true });
+    this.editingSubService = this.selectedSubModules[this.selectedSubModules.length - 1];
+    this.loadSubModuleOptions();
   }
 
-  editSubProcessRow(sub: any) {
+  editSubModuleRow(sub: any) {
     sub.editing = true;
-    this.editingSubProcess = sub;
+    this.editingSubService = sub;
+    this.loadSubModuleOptions();
   }
 
-  saveSubProcessEdit(sub: any) {
-    if (!sub.name || sub.name.trim() === '') {
+  saveSubModuleEdit(sub: any) {
+    if (!sub.subModuleId) {
       this.utilityService.openSnackBar(
-        this.uilabelPipe.transform('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
+        this.uiLabelPipe.transform('errorMessages.selectSubModule', 'Please select a sub module.')
       );
       return;
     }
-    // Check for duplicate name (case-insensitive, trimmed) in other rows
-    const nameToCheck = sub.name.trim().toLowerCase();
-    const isDuplicate = this.selectedProcessSubProcesses.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
+    const isDuplicate = this.selectedSubModules.some((s: any) => s !== sub && s.subModuleId === sub.subModuleId);
     if (isDuplicate) {
       this.utilityService.openSnackBar(
-        this.uilabelPipe.transform('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
+        this.uiLabelPipe.transform('errorMessages.duplicateSubModule', 'Duplicate sub module is not allowed.')
       );
       return;
     }
     if (!sub.id) {
-      // New subprocess, call API
       const payload = {
-        name: sub.name,
-        description: sub.description,
-        processId: this.model.processId
+        moduleId: this.model.moduleId,
+        subModuleId: sub.subModuleId,
+        description: sub.description || ''
       };
-      this.processService.addSubProcessForm(payload).subscribe((response: any) => {
+      this.processService.addSubModule(payload).subscribe((response: any) => {
         if (response?.data?.id) {
           sub.id = response.data.id;
         }
         sub.editing = false;
-        this.editingSubProcess = null;
+        this.editingSubService = null;
         this.utilityService.openSnackBar(response?.message);
       });
     } else {
-      // Existing subprocess, call update API
       const payload = {
-        name: sub.name,
-        description: sub.description,
-        processId: this.model.processId
+        moduleId: this.model.moduleId,
+        subModuleId: sub.subModuleId,
+        description: sub.description || ''
       };
-      this.processService.updateSubProcessForm(sub.id, payload).subscribe((response: any) => {
+      this.processService.updateSubModule(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
-        this.editingSubProcess = null;
+        this.editingSubService = null;
         this.utilityService.openSnackBar(response?.message);
       });
     }
   }
 
-  cancelSubProcessEdit(sub: any) {
+  cancelSubModuleEdit(sub: any) {
     if (!sub.id) {
-      this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
+      this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
     } else {
       sub.editing = false;
     }
-    this.editingSubProcess = null;
-    if (this.model?.subProcesses) {
-      this.model.subProcesses = this.model.subProcesses.filter((s: any) => s !== sub || s.id);
+    this.editingSubService = null;
+    if (this.model?.subModules) {
+      this.model.subModules = this.model.subModules.filter((s: any) => s !== sub || s.id);
     }
   }
 
-  deleteSubProcessRow(sub: any) {
-    const updateTabularFromField = () => {
-      if (this.selectedProcessSubProcesses.length > 0) {
-        const lastTo = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1].to || '';
-        this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.map(row => ({ ...row, from: lastTo }));
-      }
-    };
+  deleteSubModuleRow(sub: any) {
     if (sub.id) {
-      this.processService.deleteSubProcessForm([sub.id]).subscribe((response: any) => {
-        this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
-        updateTabularFromField();
-        this.loadProcessOptions();
+      this.processService.deleteSubModule([sub.id]).subscribe((response: any) => {
+        this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
         this.utilityService.openSnackBar(response?.message);
       });
     } else {
-      this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
-      updateTabularFromField();
-      this.utilityService.openSnackBar(
-        this.uilabelPipe.transform('successMessages.subProcessDeleted', 'Sub process deleted successfully')
-      );
+      this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
+      this.utilityService.openSnackBar('Sub module deleted successfully');
     }
   }
 
-  getEmptySubProcessRow(): any {
-    return { subProcessName: '', description: '', editing: true };
+  loadSubModuleOptions() {
+    const payload = {
+      filters: { codeType: 'Sub-Module' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    };
+    this.http.post(environment.baseUrl + this.endpoints.quickCode, payload).subscribe((response: any) => {
+      this.subModuleOptions = response?.data?.data || [];
+    });
+  }
+
+  getEmptySubModuleRow(): any {
+    return { subModuleName: '', description: '', editing: true };
+  }
+
+  addSubModule() {
+    this.model.subModules.push(this.getEmptySubModuleRow());
+    this.editingRow = this.model.subModules[this.model.subModules.length - 1];
+  }
+
+  editSubModule(row: any) {
+    row.editing = true;
+    this.editingRow = row;
+  }
+
+  saveSubModule(row: any) {
+    row.editing = false;
+    this.editingRow = null;
+  }
+
+  deleteSubModule(row: any) {
+    this.model.subModules = this.model.subModules.filter((s: any) => s !== row);
+  }
+
+  openAddModuleDialog() {
+    this.showAddModuleDialog = true;
+    this.loadQuickCodeOptions();
+  }
+
+  closeAddModuleDialog() {
+    this.showAddModuleDialog = false;
+    this.errorMessage = '';
+    this.selectedQuickCode = null;
+    this.newServiceDescription = '';
+  }
+
+  loadQuickCodeOptions() {
+    const url = environment.baseUrl + this.endpoints.quickCode;
+    const payload = { filters: { codeType: 'Sub-Module' }, sortBy: 'codeValue', sortOrder: 'asc' };
+    this.http.post(url, payload).subscribe((response: any) => {
+      this.quickCodeOptions = response?.data?.data || [];
+    });
   }
 
 }

@@ -71,129 +71,133 @@ export class ProcessLevelComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
-    };
-  }
-  constructor(private route: ActivatedRoute) { }
-
-  ngOnInit(): void {
-    // First try to get from query params
-    this.route.queryParams.subscribe((params: any) => {
-      if (params['moduleName'] && params['componentName']) {
-        this.moduleName = params['moduleName'];
-        this.componentName = params['componentName'];
-        // Store in session storage for persistence
-        sessionStorage.setItem('currentModule', this.moduleName);
-        sessionStorage.setItem('currentComponent', this.componentName);
-      } else {
-        // If no query params, try to get from session storage
-        this.moduleName = sessionStorage.getItem('currentModule') || '';
-        this.componentName = sessionStorage.getItem('currentComponent') || '';
-      }
-    });
-    this.getData(this.lastPayload);
-    this.setToolbarPermissions();
-  }
-
-  onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    this.getData(this.lastPayload);
-  }
-  setToolbarPermissions() {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
-  }
-
-  getData(payload: any) {
-    this.config_Service.getProcessLevel(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
-  }
-
-  async addData() {
-    this.router.navigate(['/master/config/process-level/process-level-form'], {
-      info: {
-        master: 'processLevel',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
-
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
-      return;
+      ...extra,
+      include: {
+        module: { select: { nameCode: true } },
+        subModule: {select: { nameCode: true} }
+        }
+      };
     }
-    // Before navigating, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
-      return;
+    constructor(private route: ActivatedRoute) { }
+
+    ngOnInit(): void {
+      // First try to get from query params
+      this.route.queryParams.subscribe((params: any) => {
+        if (params['moduleName'] && params['componentName']) {
+          this.moduleName = params['moduleName'];
+          this.componentName = params['componentName'];
+          // Store in session storage for persistence
+          sessionStorage.setItem('currentModule', this.moduleName);
+          sessionStorage.setItem('currentComponent', this.componentName);
+        } else {
+          // If no query params, try to get from session storage
+          this.moduleName = sessionStorage.getItem('currentModule') || '';
+          this.componentName = sessionStorage.getItem('currentComponent') || '';
+        }
+      });
+      this.getData(this.lastPayload);
+      this.setToolbarPermissions();
     }
-    this.router.navigate(['/master/config/process-level/process-level-form'], {
-      info: {
-        master: 'processLevel',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
-  }
-  viewData(row: any) {
-    if (!row) {
+
+    onTablePayload(payload: any) {
+      this.lastPayload = { ...this.lastPayload, ...payload };
+      this.getData(this.lastPayload);
+    }
+    setToolbarPermissions() {
+      const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+      this.showView = permissions.includes('read');
+      this.showAdd = permissions.includes('write');
+      this.showEdit = permissions.includes('write');
+      this.showDelete = permissions.includes('delete');
+    }
+
+    getData(payload: any) {
       this.config_Service.getProcessLevel(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
-      return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/config/process-level/process-level-form'], {
-      info: {
-        master: 'processLevel',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+
+  async addData() {
+      this.router.navigate(['/master/config/process-level/process-level-form'], {
+        info: {
+          master: 'processLevel',
+          initialValue: {},
+          returnUrl: this.router.url
+        }
+      });
+    }
+
+  async editData(row: any) {
+      if (!row) {
+        this.utilityService.openSnackBar('Please select a row to edit.');
+        return;
       }
-    });
-  }
-
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one process level to delete.');
-      return;
+      // Before navigating, resolve your options:
+      const selected = Array.isArray(row) ? row[0] : row;
+      if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+        this.utilityService.openSnackBar('You are not allowed to edit this record.');
+        return;
+      }
+      this.router.navigate(['/master/config/process-level/process-level-form'], {
+        info: {
+          master: 'processLevel',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      });
+    }
+    viewData(row: any) {
+      if (!row) {
+        this.config_Service.getProcessLevel(this.buildPayload()).subscribe(response => {
+          this.rowData = response?.data?.data || [];
+          this.totalItems = response?.data?.totalRecords || 0;
+        });
+        return;
+      }
+      const selected = Array.isArray(row) ? row[0] : row;
+      this.router.navigate(['/master/config/process-level/process-level-form'], {
+        info: {
+          master: 'processLevel',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
+      });
     }
 
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} process level(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.config_Service.deleteProcessLevel(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Process Level(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.openSnackBar('Error deleting process level(s).');
-          }
-        });
-      },
-    });
-  }
+    confirmDelete(ids: string | string[]) {
+      const idArray = Array.isArray(ids) ? ids : [ids];
+
+      if (idArray.length === 0) {
+        this.utilityService.openSnackBar('Please select at least one process level to delete.');
+        return;
+      }
+
+      this.confirmationService.confirm({
+        message: `Are you sure you want to delete ${idArray.length} process level(s)?`,
+        header: 'Delete Confirmation',
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.config_Service.deleteProcessLevel(idArray).subscribe({
+            next: () => {
+              this.getData(this.lastPayload);
+              this.utilityService.openSnackBar('Process Level(s) deleted successfully.');
+            },
+            error: (err) => {
+              this.utilityService.openSnackBar('Error deleting process level(s).');
+            }
+          });
+        },
+      });
+    }
 
 
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
+    ngOnDestroy(): void {
+      this.destroy$.next();
+      this.destroy$.complete();
+    }
 
 
-}  
+  }  
