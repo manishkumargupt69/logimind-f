@@ -1,22 +1,29 @@
-<div class="card w-full mt-1.5 p-8">
+ <div class="card w-full mt-1.5 p-8">
+	<!-- Add button below header at right -->
+	<div class="relative w-full" style="height: 0;">
 
+		<!-- Mobile button -->
+		<button *ngIf="isMobile && !isEditMode" pButton type="button" icon="pi pi-plus" (click)="openAddModuleDialog()"
+			style="position: absolute; top: -32px; right: 0px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
+		</button>
+	</div>
 	<!-- Field below header and add button -->
 	<div class="details-fields grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
 		<div class="form-field w-full">
 
 			<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-				<label for="process" class="font-medium block" style="margin-bottom: 0;">
-					{{ 'label.process' | uiLabel: 'Process' }}
+				<label for="module" class="font-medium block" style="margin-bottom: 0;">
+					{{ 'label.moduleName' | uiLabel: 'Module' }}
 				</label>
 			</div>
 
 			<!-- FLEX ROW WITHOUT ANY EXTRA CSS CLASS -->
 			<div style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem;">
 				<!-- Dropdown -->
-				<p-dropdown [options]="optionsMap['processId']" [(ngModel)]="model.processId"
-					optionLabel="nameCode" optionValue="id" [placeholder]="'placeholder.process' | uiLabel: 'Select a process'"
-					(onChange)="onProcessChange()" inputId="process" [appendTo]="'body'" [filter]="true"
-					(onFilter)="onProcessDropdownTypeahead($event)" [disabled]="isEditMode"
+				<p-dropdown [options]="optionsMap['moduleId']" [(ngModel)]="model.moduleId"
+					optionLabel="nameCode" optionValue="id" [placeholder]="'placeholder.selectModule' | uiLabel: 'Select a module'"
+					(onChange)="onModuleChange()" inputId="module" [appendTo]="'body'" [filter]="true"
+					(onFilter)="onModuleDropdownTypeahead($event)" [disabled]="isEditMode"
 					class="w-full">
 				</p-dropdown>
 			</div>
@@ -25,13 +32,13 @@
 
 	</div>
 
-	<!-- Card for SubService Table -->
-	<div *ngIf="model.processId" class="subprocess-card" style="border-radius:8px; padding:1.5rem; overflow:visible;">
+	<!-- Card for SubModule Table -->
+	<div *ngIf="model.moduleId" class="submodule-card" style="border-radius:8px; padding:1.5rem; overflow:visible;">
 		<div class="ali flex justify-end mb-4">
-				<button pButton type="button" [label]="'buttons.addSubProcess' | uiLabel: 'Add Sub Process'" icon="pi pi-plus" class="p-button-sm"
-					style="margin-top:1rem;" (click)="addNewSubProcessRow()"></button>
+			<button pButton type="button" [label]="'buttons.addSubModule' | uiLabel: 'Add Sub Module'" icon="pi pi-plus" class="p-button-sm"
+				style="margin-top:1rem;" (click)="addNewSubModuleRow()"></button>
 		</div>
-		<p-table [value]="selectedProcessSubProcesses" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+		<p-table [value]="selectedSubModules" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
 			paginatorPosition="bottom" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
 			[rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm"
@@ -39,8 +46,8 @@
 			<ng-template pTemplate="header">
 				<tr>
 					<th style="background-color: #3b82f6; color: #fff;">#</th>
-					<th style="background-color: #3b82f6; color: #fff;">{{ 'label.name' | uiLabel: 'Name' }} <span class="text-red-500">*</span></th>
-					<th style="background-color: #3b82f6; color: #fff;">{{ 'label.description' | uiLabel: 'Description' }} <span class="text-red-500">*</span></th>
+					<th style="background-color: #3b82f6; color: #fff;">{{ 'label.subModule' | uiLabel: 'Sub Module' }}</th>
+					<th style="background-color: #3b82f6; color: #fff;">{{ 'label.description' | uiLabel: 'Description' }}</th>
 					<th style="width:140px; background-color: #3b82f6; color: #fff;">{{ 'label.actions' | uiLabel: 'Actions' }}</th>
 				</tr>
 			</ng-template>
@@ -50,73 +57,66 @@
 					onmouseout="this.style.backgroundColor='#f8fafc'">
 					<td>{{ i + 1 }}</td>
 					<td>
-						<ng-container *ngIf="sub.editing; else viewSubName">
-							<input pInputText [(ngModel)]="sub.name" [placeholder]="'placeholder.name' | uiLabel: 'Name'" />
+						<ng-container *ngIf="sub.editing; else viewSubModule">
+							<p-dropdown [options]="subModuleOptions" [(ngModel)]="sub.subModuleId"
+								optionLabel="codeValue" optionValue="id" [placeholder]="'placeholder.selectSubModule' | uiLabel: 'Select Sub Module'" [appendTo]="'body'"
+								[filter]="true" (onFilter)="onSubModuleDropdownTypeahead($event)" class="w-full">
+							</p-dropdown>
 						</ng-container>
-						<ng-template #viewSubName>{{ sub.name }}</ng-template>
+						<ng-template #viewSubModule>{{ getSubModuleName(sub.subModuleId) }}</ng-template>
 					</td>
 					<td>
-						<ng-container *ngIf="sub.editing; else viewSubDesc">
-							<input pInputText [(ngModel)]="sub.description" [placeholder]="'placeholder.description' | uiLabel: 'Description'" />
+						<ng-container *ngIf="sub.editing; else viewDescription">
+							<input pInputText [(ngModel)]="sub.description" 
+								[placeholder]="'placeholder.enterDescription' | uiLabel: 'Enter description'" 
+								class="w-full" />
 						</ng-container>
-						<ng-template #viewSubDesc>{{ sub.description }}</ng-template>
+						<ng-template #viewDescription>{{ sub.description }}</ng-template>
 					</td>
 					<td>
 						<div class="flex gap-2">
 							<ng-container *ngIf="sub.editing; else subActionBtns">
 								<button pButton type="button" icon="pi pi-check"
 									class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
-									(click)="saveSubProcessEdit(sub)" pTooltip="'tooltips.save' | uiLabel: 'Save'" tooltipPosition="top"
+									(click)="saveSubModuleEdit(sub)" pTooltip="'tooltip.save' | uiLabel: 'Save'" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 								<button pButton type="button" icon="pi pi-times"
 									class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
-									(click)="cancelSubProcessEdit(sub)" pTooltip="'tooltips.cancel' | uiLabel: 'Cancel'" tooltipPosition="top"
+									(click)="cancelSubModuleEdit(sub)" pTooltip="'tooltip.cancel' | uiLabel: 'Cancel'" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 							</ng-container>
 							<ng-template #subActionBtns>
 								<button pButton type="button" icon="pi pi-pencil"
 									class="p-button-sm p-button-info p-button-outlined p-button-rounded"
-									(click)="editSubProcessRow(sub)" pTooltip="'tooltips.edit' | uiLabel: 'Edit'" tooltipPosition="top"
+									(click)="editSubModuleRow(sub)" pTooltip="'tooltip.edit' | uiLabel: 'Edit'" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 								<button pButton type="button" icon="pi pi-trash"
 									class="p-button-sm p-button-danger p-button-outlined p-button-rounded"
-									(click)="confirmDeleteSubProcessRow(sub)" pTooltip="'tooltips.delete' | uiLabel: 'Delete'" tooltipPosition="top"
-									style="background: #fff !important; color:#e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+									(click)="confirmDeleteSubModuleRow(sub)" pTooltip="'tooltip.delete' | uiLabel: 'Delete'" tooltipPosition="top"
+									style="background: #fff !important; color: #e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 							</ng-template>
 						</div>
-						<!-- Delete Confirmation Dialog -->
-						<p-dialog [header]="'dialog.confirmDelete' | uiLabel: 'Confirm Delete'" [(visible)]="showDeleteDialog" [modal]="true"
-							[closable]="false" [style]="{width: '350px'}">
-							<div style="text-align:center; padding:1rem;">
-								<span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
-								<div style="margin-top:1rem; font-weight:600;">
-									{{ 'dialog.deleteConfirmMessage' | uiLabel: 'Are you sure you want to delete this subprocess?' }}
-								</div>
-								<div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem;">
-									<button pButton type="button" [label]="'buttons.yesDelete' | uiLabel: 'Yes, Delete'" icon="pi pi-check"
-										class="p-button-primary" (click)="handleDeleteConfirmed()"></button>
-									<button pButton type="button" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
-										class="p-button-secondary" (click)="handleDeleteCancelled()"></button>
-								</div>
-							</div>
-						</p-dialog>
 					</td>
 				</tr>
 			</ng-template>
 		</p-table>
 	</div>
 
-	<p-dialog [header]="'dialog.addProcess' | uiLabel: 'Add Process'" [(visible)]="showAddProcessDialog" [modal]="true" [closable]="false"
-		[style]="{width: '600px', maxWidth: '90vw', height: '500px', maxHeight: '90vh'}">
-		<div *ngIf="errorMessage" class="error-text"
-			style="margin-bottom:1rem; color:#F25C05; text-align:center; font-weight:600;">
-			{{ errorMessage }}
-		</div>
-		<!-- You can update the dialog fields for process if needed -->
-		<div class="form-group flex flex-col w-full">
-			<label for="processDesc" class="mb-2 font-medium block">{{ 'label.description' | uiLabel: 'Description' }}</label>
-			<input pInputText id="processDesc" [(ngModel)]="newProcessDescription" [placeholder]="'placeholder.description' | uiLabel: 'Description'"
-				class="w-full" />
+	<!-- Delete Confirmation Dialog -->
+	<p-dialog [header]="'dialog.confirmDelete' | uiLabel: 'Confirm Delete'" [(visible)]="showDeleteDialog" [modal]="true"
+		[closable]="false" [style]="{width: '350px'}">
+		<div style="text-align:center; padding:1rem;">
+			<span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
+			<div style="margin-top:1rem; font-weight:600;">
+				{{ 'dialog.deleteSubModuleConfirmMessage' | uiLabel: 'Are you sure you want to delete this sub module?' }}
+			</div>
+			<div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem;">
+				<button pButton type="button" [label]="'buttons.yesDelete' | uiLabel: 'Yes, Delete'" icon="pi pi-check"
+					class="p-button-primary" (click)="handleDeleteConfirmed()"></button>
+				<button pButton type="button" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+					class="p-button-secondary" (click)="handleDeleteCancelled()"></button>
+			</div>
 		</div>
 	</p-dialog>
+
 </div>

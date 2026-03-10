@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { APPLICATION_ENDPOINTS, BULK_UPLOAD_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, DOCTYPE_STATUS_ENDPOINTS, PROBLEM_TYPE_ENDPOINTS } from '@/apiEndPoint';
+import { APPLICATION_ENDPOINTS, BULK_UPLOAD_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, DOCTYPE_STATUS_ENDPOINTS, PROBLEM_TYPE_ENDPOINTS, MODULE_ENDPOINTS, SUB_MODULE_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -240,5 +240,65 @@ export class ProcessService {
             `${environment.baseUrl}${PROBLEM_TYPE_ENDPOINTS['ADD']}`, data
         );
     }
+
+    // module api 
+    getModule(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${MODULE_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    deleteModule(ids: string[]): Observable<{ status: string; data: any }> {
+        return this.http.request<{ status: string; data: any }>(
+            'delete',
+            `${environment.baseUrl}${MODULE_ENDPOINTS['DELETE']}`,
+            { body: { ids } }
+        );
+    }
+
+    updateModule(id: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrl}${MODULE_ENDPOINTS['UPDATE']}/${id}`, data
+        );
+    }
+
+    addModule(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrl}${MODULE_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    detailModule(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${MODULE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
+
+    // sub module api 
+
+    getSubModule(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${SUB_MODULE_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    deleteSubModule(ids: string[]): Observable<{ status: string; data: any }> {
+        return this.http.request<{ status: string; data: any }>(
+            'delete',
+            `${environment.baseUrl}${SUB_MODULE_ENDPOINTS['DELETE']}`,
+            { body: { ids } }
+        );
+    }
+
+    updateSubModule(id: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrl}${SUB_MODULE_ENDPOINTS['UPDATE']}/${id}`, data
+        );
+    }
+
+    addSubModule(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrl}${SUB_MODULE_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    detailSubModule(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrl}${SUB_MODULE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
+
 
 }

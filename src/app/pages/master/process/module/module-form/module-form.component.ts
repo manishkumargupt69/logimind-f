@@ -14,6 +14,7 @@ import { OrgService } from '@/pages/master/org/org.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 
 @Component({
   selector: 'app-module-form',
@@ -30,35 +31,33 @@ export class ModuleFormComponent {
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
-  departmentOptions: any[] = [];
+  moduleOptions: any[] = [];
   endpoints: any = {
-    department: 'department/search-department'
+    quickCode: 'quick/search-generalCode'
   };
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private http: HttpClient,
     private processService: ProcessService,
-    private orgService: OrgService,
-    private commonFunctionService: CommonFunctionService
+    private commonFunctionService: CommonFunctionService,
+    private quickService: QuickCodeService
   ) { }
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
-      name: ['', Validators.required],
-      departmentId: ['', Validators.required],
+      moduleNameId: ['', Validators.required],
       description: ['', Validators.required]
     });
-    this.loadDepartmentOptions();
+    this.loadModuleOptions();
     const state = window.history.state;
     if (state && state.row) {
       this.addEditType = 'Update';
       // If editing, fetch detail and patch form
-      this.processService.detailProcess(state.row.id, {}).subscribe((res: any) => {
+      this.processService.detailModule(state.row.id, {}).subscribe((res: any) => {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
-          name: data.name || '',
-          departmentId: data.departmentId || '',
+          moduleNameId: data.moduleNameId || '',
           description: data.description || ''
         });
       });
@@ -74,27 +73,26 @@ export class ModuleFormComponent {
 
   onSubmit() {
     if (this.editForm.valid) {
-      this.onUpdateProcess();
+      this.onUpdateModule();
     }
   }
 
   onCancel() {
-    this.router.navigate(['/master/process/process']);
+    this.router.navigate(['/master/process/module']);
   }
 
-  onUpdateProcess() {
+  onUpdateModule() {
     if (this.editForm.valid) {
       const id = window?.history?.state?.row?.id;
       const data = {
-        name: this.editForm.value.name,
-        departmentId: this.editForm.value.departmentId,
+        moduleNameId: this.editForm.value.moduleNameId,
         description: this.editForm.value.description
       };
       if (id) {
-        this.processService.updateProcess(id, data).subscribe({
+        this.processService.updateModule(id, data).subscribe({
           next: (response: any) => {
             this.utilityService.openSnackBar(response?.message);
-            this.router.navigate(['/master/process/process']);
+            this.router.navigate(['/master/process/module']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
@@ -102,10 +100,10 @@ export class ModuleFormComponent {
           }
         });
       } else {
-        this.processService.addProcess(data).subscribe({
+        this.processService.addModule(data).subscribe({
           next: (response: any) => {
             this.utilityService.openSnackBar(response?.message);
-            this.router.navigate(['/master/process/process']);
+            this.router.navigate(['/master/process/module']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
@@ -116,31 +114,32 @@ export class ModuleFormComponent {
     }
   }
 
-  loadDepartmentOptions() {
-    this.orgService.getDepartment({
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
+  loadModuleOptions() {
+    this.quickService.getQuickCode({
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'Module' },
     }).subscribe((res: any) => {
-      this.departmentOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.nameCode,
+      this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
         value: item.id
       }));
     });
   }
 
-  onDepartmentDropdownTypeahead(event: any) {
+  onModuleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.department}`;
+    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      'codeValue',
+      { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'Module' } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.departmentOptions = arr.map((s: any) => ({
+      this.moduleOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.nameCode,
+        label: s.codeValue,
       }));
     });
   }
