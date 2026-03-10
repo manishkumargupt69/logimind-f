@@ -34,6 +34,7 @@ interface bookingJob {
   selected?: boolean;
   mode: string;
   vehicleType: string;
+  startDate: string;
   from: string;
   legBehavior: string;
   jobName: string;
@@ -246,6 +247,7 @@ export class TransportJobPlanningComponent implements OnInit {
       to: [null, [Validators.required]],
       destination: [null, [Validators.required]],
       vehicleType: [''],
+      startDate: [null, [Validators.required]],
       jobName: [''],
       ghu: [''],
       br: [''],
@@ -680,7 +682,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
-    let {mode, vehicleType, from, to, legBehavior, destination}=this.hubLoadingForm.value;
+    let {mode, vehicleType, from, to, legBehavior, destination, startDate}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
       this.utilityService.openSnackBar('Please select vehicle type for Road transport mode','Close');
       return;
@@ -688,6 +690,7 @@ export class TransportJobPlanningComponent implements OnInit {
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
+      startDate:startDate,
       source:from,
       destination:destination,
       via:to,

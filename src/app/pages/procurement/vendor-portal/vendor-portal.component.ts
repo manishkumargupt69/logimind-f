@@ -8,6 +8,7 @@ import { ConfirmationService } from 'primeng/api';
 import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { CheckboxModule } from 'primeng/checkbox';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, Observable } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
@@ -23,7 +24,7 @@ import { ButtonModule } from 'primeng/button';
   providers: [ConfirmationService],
   imports: [
     MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule,
-    ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule
+    ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule, CheckboxModule
   ],
   templateUrl: './vendor-portal.component.html',
   styleUrl: './vendor-portal.component.scss',
@@ -239,14 +240,18 @@ export class VendorPortalComponent {
         // Pre-fill interested from supplier's previous response
         const prevInterested = data.supplier?.interested;
         if (prevInterested !== null && prevInterested !== undefined) {
-          this.responseForm.patchValue({ interested: prevInterested, remark: data.supplier?.remark || '', remarks: data.supplier?.response?.remarks || ''});
+          this.responseForm.patchValue({
+            interested: prevInterested,
+            remark: data.supplier?.remark || '',
+            remarks: data.supplier?.response?.remarks || ''
+          });
         }
 
         if (data.type === 'VEHICLE') {
           this.vehiclePrice = data.supplier?.price ?? null;
           this.vehicleRemarks = data.supplier?.remark ?? data.supplier?.response?.remarks ?? '';
         } else {
-          // HANDLER or EQUIPMENT — map details array
+          // HANDLER or EQUIPMENT — map details array (roleName is at same level as location)
           this.detailResponseItems = (data.details || []).map((d: any) => ({
             ...d,
             price: d.response?.price ?? null,
@@ -349,16 +354,18 @@ export class VendorPortalComponent {
     });
   }
 
-  // ─── VENDOR_PORTAL: interested change loads RFQ details ──────────────────────
+  // ─── BIDDING_LIST: checkbox onChange ─────────────────────────────────────────
+  // Called from p-checkbox (onChange) in BIDDING_LIST; value = checked boolean
   onInterestedChange(value: boolean) {
     if (this.tableKey === 'BIDDING_LIST') {
-      // Data is already loaded via loadBiddingDetails(); no re-fetch needed
-      // Just clear price inputs if switched to not-interested
+      // Patch the form explicitly since p-checkbox binary may not always trigger formControl
+      this.responseForm.patchValue({ interested: value });
       if (!value) {
         this.vehiclePrice = null;
         this.vehicleRemarks = '';
         this.detailResponseItems = this.detailResponseItems.map(d => ({ ...d, price: null, remarks: '' }));
       }
+      this.cdr.detectChanges();
       return;
     }
 
