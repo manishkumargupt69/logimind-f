@@ -154,7 +154,7 @@
 
       <!-- Loading state -->
       <div *ngIf="!showBiddingTable" class="bid-loading">
-        <i class="pi pi-spin pi-spinner" style="font-size: 1.5rem; color: #6c7ae0;"></i>
+        <i class="pi pi-spin pi-spinner" style="font-size: 1.2rem; color: #6c7ae0;"></i>
         <span>Loading bid details...</span>
       </div>
 
@@ -175,14 +175,18 @@
               </i>
               {{ bidDetailData.type }}
             </div>
+
             <div class="bid-summary-card__bid-number">{{ bidDetailData.bidNumber }}</div>
-            <div class="bid-summary-card__asking-price">
+
+            <!-- Asking Price: only for VEHICLE -->
+            <div *ngIf="bidDetailData.type === 'VEHICLE'" class="bid-summary-card__asking-price">
               <span class="bid-summary-card__asking-label">Asking Price</span>
               <span class="bid-summary-card__asking-value">{{ bidDetailData.askingPrice | number }}</span>
             </div>
+
             <div *ngIf="bidDetailData.lastResponseDate" class="bid-summary-card__deadline"
               [class.bid-summary-card__deadline--expired]="showlastResponseDateError()">
-              <i class="pi pi-calendar-times" style="font-size:0.9rem;"></i>
+              <i class="pi pi-calendar-times"></i>
               Deadline: {{ bidDetailData.lastResponseDate | date:'dd-MMM-yyyy' }}
               <span *ngIf="showlastResponseDateError()" class="vp-expired-chip vp-expired-chip--sm">Expired</span>
             </div>
@@ -195,17 +199,13 @@
               <span class="bid-route-banner__value">{{ bidDetailData.source || '-' }}</span>
             </div>
             <ng-container *ngIf="bidDetailData.via">
-              <div class="bid-route-banner__arrow">
-                <i class="pi pi-arrow-right"></i>
-              </div>
+              <div class="bid-route-banner__arrow"><i class="pi pi-arrow-right"></i></div>
               <div class="bid-route-banner__node bid-route-banner__node--via">
                 <span class="bid-route-banner__label">VIA</span>
                 <span class="bid-route-banner__value">{{ bidDetailData.via }}</span>
               </div>
             </ng-container>
-            <div class="bid-route-banner__arrow">
-              <i class="pi pi-arrow-right"></i>
-            </div>
+            <div class="bid-route-banner__arrow"><i class="pi pi-arrow-right"></i></div>
             <div class="bid-route-banner__node bid-route-banner__node--dest">
               <span class="bid-route-banner__label">DESTINATION</span>
               <span class="bid-route-banner__value">{{ bidDetailData.destination || '-' }}</span>
@@ -214,33 +214,65 @@
 
           <!-- Info Grid -->
           <div class="bid-info-grid">
-            <div class="bid-info-item" *ngIf="bidDetailData.tripNumber">
-              <span class="bid-info-item__label">Trip Number</span>
-              <span class="bid-info-item__value">{{ bidDetailData.tripNumber }}</span>
+            <!-- Start Date -->
+            <div class="bid-info-item" *ngIf="bidDetailData.startDate">
+              <span class="bid-info-item__label">Start Date</span>
+              <span class="bid-info-item__value">{{ bidDetailData.startDate | date:'dd-MMM-yyyy' }}</span>
             </div>
-            <div class="bid-info-item" *ngIf="bidDetailData.tripStatus">
-              <span class="bid-info-item__label">Trip Status</span>
-              <span class="bid-info-item__value">
-                <span class="status-chip status-chip--{{ bidDetailData.tripStatus | lowercase }}">
-                  {{ bidDetailData.tripStatus }}
-                </span>
-              </span>
+            <!-- End Date -->
+            <div class="bid-info-item" *ngIf="bidDetailData.endDate">
+              <span class="bid-info-item__label">End Date</span>
+              <span class="bid-info-item__value">{{ bidDetailData.endDate | date:'dd-MMM-yyyy' }}</span>
             </div>
+            <!-- Mode -->
             <div class="bid-info-item" *ngIf="bidDetailData.mode">
               <span class="bid-info-item__label">Mode</span>
               <span class="bid-info-item__value">{{ bidDetailData.mode }}</span>
             </div>
+            <!-- Vehicle Type -->
             <div class="bid-info-item" *ngIf="bidDetailData.vehicleType">
               <span class="bid-info-item__label">Vehicle Type</span>
               <span class="bid-info-item__value">{{ bidDetailData.vehicleType }}</span>
             </div>
+            <!-- Leg Behavior -->
             <div class="bid-info-item" *ngIf="bidDetailData.legBehavior">
               <span class="bid-info-item__label">Leg Behavior</span>
               <span class="bid-info-item__value">{{ bidDetailData.legBehavior }}</span>
             </div>
+            <!-- Total Weight -->
+            <div class="bid-info-item" *ngIf="bidDetailData.totalWeight != null">
+              <span class="bid-info-item__label">Total Weight</span>
+              <span class="bid-info-item__value">{{ bidDetailData.totalWeight | number }}</span>
+            </div>
+            <!-- Total Volume -->
+            <div class="bid-info-item" *ngIf="bidDetailData.totalVolume != null">
+              <span class="bid-info-item__label">Total Volume</span>
+              <span class="bid-info-item__value">{{ bidDetailData.totalVolume | number }}</span>
+            </div>
+            <!-- Overall Remark (readonly) -->
             <div class="bid-info-item bid-info-item--full" *ngIf="bidDetailData.remark">
-              <span class="bid-info-item__label">Bid Remark</span>
+              <span class="bid-info-item__label">Overall Remark</span>
               <span class="bid-info-item__value">{{ bidDetailData.remark }}</span>
+            </div>
+            <!-- Interested Checkbox -->
+            <div class="bid-info-item">
+              <span class="bid-info-item__label">Interested</span>
+              <div class="bid-interest-checkbox-row" style="margin-top: 4px;">
+                <p-checkbox
+                  formControlName="interested"
+                  [binary]="true"
+                  inputId="bidInterested"
+                  (onChange)="onInterestedChange($event.checked)">
+                </p-checkbox>
+                <label for="bidInterested" class="bid-interest-checkbox-label">Interested</label>
+              </div>
+            </div>
+            <!-- Your Remark (editable) -->
+            <div class="bid-info-item bid-info-item--full">
+              <span class="bid-info-item__label">Your Remark</span>
+              <input pInputText formControlName="remark"
+                placeholder="Enter your overall remark (optional)"
+                style="width: 100%; max-width: 420px; margin-top: 3px;"/>
             </div>
           </div>
         </div>
@@ -255,29 +287,6 @@
             <div *ngIf="showlastResponseDateError()" class="bid-deadline-warning">
               <i class="pi pi-exclamation-triangle"></i>
               Response deadline has passed. Submissions are no longer accepted.
-            </div>
-          </div>
-
-          <!-- Interested + Overall Remark -->
-          <div class="bid-response-controls">
-            <div class="bid-response-field">
-              <label class="bid-response-field__label">
-                Interested <span class="required-star">*</span>
-              </label>
-              <p-dropdown
-                [options]="[{label: 'Yes — I want to bid', value: true}, {label: 'No — Not interested', value: false}]"
-                formControlName="interested"
-                placeholder="Select your interest"
-                [ngStyle]="{width: '240px'}">
-              </p-dropdown>
-            </div>
-
-            <div class="bid-response-field"
-              *ngIf="responseForm.get('interested')?.value !== null && responseForm.get('interested')?.value !== undefined && bidType !== 'VEHICLE'">
-              <label class="bid-response-field__label">Overall Remark</label>
-              <input pInputText formControlName="remark"
-                placeholder="Enter your overall remark (optional)"
-                style="width: 340px;"/>
             </div>
           </div>
 
@@ -301,16 +310,12 @@
                       placeholder="0.00" min="0"/>
                   </div>
                   <span class="bid-response-field__hint">
-                    Asking price: <strong>{{ bidDetailData.askingPrice | number }}</strong>
+                    Asking: <strong>{{ bidDetailData.askingPrice | number }}</strong>
                   </span>
                 </div>
-                <div class="bid-response-field">
-                  <label class="bid-response-field__label">
-                    Score Ranking<span class="required-star">*</span>
-                  </label>
-                  <span class="bid-response-field__hint">
-                    <strong>{{ bidDetailData?.supplier?.response?.scoreRanking | number }}</strong>
-                  </span>
+                <div class="bid-response-field" *ngIf="bidDetailData?.supplier?.response?.scoreRanking != null">
+                  <label class="bid-response-field__label">Score Ranking</label>
+                  <span class="bid-score-value">{{ bidDetailData?.supplier?.response?.scoreRanking | number }}</span>
                 </div>
                 <div class="bid-response-field">
                   <label class="bid-response-field__label">
@@ -320,7 +325,7 @@
                     [(ngModel)]="vehicleRemarks"
                     [ngModelOptions]="{standalone: true}"
                     placeholder="e.g. Can deliver in 2 days"
-                    style="width: 320px;"/>
+                    style="width: 280px;"/>
                 </div>
               </div>
             </div>
@@ -332,9 +337,6 @@
               <div class="bid-details-section__title">
                 <i class="pi pi-users"></i>
                 Handler Details
-                <span class="bid-details-section__subtitle">
-                  — enter your price and remarks per location
-                </span>
               </div>
               <div style="overflow-x: auto;">
                 <p-table
@@ -343,26 +345,32 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th>Location</th>
+                      <th>Role</th>
                       <th>Handlers</th>
                       <th>Time From</th>
                       <th>Time To</th>
-                      <th *ngIf="responseForm.get('interested')?.value === true">
-                        Your Price
-                      </th>
+                      <th>Asking Price</th>
+                      <th *ngIf="responseForm.get('interested')?.value === true">Your Price</th>
                       <th>Score Ranking</th>
-                      <th *ngIf="responseForm.get('interested')?.value === true">
-                        Remarks
-                      </th>
+                      <th *ngIf="responseForm.get('interested')?.value === true">Remarks</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-row let-i="rowIndex">
                     <tr>
                       <td><span class="location-badge">{{ row.location }}</span></td>
                       <td>
-                        <span class="count-badge">{{ row.handlerCount }}</span>
+                        <span *ngIf="row.roleName" class="role-badge">{{ row.roleName }}</span>
+                        <span *ngIf="!row.roleName" class="text-muted">—</span>
                       </td>
+                      <td><span class="count-badge">{{ row.handlerCount }}</span></td>
                       <td>{{ row.timeFrom | date:'dd-MMM-yyyy, HH:mm' }}</td>
                       <td>{{ row.timeTo | date:'dd-MMM-yyyy, HH:mm' }}</td>
+                      <td>
+                        <span class="asking-price-inline" *ngIf="row.askingPrice != null">
+                          ₹{{ row.askingPrice | number }}
+                        </span>
+                        <span *ngIf="row.askingPrice == null" class="text-muted">—</span>
+                      </td>
                       <td *ngIf="responseForm.get('interested')?.value === true">
                         <div class="bid-price-input-wrapper bid-price-input-wrapper--sm">
                           <span class="bid-price-currency">₹</span>
@@ -384,7 +392,7 @@
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
-                    <tr><td colspan="6" style="text-align:center; color:#888;">No handler details found.</td></tr>
+                    <tr><td colspan="9" style="text-align:center; color:#888;">No handler details found.</td></tr>
                   </ng-template>
                 </p-table>
               </div>
@@ -397,9 +405,6 @@
               <div class="bid-details-section__title">
                 <i class="pi pi-cog"></i>
                 Equipment Details
-                <span class="bid-details-section__subtitle">
-                  — enter your price and remarks per equipment
-                </span>
               </div>
               <div style="overflow-x: auto;">
                 <p-table
@@ -413,13 +418,10 @@
                       <th>Location</th>
                       <th>Time From</th>
                       <th>Time To</th>
-                      <th *ngIf="responseForm.get('interested')?.value === true">
-                        Your Price
-                      </th>
+                      <th>Asking Price</th>
+                      <th *ngIf="responseForm.get('interested')?.value === true">Your Price</th>
                       <th>Score Ranking</th>
-                      <th *ngIf="responseForm.get('interested')?.value === true">
-                        Remarks
-                      </th>
+                      <th *ngIf="responseForm.get('interested')?.value === true">Remarks</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-row let-i="rowIndex">
@@ -430,6 +432,12 @@
                       <td><span class="location-badge">{{ row.location }}</span></td>
                       <td>{{ row.timeFrom | date:'dd-MMM-yyyy, HH:mm' }}</td>
                       <td>{{ row.timeTo | date:'dd-MMM-yyyy, HH:mm' }}</td>
+                      <td>
+                        <span class="asking-price-inline" *ngIf="row.askingPrice != null">
+                          ₹{{ row.askingPrice | number }}
+                        </span>
+                        <span *ngIf="row.askingPrice == null" class="text-muted">—</span>
+                      </td>
                       <td *ngIf="responseForm.get('interested')?.value === true">
                         <div class="bid-price-input-wrapper bid-price-input-wrapper--sm">
                           <span class="bid-price-currency">₹</span>
@@ -451,7 +459,7 @@
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
-                    <tr><td colspan="8" style="text-align:center; color:#888;">No equipment details found.</td></tr>
+                    <tr><td colspan="10" style="text-align:center; color:#888;">No equipment details found.</td></tr>
                   </ng-template>
                 </p-table>
               </div>
