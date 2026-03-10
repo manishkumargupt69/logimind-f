@@ -893,3 +893,17 @@ export const FACE_LOG_ENDPOINTS = {
     GET_ALL: `faceLog/search-faceLog`,
     GET_DETAIL: `faceLog/details-faceLog`
 }
+export const MODULE_ENDPOINTS = {
+    ADD: `module/add-module`,
+    GET_ALL: `module/search-module`,
+    UPDATE: `module/update-module`,
+    DELETE: `module/delete-module`,
+    GET_DETAIL: `module/details-module`
+}
+export const SUB_MODULE_ENDPOINTS = {
+    ADD: `subModule/add-sub-module`,
+    GET_ALL: `subModule/search-sub-module`,
+    UPDATE: `subModule/update-sub-module`,
+    DELETE: `subModule/delete-sub-module`,
+    GET_DETAIL: `subModule/details-sub-module`
+}

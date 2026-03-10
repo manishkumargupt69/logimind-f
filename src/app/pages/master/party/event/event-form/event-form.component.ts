@@ -17,11 +17,12 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 @Component({
   selector: 'app-event-form',
   standalone: true,
-   imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, MultiSelectModule, ButtonModule, DropdownModule, CheckboxModule, UiLabelPipe],
   templateUrl: './event-form.component.html',
   styleUrl: './event-form.component.scss'
 })
@@ -29,12 +30,14 @@ export class EventFormComponent {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   eventsOptions: any[] = [];
+  prerequisiteOptions: any[] = [];
   docOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
   endpoints = {
     quickCode: 'quick/search-generalCode',
+    event: 'event/search-event'
   };
 
   constructor(
@@ -54,7 +57,7 @@ export class EventFormComponent {
     this.editForm = this.fb.group({
       documentTypeId: [null, Validators.required],
       eventNameId: [null, Validators.required],
-      prerequisite: ['', Validators.required],
+      prerequisiteIds: [[]],
       description: ['', Validators.required]
     });
     const state = window.history.state;
@@ -64,14 +67,16 @@ export class EventFormComponent {
       this.partyService.detailEvent(state.row.id, {
         include: {
           eventName: { select: { id: true, codeValue: true } },
-          documentType: { select: { id: true, codeValue: true } }
+          documentType: { select: { id: true, codeValue: true } },
+          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
+        const prerequisiteIds = (data.prerequisite || []).map((p: any) => p.prerequisiteId);
         this.editForm.patchValue({
           documentTypeId: data.documentType?.id || null,
           eventNameId: data.eventName?.id || null,
-          prerequisite: data.prerequisite || '',
+          prerequisiteIds: prerequisiteIds || [],
           description: data.description || ''
         });
       });
@@ -84,6 +89,7 @@ export class EventFormComponent {
     }
     this.loadEventNameOptions();
     this.loadDocTypeOptions();
+    this.loadPrerequisiteOptions();
   }
 
 
@@ -103,12 +109,12 @@ export class EventFormComponent {
       const data = {
         documentTypeId: this.editForm.value.documentTypeId,
         eventNameId: this.editForm.value.eventNameId,
-        prerequisite: this.editForm.value.prerequisite,
+        prerequisiteIds: this.editForm.value.prerequisiteIds,
         description: this.editForm.value.description
       };
       if (id) {
         this.partyService.updateEvent(id, data).subscribe({
-          next: (res : any) => {
+          next: (res: any) => {
             this.utilityService.openSnackBar(res?.message);
             this.router.navigate(['/master/party/event']);
           },
@@ -139,6 +145,17 @@ export class EventFormComponent {
     }).subscribe((res: any) => {
       this.eventsOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadPrerequisiteOptions() {
+    this.partyService.getEvent({
+      sortBy: 'nameCode', sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.prerequisiteOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.nameCode,
         value: item.id
       }));
     });
@@ -186,6 +203,23 @@ export class EventFormComponent {
       this.docOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.codeValue,
+      }));
+    });
+  }
+
+    onPrerequisiteDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrl}${this.endpoints.event}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.prerequisiteOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.nameCode,
       }));
     });
   }
