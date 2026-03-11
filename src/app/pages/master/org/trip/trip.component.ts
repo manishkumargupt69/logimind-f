@@ -32,7 +32,8 @@ import {
   EMPLOYEE_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   VENDOR_ENDPOINTS,
-  ROLE_ENDPOINTS
+  ROLE_ENDPOINTS,
+  VENDOR_PORTAL_ENDPOINTS
 } from '../../../../apiEndPoint';
 
 @Component({
@@ -104,6 +105,7 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Module / Component ───────────────────────────────────────────────────────
   moduleName = '';
   componentName = '';
+  readOnly = false;
 
   // ─── Grid Config ──────────────────────────────────────────────────────────────
   columnDefs = [];
@@ -623,6 +625,11 @@ export class TripComponent implements OnInit, OnDestroy {
 
   openAllocateResourceDialog(row: any): void {
     this.selectedTrip = row;
+    if(this.selectedTrip?.status?.codeValue === "Quotation Received" || this.selectedTrip?.status?.codeValue === "Quotation Confirmed"){
+      this.readOnly = true;
+    }else{
+      this.readOnly = false;
+    }
     this.isEditableV = row?.ownershipType;
     this.isEditableH = row?.tripHandlers?.length > 0;
     this.isEditableE = row?.tripEquipments?.length > 0;
@@ -1228,6 +1235,21 @@ export class TripComponent implements OnInit, OnDestroy {
   openViewBidResponseDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTrip = selected;
+    if(this.selectedTrip?.status?.codeValue === "Quotation Confirmed"){
+      this.readOnly = true;
+    }else{
+      this.readOnly = false;
+    }
+
+    if(this.readOnly){
+      this.utilityService.openSnackBar('Quotation is already confirmed.');
+      return;
+    }
+
+    if(this.selectedTrip?.status?.codeValue !== "Quotation Received"){
+      this.utilityService.openSnackBar('Quotation not received.');
+      return;
+    }
 
     this.selectedVehicleVendor = null;
     this.selectedHandlerVendors = {};
@@ -1254,8 +1276,8 @@ export class TripComponent implements OnInit, OnDestroy {
     this.bidSummaryLoading = true;
     this.bidSummaryError = null;
 
-    const endpoint = `${environment.baseUrl}trip/bid-summary/${tripId}`;
-    this.commonFunctionService.getApi(endpoint, {}).subscribe({
+    const endpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
+    this.commonFunctionService.putApi(endpoint, {}).subscribe({
       next: (res: any) => {
         this.bidSummaryLoading = false;
         this.bidSummaryData = res?.data || null;
@@ -1337,12 +1359,22 @@ export class TripComponent implements OnInit, OnDestroy {
 
     const payload: any = { tripId: this.selectedTrip?.id };
 
-    if (this.selectedVehicleVendor)                          payload.vehicle   = { bidSupplierId: this.selectedVehicleVendor };
-    if (this.getSelectedCount(this.selectedHandlerVendors) > 0) payload.handlers  = Object.entries(this.selectedHandlerVendors).map(([detailId, bidSupplierId]) => ({ detailId, bidSupplierId }));
-    if (this.getSelectedCount(this.selectedEquipmentVendors) > 0) payload.equipments = Object.entries(this.selectedEquipmentVendors).map(([detailId, bidSupplierId]) => ({ detailId, bidSupplierId }));
+    if (this.selectedVehicleVendor) {
+      payload.vehicle = { bidSupplierId: this.selectedVehicleVendor };
+    }
 
-    const confirmEndpoint = `${environment.baseUrl}trip/confirm-bid`;
-    this.commonFunctionService.postApi(confirmEndpoint, payload).subscribe({
+    if (this.getSelectedCount(this.selectedHandlerVendors) > 0) {
+      const [bidSupplierId, detailIds] = this.groupBySupplier(this.selectedHandlerVendors);
+      payload.handler = { bidSupplierId, detailIds };
+    }
+
+    if (this.getSelectedCount(this.selectedEquipmentVendors) > 0) {
+      const [bidSupplierId, detailIds] = this.groupBySupplier(this.selectedEquipmentVendors);
+      payload.equipment = { bidSupplierId, detailIds };
+    }
+
+    const confirmEndpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.SELECT_SUPPLIER}/${payload?.tripId}`;
+    this.commonFunctionService.putApi(confirmEndpoint, payload).subscribe({
       next: (res: any) => {
         this.utilityService.openSnackBar(res?.message || 'Bid selection confirmed successfully!');
         this.closeBidResponseDialog();
@@ -1352,5 +1384,16 @@ export class TripComponent implements OnInit, OnDestroy {
         this.utilityService.openSnackBar(err?.error?.message || 'Failed to confirm bid selection.');
       },
     });
+  }
+
+  private groupBySupplier(vendors: Record<string, string>): [string, string[]] {
+    const grouped = Object.entries(vendors).reduce((acc, [detailId, bidSupplierId]) => {
+      if (!acc[bidSupplierId]) acc[bidSupplierId] = [];
+      acc[bidSupplierId].push(detailId);
+      return acc;
+    }, {} as Record<string, string[]>);
+
+    const [bidSupplierId, detailIds] = Object.entries(grouped)[0];
+    return [bidSupplierId, detailIds];
   }
 }

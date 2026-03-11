@@ -71,6 +71,12 @@ export const appRoutes: Routes = [
                 canLoad: [AuthGuard]
             },
             {
+                path: 'mobile-app',
+                data: { breadcrumb: 'Mobile App' },
+                loadChildren: () => import('@/pages/mobileApp/mobileApp.routes').then(m => m.MOBILE_APP_ROUTES),
+                canLoad: [AuthGuard]
+            },
+            {
                 path: 'visibility',
                 data: { breadcrumb: 'Visibility' },
                 loadChildren: () => import('@/pages/visibility/visibility.routes').then(m => m.VISIBILITY_ROUTES)
