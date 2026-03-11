@@ -250,7 +250,13 @@ export const appConfig: ApplicationConfig = {
         providePrimeNG({
             ripple: true,
             inputStyle: 'outlined',
-            theme: { preset: MyPreset, options: { darkModeSelector: '.app-dark' } }
+            theme: { preset: MyPreset, options: { darkModeSelector: '.app-dark' } },
+            zIndex: {                // 👈 add this block
+                modal: 1100,
+                overlay: 1000,
+                menu: 1000,
+                tooltip: 1100
+            }
         })
     ]
 };
