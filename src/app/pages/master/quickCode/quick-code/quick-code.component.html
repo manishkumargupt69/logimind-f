@@ -1,37 +1,37 @@
 <app-master-list
   [tableKey]="'QUICK-CODE'"
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-(add)="addData()"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
-(view)="viewData($event)"
-[showActionToolbar]="true"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
-[exportFn]="exportFn"
-[showPagination]="true"
-(payloadChange)="onTablePayload($event)"
-[showAdd]="showAdd"
-[showEdit]="showEdit"
-[showDelete]="showDelete"
-[showView]="showView"
-[moduleName]="moduleName"
-[componentName]="componentName"
-[showAddCodeType]="showAddCodeType"
-(addCodeType)="addCodeType()"
-[button1Show]="updateRole"
-[button1Label]="'Alias'"
-[button1Icon]="'pi pi-user'"
-[button1Tooltip]="'Alias Name'"
-(button1Function)="openAliasDialog($event)"
- >
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (delete)="confirmDelete($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [exportFn]="exportFn"
+  [showPagination]="true"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+  [showAddCodeType]="showAddCodeType"
+  (addCodeType)="addCodeType()"
+  [button1Show]="updateRole"
+  [button1Label]="'buttons.alias' | uiLabel: 'Alias'"
+  [button1Icon]="'pi pi-user'"
+  [button1Tooltip]="'tooltips.aliasName' | uiLabel: 'Alias Name'"
+  (button1Function)="openAliasDialog($event)">
 </app-master-list>
+
 <p-confirmDialog></p-confirmDialog>
 
 <p-dialog 
@@ -41,7 +41,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '500px'}"
-  header="Update Alias">
+  [header]="'dialogs.updateAlias' | uiLabel: 'Update Alias'">
   
   <form [formGroup]="aliasForm">
     <div class="flex flex-col gap-4 p-4">
@@ -49,34 +49,33 @@
       <!-- Role Dropdown -->
       <div class="form-field col-span-3">
         <label for="roleIds" class="form-label">
-         Role <span style="color: rgb(5, 4, 4)">*</span>
+          {{ 'labels.roleName' | uiLabel: 'Role' }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <p-multiSelect 
           formControlName="roleIds" 
           [options]="roleOptions" 
           optionLabel="label"
           optionValue="value" 
-          placeholder="Select Roles" 
+          [placeholder]="'placeholders.selectRoles' | uiLabel: 'Select Roles'" 
           class="w-full border rounded-md"
           filter="true"
-          (onFilter)="onRoleDropdownTypeahead($event)"
-          >
+          (onFilter)="onRoleDropdownTypeahead($event)">
         </p-multiSelect>
       </div>
 
       <!-- Alias Field -->
       <div class="form-field col-span-3">
         <label for="aliasName" class="form-label">
-          Alias <span style="color: rgb(5, 4, 4)">*</span>
+          {{ 'labels.alias' | uiLabel: 'Alias' }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <input
           pInputText
           type="text" 
           formControlName="aliasName" 
-          placeholder="Enter alias"
+          [placeholder]="'placeholders.enterAlias' | uiLabel: 'Enter alias'"
           class="w-full border rounded-md" />
         <small class="text-red-500" *ngIf="aliasForm.get('aliasName')?.invalid && aliasForm.get('aliasName')?.touched">
-          Alias is required
+          {{ 'errorMessages.aliasRequired' | uiLabel: 'Alias is required' }}
         </small>
       </div>
 
@@ -86,13 +85,13 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button 
-        label="Cancel" 
+        [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
         icon="pi pi-times" 
         (onClick)="closeAliasDialog()" 
         styleClass="p-button-text">
       </p-button>
       <p-button 
-        label="Update" 
+        [label]="'buttons.update' | uiLabel: 'Update'" 
         icon="pi pi-check" 
         (onClick)="submitAliasUpdate()" 
         [disabled]="aliasForm.invalid">

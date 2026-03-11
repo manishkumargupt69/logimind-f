@@ -10,12 +10,13 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { PartyService } from '../party.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-event',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, UiLabelPipe, ConfirmDialogModule],
   templateUrl: './event.component.html',
   styleUrl: './event.component.scss',
   encapsulation: ViewEncapsulation.None
