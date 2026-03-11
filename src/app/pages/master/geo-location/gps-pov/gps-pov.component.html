@@ -1,5 +1,5 @@
 <app-master-list
-  [tableKey]="'GPS-POV'"
+  [tableKey]="'GPS-POI'"
 
 [rowData]="rowData"
 [columnDefs]="columnDefs"
@@ -9,7 +9,9 @@
 [page]="lastPayload.page"
 [limit]="lastPayload.limit"
 (view)="viewData($event)"
-
+[showAdd]="false"
+[showEdit]="false"
+[showDelete]="false"
 [showActionToolbar]="true"
 [showGlobalSearch]="true"
 [showExportButtons]="true"
