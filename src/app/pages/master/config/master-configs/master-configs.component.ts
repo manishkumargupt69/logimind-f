@@ -7,18 +7,20 @@ import { ActivatedRoute } from '@angular/router';
 import { SystemLevelComponent } from '../system-level/system-level.component';
 import { ConfigFormListComponent } from '../../../operations/config-form-list/config-form-list.component';
 import { LanguageComponent } from '../language/language.component';
-import {ProcessLevelComponent} from '../process-level/process-level.component';
+import { ProcessLevelComponent } from '../process-level/process-level.component';
 import { FinancialYearComponent } from "../financial-year/financial-year.component";
 import { ChargeHierarchyComponent } from '../charge-hierarchy/charge-hierarchy.component';
-import {StatusManagementComponent} from '../../process/status-management/status-management.component';
-import {RoleBasedDataSecurityComponent} from '../role-based-data-security/role-based-data-security.component';
+import { StatusManagementComponent } from '../../process/status-management/status-management.component';
+import { RoleBasedDataSecurityComponent } from '../role-based-data-security/role-based-data-security.component';
 import { TransactionComponent } from '../transaction/transaction.component';
 import { WorkEngineComponent } from '../../org/work-engine/work-engine.component';
 import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 
 interface MasterTab {
   title: string;
+  titleKey: string; // ✅ Added for uiLabel key
   selector: string;
   component: any;
   loaded?: boolean;
@@ -40,8 +42,9 @@ interface MasterTab {
     RoleBasedDataSecurityComponent,
     TransactionComponent,
     WorkEngineComponent,
-    ChangeLogConfigurationComponent
-],
+    ChangeLogConfigurationComponent,
+    UiLabelPipe // ✅ Added UiLabelPipe
+  ],
   templateUrl: './master-configs.component.html',
   styleUrl: './master-configs.component.scss'
 })
@@ -52,19 +55,85 @@ export class MasterConfigsComponent implements OnInit {
   moduleName = '';
   componentName = '';
 
-  // Define tabs array
+  // Define tabs array with titleKey for uiLabel
   masterTabs: MasterTab[] = [
-    { title: 'System Parameters', selector: 'system-level', component: SystemLevelComponent, loaded: false },
-    { title: 'Form Configs', selector: 'config-form', component: ConfigFormListComponent, loaded: false },
-    { title: 'Language', selector: 'language', component: LanguageComponent, loaded: false },
-    { title: 'Process Parameters', selector: 'process-level', component: ProcessLevelComponent, loaded: false },
-    { title: 'Financial Year', selector: 'financial-year', component: FinancialYearComponent, loaded: false },
-    { title: 'Charge Hierarchy', selector: 'charge-hierarchy', component: ChargeHierarchyComponent, loaded: false },
-    { title: 'Status Management', selector: 'status-management', component: StatusManagementComponent, loaded: false },
-    { title: 'Role Based Data Security', selector: 'role-based-data-security', component: RoleBasedDataSecurityComponent, loaded: false },
-    { title: 'Transaction', selector: 'transaction', component: TransactionComponent, loaded: false },
-    { title: 'Work Engine', selector: 'work-engine', component: WorkEngineComponent, loaded: false },
-    { title: 'Change Log Configuration', selector: 'change-log-configuration', component: ChangeLogConfigurationComponent, loaded: false }
+    { 
+      title: 'System Parameters', 
+      titleKey: 'tabs.systemParameters',
+      selector: 'system-level', 
+      component: SystemLevelComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Form Configs', 
+      titleKey: 'tabs.formConfigs',
+      selector: 'config-form', 
+      component: ConfigFormListComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Language', 
+      titleKey: 'tabs.language',
+      selector: 'language', 
+      component: LanguageComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Process Parameters', 
+      titleKey: 'tabs.processParameters',
+      selector: 'process-level', 
+      component: ProcessLevelComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Financial Year', 
+      titleKey: 'tabs.financialYear',
+      selector: 'financial-year', 
+      component: FinancialYearComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Charge Hierarchy', 
+      titleKey: 'tabs.chargeHierarchy',
+      selector: 'charge-hierarchy', 
+      component: ChargeHierarchyComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Status Management', 
+      titleKey: 'tabs.statusManagement',
+      selector: 'status-management', 
+      component: StatusManagementComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Role Based Data Security', 
+      titleKey: 'tabs.roleBasedDataSecurity',
+      selector: 'role-based-data-security', 
+      component: RoleBasedDataSecurityComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Transaction', 
+      titleKey: 'tabs.transaction',
+      selector: 'transaction', 
+      component: TransactionComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Work Engine', 
+      titleKey: 'tabs.workEngine',
+      selector: 'work-engine', 
+      component: WorkEngineComponent, 
+      loaded: false 
+    },
+    { 
+      title: 'Change Log Configuration', 
+      titleKey: 'tabs.changeLogConfiguration',
+      selector: 'change-log-configuration', 
+      component: ChangeLogConfigurationComponent, 
+      loaded: false 
+    }
   ];
 
   ngOnInit(): void {    
