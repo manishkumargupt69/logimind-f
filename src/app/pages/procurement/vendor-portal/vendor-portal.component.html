@@ -470,7 +470,7 @@
           <div class="bid-submit-row"
             *ngIf="responseForm.get('interested')?.value !== null && responseForm.get('interested')?.value !== undefined">
             <button pButton type="button"
-              [label]="responseForm.get('interested')?.value === true ? 'Submit Bid' : 'Confirm — Not Interested'"
+              [label]="bidDetailData?.supplier?.bidStatus==='Created' ? 'Submit Bid' : 'Update Bid'"
               [icon]="responseForm.get('interested')?.value === true ? 'pi pi-send' : 'pi pi-times-circle'"
               [ngClass]="responseForm.get('interested')?.value === true ? 'p-button-primary' : 'p-button-danger p-button-outlined'"
               class="p-button-sm"

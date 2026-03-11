@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environment/environment';
 import { Observable } from 'rxjs';
-import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, DISTRICT_ENDPOINTS, POSTALCODE_ENDPOINTS, REGION_ENDPOINTS, STATE_ENDPOINTS, SUB_ZONE_ENDPOINTS, SUBURB_ENDPOINTS, ZONE_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, DISTRICT_ENDPOINTS, GPS_ENDPOINTS, POSTALCODE_ENDPOINTS, REGION_ENDPOINTS, STATE_ENDPOINTS, SUB_ZONE_ENDPOINTS, SUBURB_ENDPOINTS, ZONE_ENDPOINTS } from '@/apiEndPoint';
 
 
 export interface ColumnSettingDto {
@@ -312,4 +312,12 @@ export class GeoServiceService {
     return this.http.post(`${environment.baseUrl}tableSetting/save-tableSetting`, payload);
   }
 
+  // Gps Api
+  getGPS(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${GPS_ENDPOINTS['GPS_DATA']}`, payload);
+  }
+  
+  getGpsPov(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${GPS_ENDPOINTS['GPS_POV']}`, payload);
+  }
 }

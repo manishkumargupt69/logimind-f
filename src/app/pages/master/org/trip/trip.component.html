@@ -60,14 +60,14 @@
       <div class="ra-header-left">
         <i class="pi pi-sitemap ra-header-icon"></i>
         <div class="ra-header-titles">
-          <span class="ra-header-title">Resource Allocation</span>
+          <span class="ra-header-title">Resource Allocation : </span>
           <span class="ra-header-sub">{{ selectedTrip?.tripNumber || 'N/A' }}</span>
         </div>
       </div>
       <div class="ra-header-meta">
         <div class="ra-meta-pill" *ngIf="selectedTrip?.vehicleType?.vehicleType">
           <i class="pi pi-truck ra-meta-icon"></i>
-          <span class="ra-meta-label">Vehicle Type</span>
+          <span class="ra-meta-label">Vehicle Type : </span>
           <span class="ra-meta-value">{{ selectedTrip?.vehicleType?.vehicleType }}</span>
           <span *ngIf="selectedTrip?.vehicleType?.capacity" class="ra-meta-badge">
             Cap: {{ selectedTrip.vehicleType.capacity }}
@@ -75,21 +75,21 @@
         </div>
         <div class="ra-meta-pill" *ngIf="selectedTrip?.source">
           <i class="pi pi-map-marker ra-meta-icon"></i>
-          <span class="ra-meta-label">Route</span>
+          <span class="ra-meta-label">Route : </span>
           <span class="ra-meta-value">{{ selectedTrip?.source }}</span>
           <i class="pi pi-arrow-right" style="font-size:0.65rem; color:#94a3b8; margin:0 2px;"></i>
           <span class="ra-meta-value">{{ selectedTrip?.destination }}</span>
         </div>
         <div class="ra-meta-pill" *ngIf="selectedTrip?.startDate">
           <i class="pi pi-calendar ra-meta-icon"></i>
-          <span class="ra-meta-label">Trip Period</span>
-          <span class="ra-meta-value">{{ selectedTrip?.startDate | date:'dd MMM yyyy' }}</span>
+          <span class="ra-meta-label">Trip Period : </span>
+          <span class="ra-meta-value">{{ selectedTrip?.startDate | date:'dd MMM yyyy, HH:mm' }}</span>
           <span style="color:#cbd5e1; margin:0 3px;">–</span>
-          <span class="ra-meta-value">{{ selectedTrip?.endDate | date:'dd MMM yyyy' }}</span>
+          <span class="ra-meta-value">{{ selectedTrip?.endDate | date:'dd MMM yyyy, HH:mm' }}</span>
         </div>
         <div class="ra-meta-pill" *ngIf="selectedTrip?.status?.codeValue">
           <i class="pi pi-info-circle ra-meta-icon"></i>
-          <span class="ra-meta-label">Status</span>
+          <span class="ra-meta-label">Status : </span>
           <span class="ra-status-chip">{{ selectedTrip?.status?.codeValue }}</span>
         </div>
       </div>
@@ -183,7 +183,7 @@
                     <!-- Market: Asking Price -->
                     <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">Asking Price</label>
-                      <input type="number" formControlName="vehicleAskingPrice" placeholder="Enter asking price"
+                      <input type="number" formControlName="vehicleAskingPrice" [readonly]="readOnly" placeholder="Enter asking price"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
                                focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
@@ -191,7 +191,8 @@
                     <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
                       <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
-                        dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
+                        dateFormat="dd/mm/yy" hourFormat="24" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly"
+                        [readonlyInput]="readOnly" (onSelect)="onLasteResponseDateChange($event)"
                         placeholder="Select Date & Time" required="true" appendTo="body"
                         styleClass="w-full min-w-[180px]"
                         [ngClass]="{ 'ng-invalid ng-dirty': resourceAllocationForm.get('lastResponseDate')?.invalid && resourceAllocationForm.get('lastResponseDate')?.touched }">
@@ -201,7 +202,7 @@
                     <!-- Market: Remarks -->
                     <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
-                      <input type="text" formControlName="vehicleRemarks" placeholder="Enter remarks"
+                      <input type="text" formControlName="vehicleRemarks" [readonly]="readOnly" placeholder="Enter remarks"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
                                focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
@@ -284,7 +285,7 @@
                                   placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
                               </td>
                               <td class="px-3 py-2 text-center">
-                                <button *ngIf="!row.get('hasResponses')?.value" (click)="removeVendor(i)" type="button"
+                                <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeVendor(i)" type="button"
                                   class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
                                   <i class="pi pi-trash text-sm"></i>
                                 </button>
@@ -327,14 +328,14 @@
                   <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
-                    <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
+                    <p-datePicker formControlName="lastResponseDate" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [showSeconds]="false"
                       dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
                       placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                     </p-datePicker>
                   </div>
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
-                    <input type="text" formControlName="handlerRemarks" placeholder="Enter remarks"
+                    <input type="text" [readonly]="readOnly" formControlName="handlerRemarks" placeholder="Enter remarks"
                       class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none">
                   </div>
                 </div>
@@ -345,7 +346,7 @@
                     <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Own'">Add handlers for this trip.</span>
                     <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Market'">Add handler requirements.</span>
                   </div>
-                  <button (click)="addHandler()" type="button"
+                  <button *ngIf="!readOnly" (click)="addHandler()" type="button"
                     class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
                     <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Handler</span>
                   </button>
@@ -444,37 +445,37 @@
                       <tr *ngFor="let row of handlers.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
                         <td class="px-3 py-2">
-                          <input type="number" formControlName="handlerCount" placeholder="Count" min="1"
+                          <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count" min="1"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
                         </td>
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="roleOptions" formControlName="roleId" optionLabel="label" optionValue="value"
-                            placeholder="Select Role" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                          <p-dropdown [options]="roleOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="roleId" optionLabel="label" optionValue="value"
+                            placeholder="Select Role" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
                             styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)">
                           </p-dropdown>
                         </td>
                         <td class="px-3 py-2">
-                          <input type="number" formControlName="askingPrice" placeholder="0.00" min="0"
+                          <input type="number" [readonly]="readOnly" formControlName="askingPrice" placeholder="0.00" min="0"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[110px]">
                         </td>
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                         </td>
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                         </td>
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label" optionValue="value"
-                            placeholder="Select Location" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                          <p-dropdown [options]="locationOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="location" optionLabel="label" optionValue="value"
+                            placeholder="Select Location" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
                             styleClass="w-full min-w-[160px]">
                           </p-dropdown>
                         </td>
                         <td class="px-3 py-2 text-center">
-                          <button (click)="removeHandler(i)" type="button"
+                          <button *ngIf="!readOnly" (click)="removeHandler(i)" type="button"
                             class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                             <i class="pi pi-trash text-sm"></i>
                           </button>
@@ -514,7 +515,7 @@
                             <td class="px-3 py-2"><input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
                               placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
                             <td class="px-3 py-2 text-center">
-                              <button *ngIf="!row.get('hasResponses')?.value" (click)="removeHandlerVendor(i)" type="button"
+                              <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeHandlerVendor(i)" type="button"
                                 class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                                 <i class="pi pi-trash text-sm"></i>
                               </button>
@@ -556,14 +557,14 @@
                   <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
-                    <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
+                    <p-datePicker formControlName="lastResponseDate" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [showSeconds]="false"
                       dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
                       placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                     </p-datePicker>
                   </div>
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
-                    <input type="text" formControlName="equipmentRemarks" placeholder="Enter remarks"
+                    <input type="text" [readonly]="readOnly" formControlName="equipmentRemarks" placeholder="Enter remarks"
                       class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none">
                   </div>
                 </div>
@@ -573,7 +574,7 @@
                   <span class="text-sm text-gray-600">
                     <span *ngIf="equipments.length === 0">Add equipment for this trip.</span>
                   </span>
-                  <button (click)="addEquipment()" type="button"
+                  <button *ngIf="!readOnly" (click)="addEquipment()" type="button"
                     class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm">
                     <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Equipment</span>
                   </button>
@@ -608,41 +609,41 @@
                       <tr *ngFor="let row of equipments.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-orange-50 transition-colors">
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" optionLabel="label" optionValue="value"
-                            placeholder="Select Equipment" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                          <p-dropdown [options]="equipmentOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="equipmentId" optionLabel="label" optionValue="value"
+                            placeholder="Select Equipment" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
                             styleClass="w-full min-w-[180px]" (onChange)="onEquipmentChange($event, i)">
                           </p-dropdown>
                         </td>
                         <td class="px-3 py-2">
-                          <input type="text" formControlName="equipmentCode" placeholder="Code" readonly
+                          <input type="text" [readonly]="readOnly" formControlName="equipmentCode" placeholder="Code" readonly
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none">
                         </td>
                         <td class="px-3 py-2">
-                          <input type="number" formControlName="quantity" placeholder="Qty" min="1"
+                          <input type="number" [readonly]="readOnly" formControlName="quantity" placeholder="Qty" min="1"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[70px]">
                         </td>
                         <td *ngIf="equipmentOwnershipType === 'Market'" class="px-3 py-2">
-                          <input type="number" formControlName="askingPrice" placeholder="0.00" min="0"
+                          <input type="number" [readonly]="readOnly" formControlName="askingPrice" placeholder="0.00" min="0"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[110px]">
                         </td>
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                         </td>
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                         </td>
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label" optionValue="value"
-                            placeholder="Select Location" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                          <p-dropdown [options]="locationOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="location" optionLabel="label" optionValue="value"
+                            placeholder="Select Location" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
                             styleClass="w-full min-w-[160px]">
                           </p-dropdown>
                         </td>
                         <td class="px-3 py-2 text-center">
-                          <button (click)="removeEquipment(i)" type="button"
+                          <button *ngIf="!readOnly" (click)="removeEquipment(i)" type="button"
                             class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                             <i class="pi pi-trash text-sm"></i>
                           </button>
@@ -682,7 +683,7 @@
                             <td class="px-3 py-2"><input type="text" formControlName="contactPersonPhone" [readOnly]="true" [disabled]="true"
                               placeholder="N/A" class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
                             <td class="px-3 py-2 text-center">
-                              <button *ngIf="!row.get('hasResponses')?.value" (click)="removeEquipmentVendor(i)" type="button"
+                              <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeEquipmentVendor(i)" type="button"
                                 class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
                                 <i class="pi pi-trash text-sm"></i>
                               </button>
@@ -710,7 +711,7 @@
       <p-button *ngIf="vehicleOwnershipType !== 'Market'" label="Allocate" icon="pi pi-check"
         styleClass="p-button-success shadow-md" (onClick)="submitResourceAllocation()">
       </p-button>
-      <p-button *ngIf="vehicleOwnershipType === 'Market'" label="Send For Bidding" icon="pi pi-check"
+      <p-button *ngIf="vehicleOwnershipType === 'Market'" [disabled]="readOnly" label="Send For Bidding" icon="pi pi-check"
         styleClass="p-button-success shadow-md" (onClick)="submitForVendorAllocation()">
       </p-button>
       <p-button label="Close" icon="pi pi-times" styleClass="p-button-secondary shadow-md"
@@ -728,7 +729,7 @@
   *ngIf="showBidResponseDialog"
   [(visible)]="showBidResponseDialog"
   [modal]="true"
-  [style]="{ width: '96vw', height: '92vh' }"
+  [style]="{ width: '100vw', height: '100vh' }"
   [draggable]="false"
   [resizable]="false"
   [maximizable]="false"
@@ -840,7 +841,11 @@
             class="brd-table__row" [class.brd-table__row--selected]="selectedVehicleVendor === vendor.bidSupplierId"
             (click)="selectedVehicleVendor = vendor.bidSupplierId">
             <td><input type="radio" name="vehicle_radio" [value]="vendor.bidSupplierId" [(ngModel)]="selectedVehicleVendor" class="brd-radio"/></td>
-            <td><div class="brd-vendor-name">{{ vendor.vendorName }}</div><div class="brd-vendor-code">{{ vendor.vendorCode }}</div></td>
+            <!-- CHANGE 3: removed .brd-vendor-name wrapper — plain native text -->
+            <td>
+              <span>{{ vendor.vendorName }}</span>
+              <div class="brd-vendor-code">{{ vendor.vendorCode }}</div>
+            </td>
             <td class="brd-price">₹{{ vendor.response?.price | number }}</td>
             <td>
               <span class="brd-diff" [class.brd-diff--over]="vendor.response?.price > data.askingPrice" [class.brd-diff--under]="vendor.response?.price <= data.askingPrice">
@@ -870,9 +875,9 @@
 <!--  DETAIL PANEL TEMPLATE  (Handler / Equipment)                             -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <ng-template #detailPanel let-data="data" let-type="type" let-selectionMap="selectionMap">
+  <!-- CHANGE 1: removed top-level "Asking Price" from meta (now shown per row) -->
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
-    <div class="brd-meta-cell"><span class="brd-meta-label">Asking Price</span><span class="brd-meta-value">₹{{ data.askingPrice | number }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Detail Rows</span><span class="brd-meta-value">{{ data.details?.length || 0 }}</span></div>
   </div>
@@ -882,13 +887,28 @@
       <thead>
         <tr>
           <ng-container *ngIf="type === 'handler'">
-            <th class="brd-th--sticky">Location</th><th>Count</th><th>From</th><th>To</th>
+            <th class="brd-th--sticky">Location</th>
+            <th>Count</th>
+            <!-- CHANGE 2: Role Name column for handler -->
+            <th>Role</th>
+            <!-- CHANGE 1: Asking Price per row -->
+            <th>Asking Price</th>
+            <th>From</th>
+            <th>To</th>
           </ng-container>
           <ng-container *ngIf="type === 'equipment'">
-            <th class="brd-th--sticky">Equipment</th><th>Code</th><th>Qty</th><th>Location</th><th>From</th><th>To</th>
+            <th class="brd-th--sticky">Equipment</th>
+            <th>Code</th>
+            <th>Qty</th>
+            <!-- CHANGE 1: Asking Price per row -->
+            <th>Asking Price</th>
+            <th>Location</th>
+            <th>From</th>
+            <th>To</th>
           </ng-container>
+          <!-- CHANGE 3: removed .brd-vendor-th-name colour class, plain text -->
           <th *ngFor="let vendor of getRespondingVendors(data.details)" class="brd-th--vendor">
-            <div class="brd-vendor-th-name">{{ vendor.vendorName }}</div>
+            <div>{{ vendor.vendorName }}</div>
             <div class="brd-vendor-th-code">{{ vendor.vendorCode }}</div>
           </th>
         </tr>
@@ -899,6 +919,10 @@
           <ng-container *ngIf="type === 'handler'">
             <td class="brd-td--sticky">{{ detail.location }}</td>
             <td class="brd-td--center">{{ detail.handlerCount }}</td>
+            <!-- CHANGE 2: show roleName -->
+            <td>{{ detail.roleName || '—' }}</td>
+            <!-- CHANGE 1: show per-row askingPrice -->
+            <td class="brd-price">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
             <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
             <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>
           </ng-container>
@@ -906,6 +930,8 @@
             <td class="brd-td--sticky"><div class="brd-equip-name">{{ detail.equipmentName }}</div></td>
             <td><code class="brd-code">{{ detail.equipmentCode }}</code></td>
             <td class="brd-td--center">{{ detail.quantity }}</td>
+            <!-- CHANGE 1: show per-row askingPrice -->
+            <td class="brd-price">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
             <td>{{ detail.location }}</td>
             <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
             <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>

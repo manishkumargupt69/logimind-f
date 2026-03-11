@@ -645,9 +645,11 @@ export const PO_ENDPOINTS = {
 export const VENDOR_PORTAL_ENDPOINTS = {
     GET_ALL: 'vendorPortal/list-rfq',
     GET_SCORED_RANKING: 'vendorPortal/scoreRating',
-    GET_LIST_SUPPLIERS:'vendorPortal/list-trip-supplier',
-    GET_DETAILS_SUPPLIERS: 'vendorPortal/details-trip-supplier',
-    SHOW_INTEREST_VEHICLE_BIDDING: `trip/update-supplier-response`, // dummy api need to change with actual
+    GET_LIST_SUPPLIERS:'bid/list-bids',
+    GET_DETAILS_SUPPLIERS: 'bid/details-bids',
+    SHOW_INTEREST_VEHICLE_BIDDING: `bid/update-supplier-response`,
+    GET_BID_SUMMARY: `bid/bid-summary`,
+    SELECT_SUPPLIER: `bid/select-supplier`
 };
 export const ACTIVITY_MASTER_ENDPOINTS = {
     GET_ALL: 'task/search-task',
@@ -906,4 +908,8 @@ export const SUB_MODULE_ENDPOINTS = {
     UPDATE: `subModule/update-sub-module`,
     DELETE: `subModule/delete-sub-module`,
     GET_DETAIL: `subModule/details-sub-module`
+}
+export const GPS_ENDPOINTS = {
+    GPS_DATA: `gpsData/search-gpsData`,
+    GPS_POV: `gpsData/search-point-of-interest`
 }

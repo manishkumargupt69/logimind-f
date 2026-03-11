@@ -317,8 +317,8 @@ export class OrgService {
   }
 
   allocateResources(payload: any): Observable<any> {
-    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.ALLOCATE_TRIP}`;
-    return this.http.post(endpoint, payload);
+    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.ALLOCATE_TRIP}/${payload.tripId}`;
+    return this.http.put(endpoint, payload);
   }
 
   biddingProcess(payload: any): Observable<any> {
