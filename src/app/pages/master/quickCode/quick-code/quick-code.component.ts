@@ -18,12 +18,23 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-quick-code',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, DialogModule, InputTextModule, ButtonModule, ReactiveFormsModule, MultiSelectModule, ConfirmDialogModule, CommonModule],
+  providers: [ConfirmationService, UiLabelPipe, UiLabelPipe],
+  imports: [
+    MasterListComponent, 
+    DialogModule, 
+    InputTextModule, 
+    ButtonModule, 
+    ReactiveFormsModule, 
+    MultiSelectModule, 
+    ConfirmDialogModule, 
+    CommonModule,
+    UiLabelPipe
+  ],
   templateUrl: './quick-code.component.html',
   styleUrl: './quick-code.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -41,6 +52,7 @@ export class QuickCodeComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private orgService = inject(OrgService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -106,6 +118,7 @@ export class QuickCodeComponent implements OnDestroy {
       aliasName: ['', Validators.required]
     });
   }
+  
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -123,13 +136,13 @@ export class QuickCodeComponent implements OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+  
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -156,6 +169,7 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
+  
   async addCodeType() {
     this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
       info: {
@@ -168,13 +182,17 @@ export class QuickCodeComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
@@ -185,9 +203,12 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
+  
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -200,6 +221,7 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
+  
   confirmDelete(items: any[] | any | string) {
     const idArray = Array.isArray(items)
       ? items.map((item: any) => item?.id ?? item).filter(Boolean)
@@ -210,18 +232,22 @@ export class QuickCodeComponent implements OnDestroy {
           : [];
 
     if (!idArray.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} quick code(s)?`,
-      header: 'Delete Confirmation',
+      message: this.uiLabelPipe.transform('dialog.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
+      header: this.uiLabelPipe.transform('dialog.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.quickService.deleteQuickCode(idArray).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Quick code(s) deleted successfully.');
+          next: (res: any) => {
+            this.utilityService.openSnackBar(
+              res?.data?.message || res?.message
+            );
             this.getData(this.lastPayload);
           },
           error: (err) => {
@@ -245,11 +271,14 @@ export class QuickCodeComponent implements OnDestroy {
       }));
     });
   }
+  
   openAliasDialog(row: any): void {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to update alias.');
-      return;
-    }
+     this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;     }
 
     const selected = Array.isArray(row) ? row[0] : row;
 
@@ -271,7 +300,9 @@ export class QuickCodeComponent implements OnDestroy {
   // Update the submitAliasUpdate function
   submitAliasUpdate(): void {
     if (this.aliasForm.invalid) {
-      this.utilityService.openSnackBar('Please fill all required fields.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
       return;
     }
     const formValue = this.aliasForm.value;
