@@ -1,5 +1,5 @@
 <app-master-list
-  [tableKey]="'PROCESS'"
+  [tableKey]="'MODULE'"
   [rowData]="rowData"
   [columnDefs]="columnDefs"
   [defaultColDef]="defaultColDef"
@@ -25,9 +25,9 @@
   [componentName]="componentName"
 
   [button1Show]="showSubModuleForm"
-  [button1Label]="'Sub Module'"
+  button1Label="{{'buttons.subModule' | uiLabel: 'Sub Module' }}"
   [button1Icon]="'pi pi-database'"
-  [button1Tooltip]="'Sub Module Form'"
+  button1Tooltip="{{ 'tooltips.subModule' | uiLabel: 'Sub Module Form' }}"
   (button1Function)="onSubModule($event)"
 ></app-master-list>
 <p-confirmDialog></p-confirmDialog>

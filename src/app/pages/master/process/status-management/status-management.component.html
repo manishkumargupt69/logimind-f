@@ -26,9 +26,9 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [button1Show]="documentStatus"
-  [button1Label]="'Document Status'"
+  button1Label="{{ 'buttons.documentStatus' | uiLabel: 'Document Status' }}"
   [button1Icon]="'pi pi-file'"
-  [button1Tooltip]="'Document Status'"
+  button1Tooltip="{{ 'tooltips.documentStatus' | uiLabel: 'Document Status' }}"
   [button1Enable]="true"
   (button1Function)="openDoctypeStatus($event)"
 >

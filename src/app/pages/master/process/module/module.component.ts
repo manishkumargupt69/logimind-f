@@ -11,11 +11,12 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { PartyService } from '../../party/party.service';
 import { ProcessService } from '../process.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-module',
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
   templateUrl: './module.component.html',
   styleUrl: './module.component.scss'
 })
@@ -70,10 +71,10 @@ export class ModuleComponent implements OnDestroy {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
-      // include: {
-      //   subProcesses: true,
-      //   department: { select: { nameCode: true } }
-      // }
+      include: {
+        subModule: true,
+        moduleName: { select: { 'codeValue': true } }
+      }
     };
   }
 
