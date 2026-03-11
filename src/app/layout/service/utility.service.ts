@@ -8,6 +8,23 @@ export class UtilityService {
   private snackBar = inject(MatSnackBar);
   constructor() { }
 
+   private fileId = '1fTccsRfH7jIBRpWIOsr3kgVe_pZNXzsZ';
+  
+  getApkDownloadUrl(): string {
+    return `https://drive.usercontent.google.com/download?id=${this.fileId}&export=download&authuser=0&confirm=t`;
+  }
+
+  downloadApkFile(): void {
+    const url = this.getApkDownloadUrl();
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'app-release.apk';
+    anchor.target = '_blank';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  }
+
   openSnackBar(message: string, actionBtn = 'Close', actionClass?: string) {
     if (!message) {
       this.showSnackBar('Message is not defined', actionBtn);
