@@ -610,7 +610,7 @@
                         class="border-b border-gray-100 hover:bg-orange-50 transition-colors">
                         <td class="px-3 py-2">
                           <p-dropdown [options]="equipmentOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="equipmentId" optionLabel="label" optionValue="value"
-                            placeholder="Select Equipment" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            placeholder="Select Equipment" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
                             styleClass="w-full min-w-[180px]" (onChange)="onEquipmentChange($event, i)">
                           </p-dropdown>
                         </td>
