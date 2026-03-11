@@ -625,7 +625,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   openAllocateResourceDialog(row: any): void {
     this.selectedTrip = row;
-    if(this.selectedTrip?.status?.codeValue === "Quotation Received"){
+    if(this.selectedTrip?.status?.codeValue === "Quotation Received" || this.selectedTrip?.status?.codeValue === "Quotation Confirmed"){
       this.readOnly = true;
     }else{
       this.readOnly = false;
