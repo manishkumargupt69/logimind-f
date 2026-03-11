@@ -24,9 +24,9 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [button1Show]="facilityType"
-  [button1Label]="'Facility Type'"
+  [button1Label]="'buttons.facilityType' | uiLabel: 'Facility Type'"
   [button1Icon]="'pi pi-building'"
-  [button1Tooltip]="'Update Facility Type'"
+  [button1Tooltip]="'tooltip.updateFacilityType' | uiLabel: 'Update Facility Type'"
   (button1Function)="openDialog($event)">
 </app-master-list>
 
@@ -40,7 +40,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '600px'}"
-  header="Update Facility Type">
+  [header]="'dialog.updateFacilityType' | uiLabel: 'Update Facility Type'">
   
   <form [formGroup]="facilityForm">
     <div class="grid grid-cols-6 gap-4 p-4">
@@ -48,14 +48,14 @@
       <!-- 1. Sales Office -->
       <div class="form-field col-span-3">
         <label for="salesOfficeId" class="form-label">
-          Sales Office <span style="color: red">*</span>
+          {{ 'label.salesOffice' | uiLabel: 'Sales Office' }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="salesOfficeId" 
           [options]="salesOfficeOptions" 
           optionLabel="label"
           optionValue="value" 
-          placeholder="Select Sales Office" 
+          [placeholder]="'placeholder.selectSalesOffice' | uiLabel: 'Select Sales Office'" 
           class="w-full"
           [filter]="true"
           (onFilter)="onSalesOfficeTypeahead($event)"
@@ -64,21 +64,21 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('salesOfficeId')?.invalid && facilityForm.get('salesOfficeId')?.touched">
-          Sales Office is required
+          {{ 'errorMessages.salesOfficeRequired' | uiLabel: 'Sales Office is required' }}
         </small>
       </div>
 
       <!-- 2. Service Office -->
       <div class="form-field col-span-3">
         <label for="serviceOfficeId" class="form-label">
-          Service Office
+          {{ 'label.serviceOffice' | uiLabel: 'Service Office' }}
         </label>
         <p-dropdown 
           formControlName="serviceOfficeId" 
           [options]="serviceOfficeOptions" 
           optionLabel="label"
           optionValue="value" 
-          placeholder="Select Service Office" 
+          [placeholder]="'placeholder.selectServiceOffice' | uiLabel: 'Select Service Office'" 
           class="w-full"
           [filter]="true"
           (onFilter)="onServiceOfficeTypeahead($event)"
@@ -89,14 +89,14 @@
       <!-- 3. Pickup Branch -->
       <div class="form-field col-span-3">
         <label for="pickupBranchId" class="form-label">
-          Pickup Branch <span style="color: red">*</span>
+          {{ 'label.pickupBranch' | uiLabel: 'Pickup Branch' }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="pickupBranchId" 
           [options]="pickupBranchOptions" 
           optionLabel="label"
           optionValue="value" 
-          placeholder="Select Pickup Branch" 
+          [placeholder]="'placeholder.selectPickupBranch' | uiLabel: 'Select Pickup Branch'" 
           class="w-full"
           [filter]="true"
           (onFilter)="onPickupBranchTypeahead($event)"
@@ -105,21 +105,21 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('pickupBranchId')?.invalid && facilityForm.get('pickupBranchId')?.touched">
-          Pickup Branch is required
+          {{ 'errorMessages.pickupBranchRequired' | uiLabel: 'Pickup Branch is required' }}
         </small>
       </div>
 
       <!-- 4. Delivery Branch -->
       <div class="form-field col-span-3">
         <label for="deliveryBranchId" class="form-label">
-          Delivery Branch <span style="color: red">*</span>
+          {{ 'label.deliveryBranch' | uiLabel: 'Delivery Branch' }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="deliveryBranchId" 
           [options]="deliveryBranchOptions" 
           optionLabel="label"
           optionValue="value" 
-          placeholder="Select Delivery Branch" 
+          [placeholder]="'placeholder.selectDeliveryBranch' | uiLabel: 'Select Delivery Branch'" 
           class="w-full"
           [filter]="true"
           (onFilter)="onDeliveryBranchTypeahead($event)"
@@ -128,21 +128,21 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('deliveryBranchId')?.invalid && facilityForm.get('deliveryBranchId')?.touched">
-          Delivery Branch is required
+          {{ 'errorMessages.deliveryBranchRequired' | uiLabel: 'Delivery Branch is required' }}
         </small>
       </div>
 
       <!-- 5. HUB -->
       <div class="form-field col-span-3">
         <label for="hubId" class="form-label">
-          HUB <span style="color: red">*</span>
+          {{ 'label.hub' | uiLabel: 'HUB' }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="hubId" 
           [options]="hubOptions" 
           optionLabel="label"
           optionValue="value" 
-          placeholder="Select HUB" 
+          [placeholder]="'placeholder.selectHub' | uiLabel: 'Select HUB'" 
           class="w-full"
           [filter]="true"
           (onFilter)="onHubTypeahead($event)"
@@ -151,7 +151,7 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('hubId')?.invalid && facilityForm.get('hubId')?.touched">
-          HUB is required
+          {{ 'errorMessages.hubRequired' | uiLabel: 'HUB is required' }}
         </small>
       </div>
 
@@ -161,13 +161,13 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button 
-        label="Cancel" 
+        [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
         icon="pi pi-times" 
         (onClick)="closeFacilityDialog()" 
         styleClass="p-button-text">
       </p-button>
       <p-button 
-        label="Update" 
+        [label]="'buttons.update' | uiLabel: 'Update'" 
         icon="pi pi-check" 
         (onClick)="submitFacilityUpdate()" 
         [disabled]="facilityForm.invalid">
