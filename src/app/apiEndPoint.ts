@@ -907,3 +907,7 @@ export const SUB_MODULE_ENDPOINTS = {
     DELETE: `subModule/delete-sub-module`,
     GET_DETAIL: `subModule/details-sub-module`
 }
+export const GPS_ENDPOINTS = {
+    GPS_DATA: `gpsData/search-gpsData`,
+    GPS_POV: `gpsData/search-point-of-interest`
+}
