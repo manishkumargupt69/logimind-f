@@ -570,6 +570,24 @@ table {
   }
 }
 
+
+.cdk-overlay-container {
+  z-index: 99999 !important;
+}
+
+// Or target snackbar specifically
+.mat-mdc-snack-bar-container {
+  z-index: 99999 !important;
+}
+
+.p-dialog-mask {
+  z-index: 1000 !important;
+}
+
+.p-dialog {
+  z-index: 1001 !important;
+}
+
 // ============================================
 // All possible TH variations
 // ============================================
