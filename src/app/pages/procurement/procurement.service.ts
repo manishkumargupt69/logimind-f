@@ -104,7 +104,7 @@ export class ProcurementService {
   }
 
   getVehicleBiddingRfqDetails(bidId: string) {
-    return this.http.get(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_DETAILS_SUPPLIERS']}/${bidId}`);
+    return this.http.put(`${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS['GET_DETAILS_SUPPLIERS']}/${bidId}`,{});
   }
 
   vendorVehicleBiddingShowInterest(tripid: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {
