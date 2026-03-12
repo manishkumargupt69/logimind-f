@@ -60,8 +60,7 @@
       <div class="ra-header-left">
         <i class="pi pi-sitemap ra-header-icon"></i>
         <div class="ra-header-titles">
-          <span class="ra-header-title">Resource Allocation : </span>
-          <span class="ra-header-sub">{{ selectedTrip?.tripNumber || 'N/A' }}</span>
+          <span class="ra-header-title">Resource Allocation : {{ selectedTrip?.tripNumber || 'N/A' }}</span>
         </div>
       </div>
       <div class="ra-header-meta">
@@ -87,7 +86,7 @@
           <span style="color:#cbd5e1; margin:0 3px;">–</span>
           <span class="ra-meta-value">{{ selectedTrip?.endDate | date:'dd MMM yyyy, HH:mm' }}</span>
         </div>
-        <div class="ra-meta-pill" *ngIf="selectedTrip?.status?.codeValue">
+        <div class="ra-meta-pill" *ngIf="selectedTrip?.status?.codeValue && false">
           <i class="pi pi-info-circle ra-meta-icon"></i>
           <span class="ra-meta-label">Status : </span>
           <span class="ra-status-chip">{{ selectedTrip?.status?.codeValue }}</span>
@@ -396,7 +395,7 @@
                         </td>
                         <td class="px-3 py-2">
                           <p-dropdown [options]="roleOptions" formControlName="roleId" optionLabel="label" optionValue="value"
-                            placeholder="Select Role" [showClear]="true" [filter]="true" [appendTo]="'body'"
+                            placeholder="Select Role" [showClear]="handlerOwnershipType !== 'Own'" [disabled]="handlerOwnershipType === 'Own'" [readonly]="handlerOwnershipType === 'Own'" [filter]="true" [appendTo]="'body'"
                             styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)">
                           </p-dropdown>
                         </td>
@@ -446,6 +445,8 @@
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
                         <td class="px-3 py-2">
                           <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count" min="1"
+                            step="1"
+                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
                         </td>
                         <td class="px-3 py-2">
@@ -620,6 +621,8 @@
                         </td>
                         <td class="px-3 py-2">
                           <input type="number" [readonly]="readOnly" formControlName="quantity" placeholder="Qty" min="1"
+                            step="1"
+                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[70px]">
                         </td>
                         <td *ngIf="equipmentOwnershipType === 'Market'" class="px-3 py-2">

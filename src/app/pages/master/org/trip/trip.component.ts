@@ -308,6 +308,7 @@ export class TripComponent implements OnInit, OnDestroy {
       handlerGroup.patchValue({
         employeeCode: selectedHandler.data.employeeCode || '',
         contact: selectedHandler.data.phoneNumber || '',
+        roleId: selectedHandler.data.roleId || '',
       });
     }
   }
@@ -941,6 +942,9 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
     if (this.handlerOwnershipType === 'Market') this.loadAllVendorsInto(this.handlerVendors);
+    if(this.handlers.length === 0){
+      this.addHandler();
+    }
   }
 
   onEquipmentOwnershipTypeChange(event: any): void {
@@ -950,6 +954,9 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
     if (this.equipmentOwnershipType === 'Market') this.loadAllVendorsInto(this.equipmentVendors);
+    if(this.equipments.length === 0){
+      this.addEquipment();
+    }
   }
 
   // ─── Vehicle / Driver Loading ─────────────────────────────────────────────────
