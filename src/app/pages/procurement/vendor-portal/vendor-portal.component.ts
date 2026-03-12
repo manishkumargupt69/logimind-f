@@ -311,11 +311,11 @@ export class VendorPortalComponent {
         }
 
         if (data.type === 'VEHICLE') {
-          this.vehiclePrice = data.supplier?.price ?? null;
-          this.vehicleRemarks = data.supplier?.remark ?? data.supplier?.response?.remarks ?? '';
-          this.vehicleNumber = data.supplier?.vehicleNumber ?? '';
-          this.driverName = data.supplier?.driverName ?? '';
-          this.driverContact = data.supplier?.driverContact ?? '';
+         this.vehiclePrice = data.supplier?.response?.price ?? data.supplier?.price ?? null;
+          this.vehicleRemarks = data.supplier?.response?.remarks ?? data.supplier?.remark ?? '';
+          this.vehicleNumber = data.supplier?.response?.vehicleNumber ?? data.supplier?.vehicleNumber ?? '';
+          this.driverName = data.supplier?.response?.driverName ?? data.supplier?.driverName ?? '';
+          this.driverContact = data.supplier?.response?.driverContact ?? data.supplier?.driverContact ?? '';
         } else {
           this.detailResponseItems = (data.details || []).map((d: any) => ({
             ...d,
