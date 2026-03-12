@@ -209,9 +209,6 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Duplicate Checks ─────────────────────────────────────────────────────────
 
-  /**
-   * Handler duplicate: same roleId + timeFrom (to minute) + timeTo (to minute) + location
-   */
   private isHandlerDuplicate(index: number): boolean {
     const current = this.handlers.at(index);
     const roleId   = current.get('roleId')?.value;
@@ -231,9 +228,6 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Equipment duplicate: same equipmentId + timeFrom (to minute) + timeTo (to minute) + location
-   */
   private isEquipmentDuplicate(index: number): boolean {
     const current     = this.equipments.at(index);
     const equipmentId = current.get('equipmentId')?.value;
@@ -321,16 +315,14 @@ export class TripComponent implements OnInit, OnDestroy {
     const tripStart = this.selectedTrip?.startDate ? new Date(this.selectedTrip.startDate) : null;
     const tripEnd   = this.selectedTrip?.endDate   ? new Date(this.selectedTrip.endDate)   : null;
 
-    if (!tripStart || !tripEnd) return true; // no dates to validate against
+    if (!tripStart || !tripEnd) return true;
 
-    // Validate handler rows
     for (let i = 0; i < this.handlers.length; i++) {
       const h = this.handlers.at(i);
       const err = this.validateRowTimeRange(h.get('timeFrom')?.value, h.get('timeTo')?.value, `Handler row ${i + 1}`, tripStart, tripEnd);
       if (err) { this.utilityService.openSnackBar(err); return false; }
     }
 
-    // Validate equipment rows
     for (let i = 0; i < this.equipments.length; i++) {
       const e = this.equipments.at(i);
       const err = this.validateRowTimeRange(e.get('timeFrom')?.value, e.get('timeTo')?.value, `Equipment row ${i + 1}`, tripStart, tripEnd);
@@ -746,9 +738,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   openAllocateResourceDialog(row: any): void {
     this.selectedTrip = row;
-    if(this.selectedTrip?.status?.codeValue === "Quotation Received" || this.selectedTrip?.status?.codeValue === "Quotation Confirmed"){
+    if (this.selectedTrip?.status?.codeValue === 'Quotation Received' || this.selectedTrip?.status?.codeValue === 'Quotation Confirmed') {
       this.readOnly = true;
-    }else{
+    } else {
       this.readOnly = false;
     }
     this.isEditableV = row?.ownershipType;
@@ -769,13 +761,13 @@ export class TripComponent implements OnInit, OnDestroy {
       vehicleRemarks:      [''],
       vendors:             this.fb.array([]),
 
-      // Handler fields (no top-level askingPrice — moved to each row)
+      // Handler fields
       handlerOwnershipType: [''],
       handlerRemarks:       [''],
       handlers:             this.fb.array([]),
       handlerVendors:       this.fb.array([]),
 
-      // Equipment fields (no top-level askingPrice — moved to each row)
+      // Equipment fields
       equipmentOwnershipType: [''],
       equipmentRemarks:       [''],
       equipments:             this.fb.array([]),
@@ -1062,7 +1054,7 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
     if (this.handlerOwnershipType === 'Market') this.loadAllVendorsInto(this.handlerVendors);
-    if(this.handlers.length === 0){
+    if (this.handlers.length === 0) {
       this.addHandler();
     }
   }
@@ -1074,7 +1066,7 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
     if (this.equipmentOwnershipType === 'Market') this.loadAllVendorsInto(this.equipmentVendors);
-    if(this.equipments.length === 0){
+    if (this.equipments.length === 0) {
       this.addEquipment();
     }
   }
@@ -1170,9 +1162,6 @@ export class TripComponent implements OnInit, OnDestroy {
     return new Date(dateValue).toISOString();
   }
 
-  /**
-   * Mark all handler and equipment row controls as touched so inline errors appear.
-   */
   private markAllRowsTouched(): void {
     this.handlers.controls.forEach((c) =>
       Object.keys((c as FormGroup).controls).forEach((k) => c.get(k)?.markAsTouched())
@@ -1182,9 +1171,6 @@ export class TripComponent implements OnInit, OnDestroy {
     );
   }
 
-  /**
-   * Validate all mandatory fields in handler rows and return first error message or null.
-   */
   private validateHandlerMandatoryFields(): string | null {
     for (let i = 0; i < this.handlers.length; i++) {
       const group = this.handlers.at(i) as FormGroup;
@@ -1205,9 +1191,6 @@ export class TripComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  /**
-   * Validate all mandatory fields in equipment rows and return first error message or null.
-   */
   private validateEquipmentMandatoryFields(): string | null {
     for (let i = 0; i < this.equipments.length; i++) {
       const group = this.equipments.at(i) as FormGroup;
@@ -1223,20 +1206,16 @@ export class TripComponent implements OnInit, OnDestroy {
   validateResourceAllocation(): boolean {
     this.markAllRowsTouched();
 
-    // Handler mandatory fields
     const handlerErr = this.validateHandlerMandatoryFields();
     if (handlerErr) { this.utilityService.openSnackBar(handlerErr); return false; }
 
-    // Equipment mandatory fields
     const equipErr = this.validateEquipmentMandatoryFields();
     if (equipErr) { this.utilityService.openSnackBar(equipErr); return false; }
 
-    // Duplicate handler check (role + timeFrom + timeTo + location)
     if (this.handlerOwnershipType && this.hasDuplicateHandlers()) {
       this.utilityService.openSnackBar('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).'); return false;
     }
 
-    // Duplicate equipment check (equipmentId + timeFrom + timeTo + location)
     if (this.equipmentOwnershipType && this.hasDuplicateEquipment()) {
       this.utilityService.openSnackBar('Duplicate equipment rows are not allowed (same Equipment, Time From, Time To, and Location).'); return false;
     }
@@ -1257,20 +1236,16 @@ export class TripComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('Please select Last Response Date.'); return false;
     }
 
-    // Handler mandatory fields
     const handlerErr = this.validateHandlerMandatoryFields();
     if (handlerErr) { this.utilityService.openSnackBar(handlerErr); return false; }
 
-    // Equipment mandatory fields
     const equipErr = this.validateEquipmentMandatoryFields();
     if (equipErr) { this.utilityService.openSnackBar(equipErr); return false; }
 
-    // Duplicate handler check
     if (this.handlerOwnershipType && this.hasDuplicateHandlers()) {
       this.utilityService.openSnackBar('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).'); return false;
     }
 
-    // Duplicate equipment check
     if (this.equipmentOwnershipType && this.hasDuplicateEquipment()) {
       this.utilityService.openSnackBar('Duplicate equipment rows are not allowed (same Equipment, Time From, Time To, and Location).'); return false;
     }
@@ -1314,10 +1289,10 @@ export class TripComponent implements OnInit, OnDestroy {
           timeTo:       this.toISOString(h.timeTo),
         })),
         suppliers: formValue.handlerVendors.map((v: any) => ({
-          vendorId:        v.vendorId,
-          vendorCode:      v.vendorCode,
-          vendorName:      v.vendorName,
-          vendorAddress:   v.vendorAddress,
+          vendorId:         v.vendorId,
+          vendorCode:       v.vendorCode,
+          vendorName:       v.vendorName,
+          vendorAddress:    v.vendorAddress,
           bidSupplierName:  v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -1444,18 +1419,13 @@ export class TripComponent implements OnInit, OnDestroy {
   openViewBidResponseDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTrip = selected;
-    if(this.selectedTrip?.status?.codeValue === "Quotation Confirmed"){
-      this.readOnly = true;
-    }else{
+    if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received' ) {
       this.readOnly = false;
+    } else {
+      this.readOnly = true;
     }
 
-    if(this.readOnly){
-      this.utilityService.openSnackBar('Quotation is already confirmed.');
-      return;
-    }
-
-    if(this.selectedTrip?.status?.codeValue !== "Quotation Received"){
+    if (this.readOnly) {
       this.utilityService.openSnackBar('Quotation not received.');
       return;
     }
@@ -1490,7 +1460,46 @@ export class TripComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.bidSummaryLoading = false;
         this.bidSummaryData = res?.data || null;
-        if (!this.bidSummaryData) this.bidSummaryError = 'No bid data returned.';
+        if (!this.bidSummaryData) {
+          this.bidSummaryError = 'No bid data returned.';
+        } else {
+          // ── Pre-populate confirmed selections from API ──────────────────────
+
+          // Vehicle: match selectedVendorId → bidSupplierId
+          if (this.bidSummaryData.vehicle?.selectedVendorId) {
+            const matched = (this.bidSummaryData.vehicle.vendors || [])
+              .find((v: any) => v.vendorId === this.bidSummaryData.vehicle.selectedVendorId);
+            this.selectedVehicleVendor = matched?.bidSupplierId || null;
+          }
+
+          // Handler details: per-row selectedVendorId → bidSupplierId
+          (this.bidSummaryData.handler?.details || []).forEach((detail: any) => {
+            if (detail.selectedVendorId) {
+              const matched = (detail.vendors || [])
+                .find((v: any) => v.vendorId === detail.selectedVendorId);
+              if (matched) {
+                this.selectedHandlerVendors = {
+                  ...this.selectedHandlerVendors,
+                  [detail.detailId]: matched.bidSupplierId,
+                };
+              }
+            }
+          });
+
+          // Equipment details: per-row selectedVendorId → bidSupplierId
+          (this.bidSummaryData.equipment?.details || []).forEach((detail: any) => {
+            if (detail.selectedVendorId) {
+              const matched = (detail.vendors || [])
+                .find((v: any) => v.vendorId === detail.selectedVendorId);
+              if (matched) {
+                this.selectedEquipmentVendors = {
+                  ...this.selectedEquipmentVendors,
+                  [detail.detailId]: matched.bidSupplierId,
+                };
+              }
+            }
+          });
+        }
         this.cdr.detectChanges();
       },
       error: (err: any) => {
@@ -1499,6 +1508,23 @@ export class TripComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  // ─── Bid Confirmation Lock Helpers ────────────────────────────────────────────
+
+  /** Vehicle tab is fully locked when selectedVendorId is set at the vehicle level */
+  isVehicleConfirmed(): boolean {
+    return !!this.bidSummaryData?.vehicle?.selectedVendorId;
+  }
+
+  /** Handler tab shows lock banner if at least one detail row has a confirmed vendor */
+  isHandlerConfirmed(): boolean {
+    return (this.bidSummaryData?.handler?.details || []).some((d: any) => !!d.selectedVendorId);
+  }
+
+  /** Equipment tab shows lock banner if at least one detail row has a confirmed vendor */
+  isEquipmentConfirmed(): boolean {
+    return (this.bidSummaryData?.equipment?.details || []).some((d: any) => !!d.selectedVendorId);
   }
 
   // ─── Bid Selection Helpers ────────────────────────────────────────────────────
@@ -1529,6 +1555,7 @@ export class TripComponent implements OnInit, OnDestroy {
       || this.getSelectedCount(this.selectedEquipmentVendors) > 0;
   }
 
+  /** Returns only vendors who responded (interested=true, response!=null), deduped across all detail rows */
   getRespondingVendors(details: any[]): any[] {
     const vendorMap = new Map<string, any>();
     (details || []).forEach((detail) => {
