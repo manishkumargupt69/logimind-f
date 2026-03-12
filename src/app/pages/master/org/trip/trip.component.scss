@@ -17,7 +17,6 @@
 .ra-header-icon { font-size: 1.1rem; color: #3b82f6; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 6px; }
 .ra-header-titles { display: flex; flex-direction: column; gap: 1px; }
 .ra-header-title { font-size: 0.9rem; font-weight: 700; color: #1e293b; line-height: 1.2; }
-.ra-header-sub { font-size: 0.75rem; font-weight: 600; color: #64748b; font-family: 'Courier New', monospace; letter-spacing: 0.3px; }
 .ra-header-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
 .ra-meta-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.75rem; white-space: nowrap; }
 .ra-meta-icon { font-size: 0.7rem; color: #94a3b8; }
@@ -29,6 +28,16 @@
   .ra-dialog-header { flex-direction: column; align-items: flex-start; }
   .ra-header-meta   { gap: 0.3rem; }
   .ra-meta-pill     { font-size: 0.7rem; }
+}
+
+.p-dialog-content {
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.card {
+    padding-top: 0rem;
+    margin-top: 0rem;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════

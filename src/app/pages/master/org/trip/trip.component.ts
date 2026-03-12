@@ -194,36 +194,77 @@ export class TripComponent implements OnInit, OnDestroy {
     ];
   }
 
+  // ─── Date truncation to minute (ignore seconds & ms) ─────────────────────────
+
+  private truncateToMinute(date: Date): Date {
+    const d = new Date(date);
+    d.setSeconds(0, 0);
+    return d;
+  }
+
+  private toMinuteTimestamp(dateValue: any): number | null {
+    if (!dateValue) return null;
+    return this.truncateToMinute(new Date(dateValue)).getTime();
+  }
+
   // ─── Duplicate Checks ─────────────────────────────────────────────────────────
 
-  private isHandlerDuplicate(handlerId: any, currentIndex: number): boolean {
-    if (!handlerId) return false;
-    return this.handlers.controls.some((control, index) => {
-      if (index === currentIndex) return false;
-      return control.get('handlerId')?.value === handlerId;
+  /**
+   * Handler duplicate: same roleId + timeFrom (to minute) + timeTo (to minute) + location
+   */
+  private isHandlerDuplicate(index: number): boolean {
+    const current = this.handlers.at(index);
+    const roleId   = current.get('roleId')?.value;
+    const timeFrom = this.toMinuteTimestamp(current.get('timeFrom')?.value);
+    const timeTo   = this.toMinuteTimestamp(current.get('timeTo')?.value);
+    const location = current.get('location')?.value;
+
+    if (!roleId || !timeFrom || !timeTo || !location) return false;
+
+    return this.handlers.controls.some((control, i) => {
+      if (i === index) return false;
+      const sameRole     = control.get('roleId')?.value === roleId;
+      const sameFrom     = this.toMinuteTimestamp(control.get('timeFrom')?.value) === timeFrom;
+      const sameTo       = this.toMinuteTimestamp(control.get('timeTo')?.value) === timeTo;
+      const sameLocation = control.get('location')?.value === location;
+      return sameRole && sameFrom && sameTo && sameLocation;
     });
   }
 
-  private isEquipmentDuplicate(equipmentId: any, currentIndex: number): boolean {
-    if (!equipmentId) return false;
-    return this.equipments.controls.some((control, index) => {
-      if (index === currentIndex) return false;
-      return control.get('equipmentId')?.value === equipmentId;
+  /**
+   * Equipment duplicate: same equipmentId + timeFrom (to minute) + timeTo (to minute) + location
+   */
+  private isEquipmentDuplicate(index: number): boolean {
+    const current     = this.equipments.at(index);
+    const equipmentId = current.get('equipmentId')?.value;
+    const timeFrom    = this.toMinuteTimestamp(current.get('timeFrom')?.value);
+    const timeTo      = this.toMinuteTimestamp(current.get('timeTo')?.value);
+    const location    = current.get('location')?.value;
+
+    if (!equipmentId || !timeFrom || !timeTo || !location) return false;
+
+    return this.equipments.controls.some((control, i) => {
+      if (i === index) return false;
+      const sameEquip    = control.get('equipmentId')?.value === equipmentId;
+      const sameFrom     = this.toMinuteTimestamp(control.get('timeFrom')?.value) === timeFrom;
+      const sameTo       = this.toMinuteTimestamp(control.get('timeTo')?.value) === timeTo;
+      const sameLocation = control.get('location')?.value === location;
+      return sameEquip && sameFrom && sameTo && sameLocation;
     });
   }
 
   private hasDuplicateHandlers(): boolean {
-    const handlerIds = this.handlers.controls
-      .map((c) => c.get('handlerId')?.value)
-      .filter((id) => id);
-    return handlerIds.length !== new Set(handlerIds).size;
+    for (let i = 0; i < this.handlers.length; i++) {
+      if (this.isHandlerDuplicate(i)) return true;
+    }
+    return false;
   }
 
   private hasDuplicateEquipment(): boolean {
-    const equipmentIds = this.equipments.controls
-      .map((c) => c.get('equipmentId')?.value)
-      .filter((id) => id);
-    return equipmentIds.length !== new Set(equipmentIds).size;
+    for (let i = 0; i < this.equipments.length; i++) {
+      if (this.isEquipmentDuplicate(i)) return true;
+    }
+    return false;
   }
 
   private isLastHandlerRowValid(): boolean {
@@ -244,16 +285,26 @@ export class TripComponent implements OnInit, OnDestroy {
     return !!(equipmentId?.value && equipmentCode?.value && quantity?.value && timeFrom?.value && timeTo?.value && location?.value && lastGroup.valid);
   }
 
-  // ─── Time Range Validation Against Trip Dates ─────────────────────────────────
+  // ─── Time Range Validation Against Trip Dates (to-minute precision) ───────────
+
+  private truncateDateToMinute(date: Date): Date {
+    const d = new Date(date);
+    d.setSeconds(0, 0);
+    return d;
+  }
 
   private validateRowTimeRange(timeFrom: any, timeTo: any, rowLabel: string, tripStart: Date, tripEnd: Date): string | null {
     if (!timeFrom || !timeTo) return null;
-    const from = new Date(timeFrom);
-    const to = new Date(timeTo);
-    if (from < tripStart || from > tripEnd) {
+
+    const from       = this.truncateDateToMinute(new Date(timeFrom));
+    const to         = this.truncateDateToMinute(new Date(timeTo));
+    const tripStartM = this.truncateDateToMinute(new Date(tripStart));
+    const tripEndM   = this.truncateDateToMinute(new Date(tripEnd));
+
+    if (from < tripStartM || from > tripEndM) {
       return `${rowLabel}: Time From must be within trip dates (${this.formatDateDisplay(tripStart)} – ${this.formatDateDisplay(tripEnd)}).`;
     }
-    if (to < tripStart || to > tripEnd) {
+    if (to < tripStartM || to > tripEndM) {
       return `${rowLabel}: Time To must be within trip dates (${this.formatDateDisplay(tripStart)} – ${this.formatDateDisplay(tripEnd)}).`;
     }
     if (from >= to) {
@@ -275,10 +326,7 @@ export class TripComponent implements OnInit, OnDestroy {
     // Validate handler rows
     for (let i = 0; i < this.handlers.length; i++) {
       const h = this.handlers.at(i);
-      const label = this.handlerOwnershipType === 'Own'
-        ? `Handler row ${i + 1}`
-        : `Handler row ${i + 1}`;
-      const err = this.validateRowTimeRange(h.get('timeFrom')?.value, h.get('timeTo')?.value, label, tripStart, tripEnd);
+      const err = this.validateRowTimeRange(h.get('timeFrom')?.value, h.get('timeTo')?.value, `Handler row ${i + 1}`, tripStart, tripEnd);
       if (err) { this.utilityService.openSnackBar(err); return false; }
     }
 
@@ -292,22 +340,99 @@ export class TripComponent implements OnInit, OnDestroy {
     return true;
   }
 
+  // ─── Inline time error helpers (used in template) ────────────────────────────
+
+  getHandlerTimeError(index: number, field: 'timeFrom' | 'timeTo'): string {
+    const group = this.handlers.at(index) as FormGroup;
+    const ctrl  = group?.get(field);
+    if (!ctrl?.touched && !ctrl?.dirty) return '';
+
+    if (ctrl?.hasError('required') || !ctrl?.value) return 'This field is required.';
+
+    const tripStart = this.selectedTrip?.startDate ? new Date(this.selectedTrip.startDate) : null;
+    const tripEnd   = this.selectedTrip?.endDate   ? new Date(this.selectedTrip.endDate)   : null;
+
+    if (tripStart && tripEnd) {
+      const val      = this.truncateDateToMinute(new Date(ctrl.value));
+      const startM   = this.truncateDateToMinute(new Date(tripStart));
+      const endM     = this.truncateDateToMinute(new Date(tripEnd));
+
+      if (val < startM || val > endM) {
+        return `Must be within trip dates (${this.formatDateDisplay(tripStart)} – ${this.formatDateDisplay(tripEnd)}).`;
+      }
+
+      if (field === 'timeFrom') {
+        const toVal = group.get('timeTo')?.value;
+        if (toVal) {
+          const toM = this.truncateDateToMinute(new Date(toVal));
+          if (val >= toM) return 'Time From must be before Time To.';
+        }
+      }
+
+      if (field === 'timeTo') {
+        const fromVal = group.get('timeFrom')?.value;
+        if (fromVal) {
+          const fromM = this.truncateDateToMinute(new Date(fromVal));
+          if (val <= fromM) return 'Time To must be after Time From.';
+        }
+      }
+    }
+
+    return '';
+  }
+
+  getEquipmentTimeError(index: number, field: 'timeFrom' | 'timeTo'): string {
+    const group = this.equipments.at(index) as FormGroup;
+    const ctrl  = group?.get(field);
+    if (!ctrl?.touched && !ctrl?.dirty) return '';
+
+    if (ctrl?.hasError('required') || !ctrl?.value) return 'This field is required.';
+
+    const tripStart = this.selectedTrip?.startDate ? new Date(this.selectedTrip.startDate) : null;
+    const tripEnd   = this.selectedTrip?.endDate   ? new Date(this.selectedTrip.endDate)   : null;
+
+    if (tripStart && tripEnd) {
+      const val    = this.truncateDateToMinute(new Date(ctrl.value));
+      const startM = this.truncateDateToMinute(new Date(tripStart));
+      const endM   = this.truncateDateToMinute(new Date(tripEnd));
+
+      if (val < startM || val > endM) {
+        return `Must be within trip dates (${this.formatDateDisplay(tripStart)} – ${this.formatDateDisplay(tripEnd)}).`;
+      }
+
+      if (field === 'timeFrom') {
+        const toVal = group.get('timeTo')?.value;
+        if (toVal) {
+          const toM = this.truncateDateToMinute(new Date(toVal));
+          if (val >= toM) return 'Time From must be before Time To.';
+        }
+      }
+
+      if (field === 'timeTo') {
+        const fromVal = group.get('timeFrom')?.value;
+        if (fromVal) {
+          const fromM = this.truncateDateToMinute(new Date(fromVal));
+          if (val <= fromM) return 'Time To must be after Time From.';
+        }
+      }
+    }
+
+    return '';
+  }
+
   // ─── Handler Events ───────────────────────────────────────────────────────────
 
   onHandlerChange(event: any, index: number): void {
     const handlerGroup = this.handlers.at(index) as FormGroup;
     const selectedHandlerId = event?.value;
-    if (this.isHandlerDuplicate(selectedHandlerId, index)) {
-      this.utilityService.openSnackBar('This handler has already been added. Please select a different handler.');
-      handlerGroup.patchValue({ handlerId: '', employeeCode: '', contact: '' });
-      return;
-    }
+
     handlerGroup.patchValue({ employeeCode: '', contact: '' });
     const selectedHandler = this.handlerOptions.find((o) => o.value === selectedHandlerId);
     if (selectedHandler?.data) {
       handlerGroup.patchValue({
         employeeCode: selectedHandler.data.employeeCode || '',
         contact: selectedHandler.data.phoneNumber || '',
+        roleId: selectedHandler.data.roleId || '',
       });
     }
   }
@@ -334,18 +459,14 @@ export class TripComponent implements OnInit, OnDestroy {
   onEquipmentChange(event: any, index: number): void {
     const equipmentGroup = this.equipments.at(index) as FormGroup;
     const selectedEquipmentId = event?.value;
-    if (this.isEquipmentDuplicate(selectedEquipmentId, index)) {
-      this.utilityService.openSnackBar('This equipment has already been added. Please select a different equipment.');
-      equipmentGroup.patchValue({ equipmentId: '', equipmentCode: '', quantity: '' });
-      return;
-    }
+
     equipmentGroup.patchValue({ equipmentCode: '', quantity: '' });
     const selectedEquipment = this.equipmentOptions.find((o) => o.value === selectedEquipmentId);
     if (selectedEquipment?.data) {
       equipmentGroup.patchValue({
-        equipmentId: selectedEquipment.data.id || '',
+        equipmentId:   selectedEquipment.data.id || '',
         equipmentCode: selectedEquipment.data.code || '',
-        quantity: 1,
+        quantity:      1,
       });
     }
   }
@@ -941,6 +1062,9 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
     if (this.handlerOwnershipType === 'Market') this.loadAllVendorsInto(this.handlerVendors);
+    if(this.handlers.length === 0){
+      this.addHandler();
+    }
   }
 
   onEquipmentOwnershipTypeChange(event: any): void {
@@ -950,6 +1074,9 @@ export class TripComponent implements OnInit, OnDestroy {
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
     if (this.equipmentOwnershipType === 'Market') this.loadAllVendorsInto(this.equipmentVendors);
+    if(this.equipments.length === 0){
+      this.addEquipment();
+    }
   }
 
   // ─── Vehicle / Driver Loading ─────────────────────────────────────────────────
@@ -1043,31 +1170,113 @@ export class TripComponent implements OnInit, OnDestroy {
     return new Date(dateValue).toISOString();
   }
 
-  validateResourceAllocation(): boolean {
-    this.handlers.controls.forEach((c) => Object.keys((c as FormGroup).controls).forEach((k) => c.get(k)?.markAsTouched()));
-    this.equipments.controls.forEach((c) => Object.keys((c as FormGroup).controls).forEach((k) => c.get(k)?.markAsTouched()));
+  /**
+   * Mark all handler and equipment row controls as touched so inline errors appear.
+   */
+  private markAllRowsTouched(): void {
+    this.handlers.controls.forEach((c) =>
+      Object.keys((c as FormGroup).controls).forEach((k) => c.get(k)?.markAsTouched())
+    );
+    this.equipments.controls.forEach((c) =>
+      Object.keys((c as FormGroup).controls).forEach((k) => c.get(k)?.markAsTouched())
+    );
+  }
 
-    if (this.handlerOwnershipType === 'Own' && this.hasDuplicateHandlers()) {
-      this.utilityService.openSnackBar('Duplicate handlers are not allowed.'); return false;
+  /**
+   * Validate all mandatory fields in handler rows and return first error message or null.
+   */
+  private validateHandlerMandatoryFields(): string | null {
+    for (let i = 0; i < this.handlers.length; i++) {
+      const group = this.handlers.at(i) as FormGroup;
+      if (this.handlerOwnershipType === 'Own') {
+        if (!group.get('handlerId')?.value)    return `Handler row ${i + 1}: Handler Name is required.`;
+        if (!group.get('roleId')?.value)       return `Handler row ${i + 1}: Role is required.`;
+        if (!group.get('timeFrom')?.value)     return `Handler row ${i + 1}: Time From is required.`;
+        if (!group.get('timeTo')?.value)       return `Handler row ${i + 1}: Time To is required.`;
+        if (!group.get('location')?.value)     return `Handler row ${i + 1}: Location is required.`;
+      } else {
+        if (!group.get('handlerCount')?.value) return `Handler row ${i + 1}: Handler Count is required.`;
+        if (!group.get('roleId')?.value)       return `Handler row ${i + 1}: Role is required.`;
+        if (!group.get('timeFrom')?.value)     return `Handler row ${i + 1}: Time From is required.`;
+        if (!group.get('timeTo')?.value)       return `Handler row ${i + 1}: Time To is required.`;
+        if (!group.get('location')?.value)     return `Handler row ${i + 1}: Location is required.`;
+      }
     }
-    if (this.equipmentOwnershipType === 'Own' && this.hasDuplicateEquipment()) {
-      this.utilityService.openSnackBar('Duplicate equipment is not allowed.'); return false;
+    return null;
+  }
+
+  /**
+   * Validate all mandatory fields in equipment rows and return first error message or null.
+   */
+  private validateEquipmentMandatoryFields(): string | null {
+    for (let i = 0; i < this.equipments.length; i++) {
+      const group = this.equipments.at(i) as FormGroup;
+      if (!group.get('equipmentId')?.value) return `Equipment row ${i + 1}: Equipment Name is required.`;
+      if (!group.get('quantity')?.value)    return `Equipment row ${i + 1}: Quantity is required.`;
+      if (!group.get('timeFrom')?.value)    return `Equipment row ${i + 1}: Time From is required.`;
+      if (!group.get('timeTo')?.value)      return `Equipment row ${i + 1}: Time To is required.`;
+      if (!group.get('location')?.value)    return `Equipment row ${i + 1}: Location is required.`;
     }
+    return null;
+  }
+
+  validateResourceAllocation(): boolean {
+    this.markAllRowsTouched();
+
+    // Handler mandatory fields
+    const handlerErr = this.validateHandlerMandatoryFields();
+    if (handlerErr) { this.utilityService.openSnackBar(handlerErr); return false; }
+
+    // Equipment mandatory fields
+    const equipErr = this.validateEquipmentMandatoryFields();
+    if (equipErr) { this.utilityService.openSnackBar(equipErr); return false; }
+
+    // Duplicate handler check (role + timeFrom + timeTo + location)
+    if (this.handlerOwnershipType && this.hasDuplicateHandlers()) {
+      this.utilityService.openSnackBar('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).'); return false;
+    }
+
+    // Duplicate equipment check (equipmentId + timeFrom + timeTo + location)
+    if (this.equipmentOwnershipType && this.hasDuplicateEquipment()) {
+      this.utilityService.openSnackBar('Duplicate equipment rows are not allowed (same Equipment, Time From, Time To, and Location).'); return false;
+    }
+
     if (this.vehicleOwnershipType === 'Own' && !this.resourceAllocationForm?.value?.settlementId) {
       this.utilityService.openSnackBar('Please select a vehicle to auto-assign the settlement.'); return false;
     }
+
     if (!this.validateAllRowTimes()) return false;
+
     return true;
   }
 
   validatebiddingForm(): boolean {
+    this.markAllRowsTouched();
+
     if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
       this.utilityService.openSnackBar('Please select Last Response Date.'); return false;
     }
-    if (this.vehicleOwnershipType === 'Market' && this.vendors.length === 0) {
-      this.utilityService.openSnackBar('No vendors available for vehicle bidding.'); return false;
+
+    // Handler mandatory fields
+    const handlerErr = this.validateHandlerMandatoryFields();
+    if (handlerErr) { this.utilityService.openSnackBar(handlerErr); return false; }
+
+    // Equipment mandatory fields
+    const equipErr = this.validateEquipmentMandatoryFields();
+    if (equipErr) { this.utilityService.openSnackBar(equipErr); return false; }
+
+    // Duplicate handler check
+    if (this.handlerOwnershipType && this.hasDuplicateHandlers()) {
+      this.utilityService.openSnackBar('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).'); return false;
     }
+
+    // Duplicate equipment check
+    if (this.equipmentOwnershipType && this.hasDuplicateEquipment()) {
+      this.utilityService.openSnackBar('Duplicate equipment rows are not allowed (same Equipment, Time From, Time To, and Location).'); return false;
+    }
+
     if (!this.validateAllRowTimes()) return false;
+
     return true;
   }
 
