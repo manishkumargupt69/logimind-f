@@ -399,15 +399,23 @@
                             styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)">
                           </p-dropdown>
                         </td>
+                        <!-- Time From with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
+                          <div *ngIf="getHandlerTimeError(i, 'timeFrom')" class="text-red-500 text-xs mt-1 leading-tight">
+                            {{ getHandlerTimeError(i, 'timeFrom') }}
+                          </div>
                         </td>
+                        <!-- Time To with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
+                          <div *ngIf="getHandlerTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
+                            {{ getHandlerTimeError(i, 'timeTo') }}
+                          </div>
                         </td>
                         <td class="px-3 py-2">
                           <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label" optionValue="value"
@@ -459,15 +467,23 @@
                           <input type="number" [readonly]="readOnly" formControlName="askingPrice" placeholder="0.00" min="0"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[110px]">
                         </td>
+                        <!-- Time From with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
+                          <div *ngIf="getHandlerTimeError(i, 'timeFrom')" class="text-red-500 text-xs mt-1 leading-tight">
+                            {{ getHandlerTimeError(i, 'timeFrom') }}
+                          </div>
                         </td>
+                        <!-- Time To with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
+                          <div *ngIf="getHandlerTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
+                            {{ getHandlerTimeError(i, 'timeTo') }}
+                          </div>
                         </td>
                         <td class="px-3 py-2">
                           <p-dropdown [options]="locationOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="location" optionLabel="label" optionValue="value"
@@ -629,15 +645,23 @@
                           <input type="number" [readonly]="readOnly" formControlName="askingPrice" placeholder="0.00" min="0"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[110px]">
                         </td>
+                        <!-- Time From with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
+                          <div *ngIf="getEquipmentTimeError(i, 'timeFrom')" class="text-red-500 text-xs mt-1 leading-tight">
+                            {{ getEquipmentTimeError(i, 'timeFrom') }}
+                          </div>
                         </td>
+                        <!-- Time To with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
                             placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
+                          <div *ngIf="getEquipmentTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
+                            {{ getEquipmentTimeError(i, 'timeTo') }}
+                          </div>
                         </td>
                         <td class="px-3 py-2">
                           <p-dropdown [options]="locationOptions" [readonly]="readOnly" [disabled]="readOnly" formControlName="location" optionLabel="label" optionValue="value"
@@ -844,7 +868,6 @@
             class="brd-table__row" [class.brd-table__row--selected]="selectedVehicleVendor === vendor.bidSupplierId"
             (click)="selectedVehicleVendor = vendor.bidSupplierId">
             <td><input type="radio" name="vehicle_radio" [value]="vendor.bidSupplierId" [(ngModel)]="selectedVehicleVendor" class="brd-radio"/></td>
-            <!-- CHANGE 3: removed .brd-vendor-name wrapper — plain native text -->
             <td>
               <span>{{ vendor.vendorName }}</span>
               <div class="brd-vendor-code">{{ vendor.vendorCode }}</div>
@@ -878,7 +901,6 @@
 <!--  DETAIL PANEL TEMPLATE  (Handler / Equipment)                             -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <ng-template #detailPanel let-data="data" let-type="type" let-selectionMap="selectionMap">
-  <!-- CHANGE 1: removed top-level "Asking Price" from meta (now shown per row) -->
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</span></div>
@@ -892,9 +914,7 @@
           <ng-container *ngIf="type === 'handler'">
             <th class="brd-th--sticky">Location</th>
             <th>Count</th>
-            <!-- CHANGE 2: Role Name column for handler -->
             <th>Role</th>
-            <!-- CHANGE 1: Asking Price per row -->
             <th>Asking Price</th>
             <th>From</th>
             <th>To</th>
@@ -903,13 +923,11 @@
             <th class="brd-th--sticky">Equipment</th>
             <th>Code</th>
             <th>Qty</th>
-            <!-- CHANGE 1: Asking Price per row -->
             <th>Asking Price</th>
             <th>Location</th>
             <th>From</th>
             <th>To</th>
           </ng-container>
-          <!-- CHANGE 3: removed .brd-vendor-th-name colour class, plain text -->
           <th *ngFor="let vendor of getRespondingVendors(data.details)" class="brd-th--vendor">
             <div>{{ vendor.vendorName }}</div>
             <div class="brd-vendor-th-code">{{ vendor.vendorCode }}</div>
@@ -922,9 +940,7 @@
           <ng-container *ngIf="type === 'handler'">
             <td class="brd-td--sticky">{{ detail.location }}</td>
             <td class="brd-td--center">{{ detail.handlerCount }}</td>
-            <!-- CHANGE 2: show roleName -->
             <td>{{ detail.roleName || '—' }}</td>
-            <!-- CHANGE 1: show per-row askingPrice -->
             <td class="brd-price">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
             <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
             <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>
@@ -933,7 +949,6 @@
             <td class="brd-td--sticky"><div class="brd-equip-name">{{ detail.equipmentName }}</div></td>
             <td><code class="brd-code">{{ detail.equipmentCode }}</code></td>
             <td class="brd-td--center">{{ detail.quantity }}</td>
-            <!-- CHANGE 1: show per-row askingPrice -->
             <td class="brd-price">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
             <td>{{ detail.location }}</td>
             <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
