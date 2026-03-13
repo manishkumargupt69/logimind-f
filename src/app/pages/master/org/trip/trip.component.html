@@ -206,15 +206,32 @@
                                focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
 
+
+                    <div *ngIf="vehicleOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                      <label for="vendorId" class="mb-2 text-sm font-medium text-gray-700">
+                        Vendor <span class="text-red-500 ml-0.5">*</span>
+                      </label>
+                      <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="vendorId"
+                        placeholder="Select Vendor" optionLabel="label" optionValue="value"
+                        [showClear]="true" [filter]="true" appendTo="body" class="w-full"
+                        (onChange)="onVehicleVendorChange($event)">
+                      </p-select>
+                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]"
+                        *ngIf="resourceAllocationForm.get('vendorId')?.invalid
+                              && resourceAllocationForm.get('vendorId')?.touched">
+                        Vendor is required
+                      </div>
+                    </div>
+
                     <!-- Own: Vehicle -->
-                    <div *ngIf="vehicleOwnershipType === 'Own'" class="flex flex-col w-full">
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'" class="flex flex-col w-full">
                       <label for="vehicleId" class="mb-2 text-sm font-medium text-gray-700">
                         Vehicle<span class="text-red-500 ml-0.5">*</span>
                       </label>
                       <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId"
                         placeholder="Select Vehicle" optionLabel="label" optionValue="value"
                         [showClear]="true" [filter]="true" appendTo="body" class="w-full"
-                        (onChange)="onVehicleChange($event)" (onFilter)="onVehicleFilter($event)">
+                        (onChange)="onVehicleChange($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]"
                         *ngIf="resourceAllocationForm.get('vehicleId')?.invalid
@@ -224,7 +241,7 @@
                     </div>
 
                     <!-- Own: Driver -->
-                    <div *ngIf="vehicleOwnershipType === 'Own'" class="flex flex-col w-full">
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'" class="flex flex-col w-full">
                       <label for="driverId" class="mb-2 text-sm font-medium text-gray-700">
                         Driver<span class="text-red-500 ml-0.5">*</span>
                       </label>
@@ -324,6 +341,22 @@
                     </p-select>
                   </div>
 
+                  <div *ngIf="handlerOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                      <label for="handlerVendorId" class="mb-2 text-sm font-medium text-gray-700">
+                        Vendor <span class="text-red-500 ml-0.5">*</span>
+                      </label>
+                      <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="handlerVendorId"
+                        placeholder="Select Vendor" optionLabel="label" optionValue="value"
+                        [showClear]="true" [filter]="true" appendTo="body" class="w-full"
+                        (onChange)="onHandlerVendorChange($event)">
+                      </p-select>
+                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]"
+                        *ngIf="resourceAllocationForm.get('handlerVendorId')?.invalid
+                              && resourceAllocationForm.get('handlerVendorId')?.touched">
+                        Vendor is required
+                      </div>
+                  </div>
+
                   <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
@@ -362,7 +395,7 @@
                 </div>
 
                 <!-- ── Own Handlers Table ── -->
-                <div *ngIf="handlerOwnershipType === 'Own' && handlers.length > 0" class="overflow-x-auto">
+                <div *ngIf="(handlerOwnershipType === 'Own' || handlerOwnershipType === 'Dedicated') && handlers.length > 0" class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
@@ -394,10 +427,20 @@
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none">
                         </td>
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="roleOptions" formControlName="roleId" optionLabel="label" optionValue="value"
-                            placeholder="Select Role" [showClear]="handlerOwnershipType !== 'Own'" [disabled]="handlerOwnershipType === 'Own'" [readonly]="handlerOwnershipType === 'Own'" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)">
-                          </p-dropdown>
+                         <p-dropdown
+                            [options]="roleOptions"
+                            formControlName="roleId"
+                            optionLabel="label"
+                            optionValue="value"
+                            placeholder="Select Role"
+                            [showClear]="handlerOwnershipType === 'Market'"
+                            [disabled]="handlerOwnershipType !== 'Market'"
+                            [readonly]="handlerOwnershipType !== 'Market'"
+                            [filter]="true"
+                            [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px]"
+                            (onFilter)="onRoleTypeahead($event)">
+                        </p-dropdown>
                         </td>
                         <!-- Time From with inline error -->
                         <td class="px-3 py-2">
@@ -571,6 +614,22 @@
                     </p-select>
                   </div>
 
+                   <div *ngIf="equipmentOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                      <label for="equipmentVendorId" class="mb-2 text-sm font-medium text-gray-700">
+                        Vendor <span class="text-red-500 ml-0.5">*</span>
+                      </label>
+                      <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="equipmentVendorId"
+                        placeholder="Select Vendor" optionLabel="label" optionValue="value"
+                        [showClear]="true" [filter]="true" appendTo="body" class="w-full"
+                        (onChange)="onEquipmentVendorChange($event)">
+                      </p-select>
+                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]"
+                        *ngIf="resourceAllocationForm.get('equipmentVendorId')?.invalid
+                              && resourceAllocationForm.get('equipmentVendorId')?.touched">
+                        Vendor is required
+                      </div>
+                  </div>
+
                   <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
@@ -735,11 +794,8 @@
 
   <ng-template pTemplate="footer">
     <div class="flex gap-2 justify-end p-1.5 bg-gray-50 border-t border-gray-200">
-      <p-button *ngIf="vehicleOwnershipType !== 'Market'" label="Allocate" icon="pi pi-check"
+      <p-button label="Submit" icon="pi pi-check"
         styleClass="p-button-success shadow-md" (onClick)="submitResourceAllocation()">
-      </p-button>
-      <p-button *ngIf="vehicleOwnershipType === 'Market'" [disabled]="readOnly" label="Send For Bidding" icon="pi pi-check"
-        styleClass="p-button-success shadow-md" (onClick)="submitForVendorAllocation()">
       </p-button>
       <p-button label="Close" icon="pi pi-times" styleClass="p-button-secondary shadow-md"
         (onClick)="closeAllocateResourceDialog()">
