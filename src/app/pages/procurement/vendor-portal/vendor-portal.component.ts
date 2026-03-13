@@ -17,6 +17,49 @@ import { TableModule } from 'primeng/table';
 import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
 import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+
+// ─── Interfaces ──────────────────────────────────────────────────────────────
+
+export interface VehicleEntry {
+  vehicleNumber: string;
+  driverName: string;
+  driverContact: string;
+}
+
+export interface HandlerEntry {
+  name: string;
+  contact: string;
+  remarks?: string;
+}
+
+export interface EquipmentEntry {
+  equipmentNumber: string;
+  operatorName: string;
+  operatorContact: string;
+  operatorLicense: string;
+  remarks?: string;
+}
+
+export interface DetailResponseItem {
+  detailId?: string;
+  price: number | null;
+  remarks: string;
+  // HANDLER
+  location?: string;
+  roleName?: string;
+  handlerCount?: number;
+  timeFrom?: string;
+  timeTo?: string;
+  askingPrice?: number | null;
+  response?: any;
+  handlers?: HandlerEntry[];
+  // EQUIPMENT
+  equipmentName?: string;
+  equipmentCode?: string;
+  quantity?: number;
+  equipments?: EquipmentEntry[];
+}
 
 @Component({
   selector: 'app-vendor-portal',
@@ -24,7 +67,8 @@ import { ButtonModule } from 'primeng/button';
   providers: [ConfirmationService],
   imports: [
     MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule,
-    ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule, CheckboxModule
+    ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule,
+    CheckboxModule, InputTextModule
   ],
   templateUrl: './vendor-portal.component.html',
   styleUrl: './vendor-portal.component.scss',
@@ -81,11 +125,25 @@ export class VendorPortalComponent {
   showBiddingTable = false;
   bidType: string = '';          // 'VEHICLE' | 'HANDLER' | 'EQUIPMENT'
   bidDetailData: any = null;
-  detailResponseItems: any[] = []; // for HANDLER and EQUIPMENT details
+  detailResponseItems: DetailResponseItem[] = [];
+
+  // Vehicle fields
   vehiclePrice: number | null = null;
   vehicleRemarks: string = '';
+  vehicleNumber: string = '';
+  driverName: string = '';
+  driverContact: string = '';
 
   uomOptions: any[] = [];
+
+  // ─── Sub-dialog for Handler / Equipment persons ───────────────────────────
+  showPersonsDialog = false;
+  personsDialogTitle = '';
+  activeDetailIndex = -1;  // which row in detailResponseItems is being edited
+
+  // Temporary arrays used inside the popup
+  tempHandlers: HandlerEntry[] = [];
+  tempEquipments: EquipmentEntry[] = [];
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
@@ -110,7 +168,7 @@ export class VendorPortalComponent {
       rfqDate: new FormControl(''),
       rfqStatus: new FormControl(''),
       remarks: new FormControl(''),
-      remark: new FormControl(''),  // top-level remark for BIDDING_LIST
+      remark: new FormControl(''),
       interested: new FormControl(null, { nonNullable: false, validators: [Validators.required] }),
     });
     this.getData(this.lastPayload);
@@ -165,6 +223,9 @@ export class VendorPortalComponent {
     this.detailResponseItems = [];
     this.vehiclePrice = null;
     this.vehicleRemarks = '';
+    this.vehicleNumber = '';
+    this.driverName = '';
+    this.driverContact = '';
   }
 
   isTableValid(): boolean {
@@ -177,13 +238,16 @@ export class VendorPortalComponent {
   canSubmitBid(): boolean {
     const interested = this.responseForm.get('interested')?.value;
     if (interested === null || interested === undefined || interested === '') return false;
-    if (!interested) return true; // Not interested — can always submit
-    // Interested = true checks
+    if (!interested) return true;
     if (this.bidType === 'VEHICLE') {
-      return (this.vehiclePrice !== null && this.vehiclePrice !== undefined && this.vehiclePrice >= 0)
-        && !!this.vehicleRemarks?.trim();
+      // Price and remarks are mandatory; vehicle/driver details are optional
+      const priceOk = this.vehiclePrice !== null && this.vehiclePrice !== undefined && this.vehiclePrice >= 0;
+      const remarksOk = !!this.vehicleRemarks?.trim();
+      // Contact is optional but if filled must be valid
+      const contactOk = !this.driverContact || this.isValidContact(this.driverContact);
+      return priceOk && remarksOk && contactOk;
     }
-    // HANDLER / EQUIPMENT: allow submit even if some rows empty (non-mandatory per spec)
+    // HANDLER / EQUIPMENT: allow submit (non-mandatory extra details)
     return true;
   }
 
@@ -225,7 +289,7 @@ export class VendorPortalComponent {
     this.resetItemsTable();
   }
 
-  // ─── BIDDING_LIST: load detail and populate state ────────────────────────────
+  // ─── BIDDING_LIST: load detail ────────────────────────────────────────────
   loadBiddingDetails() {
     const bidId = this.responseRow?.bidId;
     if (!bidId) return;
@@ -235,9 +299,8 @@ export class VendorPortalComponent {
         const data = res?.data || {};
         this.bidDetailData = data;
         this.bidType = data.type;
-        this.detailedResponse = data; // used by showlastResponseDateError()
+        this.detailedResponse = data;
 
-        // Pre-fill interested from supplier's previous response
         const prevInterested = data.supplier?.interested;
         if (prevInterested !== null && prevInterested !== undefined) {
           this.responseForm.patchValue({
@@ -248,14 +311,18 @@ export class VendorPortalComponent {
         }
 
         if (data.type === 'VEHICLE') {
-          this.vehiclePrice = data.supplier?.price ?? null;
-          this.vehicleRemarks = data.supplier?.remark ?? data.supplier?.response?.remarks ?? '';
+         this.vehiclePrice = data.supplier?.response?.price ?? data.supplier?.price ?? null;
+          this.vehicleRemarks = data.supplier?.response?.remarks ?? data.supplier?.remark ?? '';
+          this.vehicleNumber = data.supplier?.response?.vehicleNumber ?? data.supplier?.vehicleNumber ?? '';
+          this.driverName = data.supplier?.response?.driverName ?? data.supplier?.driverName ?? '';
+          this.driverContact = data.supplier?.response?.driverContact ?? data.supplier?.driverContact ?? '';
         } else {
-          // HANDLER or EQUIPMENT — map details array (roleName is at same level as location)
           this.detailResponseItems = (data.details || []).map((d: any) => ({
             ...d,
             price: d.response?.price ?? null,
             remarks: d.response?.remarks ?? '',
+            handlers: d.response?.handlers ? [...d.response.handlers] : [],
+            equipments: d.response?.equipments ? [...d.response.equipments] : [],
           }));
         }
 
@@ -269,7 +336,124 @@ export class VendorPortalComponent {
     });
   }
 
-  // ─── BIDDING_LIST: submit ─────────────────────────────────────────────────────
+  // ─── Persons Popup: Open ──────────────────────────────────────────────────
+  openPersonsDialog(index: number) {
+    this.activeDetailIndex = index;
+    const row = this.detailResponseItems[index];
+
+    if (this.bidType === 'HANDLER') {
+      this.personsDialogTitle = `Handler Details — ${row.location || ''}`;
+      const maxCount = row.handlerCount ?? 999;
+      // Clone existing or init empty
+      this.tempHandlers = row.handlers && row.handlers.length
+        ? row.handlers.map(h => ({ ...h }))
+        : [this.emptyHandler()];
+      // Ensure we don't exceed max
+      if (this.tempHandlers.length > maxCount) {
+        this.tempHandlers = this.tempHandlers.slice(0, maxCount);
+      }
+    } else if (this.bidType === 'EQUIPMENT') {
+      this.personsDialogTitle = `Equipment Details — ${row.equipmentName || ''}`;
+      const maxCount = row.quantity ?? 999;
+      this.tempEquipments = row.equipments && row.equipments.length
+        ? row.equipments.map(e => ({ ...e }))
+        : [this.emptyEquipment()];
+      if (this.tempEquipments.length > maxCount) {
+        this.tempEquipments = this.tempEquipments.slice(0, maxCount);
+      }
+    }
+
+    this.showPersonsDialog = true;
+    this.cdr.detectChanges();
+  }
+
+  emptyHandler(): HandlerEntry {
+    return { name: '', contact: '', remarks: '' };
+  }
+
+  emptyEquipment(): EquipmentEntry {
+    return { equipmentNumber: '', operatorName: '', operatorContact: '', operatorLicense: '', remarks: '' };
+  }
+
+  addHandlerRow() {
+    const row = this.detailResponseItems[this.activeDetailIndex];
+    const max = row?.handlerCount ?? 999;
+    if (this.tempHandlers.length < max) {
+      this.tempHandlers = [...this.tempHandlers, this.emptyHandler()];
+    }
+  }
+
+  removeHandlerRow(i: number) {
+    this.tempHandlers = this.tempHandlers.filter((_, idx) => idx !== i);
+    if (this.tempHandlers.length === 0) {
+      this.tempHandlers = [this.emptyHandler()];
+    }
+  }
+
+  addEquipmentRow() {
+    const row = this.detailResponseItems[this.activeDetailIndex];
+    const max = row?.quantity ?? 999;
+    if (this.tempEquipments.length < max) {
+      this.tempEquipments = [...this.tempEquipments, this.emptyEquipment()];
+    }
+  }
+
+  removeEquipmentRow(i: number) {
+    this.tempEquipments = this.tempEquipments.filter((_, idx) => idx !== i);
+    if (this.tempEquipments.length === 0) {
+      this.tempEquipments = [this.emptyEquipment()];
+    }
+  }
+
+  savePersonsDialog() {
+    if (this.activeDetailIndex < 0) return;
+    const items = [...this.detailResponseItems];
+    if (this.bidType === 'HANDLER') {
+      items[this.activeDetailIndex] = {
+        ...items[this.activeDetailIndex],
+        handlers: this.tempHandlers.map(h => ({ ...h }))
+      };
+    } else if (this.bidType === 'EQUIPMENT') {
+      items[this.activeDetailIndex] = {
+        ...items[this.activeDetailIndex],
+        equipments: this.tempEquipments.map(e => ({ ...e }))
+      };
+    }
+    this.detailResponseItems = items;
+    this.showPersonsDialog = false;
+    this.cdr.detectChanges();
+  }
+
+  closePersonsDialog() {
+    this.showPersonsDialog = false;
+    this.tempHandlers = [];
+    this.tempEquipments = [];
+    this.activeDetailIndex = -1;
+  }
+
+  getPersonsCount(row: DetailResponseItem): number {
+    if (this.bidType === 'HANDLER') return row.handlers?.length ?? 0;
+    if (this.bidType === 'EQUIPMENT') return row.equipments?.length ?? 0;
+    return 0;
+  }
+
+  getMaxCount(row: DetailResponseItem): number {
+    if (this.bidType === 'HANDLER') return row.handlerCount ?? 0;
+    if (this.bidType === 'EQUIPMENT') return row.quantity ?? 0;
+    return 0;
+  }
+
+  canAddHandlerRow(): boolean {
+    const row = this.detailResponseItems[this.activeDetailIndex];
+    return this.tempHandlers.length < (row?.handlerCount ?? 999);
+  }
+
+  canAddEquipmentRow(): boolean {
+    const row = this.detailResponseItems[this.activeDetailIndex];
+    return this.tempEquipments.length < (row?.quantity ?? 999);
+  }
+
+  // ─── BIDDING_LIST: submit ─────────────────────────────────────────────────
   onSubmitBid() {
     const bidSupplierId = this.bidDetailData?.supplier?.bidSupplierId;
     if (!bidSupplierId) {
@@ -289,15 +473,26 @@ export class VendorPortalComponent {
       if (this.bidType === 'VEHICLE') {
         payload.price = this.vehiclePrice;
         payload.remarks = this.vehicleRemarks;
+        payload.vehicleNumber = this.vehicleNumber;
+        payload.driverName = this.driverName;
+        payload.driverContact = this.driverContact;
       } else {
         // HANDLER or EQUIPMENT
         payload.detailResponses = this.detailResponseItems
           .filter(d => d.price !== null || d.remarks?.trim())
-          .map(d => ({
-            detailId: d.detailId,
-            price: d.price,
-            remarks: d.remarks,
-          }));
+          .map(d => {
+            const base: any = {
+              detailId: d.detailId,
+              price: d.price,
+              remarks: d.remarks
+            };
+            if (this.bidType === 'HANDLER') {
+              base.handlers = (d.handlers || []).filter(h => h.name?.trim());
+            } else if (this.bidType === 'EQUIPMENT') {
+              base.equipments = (d.equipments || []).filter(e => e.equipmentNumber?.trim());
+            }
+            return base;
+          });
       }
     }
 
@@ -317,7 +512,7 @@ export class VendorPortalComponent {
     });
   }
 
-  // ─── VENDOR_PORTAL: submit all RFQ items ─────────────────────────────────────
+  // ─── VENDOR_PORTAL: submit ────────────────────────────────────────────────
   onSubmitResponse() {
     if (this.responseForm.invalid) return;
     if (this.tableKey === 'BIDDING_LIST') return;
@@ -354,16 +549,22 @@ export class VendorPortalComponent {
     });
   }
 
-  // ─── BIDDING_LIST: checkbox onChange ─────────────────────────────────────────
-  // Called from p-checkbox (onChange) in BIDDING_LIST; value = checked boolean
   onInterestedChange(value: boolean) {
     if (this.tableKey === 'BIDDING_LIST') {
-      // Patch the form explicitly since p-checkbox binary may not always trigger formControl
       this.responseForm.patchValue({ interested: value });
       if (!value) {
         this.vehiclePrice = null;
         this.vehicleRemarks = '';
-        this.detailResponseItems = this.detailResponseItems.map(d => ({ ...d, price: null, remarks: '' }));
+        this.vehicleNumber = '';
+        this.driverName = '';
+        this.driverContact = '';
+        this.detailResponseItems = this.detailResponseItems.map(d => ({
+          ...d,
+          price: null,
+          remarks: '',
+          handlers: [],
+          equipments: []
+        }));
       }
       this.cdr.detectChanges();
       return;
@@ -419,6 +620,23 @@ export class VendorPortalComponent {
   onSetAllUom(uom: any) {
     if (uom) {
       this.itemsTableData.forEach(item => item.uom = uom);
+    }
+  }
+
+  isValidContact(value: string): boolean {
+    return /^\d{10}$/.test(value);
+  }
+
+  onContactInput(event: Event, obj: any, field: string): void {
+    const input = event.target as HTMLInputElement;
+    // Strip non-numeric characters
+    const numeric = input.value.replace(/\D/g, '');
+    input.value = numeric;
+    if (obj) {
+      obj[field] = numeric;
+    } else {
+      // top-level fields (driverContact)
+      if (field === 'driverContact') this.driverContact = numeric;
     }
   }
 

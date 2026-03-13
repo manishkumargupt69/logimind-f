@@ -11,12 +11,13 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GeoServiceService } from '../geo-service.service';
+import { MapComponent } from '@/shared/components/leaflet-location/map.component';
 
 @Component({
   selector: 'app-gps-pov',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, MapComponent],
   templateUrl: './gps-pov.component.html',
   styleUrl: './gps-pov.component.scss'
 })
@@ -56,10 +57,17 @@ export class GpsPovComponent {
       headerCheckbox: true
     }
   };
+  
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.itemService.getGpsPov(finalPayload);
   };
+
+  // Map viewer properties
+  showMapDialog = false;
+  mapLatitude: number = 0;
+  mapLongitude: number = 0;
+  mapAddress: string = '';
 
   buildPayload(extra = {}) {
     return {
@@ -72,6 +80,7 @@ export class GpsPovComponent {
       ...extra
     };
   }
+  
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -116,6 +125,21 @@ export class GpsPovComponent {
       this.totalItems = response?.data?.totalRecords || 0;
     });
     return;
+  }
+
+  onHyperlinkClicked(rowData: any) {
+        if (rowData.latitude && rowData.longitude) {
+      this.mapLatitude = rowData.latitude;
+      this.mapLongitude = rowData.longitude;
+      this.mapAddress = rowData.address || '';
+      this.showMapDialog = true;
+    } else {
+      console.error('Invalid location data:', rowData);
+    }
+  }
+
+  onMapDialogClose() {
+    this.showMapDialog = false;
   }
 
   ngOnDestroy(): void {
