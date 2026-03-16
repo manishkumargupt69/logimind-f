@@ -24,7 +24,7 @@
 <!-- MAIN RESPONSE DIALOG                                                    -->
 <!-- ════════════════════════════════════════════════════════════════════════ -->
 <p-dialog
-  header="Vendor Response"
+  header="Response"
   [(visible)]="showResponseDialog"
   [modal]="true"
   [style]="{ width: '99vw', height: '99vh', overflow: 'auto' }"
@@ -275,11 +275,59 @@
 
         <!-- ── 2. Response Panel ───────────────────────────────── -->
         <div class="bid-response-panel">
-          <div class="bid-response-panel__header">
+
+          <!-- ─── Response Panel Header (with inline Vehicle fields) ─── -->
+          <div class="bid-response-panel__header"
+            [class.bid-response-panel__header--compact]="bidType === 'VEHICLE' && responseForm.get('interested')?.value === true">
             <h5 class="bid-response-panel__title">
               <i class="pi pi-send"></i>
               Your Response
             </h5>
+
+            <!-- VEHICLE: Price, Score Ranking & Remarks inline — compact pill style -->
+            <ng-container *ngIf="bidType === 'VEHICLE' && responseForm.get('interested')?.value === true">
+
+              <!-- Your Price -->
+              <div class="bid-header-field">
+                <span class="bid-header-field__label">
+                  Your Price <span class="required-star">*</span>
+                </span>
+                <div class="bid-price-input-wrapper bid-price-input-wrapper--hdr">
+                  <span class="bid-price-currency">₹</span>
+                  <input pInputText type="number"
+                    [(ngModel)]="vehiclePrice"
+                    [ngModelOptions]="{standalone: true}"
+                    class="bid-price-input bid-price-input--hdr"
+                    placeholder="0.00" min="0"/>
+                </div>
+                <span class="bid-header-field__hint">
+                  Ask: <strong>{{ bidDetailData.askingPrice | number }}</strong>
+                </span>
+              </div>
+
+              <!-- Score Ranking -->
+              <div class="bid-header-field bid-header-field--score"
+                *ngIf="bidDetailData?.supplier?.response?.scoreRanking != null">
+                <span class="bid-header-field__label">Score Ranking</span>
+                <span class="bid-score-value bid-score-value--sm">
+                  {{ bidDetailData?.supplier?.response?.scoreRanking | number }}
+                </span>
+              </div>
+
+              <!-- Remarks -->
+              <div class="bid-header-field bid-header-field--remarks">
+                <span class="bid-header-field__label">
+                  Remarks <span class="required-star">*</span>
+                </span>
+                <input pInputText
+                  [(ngModel)]="vehicleRemarks"
+                  [ngModelOptions]="{standalone: true}"
+                  placeholder="e.g. Can deliver in 2 days"
+                  class="bid-header-field__input"/>
+              </div>
+
+            </ng-container>
+
             <div *ngIf="showlastResponseDateError()" class="bid-deadline-warning">
               <i class="pi pi-exclamation-triangle"></i>
               Response deadline has passed. Submissions are no longer accepted.
@@ -287,45 +335,17 @@
           </div>
 
           <!-- ════════════════════════════════════════════════════ -->
-          <!-- VEHICLE: Price + Driver + Vehicle details            -->
+          <!-- VEHICLE: Vehicle & Driver details only               -->
+          <!-- (Price / Score Ranking / Remarks are in the header)  -->
           <!-- ════════════════════════════════════════════════════ -->
           <ng-container *ngIf="bidType === 'VEHICLE' && responseForm.get('interested')?.value === true">
             <div class="bid-vehicle-inputs">
               <div class="bid-vehicle-inputs__header">
-                <i class="pi pi-truck"></i> Vehicle Bid Details
+                <i class="pi pi-truck"></i> Vehicle &amp; Driver Details
+                <span class="bid-vfield-optional" style="margin-left:4px;">(optional)</span>
               </div>
 
-              <!-- Single unified grid: all fields in one row-wrap layout -->
               <div class="bid-vehicle-all-fields">
-
-                <!-- Price -->
-                <div class="bid-vfield">
-                  <label class="bid-vfield__label">
-                    Your Price <span class="required-star">*</span>
-                  </label>
-                  <div class="bid-price-input-wrapper bid-price-input-wrapper--vfield">
-                    <span class="bid-price-currency">₹</span>
-                    <input pInputText type="number"
-                      [(ngModel)]="vehiclePrice"
-                      [ngModelOptions]="{standalone: true}"
-                      class="bid-price-input"
-                      placeholder="0.00" min="0"/>
-                  </div>
-                  <span class="bid-vfield__hint">
-                    Asking: <strong>{{ bidDetailData.askingPrice | number }}</strong>
-                  </span>
-                </div>
-
-                <!-- Score Ranking -->
-                <div class="bid-vfield" *ngIf="bidDetailData?.supplier?.response?.scoreRanking != null">
-                  <label class="bid-vfield__label">Score Ranking</label>
-                  <span class="bid-score-value">{{ bidDetailData?.supplier?.response?.scoreRanking | number }}</span>
-                </div>
-
-                <!-- Divider label -->
-                <div class="bid-vfield-divider">
-                  <span><i class="pi pi-id-card"></i> Vehicle & Driver Details <span class="bid-vfield-optional">(optional)</span></span>
-                </div>
 
                 <!-- Vehicle Number -->
                 <div class="bid-vfield">
@@ -347,32 +367,20 @@
                     class="bid-vfield__input"/>
                 </div>
 
-                <!-- Driver Contact -->
+                <!-- Driver Mobile (was: Driver Contact) -->
                 <div class="bid-vfield">
-                  <label class="bid-vfield__label">Driver Contact</label>
+                  <label class="bid-vfield__label">Driver Mobile</label>
                   <input pInputText
-                    [(ngModel)]="driverContact"
+                    [(ngModel)]="driverMobile"
                     [ngModelOptions]="{standalone: true}"
                     placeholder="10-digit number"
                     maxlength="10"
-                    (input)="onContactInput($event, null, 'driverContact')"
-                    [ngClass]="{'bid-vfield__input--invalid': driverContact && !isValidContact(driverContact)}"
+                    (input)="onContactInput($event, null, 'driverMobile')"
+                    [ngClass]="{'bid-vfield__input--invalid': driverMobile && !isValidContact(driverMobile)}"
                     class="bid-vfield__input"/>
-                  <span *ngIf="driverContact && !isValidContact(driverContact)" class="bid-vfield__error">
+                  <span *ngIf="driverMobile && !isValidContact(driverMobile)" class="bid-vfield__error">
                     Must be 10 digits
                   </span>
-                </div>
-
-                 <!-- Remarks -->
-                <div class="bid-vfield">
-                  <label class="bid-vfield__label">
-                    Remarks <span class="required-star">*</span>
-                  </label>
-                  <input pInputText
-                    [(ngModel)]="vehicleRemarks"
-                    [ngModelOptions]="{standalone: true}"
-                    placeholder="e.g. Can deliver in 2 days"
-                    class="bid-vfield__input"/>
                 </div>
 
               </div>
@@ -597,7 +605,7 @@
       Maximum handlers allowed for this row:
       <strong>{{ detailResponseItems[activeDetailIndex].handlerCount }}</strong>
       &nbsp;·&nbsp;
-      <span class="persons-hint-note">Fields marked <span class="required-star">*</span> are mandatory. Contact must be 10 digits.</span>
+      <span class="persons-hint-note">Fields marked <span class="required-star">*</span> are mandatory. Mobile must be 10 digits.</span>
     </div>
 
     <div class="persons-table-wrapper">
@@ -606,7 +614,7 @@
           <tr>
             <th class="col-serial">#</th>
             <th class="col-name">Handler Name <span class="required-star">*</span></th>
-            <th class="col-contact">Contact Number <span class="required-star">*</span></th>
+            <th class="col-contact">Mobile Number <span class="required-star">*</span></th><!-- was: Contact Number -->
             <th class="col-remarks">Remarks</th>
             <th class="col-action"></th>
           </tr>
@@ -621,14 +629,15 @@
                 class="persons-field-input persons-field-input--name"/>
             </td>
             <td>
+              <!-- key renamed: mobile (was: contact) -->
               <input pInputText
-                [(ngModel)]="tempHandlers[hi].contact"
+                [(ngModel)]="tempHandlers[hi].mobile"
                 placeholder="10-digit number"
                 maxlength="10"
-                (input)="onContactInput($event, tempHandlers[hi], 'contact')"
-                [ngClass]="{'persons-field-invalid': tempHandlers[hi].contact && !isValidContact(tempHandlers[hi].contact)}"
+                (input)="onContactInput($event, tempHandlers[hi], 'mobile')"
+                [ngClass]="{'persons-field-invalid': tempHandlers[hi].mobile && !isValidContact(tempHandlers[hi].mobile)}"
                 class="persons-field-input persons-field-input--contact"/>
-              <div *ngIf="tempHandlers[hi].contact && !isValidContact(tempHandlers[hi].contact)"
+              <div *ngIf="tempHandlers[hi].mobile && !isValidContact(tempHandlers[hi].mobile)"
                 class="persons-field-error">Must be 10 digits</div>
             </td>
             <td>
@@ -663,24 +672,23 @@
   </ng-container>
 
   <!-- ── EQUIPMENT persons form ─────────────────────────────────────────── -->
+  <!-- Columns: # | Equipment| Remarks | (action)                        -->
+  <!-- Removed: operatorName, operatorContact, operatorLicense               -->
   <ng-container *ngIf="bidType === 'EQUIPMENT'">
     <div class="persons-dialog-hint" *ngIf="activeDetailIndex >= 0">
       <i class="pi pi-info-circle"></i>
       Maximum equipments allowed for this row:
       <strong>{{ detailResponseItems[activeDetailIndex].quantity }}</strong>
       &nbsp;·&nbsp;
-      <span class="persons-hint-note">Fields marked <span class="required-star">*</span> are mandatory. Contact must be 10 digits.</span>
+      <span class="persons-hint-note">Fields marked <span class="required-star">*</span> are mandatory.</span>
     </div>
 
     <div class="persons-table-wrapper">
-      <table class="persons-inline-table persons-inline-table--wide">
+      <table class="persons-inline-table">
         <thead>
           <tr>
             <th class="col-serial">#</th>
-            <th class="col-eq-num">Equipment No. <span class="required-star">*</span></th>
-            <th class="col-eq-name">Operator Name <span class="required-star">*</span></th>
-            <th class="col-eq-contact">Operator Contact <span class="required-star">*</span></th>
-            <th class="col-eq-license">License No.</th>
+            <th class="col-eq-num">Equipment<span class="required-star">*</span></th><!-- was: Equipment No. -->
             <th class="col-remarks">Remarks</th>
             <th class="col-action"></th>
           </tr>
@@ -689,33 +697,11 @@
           <tr *ngFor="let eq of tempEquipments; let ei = index">
             <td class="persons-serial">{{ ei + 1 }}</td>
             <td>
+              <!-- key renamed: equipmentId (was: equipmentNumber) -->
               <input pInputText
-                [(ngModel)]="tempEquipments[ei].equipmentNumber"
+                [(ngModel)]="tempEquipments[ei].equipmentId"
                 placeholder="e.g. FL-001"
                 class="persons-field-input persons-field-input--eq-num"/>
-            </td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempEquipments[ei].operatorName"
-                placeholder="Operator name"
-                class="persons-field-input persons-field-input--name"/>
-            </td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempEquipments[ei].operatorContact"
-                placeholder="10-digit number"
-                maxlength="10"
-                (input)="onContactInput($event, tempEquipments[ei], 'operatorContact')"
-                [ngClass]="{'persons-field-invalid': tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)}"
-                class="persons-field-input persons-field-input--contact"/>
-              <div *ngIf="tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)"
-                class="persons-field-error">Must be 10 digits</div>
-            </td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempEquipments[ei].operatorLicense"
-                placeholder="License no."
-                class="persons-field-input persons-field-input--eq-cond"/>
             </td>
             <td>
               <input pInputText
