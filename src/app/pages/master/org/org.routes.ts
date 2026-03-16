@@ -23,6 +23,9 @@ import { TripComponent } from "./trip/trip.component";
 import { WorkEngineLogComponent } from "./work-engine-log/work-engine-log.component";
 import { TripsheetComponent } from "./tripsheet/tripsheet.component";
 import { TripsheetFormComponent } from "./tripsheet/tripsheet-form/tripsheet-form.component";
+import {TripExecutionComponent} from "./trip-execution/trip-execution.component";
+
+
 
 export const ORG_ROUTES: Routes = [
     {
@@ -58,6 +61,11 @@ export const ORG_ROUTES: Routes = [
         data: { breadcrumb: 'Role Master Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'tripExecution',
+        data: { breadcrumb: 'Trip Execution' },
+        component: TripExecutionComponent
     },
     {
         path: 'trip',
