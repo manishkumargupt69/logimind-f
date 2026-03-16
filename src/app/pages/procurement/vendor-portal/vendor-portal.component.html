@@ -277,53 +277,53 @@
         <div class="bid-response-panel">
 
           <!-- ─── Response Panel Header (with inline Vehicle fields) ─── -->
-          <div class="bid-response-panel__header">
+          <div class="bid-response-panel__header"
+            [class.bid-response-panel__header--compact]="bidType === 'VEHICLE' && responseForm.get('interested')?.value === true">
             <h5 class="bid-response-panel__title">
               <i class="pi pi-send"></i>
               Your Response
             </h5>
 
-            <!-- VEHICLE: Price, Score Ranking & Remarks live here in the header -->
+            <!-- VEHICLE: Price, Score Ranking & Remarks inline — compact pill style -->
             <ng-container *ngIf="bidType === 'VEHICLE' && responseForm.get('interested')?.value === true">
 
               <!-- Your Price -->
-              <div class="bid-vfield" style="min-width:150px; max-width:195px;">
-                <label class="bid-vfield__label">
+              <div class="bid-header-field">
+                <span class="bid-header-field__label">
                   Your Price <span class="required-star">*</span>
-                </label>
-                <div class="bid-price-input-wrapper bid-price-input-wrapper--vfield">
+                </span>
+                <div class="bid-price-input-wrapper bid-price-input-wrapper--hdr">
                   <span class="bid-price-currency">₹</span>
                   <input pInputText type="number"
                     [(ngModel)]="vehiclePrice"
                     [ngModelOptions]="{standalone: true}"
-                    class="bid-price-input"
+                    class="bid-price-input bid-price-input--hdr"
                     placeholder="0.00" min="0"/>
                 </div>
-                <span class="bid-vfield__hint">
-                  Asking: <strong>{{ bidDetailData.askingPrice | number }}</strong>
+                <span class="bid-header-field__hint">
+                  Ask: <strong>{{ bidDetailData.askingPrice | number }}</strong>
                 </span>
               </div>
 
               <!-- Score Ranking -->
-              <div class="bid-vfield"
-                *ngIf="bidDetailData?.supplier?.response?.scoreRanking != null"
-                style="min-width:90px; max-width:120px;">
-                <label class="bid-vfield__label">Score Ranking</label>
-                <span class="bid-score-value">
+              <div class="bid-header-field bid-header-field--score"
+                *ngIf="bidDetailData?.supplier?.response?.scoreRanking != null">
+                <span class="bid-header-field__label">Score Ranking</span>
+                <span class="bid-score-value bid-score-value--sm">
                   {{ bidDetailData?.supplier?.response?.scoreRanking | number }}
                 </span>
               </div>
 
               <!-- Remarks -->
-              <div class="bid-vfield" style="min-width:180px; max-width:280px; flex: 2 1 180px;">
-                <label class="bid-vfield__label">
+              <div class="bid-header-field bid-header-field--remarks">
+                <span class="bid-header-field__label">
                   Remarks <span class="required-star">*</span>
-                </label>
+                </span>
                 <input pInputText
                   [(ngModel)]="vehicleRemarks"
                   [ngModelOptions]="{standalone: true}"
                   placeholder="e.g. Can deliver in 2 days"
-                  class="bid-vfield__input"/>
+                  class="bid-header-field__input"/>
               </div>
 
             </ng-container>
@@ -688,7 +688,7 @@
         <thead>
           <tr>
             <th class="col-serial">#</th>
-            <th class="col-eq-num">Equipment<span class="required-star">*</span></th><!-- was: Equipment No. -->
+            <th class="col-eq-num">Equipment Id <span class="required-star">*</span></th><!-- was: Equipment No. -->
             <th class="col-remarks">Remarks</th>
             <th class="col-action"></th>
           </tr>
