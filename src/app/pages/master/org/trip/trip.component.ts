@@ -625,6 +625,9 @@ export class TripComponent implements OnInit, OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
+      filters:{
+        status:{codeValue:{in:['Submitted', 'Allocated', 'Quotation Received']}}
+      },
       include: {
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true } },
