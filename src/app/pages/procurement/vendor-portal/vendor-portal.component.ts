@@ -24,20 +24,18 @@ import { InputTextModule } from 'primeng/inputtext';
 export interface VehicleEntry {
   vehicleNumber: string;
   driverName: string;
-  driverContact: string;
+  driverMobile: string;             // was: driverContact
 }
 
 export interface HandlerEntry {
   name: string;
-  contact: string;
+  mobile: string;                   // was: contact
   remarks?: string;
 }
 
 export interface EquipmentEntry {
-  equipmentNumber: string;
-  operatorName: string;
-  operatorContact: string;
-  operatorLicense: string;
+  equipmentId: string;              // was: equipmentNumber
+  // removed: operatorName, operatorContact, operatorLicense
   remarks?: string;
 }
 
@@ -132,7 +130,7 @@ export class VendorPortalComponent {
   vehicleRemarks: string = '';
   vehicleNumber: string = '';
   driverName: string = '';
-  driverContact: string = '';
+  driverMobile: string = '';        // was: driverContact
 
   uomOptions: any[] = [];
 
@@ -225,7 +223,7 @@ export class VendorPortalComponent {
     this.vehicleRemarks = '';
     this.vehicleNumber = '';
     this.driverName = '';
-    this.driverContact = '';
+    this.driverMobile = '';           // was: driverContact
   }
 
   isTableValid(): boolean {
@@ -243,9 +241,9 @@ export class VendorPortalComponent {
       // Price and remarks are mandatory; vehicle/driver details are optional
       const priceOk = this.vehiclePrice !== null && this.vehiclePrice !== undefined && this.vehiclePrice >= 0;
       const remarksOk = !!this.vehicleRemarks?.trim();
-      // Contact is optional but if filled must be valid
-      const contactOk = !this.driverContact || this.isValidContact(this.driverContact);
-      return priceOk && remarksOk && contactOk;
+      // Mobile is optional but if filled must be valid
+      const mobileOk = !this.driverMobile || this.isValidContact(this.driverMobile); // was: driverContact
+      return priceOk && remarksOk && mobileOk;
     }
     // HANDLER / EQUIPMENT: allow submit (non-mandatory extra details)
     return true;
@@ -311,11 +309,11 @@ export class VendorPortalComponent {
         }
 
         if (data.type === 'VEHICLE') {
-          this.vehiclePrice = data.supplier?.price ?? null;
-          this.vehicleRemarks = data.supplier?.remark ?? data.supplier?.response?.remarks ?? '';
-          this.vehicleNumber = data.supplier?.vehicleNumber ?? '';
-          this.driverName = data.supplier?.driverName ?? '';
-          this.driverContact = data.supplier?.driverContact ?? '';
+          this.vehiclePrice = data.supplier?.response?.price ?? data.supplier?.price ?? null;
+          this.vehicleRemarks = data.supplier?.response?.remarks ?? data.supplier?.remark ?? '';
+          this.vehicleNumber = data.supplier?.response?.vehicleNumber ?? data.supplier?.vehicleNumber ?? '';
+          this.driverName = data.supplier?.response?.driverName ?? data.supplier?.driverName ?? '';
+          this.driverMobile = data.supplier?.response?.driverMobile ?? data.supplier?.driverMobile ?? ''; // was: driverContact
         } else {
           this.detailResponseItems = (data.details || []).map((d: any) => ({
             ...d,
@@ -368,11 +366,11 @@ export class VendorPortalComponent {
   }
 
   emptyHandler(): HandlerEntry {
-    return { name: '', contact: '', remarks: '' };
+    return { name: '', mobile: '', remarks: '' };   // was: contact
   }
 
   emptyEquipment(): EquipmentEntry {
-    return { equipmentNumber: '', operatorName: '', operatorContact: '', operatorLicense: '', remarks: '' };
+    return { equipmentId: '', remarks: '' };         // was: equipmentNumber + removed operator fields
   }
 
   addHandlerRow() {
@@ -475,7 +473,7 @@ export class VendorPortalComponent {
         payload.remarks = this.vehicleRemarks;
         payload.vehicleNumber = this.vehicleNumber;
         payload.driverName = this.driverName;
-        payload.driverContact = this.driverContact;
+        payload.driverMobile = this.driverMobile;   // was: driverContact
       } else {
         // HANDLER or EQUIPMENT
         payload.detailResponses = this.detailResponseItems
@@ -489,7 +487,7 @@ export class VendorPortalComponent {
             if (this.bidType === 'HANDLER') {
               base.handlers = (d.handlers || []).filter(h => h.name?.trim());
             } else if (this.bidType === 'EQUIPMENT') {
-              base.equipments = (d.equipments || []).filter(e => e.equipmentNumber?.trim());
+              base.equipments = (d.equipments || []).filter(e => e.equipmentId?.trim()); // was: equipmentNumber
             }
             return base;
           });
@@ -557,7 +555,7 @@ export class VendorPortalComponent {
         this.vehicleRemarks = '';
         this.vehicleNumber = '';
         this.driverName = '';
-        this.driverContact = '';
+        this.driverMobile = '';         // was: driverContact
         this.detailResponseItems = this.detailResponseItems.map(d => ({
           ...d,
           price: null,
@@ -635,8 +633,8 @@ export class VendorPortalComponent {
     if (obj) {
       obj[field] = numeric;
     } else {
-      // top-level fields (driverContact)
-      if (field === 'driverContact') this.driverContact = numeric;
+      // top-level fields
+      if (field === 'driverMobile') this.driverMobile = numeric; // was: driverContact
     }
   }
 

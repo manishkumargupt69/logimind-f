@@ -642,6 +642,15 @@ export const PO_ENDPOINTS = {
     DELETE: 'po/delete-po',
     GET_DETAIL: 'po/details-po'
 };
+
+export const VENDOR_TEAMS_ENDPOINTS = {
+    GET_ALL: 'vendorTeam/search-vendorTeam',
+    ADD: 'vendorTeam/add-vendorTeam',
+    UPDATE: 'vendorTeam/update-vendorTeam',
+    DELETE: 'vendorTeam/delete-vendorTeam',
+    GET_DETAIL: 'vendorTeam/details-vendorTeam'
+}
+
 export const VENDOR_PORTAL_ENDPOINTS = {
     GET_ALL: 'vendorPortal/list-rfq',
     GET_SCORED_RANKING: 'vendorPortal/scoreRating',

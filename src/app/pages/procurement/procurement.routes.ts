@@ -11,6 +11,7 @@ import { ApprovalComponent } from "./approval/approval.component";
 import { PrTableComponent } from "./pr-table/pr-table.component";
 import { GsrnFormComponent } from "./gsrn/gsrn-form/gsrn-form.component";
 import { BidrfqResponseComponent } from "./bidrfq-response/bidrfq-response.component";
+import { VendorTeamComponent } from "./vendor-team/vendor-team.component";
 
 export const PROCUREMENT_ROUTES: Routes = [
   {
@@ -27,6 +28,11 @@ export const PROCUREMENT_ROUTES: Routes = [
         data: { breadcrumb: 'PR Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
+      },
+      {
+        path: 'vendorTeam',
+        data: { breadcrumb: 'Vendor Team' },
+        component: VendorTeamComponent
       },
       {
         path: 'rfq',

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS } from '@/apiEndPoint';
+import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -71,6 +71,11 @@ export class ProcurementService {
   // Po API
   getPo(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${PO_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  
+  getTeam(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_TEAMS_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deletePo(ids: string[]): Observable<{ status: string; data: any }> {
