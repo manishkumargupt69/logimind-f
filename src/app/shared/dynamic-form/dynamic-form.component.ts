@@ -408,6 +408,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             parentFilterKey = 'codeType';
           }
           if (field.name === 'moduleName') parentField = null;
+          if(field?.options?.removeParentFieldFromPayload) parentField = null;
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           payload.filters[parentFilterKey] = { equals: parentValue };
