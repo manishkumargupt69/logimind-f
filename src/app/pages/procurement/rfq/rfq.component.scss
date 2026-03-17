@@ -204,10 +204,6 @@
 .po-th-checkbox {
   width: 40px;
   text-align: center;
-
-  @media (max-width: 768px) {
-    width: 35px;
-  }
 }
 
 .po-th-item-code {
@@ -230,10 +226,6 @@
 .po-th-vendor {
   min-width: 180px;
   text-align: center;
-
-  @media (max-width: 768px) {
-    min-width: 160px;
-  }
 }
 
 .po-vendor-name {
@@ -244,10 +236,6 @@
 .po-vendor-code {
   font-size: 12px;
   color: #888;
-
-  @media (max-width: 768px) {
-    font-size: 11px;
-  }
 }
 
 // Table Data Cells
@@ -262,11 +250,6 @@
   accent-color: #1976d2;
   margin-right: 0.2em;
   cursor: pointer;
-
-  @media (max-width: 768px) {
-    width: 1.1em;
-    height: 1.1em;
-  }
 }
 
 .po-td-item-code {
@@ -287,11 +270,6 @@
   text-align: center;
   min-width: 180px;
   padding: 0.35rem;
-
-  @media (max-width: 768px) {
-    min-width: 160px;
-    padding: 0.25rem;
-  }
 }
 
 // Vendor Info Card
@@ -306,11 +284,6 @@
   justify-content: center;
   gap: 0.8em;
   flex-wrap: wrap;
-
-  @media (max-width: 1024px) {
-    gap: 0.6em;
-    padding: 0.4rem;
-  }
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -334,14 +307,7 @@
   align-items: center;
   white-space: nowrap;
 
-  @media (max-width: 1024px) {
-    font-size: 0.9em;
-    padding: 0.25em 0.7em;
-  }
-
   @media (max-width: 768px) {
-    font-size: 0.85em;
-    padding: 0.3em 0.6em;
     width: 100%;
     justify-content: center;
   }
@@ -363,7 +329,6 @@
   @media (max-width: 768px) {
     width: 100%;
     justify-content: center;
-    padding: 0.3em 0.5em;
   }
 
   &:has(input:disabled) {
@@ -377,12 +342,6 @@
   height: 1.4em;
   cursor: pointer;
   accent-color: #1976d2;
-  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.2);
-
-  @media (max-width: 768px) {
-    width: 1.3em;
-    height: 1.3em;
-  }
 
   &:disabled {
     cursor: not-allowed;
@@ -394,10 +353,6 @@
   color: #1976d2;
   font-weight: 600;
   user-select: none;
-
-  @media (max-width: 768px) {
-    font-size: 0.9em;
-  }
 }
 
 // No Data State
@@ -407,11 +362,6 @@
   text-align: center;
   padding: 2rem;
   font-size: 1.1rem;
-
-  @media (max-width: 768px) {
-    font-size: 1rem;
-    padding: 1.5rem;
-  }
 }
 
 // Dialog Actions
@@ -421,15 +371,9 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.7rem;
-  flex-wrap: wrap;
-
-  @media (max-width: 768px) {
-    margin-top: 1.5rem;
-  }
 
   @media (max-width: 480px) {
     flex-direction: column-reverse;
-    gap: 0.5rem;
   }
 }
 
@@ -445,41 +389,27 @@
 
   @media (max-width: 480px) {
     width: 100%;
-    padding: 0.7rem 1.2rem;
   }
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   }
-
-  &:active:not(:disabled) {
-    transform: translateY(0);
-  }
 }
 
 .po-btn-cancel {
   background: #e1e1e1;
   color: #333;
-
-  &:hover {
-    background: #d0d0d0;
-  }
+  &:hover { background: #d0d0d0; }
 }
 
 .po-btn-save {
   background: #007ad9;
   color: #fff;
-
-  &:hover:not(:disabled) {
-    background: #0066b8;
-  }
-
+  &:hover:not(:disabled) { background: #0066b8; }
   &:disabled {
     background: #b3d3f7;
-    color: #fff;
     cursor: not-allowed;
-    transform: none;
   }
 }
 
@@ -489,18 +419,10 @@
     width: 8px;
     height: 8px;
   }
-
-  &::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 4px;
-  }
-
+  &::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
   &::-webkit-scrollbar-thumb {
     background: #888;
     border-radius: 4px;
-
-    &:hover {
-      background: #555;
-    }
+    &:hover { background: #555; }
   }
 }

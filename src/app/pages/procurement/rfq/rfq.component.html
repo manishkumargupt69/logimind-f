@@ -73,8 +73,8 @@
               <th class="po-th-uom">UOM</th>
               <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
                 <th class="po-th-vendor">
-                  <div class="po-vendor-name">{{supplier.vendorName || supplier.vendor?.name || '-'}}</div>
-                  <div class="po-vendor-code">{{supplier.vendorCode || supplier.vendor?.code}}</div>
+                  <div class="po-vendor-name">{{supplier.vendorName || '-'}}</div>
+                  <div class="po-vendor-code">{{supplier.vendorCode || '-'}}</div>
                 </th>
               </ng-container>
             </tr>
@@ -95,25 +95,31 @@
               <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
                 <td class="po-td-vendor">
                   <div class="po-vendor-info-card">
-                    <span class="po-price-badge">
-                      ₹&nbsp;{{ getSupplierPrice(supplier, item) }}
-                    </span>
-                    <span class="po-rank-badge">
-                      Rank:{{ getSupplierScoreRanking(supplier, item) }}
-                    </span>
-                    <span class="po-rating-badge">
-                      Rating:{{ getSupplierRating(supplier) }}
-                    </span>
-                    <label class="po-vendor-select-label">
-                      <input type="radio"
-                        class="po-vendor-radio"
-                        name="vendorSelect{{i}}"
-                        [value]="supplier"
-                        [(ngModel)]="selectedVendors[item.itemId]"
-                        [disabled]="!selectedItems[item.itemId]"
-                      />
-                      <span class="po-select-text">Select</span>
-                    </label>
+                    <ng-container *ngIf="getSupplierResponseForItem(supplier, item); else noQuote">
+                        <span class="po-price-badge">
+                            ₹&nbsp;{{ getSupplierPrice(supplier, item) }}
+                        </span>
+                        <span class="po-rank-badge">
+                            Rank:{{ getSupplierScoreRanking(supplier, item) }}
+                        </span>
+                        <span class="po-rating-badge">
+                            Rating:{{ getSupplierRating(supplier) }}
+                        </span>
+                        <label class="po-vendor-select-label">
+                            <input type="radio"
+                                class="po-vendor-radio"
+                                name="vendorSelect{{i}}"
+                                [value]="supplier"
+                                [(ngModel)]="selectedVendors[item.itemId]"
+                                (change)="onVendorSelectForFirstItem(supplier, item)"
+                                [disabled]="shouldDisableVendorRadio(item, supplier)"
+                            />
+                            <span class="po-select-text">Select</span>
+                        </label>
+                    </ng-container>
+                    <ng-template #noQuote>
+                        <span style="color: #999; font-style: italic;">No Quote</span>
+                    </ng-template>
                   </div>
                 </td>
               </ng-container>
