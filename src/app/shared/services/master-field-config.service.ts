@@ -3215,7 +3215,7 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue',
-                preserveParentValue: true
+                removeParentFieldFromPayload: true
               }
             },
             {

@@ -45,6 +45,44 @@
   box-shadow: none !important;
 }
 
+/* Outlined remarks input — clearly identifiable as an editable field */
+.table-input-outlined {
+  width: 160px;
+  font-size: 0.83rem !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  border: 1.5px solid #d1d5db !important;
+  border-radius: 5px !important;
+  background: #fff !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s !important;
+
+  &:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1) !important;
+  }
+
+  &::placeholder {
+    color: #b0b7c3;
+    font-size: 0.78rem;
+  }
+}
+
+/* UOM readonly display badge */
+.uom-readonly-badge {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #374151;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
 .code-chip {
   background: #eef2ff;
   color: #3730a3;
@@ -150,45 +188,8 @@
 .p-dialog .p-button-danger.p-button-outlined { border-width: 1.5px; }
 
 /* ══════════════════════════════════════════════════════════════
-   VENDOR PORTAL (ITEMS) SPECIFIC
+   VENDOR PORTAL LEGACY HELPERS (kept for shared utility classes)
 ══════════════════════════════════════════════════════════════ */
-.vp-interest-bar {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.6rem;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
-  padding: 0.45rem 0.75rem;
-}
-
-.vp-interest-bar__field {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.vp-interest-bar__field label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #374151;
-}
-
-.vp-interest-bar__hint { font-size: 10px; color: #6b7280; margin-top: 2px; }
-
-.vp-date-value {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: #111827;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.vp-date-value--expired { color: #dc2626; }
-
 .vp-expired-chip {
   background: #fef2f2;
   color: #dc2626;
@@ -202,21 +203,6 @@
 }
 
 .vp-expired-chip--sm { font-size: 0.62rem; padding: 1px 5px; }
-
-.vp-error-text { font-size: 10px; color: #dc2626; margin-top: 2px; }
-
-.vp-section-title {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0.55rem 0 0.3rem;
-}
-
-.vp-submit-row {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: 0.55rem;
-}
 
 /* ══════════════════════════════════════════════════════════════
    BIDDING LIST — LOADING
@@ -319,8 +305,10 @@
 .bid-type-pill--vehicle   { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
 .bid-type-pill--handler   { background: #fdf4ff; color: #7c3aed; border: 1px solid #e9d5ff; }
 .bid-type-pill--equipment { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+/* RFQ pill — teal/cyan accent */
+.bid-type-pill--rfq       { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
 
-/* Route Banner */
+/* Route / Meta Banner */
 .bid-route-banner {
   display: flex;
   align-items: flex-start;
@@ -329,6 +317,12 @@
   border-bottom: 1px solid #f1f5f9;
   flex-wrap: wrap;
   gap: 0.3rem;
+}
+
+/* RFQ meta banner: slightly different tint */
+.bid-rfq-meta-banner {
+  background: #f0fdfa;
+  border-bottom-color: #ccfbf1;
 }
 
 .bid-route-banner__node {
@@ -344,6 +338,11 @@
 .bid-route-banner__node--source { background: #f0fdf4; border-left: 2px solid #22c55e; }
 .bid-route-banner__node--via    { background: #fffbeb; border-left: 2px solid #f59e0b; }
 .bid-route-banner__node--dest   { background: #eff6ff; border-left: 2px solid #3b82f6; }
+
+/* RFQ meta nodes reuse source/via/dest colour tokens */
+.bid-rfq-meta-banner .bid-route-banner__node--source { background: #f0fdfa; border-left-color: #0d9488; }
+.bid-rfq-meta-banner .bid-route-banner__node--via    { background: #fdf4ff; border-left-color: #a855f7; }
+.bid-rfq-meta-banner .bid-route-banner__node--dest   { background: #eff6ff; border-left-color: #3b82f6; }
 
 .bid-route-banner__label {
   font-size: 0.62rem;
@@ -432,7 +431,6 @@
   border-bottom: 1px solid #e2e8f0;
 }
 
-/* ── Compact variant: thinner header when vehicle inline fields are present */
 .bid-response-panel__header--compact {
   padding: 0.22rem 0.75rem;
   gap: 0.4rem 0.75rem;
@@ -447,7 +445,6 @@
   white-space: nowrap;
 }
 
-/* Thin separator between title and fields */
 .bid-response-panel__header--compact .bid-response-panel__title::after {
   content: '';
   display: inline-block;
@@ -483,36 +480,6 @@
   color: #dc2626;
 }
 
-.bid-response-controls {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.bid-response-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.bid-response-field--checkbox { justify-content: center; }
-
-.bid-response-field__label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #374151;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.bid-response-field__hint {
-  font-size: 0.73rem;
-  color: #6b7280;
-}
-
 .bid-interest-checkbox-row {
   display: flex;
   align-items: center;
@@ -526,13 +493,6 @@
   color: #374151;
   cursor: pointer;
   user-select: none;
-}
-
-.bid-score-value {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #1e293b;
-  padding: 5px 0;
 }
 
 /* ── Inline header field pill ─────────────────────────────── */
@@ -563,13 +523,9 @@
   white-space: nowrap;
 }
 
-.bid-header-field__hint strong {
-  color: #374151;
-}
+.bid-header-field__hint strong { color: #374151; }
 
-.bid-header-field--score {
-  gap: 6px;
-}
+.bid-header-field--score { gap: 6px; }
 
 .bid-header-field--remarks {
   flex: 1 1 160px;
@@ -589,7 +545,6 @@
   width: 100%;
 }
 
-/* Price wrapper sized for header */
 .bid-price-input-wrapper--hdr {
   width: 110px;
   height: 20px;
@@ -621,7 +576,6 @@
   color: #1e293b !important;
 }
 
-/* Score value in header */
 .bid-score-value--sm {
   font-size: 0.88rem;
   font-weight: 700;
@@ -629,7 +583,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════════
-   VEHICLE BID INPUTS — optional section only
+   VEHICLE BID INPUTS
 ══════════════════════════════════════════════════════════════ */
 .bid-vehicle-inputs {
   margin: 0.5rem 0.75rem;
@@ -695,42 +649,10 @@
   background: #fff5f5 !important;
 }
 
-.bid-vfield__hint {
-  font-size: 0.71rem;
-  color: #6b7280;
-}
-
 .bid-vfield__error {
   font-size: 0.7rem;
   color: #ef4444;
   font-weight: 500;
-}
-
-.bid-price-input-wrapper.bid-price-input-wrapper--vfield {
-  width: 100%;
-  height: 34px;
-}
-
-/* Divider row separating mandatory from optional fields */
-.bid-vfield-divider {
-  flex: 0 0 100%;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 2px;
-  padding-bottom: 5px;
-  border-bottom: 1px dashed #e2e8f0;
-  font-size: 0.73rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.35px;
-  color: #6366f1;
-}
-
-.bid-vfield-divider .pi {
-  font-size: 0.78rem;
-  color: #6366f1;
 }
 
 .bid-vfield-optional {
@@ -788,7 +710,7 @@
 .bid-price-input--sm { font-size: 0.82rem; }
 
 /* ══════════════════════════════════════════════════════════════
-   HANDLER / EQUIPMENT DETAILS SECTIONS
+   HANDLER / EQUIPMENT / RFQ DETAILS SECTIONS
 ══════════════════════════════════════════════════════════════ */
 .bid-details-section {
   margin: 0.4rem 0.75rem;
@@ -876,19 +798,9 @@
   line-height: 1.4;
 }
 
-.persons-dialog-hint .pi {
-  color: #6366f1;
-  flex-shrink: 0;
-}
-
-.persons-dialog-hint strong {
-  color: #3730a3;
-}
-
-.persons-hint-note {
-  color: #6b7280;
-  font-size: 0.78rem;
-}
+.persons-dialog-hint .pi { color: #6366f1; flex-shrink: 0; }
+.persons-dialog-hint strong { color: #3730a3; }
+.persons-hint-note { color: #6b7280; font-size: 0.78rem; }
 
 .persons-table-wrapper {
   overflow-x: auto;
@@ -898,16 +810,11 @@
   border-radius: 8px;
 }
 
-/* ── persons inline table ─────────────────────────────────── */
 .persons-inline-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.86rem;
   table-layout: auto;
-}
-
-.persons-inline-table.persons-inline-table--wide {
-  min-width: 1020px;
 }
 
 .persons-inline-table .col-serial     { width: 42px;  min-width: 42px; }
@@ -917,9 +824,6 @@
 .persons-inline-table .col-action     { width: 50px;  min-width: 50px; }
 .persons-inline-table .col-eq-num     { width: 145px; min-width: 120px; }
 .persons-inline-table .col-eq-cond    { width: 120px; min-width: 100px; }
-.persons-inline-table .col-eq-name    { width: 185px; min-width: 155px; }
-.persons-inline-table .col-eq-contact { width: 168px; min-width: 145px; }
-.persons-inline-table .col-eq-license { width: 135px; min-width: 112px; }
 
 .persons-inline-table thead tr {
   position: sticky;
@@ -945,17 +849,9 @@
   transition: background 0.12s;
 }
 
-.persons-inline-table tbody tr:nth-child(even) {
-  background: #fafbff;
-}
-
-.persons-inline-table tbody tr:hover {
-  background: #eff4ff !important;
-}
-
-.persons-inline-table tbody tr:last-child {
-  border-bottom: none;
-}
+.persons-inline-table tbody tr:nth-child(even) { background: #fafbff; }
+.persons-inline-table tbody tr:hover { background: #eff4ff !important; }
+.persons-inline-table tbody tr:last-child { border-bottom: none; }
 
 .persons-inline-table tbody td {
   padding: 5px 8px;
@@ -1021,9 +917,7 @@
   font-weight: 500;
 }
 
-.persons-max-note .pi {
-  font-size: 0.74rem;
-}
+.persons-max-note .pi { font-size: 0.74rem; }
 
 .persons-dialog-footer {
   display: flex;
@@ -1071,7 +965,6 @@
   .bid-summary-card__header    { flex-wrap: wrap; gap: 0.4rem; }
   .bid-summary-card__asking-price { margin-left: 0; width: 100%; }
   .bid-route-banner            { flex-direction: column; }
-  .bid-response-controls       { flex-direction: column; align-items: flex-start; }
   .bid-info-grid               { gap: 0; }
 
   .bid-vehicle-all-fields      { gap: 8px 10px; }
@@ -1091,9 +984,7 @@
     height: 32px !important;
   }
 
-  .bid-response-panel__header--compact {
-    flex-wrap: wrap;
-  }
+  .bid-response-panel__header--compact { flex-wrap: wrap; }
 
   .bid-header-field--remarks {
     max-width: 100%;
