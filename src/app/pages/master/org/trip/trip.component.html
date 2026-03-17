@@ -912,7 +912,14 @@
       </div>
       <div class="brd-footer__actions">
         <button class="brd-btn brd-btn--ghost" (click)="closeBidResponseDialog()">Cancel</button>
-        <button class="brd-btn brd-btn--primary" [disabled]="!hasAnyBidSelection()" (click)="confirmBidSelection()">
+        <!-- ── CHANGED: disabled until deadline passed AND a selection exists ── -->
+        <button
+          class="brd-btn brd-btn--primary"
+          [disabled]="!canConfirmBidSelection()"
+          [title]="!hasAnyBidSelection()
+            ? 'Select a vendor first'
+            : (!canConfirmBidSelection() ? 'Available only after the response deadline has passed' : 'Confirm selection')"
+          (click)="confirmBidSelection()">
           <i class="pi pi-check"></i> Confirm Selection
         </button>
       </div>
@@ -941,6 +948,16 @@
     <span *ngIf="data.selectedVendorName" class="brd-confirmed-banner__name">Selected: <strong>{{ data.selectedVendorName }}</strong></span>
   </div>
 
+  <!-- ── CHANGED: Deadline not-yet-passed notice ── -->
+  <div *ngIf="!isBidDeadlinePassed(data.lastResponseDate) && !isVehicleConfirmed()"
+    class="brd-deadline-notice">
+    <i class="pi pi-clock"></i>
+    <span>
+      Vendor selection opens after the response deadline:
+      <strong>{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</strong>
+    </span>
+  </div>
+
   <div *ngIf="getRespondedCount(data.vendors || []) === 0" class="brd-empty"><i class="pi pi-inbox"></i><span>No vendor responses received yet.</span></div>
   <div *ngIf="getRespondedCount(data.vendors || []) > 0" class="brd-table-wrap">
     <table class="brd-table">
@@ -959,15 +976,15 @@
           <tr *ngIf="vendor.response !== null && vendor.interested"
             class="brd-table__row"
             [class.brd-table__row--selected]="selectedVehicleVendor === vendor.bidSupplierId"
-            [class.brd-table__row--confirmed]="isVehicleConfirmed()"
-            (click)="!isVehicleConfirmed() && (selectedVehicleVendor = vendor.bidSupplierId)">
+            [class.brd-table__row--confirmed]="isVehicleConfirmed() || !isBidDeadlinePassed(data.lastResponseDate)"
+            (click)="isVehicleBidSelectable() && (selectedVehicleVendor = vendor.bidSupplierId)">
 
             <td>
-              <!-- Radio disabled when vehicle is already confirmed -->
+              <!-- ── CHANGED: Radio disabled when deadline not passed OR already confirmed ── -->
               <input type="radio" name="vehicle_radio"
                 [value]="vendor.bidSupplierId"
                 [(ngModel)]="selectedVehicleVendor"
-                [disabled]="isVehicleConfirmed()"
+                [disabled]="!isVehicleBidSelectable()"
                 class="brd-radio"/>
             </td>
             <td>
@@ -1025,6 +1042,16 @@
     <span>Some rows already have a confirmed vendor and are locked. Remaining unconfirmed rows can still be updated.</span>
   </div>
 
+  <!-- ── CHANGED: Deadline not-yet-passed notice ── -->
+  <div *ngIf="!isBidDeadlinePassed(data.lastResponseDate)"
+    class="brd-deadline-notice">
+    <i class="pi pi-clock"></i>
+    <span>
+      Vendor selection opens after the response deadline:
+      <strong>{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</strong>
+    </span>
+  </div>
+
   <div *ngIf="!data.details?.length" class="brd-empty"><i class="pi pi-inbox"></i><span>No detail rows found.</span></div>
   <div *ngIf="data.details?.length" class="brd-table-wrap">
     <table class="brd-table brd-table--matrix">
@@ -1057,7 +1084,7 @@
         <tr *ngFor="let detail of data.details; let di = index"
           class="brd-table__row"
           [class.brd-table__row--has-selection]="hasDetailSelection(selectionMap, detail.detailId)"
-          [class.brd-table__row--confirmed]="!!detail.selectedVendorId">
+          [class.brd-table__row--confirmed]="!!detail.selectedVendorId || !isBidDeadlinePassed(data.lastResponseDate)">
 
           <!-- Handler columns -->
           <ng-container *ngIf="type === 'handler'">
@@ -1096,23 +1123,27 @@
           <td *ngFor="let vendor of getRespondingVendors(data.details)"
             class="brd-td--response"
             [class.brd-td--selected]="isVendorSelectedForDetail(selectionMap, detail.detailId, getVendorForDetail(detail, vendor.vendorId)?.bidSupplierId)"
-            [class.brd-td--locked]="!!detail.selectedVendorId">
+            [class.brd-td--locked]="!!detail.selectedVendorId || !isBidDeadlinePassed(data.lastResponseDate)">
 
             <ng-container *ngIf="getVendorForDetail(detail, vendor.vendorId) as vd">
               <div *ngIf="vd.response !== null; else declined"
                 class="brd-resp-cell"
                 [class.brd-resp-cell--active]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
-                [class.brd-resp-cell--locked]="!!detail.selectedVendorId"
-                (click)="!detail.selectedVendorId && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)">
+                [class.brd-resp-cell--locked]="!!detail.selectedVendorId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
+                (click)="!detail.selectedVendorId
+                         && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
+                         && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)">
 
                 <div class="brd-resp-cell__top">
-                  <!-- Radio disabled per-row when that detail already has a selected vendor -->
+                  <!-- ── CHANGED: Radio disabled per-row when deadline not passed OR row already confirmed ── -->
                   <input type="radio"
                     [name]="type + '_radio_' + di"
                     [value]="vd.bidSupplierId"
                     [checked]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
-                    [disabled]="!!detail.selectedVendorId"
-                    (change)="!detail.selectedVendorId && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)"
+                    [disabled]="!!detail.selectedVendorId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
+                    (change)="!detail.selectedVendorId
+                      && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
+                      && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)"
                     class="brd-radio"/>
                   <span class="brd-rank brd-rank--sm" [ngClass]="getRankClass(vd.response?.ranking)">{{ vd.response?.ranking }}</span>
                 </div>
