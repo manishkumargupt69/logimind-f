@@ -48,11 +48,11 @@ export class RfqComponent implements OnInit, OnDestroy {
   enableAddPo = false;
   showAddPo = true;
   defaultColDef = { resizable: true, editable: true, sortable: true, filter: true, flex: 1, minWidth: 150 };
-  
+
   selectedRfq: any = null;
   showPoDialog = false;
-  selectedVendors: { [itemId: string]: any } = {}; 
-  selectedItems: { [itemId: string]: boolean } = {}; 
+  selectedVendors: { [itemId: string]: any } = {};
+  selectedItems: { [itemId: string]: boolean } = {};
 
   gridOptions = { rowSelection: { mode: 'multiRow', checkboxes: true, headerCheckbox: true } };
   exportFn = (payload: any) => this.process_Service.getRfq(this.buildPayload(payload));
@@ -100,11 +100,15 @@ export class RfqComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('Please select one row.');
       return;
     }
-    this.selectedRfq = this.rowData.find(rfq => rfq.id === this.selectedRows[0]?.id) || null;
-    if (this.selectedRfq) {
-      this.selectedVendors = {};
-      this.selectedItems = {};
-      this.selectedRfq.rfqItem.forEach((item: any) => this.selectedItems[item.itemId] = false);
+    const rfq = this.rowData.find(rfq => rfq.id === this.selectedRows[0]?.id) || null;
+    if (rfq) {
+      // Only reset selections if a different RFQ is opened; preserve prefill for same RFQ
+      if (this.selectedRfq?.id !== rfq.id) {
+        this.selectedVendors = {};
+        this.selectedItems = {};
+        rfq.rfqItem.forEach((item: any) => this.selectedItems[item.itemId] = false);
+      }
+      this.selectedRfq = rfq;
       this.showPoDialog = true;
     }
   }
@@ -118,7 +122,7 @@ export class RfqComponent implements OnInit, OnDestroy {
   isSelectionValid() {
     const checkedItems = this.selectedRfq?.rfqItem?.filter((item: any) => this.selectedItems[item.itemId]);
     if (!checkedItems || checkedItems.length === 0) return false;
-    return checkedItems.every((item:any) => !!this.selectedVendors[item.itemId]);
+    return checkedItems.every((item: any) => !!this.selectedVendors[item.itemId]);
   }
 
   savePoSelection() {
@@ -130,7 +134,7 @@ export class RfqComponent implements OnInit, OnDestroy {
     const PODetails = checkedItems.map((item: any, idx: number) => {
       const supplier = this.selectedVendors[item.itemId];
       const resp = supplier.bidSupplierResponses?.find((r: any) => r.itemId === item.itemId);
-      
+
       let amt = resp?.price || 0;
       let tax = item?.item?.hsnSacCode?.gstRate || 0;
       let igst = 0, cgst = 0, sgst = 0;
@@ -153,7 +157,9 @@ export class RfqComponent implements OnInit, OnDestroy {
         orderedQuantity: item.quantity,
         Uom: item.uom,
         unitRate: item.quantity ? Number((amt / item.quantity).toFixed(2)) : 0,
-        amountWithoutTax: amt, taxRate: tax, igst, cgst, sgst, totalAmount: (amt + igst + cgst + sgst)
+        amountWithoutTax: amt, taxRate: tax, igst, cgst, sgst,
+        totalAmount: (amt + igst + cgst + sgst),
+        hsnCode: item?.item?.hsnSacCode?.hsnSacCode || ''
       };
     });
 
@@ -191,14 +197,18 @@ export class RfqComponent implements OnInit, OnDestroy {
   }
 
   onTablePayload(payload: any) { this.lastPayload = { ...this.lastPayload, ...payload }; this.getData(this.lastPayload); }
+
   setToolbarPermissions() {
     const p = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = p.includes('read'); this.showAdd = p.includes('write'); this.showEdit = p.includes('write'); this.showDelete = p.includes('delete');
   }
+
   onSelectionChange(s: any) { this.selectedRows = s ? [s] : []; this.enableAddPo = this.selectedRows.length === 1; }
+
   viewData(r: any) { this.router.navigate(['/procurement/rfq/rfq-form'], { info: { master: 'rfq', initialValue: Array.isArray(r) ? r[0] : r, viewOnly: true } }); }
   addData() { this.router.navigate(['/procurement/rfq/rfq-form'], { info: { master: 'rfq', initialValue: {} } }); }
   editData(r: any) { this.router.navigate(['/procurement/rfq/rfq-form'], { info: { master: 'rfq', initialValue: Array.isArray(r) ? r[0] : r } }); }
   confirmDelete(ids: any) { /* ... delete logic ... */ }
+
   ngOnDestroy() { this.destroy$.next(); this.destroy$.complete(); }
 }

@@ -91,9 +91,9 @@
         <div class="ra-meta-pill" *ngIf="selectedTrip?.startDate">
           <i class="pi pi-calendar ra-meta-icon"></i>
           <span class="ra-meta-label">Trip Period : </span>
-          <span class="ra-meta-value">{{ selectedTrip?.startDate | date:'dd MMM yyyy, HH:mm' }}</span>
+          <span class="ra-meta-value">{{ selectedTrip?.startDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
           <span style="color:#cbd5e1; margin:0 3px;">–</span>
-          <span class="ra-meta-value">{{ selectedTrip?.endDate | date:'dd MMM yyyy, HH:mm' }}</span>
+          <span class="ra-meta-value">{{ selectedTrip?.endDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
         </div>
         <div class="ra-meta-pill" *ngIf="selectedTrip?.status?.codeValue && false">
           <i class="pi pi-info-circle ra-meta-icon"></i>
@@ -197,11 +197,11 @@
                     </div>
 
                     <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
-                      <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
+                      <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time</label>
                       <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
                         dateFormat="dd/mm/yy" hourFormat="24" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly"
                         [readonlyInput]="readOnly" (onSelect)="onLasteResponseDateChange($event)"
-                        placeholder="Select Date & Time" required="true" appendTo="body"
+                        placeholder="Select Date &amp; Time" required="true" appendTo="body"
                         styleClass="w-full min-w-[180px]"
                         [ngClass]="{ 'ng-invalid ng-dirty': resourceAllocationForm.get('lastResponseDate')?.invalid && resourceAllocationForm.get('lastResponseDate')?.touched }">
                       </p-datePicker>
@@ -368,10 +368,10 @@
 
                   <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
-                    <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
+                    <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time</label>
                     <p-datePicker formControlName="lastResponseDate" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [showSeconds]="false"
                       dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
-                      placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                      placeholder="Select Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                     </p-datePicker>
                   </div>
                   <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
@@ -454,7 +454,7 @@
                         <!-- Time From with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
-                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                            placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeFrom')" class="text-red-500 text-xs mt-1 leading-tight">
                             {{ getHandlerTimeError(i, 'timeFrom') }}
@@ -463,7 +463,7 @@
                         <!-- Time To with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
-                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                            placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
                             {{ getHandlerTimeError(i, 'timeTo') }}
@@ -522,7 +522,7 @@
                         <!-- Time From with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
-                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                            placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeFrom')" class="text-red-500 text-xs mt-1 leading-tight">
                             {{ getHandlerTimeError(i, 'timeFrom') }}
@@ -531,7 +531,7 @@
                         <!-- Time To with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
-                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                            placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
                             {{ getHandlerTimeError(i, 'timeTo') }}
@@ -641,10 +641,10 @@
 
                   <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
-                    <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date & Time</label>
+                    <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time</label>
                     <p-datePicker formControlName="lastResponseDate" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [showSeconds]="false"
                       dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
-                      placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                      placeholder="Select Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                     </p-datePicker>
                   </div>
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
@@ -716,7 +716,7 @@
                         <!-- Time From with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
-                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                            placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getEquipmentTimeError(i, 'timeFrom')" class="text-red-500 text-xs mt-1 leading-tight">
                             {{ getEquipmentTimeError(i, 'timeFrom') }}
@@ -725,7 +725,7 @@
                         <!-- Time To with inline error -->
                         <td class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly" [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
-                            placeholder="Date & Time" appendTo="body" styleClass="w-full min-w-[180px]">
+                            placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getEquipmentTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
                             {{ getEquipmentTimeError(i, 'timeTo') }}
@@ -921,7 +921,6 @@
       </div>
       <div class="brd-footer__actions">
         <button class="brd-btn brd-btn--ghost" (click)="closeBidResponseDialog()">Cancel</button>
-        <!-- ── CHANGED: disabled until deadline passed AND a selection exists ── -->
         <button
           class="brd-btn brd-btn--primary"
           [disabled]="!canConfirmBidSelection()"
@@ -946,32 +945,41 @@
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Asking Price</span><span class="brd-meta-value">₹{{ data.askingPrice | number }}</span></div>
-    <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</span></div>
+    <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Responded</span><span class="brd-meta-value">{{ getRespondedCount(data.vendors || []) }} of {{ data.vendors?.length || 0 }}</span></div>
   </div>
 
-  <!-- Confirmed banner — shown when a vendor has already been selected -->
+  <!-- Confirmed banner -->
   <div *ngIf="isVehicleConfirmed()" class="brd-confirmed-banner">
     <i class="pi pi-lock"></i>
     <span>Vendor already confirmed for this vehicle bid — selection is locked.</span>
     <span *ngIf="data.selectedVendorName" class="brd-confirmed-banner__name">Selected: <strong>{{ data.selectedVendorName }}</strong></span>
   </div>
 
-  <!-- ── CHANGED: Deadline not-yet-passed notice ── -->
   <div *ngIf="!isBidDeadlinePassed(data.lastResponseDate) && !isVehicleConfirmed()"
     class="brd-deadline-notice">
     <i class="pi pi-clock"></i>
     <span>
       Vendor selection opens after the response deadline:
-      <strong>{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</strong>
+      <strong>{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</strong>
     </span>
   </div>
 
   <div *ngIf="getRespondedCount(data.vendors || []) === 0" class="brd-empty"><i class="pi pi-inbox"></i><span>No vendor responses received yet.</span></div>
   <div *ngIf="getRespondedCount(data.vendors || []) > 0" class="brd-table-wrap">
     <table class="brd-table">
+      <colgroup>
+        <col style="width:36px;">
+        <col style="min-width:160px; max-width:200px;">
+        <col style="min-width:110px; max-width:130px;">
+        <col style="min-width:90px;  max-width:110px;">
+        <col style="min-width:80px;  max-width:90px;">
+        <col style="min-width:60px;  max-width:70px;">
+        <col style="min-width:140px; max-width:200px;">
+        <col style="min-width:130px; max-width:150px;">
+      </colgroup>
       <thead><tr>
-        <th style="width:40px;"></th>
+        <th style="width:36px;"></th>
         <th>Vendor</th>
         <th>Quoted Price</th>
         <th>vs Asking</th>
@@ -989,17 +997,15 @@
             (click)="isVehicleBidSelectable() && (selectedVehicleVendor = vendor.bidSupplierId)">
 
             <td>
-              <!-- ── CHANGED: Radio disabled when deadline not passed OR already confirmed ── -->
               <input type="radio" name="vehicle_radio"
                 [value]="vendor.bidSupplierId"
                 [(ngModel)]="selectedVehicleVendor"
                 [disabled]="!isVehicleBidSelectable()"
                 class="brd-radio"/>
             </td>
-            <td>
-              <span>{{ vendor.vendorName }}</span>
+            <td class="brd-td--vendor">
+              <span class="brd-vendor-name">{{ vendor.vendorName }}</span>
               <div class="brd-vendor-code">{{ vendor.vendorCode }}</div>
-              <!-- Badge shown next to the confirmed vendor's name -->
               <span *ngIf="data.selectedVendorId === vendor.vendorId" class="brd-confirmed-badge">
                 <i class="pi pi-check-circle"></i> Confirmed
               </span>
@@ -1016,7 +1022,7 @@
             <td><span class="brd-rank" [ngClass]="getRankClass(vendor.response?.ranking)">{{ vendor.response?.ranking || '—' }}</span></td>
             <td class="brd-score">#{{ vendor.response?.scoreRanking }}</td>
             <td class="brd-remarks">{{ vendor.response?.remarks || '—' }}</td>
-            <td class="brd-date">{{ vendor.response?.responseDate | date:'dd MMM, HH:mm' }}</td>
+            <td class="brd-date">{{ vendor.response?.responseDate | date:'dd MMM, HH:mm' }} Hrs.</td>
           </tr>
         </ng-container>
       </tbody>
@@ -1040,24 +1046,23 @@
   <!-- Meta row -->
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
-    <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</span></div>
+    <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Detail Rows</span><span class="brd-meta-value">{{ data.details?.length || 0 }}</span></div>
   </div>
 
-  <!-- Partial-lock banner — shown when at least one detail row already has a confirmed vendor -->
+  <!-- Partial-lock banner -->
   <div *ngIf="(type === 'handler' && isHandlerConfirmed()) || (type === 'equipment' && isEquipmentConfirmed())"
     class="brd-confirmed-banner">
     <i class="pi pi-lock"></i>
     <span>Some rows already have a confirmed vendor and are locked. Remaining unconfirmed rows can still be updated.</span>
   </div>
 
-  <!-- ── CHANGED: Deadline not-yet-passed notice ── -->
   <div *ngIf="!isBidDeadlinePassed(data.lastResponseDate)"
     class="brd-deadline-notice">
     <i class="pi pi-clock"></i>
     <span>
       Vendor selection opens after the response deadline:
-      <strong>{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }}</strong>
+      <strong>{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</strong>
     </span>
   </div>
 
@@ -1067,23 +1072,23 @@
       <thead>
         <tr>
           <ng-container *ngIf="type === 'handler'">
-            <th class="brd-th--sticky">Location</th>
-            <th>Count</th>
-            <th>Role</th>
-            <th>Asking Price</th>
-            <th>From</th>
-            <th>To</th>
+            <th class="brd-th--sticky" style="min-width:130px; max-width:160px;">Location</th>
+            <th style="min-width:60px;  max-width:80px;">Count</th>
+            <th style="min-width:120px; max-width:160px;">Role</th>
+            <th style="min-width:110px; max-width:130px;">Asking Price</th>
+            <th style="min-width:140px; max-width:160px;">From</th>
+            <th style="min-width:140px; max-width:160px;">To</th>
           </ng-container>
           <ng-container *ngIf="type === 'equipment'">
-            <th class="brd-th--sticky">Equipment</th>
-            <th>Code</th>
-            <th>Qty</th>
-            <th>Asking Price</th>
-            <th>Location</th>
-            <th>From</th>
-            <th>To</th>
+            <th class="brd-th--sticky" style="min-width:150px; max-width:180px;">Equipment</th>
+            <th style="min-width:80px;  max-width:100px;">Code</th>
+            <th style="min-width:55px;  max-width:70px;">Qty</th>
+            <th style="min-width:110px; max-width:130px;">Asking Price</th>
+            <th style="min-width:120px; max-width:150px;">Location</th>
+            <th style="min-width:140px; max-width:160px;">From</th>
+            <th style="min-width:140px; max-width:160px;">To</th>
           </ng-container>
-          <th *ngFor="let vendor of getRespondingVendors(data.details)" class="brd-th--vendor">
+          <th *ngFor="let vendor of getRespondingVendors(data.details)" class="brd-th--vendor" style="min-width:170px; max-width:220px;">
             <div>{{ vendor.vendorName }}</div>
             <div class="brd-vendor-th-code">{{ vendor.vendorCode }}</div>
           </th>
@@ -1098,34 +1103,32 @@
           <!-- Handler columns -->
           <ng-container *ngIf="type === 'handler'">
             <td class="brd-td--sticky">
-              {{ detail.location }}
-              <!-- Per-row confirmed indicator -->
+              <span class="brd-cell-text">{{ detail.location }}</span>
               <span *ngIf="detail.selectedVendorId" class="brd-row-confirmed-chip">
-                <i class="pi pi-lock"></i> Confirmed: {{ detail.selectedVendorName }}
+                <i class="pi pi-lock"></i> {{ detail.selectedVendorName }}
               </span>
             </td>
             <td class="brd-td--center">{{ detail.handlerCount }}</td>
             <td>{{ detail.roleName || '—' }}</td>
             <td class="brd-price">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
-            <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
-            <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>
+            <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }} Hrs.</td>
+            <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }} Hrs.</td>
           </ng-container>
 
           <!-- Equipment columns -->
           <ng-container *ngIf="type === 'equipment'">
             <td class="brd-td--sticky">
               <div class="brd-equip-name">{{ detail.equipmentName }}</div>
-              <!-- Per-row confirmed indicator -->
               <span *ngIf="detail.selectedVendorId" class="brd-row-confirmed-chip">
-                <i class="pi pi-lock"></i> Confirmed: {{ detail.selectedVendorName }}
+                <i class="pi pi-lock"></i> {{ detail.selectedVendorName }}
               </span>
             </td>
             <td><code class="brd-code">{{ detail.equipmentCode }}</code></td>
             <td class="brd-td--center">{{ detail.quantity }}</td>
             <td class="brd-price">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
             <td>{{ detail.location }}</td>
-            <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }}</td>
-            <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }}</td>
+            <td class="brd-td--date">{{ detail.timeFrom | date:'dd MMM, HH:mm' }} Hrs.</td>
+            <td class="brd-td--date">{{ detail.timeTo | date:'dd MMM, HH:mm' }} Hrs.</td>
           </ng-container>
 
           <!-- Vendor response cells -->
@@ -1143,27 +1146,21 @@
                          && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
                          && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)">
 
-                <div class="brd-resp-cell__top">
-                  <!-- ── CHANGED: Radio disabled per-row when deadline not passed OR row already confirmed ── -->
-                  <input type="radio"
-                    [name]="type + '_radio_' + di"
-                    [value]="vd.bidSupplierId"
-                    [checked]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
-                    [disabled]="!!detail.selectedVendorId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
-                    (change)="!detail.selectedVendorId
-                      && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
-                      && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)"
-                    class="brd-radio"/>
-                  <span class="brd-rank brd-rank--sm" [ngClass]="getRankClass(vd.response?.ranking)">{{ vd.response?.ranking }}</span>
-                </div>
-
-                <div class="brd-resp-price">₹{{ vd.response?.price | number }}</div>
-                <div class="brd-resp-remarks" *ngIf="vd.response?.remarks">{{ vd.response.remarks }}</div>
-
-                <!-- Confirmed badge shown on the winning vendor cell -->
-                <div *ngIf="detail.selectedVendorId === vd.vendorId" class="brd-resp-selected-badge">
+                <input type="radio"
+                  [name]="type + '_radio_' + di"
+                  [value]="vd.bidSupplierId"
+                  [checked]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
+                  [disabled]="!!detail.selectedVendorId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
+                  (change)="!detail.selectedVendorId
+                    && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
+                    && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)"
+                  class="brd-radio"/>
+                <span class="brd-rank brd-rank--sm" [ngClass]="getRankClass(vd.response?.ranking)">{{ vd.response?.ranking }}</span>
+                <span class="brd-resp-price">₹{{ vd.response?.price | number }}</span>
+                <span class="brd-resp-remarks" *ngIf="vd.response?.remarks">{{ vd.response.remarks }}</span>
+                <span *ngIf="detail.selectedVendorId === vd.vendorId" class="brd-resp-selected-badge">
                   <i class="pi pi-check-circle"></i> Selected
-                </div>
+                </span>
               </div>
 
               <ng-template #declined>
