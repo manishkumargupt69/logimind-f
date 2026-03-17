@@ -1,14 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { OrgService } from '@/pages/master/org/org.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
-import { environment } from '../../../../environment/environment';
 
 @Component({
   selector: 'app-vendor-team',
@@ -18,13 +16,17 @@ import { environment } from '../../../../environment/environment';
   templateUrl: './vendor-team.component.html',
   styleUrl: './vendor-team.component.scss'
 })
-export class VendorTeamComponent {
+export class VendorTeamComponent implements OnInit {
 
   // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
-    page: 1, limit: 25, search: '', sortBy: '', sortOrder: '',
+    page: 1, 
+    limit: 25, 
+    search: '', 
+    sortBy: '', 
+    sortOrder: ''
   };
 
   // ─── Module / Component ───────────────────────────────────────────────────────
@@ -48,22 +50,28 @@ export class VendorTeamComponent {
     suppressSorting: false,
     suppressFilterSync: true,
   };
+  
   gridOptions = {
-    rowSelection: { mode: 'multiRow', checkboxes: true, headerCheckbox: true },
+    rowSelection: { 
+      mode: 'multiRow', 
+      checkboxes: true, 
+      headerCheckbox: true 
+    },
   };
 
   exportFn = (payload: any) => {
-    return this.orgService.getTrip(this.buildPayload(payload));
+    return this.procurementService.getTeam(this.buildPayload(payload));
   };
 
   constructor(
     private route: ActivatedRoute,
-    private orgService: OrgService,
     private utilityService: UtilityService,
     private commonFunctionService: CommonFunctionService,
     private procurementService: ProcurementService,
-    private roleManagementService: RoleManagementService
-  ) {}
+    private roleManagementService: RoleManagementService,
+    private router: Router,
+    private confirmationService: ConfirmationService
+  ) { }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -77,11 +85,16 @@ export class VendorTeamComponent {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    
+    this.setToolbarPermissions();
     this.getData(this.lastPayload);
   }
 
   setToolbarPermissions(): void {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    const permissions = this.roleManagementService.getPermissionsForComponent(
+      this.moduleName, 
+      this.componentName
+    );
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
@@ -100,8 +113,8 @@ export class VendorTeamComponent {
         this.totalItems = response?.data?.totalRecords || 0;
       },
       error: (err) => {
-        console.error('Error fetching Team data:', err);
-        this.utilityService.openSnackBar('Error fetching Team data.');
+        console.error('Error fetching team data:', err);
+        this.utilityService.openSnackBar('Error fetching team data.');
       },
     });
   }
@@ -113,8 +126,88 @@ export class VendorTeamComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
+      include: {
+        attachments: true,
+        role: { select: { nameCode: true } }
+      },
       ...extra,
     };
   }
 
+  addData(): void {
+    this.router.navigate(['/procurement/vendor-team-form'], {
+      queryParams: {
+        mode: 'add',
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  editData(row: any): void {
+    if (!row) {
+    this.procurementService.getTeam(this.buildPayload()).subscribe({
+      next: (response) => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }});
+      return
+    }
+    
+    const selected = Array.isArray(row) ? row[0] : row;
+    
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      return;
+    }
+    
+    this.router.navigate(['/procurement/vendor-team-form'], {
+      state: { row: selected }
+    });
+  }
+
+  viewData(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar('Please select a row to view.');
+      return;
+    }
+    
+    const selected = Array.isArray(row) ? row[0] : row;
+    
+    this.router.navigate(['/procurement/vendor-team-form'], {
+      state: {
+        row: selected,
+        viewOnly: true
+      }
+    });
+  }
+
+  confirmDelete(ids: string | string[]): void {
+    const idArray = Array.isArray(ids) ? ids : [ids];
+
+    if (idArray.length === 0) {
+      this.utilityService.openSnackBar('Please select at least one team member to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} team member(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.procurementService.deleteTeam(idArray).subscribe({
+          next: (response: any) => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar(
+              response?.message || 'Team member(s) deleted successfully.'
+            );
+          },
+          error: (err: any) => {
+            this.utilityService.openSnackBar(
+              err?.error?.message || 'Error deleting team member(s).'
+            );
+          }
+        });
+      },
+    });
+  }
 }

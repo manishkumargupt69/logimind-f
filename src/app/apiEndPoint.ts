@@ -231,9 +231,7 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     DELETE: `vendor/delete-vendor`,
-    GET_DETAIL: `vendor/details-vendor`,
-    UPSERT_VENDOR_TEAM: `vendor/upsert-vendorTeam`,
-    DELETE_VENDOR_TEAM: `vendor/delete-vendorTeam`
+    GET_DETAIL: `vendor/details-vendor`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -649,6 +647,14 @@ export const VENDOR_TEAMS_ENDPOINTS = {
     UPDATE: 'vendorTeam/update-vendorTeam',
     DELETE: 'vendorTeam/delete-vendorTeam',
     GET_DETAIL: 'vendorTeam/details-vendorTeam'
+}
+
+export const VENDOR_EQUIPMENT_ENDPOINTS = {
+    GET_ALL: 'vendorEquipment/search-vendorEquipment',
+    ADD: 'vendorEquipment/add-vendorEquipment',
+    UPDATE: 'vendorEquipment/update-vendorEquipment',
+    DELETE: 'vendorEquipment/delete-vendorEquipment',
+    GET_DETAIL: 'vendorEquipment/details-vendorEquipment'
 }
 
 export const VENDOR_PORTAL_ENDPOINTS = {
