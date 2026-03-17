@@ -12,6 +12,7 @@ import { PrTableComponent } from "./pr-table/pr-table.component";
 import { GsrnFormComponent } from "./gsrn/gsrn-form/gsrn-form.component";
 import { BidrfqResponseComponent } from "./bidrfq-response/bidrfq-response.component";
 import { VendorTeamComponent } from "./vendor-team/vendor-team.component";
+import { BidCompletedComponent } from "./bid-completed/bid-completed.component";
 import { VendorTeamFormComponent } from "./vendor-team-form/vendor-team-form.component";
 import { VendorEquipmentFormComponent } from "./vendor-equipment/vendor-equipment-form/vendor-equipment-form.component";
 import { VendorEquipmentComponent } from "./vendor-equipment/vendor-equipment.component";
@@ -71,9 +72,14 @@ export const PROCUREMENT_ROUTES: Routes = [
         // canActivate: [FormAccessGuard]
       },
       {
-        path: 'vendor-portal',
+        path: 'bidPending',
         data: { breadcrumb: 'Vendor Portal' },
         component: VendorPortalComponent
+      },
+      {
+        path: 'bidCompleted',
+        data: { breadcrumb: 'Bid Completed'},
+        component: BidCompletedComponent
       },
       {
         path: 'approval',
