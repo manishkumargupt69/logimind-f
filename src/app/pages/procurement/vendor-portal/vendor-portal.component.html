@@ -1,4 +1,4 @@
-<app-master-list [tableKey]="tableKey"
+<app-master-list [tableKey]="'BIDDING_LIST'"
   [rowData]="rowData"
   [columnDefs]="columnDefs"
   [defaultColDef]="defaultColDef"
@@ -15,6 +15,14 @@
   [showExportButtons]="true"
   [showPagination]="true"
   [exportFn]="exportFn"
+
+  [button1Show]="!responded"
+  [button1Enable]="enableInterestedButton"
+  [button1Label]="'Interested'"
+  [button1Icon]="'pi pi-check-circle'"
+  [button1Tooltip]="'Interested in Bid'"
+  (button1Function)="interested($event)"
+
   [showResponse]="true"
   [enableResponse]="!!selectedRows && selectedRows.length > 0"
   (response)="onResponse()"

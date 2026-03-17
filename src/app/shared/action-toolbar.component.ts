@@ -53,6 +53,15 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
         <button *ngIf="button2Show" [label]="button2Label" [icon]="button2Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button2Tooltip" tooltipPosition="top" [disabled]="!button2Enable" (click)="button2Function.emit()">
         </button>
 
+        <button *ngIf="button3Show" [label]="button3Label" [icon]="button3Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button3Tooltip" tooltipPosition="top" [disabled]="!button3Enable" (click)="button3Function.emit()">
+        </button>
+
+        <button *ngIf="button4Show" [label]="button4Label" [icon]="button4Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button4Tooltip" tooltipPosition="top" [disabled]="!button4Enable" (click)="button4Function.emit()">
+        </button>
+
+        <button *ngIf="button5Show" [label]="button5Label" [icon]="button5Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button5Tooltip" tooltipPosition="top" [disabled]="!button5Enable" (click)="button5Function.emit()">
+        </button>
+
         <button *ngIf="showResponse" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
         </button>
@@ -118,6 +127,7 @@ export class ActionToolbarComponent {
   @Input() enableUpsert = false;
   @Output() upsert = new EventEmitter<void>();
 
+  // --- button1 ---
   @Input() button1Show = false;
   @Input() button1Label: string = '';
   @Input() button1Icon: string = 'pi pi-plus';
@@ -125,12 +135,37 @@ export class ActionToolbarComponent {
   @Input() button1Enable = false;
   @Output() button1Function = new EventEmitter<void>();
 
+  // --- button2 ---
   @Input() button2Show = false;
   @Input() button2Label: string = '';
   @Input() button2Icon: string = 'pi pi-plus';
   @Input() button2Tooltip: string = '';
   @Input() button2Enable = false;
   @Output() button2Function = new EventEmitter<void>();
+
+  // --- button3 ---
+  @Input() button3Show = false;
+  @Input() button3Label: string = '';
+  @Input() button3Icon: string = 'pi pi-plus';
+  @Input() button3Tooltip: string = '';
+  @Input() button3Enable = false;
+  @Output() button3Function = new EventEmitter<void>();
+
+  // --- button4 ---
+  @Input() button4Show = false;
+  @Input() button4Label: string = '';
+  @Input() button4Icon: string = 'pi pi-plus';
+  @Input() button4Tooltip: string = '';
+  @Input() button4Enable = false;
+  @Output() button4Function = new EventEmitter<void>();
+
+  // --- button5 ---
+  @Input() button5Show = false;
+  @Input() button5Label: string = '';
+  @Input() button5Icon: string = 'pi pi-plus';
+  @Input() button5Tooltip: string = '';
+  @Input() button5Enable = false;
+  @Output() button5Function = new EventEmitter<void>();
 
   @Input() showResponse = false;
   @Input() enableResponse = false;
