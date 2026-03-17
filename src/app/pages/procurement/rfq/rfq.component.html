@@ -57,7 +57,7 @@
       </div>
     </div>
 
-    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.rfqSupplier?.length; else noData">
+    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.bidHeader[0]?.bidSuppliers?.length; else noData">
       <div class="po-instruction-text">
         * Please select item(s) first, then select vendor. Vendor selection will be applied to all selected items.
       </div>
@@ -71,7 +71,7 @@
               <th class="po-th-description">Description</th>
               <th class="po-th-qty">Qty</th>
               <th class="po-th-uom">UOM</th>
-              <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
+              <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
                 <th class="po-th-vendor">
                   <div class="po-vendor-name">{{supplier.vendorName || supplier.vendor?.name || '-'}}</div>
                   <div class="po-vendor-code">{{supplier.vendorCode || supplier.vendor?.code}}</div>
@@ -92,7 +92,7 @@
               <td class="po-td-description">{{item.itemDescription}}</td>
               <td class="po-td-qty">{{item.quantity}}</td>
               <td class="po-td-uom">{{item.uom}}</td>
-              <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
+              <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
                 <td class="po-td-vendor">
                   <div class="po-vendor-info-card">
                     <span class="po-price-badge">

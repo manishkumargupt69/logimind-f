@@ -63,9 +63,9 @@ export class RfqComponent {
   selectedRfq: any = null;
 
   getResponsesForItem(itemId: string) {
-    if (!this.selectedRfq || !this.selectedRfq.rfqSupplier) return [];
+    if (!this.selectedRfq || !this.selectedRfq.bidHeader[0]?.bidSuppliers) return [];
     const responses: any[] = [];
-    for (const supplier of this.selectedRfq.rfqSupplier) {
+    for (const supplier of this.selectedRfq.bidHeader[0]?.bidSuppliers) {
       // If rfqResponse exists and is an array, use it
       if (Array.isArray(supplier.rfqResponse) && supplier.rfqResponse.length) {
         for (const resp of supplier.rfqResponse) {
@@ -158,12 +158,13 @@ export class RfqComponent {
         department: { select: { nameCode: true } },
         itemGroup: { select: { nameCode: true } },
         deliveryLocation: { select: { nameCode: true } },
-        rfqSupplier: {
-          include: {
-            rfqResponse: true,
-            vendor: { select: { paymentTermId: true, nameCode: true, name: true, address1: true, vendorRating: { select: { codeValue: true } } } }
-          }
-        },
+        bidHeader: {
+          "include": {
+            "bidSuppliers": {
+              "include": {
+                "bidSupplierResponses": true
+              }
+            } } },
         prRfqLinks: {
           include: {
             pr: { select: { prNumber: true } }
@@ -286,7 +287,7 @@ export class RfqComponent {
         this.showPoDialog = false;
         return;
       }
-      if (!Array.isArray(this.selectedRfq?.rfqSupplier) || this.selectedRfq?.rfqSupplier.length === 0) {
+      if (!Array.isArray(this.selectedRfq?.bidHeader[0]?.bidSuppliers) || this.selectedRfq?.bidHeader[0]?.bidSuppliers?.length === 0) {
         this.utilityService.openSnackBar('No suppliers found for this RFQ. Vendor table will be empty.');
         this.showPoDialog = false;
         return;
@@ -475,8 +476,8 @@ export class RfqComponent {
   }
 
   hasAnySupplierResponseForItem(item: any): boolean {
-    if (!this.selectedRfq?.rfqSupplier) return false;
-    return this.selectedRfq.rfqSupplier.some(
+    if (!this.selectedRfq?.bidHeader[0]?.bidSuppliers) return false;
+    return this.selectedRfq.bidHeader[0]?.bidSuppliers?.some(
       (sup: any) => this.getSupplierResponseForItem(sup, item)
     );
   }
