@@ -920,7 +920,6 @@ export class TripComponent implements OnInit, OnDestroy {
       this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption?.value);
 
       if (this.vehicleOwnershipType === 'Own' && data.tripsheet) {
-        // ── Own: seed vehicle + driver from tripsheet ──────────────────────
         this.vehicleOptions = [{
           label: data.tripsheet.vehicle?.vehicleNumber || 'N/A',
           value: data.tripsheet.vehicleId,
@@ -937,7 +936,6 @@ export class TripComponent implements OnInit, OnDestroy {
         });
 
       } else if (this.vehicleOwnershipType === 'Market') {
-        // ── Market: seed bid vendors ───────────────────────────────────────
         const vehicleBid = (data.bids || []).find(
           (b: any) => !b.tripHandlerId && !b.tripEquipmentId,
         );
@@ -951,13 +949,9 @@ export class TripComponent implements OnInit, OnDestroy {
         }
 
       } else if (this.vehicleOwnershipType === 'Dedicated') {
-        // ── CHANGED: Dedicated — seed vendor, vehicle, driver from root ───
-
-        // 1. Vendor
         const vendorId = data.vendorId;
         this.selectedDedicatedVehicleVendor = vendorId;
 
-        // Seed vendor option so the dropdown shows the saved label immediately
         if (vendorId && data.vendor && !this.dedicatedVendorOptions.find((o: any) => o.value === vendorId)) {
           this.dedicatedVendorOptions = [{
             label: data.vendor.name || data.vendor.nameCode || 'N/A',
@@ -966,7 +960,6 @@ export class TripComponent implements OnInit, OnDestroy {
           }];
         }
 
-        // 2. Vehicle option (root-level data.vehicle holds { nameCode })
         if (data.vehicleId && data.vehicle) {
           this.vehicleOptions = [{
             label: data.vehicle.nameCode || 'N/A',
@@ -979,7 +972,6 @@ export class TripComponent implements OnInit, OnDestroy {
           }];
         }
 
-        // 3. Driver option (root-level data.driver holds { nameCode })
         if (data.driverId && data.driver) {
           this.driverOptions = [{
             label: data.driver.nameCode || 'N/A',
@@ -1008,7 +1000,6 @@ export class TripComponent implements OnInit, OnDestroy {
 
       const rawHandlerDetails: any[] = handlerHeader.tripHandlerDetails || [];
 
-      // ── CHANGED: use teamMemberId as dedup key for Dedicated ──────────────
       const uniqueHandlerDetails = this.deduplicateDetails(rawHandlerDetails, (det) =>
         this.handlerOwnershipType === 'Own'
           ? `${det.employeeId}|${det.location}|${det.timeFrom}|${det.timeTo}`
@@ -1021,7 +1012,6 @@ export class TripComponent implements OnInit, OnDestroy {
         this.handlers.clear();
 
         if (this.handlerOwnershipType === 'Own') {
-          // ── Own: seed from employee data ──────────────────────────────────
           const seeded = uniqueHandlerDetails
             .filter((det) => det.employeeId && det.employee)
             .map((det) => ({ label: det.employee.fullName || '', value: det.employeeId, data: det.employee }));
@@ -1044,18 +1034,13 @@ export class TripComponent implements OnInit, OnDestroy {
           });
 
         } else if (this.handlerOwnershipType === 'Dedicated') {
-          // ── CHANGED: Dedicated — set handlerVendorId, load vendor teams,
-          //            then push rows using teamMemberId ─────────────────────
-
           const handlerVendorId = rawHandlerDetails[0]?.vendorId;
           if (handlerVendorId) {
             this.selectedDedicatedHandlerVendor = handlerVendorId;
             this.resourceAllocationForm.get('handlerVendorId')?.setValue(handlerVendorId);
           }
 
-          // Load dedicated vendor list so vendor teams are available for dropdown
           this.loadAllDedicatedVendors(() => {
-            // Resolve vendor teams for the saved vendor
             const vendor = this.dedicatedVendorOptions.find((o: any) => o.value === handlerVendorId);
             const vendorTeams: any[] = vendor?.data?.vendorTeams ?? [];
 
@@ -1065,7 +1050,6 @@ export class TripComponent implements OnInit, OnDestroy {
               value: t.id,
             }));
 
-            // Push saved rows
             this.handlers.clear();
             uniqueHandlerDetails.forEach((det: any) => {
               const teamMember = this.handlerOptions.find((o: any) => o.value === det.teamMemberId);
@@ -1085,7 +1069,6 @@ export class TripComponent implements OnInit, OnDestroy {
           });
 
         } else {
-          // ── Market ────────────────────────────────────────────────────────
           uniqueHandlerDetails.forEach((det: any) => {
             this.handlers.push(this.fb.group({
               handlerCount: [det.handlerCount ?? null, [Validators.required, Validators.min(1)]],
@@ -1118,14 +1101,12 @@ export class TripComponent implements OnInit, OnDestroy {
         this.resourceAllocationForm.get('equipmentOwnershipType')?.setValue(eOption?.value);
       }
 
-      // ── CHANGED: prefill dedicated vendor for equipment ───────────────────
       if (this.equipmentOwnershipType === 'Dedicated') {
         const equipVendorId = equipHeader.tripEquipmentDetails?.[0]?.vendorId ?? data.vendorId;
         if (equipVendorId) {
           this.selectedDedicatedEquipmentVendor = equipVendorId;
           this.resourceAllocationForm.get('equipmentVendorId')?.setValue(equipVendorId);
 
-          // Seed the vendor option if not yet in list (vehicle tab may have already populated it)
           if (!this.dedicatedVendorOptions.find((o: any) => o.value === equipVendorId) && data.vendor) {
             this.dedicatedVendorOptions = [{
               label: data.vendor.name || data.vendor.nameCode || 'N/A',
@@ -1774,9 +1755,62 @@ export class TripComponent implements OnInit, OnDestroy {
     return (this.bidSummaryData?.equipment?.details || []).some((d: any) => !!d.selectedVendorId);
   }
 
+  // ─── Bid Deadline Helpers ─────────────────────────────────────────────────────
+
+  /**
+   * Returns true when the current time is at or past the given deadline.
+   * If no deadline is set, we do NOT restrict (returns true = open).
+   */
+  isBidDeadlinePassed(lastResponseDate: any): boolean {
+    if (!lastResponseDate) return true;
+    return new Date() >= new Date(lastResponseDate);
+  }
+
+  /** Vehicle tab: deadline passed AND not already vendor-confirmed */
+  isVehicleBidSelectable(): boolean {
+    return this.isBidDeadlinePassed(this.bidSummaryData?.vehicle?.lastResponseDate)
+      && !this.isVehicleConfirmed();
+  }
+
+  /** Handler tab: deadline passed (per-row confirmed lock is handled separately) */
+  isHandlerBidSelectable(): boolean {
+    return this.isBidDeadlinePassed(this.bidSummaryData?.handler?.lastResponseDate);
+  }
+
+  /** Equipment tab: deadline passed (per-row confirmed lock is handled separately) */
+  isEquipmentBidSelectable(): boolean {
+    return this.isBidDeadlinePassed(this.bidSummaryData?.equipment?.lastResponseDate);
+  }
+
+  /**
+   * True only when there is at least one selection AND every selected
+   * section's deadline has already passed.
+   */
+  canConfirmBidSelection(): boolean {
+    if (!this.hasAnyBidSelection()) return false;
+
+    if (this.selectedVehicleVendor
+        && !this.isBidDeadlinePassed(this.bidSummaryData?.vehicle?.lastResponseDate)) {
+      return false;
+    }
+    if (this.getSelectedCount(this.selectedHandlerVendors) > 0
+        && !this.isHandlerBidSelectable()) {
+      return false;
+    }
+    if (this.getSelectedCount(this.selectedEquipmentVendors) > 0
+        && !this.isEquipmentBidSelectable()) {
+      return false;
+    }
+    return true;
+  }
+
   // ─── Bid Selection Helpers ────────────────────────────────────────────────────
 
   selectVendorForDetail(type: string, detailId: string, bidSupplierId: string): void {
+    // Guard: only allow selection after deadline has passed
+    if (type === 'handler'   && !this.isHandlerBidSelectable())   return;
+    if (type === 'equipment' && !this.isEquipmentBidSelectable()) return;
+
     if (type === 'handler') {
       this.selectedHandlerVendors = { ...this.selectedHandlerVendors, [detailId]: bidSupplierId };
     } else if (type === 'equipment') {
@@ -1834,8 +1868,12 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   confirmBidSelection(): void {
-    if (!this.hasAnyBidSelection()) {
-      this.utilityService.openSnackBar('Please select at least one vendor before confirming.');
+    if (!this.canConfirmBidSelection()) {
+      this.utilityService.openSnackBar(
+        !this.hasAnyBidSelection()
+          ? 'Please select at least one vendor before confirming.'
+          : 'Cannot confirm — response deadline has not yet passed for the selected section(s).'
+      );
       return;
     }
 

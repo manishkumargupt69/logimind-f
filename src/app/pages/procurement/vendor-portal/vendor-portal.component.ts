@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, ChangeDetectorRef, Input} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -82,6 +82,8 @@ export class VendorPortalComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
+
+  @Input() responded: boolean = false;
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -186,7 +188,7 @@ export class VendorPortalComponent {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       vendorId: this.vendorDetail?.userData?.vendorId,
-      responded: false,
+      responded: this.responded,
       include: { rfq: true },
       ...extra
     };
@@ -212,6 +214,8 @@ export class VendorPortalComponent {
 
   // ─── RFQ-specific validation (reuses itemsTableData) ─────────────────────
   isRfqTableValid(): boolean {
+    // After deadline, no validation on prices/remarks required
+    if (this.showlastResponseDateError()) return true;
     if (!this.showItemsTable || !this.itemsTableData.length) return false;
     return this.itemsTableData.every((item: any) =>
       item.price !== undefined && item.price !== null &&
@@ -219,23 +223,22 @@ export class VendorPortalComponent {
     );
   }
 
+  // ─── Submit allowed when:
+  //   • interested is set (true or false)
+  //   • if interested=true + VEHICLE: only mobile format is validated (if provided)
+  //   • price & remarks are NEVER mandatory
+  //   • after deadline: submit still enabled so handler/equipment popup details can be saved
   canSubmitBid(): boolean {
     const interested = this.responseForm.get('interested')?.value;
     if (interested === null || interested === undefined || interested === '') return false;
     if (!interested) return true;
 
+    // Only validate mobile format (optional field)
     if (this.bidType === 'VEHICLE') {
-      const priceOk = this.vehiclePrice !== null && this.vehiclePrice !== undefined && this.vehiclePrice >= 0;
-      const remarksOk = !!this.vehicleRemarks?.trim();
-      const mobileOk = !this.driverMobile || this.isValidContact(this.driverMobile);
-      return priceOk && remarksOk && mobileOk;
+      return !this.driverMobile || this.isValidContact(this.driverMobile);
     }
 
-    if (this.bidType === 'RFQ') {
-      return this.isRfqTableValid();
-    }
-
-    // HANDLER / EQUIPMENT: allow submit (non-mandatory extra details)
+    // HANDLER, EQUIPMENT, RFQ — always submittable once interested is ticked
     return true;
   }
 
