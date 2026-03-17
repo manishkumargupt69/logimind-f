@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { VendorTeamComponent } from './vendor-team.component';
+import { VendorTeamFormComponent } from './vendor-team-form.component';
 
-describe('VendorTeamComponent', () => {
-  let component: VendorTeamComponent;
-  let fixture: ComponentFixture<VendorTeamComponent>;
+describe('VendorTeamFormComponent', () => {
+  let component: VendorTeamFormComponent;
+  let fixture: ComponentFixture<VendorTeamFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VendorTeamComponent]
+      imports: [VendorTeamFormComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(VendorTeamComponent);
+    fixture = TestBed.createComponent(VendorTeamFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
