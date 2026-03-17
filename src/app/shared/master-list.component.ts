@@ -106,7 +106,7 @@ ModuleRegistry.registerModules([]);
       (upsert)="upsert.emit(selectedRow)"
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT'
-      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE')  && button1Show"
+      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -119,6 +119,27 @@ ModuleRegistry.registerModules([]);
       [button2Tooltip]="button2Tooltip"
       [button2Enable]="!!selectedRow"
       (button2Function)="button2Function.emit(selectedRow)"
+
+      [button3Show]="(tableKey === 'TRIP')  && button3Show"
+      [button3Label]="button3Label"
+      [button3Icon]="button3Icon"
+      [button3Tooltip]="button3Tooltip"
+      [button3Enable]="button3Enable"
+      (button3Function)="button3Function.emit(selectedRow)"
+
+      [button4Show]="button4Show"
+      [button4Label]="button4Label"
+      [button4Icon]="button4Icon"
+      [button4Tooltip]="button4Tooltip"
+      [button4Enable]="button4Enable"
+      (button4Function)="button4Function.emit(selectedRow)"
+
+      [button5Show]="button5Show"
+      [button5Label]="button5Label"
+      [button5Icon]="button5Icon"
+      [button5Tooltip]="button5Tooltip"
+      [button5Enable]="button5Enable"
+      (button5Function)="button5Function.emit(selectedRow)"
 
       (edit)="edit.emit(selectedRow)"
       (view)="view.emit(selectedRow)"
@@ -276,10 +297,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() rejectApproval = new EventEmitter<void>();
   @Output() subEvent = new EventEmitter<any>();
 
-  // addCodeType() {
-  //   this.addCodeType.emit();
-  // }
-
   @Input() showResponse = false;
   @Input() get enableResponse() {
     return this._enableResponse;
@@ -310,11 +327,9 @@ export class MasterListComponent implements OnInit, OnChanges {
     return !!this.selectedRow;
   }
   onRetryClicked() {
-    // Emit selected row(s) for notification retry
     this.retry.emit(this.selectedRow);
   }
   get enableRetry(): boolean {
-
     if (this.tableKey !== 'NOTIFICATION') {
       return false;
     }
@@ -327,7 +342,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       return hasPending;
     }
     const isPending = selected.status?.toLowerCase?.() === 'pending';
-
     return isPending;
   }
   theme = themeQuartz.withParams({ accentColor: 'blue', headerBackgroundColor: '#f4f4f4', headerTextColor: '#000000', spacing: 12}) as unknown as {
@@ -353,13 +367,13 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() upsertButtonLabel!: string;
   @Input() upsertButtonIcon: string = 'pi pi-plus';
 
+  // --- button1 ---
   private _button1Enable: boolean | null | undefined = undefined;
   @Input()
   set button1Enable(val: boolean | null | undefined) {
     this._button1Enable = val;
   }
   get button1Enable(): boolean {
-    // If explicitly set to true/false, use it; otherwise fallback to !!selectedRow
     return this._button1Enable === true || this._button1Enable === false
       ? this._button1Enable
       : !!this.selectedRow;
@@ -370,12 +384,37 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() button1Tooltip: string = '';
   @Output() button1Function = new EventEmitter<void>();
 
+  // --- button2 ---
   @Input() button2Enable: boolean = true;
   @Input() button2Show: boolean = false;
   @Input() button2Label: string = '';
   @Input() button2Icon: string = '';
   @Input() button2Tooltip: string = '';
   @Output() button2Function = new EventEmitter<void>();
+
+  // --- button3 ---
+  @Input() button3Enable: boolean = true;
+  @Input() button3Show: boolean = false;
+  @Input() button3Label: string = '';
+  @Input() button3Icon: string = '';
+  @Input() button3Tooltip: string = '';
+  @Output() button3Function = new EventEmitter<void>();
+
+  // --- button4 ---
+  @Input() button4Enable: boolean = true;
+  @Input() button4Show: boolean = false;
+  @Input() button4Label: string = '';
+  @Input() button4Icon: string = '';
+  @Input() button4Tooltip: string = '';
+  @Output() button4Function = new EventEmitter<void>();
+
+  // --- button5 ---
+  @Input() button5Enable: boolean = true;
+  @Input() button5Show: boolean = false;
+  @Input() button5Label: string = '';
+  @Input() button5Icon: string = '';
+  @Input() button5Tooltip: string = '';
+  @Output() button5Function = new EventEmitter<void>();
 
   @Input() showAddCodeType = false;
   @Input() showEdit = true;
@@ -415,7 +454,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   searchString: string = '';
   selectedRow: any = null;
 
-  // Track Add RFQ button enable state
   private _enableAddRfq = true;
   @Input() showAddRfq = false;
   @Input() get enableAddRfq() {
@@ -451,7 +489,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   nestedRowData: any[] = [];
   nestedColumnDefs: ColDef[] = [];
 
-  // ✅ Tooltip configuration
   tooltipShowDelay = 500;
 
   constructor(
@@ -480,31 +517,26 @@ export class MasterListComponent implements OnInit, OnChanges {
         width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null,
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
-        isDate: match?.isDate ?? false, // ensure isDate is included
+        isDate: match?.isDate ?? false,
         isHyperLink: match?.isHyperLink ?? false
       };
     });
   }
 
   private finishInit() {
-    // ✅ Apply readonly-safe defaultColDef with tooltip and ellipsis support
     this.defaultColDef = {
       ...this.defaultColDef,
       resizable: !this.isReadOnlySettings,
       sortable: true,
-      // ✅ Add tooltip configuration to default column definition
       tooltipValueGetter: (params) => {
-        // Show full value in tooltip if content is truncated
         return params.value != null ? String(params.value) : '';
       },
-      // ✅ Add ellipsis styling
       cellStyle: {
         whiteSpace: 'nowrap',
         overflowX: 'auto',
         overflowY: 'hidden',
         textOverflow: 'unset' 
       }
-      // filter: true removed to allow custom filterFramework to show
     };
 
     this.gridOptions = {
@@ -515,7 +547,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
     };
 
-    // ✅ Patch suppressMenu into each individual column
     this.columnDefs = this.columnDefs.map(def => ({
       ...def,
       suppressMenu: this.isReadOnlySettings
@@ -531,8 +562,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-
-    // ✅ Extract current user ID from localStorage
     const loginInfoRaw = localStorage.getItem('loginInfo');
 
     if (loginInfoRaw) {
@@ -552,11 +581,10 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.gridOptions = {
       ...this.gridOptions,
       rowHeight: 28,
-      headerHeight: 22,  // Force compact row height
-      // ✅ Add tooltip configuration
+      headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 10000, // Hide after 10 seconds
-      enableBrowserTooltips: false, // Use AG Grid's custom tooltips
+      tooltipHideDelay: 10000,
+      enableBrowserTooltips: false,
       components: {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,
@@ -568,7 +596,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['tableKey'] && !changes['tableKey'].firstChange) {
-
       this.settingId = null;
       this.hasAppliedSavedSettings = false;
       this.isSettingsLoaded = false;
@@ -623,7 +650,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     if (this.isColumnSettingsOpen || this.isApplyingSettings) {
       return;
     }
-
     this.saveColumnSettingsRemote();
   }
 
@@ -644,7 +670,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     const parsed: any = {};
     for (const field in model) {
       const f = model[field];
-      // Handle custom dropdown filter for any column with { value }
       if (f && typeof f === 'object' && 'value' in f) {
         if (f.value) {
           parsed[field] = { equals: f.value };
@@ -670,12 +695,10 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.searchString = search;
     this.page = 1;
     this.emitPayload();
-
   }
 
   onRowClicked(event: any) {
     this.selectedRow = event.data;
-    // this._enableAddRfq = !!this.selectedRow;
     this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
   }
@@ -690,7 +713,6 @@ export class MasterListComponent implements OnInit, OnChanges {
     } else {
       this.selectedRow = null;
     }
-    // this._enableAddRfq = selectedRows && selectedRows.length > 0;
     this._enableResponse = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
   }
@@ -698,7 +720,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   emitSelectionChange() {
     this.selectionChange.emit(this.selectedRow);
   }
-
 
   goToPage(newPage: number) {
     this.page = newPage;
@@ -756,7 +777,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.gridApi.setColumnsVisible([setting.field], setting.visible);
     });
 
-    //Apply widths after visibility changes
     const widthUpdates = updatedSettings
       .filter(s => s.visible && s.width != null)
       .map(s => ({ key: s.field, newWidth: s.width! }));
@@ -787,9 +807,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.saveSettingsToRemote(updatedSettings);
   }
 
-
   private saveColumnSettingsRemote() {
-
     if (!this.isOwner) {
       return;
     }
@@ -803,7 +821,6 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     const newSettings: ColumnSetting[] = columnState.map((state, index) => {
       const colDef = this.columnDefs.find(c => c.field === state.colId);
-      // Try to preserve isDate from previous columnSettings if present
       const prevSetting = this.columnSettings.find(s => s.field === state.colId);
       return {
         field: state.colId,
@@ -813,12 +830,11 @@ export class MasterListComponent implements OnInit, OnChanges {
         width: state.width ?? null,
         isNested: (colDef as any)?.['isNested'] ?? false,
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
-        isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false, // preserve isDate if present
+        isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
         isHyperLink: (colDef as any)?.['isHyperLink']?? prevSetting?.isHyperLink ?? false
       };
     });
 
-    // 🔍 Compare with previous settings
     const hasAnyDiff = newSettings.some((newSetting, index) => {
       const old = this.columnSettings[index];
       return (
@@ -836,8 +852,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       return;
     }
 
-
-    // ✅ Changes detected — update
     this.columnSettings = newSettings;
     this.cdr.detectChanges();
     this.saveSettingsToRemote(newSettings);
@@ -850,8 +864,6 @@ export class MasterListComponent implements OnInit, OnChanges {
       tableName: this.tableKey,
       settings: dtoSettings
     };
-
-    // Only include targetUserId if needed
 
     this.geoService.saveTableSetting(payload).subscribe({
       next: (res: any) => {
@@ -869,7 +881,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   resetSettings() {
-    this.settingId = null;  // Clear the ID so next save will create new
+    this.settingId = null;
     this.columnSettings = this.columnDefs.map(col => ({
       field: col.field || '',
       headerName: col.headerName || col.field || '',
@@ -894,7 +906,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       return aOrder - bOrder;
     });
 
-    this.columnDefs = [...orderedDefs];  // ✅ Important
+    this.columnDefs = [...orderedDefs];
 
     this.gridApi.applyColumnState({
       state: columnState,
@@ -977,9 +989,9 @@ export class MasterListComponent implements OnInit, OnChanges {
             isNested: s.isNested ?? false,
             isHyperLink: s.isHyperLink ?? false,
             nestedHeaders: s.nestedHeaders ?? [],
-            isDate: s.isDate ?? false, // propagate isDate if present
-            filterType: s.filterType, // propagate filterType from API
-            filterValues: s.filterValues // propagate filterValues from API
+            isDate: s.isDate ?? false,
+            filterType: s.filterType,
+            filterValues: s.filterValues
           }));
 
           this.columnDefs = this.columnSettings.map((setting, index) => {
@@ -995,7 +1007,6 @@ export class MasterListComponent implements OnInit, OnChanges {
             );
             const showCheckboxes = this.rowSelection === 'multiple' && isFirstColumn;
 
-            // Inject valueFormatter for fromGoogleLoc and toGoogleLoc
             let valueFormatter;
             if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
               valueFormatter = (params: any) => {
@@ -1005,13 +1016,11 @@ export class MasterListComponent implements OnInit, OnChanges {
                   : '';
               };
             }
-            // Inject valueFormatter for isDate columns
             if (setting.isDate) {
               valueFormatter = (params: any) => {
                 if (!params.value) return '';
                 const date = new Date(params.value);
                 if (isNaN(date.getTime())) return params.value;
-                // Format as dd-MMM-yy with uppercase month (e.g., 30-AUG-22)
                 const day = date.getDate().toString().padStart(2, '0');
                 const month = date.toLocaleString('en-US', { month: 'short' });
                 const year = date.getFullYear().toString().slice(-2);
@@ -1019,7 +1028,6 @@ export class MasterListComponent implements OnInit, OnChanges {
               };
             }
 
-            // Attach custom dropdown filter if specified in API (fully generic)
             let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;
             let filterComponent = undefined;
             let filterParams = undefined;
@@ -1032,7 +1040,6 @@ export class MasterListComponent implements OnInit, OnChanges {
               filterParams = { filterValues: setting.filterValues };
               filter = undefined;
             } else if (setting.filter === 'customFilter') {
-              // Warn if customFilter is present but filterType or filterValues are missing
               console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
             }
 
@@ -1050,17 +1057,14 @@ export class MasterListComponent implements OnInit, OnChanges {
               resizable: true,
               headerComponent: 'sortAlwaysHeader',
 
-              // ✅ Add tooltip for all columns
-              tooltipField: setting.field, // Simple tooltip showing field value
+              tooltipField: setting.field,
               tooltipValueGetter: (params) => {
-                // Custom tooltip logic for special fields
                 if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
                   const loc = params.value;
                   return loc && loc.latitude && loc.longitude
                     ? `Location: ${loc.latitude}, ${loc.longitude}`
                     : '';
                 }
-                // For date fields, show formatted date in tooltip
                 if (setting.isDate && params.value) {
                   const date = new Date(params.value);
                   if (!isNaN(date.getTime())) {
@@ -1073,11 +1077,9 @@ export class MasterListComponent implements OnInit, OnChanges {
                     });
                   }
                 }
-                // Default: show full value
                 return params.value != null ? String(params.value) : '';
               },
 
-              // ✅ Add ellipsis cell style (unless it's a nested or hyperlink column)
               ...(!setting.isNested && !setting.isHyperLink && {
                 cellStyle: {
                   whiteSpace: 'nowrap', 
@@ -1131,14 +1133,11 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   openNestedDialog(nestedData: any[], parentColDef?: any) {
     if (!Array.isArray(nestedData)) {
-      // console.warn("⚠️ Expected array but got:", nestedData);
       return;
     }
     this.nestedRowData = nestedData;
 
-    // ✅ If parent columnDef has nestedHeaders defined, use those
     if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
-      // Pass router from parentColDef if available
       const router = parentColDef.router;
       this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => {
         if (nh.button === true && nh.path) {

@@ -26,6 +26,15 @@
   [button2Tooltip]="'Response'"
   (button2Function)="openViewBidResponseDialog($event)"
 
+  [button3Show]="true"
+  [button3Enable]="enableReleaseButton"
+  [button3Label]="'Release'"
+  [button3Icon]="'pi pi-send'"
+  [button3Tooltip]="'Release selected record'"
+  (button3Function)="release($event)"
+
+  (selectionChange)="onSelectionChange($event)"
+
   [showActionToolbar]="true"
   [showGlobalSearch]="true"
   [showExportButtons]="true"

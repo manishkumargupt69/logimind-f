@@ -75,6 +75,9 @@ export class TripComponent implements OnInit, OnDestroy {
   showView = false;
   showAllocateResource = false;
   viewBidResponse = false;
+  enableReleaseButton= false;
+  selectedRow: any;
+
 
   // ─── Resource Allocation State ────────────────────────────────────────────────
   selectedTrip: any = {};
@@ -1639,6 +1642,43 @@ export class TripComponent implements OnInit, OnDestroy {
       },
       error: (error: any) => {
         this.utilityService.openSnackBar(error?.error?.message || 'Error allocating resources. Please try again.');
+      },
+    });
+  }
+
+
+  onSelectionChange(event: any): void {
+    this.selectedRow = event;
+    if(this.selectedRow?.status?.codeValue === 'Information Received'){
+      this.enableReleaseButton = true;
+    }else{
+      this.enableReleaseButton = false;
+    }
+    this.cdr.detectChanges();
+  }
+
+  release(row: any) {
+    const id = row?.id;
+
+    if (!id) {
+      this.utilityService.openSnackBar('Please select row to Release.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to Release?`,
+      header: 'Release Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.orgService.release(id).subscribe({
+          next: (res: any) => {
+            this.getData(this.lastPayload);
+            this.utilityService.openSnackBar(res.message||'Released successfully!');
+          },
+          error: (err) => {
+            this.utilityService.openSnackBar(err?.error?.message || 'Error releasing. Please try again');
+          }
+        });
       },
     });
   }
