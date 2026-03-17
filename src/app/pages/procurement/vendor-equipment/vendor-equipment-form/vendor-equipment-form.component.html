@@ -1,0 +1,100 @@
+<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+  
+  <div class="card w-full mt-1.5 p-8">    
+    <div class="grid grid-cols-12 gap-4">
+
+      <!-- Equipment Name -->
+      <div class="form-field col-span-3">
+        <label for="equipmentName" class="form-label">Equipment Name <span style="color: red">*</span></label>
+        <input pInputText id="equipmentName" formControlName="equipmentName" [readonly]="isReadOnly"
+          placeholder="Enter equipment name" class="form-input" />
+        <small *ngIf="editForm.get('equipmentName')?.hasError('required') && editForm.get('equipmentName')?.touched"
+          class="p-error">
+          Equipment name is required
+        </small>
+      </div>
+
+      <!-- Equipment Type -->
+      <div class="form-field col-span-3">
+        <label for="equipmentType" class="form-label">Equipment Type <span style="color: red">*</span></label>
+        <input pInputText id="equipmentType" formControlName="equipmentType" [readonly]="isReadOnly"
+          placeholder="Enter equipment type" class="form-input" />
+        <small *ngIf="editForm.get('equipmentType')?.hasError('required') && editForm.get('equipmentType')?.touched"
+          class="p-error">
+          Equipment type is required
+        </small>
+      </div>
+
+      <!-- Make -->
+      <div class="form-field col-span-3">
+        <label for="make" class="form-label">Make</label>
+        <input pInputText id="make" formControlName="make" [readonly]="isReadOnly"
+          placeholder="Enter make" class="form-input" />
+      </div>
+
+      <!-- Model -->
+      <div class="form-field col-span-3">
+        <label for="model" class="form-label">Model</label>
+        <input pInputText id="model" formControlName="model" [readonly]="isReadOnly"
+          placeholder="Enter model" class="form-input" />
+      </div>
+
+      <!-- Serial Number -->
+      <div class="form-field col-span-3">
+        <label for="serialNumber" class="form-label">Serial Number</label>
+        <input pInputText id="serialNumber" formControlName="serialNumber" [readonly]="isReadOnly"
+          placeholder="Enter serial number" class="form-input" />
+      </div>
+
+      <!-- Purchase Date -->
+      <div class="form-field col-span-3">
+        <label for="purchaseDate" class="form-label">Purchase Date</label>
+        <p-datepicker id="purchaseDate" formControlName="purchaseDate" dateFormat="dd-M-yy" 
+          placeholder="Select Purchase Date" class="w-full" [disabled]="isReadOnly" appendTo="body" 
+          [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" 
+          [style]="{ 'width': '100%' }">
+        </p-datepicker>
+      </div>
+
+      <!-- AMC Upto -->
+      <div class="form-field col-span-3">
+        <label for="amcUpto" class="form-label">AMC Upto</label>
+        <p-datepicker id="amcUpto" formControlName="amcUpto" dateFormat="dd-M-yy" 
+          placeholder="Select AMC Upto Date" class="w-full" [disabled]="isReadOnly" appendTo="body" 
+          [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" 
+          [style]="{ 'width': '100%' }">
+        </p-datepicker>
+      </div>
+
+      <!-- Is Active - Checkbox -->
+      <div class="form-field col-span-3">
+        <label for="isActive" class="form-label">Is Active</label>
+        <div class="flex align-items-center mt-2">
+          <p-checkbox 
+            id="isActive" 
+            formControlName="isActive" 
+            [binary]="true"
+            [disabled]="isReadOnly"
+            inputId="isActiveCheckbox">
+          </p-checkbox>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</form>
+
+<!-- Action Buttons -->
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+      class="p-button-primary"></button>
+    <button pButton type="reset" (click)="onReset()" label="Reset" icon="pi pi-refresh"
+      class="p-button-primary"></button>
+  </div>
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" 
+      class="p-button-primary" [disabled]="!editForm.valid"></button>
+  </div>
+</div>

@@ -19,7 +19,6 @@ import { EventComponent } from "./event/event.component";
 import { EventFormComponent } from "./event/event-form/event-form.component";
 import { SubEventFormComponent } from "./event/sub-event-form/sub-event-form.component";
 import { VehicleEventComponent } from "./vehicle-event/vehicle-event.component";
-import { VendorTeamComponent } from "./vendor-team/vendor-team.component";
 
 export const PARTY_ROUTES: Routes = [
     {
@@ -179,10 +178,5 @@ export const PARTY_ROUTES: Routes = [
         data: { breadcrumb: 'Vehicle Event Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'vendor-team-form',
-        data: { breadcrumb: 'Vendor Team Form' },
-        component: VendorTeamComponent
     }
 ]
