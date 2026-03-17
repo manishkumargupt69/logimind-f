@@ -155,19 +155,19 @@ export class VendorComponent implements OnDestroy {
     });
   }
 
-  async openVendorTeamDialog(event: any) {
-    if (!event) {
-      this.utilityService.openSnackBar('Please select a vendor to manage its team.');
-      return;
-    }
-    this.router.navigate(['/master/party/vendor-team-form'], {
-      state: {
-        row: event,
-        returnUrl: this.router.url,
-        options: { showSubmitButton: false }
-      }
-    });
-  }
+  // async openVendorTeamDialog(event: any) {
+  //   if (!event) {
+  //     this.utilityService.openSnackBar('Please select a vendor to manage its team.');
+  //     return;
+  //   }
+  //   this.router.navigate(['/master/party/vendor-team-form'], {
+  //     state: {
+  //       row: event,
+  //       returnUrl: this.router.url,
+  //       options: { showSubmitButton: false }
+  //     }
+  //   });
+  // }
 
   viewData(row: any) {
     if (!row) {

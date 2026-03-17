@@ -13,6 +13,9 @@ import { GsrnFormComponent } from "./gsrn/gsrn-form/gsrn-form.component";
 import { BidrfqResponseComponent } from "./bidrfq-response/bidrfq-response.component";
 import { VendorTeamComponent } from "./vendor-team/vendor-team.component";
 import { BidCompletedComponent } from "./bid-completed/bid-completed.component";
+import { VendorTeamFormComponent } from "./vendor-team-form/vendor-team-form.component";
+import { VendorEquipmentFormComponent } from "./vendor-equipment/vendor-equipment-form/vendor-equipment-form.component";
+import { VendorEquipmentComponent } from "./vendor-equipment/vendor-equipment.component";
 
 export const PROCUREMENT_ROUTES: Routes = [
   {
@@ -92,7 +95,22 @@ export const PROCUREMENT_ROUTES: Routes = [
         path: 'bid-rfq-response',
         data: { breadcrumb: 'Bid RFQ Response' },
         component: BidrfqResponseComponent
-      }
+      },
+      {
+        path: 'vendor-team-form',
+        data: { breadcrumb: 'Teams Form' },
+        component: VendorTeamFormComponent
+       },
+       {
+        path: 'vendor-equipment-form',
+        data: { breadcrumb: 'Equipments Form'},
+        component: VendorEquipmentFormComponent
+       },
+       {
+        path: 'vendorEquipment',
+        data: { breadcrumb: 'Equipments'},
+        component: VendorEquipmentComponent
+       }
     ]
   }
 ]

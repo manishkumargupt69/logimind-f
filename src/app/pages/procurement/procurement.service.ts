@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS } from '@/apiEndPoint';
+import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_EQUIPMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -71,11 +71,6 @@ export class ProcurementService {
   // Po API
   getPo(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${PO_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  
-  getTeam(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${VENDOR_TEAMS_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deletePo(ids: string[]): Observable<{ status: string; data: any }> {
@@ -154,13 +149,13 @@ export class ProcurementService {
 
   detailGsrn(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${GSRN_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
-  } 
+  }
 
   vendorShowInterest(rfqId: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {
     // Use PUT and include environment.baseUrl for consistency
     return this.http.put(`${environment.baseUrl}rfq/VendorShowInterest/${rfqId}`, payload);
   }
-// approval
+  // approval
   getApprovalList(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${APPROVAL_ENDPOINTS.GET_ALL}`, payload);
   }
@@ -170,4 +165,63 @@ export class ProcurementService {
   rejectById(id: string, payload: any): Observable<any> {
     return this.http.put(`${environment.baseUrl}${APPROVAL_ENDPOINTS.REJECT}${id}`, payload);
   }
+
+  // team api 
+  updateTeam(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_TEAMS_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addTeam(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_TEAMS_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  getTeam(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_TEAMS_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteTeam(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${VENDOR_TEAMS_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  // vendor equipment 
+  updateVendorEquipment(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_EQUIPMENT_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addVendorEquipment(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${VENDOR_EQUIPMENT_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  getVendorEquipment(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_EQUIPMENT_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteVendorEquipment(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrl}${VENDOR_EQUIPMENT_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  detailVendorEquipment(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${VENDOR_EQUIPMENT_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+
 }
