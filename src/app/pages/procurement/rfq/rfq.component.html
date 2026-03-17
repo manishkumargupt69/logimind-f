@@ -1,32 +1,11 @@
 <app-master-list
-  [tableKey]="'RFQ'"
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  (add)="addData()"
-  (edit)="editData($event)"
-  (delete)="confirmDelete($event)"
-  (view)="viewData($event)"
-  [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-  (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
-  [showView]="showView"
-  [showAddPo]="showAddPo"
-  [enableAddPo]="enableAddPo"
-  (addPo)="onAddPo()"
-  [moduleName]="moduleName"
-  [componentName]="componentName"
-  (selectionChange)="onSelectionChange($event)">
+  [tableKey]="'RFQ'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
+  (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)" (view)="viewData($event)"
+  [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
+  [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="showEdit"
+  [showDelete]="showDelete" [showView]="showView" [showAddPo]="showAddPo" [enableAddPo]="enableAddPo"
+  (addPo)="onAddPo()" [moduleName]="moduleName" [componentName]="componentName" (selectionChange)="onSelectionChange($event)">
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
@@ -39,28 +18,14 @@
     </div>
 
     <div class="po-rfq-info">
-      <div class="po-rfq-info-item">
-        <span class="po-rfq-label">RFQ No:</span>
-        <span class="po-rfq-value">{{selectedRfq?.rfqNumber}}</span>
-      </div>
-      <div class="po-rfq-info-item">
-        <span class="po-rfq-label">Department:</span>
-        <span class="po-rfq-value">{{selectedRfq?.department?.nameCode}}</span>
-      </div>
-      <div class="po-rfq-info-item">
-        <span class="po-rfq-label">Item Group:</span>
-        <span class="po-rfq-value">{{selectedRfq?.itemGroup?.nameCode}}</span>
-      </div>
-      <div class="po-rfq-info-item">
-        <span class="po-rfq-label">Delivery Location:</span>
-        <span class="po-rfq-value">{{selectedRfq?.deliveryLocation?.nameCode}}</span>
-      </div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">RFQ No:</span> <span class="po-rfq-value">{{selectedRfq?.rfqNumber}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">Department:</span> <span class="po-rfq-value">{{selectedRfq?.department?.nameCode}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">Item Group:</span> <span class="po-rfq-value">{{selectedRfq?.itemGroup?.nameCode}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">Delivery Location:</span> <span class="po-rfq-value">{{selectedRfq?.deliveryLocation?.nameCode}}</span></div>
     </div>
 
-    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.rfqSupplier?.length; else noData">
-      <div class="po-instruction-text">
-        * Please select item(s) first, then select vendor. Vendor selection will be applied to all selected items.
-      </div>
+    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.bidHeader[0]?.bidSuppliers?.length; else noData">
+      <div class="po-instruction-text">* Please select item(s) first, then select vendor for each item.</div>
 
       <div class="po-table-wrapper">
         <table class="po-vendor-table">
@@ -71,10 +36,10 @@
               <th class="po-th-description">Description</th>
               <th class="po-th-qty">Qty</th>
               <th class="po-th-uom">UOM</th>
-              <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
+              <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
                 <th class="po-th-vendor">
-                  <div class="po-vendor-name">{{supplier.vendorName || supplier.vendor?.name || '-'}}</div>
-                  <div class="po-vendor-code">{{supplier.vendorCode || supplier.vendor?.code}}</div>
+                  <div class="po-vendor-name">{{supplier.vendorName || '-'}}</div>
+                  <div class="po-vendor-code">{{supplier.vendorCode}}</div>
                 </th>
               </ng-container>
             </tr>
@@ -82,36 +47,20 @@
           <tbody>
             <tr *ngFor="let item of selectedRfq.rfqItem; let i = index">
               <td class="po-td-checkbox">
-                <input type="checkbox"
-                  class="po-item-checkbox"
-                  [(ngModel)]="selectedItems[item.itemId]"
-                  (change)="onItemCheckboxChange(item)"
-                />
+                <input type="checkbox" class="po-item-checkbox" [(ngModel)]="selectedItems[item.itemId]" (change)="onItemCheckboxChange(item)"/>
               </td>
               <td class="po-td-item-code">{{item.itemCode}}</td>
               <td class="po-td-description">{{item.itemDescription}}</td>
               <td class="po-td-qty">{{item.quantity}}</td>
               <td class="po-td-uom">{{item.uom}}</td>
-              <ng-container *ngFor="let supplier of selectedRfq.rfqSupplier">
+              <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
                 <td class="po-td-vendor">
-                  <div class="po-vendor-info-card">
-                    <span class="po-price-badge">
-                      ₹&nbsp;{{ getSupplierPrice(supplier, item) }}
-                    </span>
-                    <span class="po-rank-badge">
-                      Rank:{{ getSupplierScoreRanking(supplier, item) }}
-                    </span>
-                    <span class="po-rating-badge">
-                      Rating:{{ getSupplierRating(supplier) }}
-                    </span>
+                  <div class="po-vendor-info-card" *ngIf="getSupplierResponseForItem(supplier, item)">
+                    <span class="po-price-badge">₹&nbsp;{{ getSupplierPrice(supplier, item) }}</span>
+                    <span class="po-rank-badge">Rank:{{ getSupplierScoreRanking(supplier, item) }}</span>
+                    <span class="po-rating-badge">Rating:{{ getSupplierRating(supplier) }}</span>
                     <label class="po-vendor-select-label">
-                      <input type="radio"
-                        class="po-vendor-radio"
-                        name="vendorSelect{{i}}"
-                        [value]="supplier"
-                        [(ngModel)]="selectedVendors[item.itemId]"
-                        [disabled]="!selectedItems[item.itemId]"
-                      />
+                      <input type="radio" class="po-vendor-radio" name="vendorSelect{{i}}" [value]="supplier" [(ngModel)]="selectedVendors[item.itemId]" [disabled]="!selectedItems[item.itemId]"/>
                       <span class="po-select-text">Select</span>
                     </label>
                   </div>
@@ -123,10 +72,7 @@
       </div>
     </div>
 
-    <ng-template #noData>
-      <div class="po-no-vendors">No items or suppliers found for this RFQ.</div>
-    </ng-template>
-
+    <ng-template #noData><div class="po-no-vendors">No items or suppliers found.</div></ng-template>
     <div class="po-dialog-actions">
       <button class="po-btn po-btn-cancel" (click)="showPoDialog=false">Cancel</button>
       <button class="po-btn po-btn-save" [disabled]="!isSelectionValid()" (click)="savePoSelection()">Save</button>

@@ -85,12 +85,13 @@ export class VendorPortalComponent {
 
   @Input() responded: boolean = false;
 
+  enableInterestedButton: boolean = false;
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'desc' };
   selectedRows: any[] = [];
   // All data now comes through BIDDING_LIST
-  tableKey = 'BIDDING_LIST';
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -165,6 +166,40 @@ export class VendorPortalComponent {
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+
+
+  interested(row: any) {
+    const bidSupplierId = row?.bidSupplierId;
+
+    if (!bidSupplierId) {
+      this.utilityService.openSnackBar('No Bid Supplier found.');
+      return;
+    }
+
+    const payload={
+      interested: true
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to Interested in this Bid?`,
+      header: 'Interest Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        (this.process_Service['vendorVehicleBiddingShowInterest'] as CallableFunction)(
+      bidSupplierId,
+      payload
+    ).subscribe({
+      next: (res: any) => {
+        this.utilityService.openSnackBar(res?.message || 'Interest submitted successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.utilityService.openSnackBar(err?.error?.message || 'Failed to submit');
+      }
+    });
+      },
+    });
   }
 
   getData(payload: any) {
@@ -244,6 +279,11 @@ export class VendorPortalComponent {
 
   onSelectionChange(selected: any) {
     this.selectedRows = Array.isArray(selected) ? selected : (selected ? [selected] : []);
+    if(this.selectedRows.length === 1 && (this.selectedRows[0].bidStatus === 'Created' || this.selectedRows[0].bidStatus === 'Not Interested')){
+      this.enableInterestedButton = true;
+    }else{
+      this.enableInterestedButton = false;
+    }
   }
 
   onResponse() {

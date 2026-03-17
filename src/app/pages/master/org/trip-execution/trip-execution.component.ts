@@ -98,7 +98,7 @@ export class TripExecutionComponent implements OnInit {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       filters:{
-        status:{codeValue:'Quotation Confirmed'}
+        status:{codeValue:'Trip Execute'}
       },
       include: {
         status: { select: { codeValue: true } },
