@@ -3215,7 +3215,7 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue',
-                preserveParentValue: true
+                removeParentFieldFromPayload: true
               }
             },
             {
@@ -9835,7 +9835,7 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Vendor',
-              showWhen: { field: 'bookForId', value: 'Vendor', matchByLabel: true }
+              showWhen: { field: 'bookForId', value: 'f7058a5b-f4d0-4b47-8b8f-004f1f6ffdc8' }
             },
             {
               name: 'customerId',
@@ -9861,8 +9861,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Customer',
               showWhen: {
                 field: 'bookForId',
-                value: 'Customer',
-                matchByLabel: true
+                value: 'cd79c016-e634-4393-8956-cda6013de777',
               }
             },
             {
@@ -9871,23 +9870,25 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'select',
-                editable: true
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Party selection is required'
+                }
               },
-              placeholder: 'Select Party (optional)',
               options: {
                 type: 'dynamic',
                 endpoint: 'billingParty/search-billingParty',
+                payload: { sortBy: 'name', sortOrder: 'asc' },
                 optionLabel: 'name',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'name',
-                  sortOrder: 'asc'
-                }
+                optionValue: 'id'
               },
+              placeholder: 'Select Party',
               showWhen: {
                 field: 'bookForId',
-                value: 'Party',
-                matchByLabel: true
+                value: 'ae00c535-b896-46d3-9b7d-1177a0753384',
               }
             },
             {
@@ -11859,30 +11860,6 @@ export class MasterFieldConfigService {
               placeholder: 'Select Ownership Type'
             },
             {
-              name: 'vendorId',
-              label: 'label.vendor',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Vendor selection is required'
-                }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'vendor/search-vendor',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Vendor',
-              showWhen: { field: 'ownershipTypeId', value: ['Dedicated', 'Market'], matchByLabel: true } // Show when ownership type is dedicated and market 
-            },
-            {
               name: 'companyId',
               label: 'label.company',
               colClass: 'col-span-3',
@@ -11906,9 +11883,32 @@ export class MasterFieldConfigService {
               placeholder: 'Select Company',
               showWhen: {
                 field: 'ownershipTypeId',
-                value: 'Own',  // Now you can use the label instead of ID
-                matchByLabel: true
-              } // Show when ownership type is own 
+                value: '07917b3f-7b25-494e-b6d6-905ac34a7f83',
+              }
+            },
+             {
+              name: 'vendorId',
+              label: 'label.vendor',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Vendor selection is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vendor/search-vendor',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vendor',
+              showWhen: { field: 'ownershipTypeId', value: ['494349cf-52bd-4b8d-9f6e-4c80c7690ec4', '4d0b67fa-22f9-4a43-9c33-94624b1a770b'], matchByLabel: true } // Show when ownership type is dedicated and market 
             },
             {
               name: 'ownerName',
