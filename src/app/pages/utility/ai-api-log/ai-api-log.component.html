@@ -86,9 +86,9 @@
 
           <div class="log-panel__body">
             <!-- Image Preview if available -->
-            <div class="image-preview" *ngIf="selectedLog.requestBody?.imageUrl">
+            <div class="image-preview" *ngIf="selectedLog.requestBody?.imagePath">
               <div class="image-preview__wrap">
-                <img [src]="selectedLog.requestBody.imageUrl" alt="Request Image" (error)="onImageError($event)" />
+                <img [src]="selectedLog.requestBody.imagePath" alt="Request Image" (error)="onImageError($event)" />
               </div>
               <div class="image-preview__info">
                 <div class="info-row">
@@ -111,7 +111,7 @@
             </div>
 
             <!-- Raw JSON fallback if no image -->
-            <div class="json-block" *ngIf="!selectedLog.requestBody?.imageUrl">
+            <div class="json-block" *ngIf="!selectedLog.requestBody?.imagePath">
               <pre>{{ selectedLog.requestBody | json }}</pre>
             </div>
 
