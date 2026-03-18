@@ -1767,7 +1767,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   onSelectionChange(event: any): void {
     this.selectedRow = event;
-    if(this.selectedRow?.status?.codeValue === 'Information Received'){
+    if(this.selectedRow?.status?.codeValue){
       this.enableReleaseButton = true;
     }else{
       this.enableReleaseButton = false;
