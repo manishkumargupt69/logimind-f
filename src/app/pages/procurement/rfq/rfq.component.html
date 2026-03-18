@@ -25,13 +25,12 @@
     </div>
 
     <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.bidHeader[0]?.bidSuppliers?.length; else noData">
-      <div class="po-instruction-text">* Please select item(s) first, then select vendor for each item.</div>
+      <div class="po-instruction-text">* Select a vendor for each item. Rows with a pre-assigned vendor are locked.</div>
 
       <div class="po-table-wrapper">
         <table class="po-vendor-table">
           <thead>
             <tr>
-              <th class="po-th-checkbox"></th>
               <th class="po-th-item-code">Item Code</th>
               <th class="po-th-description">Description</th>
               <th class="po-th-qty">Qty</th>
@@ -45,11 +44,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of selectedRfq.rfqItem; let i = index">
-              <td class="po-td-checkbox">
-                <input type="checkbox" class="po-item-checkbox" [(ngModel)]="selectedItems[item.itemId]" (change)="onItemCheckboxChange(item)"/>
+            <tr *ngFor="let item of selectedRfq.rfqItem; let i = index"
+                [class.po-row-locked]="isPrefillItem(item.itemId)">
+              <td class="po-td-item-code">
+                <span class="po-lock-icon" *ngIf="isPrefillItem(item.itemId)" title="Vendor pre-assigned">
+                  <i class="pi pi-lock"></i>
+                </span>
+                {{item.itemCode}}
               </td>
-              <td class="po-td-item-code">{{item.itemCode}}</td>
               <td class="po-td-description">{{item.itemDescription}}</td>
               <td class="po-td-qty">{{item.quantity}}</td>
               <td class="po-td-uom">{{item.uom}}</td>
@@ -59,9 +61,19 @@
                     <span class="po-price-badge">₹&nbsp;{{ getSupplierPrice(supplier, item) }}</span>
                     <span class="po-rank-badge">Rank:{{ getSupplierScoreRanking(supplier, item) }}</span>
                     <span class="po-rating-badge">Rating:{{ getSupplierRating(supplier) }}</span>
-                    <label class="po-vendor-select-label">
-                      <input type="radio" class="po-vendor-radio" name="vendorSelect{{i}}" [value]="supplier" [(ngModel)]="selectedVendors[item.itemId]" [disabled]="!selectedItems[item.itemId]"/>
-                      <span class="po-select-text">Select</span>
+                    <label class="po-vendor-select-label"
+                           [class.po-vendor-select-locked]="isPrefillItem(item.itemId)">
+                      <input
+                        type="radio"
+                        class="po-vendor-radio"
+                        [name]="'vendorSelect' + i"
+                        [value]="supplier"
+                        [(ngModel)]="selectedVendors[item.itemId]"
+                        [disabled]="isPrefillItem(item.itemId)"
+                      />
+                      <span class="po-select-text">
+                        {{ isPrefillItem(item.itemId) ? 'Assigned' : 'Select' }}
+                      </span>
                     </label>
                   </div>
                 </td>
