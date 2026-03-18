@@ -159,7 +159,8 @@ export class RfqComponent implements OnInit, OnDestroy {
         unitRate: item.quantity ? Number((amt / item.quantity).toFixed(2)) : 0,
         amountWithoutTax: amt, taxRate: tax, igst, cgst, sgst,
         totalAmount: (amt + igst + cgst + sgst),
-        hsnCode: item?.item?.hsnSacCode?.hsnSacCode || ''
+        hsnCode: item?.item?.hsnSacCode?.hsnSacCode || '',
+        itemSubGroupId: item?.itemSubGroupId || ''
       };
     });
 
