@@ -604,10 +604,39 @@ export class VendorPortalComponent {
     this.cdr.detectChanges();
   }
 
+  /**
+   * Returns true when the bid's lastResponseDate deadline has fully passed,
+   * comparing both date AND time against the current local datetime.
+   *
+   * Handles three common API formats:
+   *  • ISO with time  : "2025-03-18T17:30:00.000Z"  → parsed as-is by Date()
+   *  • ISO date-only  : "2025-03-18"                 → treated as end-of-day
+   *                     (23:59:59) in LOCAL timezone so the full day is valid
+   *  • Anything else  : delegated to Date() constructor; invalid = not expired
+   */
   showlastResponseDateError(): boolean {
-    const lastResponseDate = this.detailedResponse?.lastResponseDate;
-    if (!lastResponseDate) return false;
-    return new Date() > new Date(lastResponseDate);
+    const raw: string | null | undefined = this.detailedResponse?.lastResponseDate;
+    if (!raw) return false;
+
+    let deadline: Date;
+
+    // Pure date string (YYYY-MM-DD) — no time component provided by the API.
+    // Treat the entire calendar day as valid → expire at end of that day.
+    const dateOnlyPattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (dateOnlyPattern.test(raw.trim())) {
+      const [year, month, day] = raw.trim().split('-').map(Number);
+      // End-of-day in LOCAL time: 23:59:59.999
+      deadline = new Date(year, month - 1, day, 23, 59, 59, 999);
+    } else {
+      // Full ISO string or any other format — let Date() parse it.
+      deadline = new Date(raw);
+    }
+
+    // Guard: if parsing produced an invalid date, treat as not expired
+    if (isNaN(deadline.getTime())) return false;
+
+    // Compare current local time against the resolved deadline
+    return new Date() > deadline;
   }
 
   getScoreRanking(row: any): void {

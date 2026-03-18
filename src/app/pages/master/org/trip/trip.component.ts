@@ -79,6 +79,19 @@ export class TripComponent implements OnInit, OnDestroy {
   selectedRow: any;
 
 
+  showViewTripDialog = false;
+  viewTripData: any = null;
+  viewTripBidData: any = null;
+  viewTripBidLoading = false;
+  viewTripBidError: string | null = null;
+ 
+  // Info Detail Popup (nested handler / equipment detail)
+  showInfoDetailPopup = false;
+  infoDetailType: 'handler' | 'equipment' = 'handler';
+  infoDetailItems: any[] = [];
+  infoDetailVendorName = '';
+
+
   // ─── Resource Allocation State ────────────────────────────────────────────────
   selectedTrip: any = {};
   resourceAllocationForm!: FormGroup;
@@ -690,18 +703,123 @@ export class TripComponent implements OnInit, OnDestroy {
 
   viewData(row: any): void {
     if (!row) {
-      this.orgService.getTrip(this.buildPayload()).subscribe((response) => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+      this.utilityService.openSnackBar('Please select a row to view.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/operations/transport-job-planning'], {
-      info: { master: 'trip', initialValue: selected, returnUrl: this.router.url, viewOnly: true },
-    });
+    this.openViewTripDialog(selected);
   }
 
+  openViewTripDialog(trip: any): void {
+    this.viewTripData = trip;
+    this.viewTripBidData = null;
+    this.viewTripBidError = null;
+    this.viewTripBidLoading = false;
+    this.showViewTripDialog = true;
+    this.loadViewBidSummary(trip?.id);
+  }
+ 
+  closeViewTripDialog(): void {
+    this.showViewTripDialog = false;
+    this.viewTripData = null;
+    this.viewTripBidData = null;
+    this.viewTripBidError = null;
+    this.viewTripBidLoading = false;
+  }
+ 
+  loadViewBidSummary(tripId: string): void {
+    if (!tripId) {
+      // No trip id — skip API, fallback will render from row data
+      return;
+    }
+    this.viewTripBidLoading = true;
+    this.viewTripBidError = null;
+ 
+    const endpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
+    this.commonFunctionService.putApi(endpoint, {}).subscribe({
+      next: (res: any) => {
+        this.viewTripBidLoading = false;
+        this.viewTripBidData = res?.data || null;
+        // viewTripBidData === null → fallback panels render from viewTripData
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        // On API error silently fall through to fallback — don't block view
+        this.viewTripBidLoading = false;
+        this.viewTripBidData = null;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+ 
+  // ── Info Detail Popup ────────────────────────────────────────────────────────
+ 
+  openInfoDetail(type: 'handler' | 'equipment', items: any[], vendorName: string): void {
+    this.infoDetailType = type;
+    this.infoDetailItems = items || [];
+    this.infoDetailVendorName = vendorName;
+    this.showInfoDetailPopup = true;
+  }
+ 
+  closeInfoDetail(): void {
+    this.showInfoDetailPopup = false;
+    this.infoDetailItems = [];
+    this.infoDetailVendorName = '';
+  }
+ 
+  // ── Fallback tab count helpers ────────────────────────────────────────────────
+ 
+  getTotalHandlerDetails(trip: any): number {
+    if (!trip?.tripHandlers?.length) return 0;
+    return trip.tripHandlers.reduce(
+      (acc: number, h: any) => acc + (h.tripHandlerDetails?.length || 0), 0
+    );
+  }
+ 
+  getTotalEquipmentDetails(trip: any): number {
+    if (!trip?.tripEquipments?.length) return 0;
+    return trip.tripEquipments.reduce(
+      (acc: number, e: any) => acc + (e.tripEquipmentDetails?.length || 0), 0
+    );
+  }
+ 
+  // ── View-mode Bid Helpers ────────────────────────────────────────────────────
+ 
+  /** Vendors who responded with a non-null response and are interested */
+  getViewRespondedCount(vendors: any[]): number {
+    return (vendors || []).filter(
+      (v) => v.interested === true && v.response !== null
+    ).length;
+  }
+ 
+  /** Vendors who declined or have no response */
+  getViewDeclinedCount(vendors: any[]): number {
+    return (vendors || []).filter(
+      (v) => !v.interested || v.response === null
+    ).length;
+  }
+ 
+  /**
+   * For the matrix table: unique vendors who responded to at least one detail row.
+   */
+  getViewRespondingVendors(details: any[]): any[] {
+    const vendorMap = new Map<string, any>();
+    (details || []).forEach((detail) => {
+      (detail.vendors || []).forEach((v: any) => {
+        if (v.interested === true && v.response !== null && !vendorMap.has(v.vendorId)) {
+          vendorMap.set(v.vendorId, v);
+        }
+      });
+    });
+    return Array.from(vendorMap.values());
+  }
+ 
+  /** Resolve a vendor's data for a specific detail row */
+  getViewVendorForDetail(detail: any, vendorId: string): any {
+    return (detail.vendors || []).find((v: any) => v.vendorId === vendorId) || null;
+  }
+
+  
   async addData(): Promise<void> {
     this.router.navigate(['/operations/transport-job-planning'], {
       info: { master: 'trip', initialValue: {}, returnUrl: this.router.url },

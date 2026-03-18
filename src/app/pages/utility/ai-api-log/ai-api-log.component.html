@@ -1,0 +1,197 @@
+<app-master-list
+  [tableKey]="'AI-API-LOG'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
+  (view)="viewData($event)" [rowSelection]="'single'"
+  [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
+  [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="false" [showEdit]="false"
+  [showDelete]="false" [showView]="true"
+  [moduleName]="moduleName" [componentName]="componentName">
+</app-master-list>
+
+<p-confirmDialog></p-confirmDialog>
+
+<!-- View Dialog -->
+<p-dialog
+  [(visible)]="viewDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [style]="{height: '95vw', width: '95vw'}"
+  styleClass="api-log-dialog"
+  (onHide)="onDialogHide()">
+
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <div class="dialog-header__icon">
+        <i class="pi pi-file-edit"></i>
+      </div>
+      <div class="dialog-header__content">
+        <h3 class="dialog-header__title">API Log Detail</h3>
+        <span class="dialog-header__subtitle">{{ selectedLog?.apiName }}</span>
+      </div>
+      <span
+        class="dialog-header__badge"
+        [ngClass]="{
+          'badge--success': selectedLog?.status === 'SUCCESS',
+          'badge--error': selectedLog?.status === 'FAILED',
+          'badge--pending': selectedLog?.status === 'PENDING'
+        }">
+        <i class="pi" [ngClass]="{'pi-check-circle': selectedLog?.status === 'SUCCESS', 'pi-times-circle': selectedLog?.status === 'FAILED'}"></i>
+        {{ selectedLog?.status }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="content">
+    <div class="log-detail" *ngIf="selectedLog; else loadingTpl">
+
+      <!-- Meta Info Row -->
+      <div class="log-detail__meta">
+        <div class="meta-chip">
+          <i class="pi pi-hashtag"></i>
+          <span class="meta-chip__label">ID</span>
+          <span class="meta-chip__value" [title]="selectedLog.id">{{ selectedLog.id | slice:0:18 }}...</span>
+        </div>
+        <div class="meta-chip">
+          <i class="pi pi-users"></i>
+          <span class="meta-chip__label">Client ID</span>
+          <span class="meta-chip__value">{{ selectedLog.clientId }}</span>
+        </div>
+        <div class="meta-chip">
+          <i class="pi pi-tag"></i>
+          <span class="meta-chip__label">Context</span>
+          <span class="meta-chip__value">{{ selectedLog.contextType }}</span>
+        </div>
+        <div class="meta-chip">
+          <i class="pi pi-calendar"></i>
+          <span class="meta-chip__label">Created</span>
+          <span class="meta-chip__value">{{ selectedLog.createdAt }}</span>
+        </div>
+      </div>
+
+      <div class="log-detail__panels">
+
+        <!-- Request Panel -->
+        <div class="log-panel log-panel--request">
+          <div class="log-panel__header">
+            <div class="log-panel__header-left">
+              <span class="log-panel__dot log-panel__dot--request"></span>
+              <span class="log-panel__title">Request Payload</span>
+            </div>
+            <button class="copy-btn" (click)="copyToClipboard(selectedLog.requestBody)" pTooltip="Copy JSON" tooltipPosition="top">
+              <i class="pi pi-copy"></i>
+            </button>
+          </div>
+
+          <div class="log-panel__body">
+            <!-- Image Preview if available -->
+            <div class="image-preview" *ngIf="selectedLog.requestBody?.imageUrl">
+              <div class="image-preview__wrap">
+                <img [src]="selectedLog.requestBody.imageUrl" alt="Request Image" (error)="onImageError($event)" />
+              </div>
+              <div class="image-preview__info">
+                <div class="info-row">
+                  <span class="info-row__label"><i class="pi pi-file"></i> File Name</span>
+                  <span class="info-row__value">{{ selectedLog.requestBody.fileName }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-row__label"><i class="pi pi-database"></i> File Size</span>
+                  <span class="info-row__value">{{ formatFileSize(selectedLog.requestBody.fileSize) }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-row__label"><i class="pi pi-image"></i> MIME Type</span>
+                  <span class="info-row__value">{{ selectedLog.requestBody.mimeType }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-row__label"><i class="pi pi-bolt"></i> Mode</span>
+                  <span class="info-row__value mode-badge">{{ selectedLog.requestBody.mode }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Raw JSON fallback if no image -->
+            <div class="json-block" *ngIf="!selectedLog.requestBody?.imageUrl">
+              <pre>{{ selectedLog.requestBody | json }}</pre>
+            </div>
+
+            <!-- Image Path -->
+            <div class="info-row info-row--full" *ngIf="selectedLog.requestBody?.imagePath">
+              <span class="info-row__label"><i class="pi pi-folder"></i> Image Path</span>
+              <span class="info-row__value info-row__value--path">{{ selectedLog.requestBody.imagePath }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Response Panel -->
+        <div class="log-panel log-panel--response">
+          <div class="log-panel__header">
+            <div class="log-panel__header-left">
+              <span class="log-panel__dot log-panel__dot--response"></span>
+              <span class="log-panel__title">Response Payload</span>
+            </div>
+            <div class="log-panel__header-right">
+              <span class="status-code"
+                [ngClass]="{'status-code--ok': selectedLog.responseBody?.status?.code === 200, 'status-code--err': selectedLog.responseBody?.status?.code !== 200}">
+                {{ selectedLog.responseBody?.status?.code }}
+              </span>
+              <button class="copy-btn" (click)="copyToClipboard(selectedLog.responseBody)" pTooltip="Copy JSON" tooltipPosition="top">
+                <i class="pi pi-copy"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="log-panel__body">
+            <div class="response-message">
+              <i class="pi pi-info-circle"></i>
+              {{ selectedLog.responseBody?.message }}
+            </div>
+
+            <!-- Response Data Fields -->
+            <div class="response-data" *ngIf="selectedLog.responseBody?.data">
+              <div class="info-row" *ngFor="let item of getResponseEntries(selectedLog.responseBody.data)">
+                <span class="info-row__label">
+                  <i class="pi pi-key"></i> {{ item.key | titlecase | underscoreToSpace }}
+                </span>
+                <span class="info-row__value info-row__value--highlight">{{ item.value }}</span>
+              </div>
+            </div>
+
+            <!-- Error Message if any -->
+            <div class="error-block" *ngIf="selectedLog.errorMessage">
+              <i class="pi pi-exclamation-triangle"></i>
+              <span>{{ selectedLog.errorMessage }}</span>
+            </div>
+
+            <!-- Full JSON -->
+            <div class="json-block json-block--collapsed">
+              <div class="json-block__toggle" (click)="toggleRawJson()">
+                <i class="pi" [ngClass]="showRawJson ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <span>{{ showRawJson ? 'Hide' : 'Show' }} Raw JSON</span>
+              </div>
+              <pre *ngIf="showRawJson">{{ selectedLog.responseBody | json }}</pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <ng-template #loadingTpl>
+      <div class="dialog-loading">
+        <p-progressSpinner strokeWidth="3" styleClass="w-4rem h-4rem"></p-progressSpinner>
+        <span>Loading log details...</span>
+      </div>
+    </ng-template>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <span class="dialog-footer__id" *ngIf="selectedLog?.id">
+        <i class="pi pi-info-circle"></i> Full ID: {{ selectedLog.id }}
+      </span>
+      <button pButton label="Close" icon="pi pi-times" class="p-button-outlined p-button-secondary" (click)="viewDialogVisible = false"></button>
+    </div>
+  </ng-template>
+
+</p-dialog>
