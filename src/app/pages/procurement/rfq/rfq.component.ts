@@ -52,7 +52,9 @@ export class RfqComponent implements OnInit, OnDestroy {
   selectedRfq: any = null;
   showPoDialog = false;
   selectedVendors: { [itemId: string]: any } = {};
-  selectedItems: { [itemId: string]: boolean } = {};
+
+  /** Tracks item IDs that were prefilled from rfqItem.vendorId — those rows are readonly */
+  prefillItemIds: Set<string> = new Set();
 
   gridOptions = { rowSelection: { mode: 'multiRow', checkboxes: true, headerCheckbox: true } };
   exportFn = (payload: any) => this.process_Service.getRfq(this.buildPayload(payload));
@@ -100,38 +102,47 @@ export class RfqComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('Please select one row.');
       return;
     }
-    const rfq = this.rowData.find(rfq => rfq.id === this.selectedRows[0]?.id) || null;
+    const rfq = this.rowData.find(r => r.id === this.selectedRows[0]?.id) || null;
     if (rfq) {
-      // Only reset selections if a different RFQ is opened; preserve prefill for same RFQ
-      if (this.selectedRfq?.id !== rfq.id) {
-        this.selectedVendors = {};
-        this.selectedItems = {};
-        rfq.rfqItem.forEach((item: any) => this.selectedItems[item.itemId] = false);
-      }
+      this.selectedVendors = {};
+      this.prefillItemIds = new Set();
+
+      // Prefill vendor selection from rfqItem.vendorId
+      const suppliers: any[] = rfq.bidHeader?.[0]?.bidSuppliers || [];
+      rfq.rfqItem?.forEach((item: any) => {
+        if (item.vendorId) {
+          const matched = suppliers.find((s: any) => s.vendorId === item.vendorId);
+          if (matched) {
+            this.selectedVendors[item.itemId] = matched;
+            this.prefillItemIds.add(item.itemId);  // mark as readonly
+          }
+        }
+      });
+
       this.selectedRfq = rfq;
       this.showPoDialog = true;
     }
   }
 
-  onItemCheckboxChange(item: any) {
-    if (!this.selectedItems[item.itemId]) {
-      delete this.selectedVendors[item.itemId];
-    }
+  /** Returns true if the item row was prefilled and should be readonly */
+  isPrefillItem(itemId: string): boolean {
+    return this.prefillItemIds.has(itemId);
   }
 
-  isSelectionValid() {
-    const checkedItems = this.selectedRfq?.rfqItem?.filter((item: any) => this.selectedItems[item.itemId]);
-    if (!checkedItems || checkedItems.length === 0) return false;
-    return checkedItems.every((item: any) => !!this.selectedVendors[item.itemId]);
+  /** All items must have a vendor selected to enable Save */
+  isSelectionValid(): boolean {
+    const items = this.selectedRfq?.rfqItem;
+    if (!items || items.length === 0) return false;
+    return items.every((item: any) => !!this.selectedVendors[item.itemId]);
   }
 
   savePoSelection() {
-    const checkedItems = this.selectedRfq.rfqItem.filter((item: any) => this.selectedItems[item.itemId]);
+    const allItems: any[] = this.selectedRfq.rfqItem;
     const selectBranchId = localStorage.getItem('selectBranchId');
     const deliveryLocationId = this.selectedRfq?.deliveryLocationId || '';
 
     let poAmount = 0;
-    const PODetails = checkedItems.map((item: any, idx: number) => {
+    const PODetails = allItems.map((item: any, idx: number) => {
       const supplier = this.selectedVendors[item.itemId];
       const resp = supplier.bidSupplierResponses?.find((r: any) => r.itemId === item.itemId);
 
@@ -159,7 +170,8 @@ export class RfqComponent implements OnInit, OnDestroy {
         unitRate: item.quantity ? Number((amt / item.quantity).toFixed(2)) : 0,
         amountWithoutTax: amt, taxRate: tax, igst, cgst, sgst,
         totalAmount: (amt + igst + cgst + sgst),
-        hsnCode: item?.item?.hsnSacCode?.hsnSacCode || ''
+        hsnCode: item?.item?.hsnSacCode?.hsnSacCode || '',
+        itemSubGroupId: item?.itemSubGroupId || ''
       };
     });
 
@@ -168,14 +180,15 @@ export class RfqComponent implements OnInit, OnDestroy {
       branchId: deliveryLocationId,
       rfqId: this.selectedRfq.id,
       itemGroupId: this.selectedRfq.itemGroupId,
-      poAmount: poAmount,
-      itemNatureId: checkedItems[0]?.item?.goodsServiceId || '',
+      poAmount,
+      itemNatureId: allItems[0]?.item?.goodsServiceId || '',
       PODetails
     };
 
     this.process_Service.saveVendorResponse(payload).subscribe(() => {
       this.showPoDialog = false;
       this.utilityService.openSnackBar('PO Created Successfully');
+      this.getData(this.lastPayload);
     });
   }
 

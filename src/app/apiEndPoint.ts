@@ -27,7 +27,9 @@ export const REGION_ENDPOINTS = {
 
 export const UTILITIES_ENDPOINTS = {
     IMAGE_TO_BANKDETAILS: `bank/extract-bank-details`,
-    IMAGE_TO_LICENSE_PLATE: `vehicle/recognize-license-plate`
+    IMAGE_TO_LICENSE_PLATE: `vehicle/recognize-license-plate`,
+    AI_API_LOGS: `aiApiLog/search-aiApiLog`,
+    AI_API_LOGS_DETAILS: `aiApiLog/details-aiApiLog`
 };
 
 export const COUNTRY_ENDPOINTS = {
