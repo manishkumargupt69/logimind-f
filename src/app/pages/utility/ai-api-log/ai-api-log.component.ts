@@ -55,9 +55,14 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
   gridOptions = { rowSelection: { mode: 'multiRow', checkboxes: true, headerCheckbox: true } };
   exportFn = (payload: any) => this.aiUtilityService.getAiApiLog(this.buildPayload(payload));
 
+  // Main dialog
   viewDialogVisible = false;
   selectedLog: any = null;
   showRawJson = false;
+
+  // Image preview dialog
+  imagePreviewVisible = false;
+  previewImageUrl = '';
 
   constructor(private route: ActivatedRoute) {}
 
@@ -108,11 +113,53 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
     this.showRawJson = false;
   }
 
-  toggleRawJson() { this.showRawJson = !this.showRawJson; }
+  toggleRawJson() {
+    this.showRawJson = !this.showRawJson;
+  }
 
-  getResponseEntries(data: any): { key: string; value: any }[] {
+  // ── Image Preview ────────────────────────────────────────────────
+
+  openImagePreview(url: string) {
+    this.previewImageUrl = url;
+    this.imagePreviewVisible = true;
+  }
+
+  onImagePreviewHide() {
+    this.previewImageUrl = '';
+  }
+
+  async downloadImage(url: string, fileName?: string) {
+    if (!url) return;
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = fileName || 'image';
+      anchor.click();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      // Fallback: open in new tab if fetch fails (e.g. CORS)
+      window.open(url, '_blank');
+    }
+  }
+
+  // ── Generic Helpers ──────────────────────────────────────────────
+
+  getEntries(data: any): { key: string; value: any }[] {
     if (!data || typeof data !== 'object') return [];
     return Object.entries(data).map(([key, value]) => ({ key, value }));
+  }
+
+  isObject(value: any): boolean {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  formatValue(key: string, value: any): string {
+    if (value === null || value === undefined) return '—';
+    if (key.toLowerCase().includes('size') && typeof value === 'number') return this.formatFileSize(value);
+    return String(value);
   }
 
   formatFileSize(bytes: number): string {
@@ -131,5 +178,8 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
     (event.target as HTMLImageElement).src = 'assets/images/image-not-found.png';
   }
 
-  ngOnDestroy() { this.destroy$.next(); this.destroy$.complete(); }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 }

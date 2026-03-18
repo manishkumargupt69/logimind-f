@@ -13,6 +13,7 @@
   (edit)="editData($event)"
   (delete)="confirmDelete($event)"
   (view)="viewData($event)"
+  [rowSelection]="'single'"
 
   [button1Show]="showAllocateResource"
   [button1Label]="'Allocate Resource'"
@@ -94,6 +95,18 @@
           <span class="ra-meta-value">{{ selectedTrip?.startDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
           <span style="color:#cbd5e1; margin:0 3px;">–</span>
           <span class="ra-meta-value">{{ selectedTrip?.endDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
+        </div>
+        <!-- ── NEW: Total Weight ── -->
+        <div class="ra-meta-pill" *ngIf="selectedTrip?.totalWeight">
+          <i class="pi pi-inbox ra-meta-icon"></i>
+          <span class="ra-meta-label">Weight : </span>
+          <span class="ra-meta-value">{{ selectedTrip?.totalWeight }}</span>
+        </div>
+        <!-- ── NEW: Total Volume ── -->
+        <div class="ra-meta-pill" *ngIf="selectedTrip?.totalVolume">
+          <i class="pi pi-database ra-meta-icon"></i>
+          <span class="ra-meta-label">Volume : </span>
+          <span class="ra-meta-value">{{ selectedTrip?.totalVolume }}</span>
         </div>
         <div class="ra-meta-pill" *ngIf="selectedTrip?.status?.codeValue && false">
           <i class="pi pi-info-circle ra-meta-icon"></i>
@@ -834,6 +847,19 @@
       <div class="brd-header__left">
         <span>Bid Response : {{ selectedTrip?.tripNumber || 'N/A' }}</span>
       </div>
+      <!-- ── NEW: Weight & Volume pills beside the section tags ── -->
+      <div class="brd-header__meta" *ngIf="selectedTrip?.totalWeight || selectedTrip?.totalVolume">
+        <div class="brd-meta-pill" *ngIf="selectedTrip?.totalWeight">
+          <i class="pi pi-inbox brd-meta-icon-sm"></i>
+          <span class="brd-meta-label">Weight :</span>
+          <span class="brd-meta-value">{{ selectedTrip?.totalWeight }}</span>
+        </div>
+        <div class="brd-meta-pill" *ngIf="selectedTrip?.totalVolume">
+          <i class="pi pi-database brd-meta-icon-sm"></i>
+          <span class="brd-meta-label">Volume :</span>
+          <span class="brd-meta-value">{{ selectedTrip?.totalVolume }}</span>
+        </div>
+      </div>
       <div class="brd-header__tags" *ngIf="!bidSummaryLoading && bidSummaryData">
         <span class="brd-tag" *ngIf="bidSummaryData.vehicle">
           Vehicle
@@ -1174,9 +1200,9 @@
     </table>
   </div>
 </ng-template>
+
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <!--  VIEW TRIP DIALOG  (styleClass="vtd-dialog")                               -->
-<!--  Paste at the END of trip.component.html — replaces previous version       -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
 <p-dialog
@@ -1236,6 +1262,18 @@
           <span class="vtd-meta-value">{{ viewTripData?.startDate | date:'dd MMM yyyy, HH:mm' }}</span>
           <span style="color:#cbd5e1;margin:0 3px;">–</span>
           <span class="vtd-meta-value">{{ viewTripData?.endDate | date:'dd MMM yyyy, HH:mm' }}</span>
+        </div>
+        <!-- ── NEW: Total Weight ── -->
+        <div class="vtd-meta-pill" *ngIf="viewTripData?.totalWeight">
+          <i class="pi pi-inbox vtd-meta-icon"></i>
+          <span class="vtd-meta-label">Weight :</span>
+          <span class="vtd-meta-value">{{ viewTripData?.totalWeight }}</span>
+        </div>
+        <!-- ── NEW: Total Volume ── -->
+        <div class="vtd-meta-pill" *ngIf="viewTripData?.totalVolume">
+          <i class="pi pi-database vtd-meta-icon"></i>
+          <span class="vtd-meta-label">Volume :</span>
+          <span class="vtd-meta-value">{{ viewTripData?.totalVolume }}</span>
         </div>
         <div class="vtd-meta-pill" *ngIf="viewTripData?.status?.codeValue">
           <i class="pi pi-info-circle vtd-meta-icon"></i>
@@ -1301,6 +1339,12 @@
           <span class="vtd-trip-field__label">Total Capacity</span>
           <span class="vtd-trip-field__value">{{ viewTripData?.totalCapacity }}</span>
         </div>
+        <!-- ── NEW: Total Weight in trip card ── -->
+        <div class="vtd-trip-field" *ngIf="viewTripData?.totalWeight">
+          <span class="vtd-trip-field__label">Total Weight</span>
+          <span class="vtd-trip-field__value">{{ viewTripData?.totalWeight }}</span>
+        </div>
+        <!-- totalVolume was already present; kept in same position for consistency -->
         <div class="vtd-trip-field" *ngIf="viewTripData?.totalVolume">
           <span class="vtd-trip-field__label">Total Volume</span>
           <span class="vtd-trip-field__value">{{ viewTripData?.totalVolume }}</span>

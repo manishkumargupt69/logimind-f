@@ -1221,3 +1221,6 @@
   .vtd-footer          { justify-content: stretch; }
   .vtd-footer .brd-btn { width: 100%; justify-content: center; }
 }
+
+.brd-header__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.brd-meta-icon-sm { font-size: 0.62rem; color: #94a3b8; }
