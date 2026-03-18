@@ -725,3 +725,499 @@
   .brd-footer__actions { justify-content: flex-end; }
   .brd-deadline-notice { font-size: 0.72rem; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   VIEW TRIP DIALOG  (styleClass="vtd-dialog")
+   Append this ENTIRE block to the END of trip.component.scss
+══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Dialog chrome reset ─────────────────────────────────────────────────── */
+.vtd-dialog.p-dialog .p-dialog-header,
+.vtd-dialog .p-dialog-header {
+  padding: 0 !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.vtd-dialog.p-dialog .p-dialog-content,
+.vtd-dialog .p-dialog-content {
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 48px - 52px);
+}
+
+.vtd-dialog.p-dialog .p-dialog-footer,
+.vtd-dialog .p-dialog-footer {
+  padding: 0 !important;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ── Header bar ──────────────────────────────────────────────────────────── */
+.vtd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  width: 100%;
+  min-height: 0;
+}
+
+.vtd-header__left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.vtd-header-icon {
+  font-size: 0.9rem;
+  color: #3b82f6;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 5px;
+  padding: 5px 6px;
+}
+
+.vtd-header-titles { display: flex; flex-direction: column; gap: 1px; }
+.vtd-header-title  { font-size: 0.82rem; font-weight: 700; color: #1e293b; line-height: 1.3; }
+
+.vtd-header__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.vtd-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  font-size: 0.71rem;
+  white-space: nowrap;
+}
+
+.vtd-meta-icon   { font-size: 0.62rem; color: #94a3b8; }
+.vtd-meta-label  { font-size: 0.61rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #9ca3af; }
+.vtd-meta-value  { font-size: 0.74rem; font-weight: 600; color: #374151; }
+.vtd-meta-badge  { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 4px; padding: 1px 5px; font-size: 0.64rem; font-weight: 600; }
+.vtd-status-chip { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; border-radius: 4px; padding: 1px 6px; font-size: 0.69rem; font-weight: 600; }
+
+/* ── Body ────────────────────────────────────────────────────────────────── */
+.vtd-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f8fafc;
+  height: 100%;
+}
+
+.vtd-body p-tabs      { display: flex; flex-direction: column; }
+.vtd-body p-tabpanels { flex: 1; overflow: auto; }
+
+/* ── Trip info card ──────────────────────────────────────────────────────── */
+.vtd-trip-card {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.6rem 0.85rem 0.75rem;
+  flex-shrink: 0;
+}
+
+.vtd-trip-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  margin-bottom: 0.55rem;
+}
+
+.vtd-trip-card__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.5rem 1.2rem;
+}
+
+.vtd-trip-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.vtd-trip-field__label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+.vtd-trip-field__value {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Section divider ─────────────────────────────────────────────────────── */
+.vtd-section-divider {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.vtd-section-divider__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+}
+
+/* ── Loading / error states ──────────────────────────────────────────────── */
+.vtd-state-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 2.5rem 1rem;
+  color: #94a3b8;
+  font-size: 0.81rem;
+}
+.vtd-state-center--error { color: #ef4444; }
+.vtd-state-text          { font-size: 0.81rem; color: #94a3b8; }
+
+/* ── Tab list ────────────────────────────────────────────────────────────── */
+.vtd-tablist {
+  background: linear-gradient(to right, #f8fafc, #f1f5f9) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 0 0.4rem;
+  flex-shrink: 0;
+}
+
+.vtd-tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.vtd-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #475569;
+}
+.brd-count--blue   { background: #dbeafe; color: #1d4ed8; }
+.brd-count--purple { background: #ede9fe; color: #6d28d9; }
+.brd-count--orange { background: #ffedd5; color: #c2410c; }
+
+.vtd-tabpanels {
+  flex: 1;
+  overflow: auto;
+  background: #f8fafc !important;
+  padding: 0.75rem !important;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+.vtd-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0.48rem 0.85rem;
+  background: #f8fafc;
+}
+
+/* ── Helper atoms ────────────────────────────────────────────────────────── */
+.vtd-mono   { font-family: 'Courier New', monospace; color: #2563eb; }
+
+.vtd-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 6px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.vtd-vehicle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+  white-space: nowrap;
+}
+
+.vtd-info-name  { font-weight: 600; color: #1e293b; font-size: 0.74rem; }
+.vtd-info-phone { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; color: #374151; font-family: 'Courier New', monospace; }
+.vtd-info-empty { color: #cbd5e1; font-size: 0.72rem; font-style: italic; }
+
+.vtd-interest-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 20px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.vtd-interest-chip--yes { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.vtd-interest-chip--no  { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+
+.vtd-fallback-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 0.4rem 0;
+  margin-bottom: 0.5rem;
+}
+.vtd-fallback-section-title i { font-size: 0.72rem; color: #64748b; }
+
+.vtd-fallback-ownership-badge {
+  padding: 1px 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 0.25rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   NO-WRAP TABLE — horizontal + vertical scroll, nothing wraps
+══════════════════════════════════════════════════════════════════════════════ */
+.vtd-no-wrap-table {
+  overflow-x: auto;
+  overflow-y: auto;
+  white-space: nowrap;
+}
+
+.vtd-no-wrap-table th,
+.vtd-no-wrap-table td {
+  white-space: nowrap !important;
+}
+
+.vtd-th--nowrap { white-space: nowrap !important; }
+.vtd-td--nowrap {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   VENDOR HEADER COLUMN — same colour as all other th, no blue tint
+══════════════════════════════════════════════════════════════════════════════ */
+.brd-th--vendor {
+  text-align: left;                /* align left like every other header */
+  min-width: 200px;
+  background: #f8fafc;             /* same as thead row background */
+  border-left: 1px solid #e2e8f0 !important;
+  /* inherit the standard th font colour */
+  color: #64748b;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* vendor sub-code line in header */
+.brd-vendor-th-code {
+  font-size: 0.6rem;
+  color: #94a3b8;
+  font-family: 'Courier New', monospace;
+  margin-top: 1px;
+  white-space: nowrap;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ── Vendor name inside the header cell ─────────────────────────────────── */
+.vtd-vendor-th-name {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: #64748b;                  /* identical to every other th */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   RESPONSE CELL — single horizontal line, compact, scrollable
+   rank | price | remarks | [view details btn] | [selected badge]
+   Everything on ONE LINE — no wrapping anywhere inside
+══════════════════════════════════════════════════════════════════════════════ */
+.vtd-td--view { cursor: default; }
+
+/* The td itself — allow horizontal overflow */
+.brd-td--response.vtd-td--view {
+  padding: 0.25rem 0.35rem !important;
+  vertical-align: middle;
+  border-left: 1px solid #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Single-line flex container — all items on one row */
+.vtd-resp-cell {
+  display: inline-flex;
+  flex-direction: row;             /* ← horizontal, not column */
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 340px;                /* cap width; parent td scrolls if needed */
+  vertical-align: middle;
+}
+
+/* Remove the separate "top" sub-container — flatten everything */
+.vtd-resp-cell__top {
+  display: contents;               /* invisible wrapper; children join flex flow */
+}
+
+/* Remarks — truncate with ellipsis if too long */
+.vtd-resp-cell__remarks {
+  font-size: 0.64rem;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 80px;
+  flex-shrink: 1;
+}
+
+/* View Details button — tiny, inline */
+.vtd-info-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s ease;
+  line-height: 1.4;
+}
+.vtd-info-btn:hover { background: #dbeafe; border-color: #93c5fd; }
+.vtd-info-btn i     { font-size: 0.55rem; }
+
+/* Selected badge — also inline */
+.brd-resp-selected-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  color: #16a34a;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   INFO DETAIL POPUP  (styleClass="vtd-info-dialog")
+══════════════════════════════════════════════════════════════════════════════ */
+.vtd-info-dialog.p-dialog .p-dialog-header,
+.vtd-info-dialog .p-dialog-header {
+  padding: 0 !important; background: transparent !important;
+  border-bottom: none !important; box-shadow: none !important;
+}
+.vtd-info-dialog.p-dialog .p-dialog-content,
+.vtd-info-dialog .p-dialog-content { padding: 0 !important; overflow: auto; }
+.vtd-info-dialog.p-dialog .p-dialog-footer,
+.vtd-info-dialog .p-dialog-footer  { padding: 0 !important; border-top: 1px solid #e2e8f0; }
+
+.vtd-info-header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.85rem;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  width: 100%;
+}
+
+.vtd-info-header__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  border-radius: 6px; border: 1px solid transparent;
+  flex-shrink: 0; font-size: 0.82rem;
+}
+.vtd-info-header__text   { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.vtd-info-header__title  { font-size: 0.82rem; font-weight: 700; color: #1e293b; }
+.vtd-info-header__vendor { font-size: 0.69rem; color: #64748b; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtd-info-header__count  { flex-shrink: 0; padding: 2px 8px; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
+
+.vtd-info-body { padding: 0.75rem; background: #f8fafc; min-height: 80px; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .vtd-header          { flex-direction: column; align-items: flex-start; }
+  .vtd-header__meta    { gap: 0.25rem; }
+  .vtd-meta-pill       { font-size: 0.67rem; }
+  .vtd-trip-card__grid { grid-template-columns: repeat(2, 1fr); }
+  .vtd-footer          { justify-content: stretch; }
+  .vtd-footer .brd-btn { width: 100%; justify-content: center; }
+}
