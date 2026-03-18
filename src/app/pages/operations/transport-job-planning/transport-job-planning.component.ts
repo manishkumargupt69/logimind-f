@@ -18,6 +18,7 @@ import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { primeNgModules } from '@/importPrimeNg';
+import {NetworkService} from '@/pages/master/network/network.service';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -81,6 +82,8 @@ export class TransportJobPlanningComponent implements OnInit {
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
+  private networkService = inject(NetworkService);
+
   fromPage: string = '';
   isFilterVisible = signal(false);
 
@@ -474,6 +477,61 @@ export class TransportJobPlanningComponent implements OnInit {
         delete payload.filter;
       }
       this.commonFunctionService.searchDropdown(endpoint, payload)
+        .subscribe((response: any) => {
+          const options = (response?.data?.data || []).map((item: any) => ({
+            label: item.nameCode,
+            value: item.name,
+            id: item.id,
+            data: item
+          }));
+          if(type === 'location'){
+            this.locationOptions = options;
+          }else if(type === 'destination'){
+            this.destinationOptions = options;
+          }else if(type === 'toLocation'){
+            this.toLocationOptions = options;
+          }else{
+            this.toLocationOptions = options;
+            this.destinationOptions = options;
+             this.locationOptions = options;
+          }
+        }, (error: any) => {
+          if(type === 'location'){
+            this.locationOptions = [];
+          }else if(type === 'destination'){
+            this.destinationOptions = [];
+          }else if(type === 'toLocation'){
+            this.toLocationOptions = [];
+          }else{
+            this.toLocationOptions = [];
+            this.destinationOptions = [];
+            this.locationOptions = [];
+          }
+        });
+  }
+
+
+  onNetworkFilter(event: any): void {
+   this.loadNetwork(event?.filter ?? '','toLocation');
+  }
+
+  private loadNetwork(searchTerm: string = '', type: string=''): void {
+      const payload: any = {
+        page: 1,
+        limit: 25,
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+      };
+      if(searchTerm && searchTerm?.length<2){
+        return;
+      }
+      if (searchTerm) {
+        payload.filters = { nameCode: { contains: searchTerm } };
+      }
+      if (payload.filter) {
+        delete payload.filter;
+      }
+      this.networkService.getServiceNetwork(payload)
         .subscribe((response: any) => {
           const options = (response?.data?.data || []).map((item: any) => ({
             label: item.nameCode,
