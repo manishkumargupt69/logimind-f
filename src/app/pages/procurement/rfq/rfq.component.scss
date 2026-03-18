@@ -33,6 +33,16 @@
   tbody tr { height: 65px; }
 }
 
+// Locked / prefilled row styling
+.po-row-locked {
+  background: #f0f7ff !important;
+  td { background: #f0f7ff; }
+}
+
+.po-lock-icon {
+  color: #1976d2; margin-right: 0.35em; font-size: 0.85em; vertical-align: middle;
+}
+
 .po-th-vendor { min-width: 180px; text-align: center; }
 .po-vendor-name { font-weight: 600; margin-bottom: 0.2rem; }
 .po-vendor-code { font-size: 12px; color: #888; }
@@ -51,6 +61,12 @@
   display: flex; align-items: center; cursor: pointer; gap: 0.5em;
   background: #fff; border: 1px solid #e3eafd; padding: 0.2em 0.5em; border-radius: 4px;
   &:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
+}
+
+// Locked label gets a tinted background to visually differentiate
+.po-vendor-select-locked {
+  background: #e8f0fe; border-color: #aac4f5; cursor: not-allowed;
+  .po-select-text { color: #5c85d6; }
 }
 
 .po-vendor-radio { width: 1.4em; height: 1.4em; accent-color: #1976d2; }
