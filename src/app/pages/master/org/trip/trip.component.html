@@ -1796,7 +1796,7 @@
 <ng-template #vtdFallbackVehiclePanel let-trip>
 
   <!-- Own tripsheet -->
-  <ng-container *ngIf="trip?.tripsheet">
+  <ng-container *ngIf="trip?.tripSheet">
     <div class="vtd-fallback-section-title"><i class="pi pi-truck"></i> Vehicle & Driver Assignment</div>
     <div class="brd-table-wrap vtd-no-wrap-table">
       <table class="brd-table">
@@ -1808,8 +1808,8 @@
         <tbody>
           <tr class="brd-table__row" style="cursor:default;">
             <td class="vtd-td--nowrap">{{ trip?.ownershipType || '—' }}</td>
-            <td class="vtd-td--nowrap"><span class="vtd-vehicle-badge"><i class="pi pi-truck" style="font-size:0.55rem;"></i> {{ trip?.tripsheet?.vehicle?.vehicleNumber || '—' }}</span></td>
-            <td class="vtd-td--nowrap">{{ trip?.tripsheet?.driver?.nameCode || '—' }}</td>
+            <td class="vtd-td--nowrap"><span class="vtd-vehicle-badge"><i class="pi pi-truck" style="font-size:0.55rem;"></i> {{ trip?.tripSheet?.vehicle?.vehicleNumber || '—' }}</span></td>
+            <td class="vtd-td--nowrap">{{ trip?.tripSheet?.driver?.nameCode || '—' }}</td>
           </tr>
         </tbody>
       </table>
@@ -1817,7 +1817,7 @@
   </ng-container>
 
   <!-- Market / Dedicated: bid suppliers -->
-  <ng-container *ngIf="!trip?.tripsheet && trip?.bids?.length > 0">
+  <ng-container *ngIf="!trip?.tripSheet && trip?.bids?.length > 0">
     <ng-container *ngFor="let bid of trip.bids">
       <ng-container *ngIf="!bid.tripHandlerId && !bid.tripEquipmentId">
         <div class="brd-meta-row" style="margin-bottom:0.75rem;">
@@ -1860,7 +1860,7 @@
     </ng-container>
   </ng-container>
 
-  <div *ngIf="!trip?.tripsheet && !trip?.bids?.length" class="brd-empty">
+  <div *ngIf="!trip?.tripSheet && !trip?.bids?.length" class="brd-empty">
     <i class="pi pi-truck"></i><span>No vehicle allocation data available.</span>
   </div>
 </ng-template>

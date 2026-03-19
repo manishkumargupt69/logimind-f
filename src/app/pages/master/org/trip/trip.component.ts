@@ -689,7 +689,7 @@ export class TripComponent implements OnInit, OnDestroy {
           where: { tripHandlerId: null, tripEquipmentId: null },
           include: { bidSuppliers: { include: { bidSupplierResponses: true } } },
         },
-        tripsheet: {
+        tripSheet: {
           include: {
             vehicle: { select: { id: true, vehicleNumber: true, vehicleCode: true } },
             driver: { select: { id: true, nameCode: true } },
@@ -1040,20 +1040,20 @@ export class TripComponent implements OnInit, OnDestroy {
       const rootOption = this.ownershipOptions.find((o) => o.label === data.ownershipType);
       this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption?.value);
 
-      if (this.vehicleOwnershipType === 'Own' && data.tripsheet) {
+      if (this.vehicleOwnershipType === 'Own' && data.tripSheet) {
         this.vehicleOptions = [{
-          label: data.tripsheet.vehicle?.vehicleNumber || 'N/A',
-          value: data.tripsheet.vehicleId,
-          data: data.tripsheet,
+          label: data.tripSheet.vehicle?.vehicleNumber || 'N/A',
+          value: data.tripSheet.vehicleId,
+          data: data.tripSheet,
         }];
         this.driverOptions = [{
-          label: data.tripsheet.driver?.nameCode || 'N/A',
-          value: data.tripsheet.driverId,
+          label: data.tripSheet.driver?.nameCode || 'N/A',
+          value: data.tripSheet.driverId,
         }];
         this.resourceAllocationForm.patchValue({
-          vehicleId:    data.tripsheet.vehicleId,
-          driverId:     data.tripsheet.driverId,
-          settlementId: data.tripsheet.id,
+          vehicleId:    data.tripSheet.vehicleId,
+          driverId:     data.tripSheet.driverId,
+          settlementId: data.tripSheet.id,
         });
 
       } else if (this.vehicleOwnershipType === 'Market') {
