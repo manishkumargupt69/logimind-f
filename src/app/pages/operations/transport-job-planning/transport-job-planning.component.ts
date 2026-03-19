@@ -39,6 +39,9 @@ interface bookingJob {
   from: string;
   legBehavior: string;
   jobName: string;
+  routeName: string;
+  routeId: string;
+  routeKm:number;
   packageNumber: string;
   to: string;
   destination: string;
@@ -111,6 +114,7 @@ export class TransportJobPlanningComponent implements OnInit {
   jobNameOptions:any[] = [];
   toLocationOptions: any[] = [];
   destinationOptions: any[] = [];
+  routeOptions: any[] = [];
   ghuOptions: any[] = [];
   brOptions: any[] = [];
   cnOptions: any[] = [];
@@ -125,6 +129,9 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedVehicleType: any = {};
   openBookingDialog: boolean = false;
   selectedBookingRequest: any = null;
+  selectedMode: string = '';
+  selectedFrom: string = '';
+  selectedTo: string = '';
   hubLoadingForm!: FormGroup;
   get totalWeight(): number {
     return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
@@ -246,8 +253,11 @@ export class TransportJobPlanningComponent implements OnInit {
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
       from: [null, [Validators.required]],
+      routeName: [null, [Validators.required]],
+      routeId: [null, [Validators.required]],
+      routeKm: [null, [Validators.required]],
       legBehavior: [null, [Validators.required]],
-      to: [null, [Validators.required]],
+      to: [''],
       destination: [null, [Validators.required]],
       vehicleType: [''],
       startDate: [null, [Validators.required]],
@@ -268,7 +278,6 @@ export class TransportJobPlanningComponent implements OnInit {
   initializeOptions(): void {
     this.loadvehicleType();
     this.loadJobName();
-    this.loadToLocation();
     this.loadGhu();
     this.loadCustomer();
     this.loadConsignorConsignee();
@@ -455,33 +464,86 @@ export class TransportJobPlanningComponent implements OnInit {
     this.loadToLocation(event?.filter ?? '','destination');
   }
 
-  onToLocationFilter(event: any): void {
-   this.loadToLocation(event?.filter ?? '','toLocation');
+  onRouteFilter(event: any): void {
+   this.loadToLocation(event?.filter ?? '','route');
+  }
+
+  onModeChange(event: any): void {
+    this.selectedMode = event.value;
+    this.loadToLocation();
+  }
+
+  onSourceChange(event: any): void {
+    this.selectedFrom = event.value;
+    this.loadToLocation('','route');
+  }
+
+  onDestinationChange(event: any): void {
+    this.selectedTo = event.value;
+    this.loadToLocation('','route');
+  }
+
+  onRouteChange(event: any): void {
+    const selectedRoute = this.routeOptions.find(route => route.value === event.value);
+    this.hubLoadingForm.get('to')?.reset();
+    this.toLocationOptions = [];
+
+    if (selectedRoute) {
+      this.toLocationOptions = selectedRoute.via || [];
+      const allViaValues = this.toLocationOptions.map((v: { via: string }) => v.via);
+      this.hubLoadingForm.patchValue({
+        routeName: selectedRoute.label,
+        routeKm: selectedRoute.data.routeKm,
+        routeId: selectedRoute.value,
+        from: selectedRoute.data.fromGeoName,
+        destination: selectedRoute.data.toGeoName,
+        to: allViaValues
+      });
+    }
+  }
+
+  getViaTos(via: { to: string }[]): { via: string }[] {
+    return [...via].slice(0, -1).map((item) => ({ via: item.to }));
   }
 
   private loadToLocation(searchTerm: string = '', type: string=''): void {
-      const endpoint = environment.baseUrl + SHIP_POINT_ENDPOINTS.GET_ALL;
       const payload: any = {
         page: 1,
         limit: 25,
-        sortBy: 'nameCode',
+        "filters": {
+          "transportMode": {
+            "codeValue": this.selectedMode||''
+          }
+        },
+        include:{
+          via:true
+        },
+        sortBy: 'name',
         sortOrder: 'asc',
       };
       if(searchTerm && searchTerm?.length<2){
         return;
       }
       if (searchTerm) {
-        payload.filters = { nameCode: { contains: searchTerm } };
+        payload.filters = {...payload.filters, name: { contains: searchTerm } };
+      }
+      if(this.selectedFrom){
+        payload.filters = {...payload.filters, fromGeoName: { equals: this.selectedFrom } };
+      }
+      if(this.selectedTo){
+        payload.filters = {...payload.filters, toGeoName: { equals: this.selectedTo } };
       }
       if (payload.filter) {
         delete payload.filter;
       }
-      this.commonFunctionService.searchDropdown(endpoint, payload)
+      this.networkService.getNetworkLeg(payload)
         .subscribe((response: any) => {
           const options = (response?.data?.data || []).map((item: any) => ({
-            label: item.nameCode,
-            value: item.name,
-            id: item.id,
+            label: item.name,
+            value: item.id,
+            from: item.fromGeoName,
+            to: item.toGeoName,
+            via:this.getViaTos(item.via),
             data: item
           }));
           if(type === 'location'){
@@ -489,11 +551,14 @@ export class TransportJobPlanningComponent implements OnInit {
           }else if(type === 'destination'){
             this.destinationOptions = options;
           }else if(type === 'toLocation'){
-            this.toLocationOptions = options;
+            this.toLocationOptions = [];
+          }else if(type === 'route'){
+            this.routeOptions = options;
           }else{
-            this.toLocationOptions = options;
+            this.toLocationOptions = [];
             this.destinationOptions = options;
-             this.locationOptions = options;
+            this.locationOptions = options;
+            this.routeOptions = options;
           }
         }, (error: any) => {
           if(type === 'location'){
@@ -502,65 +567,13 @@ export class TransportJobPlanningComponent implements OnInit {
             this.destinationOptions = [];
           }else if(type === 'toLocation'){
             this.toLocationOptions = [];
+          }else if(type === 'route'){
+            this.routeOptions = [];
           }else{
             this.toLocationOptions = [];
             this.destinationOptions = [];
             this.locationOptions = [];
-          }
-        });
-  }
-
-
-  onNetworkFilter(event: any): void {
-   this.loadNetwork(event?.filter ?? '','toLocation');
-  }
-
-  private loadNetwork(searchTerm: string = '', type: string=''): void {
-      const payload: any = {
-        page: 1,
-        limit: 25,
-        sortBy: 'nameCode',
-        sortOrder: 'asc',
-      };
-      if(searchTerm && searchTerm?.length<2){
-        return;
-      }
-      if (searchTerm) {
-        payload.filters = { nameCode: { contains: searchTerm } };
-      }
-      if (payload.filter) {
-        delete payload.filter;
-      }
-      this.networkService.getServiceNetwork(payload)
-        .subscribe((response: any) => {
-          const options = (response?.data?.data || []).map((item: any) => ({
-            label: item.nameCode,
-            value: item.name,
-            id: item.id,
-            data: item
-          }));
-          if(type === 'location'){
-            this.locationOptions = options;
-          }else if(type === 'destination'){
-            this.destinationOptions = options;
-          }else if(type === 'toLocation'){
-            this.toLocationOptions = options;
-          }else{
-            this.toLocationOptions = options;
-            this.destinationOptions = options;
-             this.locationOptions = options;
-          }
-        }, (error: any) => {
-          if(type === 'location'){
-            this.locationOptions = [];
-          }else if(type === 'destination'){
-            this.destinationOptions = [];
-          }else if(type === 'toLocation'){
-            this.toLocationOptions = [];
-          }else{
-            this.toLocationOptions = [];
-            this.destinationOptions = [];
-            this.locationOptions = [];
+            this.routeOptions = [];
           }
         });
   }
@@ -740,7 +753,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
-    let {mode, vehicleType, from, to, legBehavior, destination, startDate}=this.hubLoadingForm.value;
+    let {mode, vehicleType, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
       this.utilityService.openSnackBar('Please select vehicle type for Road transport mode','Close');
       return;
@@ -749,6 +762,9 @@ export class TransportJobPlanningComponent implements OnInit {
       transportMode:mode,
       vehicleTypeId:vehicleType,
       startDate:startDate,
+      routeId:routeId,
+      routeName:routeName,
+      routeKm:routeKm,
       source:from,
       destination:destination,
       via:to,

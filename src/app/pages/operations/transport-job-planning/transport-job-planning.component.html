@@ -37,7 +37,8 @@
                       formControlName="mode"
                       placeholder="Select Mode"
                       appendTo="body"
-                      (onChange)="hubLoadingForm.get('vehicleType')?.reset()"
+                      (onChange)="hubLoadingForm.get('vehicleType')?.reset(); onModeChange($event);"
+                      [showClear]="true"
                       class="w-full"
                       optionLabel="label"
                       [showClear]="true"
@@ -62,6 +63,8 @@
                       (onChange)="onVehicleTypeChange($event)"
                       optionLabel="label"
                       optionValue="value"
+                      [readonly]="!selectedMode"
+                      [disabled]="!selectedMode"
                       [showClear]="true"
                       [filter]="true"
                       (onFilter)="onVehicleTypeFilter($event)"
@@ -73,24 +76,99 @@
                   </div>
 
                   <div class="form-field">
-                    <label for="from">Location<span class="required">*</span></label>
+                    <label for="from">Source<span class="required">*</span></label>
                     <p-select 
                       id="from" 
                       [options]="locationOptions" 
                       formControlName="from"
+                      placeholder="Select Source"
+                      class="w-full"
+                      appendTo="body"
+                      [readonly]="!selectedMode"
+                      [disabled]="!selectedMode"
+                      [showClear]="true"
+                      (onFilter)="onLocationFilter($event)"
+                      (onChange)="onSourceChange($event)"
+                      [filter]="true"
+                      optionLabel="from"
+                      optionValue="from"
+                      [required]="true"
+                      >
+                    </p-select>
+                    <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
+                      Source is required
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="destination">Destination<span class="required">*</span></label>
+                    <p-select 
+                      id="destination" 
+                      [options]="destinationOptions" 
+                      formControlName="destination"
+                      placeholder="Select Destination"
+                      class="w-full"
+                      appendTo="body"
+                      [readonly]="!selectedMode"
+                      [disabled]="!selectedMode"
+                      (onChange)="onDestinationChange($event)"
+                      optionLabel="to"
+                      optionValue="to"
+                      [showClear]="true"
+                      required="true"
+                      [filter]="true"
+                      (onFilter)="onDestinationFilter($event)"
+                      >
+                    </p-select>
+                    <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
+                      Destination is required
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="routeId">Route<span class="required">*</span></label>
+                    <p-select 
+                      id="routeId" 
+                      [options]="routeOptions" 
+                      formControlName="routeId"
                       placeholder="Select Location"
                       class="w-full"
                       appendTo="body"
                       [showClear]="true"
-                      (onFilter)="onLocationFilter($event)"
+                      [readonly]="!selectedMode"
+                      [disabled]="!selectedMode"
+                      (onFilter)="onRouteFilter($event)"
+                      (onChange)="onRouteChange($event)"
                       [filter]="true"
                       optionLabel="label"
                       optionValue="value"
                       [required]="true"
                       >
                     </p-select>
-                    <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
-                      Location is required
+                    <div class="error-message" *ngIf="hubLoadingForm.get('routeId')?.value===null && hubLoadingForm.get('routeId')?.touched">
+                      Route is required
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="to">Via<span class="required"></span></label>
+                   <p-multiselect 
+                      id="to" 
+                      [options]="toLocationOptions" 
+                      formControlName="to"
+                      appendTo="body"
+                      placeholder="Select Via"
+                      class="w-full"
+                      optionLabel="via"
+                      [readonly]="true"
+                      [disabled]="true"
+                      optionValue="via"
+                      [showClear]="false"
+                      [filter]="true"
+                      (onClick)="selectedMode ? null : $event.stopPropagation()"
+                    ></p-multiselect>
+                    <div class="error-message" *ngIf="hubLoadingForm.get('to')?.invalid && hubLoadingForm.get('to')?.touched">
+                      Via is required
                     </div>
                   </div>
 
@@ -111,46 +189,6 @@
                     </p-multiselect>
                     <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
                       Leg Behaviour is required
-                    </div>
-                  </div>
-
-                  <div class="form-field">
-                    <label for="to">To Location<span class="required">*</span></label>
-                    <p-multiselect 
-                      id="to" 
-                      [options]="toLocationOptions" 
-                      formControlName="to"
-                      appendTo="body"
-                      placeholder="Select To Location(s)"
-                      class="w-full"
-                      [showClear]="true"
-                      [filter]="true"
-                      (onFilter)="onToLocationFilter($event)"
-                    ></p-multiselect>
-                    <div class="error-message" *ngIf="hubLoadingForm.get('to')?.invalid && hubLoadingForm.get('to')?.touched">
-                      To Location is required
-                    </div>
-                  </div>
-
-                  <div class="form-field">
-                    <label for="destination">Destination<span class="required">*</span></label>
-                    <p-select 
-                      id="destination" 
-                      [options]="destinationOptions" 
-                      formControlName="destination"
-                      placeholder="Select Destination"
-                      class="w-full"
-                      appendTo="body"
-                      optionLabel="label"
-                      optionValue="value"
-                      [showClear]="true"
-                      required="true"
-                      [filter]="true"
-                      (onFilter)="onDestinationFilter($event)"
-                      >
-                    </p-select>
-                    <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
-                      Destination is required
                     </div>
                   </div>
 
@@ -313,9 +351,13 @@
         <div>
            <span class="text-gray-500">Total Vol:</span> <span class="text-blue-700">{{ totalVolume || 0 }} CFT</span>
         </div>
+        <div>
+           <span class="text-gray-500">Mode:</span> <span class="text-blue-700">{{ selectedMode }} </span>
+        </div>
+        <div>
+           <span class="text-gray-500">Route Km.:</span> <span class="text-blue-700">{{ hubLoadingForm.value?.routeKm || 0}} Km.</span>
+        </div>
       </div>
-
-      <pre>{{selectedJobs.length|json}}</pre>
 
       <!-- Plan Buttons -->
       <div class="flex gap-2">
