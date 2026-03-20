@@ -1,15 +1,17 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
-import { DatePickerModule } from 'primeng/datepicker';
+import { ChipsModule } from 'primeng/chips';
 import { ProcurementService } from '../../procurement.service';
-import { CheckboxModule } from 'primeng/checkbox';
+import { environment } from '../../../../../environment/environment';
+import { ITEM_ENDPOINTS } from '@/apiEndPoint'; // adjust path as needed
+import { CommonFunctionService } from 'src/app/shared/services/common-function.service'; // adjust path as needed
 
 @Component({
   selector: 'app-vendor-equipment-form',
@@ -20,8 +22,7 @@ import { CheckboxModule } from 'primeng/checkbox';
     InputTextModule,
     ButtonModule,
     DropdownModule,
-    DatePickerModule,
-    CheckboxModule
+    ChipsModule,
   ],
   templateUrl: './vendor-equipment-form.component.html',
   styleUrl: './vendor-equipment-form.component.scss',
@@ -29,98 +30,165 @@ import { CheckboxModule } from 'primeng/checkbox';
 })
 export class VendorEquipmentFormComponent implements OnInit {
   private utilityService = new UtilityService();
-  editForm!: FormGroup;
 
+  editForm!: FormGroup;
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;
   isEditMode = false;
   equipmentId: string | null = null;
 
+  equipmentOptions: { label: string; value: string; data: any }[] = [];
+  selectedQuantity: number | null = null;
+
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private procurementService: ProcurementService
+    private procurementService: ProcurementService,
+    private commonFunctionService: CommonFunctionService,
   ) { }
 
   ngOnInit(): void {
+    this.loadEquipment();
     this.initForm();
 
     const state = window.history.state;
-    if (state && state.row && state.row.id) {
+    if (state?.row?.id) {
       this.isEditMode = true;
       this.equipmentId = state.row.id;
       this.addEditType = 'Update';
       this.getEquipmentDetails(state.row.id);
-    } else {
-      this.addEditType = 'Save';
     }
 
-    if (state && state.viewOnly) {
+    if (state?.viewOnly) {
       this.isReadOnly = true;
       this.editForm.disable({ emitEvent: false });
     }
   }
 
+  // ─── Form ─────────────────────────────────────────────────────────────────
+
   initForm(): void {
     this.editForm = this.fb.group({
-      equipmentName: ['', Validators.required],
-      equipmentType: ['', Validators.required],
-      make: [''],
-      model: [''],
-      serialNumber: [''],
-      purchaseDate: [null],
-      amcUpto: [null],
-      isActive: [true]
+      equipmentId: ['', Validators.required],
+      serials: [[], [Validators.required]],
     });
   }
 
+  // ─── Dropdown ─────────────────────────────────────────────────────────────
+
+  private loadEquipment(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrl + ITEM_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      page: 1,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        itemType: { codeValue: 'Equipment' },
+        serialNumber: true,
+      },
+    };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
+    }
+
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe({
+      next: (response: any) => {
+        const apiOptions = (response?.data?.data ?? []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item,
+        }));
+        const existingIds = new Set(apiOptions.map((o: any) => o.value));
+        const seeded = this.equipmentOptions.filter((o) => !existingIds.has(o.value));
+        this.equipmentOptions = [...seeded, ...apiOptions];
+      },
+      error: () => { },
+    });
+  }
+
+  onEquipmentSearch(event: any): void {
+    this.loadEquipment(event?.filter ?? '');
+  }
+
+  onEquipmentChange(event: any): void {
+    const selected = this.equipmentOptions.find((o) => o.value === event.value);
+    this.selectedQuantity = selected?.data?.quantity ?? null;
+
+    // Re-run serial validation whenever equipment (and thus quantity) changes
+    this.editForm.get('serials')?.updateValueAndValidity();
+  }
+
+  // ─── Chips helpers ────────────────────────────────────────────────────────
+
+  get serialsValue(): string[] {
+    return this.editForm.get('serials')?.value ?? [];
+  }
+
+  onSerialAdd(event: any): void {
+    // Re-validate after a chip is added so the error appears immediately
+    this.editForm.get('serials')?.updateValueAndValidity();
+    this.editForm.get('serials')?.markAsTouched();
+  }
+
+  // ─── Details (edit mode) ──────────────────────────────────────────────────
+
   getEquipmentDetails(id: string): void {
     if (!id) return;
-
-    this.procurementService.detailVendorEquipment(id, {}).subscribe({
+    this.procurementService.detailVendorEquipment(id, { include: { serials: true } }).subscribe({
       next: (res: any) => {
-        const equipmentData = res?.data?.data;
-        if (equipmentData) {
-          this.patchFormWithData(equipmentData);
-        }
+        const data = res?.data?.data;
+        if (data) this.patchFormWithData(data);
       },
-      error: (err: any) => {
-        this.utilityService.openSnackBar(err?.error?.message);
-      }
+      error: (err: any) => this.utilityService.openSnackBar(err?.error?.message),
     });
   }
 
   patchFormWithData(data: any): void {
     if (!data) return;
 
-    this.editForm.patchValue({
-      equipmentName: data.equipmentName || '',
-      equipmentType: data.equipmentType || '',
-      make: data.make || '',
-      model: data.model || '',
-      serialNumber: data.serialNumber || '',
-      purchaseDate: data.purchaseDate ? new Date(data.purchaseDate) : null,
-      amcUpto: data.amcUpto ? new Date(data.amcUpto) : null,
-      isActive: data.isActive !== undefined ? data.isActive : true
-    }, { emitEvent: false });
+    // Seed selected equipment into options so the dropdown shows a label
+    if (data.equipmentId) {
+      const alreadySeeded = this.equipmentOptions.some((o) => o.value === data.equipmentId);
+      if (!alreadySeeded) {
+        this.equipmentOptions = [
+          { label: data.equipment?.nameCode ?? data.equipmentId, value: data.equipmentId, data: data.equipment ?? {} },
+          ...this.equipmentOptions,
+        ];
+      }
+      this.selectedQuantity = data.quantity ?? null;
+    }
 
+    // Serials come as [{id, vendorEquipmentId, serialNumber}, ...] — extract just the serialNumber strings
+    const serialStrings: string[] = Array.isArray(data.serials)
+      ? data.serials.map((s: any) => s.serialNumber).filter(Boolean)
+      : [];
+
+    this.editForm.patchValue(
+      {
+        equipmentId: data.equipmentId ?? '',
+        serials: serialStrings,
+      },
+      { emitEvent: false },
+    );
+
+    this.editForm.get('serials')?.updateValueAndValidity();
     this.editForm.updateValueAndValidity();
   }
 
-  cleanPayload(payload: any): any {
-    return Object.fromEntries(
-      Object.entries(payload).filter(([key, value]) =>
-        value !== null && value !== '' && value !== undefined
-      )
-    );
-  }
+  // ─── Submit ───────────────────────────────────────────────────────────────
 
   onSubmit(): void {
+    this.editForm.markAllAsTouched();
+
     if (!this.editForm.valid) {
       this.utilityService.openSnackBar('Please fill all required fields');
       return;
     }
+
+    const serials: string[] = this.serialsValue;
+
     const loginInfoStr = localStorage.getItem('loginInfo');
     const loginInfo = loginInfoStr ? JSON.parse(loginInfoStr) : null;
     const vendorId = loginInfo?.userData?.userVendor?.[0]?.vendorId;
@@ -130,26 +198,23 @@ export class VendorEquipmentFormComponent implements OnInit {
       return;
     }
 
-    const formValue = this.editForm.value;
-    const payload = this.cleanPayload({
-      ...formValue,
-      vendorId: vendorId
-    });
+    const payload = {
+      vendorId,
+      equipmentId: this.editForm.value.equipmentId,
+      quantity: serials.length,
+      serials,
+    };
+
     const request$ = this.isEditMode && this.equipmentId
       ? this.procurementService.updateVendorEquipment(this.equipmentId, payload)
       : this.procurementService.addVendorEquipment(payload);
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(
-          response?.message
-        );
+        this.utilityService.openSnackBar(response?.message);
         this.router.navigate(['/procurement/vendorEquipment']);
       },
-      error: (err: any) => {
-        const errorMessage = err?.error?.message;
-        this.utilityService.openSnackBar(errorMessage);
-      }
+      error: (err: any) => this.utilityService.openSnackBar(err?.error?.message),
     });
   }
 
@@ -158,8 +223,7 @@ export class VendorEquipmentFormComponent implements OnInit {
   }
 
   onReset(): void {
-    this.editForm.reset({
-      isActive: true
-    });
+    this.editForm.reset({ equipmentId: '', serials: [] });
+    this.selectedQuantity = null;
   }
 }

@@ -42,6 +42,11 @@ export class NetworkService {
   getServiceNetwork(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['GET_ALL']}`, payload);
   }
+
+  getNetworkLeg(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrl}${TRANSPORT_ROUTE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+  
   addServiceNetwork(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrl}${SERVICE_NETWORK_ENDPOINTS['ADD']}`,
