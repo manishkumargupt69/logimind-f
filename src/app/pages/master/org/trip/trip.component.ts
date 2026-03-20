@@ -1784,7 +1784,7 @@ export class TripComponent implements OnInit, OnDestroy {
       let obj: any = {
         ownershipType: this.handlerOwnershipType,
         details: formValue.handlers.map((h: any) => ({
-          id: h.id,
+          // id: h.id,
           employeeId: h.handlerId,
           employeeCode: h.employeeCode,
           contact: h.contact,
@@ -1805,7 +1805,7 @@ export class TripComponent implements OnInit, OnDestroy {
         remarks: formValue.handlerRemarks || '',
         details: formValue.handlers.map((h: any) => ({
           handlerCount: h.handlerCount,
-          id: h.id,
+          // id: h.id,
           roleId: h.roleId,
           askingPrice: h.askingPrice || 0,
           location: h.location,
@@ -1832,7 +1832,7 @@ export class TripComponent implements OnInit, OnDestroy {
       let obj: any = {
         ownershipType: this.equipmentOwnershipType,
         details: formValue.equipments.map((e: any) => ({
-          id: e.id || '',
+          // id: e.id || '',
           ...(this.equipmentOwnershipType === 'Dedicated'
             ? { vendorEquipmentId: e.equipmentId }
             : { equipmentId: e.equipmentId }),
@@ -1854,7 +1854,7 @@ export class TripComponent implements OnInit, OnDestroy {
         remarks: formValue.equipmentRemarks || '',
         details: formValue.equipments.map((e: any) => ({
           equipmentId: e.equipmentId,
-          id: e.id,
+          // id: e.id,
           equipmentCode: e.equipmentCode,
           quantity: e.quantity,
           askingPrice: e.askingPrice || 0,
@@ -1889,7 +1889,7 @@ export class TripComponent implements OnInit, OnDestroy {
       handlers: this.buildHandlersPayload() || [],
       equipments: this.buildEquipmentsPayload() || [],
     };
-    if (this.vehicleOwnershipType === 'Own') payload.tripsheetId = formValue.settlementId;
+    if (this.vehicleOwnershipType === 'Own') payload.tripSheetId = formValue.settlementId;
     if (this.vehicleOwnershipType === 'Dedicated') {
       payload.vehicleSuppliers = {
         driverId: formValue.driverId,
