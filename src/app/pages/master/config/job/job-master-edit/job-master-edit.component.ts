@@ -439,9 +439,9 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 25,
             page: 1,
-            sortBy: "processName", sortOrder: "asc",
-            select: { id: true, parameterName: true, parameterValue: true, processName: true, subProcess: true },
-            filters: { processName: 'Job Master', subProcess: 'Create JobMaster' }
+            sortBy: "module.nameCode", sortOrder: "asc",
+            select: { id: true, parameterName: true, parameterValue: true, module: true, subModule: true },
+            filters: { 'module.nameCode': 'Job Master', 'subModule.nameCode': 'Create JobMaster' }
         };
         if (searchTerm && searchTerm?.length < 2) {
             return;

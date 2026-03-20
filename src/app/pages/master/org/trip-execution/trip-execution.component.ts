@@ -137,7 +137,7 @@ export class TripExecutionComponent implements OnInit {
           where: { tripHandlerId: null, tripEquipmentId: null },
           include: { bidSuppliers: { include: { bidSupplierResponses: true } } },
         },
-        tripsheet: {
+        tripSheet: {
           include: {
             vehicle: { select: { id: true, vehicleNumber: true, vehicleCode: true } },
             driver: { select: { id: true, nameCode: true } },
