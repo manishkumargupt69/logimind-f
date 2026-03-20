@@ -389,17 +389,14 @@
                 </div>
 
                 <!-- ── Own Handlers Table ── -->
+                <!-- ── Own / Dedicated Handlers Table ── -->
                 <div
                   *ngIf="(handlerOwnershipType === 'Own' || handlerOwnershipType === 'Dedicated') && handlers.length > 0"
                   class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Name<span
-                            class="text-red-500">*</span></th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Employee ID<span
-                            class="text-red-500">*</span></th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact<span
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Role<span
                             class="text-red-500">*</span></th>
@@ -409,6 +406,8 @@
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span
                             class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Handler Details<span
+                            class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                       </tr>
                     </thead>
@@ -416,44 +415,30 @@
                       <tr *ngFor="let row of handlers.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
 
-                        <!-- Handler Name -->
+                        <!-- Handler Count -->
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="handlerOptions" formControlName="handlerId" optionLabel="label"
-                            optionValue="value" placeholder="Select Handler" [showClear]="true" [filter]="true"
-                            [appendTo]="'body'" styleClass="w-full min-w-[180px]"
-                            (onChange)="onHandlerChange($event, i)">
-                          </p-dropdown>
+                          <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count"
+                            min="1" step="1"
+                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
                           <div class="text-red-500 text-xs mt-1 leading-tight"
-                            *ngIf="!row.get('handlerId')?.value && row.get('handlerId')?.touched">
-                            Required
+                            *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
+                            Required (min 1)
                           </div>
                         </td>
 
-                        <!-- Employee ID (readonly) -->
+                        <!-- Role (editable) -->
+                        <!-- Role (editable for Own/Dedicated, triggers per-row handler load) -->
+                        <!-- Role (editable, triggers per-row handler load) -->
                         <td class="px-3 py-2">
-                          <input type="text" formControlName="employeeCode" [readOnly]="true" [disabled]="true"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none">
-                        </td>
-
-                        <!-- Contact (readonly) -->
-                        <td class="px-3 py-2">
-                          <input type="tel" formControlName="contact" [readOnly]="true" [disabled]="true"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none">
-                        </td>
-
-                        <!-- Role -->
-                        <td class="px-3 py-2">
-                          <p-dropdown [options]="roleOptions" formControlName="roleId" optionLabel="label"
-                            optionValue="value" placeholder="Select Role"
-                            [showClear]="handlerOwnershipType === 'Market'"
-                            [disabled]="handlerOwnershipType !== 'Market'"
-                            [readonly]="handlerOwnershipType !== 'Market'" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)">
+                          <p-dropdown [options]="roleOptions" [readonly]="readOnly" [disabled]="readOnly"
+                            formControlName="roleId" optionLabel="label" optionValue="value" placeholder="Select Role"
+                            [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)"
+                            (onChange)="onHandlerRowRoleChange($event, i)">
                           </p-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
-                            *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">
-                            Required
-                          </div>
+                            *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">Required</div>
                         </td>
 
                         <!-- Time From -->
@@ -484,8 +469,24 @@
                             [appendTo]="'body'" styleClass="w-full min-w-[160px]">
                           </p-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
-                            *ngIf="!row.get('location')?.value && row.get('location')?.touched">
-                            Required
+                            *ngIf="!row.get('location')?.value && row.get('location')?.touched">Required</div>
+                        </td>
+
+                        <!-- Handler Details button -->
+                        <td class="px-3 py-2 text-center">
+                          <button (click)="openHandlerDetailPopup(i)" type="button"
+                            class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded border transition-colors"
+                            [ngClass]="getHandlerDetails(i).length === 0
+              ? 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'
+              : getHandlerDetails(i).length < (row.get('handlerCount')?.value || 0)
+                ? 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100'
+                : 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'">
+                            <i class="pi pi-users text-xs"></i>
+                            <span>{{ getHandlerDetails(i).length }}/{{ row.get('handlerCount')?.value || 0 }}</span>
+                          </button>
+                          <div class="text-red-500 text-xs mt-1 leading-tight"
+                            *ngIf="getHandlerDetails(i).length === 0 && row.get('handlerCount')?.touched">
+                            Details required
                           </div>
                         </td>
 
@@ -767,6 +768,10 @@
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span
                             class="text-red-500">*</span></th>
+                        <th *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'"
+                          class="px-3 py-2 text-center text-sm font-semibold text-gray-700">
+                          Equipment Details<span class="text-red-500">*</span>
+                        </th>
                         <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
                       </tr>
                     </thead>
@@ -851,6 +856,25 @@
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('location')?.value && row.get('location')?.touched">
                             Required
+                          </div>
+                        </td>
+
+                        <!-- Equipment Details button (Own / Dedicated only) -->
+                        <td *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'"
+                          class="px-3 py-2 text-center">
+                          <button (click)="openEquipmentDetailPopup(i)" type="button"
+                            class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded border transition-colors"
+                            [ngClass]="getEquipmentDetails(i).length === 0
+              ? 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'
+              : getEquipmentDetails(i).length < (row.get('quantity')?.value || 0)
+                ? 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100'
+                : 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'">
+                            <i class="pi pi-cog text-xs"></i>
+                            <span>{{ getEquipmentDetails(i).length }}/{{ row.get('quantity')?.value || 0 }}</span>
+                          </button>
+                          <div class="text-red-500 text-xs mt-1 leading-tight"
+                            *ngIf="getEquipmentDetails(i).length === 0 && row.get('quantity')?.touched">
+                            Details required
                           </div>
                         </td>
 
@@ -1699,6 +1723,264 @@
     <div
       style="display:flex;justify-content:flex-end;padding:0.45rem 0.75rem;background:#f8fafc;border-top:1px solid #e2e8f0;">
       <button class="brd-btn brd-btn--ghost" (click)="closeInfoDetail()"><i class="pi pi-times"></i> Close</button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  Handler Detail Popup  (Own / Dedicated)                                   -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<p-dialog *ngIf="showHandlerDetailPopup" [(visible)]="showHandlerDetailPopup" [modal]="true"
+  [style]="{ width: '700px', 'max-height': '80vh' }" [draggable]="false" [resizable]="false" [baseZIndex]="350"
+  styleClass="vtd-info-dialog" (onHide)="closeHandlerDetailPopup()">
+
+  <ng-template pTemplate="header">
+    <div class="vtd-info-header">
+      <span class="vtd-info-header__icon" style="background:#f5f3ff; border-color:#ddd6fe;">
+        <i class="pi pi-users" style="color:#7c3aed;"></i>
+      </span>
+      <div class="vtd-info-header__text">
+        <span class="vtd-info-header__title">Handler Details</span>
+        <span class="vtd-info-header__vendor">Add up to {{ currentHandlerDetailMax }} handler(s) for this row</span>
+      </div>
+      <span class="vtd-info-header__count"
+        [class.text-green-700]="handlerDetailRowIndex >= 0 && getHandlerDetails(handlerDetailRowIndex).length >= currentHandlerDetailMax"
+        [class.text-orange-600]="handlerDetailRowIndex >= 0 && getHandlerDetails(handlerDetailRowIndex).length < currentHandlerDetailMax">
+        {{ handlerDetailRowIndex >= 0 ? getHandlerDetails(handlerDetailRowIndex).length : 0 }}/{{
+        currentHandlerDetailMax }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="vtd-info-body" *ngIf="handlerDetailRowIndex >= 0">
+
+    <!-- Top bar -->
+    <div class="flex justify-between items-center mb-3">
+      <span class="text-sm text-gray-500">
+        <span *ngIf="getHandlerDetails(handlerDetailRowIndex).length === 0">No handlers added yet.</span>
+        <span
+          *ngIf="getHandlerDetails(handlerDetailRowIndex).length > 0 && getHandlerDetails(handlerDetailRowIndex).length < currentHandlerDetailMax">
+          {{ currentHandlerDetailMax - getHandlerDetails(handlerDetailRowIndex).length }} more slot(s) remaining.
+        </span>
+        <span
+          *ngIf="getHandlerDetails(handlerDetailRowIndex).length >= currentHandlerDetailMax && currentHandlerDetailMax > 0"
+          class="text-green-600 font-semibold">
+          All {{ currentHandlerDetailMax }} handler(s) added.
+        </span>
+      </span>
+      <button
+        *ngIf="!readOnly && handlerDetailRowIndex >= 0 && getHandlerDetails(handlerDetailRowIndex).length < currentHandlerDetailMax"
+        (click)="addHandlerDetail()" type="button"
+        class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
+        <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Handler</span>
+      </button>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="getHandlerDetails(handlerDetailRowIndex).length === 0"
+      class="flex flex-col items-center justify-center py-8 text-gray-400">
+      <i class="pi pi-users text-4xl mb-3"></i>
+      <p class="text-sm">Click "Add Handler" to begin adding handler entries.</p>
+    </div>
+
+    <!-- Details table -->
+    <div *ngIf="getHandlerDetails(handlerDetailRowIndex).length > 0" class="brd-table-wrap">
+      <table class="w-full brd-table">
+        <thead class="bg-purple-50 border-b-2 border-purple-200">
+          <tr>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700" style="width:36px;">#</th>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Name<span
+                class="text-red-500">*</span></th>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Employee ID</th>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact</th>
+            <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let det of getHandlerDetails(handlerDetailRowIndex).controls; let di = index"
+            [formGroup]="getHandlerDetailGroupAt(handlerDetailRowIndex, di)"
+            class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
+
+            <td class="px-3 py-2 text-center text-sm font-semibold text-gray-500">{{ di + 1 }}</td>
+
+            <!-- Handler Name -->
+            <td class="px-3 py-2">
+              <p-dropdown [options]="getHandlerOptionsForRow(handlerDetailRowIndex)" formControlName="handlerId"
+                optionLabel="label" optionValue="value" placeholder="Select Handler" [showClear]="true" [filter]="true"
+                [appendTo]="'body'" styleClass="w-full min-w-[200px]"
+                [emptyMessage]="getHandlerOptionsForRow(handlerDetailRowIndex).length === 0 ? 'Select a role first to load handlers' : 'No handlers found'"
+                (onChange)="onHandlerDetailChange($event, di)">
+              </p-dropdown>
+              <div class="text-red-500 text-xs mt-1 leading-tight"
+                *ngIf="!det.get('handlerId')?.value && det.get('handlerId')?.touched">Required</div>
+            </td>
+
+            <!-- Employee ID (readonly) -->
+            <td class="px-3 py-2">
+              <input type="text" formControlName="employeeCode" [readOnly]="true"
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none min-w-[120px]">
+            </td>
+
+            <!-- Contact (readonly) -->
+            <td class="px-3 py-2">
+              <input type="tel" formControlName="contact" [readOnly]="true"
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50 outline-none min-w-[130px]">
+            </td>
+
+            <!-- Actions -->
+            <td class="px-3 py-2 text-center">
+              <button *ngIf="!readOnly" (click)="removeHandlerDetail(di)" type="button"
+                class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
+                <i class="pi pi-trash text-sm"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="display:flex;justify-content:flex-end;padding:0.45rem 0.75rem;background:#f8fafc;border-top:1px solid #e2e8f0;">
+      <button class="brd-btn brd-btn--primary" (click)="closeHandlerDetailPopup()">
+        <i class="pi pi-check"></i> Done
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  Equipment Detail Popup  (Own / Dedicated)                                 -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<p-dialog *ngIf="showEquipmentDetailPopup" [(visible)]="showEquipmentDetailPopup" [modal]="true"
+  [style]="{ width: '750px', 'max-height': '80vh' }" [draggable]="false" [resizable]="false" [baseZIndex]="350"
+  styleClass="vtd-info-dialog" (onHide)="closeEquipmentDetailPopup()">
+
+  <ng-template pTemplate="header">
+    <div class="vtd-info-header">
+      <span class="vtd-info-header__icon" style="background:#fff7ed; border-color:#fed7aa;">
+        <i class="pi pi-cog" style="color:#ea580c;"></i>
+      </span>
+      <div class="vtd-info-header__text">
+        <span class="vtd-info-header__title">Equipment Details</span>
+        <span class="vtd-info-header__vendor">Add up to {{ currentEquipmentDetailMax }} detail(s) for this row</span>
+      </div>
+      <span class="vtd-info-header__count"
+        [class.text-green-700]="equipmentDetailRowIndex >= 0 && getEquipmentDetails(equipmentDetailRowIndex).length >= currentEquipmentDetailMax"
+        [class.text-orange-600]="equipmentDetailRowIndex >= 0 && getEquipmentDetails(equipmentDetailRowIndex).length < currentEquipmentDetailMax">
+        {{ equipmentDetailRowIndex >= 0 ? getEquipmentDetails(equipmentDetailRowIndex).length : 0 }}/{{
+        currentEquipmentDetailMax }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="vtd-info-body" *ngIf="equipmentDetailRowIndex >= 0">
+
+    <!-- Top bar -->
+    <div class="flex justify-between items-center mb-3">
+      <span class="text-sm text-gray-500">
+        <span *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length === 0">No details added yet.</span>
+        <span
+          *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length > 0 && getEquipmentDetails(equipmentDetailRowIndex).length < currentEquipmentDetailMax">
+          {{ currentEquipmentDetailMax - getEquipmentDetails(equipmentDetailRowIndex).length }} more slot(s) remaining.
+        </span>
+        <span
+          *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length >= currentEquipmentDetailMax && currentEquipmentDetailMax > 0"
+          class="text-green-600 font-semibold">
+          All {{ currentEquipmentDetailMax }} detail(s) added.
+        </span>
+      </span>
+      <button
+        *ngIf="!readOnly && equipmentDetailRowIndex >= 0 && getEquipmentDetails(equipmentDetailRowIndex).length < currentEquipmentDetailMax"
+        (click)="addEquipmentDetail()" type="button"
+        class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm">
+        <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Detail</span>
+      </button>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length === 0"
+      class="flex flex-col items-center justify-center py-8 text-gray-400">
+      <i class="pi pi-cog text-4xl mb-3"></i>
+      <p class="text-sm">Click "Add Detail" to begin adding equipment entries.</p>
+    </div>
+
+    <!-- Details table -->
+    <div *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length > 0" class="brd-table-wrap">
+      <table class="w-full brd-table">
+        <thead class="bg-orange-50 border-b-2 border-orange-200">
+          <tr>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700" style="width:36px;">#</th>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">
+              Serial Number<span class="text-red-500">*</span>
+            </th>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Operator Name</th>
+            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Operator Contact</th>
+            <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let det of getEquipmentDetails(equipmentDetailRowIndex).controls; let di = index"
+            [formGroup]="getEquipmentDetailGroupAt(equipmentDetailRowIndex, di)"
+            class="border-b border-gray-100 hover:bg-orange-50 transition-colors">
+
+            <td class="px-3 py-2 text-center text-sm font-semibold text-gray-500">{{ di + 1 }}</td>
+
+            <!-- Serial Number — dropdown for Own, text input for Dedicated -->
+            <td class="px-3 py-2">
+              <ng-container
+                *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated';">
+                <p-dropdown [options]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex)"
+                  formControlName="serialId" optionLabel="label" optionValue="value" placeholder="Select Serial No."
+                  [showClear]="true" [filter]="true" [appendTo]="'body'" styleClass="w-full min-w-[180px]"
+                  [emptyMessage]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex).length === 0 ? 'No serials found' : 'No results'"
+                  (onChange)="onEquipmentDetailSerialChange($event, di)">
+                </p-dropdown>
+                <!-- Fallback manual input shown below dropdown if no options available -->
+                <input *ngIf="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex).length === 0" type="text"
+                  formControlName="equipmentSrNo" placeholder="Enter serial number manually"
+                  class="w-full mt-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[180px]">
+              </ng-container>
+              <div class="text-red-500 text-xs mt-1 leading-tight"
+                *ngIf="!det.get('equipmentSrNo')?.value && det.get('equipmentSrNo')?.touched">
+                Required
+              </div>
+            </td>
+
+            <!-- Operator Name -->
+            <td class="px-3 py-2">
+              <input type="text" formControlName="operatorName" [readonly]="readOnly" placeholder="Operator name"
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[160px]">
+            </td>
+
+            <!-- Operator Contact -->
+            <td class="px-3 py-2">
+              <input type="text" formControlName="operatorContact" [readonly]="readOnly" placeholder="Contact number"
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[140px]">
+            </td>
+
+            <!-- Actions -->
+            <td class="px-3 py-2 text-center">
+              <button *ngIf="!readOnly" (click)="removeEquipmentDetail(di)" type="button"
+                class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
+                <i class="pi pi-trash text-sm"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="display:flex;justify-content:flex-end;padding:0.45rem 0.75rem;background:#f8fafc;border-top:1px solid #e2e8f0;">
+      <button class="brd-btn brd-btn--primary" (click)="closeEquipmentDetailPopup()">
+        <i class="pi pi-check"></i> Done
+      </button>
     </div>
   </ng-template>
 </p-dialog>

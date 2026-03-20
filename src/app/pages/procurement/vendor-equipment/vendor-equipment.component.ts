@@ -128,7 +128,8 @@ export class VendorEquipmentComponent implements OnInit {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        vendor: { select: { nameCode: true } }
+        vendor: { select: { nameCode: true } },
+        serials:true
       }
     };
   }
