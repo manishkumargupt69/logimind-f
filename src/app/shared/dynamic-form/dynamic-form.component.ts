@@ -408,7 +408,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             parentFilterKey = 'codeType';
           }
           if (field.name === 'moduleName') parentField = null;
-          if(field?.options?.removeParentFieldFromPayload) parentField = null;
+          if (field?.options?.removeParentFieldFromPayload) parentField = null;
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           payload.filters[parentFilterKey] = { equals: parentValue };
@@ -525,7 +525,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
             parentFilterKey = 'codeType';
           }
           if (field.name === 'moduleName') parentField = null;
-          if(field?.options?.removeParentFieldFromPayload) parentField = null;
+          if (field?.options?.removeParentFieldFromPayload) parentField = null;
           payload.filters[parentFilterKey] = { equals: parentValue };
           payload.filters[filterKey] = { contains: searchTerm };
           const optionsConfig = { ...field.options, payload };
@@ -2879,14 +2879,20 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
     return true; // Default: show the field if condition cannot be evaluated
   }
-  
+
   // Resolve optionLabel to optionValue for a given field and label(s) in showWhen condition
   private resolveValueFromLabel(fieldName: string, labelOrLabels: string | string[]): any {
     const key = fieldName;
     const options = this.fieldOptions[key];
 
     if (!options || !Array.isArray(options)) {
-      return labelOrLabels; // Fallback to original value if options not loaded yet
+
+      const currentValue = this.form?.get(fieldName)?.value;
+      if (currentValue) {
+        return currentValue;
+      }
+
+      return labelOrLabels;
     }
 
     // Find the field definition to get optionLabel and optionValue config
