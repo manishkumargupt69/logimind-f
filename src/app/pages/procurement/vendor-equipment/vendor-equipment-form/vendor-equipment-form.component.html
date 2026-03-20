@@ -1,83 +1,35 @@
 <form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
-  
-  <div class="card w-full mt-1.5 p-8">    
+
+  <div class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
 
       <!-- Equipment Name -->
-      <div class="form-field col-span-3">
-        <label for="equipmentName" class="form-label">Equipment Name <span style="color: red">*</span></label>
-        <input pInputText id="equipmentName" formControlName="equipmentName" [readonly]="isReadOnly"
-          placeholder="Enter equipment name" class="form-input" />
-        <small *ngIf="editForm.get('equipmentName')?.hasError('required') && editForm.get('equipmentName')?.touched"
+      <div class="form-field col-span-6">
+        <label for="equipmentId" class="form-label">Equipment Name <span style="color: red">*</span></label>
+        <p-dropdown id="equipmentId" formControlName="equipmentId" [options]="equipmentOptions" optionLabel="label"
+          optionValue="value" placeholder="Select Equipment" [showClear]="true" [filter]="true" [appendTo]="'body'"
+          styleClass="w-full" emptyMessage="No equipment found" emptyFilterMessage="No results match your search"
+          [disabled]="isReadOnly" (onFilter)="onEquipmentSearch($event)" (onChange)="onEquipmentChange($event)">
+        </p-dropdown>
+        <small *ngIf="editForm.get('equipmentId')?.hasError('required') && editForm.get('equipmentId')?.touched"
           class="p-error">
-          Equipment name is required
+          Equipment is required
         </small>
       </div>
 
-      <!-- Equipment Type -->
-      <div class="form-field col-span-3">
-        <label for="equipmentType" class="form-label">Equipment Type <span style="color: red">*</span></label>
-        <input pInputText id="equipmentType" formControlName="equipmentType" [readonly]="isReadOnly"
-          placeholder="Enter equipment type" class="form-input" />
-        <small *ngIf="editForm.get('equipmentType')?.hasError('required') && editForm.get('equipmentType')?.touched"
+      <!-- Serials -->
+      <div class="form-field col-span-6">
+        <label for="serials" class="form-label">
+          Serial Numbers <span style="color: red">*</span>
+        </label>
+        <p-chips id="serials" formControlName="serials" placeholder="Enter serial and press Enter or comma"
+          [disabled]="isReadOnly" [allowDuplicate]="false" separator="," styleClass="w-full"
+          (onAdd)="onSerialAdd($event)">
+        </p-chips>
+        <small *ngIf="editForm.get('serials')?.hasError('required') && editForm.get('serials')?.touched"
           class="p-error">
-          Equipment type is required
+          At least one serial number is required
         </small>
-      </div>
-
-      <!-- Make -->
-      <div class="form-field col-span-3">
-        <label for="make" class="form-label">Make</label>
-        <input pInputText id="make" formControlName="make" [readonly]="isReadOnly"
-          placeholder="Enter make" class="form-input" />
-      </div>
-
-      <!-- Model -->
-      <div class="form-field col-span-3">
-        <label for="model" class="form-label">Model</label>
-        <input pInputText id="model" formControlName="model" [readonly]="isReadOnly"
-          placeholder="Enter model" class="form-input" />
-      </div>
-
-      <!-- Serial Number -->
-      <div class="form-field col-span-3">
-        <label for="serialNumber" class="form-label">Serial Number</label>
-        <input pInputText id="serialNumber" formControlName="serialNumber" [readonly]="isReadOnly"
-          placeholder="Enter serial number" class="form-input" />
-      </div>
-
-      <!-- Purchase Date -->
-      <div class="form-field col-span-3">
-        <label for="purchaseDate" class="form-label">Purchase Date</label>
-        <p-datepicker id="purchaseDate" formControlName="purchaseDate" dateFormat="dd-M-yy" 
-          placeholder="Select Purchase Date" class="w-full" [disabled]="isReadOnly" appendTo="body" 
-          [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" 
-          [style]="{ 'width': '100%' }">
-        </p-datepicker>
-      </div>
-
-      <!-- AMC Upto -->
-      <div class="form-field col-span-3">
-        <label for="amcUpto" class="form-label">AMC Upto</label>
-        <p-datepicker id="amcUpto" formControlName="amcUpto" dateFormat="dd-M-yy" 
-          placeholder="Select AMC Upto Date" class="w-full" [disabled]="isReadOnly" appendTo="body" 
-          [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" 
-          [style]="{ 'width': '100%' }">
-        </p-datepicker>
-      </div>
-
-      <!-- Is Active - Checkbox -->
-      <div class="form-field col-span-3">
-        <label for="isActive" class="form-label">Is Active</label>
-        <div class="flex align-items-center mt-2">
-          <p-checkbox 
-            id="isActive" 
-            formControlName="isActive" 
-            [binary]="true"
-            [disabled]="isReadOnly"
-            inputId="isActiveCheckbox">
-          </p-checkbox>
-        </div>
       </div>
 
     </div>
@@ -94,7 +46,7 @@
       class="p-button-primary"></button>
   </div>
   <div class="flex gap-2">
-    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" 
-      class="p-button-primary" [disabled]="!editForm.valid"></button>
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+      [disabled]="!editForm.valid"></button>
   </div>
 </div>
