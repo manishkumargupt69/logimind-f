@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy, ChangeDetectorRef, Input} from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, ChangeDetectorRef, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -174,14 +174,14 @@ export class VendorPortalComponent {
 
 
   interested(row: any) {
-    const bidSupplierId = row?.bidSupplierId;
+    const bidSupplierId = row?.id;
 
     if (!bidSupplierId) {
       this.utilityService.openSnackBar('No Bid Supplier found.');
       return;
     }
 
-    const payload={
+    const payload = {
       interested: true
     }
 
@@ -191,17 +191,17 @@ export class VendorPortalComponent {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         (this.process_Service['vendorVehicleBiddingShowInterest'] as CallableFunction)(
-      bidSupplierId,
-      payload
-    ).subscribe({
-      next: (res: any) => {
-        this.utilityService.openSnackBar(res?.message || 'Interest submitted successfully');
-        this.getData(this.lastPayload);
-      },
-      error: (err: any) => {
-        this.utilityService.openSnackBar(err?.error?.message || 'Failed to submit');
-      }
-    });
+          bidSupplierId,
+          payload
+        ).subscribe({
+          next: (res: any) => {
+            this.utilityService.openSnackBar(res?.message || 'Interest submitted successfully');
+            this.getData(this.lastPayload);
+          },
+          error: (err: any) => {
+            this.utilityService.openSnackBar(err?.error?.message || 'Failed to submit');
+          }
+        });
       },
     });
   }
@@ -239,18 +239,18 @@ export class VendorPortalComponent {
   }
 
   private resetBiddingState() {
-  this.showBiddingTable = false;
-  this.bidDetailData = null;
-  this.bidType = '';
-  this.detailResponseItems = [];
-  this.vehiclePrice = null;
-  this.vehicleRemarks = '';
-  this.vehicleNumber = '';
-  this.driverName = '';
-  this.driverMobile = '';
-  this.driverCode = '';       // ← added
-  this.resetItemsTable();
-}
+    this.showBiddingTable = false;
+    this.bidDetailData = null;
+    this.bidType = '';
+    this.detailResponseItems = [];
+    this.vehiclePrice = null;
+    this.vehicleRemarks = '';
+    this.vehicleNumber = '';
+    this.driverName = '';
+    this.driverMobile = '';
+    this.driverCode = '';       // ← added
+    this.resetItemsTable();
+  }
 
   // ─── RFQ-specific validation (reuses itemsTableData) ─────────────────────
   isRfqTableValid(): boolean {
@@ -284,9 +284,9 @@ export class VendorPortalComponent {
 
   onSelectionChange(selected: any) {
     this.selectedRows = Array.isArray(selected) ? selected : (selected ? [selected] : []);
-    if(this.selectedRows.length === 1 && (this.selectedRows[0].bidStatus === 'Created' || this.selectedRows[0].bidStatus === 'Not Interested')){
+    if (this.selectedRows.length === 1 && (this.selectedRows[0]?.status?.codeValue === 'Created' || this.selectedRows[0]?.status?.codeValue === 'Not Interested')) {
       this.enableInterestedButton = true;
-    }else{
+    } else {
       this.enableInterestedButton = false;
     }
   }
@@ -367,19 +367,19 @@ export class VendorPortalComponent {
           }
 
           if (data.bidType === 'VEHICLE') {
-  this.vehiclePrice   = data.supplier?.response?.price ?? data.supplier?.price ?? null;
-  this.vehicleRemarks = data.supplier?.response?.remarks ?? data.supplier?.remark ?? '';
-  this.vehicleNumber  = data.supplier?.response?.vehicleNumber ?? data.supplier?.vehicleNumber ?? '';
-  this.driverName     = data.supplier?.response?.driverName ?? data.supplier?.driverName ?? '';
-  this.driverMobile   = data.supplier?.response?.driverContact ?? data.supplier?.driverContact ?? '';  // ← driverContact
-  this.driverCode     = data.supplier?.response?.driverCode ?? data.supplier?.driverCode ?? '';        // ← added
-} else {
+            this.vehiclePrice = data.supplier?.response?.price ?? data.supplier?.price ?? null;
+            this.vehicleRemarks = data.supplier?.response?.remarks ?? '';
+            this.vehicleNumber = data.supplier?.myVehicleInfo?.vehicleNumber ?? '';
+            this.driverName = data.supplier?.myVehicleInfo?.driverName ?? '';
+            this.driverMobile = data.supplier?.myVehicleInfo?.driverContact ?? '';
+            this.driverCode = data.supplier?.myVehicleInfo?.driverCode ?? '';          // ← top-level
+          } else {
             this.detailResponseItems = (data.details || []).map((d: any) => ({
               ...d,
               price: d.response?.price ?? null,
               remarks: d.response?.remarks ?? '',
-              handlers: d.response?.handlers ? [...d.response.handlers] : [],
-              equipments: d.response?.equipments ? [...d.response.equipments] : [],
+              handlers: d.handlerInfo ? d.handlerInfo.map((h: any) => ({ ...h })) : [],  // ← handlerInfo
+              equipments: d.equipmentInfo ? d.equipmentInfo.map((e: any) => ({ ...e })) : [],  // ← equipmentInfo
             }));
           }
         }
@@ -424,13 +424,13 @@ export class VendorPortalComponent {
   }
 
   emptyHandler(): HandlerEntry {
-  return { employeeName: '', employeeContact: '', empCode: '' };
-}
+    return { employeeName: '', employeeContact: '', empCode: '' };
+  }
 
-// emptyEquipment() — update
-emptyEquipment(): EquipmentEntry {
-  return { equipmentSrNo: '', operatorName: '', operatorContact: '', remarks: '' };
-}
+  // emptyEquipment() — update
+  emptyEquipment(): EquipmentEntry {
+    return { equipmentSrNo: '', operatorName: '', operatorContact: '', remarks: '' };
+  }
 
   addHandlerRow() {
     const row = this.detailResponseItems[this.activeDetailIndex];
@@ -529,57 +529,57 @@ emptyEquipment(): EquipmentEntry {
     };
 
     // onSubmitBid() — update all three payload blocks
-if (interested) {
-  if (this.bidType === 'VEHICLE') {
-    payload.price         = this.vehiclePrice;
-    payload.remarks       = this.vehicleRemarks;
-    payload.vehicleNumber = this.vehicleNumber;
-    payload.driverName    = this.driverName;
-    payload.driverContact = this.driverMobile;   // ← renamed
-    payload.driverCode    = this.driverCode;      // ← added
+    if (interested) {
+      if (this.bidType === 'VEHICLE') {
+        payload.price = this.vehiclePrice;
+        payload.remarks = this.vehicleRemarks;
+        payload.vehicleNumber = this.vehicleNumber;
+        payload.driverName = this.driverName;
+        payload.driverContact = this.driverMobile;   // ← renamed
+        payload.driverCode = this.driverCode;      // ← added
 
-  } else if (this.bidType === 'RFQ') {
-    payload.itemResponses = this.itemsTableData.map((item: any) => ({
-      itemId:  item.itemId,
-      price:   item.price,
-      remarks: item.remarks,
-    }));
+      } else if (this.bidType === 'RFQ') {
+        payload.itemResponses = this.itemsTableData.map((item: any) => ({
+          itemId: item.itemId,
+          price: item.price,
+          remarks: item.remarks,
+        }));
 
-  } else {
-    // HANDLER or EQUIPMENT — restructured
-    payload.response = this.detailResponseItems
-      .filter(d => d.price !== null || d.remarks?.trim())
-      .map(d => {
-        if (this.bidType === 'HANDLER') {
-          return {
-            tripHandlerDetailId: d.detailId,    // ← renamed key
-            price:   d.price,
-            remarks: d.remarks,
-            handlerInfo: (d.handlers || [])     // ← renamed array
-              .filter(h => h.employeeName?.trim())
-              .map(h => ({
-                employeeName:    h.employeeName,
-                employeeContact: h.employeeContact,
-                empCode:         h.empCode || '',
-              })),
-          };
-        } else {
-          return {
-            tripEquipmentDetailId: d.detailId,  // ← renamed key
-            price:   d.price,
-            remarks: d.remarks,
-            equipmentInfo: (d.equipments || []) // ← renamed array
-              .filter(e => e.equipmentSrNo?.trim())
-              .map(e => ({
-                equipmentSrNo:   e.equipmentSrNo,
-                operatorName:    e.operatorName || '',
-                operatorContact: e.operatorContact || '',
-              })),
-          };
-        }
-      });
-  }
-}
+      } else {
+        // HANDLER or EQUIPMENT — restructured
+        payload.response = this.detailResponseItems
+          .filter(d => d.price !== null || d.remarks?.trim())
+          .map(d => {
+            if (this.bidType === 'HANDLER') {
+              return {
+                tripHandlerDetailId: d.detailId,    // ← renamed key
+                price: d.price,
+                remarks: d.remarks,
+                handlerInfo: (d.handlers || [])     // ← renamed array
+                  .filter(h => h.employeeName?.trim())
+                  .map(h => ({
+                    employeeName: h.employeeName,
+                    employeeContact: h.employeeContact,
+                    empCode: h.empCode || '',
+                  })),
+              };
+            } else {
+              return {
+                tripEquipmentDetailId: d.detailId,  // ← renamed key
+                price: d.price,
+                remarks: d.remarks,
+                equipmentInfo: (d.equipments || []) // ← renamed array
+                  .filter(e => e.equipmentSrNo?.trim())
+                  .map(e => ({
+                    equipmentSrNo: e.equipmentSrNo,
+                    operatorName: e.operatorName || '',
+                    operatorContact: e.operatorContact || '',
+                  })),
+              };
+            }
+          });
+      }
+    }
 
     (this.process_Service['vendorVehicleBiddingShowInterest'] as CallableFunction)(
       bidSupplierId,
@@ -606,7 +606,7 @@ if (interested) {
       this.vehicleRemarks = '';
       this.vehicleNumber = '';
       this.driverName = '';
-      this.driverCode = ''; 
+      this.driverCode = '';
       this.driverMobile = '';
       this.detailResponseItems = this.detailResponseItems.map(d => ({
         ...d,
@@ -701,10 +701,10 @@ if (interested) {
 
   getBidTypeLabel(): string {
     const labels: Record<string, string> = {
-      VEHICLE:   'Vehicle Bid',
-      HANDLER:   'Handler Bid',
+      VEHICLE: 'Vehicle Bid',
+      HANDLER: 'Handler Bid',
       EQUIPMENT: 'Equipment Bid',
-      RFQ:       'RFQ Bid',
+      RFQ: 'RFQ Bid',
     };
     return labels[this.bidType] || 'Bid';
   }

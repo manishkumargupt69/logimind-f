@@ -980,13 +980,13 @@ export class TripComponent implements OnInit, OnDestroy {
             },
             "details": {
               "include": {
-                "vendor": {
-                  "select": {
-                    "id": true,
-                    "name": true,
-                    "code": true
-                  }
-                },
+                // "selectedBidSupplier": {
+                //   "select": {
+                //     "id": true,
+                //     "name": true,
+                //     "code": true
+                //   }
+                // },
                 "role": {
                   "select": {
                     "id": true,
@@ -1027,13 +1027,13 @@ export class TripComponent implements OnInit, OnDestroy {
                     "nameCode": true
                   }
                 },
-                "vendor": {
-                  "select": {
-                    "id": true,
-                    "name": true,
-                    "code": true
-                  }
-                },
+                // "selectedBidSupplier": {
+                //   "select": {
+                //     "id": true,
+                //     "name": true,
+                //     "code": true
+                //   }
+                // },
 
                 "equipmentInfo": {
                   "select": {
@@ -1187,7 +1187,7 @@ export class TripComponent implements OnInit, OnDestroy {
   getViewRespondingVendors(details: any[]): any[] {
     const vendorMap = new Map<string, any>();
     (details || []).forEach((detail) => {
-      (detail.vendors || []).forEach((v: any) => {
+      (detail.suppliers || []).forEach((v: any) => {
         if (v.interested === true && v.response !== null && !vendorMap.has(v.vendorId)) {
           vendorMap.set(v.vendorId, v);
         }
@@ -1198,7 +1198,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   /** Resolve a vendor's data for a specific detail row */
   getViewVendorForDetail(detail: any, vendorId: string): any {
-    return (detail.vendors || []).find((v: any) => v.vendorId === vendorId) || null;
+    return (detail.suppliers || []).find((v: any) => v.vendorId === vendorId) || null;
   }
 
 
@@ -1702,7 +1702,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
             const equipDetailsArray = this.fb.array(
               equipInfoList.map((info: any) => this.fb.group({
-                serialId: [info.equipmentSrNo  || ''],
+                serialId: [info.equipmentSrNo || ''],
                 equipmentSrNo: [info.equipmentSrNo || '', Validators.required],
                 operatorName: [info.operatorName || ''],
                 operatorContact: [info.operatorContact?.toString() || ''],
@@ -2539,11 +2539,12 @@ export class TripComponent implements OnInit, OnDestroy {
   openViewBidResponseDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTrip = selected;
-    if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
-      this.readOnly = false;
-    } else {
-      this.readOnly = true;
-    }
+    this.readOnly = false;
+    // if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
+    //   this.readOnly = false;
+    // } else {
+    //   this.readOnly = true;
+    // }
 
     if (this.readOnly) {
       this.utilityService.openSnackBar('Quotation not received.');
@@ -2586,37 +2587,30 @@ export class TripComponent implements OnInit, OnDestroy {
           // ── Pre-populate confirmed selections from API ──────────────────────
 
           // Vehicle: match selectedVendorId → bidSupplierId
-          if (this.bidSummaryData.vehicle?.selectedVendorId) {
-            const matched = (this.bidSummaryData.vehicle.vendors || [])
-              .find((v: any) => v.vendorId === this.bidSummaryData.vehicle.selectedVendorId);
-            this.selectedVehicleVendor = matched?.bidSupplierId || null;
+          // ── Pre-populate confirmed selections from API ──────────────────────
+
+          // Vehicle: use selectedBidSupplierId directly
+          if (this.bidSummaryData.vehicle?.selectedBidSupplierId) {
+            this.selectedVehicleVendor = this.bidSummaryData.vehicle.selectedBidSupplierId;
           }
 
-          // Handler details: per-row selectedVendorId → bidSupplierId
+          // Handler details: per-row selectedBidSupplierId
           (this.bidSummaryData.handler?.details || []).forEach((detail: any) => {
-            if (detail.selectedVendorId) {
-              const matched = (detail.vendors || [])
-                .find((v: any) => v.vendorId === detail.selectedVendorId);
-              if (matched) {
-                this.selectedHandlerVendors = {
-                  ...this.selectedHandlerVendors,
-                  [detail.detailId]: matched.bidSupplierId,
-                };
-              }
+            if (detail.selectedBidSupplierId) {
+              this.selectedHandlerVendors = {
+                ...this.selectedHandlerVendors,
+                [detail.detailId]: detail.selectedBidSupplierId,
+              };
             }
           });
 
-          // Equipment details: per-row selectedVendorId → bidSupplierId
+          // Equipment details: per-row selectedBidSupplierId
           (this.bidSummaryData.equipment?.details || []).forEach((detail: any) => {
-            if (detail.selectedVendorId) {
-              const matched = (detail.vendors || [])
-                .find((v: any) => v.vendorId === detail.selectedVendorId);
-              if (matched) {
-                this.selectedEquipmentVendors = {
-                  ...this.selectedEquipmentVendors,
-                  [detail.detailId]: matched.bidSupplierId,
-                };
-              }
+            if (detail.selectedBidSupplierId) {
+              this.selectedEquipmentVendors = {
+                ...this.selectedEquipmentVendors,
+                [detail.detailId]: detail.selectedBidSupplierId,
+              };
             }
           });
         }
@@ -2728,7 +2722,7 @@ export class TripComponent implements OnInit, OnDestroy {
   getRespondingVendors(details: any[]): any[] {
     const vendorMap = new Map<string, any>();
     (details || []).forEach((detail) => {
-      (detail.vendors || []).forEach((v: any) => {
+      (detail.suppliers || []).forEach((v: any) => {
         if (v.response !== null && v.interested && !vendorMap.has(v.vendorId)) {
           vendorMap.set(v.vendorId, v);
         }
@@ -2738,7 +2732,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   getVendorForDetail(detail: any, vendorId: string): any {
-    return (detail.vendors || []).find((v: any) => v.vendorId === vendorId) || null;
+    return (detail.suppliers || []).find((v: any) => v.vendorId === vendorId) || null;
   }
 
   getRespondedCount(vendors: any[]): number {
@@ -2773,13 +2767,11 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     if (this.getSelectedCount(this.selectedHandlerVendors) > 0) {
-      const [bidSupplierId, detailIds] = this.groupBySupplier(this.selectedHandlerVendors);
-      payload.handler = { bidSupplierId, detailIds };
+      payload.handler = this.groupBySupplier(this.selectedHandlerVendors);
     }
 
     if (this.getSelectedCount(this.selectedEquipmentVendors) > 0) {
-      const [bidSupplierId, detailIds] = this.groupBySupplier(this.selectedEquipmentVendors);
-      payload.equipment = { bidSupplierId, detailIds };
+      payload.equipment = this.groupBySupplier(this.selectedEquipmentVendors);
     }
 
     const confirmEndpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.SELECT_SUPPLIER}/${payload?.tripId}`;
@@ -2795,14 +2787,16 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  private groupBySupplier(vendors: Record<string, string>): [string, string[]] {
+  private groupBySupplier(vendors: Record<string, string>): { bidSupplierId: string; detailIds: string[] }[] {
     const grouped = Object.entries(vendors).reduce((acc, [detailId, bidSupplierId]) => {
       if (!acc[bidSupplierId]) acc[bidSupplierId] = [];
       acc[bidSupplierId].push(detailId);
       return acc;
     }, {} as Record<string, string[]>);
 
-    const [bidSupplierId, detailIds] = Object.entries(grouped)[0];
-    return [bidSupplierId, detailIds];
+    return Object.entries(grouped).map(([bidSupplierId, detailIds]) => ({
+      bidSupplierId,
+      detailIds,
+    }));
   }
 }
