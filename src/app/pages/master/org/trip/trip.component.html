@@ -2261,7 +2261,6 @@
                 <th style="min-width:210px;">Vendor</th>
                 <th style="min-width:140px;">Contact Person</th>
                 <th style="min-width:130px;">Phone</th>
-                <th style="min-width:210px;">Address</th>
                 <th style="min-width:110px;">Status</th>
               </tr>
             </thead>
@@ -2277,7 +2276,6 @@
                       style="font-size:0.55rem;"></i> {{ s.bidSupplierPhone }}</span>
                   <span *ngIf="!s.bidSupplierPhone" class="vtd-info-empty">—</span>
                 </td>
-                <td class="vtd-td--nowrap">{{ s.vendorAddress || '—' }}</td>
                 <td class="vtd-td--nowrap">
                   <span class="vtd-interest-chip" [class.vtd-interest-chip--yes]="s.interested"
                     [class.vtd-interest-chip--no]="!s.interested">
