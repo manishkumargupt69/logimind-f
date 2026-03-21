@@ -972,6 +972,7 @@ export class TripComponent implements OnInit, OnDestroy {
               "include": {
                 "bidSuppliers": {
                   "include": {
+                    vendor: true,
                     "bidSupplierResponses": true
                   }
                 }
@@ -979,13 +980,13 @@ export class TripComponent implements OnInit, OnDestroy {
             },
             "details": {
               "include": {
-                "vendor": {
-                  "select": {
-                    "id": true,
-                    "name": true,
-                    "code": true
-                  }
-                },
+                // "selectedBidSupplier": {
+                //   "select": {
+                //     "id": true,
+                //     "name": true,
+                //     "code": true
+                //   }
+                // },
                 "role": {
                   "select": {
                     "id": true,
@@ -1011,6 +1012,7 @@ export class TripComponent implements OnInit, OnDestroy {
               "include": {
                 "bidSuppliers": {
                   "include": {
+                    vendor: true,
                     "bidSupplierResponses": true
                   }
                 }
@@ -1025,13 +1027,13 @@ export class TripComponent implements OnInit, OnDestroy {
                     "nameCode": true
                   }
                 },
-                "vendor": {
-                  "select": {
-                    "id": true,
-                    "name": true,
-                    "code": true
-                  }
-                },
+                // "selectedBidSupplier": {
+                //   "select": {
+                //     "id": true,
+                //     "name": true,
+                //     "code": true
+                //   }
+                // },
 
                 "equipmentInfo": {
                   "select": {
@@ -1052,6 +1054,7 @@ export class TripComponent implements OnInit, OnDestroy {
           "include": {
             "bidSuppliers": {
               "include": {
+                vendor: true,
                 "bidSupplierResponses": true
               }
             }
@@ -1184,7 +1187,7 @@ export class TripComponent implements OnInit, OnDestroy {
   getViewRespondingVendors(details: any[]): any[] {
     const vendorMap = new Map<string, any>();
     (details || []).forEach((detail) => {
-      (detail.vendors || []).forEach((v: any) => {
+      (detail.suppliers || []).forEach((v: any) => {
         if (v.interested === true && v.response !== null && !vendorMap.has(v.vendorId)) {
           vendorMap.set(v.vendorId, v);
         }
@@ -1195,7 +1198,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   /** Resolve a vendor's data for a specific detail row */
   getViewVendorForDetail(detail: any, vendorId: string): any {
-    return (detail.vendors || []).find((v: any) => v.vendorId === vendorId) || null;
+    return (detail.suppliers || []).find((v: any) => v.vendorId === vendorId) || null;
   }
 
 
@@ -1449,9 +1452,7 @@ export class TripComponent implements OnInit, OnDestroy {
         });
 
       } else if (this.vehicleOwnershipType === 'Market') {
-        const vehicleBid = (data.bids || []).find(
-          (b: any) => !b.tripHandlerId && !b.tripEquipmentId,
-        );
+        const vehicleBid = data.bid;
         if (vehicleBid) {
           this.resourceAllocationForm.patchValue({
             vehicleAskingPrice: vehicleBid.askingPrice ?? null,
@@ -1459,6 +1460,7 @@ export class TripComponent implements OnInit, OnDestroy {
             vehicleRemarks: vehicleBid.remark ?? '',
           });
           this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || []);
+          this.loadAllVendorsInto(this.vendors);
         }
 
       } else if (this.vehicleOwnershipType === 'Dedicated') {
@@ -1645,8 +1647,12 @@ export class TripComponent implements OnInit, OnDestroy {
       // Market bid: lives at handlerHeader.bid (not handlerHeader.bidHeader[])
       if (this.handlerOwnershipType === 'Market' && handlerHeader.bid?.bidSuppliers?.length > 0) {
         const bid = handlerHeader.bid;
-        this.resourceAllocationForm.patchValue({ handlerRemarks: bid.remark ?? '' });
+        this.resourceAllocationForm.patchValue({
+          handlerRemarks: bid.remark ?? '',
+          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+        });
         this.fillVendorArray(this.handlerVendors, bid.bidSuppliers || []);
+        this.loadAllVendorsInto(this.handlerVendors);
       }
     }
 
@@ -1696,7 +1702,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
             const equipDetailsArray = this.fb.array(
               equipInfoList.map((info: any) => this.fb.group({
-                serialId: [info.itemOnHandId || ''],
+                serialId: [info.equipmentSrNo || ''],
                 equipmentSrNo: [info.equipmentSrNo || '', Validators.required],
                 operatorName: [info.operatorName || ''],
                 operatorContact: [info.operatorContact?.toString() || ''],
@@ -1800,8 +1806,12 @@ export class TripComponent implements OnInit, OnDestroy {
       // Market bid: lives at equipHeader.bid (not equipHeader.bidHeader[])
       if (this.equipmentOwnershipType === 'Market' && equipHeader.bid?.bidSuppliers?.length > 0) {
         const bid = equipHeader.bid;
-        this.resourceAllocationForm.patchValue({ equipmentRemarks: bid.remark ?? '' });
+        this.resourceAllocationForm.patchValue({
+          equipmentRemarks: bid.remark ?? '',
+          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+        });
         this.fillVendorArray(this.equipmentVendors, bid.bidSuppliers || []);
+        this.loadAllVendorsInto(this.equipmentVendors);
       }
     }
   }
@@ -1827,9 +1837,7 @@ export class TripComponent implements OnInit, OnDestroy {
     suppliers.forEach((s) => {
       formArray.push(this.fb.group({
         vendorId: [s.vendorId],
-        vendorName: [s.vendorName || 'N/A'],
-        vendorCode: [s.vendorCode || 'N/A'],
-        vendorAddress: [s.vendorAddress || 'N/A'],
+        vendorName: [s.vendor?.nameCode || 'N/A'],
         contactPersonName: [s.bidSupplierName || 'N/A'],
         contactPersonPhone: [s.bidSupplierPhone || 'N/A'],
         contactPersonEmail: [s.bidSupplierEmail || 'N/A'],
@@ -1854,12 +1862,19 @@ export class TripComponent implements OnInit, OnDestroy {
         const apiVendorsList = response?.data?.data || [];
         const existingVendorIds = new Set(targetArray.controls.map((c) => c.get('vendorId')?.value));
         apiVendorsList.forEach((vendor: any) => {
-          if (!existingVendorIds.has(vendor.id)) {
+          const vendorName = vendor.nameCode || vendor.name || '';
+          if (existingVendorIds.has(vendor.id)) {
+            // Patch vendorName for rows pre-filled by fillVendorArray (no name in bidSuppliers response)
+            const existingCtrl = targetArray.controls.find(
+              (c) => c.get('vendorId')?.value === vendor.id
+            );
+            if (existingCtrl && !existingCtrl.get('vendorName')?.value) {
+              existingCtrl.patchValue({ vendorName });
+            }
+          } else {
             targetArray.push(this.fb.group({
               vendorId: [vendor.id],
-              vendorName: [vendor.nameCode || 'N/A'],
-              vendorAddress: [vendor.address2 ? `${vendor.address1}, ${vendor.address2}` : vendor.address1 || 'N/A'],
-              vendorCode: [vendor.code || 'N/A'],
+              vendorName: [vendorName],
               contactPersonName: [vendor.contactPerson || 'N/A'],
               contactPersonPhone: [vendor.mobile || 'N/A'],
               contactPersonEmail: [vendor.email || 'N/A'],
@@ -2345,9 +2360,6 @@ export class TripComponent implements OnInit, OnDestroy {
         })),
         suppliers: formValue.handlerVendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2396,9 +2408,6 @@ export class TripComponent implements OnInit, OnDestroy {
         })),
         suppliers: formValue.equipmentVendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2436,9 +2445,6 @@ export class TripComponent implements OnInit, OnDestroy {
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2462,9 +2468,6 @@ export class TripComponent implements OnInit, OnDestroy {
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2536,11 +2539,12 @@ export class TripComponent implements OnInit, OnDestroy {
   openViewBidResponseDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTrip = selected;
-    if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
-      this.readOnly = false;
-    } else {
-      this.readOnly = true;
-    }
+    this.readOnly = false;
+    // if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
+    //   this.readOnly = false;
+    // } else {
+    //   this.readOnly = true;
+    // }
 
     if (this.readOnly) {
       this.utilityService.openSnackBar('Quotation not received.');
@@ -2583,37 +2587,30 @@ export class TripComponent implements OnInit, OnDestroy {
           // ── Pre-populate confirmed selections from API ──────────────────────
 
           // Vehicle: match selectedVendorId → bidSupplierId
-          if (this.bidSummaryData.vehicle?.selectedVendorId) {
-            const matched = (this.bidSummaryData.vehicle.vendors || [])
-              .find((v: any) => v.vendorId === this.bidSummaryData.vehicle.selectedVendorId);
-            this.selectedVehicleVendor = matched?.bidSupplierId || null;
+          // ── Pre-populate confirmed selections from API ──────────────────────
+
+          // Vehicle: use selectedBidSupplierId directly
+          if (this.bidSummaryData.vehicle?.selectedBidSupplierId) {
+            this.selectedVehicleVendor = this.bidSummaryData.vehicle.selectedBidSupplierId;
           }
 
-          // Handler details: per-row selectedVendorId → bidSupplierId
+          // Handler details: per-row selectedBidSupplierId
           (this.bidSummaryData.handler?.details || []).forEach((detail: any) => {
-            if (detail.selectedVendorId) {
-              const matched = (detail.vendors || [])
-                .find((v: any) => v.vendorId === detail.selectedVendorId);
-              if (matched) {
-                this.selectedHandlerVendors = {
-                  ...this.selectedHandlerVendors,
-                  [detail.detailId]: matched.bidSupplierId,
-                };
-              }
+            if (detail.selectedBidSupplierId) {
+              this.selectedHandlerVendors = {
+                ...this.selectedHandlerVendors,
+                [detail.detailId]: detail.selectedBidSupplierId,
+              };
             }
           });
 
-          // Equipment details: per-row selectedVendorId → bidSupplierId
+          // Equipment details: per-row selectedBidSupplierId
           (this.bidSummaryData.equipment?.details || []).forEach((detail: any) => {
-            if (detail.selectedVendorId) {
-              const matched = (detail.vendors || [])
-                .find((v: any) => v.vendorId === detail.selectedVendorId);
-              if (matched) {
-                this.selectedEquipmentVendors = {
-                  ...this.selectedEquipmentVendors,
-                  [detail.detailId]: matched.bidSupplierId,
-                };
-              }
+            if (detail.selectedBidSupplierId) {
+              this.selectedEquipmentVendors = {
+                ...this.selectedEquipmentVendors,
+                [detail.detailId]: detail.selectedBidSupplierId,
+              };
             }
           });
         }
@@ -2725,7 +2722,7 @@ export class TripComponent implements OnInit, OnDestroy {
   getRespondingVendors(details: any[]): any[] {
     const vendorMap = new Map<string, any>();
     (details || []).forEach((detail) => {
-      (detail.vendors || []).forEach((v: any) => {
+      (detail.suppliers || []).forEach((v: any) => {
         if (v.response !== null && v.interested && !vendorMap.has(v.vendorId)) {
           vendorMap.set(v.vendorId, v);
         }
@@ -2735,7 +2732,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   getVendorForDetail(detail: any, vendorId: string): any {
-    return (detail.vendors || []).find((v: any) => v.vendorId === vendorId) || null;
+    return (detail.suppliers || []).find((v: any) => v.vendorId === vendorId) || null;
   }
 
   getRespondedCount(vendors: any[]): number {
@@ -2770,13 +2767,11 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     if (this.getSelectedCount(this.selectedHandlerVendors) > 0) {
-      const [bidSupplierId, detailIds] = this.groupBySupplier(this.selectedHandlerVendors);
-      payload.handler = { bidSupplierId, detailIds };
+      payload.handler = this.groupBySupplier(this.selectedHandlerVendors);
     }
 
     if (this.getSelectedCount(this.selectedEquipmentVendors) > 0) {
-      const [bidSupplierId, detailIds] = this.groupBySupplier(this.selectedEquipmentVendors);
-      payload.equipment = { bidSupplierId, detailIds };
+      payload.equipment = this.groupBySupplier(this.selectedEquipmentVendors);
     }
 
     const confirmEndpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.SELECT_SUPPLIER}/${payload?.tripId}`;
@@ -2792,14 +2787,16 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  private groupBySupplier(vendors: Record<string, string>): [string, string[]] {
+  private groupBySupplier(vendors: Record<string, string>): { bidSupplierId: string; detailIds: string[] }[] {
     const grouped = Object.entries(vendors).reduce((acc, [detailId, bidSupplierId]) => {
       if (!acc[bidSupplierId]) acc[bidSupplierId] = [];
       acc[bidSupplierId].push(detailId);
       return acc;
     }, {} as Record<string, string[]>);
 
-    const [bidSupplierId, detailIds] = Object.entries(grouped)[0];
-    return [bidSupplierId, detailIds];
+    return Object.entries(grouped).map(([bidSupplierId, detailIds]) => ({
+      bidSupplierId,
+      detailIds,
+    }));
   }
 }
