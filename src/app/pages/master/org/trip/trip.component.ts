@@ -980,13 +980,13 @@ export class TripComponent implements OnInit, OnDestroy {
             },
             "details": {
               "include": {
-                "vendor": {
-                  "select": {
-                    "id": true,
-                    "name": true,
-                    "code": true
-                  }
-                },
+                // "selectedBidSupplier": {
+                //   "select": {
+                //     "id": true,
+                //     "name": true,
+                //     "code": true
+                //   }
+                // },
                 "role": {
                   "select": {
                     "id": true,
@@ -1027,13 +1027,13 @@ export class TripComponent implements OnInit, OnDestroy {
                     "nameCode": true
                   }
                 },
-                "vendor": {
-                  "select": {
-                    "id": true,
-                    "name": true,
-                    "code": true
-                  }
-                },
+                // "selectedBidSupplier": {
+                //   "select": {
+                //     "id": true,
+                //     "name": true,
+                //     "code": true
+                //   }
+                // },
 
                 "equipmentInfo": {
                   "select": {
@@ -2539,11 +2539,12 @@ export class TripComponent implements OnInit, OnDestroy {
   openViewBidResponseDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTrip = selected;
-    if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
-      this.readOnly = false;
-    } else {
-      this.readOnly = true;
-    }
+    this.readOnly = false;
+    // if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
+    //   this.readOnly = false;
+    // } else {
+    //   this.readOnly = true;
+    // }
 
     if (this.readOnly) {
       this.utilityService.openSnackBar('Quotation not received.');

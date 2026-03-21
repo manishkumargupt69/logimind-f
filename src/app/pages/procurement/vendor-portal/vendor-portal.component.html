@@ -1,33 +1,11 @@
-<app-master-list [tableKey]="'BIDDING_LIST'"
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [rowSelection]="'single'"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  [showAdd]="false"
-  [showEdit]="false"
-  [showDelete]="false"
-  [showView]="false"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-
-  [button1Show]="!responded"
-  [button1Enable]="enableInterestedButton"
-  [button1Label]="'Interested'"
-  [button1Icon]="'pi pi-thumbs-up'"
-  [button1Tooltip]="'Interested in Bid'"
-  (button1Function)="interested($event)"
-
-  [showResponse]="true"
-  [enableResponse]="!!selectedRows && selectedRows.length > 0"
-  (response)="onResponse()"
-  (payloadChange)="onTablePayload($event)"
-  (selectionChange)="onSelectionChange($event)">
+<app-master-list [tableKey]="'BIDDING_LIST'" [rowData]="rowData" [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef" [rowSelection]="'single'" [gridOptions]="gridOptions" [totalItems]="totalItems"
+  [page]="lastPayload.page" [limit]="lastPayload.limit" [showAdd]="false" [showEdit]="false" [showDelete]="false"
+  [showView]="false" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn"
+  [button1Show]="!responded" [button1Enable]="enableInterestedButton" [button1Label]="'Interested'"
+  [button1Icon]="'pi pi-thumbs-up'" [button1Tooltip]="'Interested in Bid'" (button1Function)="interested($event)"
+  [showResponse]="true" [enableResponse]="!!selectedRows && selectedRows.length > 0" (response)="onResponse()"
+  (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)">
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
@@ -35,14 +13,8 @@
 <!-- ════════════════════════════════════════════════════════════════════════ -->
 <!-- MAIN RESPONSE DIALOG                                                    -->
 <!-- ════════════════════════════════════════════════════════════════════════ -->
-<p-dialog
-  header="Response"
-  [(visible)]="showResponseDialog"
-  [modal]="true"
-  [style]="{ width: '99vw', height: '99vh', overflow: 'auto' }"
-  [closable]="true"
-  [draggable]="true"
-  [resizable]="true"
+<p-dialog header="Response" [(visible)]="showResponseDialog" [modal]="true"
+  [style]="{ width: '99vw', height: '99vh', overflow: 'auto' }" [closable]="true" [draggable]="true" [resizable]="true"
   (onHide)="onCloseResponseDialog()">
 
   <form [formGroup]="responseForm">
@@ -61,8 +33,7 @@
         <!-- Card Header -->
         <div class="bid-summary-card__header">
           <div class="bid-type-pill" [ngClass]="'bid-type-pill--' + bidDetailData.bidType?.toLowerCase()">
-            <i class="pi"
-              [ngClass]="{
+            <i class="pi" [ngClass]="{
                 'pi-truck':       bidDetailData.bidType === 'VEHICLE',
                 'pi-users':       bidDetailData.bidType === 'HANDLER',
                 'pi-cog':         bidDetailData.bidType === 'EQUIPMENT',
@@ -75,7 +46,7 @@
           <div class="bid-summary-card__bid-number">{{ bidDetailData.bidNumber }}</div>
 
           <!-- Asking Price: only for VEHICLE -->
-          <div *ngIf="bidDetailData.bidType === 'VEHICLE'" class="bid-summary-card__asking-price">
+          <div *ngIf="bidDetailData.askingPrice != null" class="bid-summary-card__asking-price">
             <span class="bid-summary-card__asking-label">Asking Price</span>
             <span class="bid-summary-card__asking-value">{{ bidDetailData.askingPrice | number }}</span>
           </div>
@@ -83,7 +54,8 @@
           <div *ngIf="bidDetailData.lastResponseDate" class="bid-summary-card__deadline"
             [class.bid-summary-card__deadline--expired]="showlastResponseDateError()">
             <i class="pi pi-calendar-times"></i>
-            Deadline: {{ bidDetailData.lastResponseDate | date:'dd-MMM-yyyy, HH:mm' }} <span class="time-hrs-suffix">Hrs.</span>
+            Deadline: {{ bidDetailData.lastResponseDate | date:'dd-MMM-yyyy, HH:mm' }} <span
+              class="time-hrs-suffix">Hrs.</span>
             <span *ngIf="showlastResponseDateError()" class="vp-expired-chip vp-expired-chip--sm">Expired</span>
           </div>
         </div>
@@ -110,8 +82,7 @@
         </div>
 
         <!-- RFQ Meta Banner -->
-        <div class="bid-route-banner bid-rfq-meta-banner"
-          *ngIf="bidDetailData.bidType === 'RFQ'">
+        <div class="bid-route-banner bid-rfq-meta-banner" *ngIf="bidDetailData.bidType === 'RFQ'">
           <div class="bid-route-banner__node bid-route-banner__node--source">
             <span class="bid-route-banner__label">RFQ Number</span>
             <span class="bid-route-banner__value">{{ bidDetailData.rfqNumber || '-' }}</span>
@@ -195,12 +166,8 @@
           <div class="bid-info-item">
             <span class="bid-info-item__label">Interested</span>
             <div class="bid-interest-checkbox-row" style="margin-top: 4px;">
-              <p-checkbox
-                formControlName="interested"
-                [binary]="true"
-                inputId="bidInterested"
-                [disabled]="showlastResponseDateError()"
-                (onChange)="onInterestedChange($event.checked)">
+              <p-checkbox formControlName="interested" [binary]="true" inputId="bidInterested"
+                [disabled]="showlastResponseDateError()" (onChange)="onInterestedChange($event.checked)">
               </p-checkbox>
               <label for="bidInterested" class="bid-interest-checkbox-label">Interested</label>
             </div>
@@ -214,11 +181,9 @@
                 <i class="pi pi-lock"></i> Locked
               </span>
             </span>
-            <input pInputText formControlName="remark"
-              placeholder="Enter your overall remark (optional)"
-              [readonly]="showlastResponseDateError()"
-              [ngClass]="{'bid-field-readonly': showlastResponseDateError()}"
-              style="width: 100%; max-width: 420px; margin-top: 3px;"/>
+            <input pInputText formControlName="remark" placeholder="Enter your overall remark (optional)"
+              [readonly]="showlastResponseDateError()" [ngClass]="{'bid-field-readonly': showlastResponseDateError()}"
+              style="width: 100%; max-width: 420px; margin-top: 3px;" />
           </div>
         </div>
       </div>
@@ -247,13 +212,10 @@
               <div class="bid-price-input-wrapper bid-price-input-wrapper--hdr"
                 [class.bid-price-input-wrapper--readonly]="showlastResponseDateError()">
                 <span class="bid-price-currency">₹</span>
-                <input pInputText type="number"
-                  [(ngModel)]="vehiclePrice"
-                  [ngModelOptions]="{standalone: true}"
+                <input pInputText type="number" [(ngModel)]="vehiclePrice" [ngModelOptions]="{standalone: true}"
                   [readonly]="showlastResponseDateError()"
                   [ngClass]="{'bid-price-input--readonly': showlastResponseDateError()}"
-                  class="bid-price-input bid-price-input--hdr"
-                  placeholder="0.00" min="0"/>
+                  class="bid-price-input bid-price-input--hdr" placeholder="0.00" min="0" />
               </div>
               <span class="bid-asking-price-hint">
                 <span class="bid-asking-price-hint__label">Ask</span>
@@ -276,13 +238,10 @@
                   <i class="pi pi-lock"></i>
                 </span>
               </span>
-              <input pInputText
-                [(ngModel)]="vehicleRemarks"
-                [ngModelOptions]="{standalone: true}"
+              <input pInputText [(ngModel)]="vehicleRemarks" [ngModelOptions]="{standalone: true}"
                 [readonly]="showlastResponseDateError()"
                 [ngClass]="{'bid-header-field__input--readonly': showlastResponseDateError()}"
-                placeholder="e.g. Can deliver in 2 days"
-                class="bid-header-field__input"/>
+                placeholder="e.g. Can deliver in 2 days" class="bid-header-field__input" />
             </div>
 
           </ng-container>
@@ -315,41 +274,28 @@
 
               <div class="bid-vfield">
                 <label class="bid-vfield__label">Vehicle Number</label>
-                <input pInputText
-                  [(ngModel)]="vehicleNumber"
-                  [ngModelOptions]="{standalone: true}"
-                  placeholder="e.g. DL-01-AB-1234"
-                  class="bid-vfield__input"/>
+                <input pInputText [(ngModel)]="vehicleNumber" [ngModelOptions]="{standalone: true}"
+                  placeholder="e.g. DL-01-AB-1234" class="bid-vfield__input" />
               </div>
 
               <div class="bid-vfield">
                 <label class="bid-vfield__label">Driver Name</label>
-                <input pInputText
-                  [(ngModel)]="driverName"
-                  [ngModelOptions]="{standalone: true}"
-                  placeholder="e.g. Ramesh Kumar"
-                  class="bid-vfield__input"/>
+                <input pInputText [(ngModel)]="driverName" [ngModelOptions]="{standalone: true}"
+                  placeholder="e.g. Ramesh Kumar" class="bid-vfield__input" />
               </div>
 
               <div class="bid-vfield">
                 <label class="bid-vfield__label">Driver Code</label>
-                <input pInputText
-                  [(ngModel)]="driverCode"
-                  [ngModelOptions]="{standalone: true}"
-                  placeholder="e.g. DRV001"
-                  class="bid-vfield__input"/>
+                <input pInputText [(ngModel)]="driverCode" [ngModelOptions]="{standalone: true}"
+                  placeholder="e.g. DRV001" class="bid-vfield__input" />
               </div>
 
               <div class="bid-vfield">
                 <label class="bid-vfield__label">Driver Mobile</label>
-                <input pInputText
-                  [(ngModel)]="driverMobile"
-                  [ngModelOptions]="{standalone: true}"
-                  placeholder="10-digit number"
-                  maxlength="10"
-                  (input)="onContactInput($event, null, 'driverMobile')"
+                <input pInputText [(ngModel)]="driverMobile" [ngModelOptions]="{standalone: true}"
+                  placeholder="10-digit number" maxlength="10" (input)="onContactInput($event, null, 'driverMobile')"
                   [ngClass]="{'bid-vfield__input--invalid': driverMobile && !isValidContact(driverMobile)}"
-                  class="bid-vfield__input"/>
+                  class="bid-vfield__input" />
                 <span *ngIf="driverMobile && !isValidContact(driverMobile)" class="bid-vfield__error">
                   Must be 10 digits
                 </span>
@@ -374,8 +320,7 @@
             </div>
             <div style="overflow-x: auto;">
               <div style="min-width: 800px; max-height: 340px; overflow-y: auto;">
-                <p-table
-                  [value]="itemsTableData"
+                <p-table [value]="itemsTableData"
                   styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
                   <ng-template pTemplate="header">
                     <tr>
@@ -419,12 +364,9 @@
                         <ng-template #rfqPriceEdit>
                           <div class="bid-price-input-wrapper bid-price-input-wrapper--sm">
                             <span class="bid-price-currency">₹</span>
-                            <input pInputText type="number"
-                              [(ngModel)]="itemsTableData[i].price"
-                              [ngModelOptions]="{standalone: true}"
-                              (ngModelChange)="getScoreRanking(itemsTableData[i])"
-                              class="bid-price-input bid-price-input--sm"
-                              placeholder="0.00" min="0"/>
+                            <input pInputText type="number" [(ngModel)]="itemsTableData[i].price"
+                              [ngModelOptions]="{standalone: true}" (ngModelChange)="getScoreRanking(itemsTableData[i])"
+                              class="bid-price-input bid-price-input--sm" placeholder="0.00" min="0" />
                           </div>
                         </ng-template>
                       </td>
@@ -442,17 +384,17 @@
                           </span>
                         </ng-container>
                         <ng-template #rfqRemarksEdit>
-                          <input pInputText type="text"
-                            [(ngModel)]="itemsTableData[i].remarks"
-                            [ngModelOptions]="{standalone: true}"
-                            class="table-input-outlined"
-                            placeholder="Enter remarks"/>
+                          <input pInputText type="text" [(ngModel)]="itemsTableData[i].remarks"
+                            [ngModelOptions]="{standalone: true}" class="table-input-outlined"
+                            placeholder="Enter remarks" />
                         </ng-template>
                       </td>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
-                    <tr><td colspan="8" style="text-align:center; color:#888;">No items found.</td></tr>
+                    <tr>
+                      <td colspan="8" style="text-align:center; color:#888;">No items found.</td>
+                    </tr>
                   </ng-template>
                 </p-table>
               </div>
@@ -469,8 +411,7 @@
               <span class="bid-vfield-optional" style="margin-left: 6px;">(mark Interested above to enter prices)</span>
             </div>
             <div style="overflow-x: auto;">
-              <p-table
-                [value]="itemsTableData"
+              <p-table [value]="itemsTableData"
                 styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
                 <ng-template pTemplate="header">
                   <tr>
@@ -491,7 +432,9 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
-                  <tr><td colspan="5" style="text-align:center; color:#888;">No items found.</td></tr>
+                  <tr>
+                    <td colspan="5" style="text-align:center; color:#888;">No items found.</td>
+                  </tr>
                 </ng-template>
               </p-table>
             </div>
@@ -513,8 +456,7 @@
               </span>
             </div>
             <div style="overflow-x: auto;">
-              <p-table
-                [value]="detailResponseItems"
+              <p-table [value]="detailResponseItems"
                 styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
                 <ng-template pTemplate="header">
                   <tr>
@@ -550,17 +492,16 @@
                       <!-- Readonly display after deadline -->
                       <ng-container *ngIf="showlastResponseDateError(); else handlerPriceEdit">
                         <span class="bid-cell-readonly">
-                          {{ detailResponseItems[i].price != null ? ('₹' + (detailResponseItems[i].price | number)) : '—' }}
+                          {{ detailResponseItems[i].price != null ? ('₹' + (detailResponseItems[i].price | number)) :
+                          '—' }}
                         </span>
                       </ng-container>
                       <ng-template #handlerPriceEdit>
                         <div class="bid-price-input-wrapper bid-price-input-wrapper--sm">
                           <span class="bid-price-currency">₹</span>
-                          <input pInputText type="number"
-                            [(ngModel)]="detailResponseItems[i].price"
-                            [ngModelOptions]="{standalone: true}"
-                            class="bid-price-input bid-price-input--sm"
-                            placeholder="0.00" min="0"/>
+                          <input pInputText type="number" [(ngModel)]="detailResponseItems[i].price"
+                            [ngModelOptions]="{standalone: true}" class="bid-price-input bid-price-input--sm"
+                            placeholder="0.00" min="0" />
                         </div>
                       </ng-template>
                     </td>
@@ -573,11 +514,8 @@
                         </span>
                       </ng-container>
                       <ng-template #handlerRemarksEdit>
-                        <input pInputText
-                          [(ngModel)]="detailResponseItems[i].remarks"
-                          [ngModelOptions]="{standalone: true}"
-                          class="table-input"
-                          placeholder="Enter remarks"/>
+                        <input pInputText [(ngModel)]="detailResponseItems[i].remarks"
+                          [ngModelOptions]="{standalone: true}" class="table-input" placeholder="Enter remarks" />
                       </ng-template>
                     </td>
                     <!-- Persons popup always available (before and after deadline) -->
@@ -598,7 +536,9 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
-                  <tr><td colspan="11" style="text-align:center; color:#888;">No handler details found.</td></tr>
+                  <tr>
+                    <td colspan="11" style="text-align:center; color:#888;">No handler details found.</td>
+                  </tr>
                 </ng-template>
               </p-table>
             </div>
@@ -620,8 +560,7 @@
               </span>
             </div>
             <div style="overflow-x: auto;">
-              <p-table
-                [value]="detailResponseItems"
+              <p-table [value]="detailResponseItems"
                 styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
                 <ng-template pTemplate="header">
                   <tr>
@@ -656,17 +595,16 @@
                       <!-- Readonly display after deadline -->
                       <ng-container *ngIf="showlastResponseDateError(); else equipPriceEdit">
                         <span class="bid-cell-readonly">
-                          {{ detailResponseItems[i].price != null ? ('₹' + (detailResponseItems[i].price | number)) : '—' }}
+                          {{ detailResponseItems[i].price != null ? ('₹' + (detailResponseItems[i].price | number)) :
+                          '—' }}
                         </span>
                       </ng-container>
                       <ng-template #equipPriceEdit>
                         <div class="bid-price-input-wrapper bid-price-input-wrapper--sm">
                           <span class="bid-price-currency">₹</span>
-                          <input pInputText type="number"
-                            [(ngModel)]="detailResponseItems[i].price"
-                            [ngModelOptions]="{standalone: true}"
-                            class="bid-price-input bid-price-input--sm"
-                            placeholder="0.00" min="0"/>
+                          <input pInputText type="number" [(ngModel)]="detailResponseItems[i].price"
+                            [ngModelOptions]="{standalone: true}" class="bid-price-input bid-price-input--sm"
+                            placeholder="0.00" min="0" />
                         </div>
                       </ng-template>
                     </td>
@@ -679,11 +617,8 @@
                         </span>
                       </ng-container>
                       <ng-template #equipRemarksEdit>
-                        <input pInputText
-                          [(ngModel)]="detailResponseItems[i].remarks"
-                          [ngModelOptions]="{standalone: true}"
-                          class="table-input"
-                          placeholder="Enter remarks"/>
+                        <input pInputText [(ngModel)]="detailResponseItems[i].remarks"
+                          [ngModelOptions]="{standalone: true}" class="table-input" placeholder="Enter remarks" />
                       </ng-template>
                     </td>
                     <!-- Equipment popup always available (before and after deadline) -->
@@ -704,7 +639,9 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
-                  <tr><td colspan="12" style="text-align:center; color:#888;">No equipment details found.</td></tr>
+                  <tr>
+                    <td colspan="12" style="text-align:center; color:#888;">No equipment details found.</td>
+                  </tr>
                 </ng-template>
               </p-table>
             </div>
@@ -714,13 +651,10 @@
         <!-- Submit Row — enabled even after deadline so popup details can be saved -->
         <div class="bid-submit-row"
           *ngIf="responseForm.get('interested')?.value !== null && responseForm.get('interested')?.value !== undefined">
-          <button pButton type="button"
-            [label]="bidDetailData?.bidStatus === 'Responded' ? 'Update Bid' : 'Submit Bid'"
+          <button pButton type="button" [label]="bidDetailData?.bidStatus === 'Responded' ? 'Update Bid' : 'Submit Bid'"
             [icon]="responseForm.get('interested')?.value === true ? 'pi pi-send' : 'pi pi-times-circle'"
             [ngClass]="responseForm.get('interested')?.value === true ? 'p-button-primary' : 'p-button-danger p-button-outlined'"
-            class="p-button-sm"
-            [disabled]="!canSubmitBid()"
-            (click)="onSubmitBid()">
+            class="p-button-sm" [disabled]="!canSubmitBid()" (click)="onSubmitBid()">
           </button>
           <span class="bid-submit-row__note" *ngIf="showlastResponseDateError()">
             <i class="pi pi-info-circle"></i>
@@ -741,16 +675,10 @@
 <!-- PERSONS SUB-DIALOG (Handler or Equipment rows)                          -->
 <!-- Always editable — open before or after deadline                         -->
 <!-- ════════════════════════════════════════════════════════════════════════ -->
-<p-dialog
-  [header]="personsDialogTitle"
-  [(visible)]="showPersonsDialog"
-  [modal]="true"
+<p-dialog [header]="personsDialogTitle" [(visible)]="showPersonsDialog" [modal]="true"
   [style]="{ width: '92vw', maxWidth: '1100px', height: '80vh' }"
-  [contentStyle]="{ overflow: 'auto', padding: '1.25rem 1.5rem' }"
-  [closable]="true"
-  [draggable]="true"
-  [resizable]="true"
-  (onHide)="closePersonsDialog()">
+  [contentStyle]="{ overflow: 'auto', padding: '1.25rem 1.5rem' }" [closable]="true" [draggable]="true"
+  [resizable]="true" (onHide)="closePersonsDialog()">
 
   <!-- ── HANDLER persons form ─────────────────────────────────────────── -->
   <ng-container *ngIf="bidType === 'HANDLER'">
@@ -759,63 +687,54 @@
       Maximum handlers allowed for this row:
       <strong>{{ detailResponseItems[activeDetailIndex].handlerCount }}</strong>
       &nbsp;·&nbsp;
-      <span class="persons-hint-note">Fields marked <span class="required-star">*</span> are mandatory. Mobile must be 10 digits.</span>
+      <span class="persons-hint-note">Fields marked <span class="required-star">*</span> are mandatory. Mobile must be
+        10 digits.</span>
     </div>
 
     <div class="persons-table-wrapper">
       <table class="persons-inline-table">
         <thead>
           <tr>
-  <th class="col-serial">#</th>
-  <th class="col-name">Handler Name <span class="required-star">*</span></th>
-  <th class="col-contact">Mobile Number <span class="required-star">*</span></th>
-  <th class="col-empcode">Emp Code</th>
-  <th class="col-action"></th>
-</tr>
+            <th class="col-serial">#</th>
+            <th class="col-name">Handler Name <span class="required-star">*</span></th>
+            <th class="col-contact">Mobile Number <span class="required-star">*</span></th>
+            <th class="col-empcode">Emp Code</th>
+            <th class="col-action"></th>
+          </tr>
         </thead>
         <tbody>
           <tr *ngFor="let h of tempHandlers; let hi = index">
-  <td class="persons-serial">{{ hi + 1 }}</td>
-  <td>
-    <input pInputText
-      [(ngModel)]="tempHandlers[hi].employeeName"
-      placeholder="Enter full name"
-      class="persons-field-input persons-field-input--name"/>
-  </td>
-  <td>
-    <input pInputText
-      [(ngModel)]="tempHandlers[hi].employeeContact"
-      placeholder="10-digit number"
-      maxlength="10"
-      (input)="onContactInput($event, tempHandlers[hi], 'employeeContact')"
-      [ngClass]="{'persons-field-invalid': tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)}"
-      class="persons-field-input persons-field-input--contact"/>
-    <div *ngIf="tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)"
-      class="persons-field-error">Must be 10 digits</div>
-  </td>
-  <td>
-    <input pInputText
-      [(ngModel)]="tempHandlers[hi].empCode"
-      placeholder="e.g. E001"
-      class="persons-field-input"/>
-  </td>
-  <td class="persons-action-cell">
-    <button pButton type="button" icon="pi pi-trash"
-      class="p-button-sm p-button-danger p-button-text persons-remove-btn"
-      [disabled]="tempHandlers.length === 1"
-      (click)="removeHandlerRow(hi)"
-      pTooltip="Remove row">
-    </button>
-  </td>
-</tr>
+            <td class="persons-serial">{{ hi + 1 }}</td>
+            <td>
+              <input pInputText [(ngModel)]="tempHandlers[hi].employeeName" placeholder="Enter full name"
+                class="persons-field-input persons-field-input--name" />
+            </td>
+            <td>
+              <input pInputText [(ngModel)]="tempHandlers[hi].employeeContact" placeholder="10-digit number"
+                maxlength="10" (input)="onContactInput($event, tempHandlers[hi], 'employeeContact')"
+                [ngClass]="{'persons-field-invalid': tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)}"
+                class="persons-field-input persons-field-input--contact" />
+              <div *ngIf="tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)"
+                class="persons-field-error">Must be 10 digits</div>
+            </td>
+            <td>
+              <input pInputText [(ngModel)]="tempHandlers[hi].empCode" placeholder="e.g. E001"
+                class="persons-field-input" />
+            </td>
+            <td class="persons-action-cell">
+              <button pButton type="button" icon="pi pi-trash"
+                class="p-button-sm p-button-danger p-button-text persons-remove-btn"
+                [disabled]="tempHandlers.length === 1" (click)="removeHandlerRow(hi)" pTooltip="Remove row">
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
 
     <div class="persons-add-row">
       <button pButton type="button" icon="pi pi-plus" label="Add Handler"
-        class="p-button-sm p-button-outlined p-button-secondary"
-        [disabled]="!canAddHandlerRow()"
+        class="p-button-sm p-button-outlined p-button-secondary" [disabled]="!canAddHandlerRow()"
         (click)="addHandlerRow()">
       </button>
       <span *ngIf="!canAddHandlerRow()" class="persons-max-note">
@@ -838,56 +757,46 @@
       <table class="persons-inline-table">
         <thead>
           <tr>
-  <th class="col-serial">#</th>
-  <th class="col-eq-num">Equipment Sr No <span class="required-star">*</span></th>
-  <th class="col-name">Operator Name</th>
-  <th class="col-contact">Operator Contact</th>
-  <th class="col-action"></th>
-</tr>
+            <th class="col-serial">#</th>
+            <th class="col-eq-num">Equipment Sr No <span class="required-star">*</span></th>
+            <th class="col-name">Operator Name</th>
+            <th class="col-contact">Operator Contact</th>
+            <th class="col-action"></th>
+          </tr>
         </thead>
         <tbody>
           <tr *ngFor="let eq of tempEquipments; let ei = index">
-  <td class="persons-serial">{{ ei + 1 }}</td>
-  <td>
-    <input pInputText
-      [(ngModel)]="tempEquipments[ei].equipmentSrNo"
-      placeholder="e.g. EQ001"
-      class="persons-field-input persons-field-input--eq-num"/>
-  </td>
-  <td>
-    <input pInputText
-      [(ngModel)]="tempEquipments[ei].operatorName"
-      placeholder="e.g. Suresh"
-      class="persons-field-input persons-field-input--name"/>
-  </td>
-  <td>
-    <input pInputText
-      [(ngModel)]="tempEquipments[ei].operatorContact"
-      placeholder="10-digit number"
-      maxlength="10"
-      (input)="onContactInput($event, tempEquipments[ei], 'operatorContact')"
-      [ngClass]="{'persons-field-invalid': tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)}"
-      class="persons-field-input persons-field-input--contact"/>
-    <div *ngIf="tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)"
-      class="persons-field-error">Must be 10 digits</div>
-  </td>
-  <td class="persons-action-cell">
-    <button pButton type="button" icon="pi pi-trash"
-      class="p-button-sm p-button-danger p-button-text persons-remove-btn"
-      [disabled]="tempEquipments.length === 1"
-      (click)="removeEquipmentRow(ei)"
-      pTooltip="Remove row">
-    </button>
-  </td>
-</tr>
+            <td class="persons-serial">{{ ei + 1 }}</td>
+            <td>
+              <input pInputText [(ngModel)]="tempEquipments[ei].equipmentSrNo" placeholder="e.g. EQ001"
+                class="persons-field-input persons-field-input--eq-num" />
+            </td>
+            <td>
+              <input pInputText [(ngModel)]="tempEquipments[ei].operatorName" placeholder="e.g. Suresh"
+                class="persons-field-input persons-field-input--name" />
+            </td>
+            <td>
+              <input pInputText [(ngModel)]="tempEquipments[ei].operatorContact" placeholder="10-digit number"
+                maxlength="10" (input)="onContactInput($event, tempEquipments[ei], 'operatorContact')"
+                [ngClass]="{'persons-field-invalid': tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)}"
+                class="persons-field-input persons-field-input--contact" />
+              <div *ngIf="tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)"
+                class="persons-field-error">Must be 10 digits</div>
+            </td>
+            <td class="persons-action-cell">
+              <button pButton type="button" icon="pi pi-trash"
+                class="p-button-sm p-button-danger p-button-text persons-remove-btn"
+                [disabled]="tempEquipments.length === 1" (click)="removeEquipmentRow(ei)" pTooltip="Remove row">
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
 
     <div class="persons-add-row">
       <button pButton type="button" icon="pi pi-plus" label="Add Equipment"
-        class="p-button-sm p-button-outlined p-button-secondary"
-        [disabled]="!canAddEquipmentRow()"
+        class="p-button-sm p-button-outlined p-button-secondary" [disabled]="!canAddEquipmentRow()"
         (click)="addEquipmentRow()">
       </button>
       <span *ngIf="!canAddEquipmentRow()" class="persons-max-note">
@@ -900,11 +809,9 @@
   <ng-template pTemplate="footer">
     <div class="persons-dialog-footer">
       <button pButton type="button" label="Cancel" icon="pi pi-times"
-        class="p-button-sm p-button-outlined p-button-secondary"
-        (click)="closePersonsDialog()">
+        class="p-button-sm p-button-outlined p-button-secondary" (click)="closePersonsDialog()">
       </button>
-      <button pButton type="button" label="Save Details" icon="pi pi-check"
-        class="p-button-sm p-button-primary"
+      <button pButton type="button" label="Save Details" icon="pi pi-check" class="p-button-sm p-button-primary"
         (click)="savePersonsDialog()">
       </button>
     </div>
