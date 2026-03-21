@@ -972,6 +972,7 @@ export class TripComponent implements OnInit, OnDestroy {
               "include": {
                 "bidSuppliers": {
                   "include": {
+                    vendor: true,
                     "bidSupplierResponses": true
                   }
                 }
@@ -1011,6 +1012,7 @@ export class TripComponent implements OnInit, OnDestroy {
               "include": {
                 "bidSuppliers": {
                   "include": {
+                    vendor: true,
                     "bidSupplierResponses": true
                   }
                 }
@@ -1052,6 +1054,7 @@ export class TripComponent implements OnInit, OnDestroy {
           "include": {
             "bidSuppliers": {
               "include": {
+                vendor: true,
                 "bidSupplierResponses": true
               }
             }
@@ -1449,9 +1452,7 @@ export class TripComponent implements OnInit, OnDestroy {
         });
 
       } else if (this.vehicleOwnershipType === 'Market') {
-        const vehicleBid = (data.bids || []).find(
-          (b: any) => !b.tripHandlerId && !b.tripEquipmentId,
-        );
+        const vehicleBid = data.bid;
         if (vehicleBid) {
           this.resourceAllocationForm.patchValue({
             vehicleAskingPrice: vehicleBid.askingPrice ?? null,
@@ -1459,6 +1460,7 @@ export class TripComponent implements OnInit, OnDestroy {
             vehicleRemarks: vehicleBid.remark ?? '',
           });
           this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || []);
+          this.loadAllVendorsInto(this.vendors);
         }
 
       } else if (this.vehicleOwnershipType === 'Dedicated') {
@@ -1645,8 +1647,12 @@ export class TripComponent implements OnInit, OnDestroy {
       // Market bid: lives at handlerHeader.bid (not handlerHeader.bidHeader[])
       if (this.handlerOwnershipType === 'Market' && handlerHeader.bid?.bidSuppliers?.length > 0) {
         const bid = handlerHeader.bid;
-        this.resourceAllocationForm.patchValue({ handlerRemarks: bid.remark ?? '' });
+        this.resourceAllocationForm.patchValue({
+          handlerRemarks: bid.remark ?? '',
+          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+        });
         this.fillVendorArray(this.handlerVendors, bid.bidSuppliers || []);
+        this.loadAllVendorsInto(this.handlerVendors);
       }
     }
 
@@ -1696,7 +1702,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
             const equipDetailsArray = this.fb.array(
               equipInfoList.map((info: any) => this.fb.group({
-                serialId: [info.itemOnHandId || ''],
+                serialId: [info.equipmentSrNo  || ''],
                 equipmentSrNo: [info.equipmentSrNo || '', Validators.required],
                 operatorName: [info.operatorName || ''],
                 operatorContact: [info.operatorContact?.toString() || ''],
@@ -1800,8 +1806,12 @@ export class TripComponent implements OnInit, OnDestroy {
       // Market bid: lives at equipHeader.bid (not equipHeader.bidHeader[])
       if (this.equipmentOwnershipType === 'Market' && equipHeader.bid?.bidSuppliers?.length > 0) {
         const bid = equipHeader.bid;
-        this.resourceAllocationForm.patchValue({ equipmentRemarks: bid.remark ?? '' });
+        this.resourceAllocationForm.patchValue({
+          equipmentRemarks: bid.remark ?? '',
+          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+        });
         this.fillVendorArray(this.equipmentVendors, bid.bidSuppliers || []);
+        this.loadAllVendorsInto(this.equipmentVendors);
       }
     }
   }
@@ -1827,9 +1837,7 @@ export class TripComponent implements OnInit, OnDestroy {
     suppliers.forEach((s) => {
       formArray.push(this.fb.group({
         vendorId: [s.vendorId],
-        vendorName: [s.vendorName || 'N/A'],
-        vendorCode: [s.vendorCode || 'N/A'],
-        vendorAddress: [s.vendorAddress || 'N/A'],
+        vendorName: [s.vendor?.nameCode || 'N/A'],
         contactPersonName: [s.bidSupplierName || 'N/A'],
         contactPersonPhone: [s.bidSupplierPhone || 'N/A'],
         contactPersonEmail: [s.bidSupplierEmail || 'N/A'],
@@ -1854,12 +1862,19 @@ export class TripComponent implements OnInit, OnDestroy {
         const apiVendorsList = response?.data?.data || [];
         const existingVendorIds = new Set(targetArray.controls.map((c) => c.get('vendorId')?.value));
         apiVendorsList.forEach((vendor: any) => {
-          if (!existingVendorIds.has(vendor.id)) {
+          const vendorName = vendor.nameCode || vendor.name || '';
+          if (existingVendorIds.has(vendor.id)) {
+            // Patch vendorName for rows pre-filled by fillVendorArray (no name in bidSuppliers response)
+            const existingCtrl = targetArray.controls.find(
+              (c) => c.get('vendorId')?.value === vendor.id
+            );
+            if (existingCtrl && !existingCtrl.get('vendorName')?.value) {
+              existingCtrl.patchValue({ vendorName });
+            }
+          } else {
             targetArray.push(this.fb.group({
               vendorId: [vendor.id],
-              vendorName: [vendor.nameCode || 'N/A'],
-              vendorAddress: [vendor.address2 ? `${vendor.address1}, ${vendor.address2}` : vendor.address1 || 'N/A'],
-              vendorCode: [vendor.code || 'N/A'],
+              vendorName: [vendorName],
               contactPersonName: [vendor.contactPerson || 'N/A'],
               contactPersonPhone: [vendor.mobile || 'N/A'],
               contactPersonEmail: [vendor.email || 'N/A'],
@@ -2345,9 +2360,6 @@ export class TripComponent implements OnInit, OnDestroy {
         })),
         suppliers: formValue.handlerVendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2396,9 +2408,6 @@ export class TripComponent implements OnInit, OnDestroy {
         })),
         suppliers: formValue.equipmentVendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2436,9 +2445,6 @@ export class TripComponent implements OnInit, OnDestroy {
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
@@ -2462,9 +2468,6 @@ export class TripComponent implements OnInit, OnDestroy {
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
           vendorId: v.vendorId,
-          vendorCode: v.vendorCode,
-          vendorName: v.vendorName,
-          vendorAddress: v.vendorAddress,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
           bidSupplierPhone: v.contactPersonPhone,
