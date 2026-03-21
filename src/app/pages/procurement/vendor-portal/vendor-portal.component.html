@@ -60,22 +60,22 @@
 
         <!-- Card Header -->
         <div class="bid-summary-card__header">
-          <div class="bid-type-pill" [ngClass]="'bid-type-pill--' + bidDetailData.type?.toLowerCase()">
+          <div class="bid-type-pill" [ngClass]="'bid-type-pill--' + bidDetailData.bidType?.toLowerCase()">
             <i class="pi"
               [ngClass]="{
-                'pi-truck':       bidDetailData.type === 'VEHICLE',
-                'pi-users':       bidDetailData.type === 'HANDLER',
-                'pi-cog':         bidDetailData.type === 'EQUIPMENT',
-                'pi-file-text':   bidDetailData.type === 'RFQ'
+                'pi-truck':       bidDetailData.bidType === 'VEHICLE',
+                'pi-users':       bidDetailData.bidType === 'HANDLER',
+                'pi-cog':         bidDetailData.bidType === 'EQUIPMENT',
+                'pi-file-text':   bidDetailData.bidType === 'RFQ'
               }">
             </i>
-            {{ bidDetailData.type }}
+            {{ bidDetailData.bidType }}
           </div>
 
           <div class="bid-summary-card__bid-number">{{ bidDetailData.bidNumber }}</div>
 
           <!-- Asking Price: only for VEHICLE -->
-          <div *ngIf="bidDetailData.type === 'VEHICLE'" class="bid-summary-card__asking-price">
+          <div *ngIf="bidDetailData.bidType === 'VEHICLE'" class="bid-summary-card__asking-price">
             <span class="bid-summary-card__asking-label">Asking Price</span>
             <span class="bid-summary-card__asking-value">{{ bidDetailData.askingPrice | number }}</span>
           </div>
@@ -90,7 +90,7 @@
 
         <!-- Route Banner: VEHICLE / HANDLER / EQUIPMENT only -->
         <div class="bid-route-banner"
-          *ngIf="bidDetailData.type !== 'RFQ' && (bidDetailData.source || bidDetailData.destination)">
+          *ngIf="bidDetailData.bidType !== 'RFQ' && (bidDetailData.source || bidDetailData.destination)">
           <div class="bid-route-banner__node bid-route-banner__node--source">
             <span class="bid-route-banner__label">SOURCE</span>
             <span class="bid-route-banner__value">{{ bidDetailData.source || '-' }}</span>
@@ -111,7 +111,7 @@
 
         <!-- RFQ Meta Banner -->
         <div class="bid-route-banner bid-rfq-meta-banner"
-          *ngIf="bidDetailData.type === 'RFQ'">
+          *ngIf="bidDetailData.bidType === 'RFQ'">
           <div class="bid-route-banner__node bid-route-banner__node--source">
             <span class="bid-route-banner__label">RFQ Number</span>
             <span class="bid-route-banner__value">{{ bidDetailData.rfqNumber || '-' }}</span>
@@ -130,7 +130,7 @@
         <div class="bid-info-grid">
 
           <!-- VEHICLE / HANDLER / EQUIPMENT fields -->
-          <ng-container *ngIf="bidDetailData.type !== 'RFQ'">
+          <ng-container *ngIf="bidDetailData.bidType !== 'RFQ'">
             <div class="bid-info-item" *ngIf="bidDetailData.startDate">
               <span class="bid-info-item__label">Start Date</span>
               <span class="bid-info-item__value">{{ bidDetailData.startDate | date:'dd-MMM-yyyy' }}</span>
@@ -162,7 +162,7 @@
           </ng-container>
 
           <!-- RFQ-specific fields -->
-          <ng-container *ngIf="bidDetailData.type === 'RFQ'">
+          <ng-container *ngIf="bidDetailData.bidType === 'RFQ'">
             <div class="bid-info-item" *ngIf="bidDetailData.rfqDate">
               <span class="bid-info-item__label">RFQ Date</span>
               <span class="bid-info-item__value">{{ bidDetailData.rfqDate | date:'dd-MMM-yyyy' }}</span>
@@ -328,6 +328,15 @@
                   [(ngModel)]="driverName"
                   [ngModelOptions]="{standalone: true}"
                   placeholder="e.g. Ramesh Kumar"
+                  class="bid-vfield__input"/>
+              </div>
+
+              <div class="bid-vfield">
+                <label class="bid-vfield__label">Driver Code</label>
+                <input pInputText
+                  [(ngModel)]="driverCode"
+                  [ngModelOptions]="{standalone: true}"
+                  placeholder="e.g. DRV001"
                   class="bid-vfield__input"/>
               </div>
 
@@ -757,48 +766,48 @@
       <table class="persons-inline-table">
         <thead>
           <tr>
-            <th class="col-serial">#</th>
-            <th class="col-name">Handler Name <span class="required-star">*</span></th>
-            <th class="col-contact">Mobile Number <span class="required-star">*</span></th>
-            <th class="col-remarks">Remarks</th>
-            <th class="col-action"></th>
-          </tr>
+  <th class="col-serial">#</th>
+  <th class="col-name">Handler Name <span class="required-star">*</span></th>
+  <th class="col-contact">Mobile Number <span class="required-star">*</span></th>
+  <th class="col-empcode">Emp Code</th>
+  <th class="col-action"></th>
+</tr>
         </thead>
         <tbody>
           <tr *ngFor="let h of tempHandlers; let hi = index">
-            <td class="persons-serial">{{ hi + 1 }}</td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempHandlers[hi].name"
-                placeholder="Enter full name"
-                class="persons-field-input persons-field-input--name"/>
-            </td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempHandlers[hi].mobile"
-                placeholder="10-digit number"
-                maxlength="10"
-                (input)="onContactInput($event, tempHandlers[hi], 'mobile')"
-                [ngClass]="{'persons-field-invalid': tempHandlers[hi].mobile && !isValidContact(tempHandlers[hi].mobile)}"
-                class="persons-field-input persons-field-input--contact"/>
-              <div *ngIf="tempHandlers[hi].mobile && !isValidContact(tempHandlers[hi].mobile)"
-                class="persons-field-error">Must be 10 digits</div>
-            </td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempHandlers[hi].remarks"
-                placeholder="Optional"
-                class="persons-field-input persons-field-input--remarks"/>
-            </td>
-            <td class="persons-action-cell">
-              <button pButton type="button" icon="pi pi-trash"
-                class="p-button-sm p-button-danger p-button-text persons-remove-btn"
-                [disabled]="tempHandlers.length === 1"
-                (click)="removeHandlerRow(hi)"
-                pTooltip="Remove row">
-              </button>
-            </td>
-          </tr>
+  <td class="persons-serial">{{ hi + 1 }}</td>
+  <td>
+    <input pInputText
+      [(ngModel)]="tempHandlers[hi].employeeName"
+      placeholder="Enter full name"
+      class="persons-field-input persons-field-input--name"/>
+  </td>
+  <td>
+    <input pInputText
+      [(ngModel)]="tempHandlers[hi].employeeContact"
+      placeholder="10-digit number"
+      maxlength="10"
+      (input)="onContactInput($event, tempHandlers[hi], 'employeeContact')"
+      [ngClass]="{'persons-field-invalid': tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)}"
+      class="persons-field-input persons-field-input--contact"/>
+    <div *ngIf="tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)"
+      class="persons-field-error">Must be 10 digits</div>
+  </td>
+  <td>
+    <input pInputText
+      [(ngModel)]="tempHandlers[hi].empCode"
+      placeholder="e.g. E001"
+      class="persons-field-input"/>
+  </td>
+  <td class="persons-action-cell">
+    <button pButton type="button" icon="pi pi-trash"
+      class="p-button-sm p-button-danger p-button-text persons-remove-btn"
+      [disabled]="tempHandlers.length === 1"
+      (click)="removeHandlerRow(hi)"
+      pTooltip="Remove row">
+    </button>
+  </td>
+</tr>
         </tbody>
       </table>
     </div>
@@ -829,36 +838,48 @@
       <table class="persons-inline-table">
         <thead>
           <tr>
-            <th class="col-serial">#</th>
-            <th class="col-eq-num">Equipment <span class="required-star">*</span></th>
-            <th class="col-remarks">Remarks</th>
-            <th class="col-action"></th>
-          </tr>
+  <th class="col-serial">#</th>
+  <th class="col-eq-num">Equipment Sr No <span class="required-star">*</span></th>
+  <th class="col-name">Operator Name</th>
+  <th class="col-contact">Operator Contact</th>
+  <th class="col-action"></th>
+</tr>
         </thead>
         <tbody>
           <tr *ngFor="let eq of tempEquipments; let ei = index">
-            <td class="persons-serial">{{ ei + 1 }}</td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempEquipments[ei].equipmentId"
-                placeholder="e.g. FL-001"
-                class="persons-field-input persons-field-input--eq-num"/>
-            </td>
-            <td>
-              <input pInputText
-                [(ngModel)]="tempEquipments[ei].remarks"
-                placeholder="Optional"
-                class="persons-field-input persons-field-input--eq-cond"/>
-            </td>
-            <td class="persons-action-cell">
-              <button pButton type="button" icon="pi pi-trash"
-                class="p-button-sm p-button-danger p-button-text persons-remove-btn"
-                [disabled]="tempEquipments.length === 1"
-                (click)="removeEquipmentRow(ei)"
-                pTooltip="Remove row">
-              </button>
-            </td>
-          </tr>
+  <td class="persons-serial">{{ ei + 1 }}</td>
+  <td>
+    <input pInputText
+      [(ngModel)]="tempEquipments[ei].equipmentSrNo"
+      placeholder="e.g. EQ001"
+      class="persons-field-input persons-field-input--eq-num"/>
+  </td>
+  <td>
+    <input pInputText
+      [(ngModel)]="tempEquipments[ei].operatorName"
+      placeholder="e.g. Suresh"
+      class="persons-field-input persons-field-input--name"/>
+  </td>
+  <td>
+    <input pInputText
+      [(ngModel)]="tempEquipments[ei].operatorContact"
+      placeholder="10-digit number"
+      maxlength="10"
+      (input)="onContactInput($event, tempEquipments[ei], 'operatorContact')"
+      [ngClass]="{'persons-field-invalid': tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)}"
+      class="persons-field-input persons-field-input--contact"/>
+    <div *ngIf="tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)"
+      class="persons-field-error">Must be 10 digits</div>
+  </td>
+  <td class="persons-action-cell">
+    <button pButton type="button" icon="pi pi-trash"
+      class="p-button-sm p-button-danger p-button-text persons-remove-btn"
+      [disabled]="tempEquipments.length === 1"
+      (click)="removeEquipmentRow(ei)"
+      pTooltip="Remove row">
+    </button>
+  </td>
+</tr>
         </tbody>
       </table>
     </div>
