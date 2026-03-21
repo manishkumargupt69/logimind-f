@@ -1163,7 +1163,7 @@
             </td>
             <td class="brd-td--vendor">
               <span class="brd-vendor-name">{{ vendor.vendorName }}</span>
-              <span *ngIf="data.selectedVendorId === vendor.vendorId" class="brd-confirmed-badge">
+              <span *ngIf="data.selectedBidSupplierId === vendor.bidSupplierId" class="brd-confirmed-badge">
                 <i class="pi pi-check-circle"></i> Confirmed
               </span>
             </td>
@@ -1260,13 +1260,13 @@
       <tbody>
         <tr *ngFor="let detail of data.details; let di = index" class="brd-table__row"
           [class.brd-table__row--has-selection]="hasDetailSelection(selectionMap, detail.detailId)"
-          [class.brd-table__row--confirmed]="!!detail.selectedVendorId || !isBidDeadlinePassed(data.lastResponseDate)">
+          [class.brd-table__row--confirmed]="!!detail.selectedBidSupplierId || !isBidDeadlinePassed(data.lastResponseDate)">
 
           <!-- Handler columns -->
           <ng-container *ngIf="type === 'handler'">
             <td class="brd-td--sticky">
               <span class="brd-cell-text">{{ detail.location }}</span>
-              <span *ngIf="detail.selectedVendorId" class="brd-row-confirmed-chip">
+              <span *ngIf="detail.selectedBidSupplierId" class="brd-row-confirmed-chip">
                 <i class="pi pi-lock"></i> {{ detail.selectedVendorName }}
               </span>
             </td>
@@ -1281,7 +1281,7 @@
           <ng-container *ngIf="type === 'equipment'">
             <td class="brd-td--sticky">
               <div class="brd-equip-name">{{ detail.equipmentName }}</div>
-              <span *ngIf="detail.selectedVendorId" class="brd-row-confirmed-chip">
+              <span *ngIf="detail.selectedBidSupplierId" class="brd-row-confirmed-chip">
                 <i class="pi pi-lock"></i> {{ detail.selectedVendorName }}
               </span>
             </td>
@@ -1296,27 +1296,27 @@
           <!-- Vendor response cells -->
           <td *ngFor="let vendor of getRespondingVendors(data.details)" class="brd-td--response"
             [class.brd-td--selected]="isVendorSelectedForDetail(selectionMap, detail.detailId, getVendorForDetail(detail, vendor.vendorId)?.bidSupplierId)"
-            [class.brd-td--locked]="!!detail.selectedVendorId || !isBidDeadlinePassed(data.lastResponseDate)">
+            [class.brd-td--locked]="!!detail.selectedBidSupplierId || !isBidDeadlinePassed(data.lastResponseDate)">
 
             <ng-container *ngIf="getVendorForDetail(detail, vendor.vendorId) as vd">
               <div *ngIf="vd.response !== null; else declined" class="brd-resp-cell"
                 [class.brd-resp-cell--active]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
-                [class.brd-resp-cell--locked]="!!detail.selectedVendorId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
-                (click)="!detail.selectedVendorId
+                [class.brd-resp-cell--locked]="!!detail.selectedBidSupplierId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
+                (click)="!detail.selectedBidSupplierId
                          && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
                          && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)">
 
                 <input type="radio" [name]="type + '_radio_' + di" [value]="vd.bidSupplierId"
                   [checked]="isVendorSelectedForDetail(selectionMap, detail.detailId, vd.bidSupplierId)"
-                  [disabled]="!!detail.selectedVendorId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
-                  (change)="!detail.selectedVendorId
+                  [disabled]="!!detail.selectedBidSupplierId || !(type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())"
+                  (change)="!detail.selectedBidSupplierId
                     && (type === 'handler' ? isHandlerBidSelectable() : isEquipmentBidSelectable())
                     && selectVendorForDetail(type, detail.detailId, vd.bidSupplierId)" class="brd-radio" />
                 <span class="brd-rank brd-rank--sm" [ngClass]="getRankClass(vd.response?.ranking)">{{
                   vd.response?.ranking }}</span>
                 <span class="brd-resp-price">₹{{ vd.response?.price | number }}</span>
                 <span class="brd-resp-remarks" *ngIf="vd.response?.remarks">{{ vd.response.remarks }}</span>
-                <span *ngIf="detail.selectedVendorId === vd.vendorId" class="brd-resp-selected-badge">
+                <span *ngIf="detail.selectedBidSupplierId === vd.bidSupplierId" class="brd-resp-selected-badge">
                   <i class="pi pi-check-circle"></i> Selected
                 </span>
               </div>
@@ -2007,7 +2007,7 @@
     </div>
   </div>
 
-  <div *ngIf="data.selectedVendorId" class="brd-confirmed-banner">
+  <div *ngIf="data.selectedBidSupplierId" class="brd-confirmed-banner">
     <i class="pi pi-lock"></i>
     <span>Vendor confirmed for this vehicle bid.</span>
     <span *ngIf="data.selectedVendorName" class="brd-confirmed-banner__name">Selected: <strong>{{
@@ -2037,10 +2037,10 @@
       <tbody>
         <ng-container *ngFor="let vendor of data.suppliers">
           <tr *ngIf="vendor.response !== null && vendor.interested" class="brd-table__row" style="cursor:default;"
-            [class.brd-table__row--selected]="data.selectedVendorId === vendor.vendorId">
+            [class.brd-table__row--selected]="data.selectedBidSupplierId === vendor.bidSupplierId">
             <td class="brd-td--vendor vtd-td--nowrap">
               <span class="brd-vendor-name">{{ vendor.vendorName }}</span>
-              <span *ngIf="data.selectedVendorId === vendor.vendorId" class="brd-confirmed-badge">
+              <span *ngIf="data.selectedBidSupplierId === vendor.bidSupplierId" class="brd-confirmed-badge">
                 <i class="pi pi-check-circle"></i> Confirmed
               </span>
             </td>
@@ -2144,12 +2144,12 @@
       </thead>
       <tbody>
         <tr *ngFor="let detail of data.details; let di = index" class="brd-table__row" style="cursor:default;"
-          [class.brd-table__row--selected]="!!detail.selectedVendorId">
+          [class.brd-table__row--selected]="!!detail.selectedBidSupplierId">
 
           <ng-container *ngIf="type === 'handler'">
             <td class="brd-td--sticky vtd-td--nowrap">
               <span class="brd-cell-text">{{ detail.location }}</span>
-              <span *ngIf="detail.selectedVendorId" class="brd-row-confirmed-chip"><i class="pi pi-lock"></i> {{
+              <span *ngIf="detail.selectedBidSupplierId" class="brd-row-confirmed-chip"><i class="pi pi-lock"></i> {{
                 detail.selectedVendorName }}</span>
             </td>
             <td class="brd-td--center vtd-td--nowrap">{{ detail.handlerCount }}</td>
@@ -2163,7 +2163,7 @@
           <ng-container *ngIf="type === 'equipment'">
             <td class="brd-td--sticky vtd-td--nowrap">
               <div class="brd-equip-name">{{ detail.equipmentName }}</div>
-              <span *ngIf="detail.selectedVendorId" class="brd-row-confirmed-chip"><i class="pi pi-lock"></i> {{
+              <span *ngIf="detail.selectedBidSupplierId" class="brd-row-confirmed-chip"><i class="pi pi-lock"></i> {{
                 detail.selectedVendorName }}</span>
             </td>
             <td class="vtd-td--nowrap"><code class="brd-code">{{ detail.equipmentCode }}</code></td>
@@ -2178,7 +2178,7 @@
           <!-- Vendor response cells — no wrap -->
           <td *ngFor="let vendor of getViewRespondingVendors(data.details)"
             class="brd-td--response vtd-td--view vtd-td--nowrap"
-            [class.brd-td--selected]="detail.selectedVendorId === getViewVendorForDetail(detail, vendor.vendorId)?.vendorId">
+            [class.brd-td--selected]="detail.selectedBidSupplierId === getViewVendorForDetail(detail, vendor.vendorId)?.bidSupplierId">
 
             <ng-container *ngIf="getViewVendorForDetail(detail, vendor.vendorId) as vd">
               <div *ngIf="vd.response !== null; else vtdNilResponse" class="vtd-resp-cell">
@@ -2196,7 +2196,7 @@
                   <i class="pi pi-list"></i>
                   View Details ({{ (type === 'handler' ? vd.handlerInfo : vd.equipmentInfo).length }})
                 </button>
-                <span *ngIf="detail.selectedVendorId === vd.vendorId" class="brd-resp-selected-badge">
+                <span *ngIf="detail.selectedBidSupplierId === vd.bidSupplierId" class="brd-resp-selected-badge">
                   <i class="pi pi-check-circle"></i> Selected
                 </span>
               </div>
