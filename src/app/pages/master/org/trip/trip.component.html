@@ -1019,8 +1019,8 @@
           <p-tab value="0" *ngIf="bidSummaryData.vehicle">
             <span class="brd-tab-item">
               Vehicle
-              <span class="brd-tab-count">{{ getRespondedCount(bidSummaryData.vehicle?.vendors || []) }}/{{
-                bidSummaryData.vehicle?.vendors?.length || 0 }}</span>
+              <span class="brd-tab-count">{{ getRespondedCount(bidSummaryData.vehicle?.suppliers || []) }}/{{
+                bidSummaryData.vehicle?.suppliers?.length || 0 }}</span>
               <i *ngIf="isVehicleConfirmed()" class="pi pi-lock brd-tab-lock"
                 title="Vendor confirmed — tab is locked"></i>
             </span>
@@ -1105,7 +1105,7 @@
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{
         data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Responded</span><span class="brd-meta-value">{{
-        getRespondedCount(data.vendors || []) }} of {{ data.vendors?.length || 0 }}</span></div>
+        getRespondedCount(data.suppliers || []) }} of {{ data.suppliers?.length || 0 }}</span></div>
   </div>
 
   <!-- Confirmed banner -->
@@ -1124,9 +1124,10 @@
     </span>
   </div>
 
-  <div *ngIf="getRespondedCount(data.vendors || []) === 0" class="brd-empty"><i class="pi pi-inbox"></i><span>No vendor
+  <div *ngIf="getRespondedCount(data.suppliers || []) === 0" class="brd-empty"><i class="pi pi-inbox"></i><span>No
+      vendor
       responses received yet.</span></div>
-  <div *ngIf="getRespondedCount(data.vendors || []) > 0" class="brd-table-wrap">
+  <div *ngIf="getRespondedCount(data.suppliers || []) > 0" class="brd-table-wrap">
     <table class="brd-table">
       <colgroup>
         <col style="width:36px;">
@@ -1151,12 +1152,11 @@
         </tr>
       </thead>
       <tbody>
-        <ng-container *ngFor="let vendor of data.vendors">
+        <ng-container *ngFor="let vendor of data.suppliers">
           <tr *ngIf="vendor.response !== null && vendor.interested" class="brd-table__row"
             [class.brd-table__row--selected]="selectedVehicleVendor === vendor.bidSupplierId"
             [class.brd-table__row--confirmed]="isVehicleConfirmed() || !isBidDeadlinePassed(data.lastResponseDate)"
             (click)="isVehicleBidSelectable() && (selectedVehicleVendor = vendor.bidSupplierId)">
-
             <td>
               <input type="radio" name="vehicle_radio" [value]="vendor.bidSupplierId"
                 [(ngModel)]="selectedVehicleVendor" [disabled]="!isVehicleBidSelectable()" class="brd-radio" />
@@ -1187,15 +1187,14 @@
     </table>
   </div>
 
-  <div *ngIf="getDeclinedCount(data.vendors || []) > 0" class="brd-declined">
+  <div *ngIf="getDeclinedCount(data.suppliers || []) > 0" class="brd-declined">
     <span class="brd-declined__label">Not interested:</span>
-    <ng-container *ngFor="let vendor of data.vendors">
+    <ng-container *ngFor="let vendor of data.suppliers">
       <span *ngIf="!vendor.interested || vendor.response === null" class="brd-declined__chip">{{ vendor.vendorName
         }}</span>
     </ng-container>
   </div>
 </ng-template>
-
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <!--  DETAIL PANEL TEMPLATE  (Handler / Equipment)                             -->
@@ -1688,13 +1687,14 @@
         <tbody>
           <tr *ngFor="let item of infoDetailItems; let i = index" class="brd-table__row" style="cursor:default;">
             <td style="font-weight:600;color:#64748b;text-align:center;">{{ i + 1 }}</td>
-            <td><span class="vtd-info-name">{{ item.name || '—' }}</span></td>
+            <td><span class="vtd-info-name">{{ item.employeeName || item.name || '—' }}</span></td>
             <td>
-              <span *ngIf="item.mobile" class="vtd-info-phone"><i class="pi pi-phone" style="font-size:0.55rem;"></i> {{
-                item.mobile }}</span>
-              <span *ngIf="!item.mobile" class="vtd-info-empty">—</span>
+              <span *ngIf="item.employeeContact || item.mobile" class="vtd-info-phone">
+                <i class="pi pi-phone" style="font-size:0.55rem;"></i> {{ item.employeeContact || item.mobile }}
+              </span>
+              <span *ngIf="!item.employeeContact && !item.mobile" class="vtd-info-empty">—</span>
             </td>
-            <td class="brd-remarks">{{ item.remarks || '—' }}</td>
+            <td class="brd-remarks">{{ item.empCode || item.remarks || '—' }}</td>
           </tr>
         </tbody>
       </table>
@@ -1711,8 +1711,8 @@
         <tbody>
           <tr *ngFor="let item of infoDetailItems; let i = index" class="brd-table__row" style="cursor:default;">
             <td style="font-weight:600;color:#64748b;text-align:center;">{{ i + 1 }}</td>
-            <td><code class="brd-code">{{ item.equipmentId || '—' }}</code></td>
-            <td class="brd-remarks">{{ item.remarks || '—' }}</td>
+            <td><code class="brd-code">{{ item.equipmentSrNo || item.equipmentId || '—' }}</code></td>
+            <td class="brd-remarks">{{ item.operatorName || item.remarks || '—' }}</td>
           </tr>
         </tbody>
       </table>
@@ -1931,8 +1931,7 @@
 
             <!-- Serial Number — dropdown for Own, text input for Dedicated -->
             <td class="px-3 py-2">
-              <ng-container
-                *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated';">
+              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated';">
                 <p-dropdown [options]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex)"
                   formControlName="serialId" optionLabel="label" optionValue="value" placeholder="Select Serial No."
                   [showClear]="true" [filter]="true" [appendTo]="'body'" styleClass="w-full min-w-[180px]"
@@ -1999,8 +1998,8 @@
         data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span></div>
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Responded</span>
-      <span class="brd-meta-value"><span class="vtd-count-pill">{{ getViewRespondedCount(data.vendors || []) }}</span>
-        of {{ data.vendors?.length || 0 }}</span>
+      <span class="brd-meta-value"><span class="vtd-count-pill">{{ getViewRespondedCount(data.suppliers || []) }}</span>
+        of {{ data.suppliers?.length || 0 }}</span>
     </div>
     <div class="brd-meta-cell" *ngIf="data.selectedVendorName">
       <span class="brd-meta-label">Confirmed Vendor</span>
@@ -2015,18 +2014,18 @@
         data.selectedVendorName }}</strong></span>
   </div>
 
-  <div *ngIf="getViewRespondedCount(data.vendors || []) === 0" class="brd-empty">
+  <div *ngIf="getViewRespondedCount(data.suppliers || []) === 0" class="brd-empty">
     <i class="pi pi-inbox"></i><span>No vendor responses received yet.</span>
   </div>
 
-  <div *ngIf="getViewRespondedCount(data.vendors || []) > 0" class="brd-table-wrap vtd-no-wrap-table">
+  <div *ngIf="getViewRespondedCount(data.suppliers || []) > 0" class="brd-table-wrap vtd-no-wrap-table">
     <table class="brd-table">
       <thead>
         <tr>
           <th style="min-width:180px;">Vendor</th>
           <th style="min-width:130px;">Vehicle Number</th>
           <th style="min-width:130px;">Driver Name</th>
-          <th style="min-width:130px;">Driver Mobile</th>
+          <th style="min-width:130px;">Driver Contact</th>
           <th style="min-width:120px;">Quoted Price</th>
           <th style="min-width:110px;">vs Asking</th>
           <th style="min-width:70px;">Ranking</th>
@@ -2036,29 +2035,31 @@
         </tr>
       </thead>
       <tbody>
-        <ng-container *ngFor="let vendor of data.vendors">
+        <ng-container *ngFor="let vendor of data.suppliers">
           <tr *ngIf="vendor.response !== null && vendor.interested" class="brd-table__row" style="cursor:default;"
             [class.brd-table__row--selected]="data.selectedVendorId === vendor.vendorId">
             <td class="brd-td--vendor vtd-td--nowrap">
               <span class="brd-vendor-name">{{ vendor.vendorName }}</span>
-              <span class="brd-vendor-code">{{ vendor.vendorCode }}</span>
               <span *ngIf="data.selectedVendorId === vendor.vendorId" class="brd-confirmed-badge">
                 <i class="pi pi-check-circle"></i> Confirmed
               </span>
             </td>
             <td class="vtd-td--nowrap">
-              <span *ngIf="vendor.vehicleNumber" class="vtd-vehicle-badge"><i class="pi pi-truck"
-                  style="font-size:0.55rem;"></i> {{ vendor.vehicleNumber }}</span>
-              <span *ngIf="!vendor.vehicleNumber" class="vtd-info-empty">—</span>
+              <span *ngIf="vendor.vehicleInfo?.vehicleNumber" class="vtd-vehicle-badge">
+                <i class="pi pi-truck" style="font-size:0.55rem;"></i> {{ vendor.vehicleInfo.vehicleNumber }}
+              </span>
+              <span *ngIf="!vendor.vehicleInfo?.vehicleNumber" class="vtd-info-empty">—</span>
             </td>
             <td class="vtd-td--nowrap">
-              <span *ngIf="vendor.driverName" class="vtd-info-name">{{ vendor.driverName }}</span>
-              <span *ngIf="!vendor.driverName" class="vtd-info-empty">—</span>
+              <span *ngIf="vendor.vehicleInfo?.driverName" class="vtd-info-name">{{ vendor.vehicleInfo.driverName
+                }}</span>
+              <span *ngIf="!vendor.vehicleInfo?.driverName" class="vtd-info-empty">—</span>
             </td>
             <td class="vtd-td--nowrap">
-              <span *ngIf="vendor.driverMobile" class="vtd-info-phone"><i class="pi pi-phone"
-                  style="font-size:0.55rem;"></i> {{ vendor.driverMobile }}</span>
-              <span *ngIf="!vendor.driverMobile" class="vtd-info-empty">—</span>
+              <span *ngIf="vendor.vehicleInfo?.driverContact" class="vtd-info-phone">
+                <i class="pi pi-phone" style="font-size:0.55rem;"></i> {{ vendor.vehicleInfo.driverContact }}
+              </span>
+              <span *ngIf="!vendor.vehicleInfo?.driverContact" class="vtd-info-empty">—</span>
             </td>
             <td class="brd-price vtd-td--nowrap">{{ vendor.response?.price != null ? ('₹' + (vendor.response.price |
               number)) : '—' }}</td>
@@ -2085,9 +2086,9 @@
     </table>
   </div>
 
-  <div *ngIf="getViewDeclinedCount(data.vendors || []) > 0" class="brd-declined" style="margin-top:0.6rem;">
+  <div *ngIf="getViewDeclinedCount(data.suppliers || []) > 0" class="brd-declined" style="margin-top:0.6rem;">
     <span class="brd-declined__label">Not interested / Pending:</span>
-    <ng-container *ngFor="let vendor of data.vendors">
+    <ng-container *ngFor="let vendor of data.suppliers">
       <span *ngIf="!vendor.interested || vendor.response === null" class="brd-declined__chip">{{ vendor.vendorName
         }}</span>
     </ng-container>
@@ -2261,7 +2262,6 @@
                 <th style="min-width:210px;">Vendor</th>
                 <th style="min-width:140px;">Contact Person</th>
                 <th style="min-width:130px;">Phone</th>
-                <th style="min-width:210px;">Address</th>
                 <th style="min-width:110px;">Status</th>
               </tr>
             </thead>
@@ -2277,7 +2277,6 @@
                       style="font-size:0.55rem;"></i> {{ s.bidSupplierPhone }}</span>
                   <span *ngIf="!s.bidSupplierPhone" class="vtd-info-empty">—</span>
                 </td>
-                <td class="vtd-td--nowrap">{{ s.vendorAddress || '—' }}</td>
                 <td class="vtd-td--nowrap">
                   <span class="vtd-interest-chip" [class.vtd-interest-chip--yes]="s.interested"
                     [class.vtd-interest-chip--no]="!s.interested">
