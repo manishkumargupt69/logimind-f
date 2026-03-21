@@ -2627,15 +2627,15 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Bid Confirmation Lock Helpers ────────────────────────────────────────────
 
   isVehicleConfirmed(): boolean {
-    return !!this.bidSummaryData?.vehicle?.selectedVendorId;
+    return !!this.bidSummaryData?.vehicle?.selectedBidSupplierId;
   }
 
   isHandlerConfirmed(): boolean {
-    return (this.bidSummaryData?.handler?.details || []).some((d: any) => !!d.selectedVendorId);
+    return (this.bidSummaryData?.handler?.details || []).some((d: any) => !!d.selectedBidSupplierId);
   }
 
   isEquipmentConfirmed(): boolean {
-    return (this.bidSummaryData?.equipment?.details || []).some((d: any) => !!d.selectedVendorId);
+    return (this.bidSummaryData?.equipment?.details || []).some((d: any) => !!d.selectedBidSupplierId);
   }
 
   // ─── Bid Deadline Helpers ─────────────────────────────────────────────────────
