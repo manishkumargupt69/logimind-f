@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GlobalService } from '../global.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-uom',
@@ -29,6 +30,7 @@ export class UomComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -79,6 +81,7 @@ export class UomComponent implements OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.globalService.getUom(finalPayload);
   };
+  
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -127,12 +130,16 @@ export class UomComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.router.navigate(['/master/global/uom/uom-form'], {
@@ -142,10 +149,10 @@ export class UomComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.globalService.getUom(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+    this.globalService.getUom(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -161,23 +168,30 @@ export class UomComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one UOM to delete.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+      );
       return;
     }
 
+    const messageText = this.uiLabelPipe.transform(
+      'dialogs.deleteConfirmationMessage',
+      `Are you sure you want to delete ${idArray.length} UOM(s)?`
+    );
+    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} UOM(s)?`,
-      header: 'Delete Confirmation',
+      message: messageText,
+      header: headerText,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.globalService.deleteUom(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar(response?.message);
+             this.utilityService.openSnackBar(response?.message);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
-            this.utilityService.openSnackBar(errorMessage);
+             this.utilityService.openSnackBar(err?.message);
           }
         });
       },
@@ -188,5 +202,4 @@ export class UomComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
