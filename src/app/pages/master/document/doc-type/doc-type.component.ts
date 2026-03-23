@@ -10,11 +10,12 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { DocumentService } from '../document.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-doc-type',
   standalone: true,
-  providers: [ConfirmationService],
+  providers: [ConfirmationService, UiLabelPipe],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './doc-type.component.html',
   styleUrl: './doc-type.component.scss',
@@ -29,6 +30,7 @@ export class DocTypeComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -79,6 +81,7 @@ export class DocTypeComponent implements OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.docService.getDocType(finalPayload);
   };
+  
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -127,12 +130,16 @@ export class DocTypeComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.router.navigate(['/master/document/doc-type/doc-type-form'], {
@@ -161,22 +168,32 @@ export class DocTypeComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one document type to delete.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+      );
       return;
     }
 
+    const messageText = this.uiLabelPipe.transform(
+      'dialogs.deleteConfirmationMessage',
+      `Are you sure you want to delete ${idArray.length} document type(s)?`
+    );
+    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} document type(s)?`,
-      header: 'Delete Confirmation',
+      message: messageText,
+      header: headerText,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.docService.deleteDocType(idArray).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Document type(s) deleted successfully.');
+            this.utilityService.openSnackBar(
+             res?.message
+            );
           },
-          error: () => {
-            this.utilityService.openSnackBar('Error deleting document type(s).');
+          error: (err: any) => {
+            this.utilityService.openSnackBar( err?.message);
           }
         });
       },
@@ -187,5 +204,4 @@ export class DocTypeComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

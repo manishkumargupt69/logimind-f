@@ -360,5 +360,12 @@ export class OrgService {
     return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
+  // trip event add
+    addTripEvent(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrl}${TRIP_ENDPOINTS['ADD_EVENT']}`, data
+    );
+  }
+
 }
 

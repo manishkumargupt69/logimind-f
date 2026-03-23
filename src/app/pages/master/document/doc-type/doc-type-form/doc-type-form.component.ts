@@ -6,7 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
-import { ChipsModule } from 'primeng/chips'; // ADD THIS
+import { ChipsModule } from 'primeng/chips';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -18,10 +18,12 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { DocumentService } from '../../document.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-doc-type-form',
   standalone: true,
+  providers: [UiLabelPipe],
   imports: [
     CommonModule, 
     ReactiveFormsModule, 
@@ -29,13 +31,16 @@ import { DocumentService } from '../../document.service';
     ButtonModule, 
     DropdownModule, 
     CheckboxModule,
-    ChipsModule
+    ChipsModule,
+    UiLabelPipe
   ],
   templateUrl: './doc-type-form.component.html',
   styleUrl: './doc-type-form.component.scss'
 })
 export class DocTypeFormComponent {
   private utilityService = new UtilityService();
+  private uiLabelPipe: UiLabelPipe;
+  
   editForm!: FormGroup;
   docOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
@@ -56,7 +61,9 @@ export class DocTypeFormComponent {
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
-  ) { }
+  ) {
+    this.uiLabelPipe = new UiLabelPipe();
+  }
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
@@ -111,24 +118,26 @@ export class DocTypeFormComponent {
       };
       if (id) {
         this.docTypeService.updateDocType(id, data).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Document type updated successfully');
+          next: (res: any) => {
+            this.utilityService.openSnackBar(
+            res?.message
+            );
             this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.openSnackBar(err?.message);
           }
         });
       } else {
         this.docTypeService.addDocType(data).subscribe({
-          next: () => {
-            this.utilityService.openSnackBar('Document type added successfully');
+          next: (res: any) => {
+            this.utilityService.openSnackBar(
+              res?.message
+            );
             this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.openSnackBar(err?.message);
           }
         });
       }

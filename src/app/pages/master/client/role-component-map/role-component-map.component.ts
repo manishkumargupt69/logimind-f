@@ -22,6 +22,7 @@ import { TreeModule } from 'primeng/tree';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-role-component-map',
@@ -30,7 +31,7 @@ import { UtilityService } from '@/layout/service/utility.service';
     ButtonModule
     , ButtonGroupModule,
     TreeModule,
-    MultiSelectModule, NgIf
+    MultiSelectModule, NgIf, UiLabelPipe
   ],
   templateUrl: './role-component-map.component.html',
   styleUrls: ['./role-component-map.component.scss']
@@ -410,7 +411,7 @@ export class RoleComponentMapComponent implements OnInit {
 
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
-      this.utilityService.openSnackBar('Role component map saved successfully');
+      this.utilityService.openSnackBar(res?.message);
       this.router.navigate(['/dashboards/analytics']);
     });
   }
