@@ -275,13 +275,15 @@
               <div class="bid-vfield">
                 <label class="bid-vfield__label">Vehicle Number</label>
                 <input pInputText [(ngModel)]="vehicleNumber" [ngModelOptions]="{standalone: true}"
-                  placeholder="e.g. DL-01-AB-1234" class="bid-vfield__input" />
+                  placeholder="e.g. DL-01-AB-1234" class="bid-vfield__input"
+                  (input)="onVehicleNumberInput($event)" />
               </div>
 
               <div class="bid-vfield">
                 <label class="bid-vfield__label">Driver Name</label>
                 <input pInputText [(ngModel)]="driverName" [ngModelOptions]="{standalone: true}"
-                  placeholder="e.g. Ramesh Kumar" class="bid-vfield__input" />
+                  placeholder="e.g. Ramesh Kumar" class="bid-vfield__input"
+                  (input)="onNameInput($event, null, 'driverName')" />
               </div>
 
               <div class="bid-vfield">
@@ -297,7 +299,7 @@
                   [ngClass]="{'bid-vfield__input--invalid': driverMobile && !isValidContact(driverMobile)}"
                   class="bid-vfield__input" />
                 <span *ngIf="driverMobile && !isValidContact(driverMobile)" class="bid-vfield__error">
-                  Must be 10 digits
+                  <i class="pi pi-exclamation-circle"></i> Must be 10 digits
                 </span>
               </div>
 
@@ -707,7 +709,8 @@
             <td class="persons-serial">{{ hi + 1 }}</td>
             <td>
               <input pInputText [(ngModel)]="tempHandlers[hi].employeeName" placeholder="Enter full name"
-                class="persons-field-input persons-field-input--name" />
+                class="persons-field-input persons-field-input--name"
+                (input)="onNameInput($event, tempHandlers[hi], 'employeeName')" />
             </td>
             <td>
               <input pInputText [(ngModel)]="tempHandlers[hi].employeeContact" placeholder="10-digit number"
@@ -715,7 +718,7 @@
                 [ngClass]="{'persons-field-invalid': tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)}"
                 class="persons-field-input persons-field-input--contact" />
               <div *ngIf="tempHandlers[hi].employeeContact && !isValidContact(tempHandlers[hi].employeeContact)"
-                class="persons-field-error">Must be 10 digits</div>
+                class="persons-field-error"><i class="pi pi-exclamation-circle"></i> Must be 10 digits</div>
             </td>
             <td>
               <input pInputText [(ngModel)]="tempHandlers[hi].empCode" placeholder="e.g. E001"
@@ -769,11 +772,13 @@
             <td class="persons-serial">{{ ei + 1 }}</td>
             <td>
               <input pInputText [(ngModel)]="tempEquipments[ei].equipmentSrNo" placeholder="e.g. EQ001"
-                class="persons-field-input persons-field-input--eq-num" />
+                class="persons-field-input persons-field-input--eq-num"
+                (input)="onEquipmentSrNoInput($event, tempEquipments[ei])" />
             </td>
             <td>
               <input pInputText [(ngModel)]="tempEquipments[ei].operatorName" placeholder="e.g. Suresh"
-                class="persons-field-input persons-field-input--name" />
+                class="persons-field-input persons-field-input--name"
+                (input)="onNameInput($event, tempEquipments[ei], 'operatorName')" />
             </td>
             <td>
               <input pInputText [(ngModel)]="tempEquipments[ei].operatorContact" placeholder="10-digit number"
@@ -781,7 +786,7 @@
                 [ngClass]="{'persons-field-invalid': tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)}"
                 class="persons-field-input persons-field-input--contact" />
               <div *ngIf="tempEquipments[ei].operatorContact && !isValidContact(tempEquipments[ei].operatorContact)"
-                class="persons-field-error">Must be 10 digits</div>
+                class="persons-field-error"><i class="pi pi-exclamation-circle"></i> Must be 10 digits</div>
             </td>
             <td class="persons-action-cell">
               <button pButton type="button" icon="pi pi-trash"
