@@ -1,0 +1,331 @@
+<!-- src/app/pages/tracking/tracking.component.html -->
+
+<div class="trk-page">
+
+  <!-- ══ FILTER BAR ═══════════════════════════════════════════════════════ -->
+  <div class="trk-filter-bar">
+
+    <!-- Row 1: primary filters -->
+    <div class="trk-filter-row">
+
+      <!-- Vehicle Number — plain input, no icon wrapper -->
+      <div class="trk-filter-field">
+        <label class="trk-filter-lbl">Vehicle Number</label>
+        <input
+          pInputText
+          class="trk-filter-input"
+          placeholder="Enter Vehicle Number"
+          [ngModel]="filter().vehicleNo"
+          (ngModelChange)="onFilterFieldUpdate('vehicleNo', $event)"
+        />
+      </div>
+
+      <div class="trk-filter-field">
+        <label class="trk-filter-lbl">Customer Name</label>
+        <p-dropdown
+          [options]="ddCustomers()" [ngModel]="filter().customerName"
+          (ngModelChange)="onFilterFieldUpdate('customerName', $event)"
+          placeholder="Select Customer" styleClass="trk-filter-dd" appendTo="body"
+        />
+      </div>
+
+      <div class="trk-filter-field">
+        <label class="trk-filter-lbl">Owner</label>
+        <p-dropdown
+          [options]="ddOwners()" [ngModel]="filter().owner"
+          (ngModelChange)="onFilterFieldUpdate('owner', $event)"
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
+        />
+      </div>
+
+      <div class="trk-filter-field">
+        <label class="trk-filter-lbl">GPS Service Provider</label>
+        <p-dropdown
+          [options]="ddGpsProviders()" [ngModel]="filter().gpsProvider"
+          (ngModelChange)="onFilterFieldUpdate('gpsProvider', $event)"
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
+        />
+      </div>
+
+      <div class="trk-filter-field">
+        <label class="trk-filter-lbl">Running Status</label>
+        <p-dropdown
+          [options]="ddRunningStatus" [ngModel]="filter().runningStatus"
+          (ngModelChange)="onFilterFieldUpdate('runningStatus', $event)"
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
+        />
+      </div>
+
+      <div class="trk-filter-field">
+        <label class="trk-filter-lbl">Vehicle Status</label>
+        <p-dropdown
+          [options]="ddVehicleStatus" [ngModel]="filter().vehicleStatus"
+          (ngModelChange)="onFilterFieldUpdate('vehicleStatus', $event)"
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
+        />
+      </div>
+    </div>
+
+    <!-- Row 2: expanded filters -->
+    @if (isFilterPanelOpen()) {
+      <div class="trk-filter-row trk-filter-row--secondary">
+        <div class="trk-filter-field">
+          <label class="trk-filter-lbl">Vehicle Segment *</label>
+          <p-dropdown [options]="ddSegments()" [ngModel]="filter().segment"
+            (ngModelChange)="onFilterFieldUpdate('segment', $event)"
+            placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
+        </div>
+        <div class="trk-filter-field">
+          <label class="trk-filter-lbl">Fleet Traffic *</label>
+          <p-dropdown [options]="ddFleets()" [ngModel]="filter().fleet"
+            (ngModelChange)="onFilterFieldUpdate('fleet', $event)"
+            placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
+        </div>
+        <div class="trk-filter-field">
+          <label class="trk-filter-lbl">Start Date *</label>
+          <p-calendar [ngModel]="filter().startDate"
+            (ngModelChange)="onFilterFieldUpdate('startDate', $event)"
+            dateFormat="dd-mm-yy" [showIcon]="true" placeholder="dd-mm-yyyy"
+            [maxDate]="today" appendTo="body"
+            styleClass="trk-filter-cal" inputStyleClass="trk-filter-input" />
+        </div>
+        <div class="trk-filter-field">
+          <label class="trk-filter-lbl">End Date</label>
+          <p-calendar [ngModel]="filter().endDate"
+            (ngModelChange)="onFilterFieldUpdate('endDate', $event)"
+            dateFormat="dd-mm-yy" [showIcon]="true" placeholder="dd-mm-yyyy"
+            [maxDate]="today" appendTo="body"
+            styleClass="trk-filter-cal" inputStyleClass="trk-filter-input" />
+        </div>
+        <div class="trk-filter-field trk-filter-field--btns">
+          <button pButton type="button" icon="pi pi-search" label="Search"
+            class="p-button-sm trk-apply-btn" (click)="onApplyFilters()"></button>
+          <button pButton type="button" icon="pi pi-times" label="Clear"
+            class="p-button-sm p-button-outlined trk-clear-btn"
+            (click)="onClearFilters()"></button>
+        </div>
+      </div>
+    }
+
+    <!-- Row 3: More Filters toggle + Summary bar (same line) -->
+    <div class="trk-filter-actions-row">
+
+      <!-- Left: More Filters + Clear All -->
+      <div class="trk-filter-actions-left">
+        <button pButton type="button"
+          [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+          [label]="isFilterPanelOpen() ? 'Fewer Filters' : 'More Filters'"
+          class="p-button-text p-button-plain p-button-sm trk-more-btn"
+          (click)="onToggleFilterPanel()"
+        ></button>
+        @if (hasActiveFilters()) {
+          <button pButton type="button" icon="pi pi-filter-slash" label="Clear All"
+            class="p-button-text p-button-danger p-button-sm"
+            (click)="onClearFilters()"></button>
+        }
+      </div>
+
+      <!-- Right: Summary tiles -->
+      @if (summary()) {
+        <div class="trk-summary-bar">
+          @for (tile of getSummaryTiles(); track tile.label) {
+            <div
+              class="trk-summary-tile"
+              [class.trk-summary-tile--clickable]="tile.clickable"
+              (click)="tile.clickable && onSummaryTileClick(tile.label)"
+              [pTooltip]="tile.label" tooltipPosition="bottom"
+            >
+              <i class="pi {{ tile.icon }} trk-sum-icon" [style.color]="tile.color">&nbsp;{{ tile.value }}&nbsp;{{ tile.label }}</i>
+              <!-- <span class="trk-sum-val" [style.color]="tile.color">{{ tile.value }}</span>
+              <span class="trk-sum-lbl">{{ tile.label }}</span> -->
+            </div>
+            @if (!$last) { <div class="trk-sum-sep"></div> }
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+
+  <!-- ══ BODY ═════════════════════════════════════════════════════════════ -->
+  <div class="trk-body">
+
+    <!-- ── Left panel ─────────────────────────────────────────────────── -->
+    <div
+      class="trk-left"
+      [class.trk-left--collapsed]="isLeftPanelCollapsed()"
+      [style.width.px]="isLeftPanelCollapsed() ? 0 : leftPanelWidth()"
+      [style.min-width.px]="isLeftPanelCollapsed() ? 0 : leftPanelWidth()"
+    >
+
+      <!-- Status tabs — horizontal scroll, icons, auto adjust -->
+      <div class="trk-tabs">
+        @for (tab of filterTabs; track tab.value) {
+          <button
+            class="trk-tab"
+            [class.trk-tab--active]="activeFilter() === tab.value"
+            [style.--tab-color]="tab.color || 'var(--primary-color)'"
+            (click)="onFilterChange(tab.value)"
+          >
+            <i class="pi {{ tab.icon }}"></i>
+            {{ tab.label }}
+            <span class="trk-tab-cnt">{{ getTabCount(tab.value) }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- List header -->
+      <div class="trk-list-header">
+        <span class="trk-list-count">
+          <strong>{{ filteredVehicles().length }}</strong> Vehicles
+          @if (filteredVehicles().length !== allVehicles().length) {
+            <span class="trk-list-total"> / {{ allVehicles().length }}</span>
+          }
+        </span>
+        <div class="trk-list-actions">
+          <button pButton type="button"
+            [label]="isLive() ? 'Live' : 'Paused'"
+            [class]="isLive()
+              ? 'p-button-success p-button-sm trk-live-btn trk-live-btn--on'
+              : 'p-button-secondary p-button-sm trk-live-btn'"
+            (click)="onToggleLive()"></button>
+          <button pButton type="button" icon="pi pi-expand"
+            class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+            pTooltip="Fit All" tooltipPosition="bottom"
+            (click)="onFitAll()"></button>
+          <button pButton type="button" icon="pi pi-download"
+            class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+            pTooltip="Export" tooltipPosition="bottom"></button>
+        </div>
+      </div>
+
+      <!-- Vehicle list -->
+      <div class="trk-list">
+        @if (isLoading()) {
+          <div class="trk-loading">
+            <p-progressSpinner strokeWidth="3" styleClass="trk-spinner" />
+            <span>Loading vehicles...</span>
+          </div>
+        } @else if (filteredVehicles().length === 0) {
+          <div class="trk-empty">
+            <i class="pi pi-car"></i>
+            <span>No vehicles found</span>
+          </div>
+        } @else {
+          @for (vehicle of filteredVehicles(); track trackByVehicleId($index, vehicle)) {
+            <app-vehicle-card
+              [vehicle]="vehicle"
+              [selected]="selectedVehicle()?.id === vehicle.id"
+              (vehicleSelect)="onVehicleSelect($event)"
+              (playbackOpen)="onOpenPlayback($event)"
+            />
+          }
+        }
+      </div>
+
+      <!-- Collapse toggle inside left panel -->
+      <button
+        class="trk-collapse-btn"
+        pTooltip="Hide panel"
+        (click)="onToggleLeftPanel()"
+      >
+        <i class="pi pi-chevron-left"></i>
+      </button>
+
+    </div>
+
+    <!-- ── Drag resize handle ──────────────────────────────────────────── -->
+    @if (!isLeftPanelCollapsed()) {
+      <div
+        class="trk-resize-handle"
+        [class.trk-resize-handle--dragging]="isDragging"
+        (mousedown)="onResizeMouseDown($event)"
+        title="Drag to resize"
+      >
+        <div class="trk-resize-grip"></div>
+      </div>
+    }
+
+    <!-- Expand button when collapsed -->
+    @if (isLeftPanelCollapsed()) {
+      <button
+        class="trk-expand-btn"
+        pTooltip="Show vehicle list" tooltipPosition="right"
+        (click)="onToggleLeftPanel()"
+      >
+        <i class="pi pi-chevron-right"></i>
+      </button>
+    }
+
+    <!-- ── Map panel ───────────────────────────────────────────────────── -->
+    <div class="trk-map-panel">
+
+      <!-- Leaflet map (full size — no overlay bars blocking zoom controls) -->
+      <div id="tracking-map" class="trk-map"></div>
+
+      <!-- Map type toggle (top right) -->
+      <div class="trk-map-overlay-tr">
+        <div class="trk-map-type">
+          <button class="trk-mtype-btn" [class.trk-mtype-btn--active]="mapType() === 'map'"
+            (click)="onMapTypeChange('map')">Map</button>
+          <button class="trk-mtype-btn" [class.trk-mtype-btn--active]="mapType() === 'satellite'"
+            (click)="onMapTypeChange('satellite')">Satellite</button>
+        </div>
+      </div>
+
+      <!-- Selected vehicle chip (top left) -->
+      @if (selectedVehicle()) {
+        <div class="trk-sel-chip">
+          <span class="trk-sel-vno">{{ selectedVehicle()!.vehicleNo }}</span>
+          <span
+            class="trk-sel-status"
+            [class.trk-ss--running]="selectedVehicle()!.status === 'Running'"
+            [class.trk-ss--idle]="selectedVehicle()!.status === 'Idle'"
+            [class.trk-ss--stopped]="selectedVehicle()!.status === 'Stopped'"
+            [class.trk-ss--offline]="selectedVehicle()!.status === 'Offline'"
+            [class.trk-ss--maintenance]="selectedVehicle()!.status === 'Maintenance'"
+          >{{ selectedVehicle()!.status }}</span>
+          <button class="trk-sel-btn" pTooltip="Playback"
+            (click)="onOpenPlayback(selectedVehicle()!)">
+            <i class="pi pi-history"></i>
+          </button>
+          <button class="trk-sel-btn" pTooltip="Fit all vehicles"
+            (click)="onFitAll()">
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+      }
+
+      <!-- Playback loading overlay -->
+      @if (isPlaybackMode() && isPlaybackLoading()) {
+        <div class="trk-pb-loading">
+          <p-progressSpinner strokeWidth="3" styleClass="trk-spinner-sm" />
+          <span>Loading playback data...</span>
+        </div>
+      }
+
+      <!-- Playback bar (bottom of map) -->
+      @if (isPlaybackMode()) {
+        <app-playback-bar
+          [session]="playbackSession()"
+          [isPlaying]="isPlaying()"
+          [progress]="playbackProgress()"
+          [speed]="playbackSpeed()"
+          [currentPoint]="currentPlaybackPoint()"
+          [dateRange]="playbackDateRange()"
+          (playClicked)="onPlaybackPlay()"
+          (pauseClicked)="onPlaybackPause()"
+          (resumeClicked)="onPlaybackResume()"
+          (stopClicked)="onPlaybackStop()"
+          (seeked)="onPlaybackSeek($event)"
+          (speedChanged)="onPlaybackSpeedChange($event)"
+          (dateRangeChanged)="onPlaybackDateRangeChange($event)"
+          (loadClicked)="onPlaybackLoad()"
+          (closed)="onClosePlayback()"
+        />
+      }
+
+    </div>
+  </div>
+
+</div>
