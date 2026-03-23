@@ -902,6 +902,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     //   }
     // }
     this.buildForm();
+    if (this.master === 'api') {
+      this.setupApiFullUrlAutoFill();
+    }
     setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
     // Setup GST autofill for gstDetail tabular form (add/edit row form)
@@ -4980,6 +4983,39 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   // private setPrDetailsData(rows: any[]) {
   //   this.tabularFieldData['prDetails'] = Array.isArray(rows) ? [...rows] : [];
   // }
+
+  // Setup auto-fill for API fullUrl
+  private setupApiFullUrlAutoFill() {
+    if (this.master !== 'api' || !this.form) return;
+
+    const baseUrlControl = this.form.get('baseUrl');
+    const tabularForm = this.tabularForms['apis'];
+
+    const updateFullUrl = () => {
+      if (!tabularForm) return;
+      const baseUrl = baseUrlControl?.value || '';
+      const apiUrl = tabularForm.get('apiUrl')?.value || '';
+      const fullUrlControl = tabularForm.get('fullUrl');
+      if (fullUrlControl) {
+        fullUrlControl.setValue(baseUrl + apiUrl, { emitEvent: false });
+      }
+    };
+
+    if (baseUrlControl) {
+      baseUrlControl.valueChanges.subscribe(() => {
+        updateFullUrl();
+      });
+    }
+
+    if (tabularForm) {
+      tabularForm.valueChanges.subscribe(() => {
+        updateFullUrl();
+      });
+    }
+
+    // Initial update
+    updateFullUrl();
+  }
 
 }
 function distanceRouteKmValidator(form: AbstractControl): ValidationErrors | null {
