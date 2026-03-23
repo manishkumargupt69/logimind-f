@@ -218,13 +218,13 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
 
-  private loadDedicatedEquipmentsByVendor(vendorId: string): void {
+  private loadDedicatedEquipmentsByVendor(vendorId: string, callback?: () => void): void {
     if (!vendorId) return;
     const endpoint = environment.baseUrl + VENDOR_EQUIPMENT_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, limit: 200, sortBy: 'createdAt', sortOrder: 'asc',
       filters: { vendorId: { equals: vendorId } },
-      include: { equipment: { select: { nameCode: true, itemId: true, id: true } } }
+      include: { serials:true, equipment: { select: { nameCode: true, itemId: true, id: true } } }
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
       (response: any) => {
@@ -233,8 +233,12 @@ export class TripComponent implements OnInit, OnDestroy {
           label: e?.equipment?.nameCode,
           value: e?.equipment?.id,
         }));
+        if (callback) callback();
       },
-      () => { this.utilityService.openSnackBar('Error loading vendor equipments.'); },
+      () => {
+        this.utilityService.openSnackBar('Error loading vendor equipments.');
+        if (callback) callback();
+      },
     );
   }
 
@@ -687,9 +691,23 @@ export class TripComponent implements OnInit, OnDestroy {
     }
     this.equipmentDetailRowIndex = rowIndex;
     // Load serial options if Own and not already loaded
-    if ((this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') &&
+    if (this.equipmentOwnershipType === 'Own' &&
       (!this.equipmentSerialOptions[rowIndex] || this.equipmentSerialOptions[rowIndex].length === 0)) {
       this.loadEquipmentSerials(row.get('equipmentId')?.value, rowIndex);
+    } else if (this.equipmentOwnershipType === 'Dedicated' &&
+      (!this.equipmentSerialOptions[rowIndex] || this.equipmentSerialOptions[rowIndex].length === 0)) {
+      const equipId = row.get('equipmentId')?.value;
+      const opt = this.equipmentOptions.find((o: any) => o.value === equipId);
+      if (opt?.data?.serials) {
+        this.equipmentSerialOptions = {
+          ...this.equipmentSerialOptions,
+          [rowIndex]: (opt.data.serials || []).map((s: any) => ({
+            label: s.serialNumber,
+            value: s.serialNumber,
+            data: { serialNumber: s.serialNumber, itemId: equipId },
+          })),
+        };
+      }
     }
     this.showEquipmentDetailPopup = true;
   }
@@ -769,6 +787,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   private hasEquipmentDetailDuplicateSerial(rowIndex: number): boolean {
+
     const details = this.getEquipmentDetails(rowIndex);
     const serials = details.controls.map(c => c.get('equipmentSrNo')?.value).filter(s => !!s);
     return serials.length !== new Set(serials).size;
@@ -865,8 +884,17 @@ export class TripComponent implements OnInit, OnDestroy {
     this.equipmentSerialOptions = { ...this.equipmentSerialOptions, [index]: [] };
 
     // Load serial options from inventory for Own type
-    if ((this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') && selectedEquipmentId) {
+    if (this.equipmentOwnershipType === 'Own' && selectedEquipmentId) {
       this.loadEquipmentSerials(selectedEquipmentId, index);
+    } else if (this.equipmentOwnershipType === 'Dedicated' && selectedEquipment?.data?.serials) {
+      this.equipmentSerialOptions = {
+        ...this.equipmentSerialOptions,
+        [index]: (selectedEquipment.data.serials || []).map((s: any) => ({
+          label: s.serialNumber,
+          value: s.serialNumber,
+          data: { serialNumber: s.serialNumber, itemId: selectedEquipmentId },
+        })),
+      };
     }
   }
 
@@ -1698,7 +1726,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 }));
             }
             // Also reload full serial list from API
-            if (det.equipmentId) this.loadEquipmentSerials(det.equipmentId, eqIndex);
+           if (det.equipmentId) this.loadEquipmentSerials(det.equipmentId, eqIndex);
 
             const equipDetailsArray = this.fb.array(
               equipInfoList.map((info: any) => this.fb.group({
@@ -1733,16 +1761,7 @@ export class TripComponent implements OnInit, OnDestroy {
           rawEquipDetails.forEach((det: any, eqIndex: number) => {
             const equipInfoList: any[] = det.equipmentInfo || [];
 
-            // Seed equipment dropdown options
-            if (det.equipment && !this.equipmentOptions.find((o) => o.value === det.equipmentId)) {
-              this.equipmentOptions.push({
-                label: det.equipment.nameCode || '',
-                value: det.equipmentId,
-                data: det.equipment,
-              });
-            }
-
-            // Pre-seed serial options
+            // Pre-seed serial options from existing equipmentInfo (shown immediately)
             if (equipInfoList.length > 0) {
               this.equipmentSerialOptions[eqIndex] = equipInfoList
                 .filter((info: any) => info.equipmentSrNo)
@@ -1752,11 +1771,10 @@ export class TripComponent implements OnInit, OnDestroy {
                   data: { serialNumber: info.equipmentSrNo, itemId: det.equipmentId },
                 }));
             }
-            if (det.equipmentId) this.loadEquipmentSerials(det.equipmentId, eqIndex);
 
             const equipDetailsArray = this.fb.array(
               equipInfoList.map((info: any) => this.fb.group({
-                serialId: [info.equipmentSrNo || ''],                   // ← same value as equipmentSrNo
+                serialId: [info.equipmentSrNo || ''],
                 equipmentSrNo: [info.equipmentSrNo || '', Validators.required],
                 operatorName: [info.operatorName || ''],
                 operatorContact: [info.operatorContact?.toString() || ''],
@@ -1776,8 +1794,27 @@ export class TripComponent implements OnInit, OnDestroy {
             }));
           });
 
-          this.cdr.detectChanges();
-
+          // Load vendor equipment once — serials are embedded in response, no extra API needed
+          if (equipVendorId) {
+            this.loadDedicatedEquipmentsByVendor(equipVendorId, () => {
+              rawEquipDetails.forEach((det: any, eqIndex: number) => {
+                const opt = this.equipmentOptions.find((o: any) => o.value === det.equipmentId);
+                if (opt?.data?.serials?.length) {
+                  this.equipmentSerialOptions = {
+                    ...this.equipmentSerialOptions,
+                    [eqIndex]: opt.data.serials.map((s: any) => ({
+                      label: s.serialNumber,
+                      value: s.serialNumber,
+                      data: { serialNumber: s.serialNumber, itemId: det.equipmentId },
+                    })),
+                  };
+                }
+              });
+              this.cdr.detectChanges();
+            });
+          } else {
+            this.cdr.detectChanges();
+          }
         } else {
           // Market — no equipmentInfo nesting, no serial details
           rawEquipDetails.forEach((det: any) => {
