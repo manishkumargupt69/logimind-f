@@ -966,7 +966,10 @@ input[readonly].bid-field-readonly {
   border-collapse: collapse;
   font-size: 0.86rem;
   table-layout: auto;
+  .persons-inline-table .col-empcode { width: 110px; min-width: 90px; }
 }
+
+.persons-inline-table .col-empcode { width: 110px; min-width: 90px; }
 
 .persons-inline-table .col-serial     { width: 42px;  min-width: 42px; }
 .persons-inline-table .col-name       { width: 210px; min-width: 180px; }
