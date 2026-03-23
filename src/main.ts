@@ -1,10 +1,11 @@
-
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app.config';
 import { AppComponent } from './app.component';
 
-
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+
+// ─── Leaflet MarkerCluster — must load before any map component initializes
+import 'leaflet.markercluster';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
