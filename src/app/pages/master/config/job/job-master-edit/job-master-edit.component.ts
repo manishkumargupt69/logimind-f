@@ -87,7 +87,6 @@ export class JobMasterEditComponent implements OnInit {
         quickCode: 'quick/search-generalCode',
         updateJob: 'job/update-job',
         addJob: 'job/add-job',
-        getEquipment: `equipment/search-equipment`,
         getRoles: 'role/search-role',
         getItems: 'item/search-item',
         getInstructions: 'instruction/search-instruction',
@@ -593,18 +592,21 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     private loadEquipmentOptions(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + this.endpoints.getEquipment;
+        const endpoint = environment.baseUrl + this.endpoints.getItems;
         const payload: any = {
             limit: 25,
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
-            select: { id: true, name: true, nameCode: true },
+            select: { id: true, nameCode: true },
+            filters: {
+                itemType: { codeValue: 'Equipment' }
+            }
         };
         if (searchTerm && searchTerm?.length < 2) {
             return;
         }
         if (searchTerm) {
-            payload.filters = { nameCode: { contains: searchTerm } };
+            payload.filters = {...payload?.filters, nameCode: { contains: searchTerm } };
         }
         if (payload.filter) {
             delete payload.filter;

@@ -5277,10 +5277,10 @@ export class MasterFieldConfigService {
                       errorMessages: { required: 'Equipment is required' },
                       options: {
                         type: 'dynamic',
-                        endpoint: 'equipment/search-equipment', // <-- Typo here
+                        endpoint: 'item/search-item',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                        payload: {filters: { itemType: { codeValue: 'Equipment' } }, sortBy: 'nameCode', sortOrder: 'asc' }
                       }
                     },
                     {
