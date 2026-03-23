@@ -4,14 +4,14 @@
     <div class="grid grid-cols-12 gap-4">
       <!-- Role Dropdown -->
       <div class="col-span-12 md:col-span-4">
-        <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">Select Role</label>
+        <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">{{'label.roleName' | uiLabel: 'Role'}}</label>
         <p-dropdown
           id="mapcontrole"
           formControlName="mapcontrole"
           [options]="roleOptions"
           optionLabel="displayLabel"
           optionValue="id"
-          placeholder="Select Role"
+          placeholder="{{'placeholder.selectRole' |uiLabel:'Select Role'}}"
           [filter]="true"
           (onFilter)="onRoleDropdownTypeahead($event)"
           [appendTo]="'body'"
@@ -41,7 +41,7 @@
                  <span [class.text-gray-400]="isCheckboxDisabled(node)" [class.cursor-not-allowed]="isCheckboxDisabled(node)">
                    {{ node.label }}
                  </span>
-                 <span *ngIf="isCheckboxDisabled(node)" class="text-xs text-gray-500 ml-2">(Parent Selected)</span>
+                 <span *ngIf="isCheckboxDisabled(node)" class="text-xs text-gray-500 ml-2">{{ 'label.parentSelect' | uiLabel: '(Parent Selected)'}}</span>
             </div>
             <div
             *ngIf="node?.data?.availableActions?.length && node.data.hasAccess"
@@ -54,7 +54,7 @@
               [(ngModel)]="node.data.assignedActions"
               [ngModelOptions]="{ standalone: true }"
               display="chip"
-              placeholder="Actions"
+              placeholder="{{ 'placeholder.actions' | uiLabel: 'Actions'}}"
               class="w-full"
               [appendTo]="'body'"
               (onChange)="actionDropdown.hide()"
@@ -70,7 +70,7 @@
       <div class="flex gap-2">
         <p-button
         type="button"
-        label="Reset"
+        label="{{ 'buttons.reset' | uiLabel:'Reset'}}"
         icon="pi pi-refresh"
         class="p-button-secondary"
         (click)="onReset()"
@@ -81,7 +81,7 @@
 
       <p-button
         type="submit"
-        label="Submit"
+        label="{{'buttons.submit' | uiLabel:'Submit'}}"
         [disabled]="form.invalid"
         icon="pi pi-check"
         class="p-button-primary"
