@@ -645,7 +645,31 @@ export class TripComponent implements OnInit, OnDestroy {
       this.utilityService.openSnackBar('Please enter Handler Count before adding handler details.');
       return;
     }
+    if (this.handlerOwnershipType === 'Dedicated') {
+      const available = this.getAvailableDedicatedHandlerCount(rowIndex);
+      if (available === 0) {
+        this.utilityService.openSnackBar(
+          'No team members available for this role. Please select a role first or check vendor team configuration.'
+        );
+        return;
+      }
+      if (count > available) {
+        this.utilityService.openSnackBar(
+          `Handler Count (${count}) exceeds available team members (${available}) for the selected role. Please reduce Handler Count.`
+        );
+        return;
+      }
+    }
     this.handlerDetailRowIndex = rowIndex;
+    const details = this.getHandlerDetails(rowIndex);
+    while (details.length < count) {
+      details.push(this.fb.group({
+        handlerId: ['', Validators.required],
+        employeeName: [''],
+        employeeCode: [''],
+        contact: ['', [Validators.pattern('^[0-9]{10}$')]],
+      }));
+    }
     this.showHandlerDetailPopup = true;
   }
 
@@ -709,12 +733,72 @@ export class TripComponent implements OnInit, OnDestroy {
         };
       }
     }
+    // Dedicated: warn if quantity exceeds available serials
+    if (this.equipmentOwnershipType === 'Dedicated') {
+      const available = this.equipmentSerialOptions[rowIndex]?.length || 0;
+      if (available === 0) {
+        this.utilityService.openSnackBar(
+          'No serials available for this equipment. Please select equipment first or check vendor inventory.'
+        );
+        return;
+      }
+      if (qty > available) {
+        this.utilityService.openSnackBar(
+          `Quantity (${qty}) exceeds available serials (${available}). Please reduce quantity.`
+        );
+        return;
+      }
+    }
+    // Auto-populate detail rows up to quantity
+    const details = this.getEquipmentDetails(rowIndex);
+    while (details.length < qty) {
+      details.push(this.fb.group({
+        serialId: [''],
+        equipmentSrNo: ['', Validators.required],
+        operatorName: [''],
+        operatorContact: ['', [Validators.pattern('^[0-9]{10}$')]],
+      }));
+    }
     this.showEquipmentDetailPopup = true;
   }
 
   closeEquipmentDetailPopup(): void {
     this.showEquipmentDetailPopup = false;
     this.equipmentDetailRowIndex = -1;
+  }
+
+  // ─── Input Helpers ────────────────────────────────────────────────────────────
+
+  applyTitleCase(event: Event, group: FormGroup, field: string): void {
+    const input = event.target as HTMLInputElement;
+    const val = input.value.replace(/\b\w/g, (c) => c.toUpperCase());
+    input.value = val;
+    group.get(field)?.setValue(val, { emitEvent: false });
+  }
+
+  applyUpperCase(event: Event, group: FormGroup, field: string): void {
+    const input = event.target as HTMLInputElement;
+    const val = input.value.toUpperCase();
+    input.value = val;
+    group.get(field)?.setValue(val, { emitEvent: false });
+  }
+
+  // ─── Default Active-Tab Getters ───────────────────────────────────────────────
+
+  get defaultBidResponseTab(): string {
+    if (!this.bidSummaryData) return '0';
+    if (this.bidSummaryData.vehicle) return '0';
+    if (this.bidSummaryData.handler) return '1';
+    if (this.bidSummaryData.equipment) return '2';
+    return '0';
+  }
+
+  get defaultViewTripBidTab(): string {
+    if (!this.viewTripBidData) return '0';
+    if (this.viewTripBidData.vehicle) return '0';
+    if (this.viewTripBidData.handler) return '1';
+    if (this.viewTripBidData.equipment) return '2';
+    return '0';
   }
 
   addEquipmentDetail(): void {
@@ -729,7 +813,7 @@ export class TripComponent implements OnInit, OnDestroy {
       serialId: [''],
       equipmentSrNo: ['', Validators.required],
       operatorName: [''],
-      operatorContact: [''],
+      operatorContact: ['', [Validators.pattern('^[0-9]{10}$')]],
     }));
   }
 
@@ -786,6 +870,37 @@ export class TripComponent implements OnInit, OnDestroy {
     );
   }
 
+  private hasDuplicateHandlerDetail(rowIndex: number): boolean {
+    const details = this.getHandlerDetails(rowIndex);
+    const ids = details.controls
+      .map(c => c.get('handlerId')?.value)
+      .filter(v => !!v);
+    return ids.length !== new Set(ids).size;
+  }
+
+  getAvailableDedicatedHandlerCount(rowIndex: number): number {
+    if (this.handlerOwnershipType !== 'Dedicated') return Infinity;
+    return (this.handlerOptionsMap[rowIndex] || []).length;
+  }
+
+  getHandlerDetailDuplicateError(rowIndex: number, detailIndex: number): string {
+    const details = this.getHandlerDetails(rowIndex);
+    const currentId = details.at(detailIndex)?.get('handlerId')?.value;
+    if (!currentId) return '';
+    const ids = details.controls.map(c => c.get('handlerId')?.value);
+    const duplicates = ids.filter((id, i) => id === currentId && i !== detailIndex);
+    return duplicates.length > 0 ? 'This handler is already added in this row.' : '';
+  }
+
+  getEquipmentSerialDuplicateError(rowIndex: number, detailIndex: number): string {
+    const details = this.getEquipmentDetails(rowIndex);
+    const currentSerial = details.at(detailIndex)?.get('equipmentSrNo')?.value;
+    if (!currentSerial) return '';
+    const serials = details.controls.map(c => c.get('equipmentSrNo')?.value);
+    const duplicates = serials.filter((s, i) => s === currentSerial && i !== detailIndex);
+    return duplicates.length > 0 ? 'This serial number is already added in this row.' : '';
+  }
+
   private hasEquipmentDetailDuplicateSerial(rowIndex: number): boolean {
 
     const details = this.getEquipmentDetails(rowIndex);
@@ -805,7 +920,7 @@ export class TripComponent implements OnInit, OnDestroy {
       handlerId: ['', Validators.required],
       employeeName: [''],
       employeeCode: [''],
-      contact: [''],
+      contact: ['', [Validators.pattern('^[0-9]{10}$')]],
     }));
   }
 
@@ -1578,7 +1693,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 handlerId: [info.employeeId || '', Validators.required],
                 employeeName: [info.employeeName || ''],
                 employeeCode: [info.empCode || ''],
-                contact: [info.employeeContact || ''],
+                contact: [info.employeeContact || '', [Validators.pattern('^[0-9]{10}$')]],
               }))
             );
 
@@ -1636,7 +1751,7 @@ export class TripComponent implements OnInit, OnDestroy {
                     handlerId: [info.vendorEmployeeId || '', Validators.required],
                     employeeName: [info.employeeName || (tm ? `${tm.data.firstName} ${tm.data.lastName}` : '')],
                     employeeCode: [info.empCode || tm?.data?.teamMember || ''],
-                    contact: [info.employeeContact || tm?.data?.mobile || ''],
+                    contact: [info.employeeContact || tm?.data?.mobile || '', [Validators.pattern('^[0-9]{10}$')]],
                   });
                 })
               );
@@ -1733,7 +1848,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 serialId: [info.equipmentSrNo || ''],
                 equipmentSrNo: [info.equipmentSrNo || '', Validators.required],
                 operatorName: [info.operatorName || ''],
-                operatorContact: [info.operatorContact?.toString() || ''],
+                operatorContact: [info.operatorContact?.toString() || '', [Validators.pattern('^[0-9]{10}$')]],
               }))
             );
 
@@ -1777,7 +1892,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 serialId: [info.equipmentSrNo || ''],
                 equipmentSrNo: [info.equipmentSrNo || '', Validators.required],
                 operatorName: [info.operatorName || ''],
-                operatorContact: [info.operatorContact?.toString() || ''],
+                operatorContact: [info.operatorContact?.toString() || '', [Validators.pattern('^[0-9]{10}$')]],
               }))
             );
 
@@ -2163,6 +2278,17 @@ export class TripComponent implements OnInit, OnDestroy {
           if (!details.at(j).get('handlerId')?.value)
             return `Handler row ${i + 1}, Detail ${j + 1}: Handler Name is required.`;
         }
+        if (this.hasDuplicateHandlerDetail(i))
+          return `Handler row ${i + 1}: Duplicate handlers are not allowed. Each handler must be unique within a row.`;
+        if (this.handlerOwnershipType === 'Dedicated') {
+          const available = this.getAvailableDedicatedHandlerCount(i);
+          if (available === 0) {
+            return `Handler row ${i + 1}: No team members available for this role. Please select a valid role or check vendor team configuration.`;
+          }
+          if (group.get('handlerCount')?.value > available) {
+            return `Handler row ${i + 1}: Handler Count (${group.get('handlerCount')?.value}) exceeds available team members (${available}). Please reduce Handler Count.`;
+          }
+        }
       } else {
         // ── Market — completely unchanged ──────────────────────────────────────
         if (!group.get('handlerCount')?.value || group.get('handlerCount')?.value < 1)
@@ -2210,7 +2336,16 @@ export class TripComponent implements OnInit, OnDestroy {
             return `Equipment row ${i + 1}, Detail ${j + 1}: Serial Number is required.`;
         }
         if (this.hasEquipmentDetailDuplicateSerial(i))
-          return `Equipment row ${i + 1}: Duplicate serial numbers are not allowed.`;
+          return `Equipment row ${i + 1}: Duplicate serial numbers are not allowed. Each serial must be unique within a row.`;
+        if (this.equipmentOwnershipType === 'Dedicated') {
+          const available = this.equipmentSerialOptions[i]?.length || 0;
+          if (available === 0) {
+            return `Equipment row ${i + 1}: No serials available for this equipment. Please select equipment first or check vendor inventory.`;
+          }
+          if (group.get('quantity')?.value > available) {
+            return `Equipment row ${i + 1}: Quantity (${group.get('quantity')?.value}) exceeds available serials (${available}). Please reduce quantity.`;
+          }
+        }
       }
     }
     return null;
@@ -2219,9 +2354,10 @@ export class TripComponent implements OnInit, OnDestroy {
   validateResourceAllocation(): boolean {
     this.markAllRowsTouched();
 
-    // ── At least one ownership type must be selected ──────────────────────────
-    if (!this.vehicleOwnershipType && !this.handlerOwnershipType && !this.equipmentOwnershipType) {
-      this.utilityService.openSnackBar('Please select at least one Ownership Type (Vehicle, Handler, or Equipment) before submitting.');
+    // ── Vehicle tab: Ownership Type is always mandatory ───────────────────────
+    if (!this.vehicleOwnershipType) {
+      this.resourceAllocationForm.get('ownershipType')?.markAsTouched();
+      this.utilityService.openSnackBar('Vehicle/Driver tab: Ownership Type is required. Please select an ownership type in the first tab.');
       return false;
     }
 

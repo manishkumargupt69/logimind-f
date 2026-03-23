@@ -326,6 +326,8 @@
                     </div>
                   </div>
 
+                  <ng-container *ngIf="handlerOwnershipType">
+
                   <div *ngIf="handlerOwnershipType === 'Dedicated'" class="flex flex-col w-full">
                     <label for="handlerVendorId" class="mb-2 text-sm font-medium text-gray-700">
                       Vendor <span class="text-red-500 ml-0.5">*</span>
@@ -360,6 +362,7 @@
                       placeholder="Enter remarks"
                       class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none">
                   </div>
+                </ng-container>
                 </div>
 
                 <!-- Add button bar -->
@@ -396,10 +399,10 @@
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
-                            class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Role<span
                             class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
+                            class="text-red-500">*</span></th>    
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span
@@ -415,17 +418,7 @@
                       <tr *ngFor="let row of handlers.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
 
-                        <!-- Handler Count -->
-                        <td class="px-3 py-2">
-                          <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count"
-                            min="1" step="1"
-                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
-                          <div class="text-red-500 text-xs mt-1 leading-tight"
-                            *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
-                            Required (min 1)
-                          </div>
-                        </td>
+
 
                         <!-- Role (editable) -->
                         <!-- Role (editable for Own/Dedicated, triggers per-row handler load) -->
@@ -439,6 +432,26 @@
                           </p-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">Required</div>
+                        </td>
+
+                        <!-- Handler Count -->
+                        <td class="px-3 py-2">
+                          <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count"
+                            min="1" step="1"
+                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
+                          <div class="text-red-500 text-xs mt-1 leading-tight"
+                            *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
+                            Required (min 1)
+                          </div>
+                          <div class="text-orange-600 text-xs mt-1 leading-tight"
+                            *ngIf="handlerOwnershipType === 'Dedicated' && row.get('handlerCount')?.value > 0
+                                   && (getAvailableDedicatedHandlerCount(i) === 0
+                                       || row.get('handlerCount')?.value > getAvailableDedicatedHandlerCount(i))">
+                            {{ getAvailableDedicatedHandlerCount(i) === 0
+                              ? 'No team members available for this role. Please select a role first or check vendor team.'
+                              : 'Only ' + getAvailableDedicatedHandlerCount(i) + ' member(s) available for this role' }}
+                          </div>
                         </td>
 
                         <!-- Time From -->
@@ -507,9 +520,9 @@
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
-                            class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Role<span
+                            class="text-red-500">*</span></th>
+                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asking Price<span
                             class="text-red-500">*</span></th>
@@ -526,18 +539,6 @@
                       <tr *ngFor="let row of handlers.controls; let i = index" [formGroupName]="i"
                         class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
 
-                        <!-- Handler Count -->
-                        <td class="px-3 py-2">
-                          <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count"
-                            min="1" step="1"
-                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
-                          <div class="text-red-500 text-xs mt-1 leading-tight"
-                            *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
-                            Required (min 1)
-                          </div>
-                        </td>
-
                         <!-- Role -->
                         <td class="px-3 py-2">
                           <p-dropdown [options]="roleOptions" [readonly]="readOnly" [disabled]="readOnly"
@@ -548,6 +549,19 @@
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">
                             Required
+                          </div>
+                        </td>
+
+
+                        <!-- Handler Count -->
+                        <td class="px-3 py-2">
+                          <input type="number" [readonly]="readOnly" formControlName="handlerCount" placeholder="Count"
+                            min="1" step="1"
+                            (keydown)="$event.key === '.' || $event.key === ',' || $event.key === 'e' ? $event.preventDefault() : null"
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[90px]">
+                          <div class="text-red-500 text-xs mt-1 leading-tight"
+                            *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
+                            Required (min 1)
                           </div>
                         </td>
 
@@ -809,6 +823,14 @@
                             *ngIf="row.get('quantity')?.invalid && row.get('quantity')?.touched">
                             Required (min 1)
                           </div>
+                          <div class="text-orange-600 text-xs mt-1 leading-tight"
+                            *ngIf="equipmentOwnershipType === 'Dedicated' && row.get('quantity')?.value > 0
+                                   && (getEquipmentSerialOptionsForRow(i).length === 0
+                                       || row.get('quantity')?.value > getEquipmentSerialOptionsForRow(i).length)">
+                            {{ getEquipmentSerialOptionsForRow(i).length === 0
+                              ? 'No serials available for this equipment. Please select equipment first or check vendor inventory.'
+                              : 'Only ' + getEquipmentSerialOptionsForRow(i).length + ' serial(s) available' }}
+                          </div>
                         </td>
 
                         <!-- Asking Price (Market only) -->
@@ -1014,7 +1036,7 @@
       <span>{{ bidSummaryError }}</span>
     </div>
     <ng-container *ngIf="!bidSummaryLoading && !bidSummaryError && bidSummaryData">
-      <p-tabs value="0">
+      <p-tabs [value]="defaultBidResponseTab">
         <p-tablist class="brd-tablist">
           <p-tab value="0" *ngIf="bidSummaryData.vehicle">
             <span class="brd-tab-item">
@@ -1542,7 +1564,7 @@
          CASE A: Bid summary available → tabbed response view
     ══════════════════════════════════════════════════════════════════════════ -->
     <ng-container *ngIf="!viewTripBidLoading && !viewTripBidError && viewTripBidData">
-      <p-tabs value="0">
+      <p-tabs [value]="defaultViewTripBidTab">
         <p-tablist class="vtd-tablist">
           <p-tab value="0" *ngIf="viewTripBidData.vehicle">
             <span class="vtd-tab-item">
@@ -1756,32 +1778,22 @@
   <div class="vtd-info-body" *ngIf="handlerDetailRowIndex >= 0">
 
     <!-- Top bar -->
-    <div class="flex justify-between items-center mb-3">
+    <div class="flex items-center mb-3">
       <span class="text-sm text-gray-500">
-        <span *ngIf="getHandlerDetails(handlerDetailRowIndex).length === 0">No handlers added yet.</span>
-        <span
-          *ngIf="getHandlerDetails(handlerDetailRowIndex).length > 0 && getHandlerDetails(handlerDetailRowIndex).length < currentHandlerDetailMax">
-          {{ currentHandlerDetailMax - getHandlerDetails(handlerDetailRowIndex).length }} more slot(s) remaining.
+        <span *ngIf="getHandlerDetails(handlerDetailRowIndex).length === 0">
+          No handler slots available. Please check Handler Count.
         </span>
-        <span
-          *ngIf="getHandlerDetails(handlerDetailRowIndex).length >= currentHandlerDetailMax && currentHandlerDetailMax > 0"
-          class="text-green-600 font-semibold">
-          All {{ currentHandlerDetailMax }} handler(s) added.
+        <span class="text-green-600 font-semibold"
+          *ngIf="getHandlerDetails(handlerDetailRowIndex).length > 0">
+          {{ getHandlerDetails(handlerDetailRowIndex).length }} slot(s) pre-filled — select handlers below.
         </span>
       </span>
-      <button
-        *ngIf="!readOnly && handlerDetailRowIndex >= 0 && getHandlerDetails(handlerDetailRowIndex).length < currentHandlerDetailMax"
-        (click)="addHandlerDetail()" type="button"
-        class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
-        <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Handler</span>
-      </button>
     </div>
 
-    <!-- Empty state -->
     <div *ngIf="getHandlerDetails(handlerDetailRowIndex).length === 0"
       class="flex flex-col items-center justify-center py-8 text-gray-400">
       <i class="pi pi-users text-4xl mb-3"></i>
-      <p class="text-sm">Click "Add Handler" to begin adding handler entries.</p>
+      <p class="text-sm">No handler slots. Please check Handler Count value.</p>
     </div>
 
     <!-- Details table -->
@@ -1814,6 +1826,10 @@
               </p-dropdown>
               <div class="text-red-500 text-xs mt-1 leading-tight"
                 *ngIf="!det.get('handlerId')?.value && det.get('handlerId')?.touched">Required</div>
+              <div class="text-orange-600 text-xs mt-1 leading-tight"
+                *ngIf="getHandlerDetailDuplicateError(handlerDetailRowIndex, di)">
+                {{ getHandlerDetailDuplicateError(handlerDetailRowIndex, di) }}
+              </div>
             </td>
 
             <!-- Employee ID (readonly) -->
@@ -1880,32 +1896,22 @@
   <div class="vtd-info-body" *ngIf="equipmentDetailRowIndex >= 0">
 
     <!-- Top bar -->
-    <div class="flex justify-between items-center mb-3">
+    <div class="flex items-center mb-3">
       <span class="text-sm text-gray-500">
-        <span *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length === 0">No details added yet.</span>
-        <span
-          *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length > 0 && getEquipmentDetails(equipmentDetailRowIndex).length < currentEquipmentDetailMax">
-          {{ currentEquipmentDetailMax - getEquipmentDetails(equipmentDetailRowIndex).length }} more slot(s) remaining.
+        <span *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length === 0">
+          No equipment slots available. Please check Quantity.
         </span>
-        <span
-          *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length >= currentEquipmentDetailMax && currentEquipmentDetailMax > 0"
-          class="text-green-600 font-semibold">
-          All {{ currentEquipmentDetailMax }} detail(s) added.
+        <span class="text-green-600 font-semibold"
+          *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length > 0">
+          {{ getEquipmentDetails(equipmentDetailRowIndex).length }} slot(s) pre-filled — fill details below.
         </span>
       </span>
-      <button
-        *ngIf="!readOnly && equipmentDetailRowIndex >= 0 && getEquipmentDetails(equipmentDetailRowIndex).length < currentEquipmentDetailMax"
-        (click)="addEquipmentDetail()" type="button"
-        class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm">
-        <i class="pi pi-plus text-xs"></i><span class="font-semibold">Add Detail</span>
-      </button>
     </div>
 
-    <!-- Empty state -->
     <div *ngIf="getEquipmentDetails(equipmentDetailRowIndex).length === 0"
       class="flex flex-col items-center justify-center py-8 text-gray-400">
       <i class="pi pi-cog text-4xl mb-3"></i>
-      <p class="text-sm">Click "Add Detail" to begin adding equipment entries.</p>
+      <p class="text-sm">No equipment slots. Please check Quantity value.</p>
     </div>
 
     <!-- Details table -->
@@ -1941,24 +1947,35 @@
                 <!-- Fallback manual input shown below dropdown if no options available -->
                 <input *ngIf="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex).length === 0" type="text"
                   formControlName="equipmentSrNo" placeholder="Enter serial number manually"
-                  class="w-full mt-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[180px]">
+                  class="w-full mt-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[180px]"
+                  style="text-transform:uppercase"
+                  (input)="applyUpperCase($event, getEquipmentDetailGroupAt(equipmentDetailRowIndex, di), 'equipmentSrNo')">
               </ng-container>
               <div class="text-red-500 text-xs mt-1 leading-tight"
                 *ngIf="!det.get('equipmentSrNo')?.value && det.get('equipmentSrNo')?.touched">
                 Required
+              </div>
+              <div class="text-orange-600 text-xs mt-1 leading-tight"
+                *ngIf="getEquipmentSerialDuplicateError(equipmentDetailRowIndex, di)">
+                {{ getEquipmentSerialDuplicateError(equipmentDetailRowIndex, di) }}
               </div>
             </td>
 
             <!-- Operator Name -->
             <td class="px-3 py-2">
               <input type="text" formControlName="operatorName" [readonly]="readOnly" placeholder="Operator name"
-                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[160px]">
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[160px]"
+                (blur)="applyTitleCase($event, getEquipmentDetailGroupAt(equipmentDetailRowIndex, di), 'operatorName')">
             </td>
 
             <!-- Operator Contact -->
             <td class="px-3 py-2">
               <input type="text" formControlName="operatorContact" [readonly]="readOnly" placeholder="Contact number"
                 class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[140px]">
+              <div class="text-red-500 text-xs mt-1 leading-tight"
+                *ngIf="det.get('operatorContact')?.value && det.get('operatorContact')?.hasError('pattern')">
+                Must be a 10-digit number
+              </div>
             </td>
 
             <!-- Actions -->
