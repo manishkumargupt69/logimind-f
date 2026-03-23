@@ -37,7 +37,7 @@
       <!-- prerequisite -->
       <div class="form-field col-span-3">
         <label for="prerequisiteIds" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.prerequisite' | uiLabel: 'Prerequisite' }} <span class="text-red-500">*</span>
+          {{ 'label.prerequisite' | uiLabel: 'Prerequisite' }}
         </label>
         <p-multiselect id="prerequisiteIds" formControlName="prerequisiteIds" [options]="prerequisiteOptions" optionLabel="label"
           optionValue="value" filter="true" (onFilter)="onPrerequisiteDropdownTypeahead($event)"

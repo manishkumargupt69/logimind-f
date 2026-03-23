@@ -6,13 +6,31 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { OrgService } from '../org.service';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { PartyService } from '@/pages/master/party/party.service';
 import { environment } from '../../../../../environment/environment';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { DropdownModule } from 'primeng/dropdown';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-trip-execution',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  providers: [ConfirmationService, UiLabelPipe],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    InputTextModule,
+    DropdownModule,
+    ButtonModule,
+    ReactiveFormsModule,
+    CommonModule,
+    UiLabelPipe
+  ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
 })
@@ -45,6 +63,12 @@ export class TripExecutionComponent implements OnInit {
     rowSelection: { mode: 'multiRow', checkboxes: true, headerCheckbox: true },
   };
 
+  // ─── Trip Event Dialog ────────────────────────────────────────────────────────
+  showTripEventDialog = false;
+  tripEventForm: FormGroup;
+  selectedTrip: any = null;
+  filteredEventOptions: any[] = [];
+
   exportFn = (payload: any) => {
     return this.orgService.getTrip(this.buildPayload(payload));
   };
@@ -52,9 +76,17 @@ export class TripExecutionComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private orgService: OrgService,
+    private partyService: PartyService,
     private utilityService: UtilityService,
     private commonFunctionService: CommonFunctionService,
-  ) {}
+    private fb: FormBuilder,
+    private uiLabelPipe: UiLabelPipe,
+  ) {
+    this.tripEventForm = this.fb.group({
+      eventName: ['', Validators.required],
+      remark: ['']
+    });
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -89,6 +121,106 @@ export class TripExecutionComponent implements OnInit {
     });
   }
 
+  openTripEventDialog(row: any): void {
+    if (!row) {
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row to update.')
+      );
+      return;
+    }
+
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.selectedTrip = selected;
+    // this.tripEventForm.patchValue({
+    //   eventName: '',
+    //   remark: ''
+    // });
+    this.loadEventsByStatus(selected.status?.codeValue);
+    this.showTripEventDialog = true;
+  }
+
+  loadEventsByStatus(statusCodeValue: string): void {
+    if (!statusCodeValue) {
+      this.filteredEventOptions = [];
+      return;
+    }
+
+    const payload = {
+      prerequisite: {
+        include: {
+          event: {
+            select: {
+              nameCode: true
+            }
+          },
+          prerequisite: {
+            include: {
+              eventName: true
+            }
+          }
+        }
+      },
+      filters: {
+        prerequisite: {
+          some: {
+            prerequisite: {
+              eventName: {
+                codeValue: statusCodeValue
+              }
+            }
+          }
+        }
+      }
+    };
+
+    this.partyService.getEvent(payload).subscribe({
+      next: (response) => {
+        const events = response?.data?.data || [];
+        this.filteredEventOptions = events.map((event: any) => ({
+          label: event.eventName?.codeValue || event.nameCode,
+          value: event.id
+        }));
+      },
+      error: (err) => {
+        this.utilityService.openSnackBar('Error loading events.');
+        this.filteredEventOptions = [];
+      }
+    });
+  }
+
+  submitTripEvent(): void {
+    if (this.tripEventForm.invalid) {
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
+    }
+
+    const payload = {
+      tripId: this.selectedTrip.id,
+      eventId: this.tripEventForm.get('eventName')?.value,
+      remark: this.tripEventForm.get('remark')?.value || '',
+     };
+
+    this.orgService.addTripEvent(payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.openSnackBar(res?.message || 'Trip Event added successfully');
+        this.closeTripEventDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        const errorMessage = err?.error?.message || 'Error adding trip event';
+        this.utilityService.openSnackBar(errorMessage);
+      }
+    });
+  }
+
+  closeTripEventDialog(): void {
+    this.showTripEventDialog = false;
+    this.tripEventForm.reset();
+    this.selectedTrip = null;
+  }
+
   buildPayload(extra = {}): any {
     return {
       page: this.lastPayload.page,
@@ -97,9 +229,9 @@ export class TripExecutionComponent implements OnInit {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      filters:{
-        status:{codeValue:'Trip Execute'}
-      },
+      // filters:{
+      //   status:{codeValue:'Released'}
+      // },
       "include": {
         "status": {
           "select": {
@@ -143,13 +275,6 @@ export class TripExecutionComponent implements OnInit {
             },
             "details": {
               "include": {
-                // "selectedBidSupplier": {
-                //   "select": {
-                //     "id": true,
-                //     "name": true,
-                //     "code": true
-                //   }
-                // },
                 "role": {
                   "select": {
                     "id": true,
@@ -190,14 +315,6 @@ export class TripExecutionComponent implements OnInit {
                     "nameCode": true
                   }
                 },
-                // "selectedBidSupplier": {
-                //   "select": {
-                //     "id": true,
-                //     "name": true,
-                //     "code": true
-                //   }
-                // },
-
                 "equipmentInfo": {
                   "select": {
                     "operatorName": true,

@@ -6,7 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
-import { ChipsModule } from 'primeng/chips'; // ADD THIS
+import { ChipsModule } from 'primeng/chips';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -18,6 +18,7 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { GlobalService } from '../../global.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-uom-form',
@@ -29,7 +30,8 @@ import { GlobalService } from '../../global.service';
     ButtonModule, 
     DropdownModule, 
     CheckboxModule,
-    ChipsModule
+    ChipsModule,
+    UiLabelPipe
   ],
   templateUrl: './uom-form.component.html',
   styleUrl: './uom-form.component.scss'
@@ -112,23 +114,25 @@ export class UomFormComponent {
       if (id) {
         this.globalService.updateUom(id, data).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            // ✅ API response as-is (no uiLabel)
+            this.utilityService.openSnackBar(response?.data?.message || response?.message);
             this.router.navigate(['/master/global/uom']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            // ✅ API error as-is (no uiLabel)
+            this.utilityService.openSnackBar(err?.error?.message || err?.message);
           }
         });
       } else {
         this.globalService.addUom(data).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            // ✅ API response as-is (no uiLabel)
+            this.utilityService.openSnackBar(response?.data?.message || response?.message);
             this.router.navigate(['/master/global/uom']);
           },
           error: (err: any) => {
-            const errorMessage = err?.error?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            // ✅ API error as-is (no uiLabel)
+            this.utilityService.openSnackBar(err?.error?.message || err?.message);
           }
         });
       }
@@ -163,5 +167,4 @@ export class UomFormComponent {
       }));
     });
   }
-
 }
