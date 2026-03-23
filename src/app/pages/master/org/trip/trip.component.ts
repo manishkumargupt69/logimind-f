@@ -253,7 +253,7 @@ export class TripComponent implements OnInit, OnDestroy {
       },
       filters: {
         vendorId: { equals: this.selectedDedicatedVehicleVendor },
-        ownershipType: { codeValue: 'Dedicated' },
+        ownershipType: 'Dedicated',
       },
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
