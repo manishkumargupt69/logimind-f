@@ -1,0 +1,137 @@
+<!-- src/app/pages/tracking/components/playback-bar/playback-bar.component.html -->
+
+<div class="pb-bar">
+
+  <!-- ── Header row ────────────────────────────────────────────────────────── -->
+  <div class="pb-header">
+    <div class="pb-header-left">
+      <i class="pi pi-history pb-icon"></i>
+      <span class="pb-title">Playback: {{ session?.vehicleNo ?? 'Select Vehicle' }}</span>
+      @if (session) {
+        <span class="pb-date-label">{{ formatDateRange() }}</span>
+      }
+    </div>
+
+    <div class="pb-header-right">
+      @if (session) {
+        <div class="pb-stats">
+          <div class="pb-stat">
+            <span class="pb-stat-lbl">Running</span>
+            <span class="pb-stat-val">{{ session.runningTime }}</span>
+          </div>
+          <div class="pb-stat-sep"></div>
+          <div class="pb-stat">
+            <span class="pb-stat-lbl">Distance</span>
+            <span class="pb-stat-val">{{ session.totalDistance }} KM</span>
+          </div>
+          <div class="pb-stat-sep"></div>
+          <div class="pb-stat">
+            <span class="pb-stat-lbl">Stopped</span>
+            <span class="pb-stat-val">{{ session.stoppedTime }}</span>
+          </div>
+        </div>
+      }
+      <button
+        pButton type="button" icon="pi pi-times"
+        class="p-button-text p-button-plain pb-close-btn"
+        pTooltip="Close Playback"
+        (click)="onClose()"
+      ></button>
+    </div>
+  </div>
+
+  <!-- ── Controls row ──────────────────────────────────────────────────────── -->
+  <div class="pb-controls">
+
+    <!-- Date Range picker -->
+    <div class="pb-date-section">
+      <p-calendar
+        [(ngModel)]="localDateRange"
+        selectionMode="range"
+        [readonlyInput]="true"
+        dateFormat="dd M yy"
+        placeholder="Select date range"
+        [showIcon]="true"
+        [maxDate]="today"
+        appendTo="body"
+        styleClass="pb-calendar"
+        inputStyleClass="pb-cal-input"
+        (onSelect)="dateRangeChanged.emit(localDateRange)"
+      />
+      <button
+        pButton type="button" label="Load" icon="pi pi-refresh"
+        class="p-button-sm p-button-outlined pb-load-btn"
+        (click)="onLoad()"
+      ></button>
+    </div>
+
+    <div class="pb-sep"></div>
+
+    <!-- Transport: Stop + Play/Pause -->
+    <div class="pb-transport">
+      <button
+        pButton type="button" icon="pi pi-stop"
+        class="p-button-text p-button-plain pb-ctrl-btn"
+        pTooltip="Stop" [disabled]="!session"
+        (click)="onStop()"
+      ></button>
+      <button
+        pButton type="button"
+        [icon]="isPlaying ? 'pi pi-pause' : 'pi pi-play'"
+        class="p-button-sm pb-play-btn"
+        [pTooltip]="isPlaying ? 'Pause' : 'Play'"
+        [disabled]="!session"
+        (click)="onPlayPause()"
+      ></button>
+    </div>
+
+    <div class="pb-sep"></div>
+
+    <!-- Speed selector -->
+    <div class="pb-speed-section">
+      <span class="pb-speed-lbl">Speed:</span>
+      @for (opt of speedOptions; track opt.value) {
+        <button
+          class="pb-speed-btn"
+          [class.pb-speed-btn--active]="speed === opt.value"
+          (click)="onSpeedChange(opt.value)"
+        >{{ opt.label }}</button>
+      }
+    </div>
+
+    <div class="pb-sep"></div>
+
+    <!-- Live point info -->
+    @if (currentPoint) {
+      <div class="pb-live-info">
+        <p-tag
+          [value]="currentPoint.eventType | titlecase"
+          [severity]="getEventSeverity()"
+          styleClass="pb-status-tag"
+        />
+        <span class="pb-live-speed">{{ getCurrentSpeed() }}</span>
+        <span class="pb-live-time">{{ getCurrentTimestamp() }}</span>
+      </div>
+    }
+
+  </div>
+
+  <!-- ── Progress slider ───────────────────────────────────────────────────── -->
+  <div class="pb-progress-row">
+    <span class="pb-prog-lbl">
+      {{ session ? (session.startDate | date:'HH:mm') : '00:00' }}
+    </span>
+    <p-slider
+      class="pb-slider"
+      [(ngModel)]="sliderValue"
+      [min]="0" [max]="100" [step]="1"
+      [disabled]="!session"
+      (onChange)="onSliderChange($event.value ?? 0)"
+    />
+    <span class="pb-prog-lbl">
+      {{ session ? (session.endDate | date:'HH:mm') : '23:59' }}
+    </span>
+    <span class="pb-prog-pct">{{ progress | number:'1.0-0' }}%</span>
+  </div>
+
+</div>
