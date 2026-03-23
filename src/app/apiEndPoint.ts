@@ -690,7 +690,8 @@ export const TRIP_ENDPOINTS = {
     GET_ALL: 'trip/search-trip',
     ADD: 'trip/add-trip',
     UPDATE: 'trip/update-trip',
-    DELETE: 'trip/delete-trip'
+    DELETE: 'trip/delete-trip',
+    ADD_EVENT: `trip/add-tripEvent`
 }
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',

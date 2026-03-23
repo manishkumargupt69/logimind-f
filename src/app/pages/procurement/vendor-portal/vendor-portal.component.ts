@@ -688,6 +688,17 @@ export class VendorPortalComponent {
     return /^\d{10}$/.test(value);
   }
 
+  toTitleCase(value: string): string {
+    if (!value) return '';
+    return value.replace(/\w\S*/g, (word) =>
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    );
+  }
+
+  toUpperCase(value: string): string {
+    return value ? value.toUpperCase() : '';
+  }
+
   onContactInput(event: Event, obj: any, field: string): void {
     const input = event.target as HTMLInputElement;
     const numeric = input.value.replace(/\D/g, '');
@@ -696,6 +707,31 @@ export class VendorPortalComponent {
       obj[field] = numeric;
     } else {
       if (field === 'driverMobile') this.driverMobile = numeric;
+    }
+  }
+
+  onVehicleNumberInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const upper = input.value.toUpperCase();
+    input.value = upper;
+    this.vehicleNumber = upper;
+  }
+
+  onEquipmentSrNoInput(event: Event, obj: any): void {
+    const input = event.target as HTMLInputElement;
+    const upper = input.value.toUpperCase();
+    input.value = upper;
+    obj.equipmentSrNo = upper;
+  }
+
+  onNameInput(event: Event, obj: any, field: string): void {
+    const input = event.target as HTMLInputElement;
+    const titled = this.toTitleCase(input.value);
+    input.value = titled;
+    if (obj) {
+      obj[field] = titled;
+    } else {
+      if (field === 'driverName') this.driverName = titled;
     }
   }
 
