@@ -1,0 +1,194 @@
+<!-- src/app/pages/tracking/components/vehicle-card/vehicle-card.component.html -->
+
+<div
+  class="vcard"
+  [class.vcard--selected]="selected"
+  [class.vcard--running]="vehicle.status === 'Running'"
+  [class.vcard--idle]="vehicle.status === 'Idle'"
+  [class.vcard--stopped]="vehicle.status === 'Stopped'"
+  [class.vcard--offline]="vehicle.status === 'Offline'"
+  [class.vcard--maintenance]="vehicle.status === 'Maintenance'"
+  (click)="onCardClick()"
+>
+  <!-- Left accent strip colored by status -->
+  <div class="vcard__strip" [style.background]="getStatusColor()"></div>
+
+  <div class="vcard__content">
+
+    <!-- ── Header: Vehicle No + Status tag + Alert badge + Menu ───────────── -->
+    <div class="vcard__header">
+      <div class="vcard__header-left">
+        <span class="vcard__vno">{{ vehicle.vehicleNo }}</span>
+        @if (vehicle.alertCount && vehicle.alertCount > 0) {
+          <span class="vcard__alert-badge" [pTooltip]="vehicle.alertCount + ' Alert(s)'">
+            <i class="pi pi-bell"></i> {{ vehicle.alertCount }}
+          </span>
+        }
+        @if (vehicle.insidePoi) {
+          <span class="vcard__poi-badge" [pTooltip]="'Inside POI: ' + vehicle.poi">POI</span>
+        }
+      </div>
+      <div class="vcard__header-right">
+        <p-tag
+          [value]="vehicle.status"
+          [severity]="getStatusSeverity()"
+          styleClass="vcard-tag"
+        />
+        <p-menu #vcMenu [model]="menuItems" [popup]="true" appendTo="body" />
+        <button
+          pButton type="button" icon="pi pi-ellipsis-v"
+          class="p-button-text p-button-plain vcard__menu-btn"
+          (click)="vcMenu.toggle($event); $event.stopPropagation()"
+        ></button>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 1 — Vehicle Info ══════════════════════════════════════════ -->
+    <div class="vcard__section">
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">Vehicle Type</span>
+          <span class="vcard__val">{{ vehicle.vehicleType }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">Segment</span>
+          <span class="vcard__val vcard__val--accent">{{ vehicle.segment }}</span>
+        </div>
+      </div>
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">Container</span>
+          <span class="vcard__val">{{ vehicle.container || '—' }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">Fleet</span>
+          <span class="vcard__val vcard__val--accent">{{ vehicle.fleet }}</span>
+        </div>
+      </div>
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">Owner</span>
+          <span class="vcard__val">{{ vehicle.owner }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">Status Date</span>
+          <span class="vcard__val">{{ vehicle.statusDate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 2 — GPS Info ══════════════════════════════════════════════ -->
+    <div class="vcard__divider">
+      <span class="vcard__divider-lbl">GPS Info</span>
+    </div>
+    <div class="vcard__section">
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">GPS Provider</span>
+          <span class="vcard__val vcard__val--bold">{{ vehicle.gpsProvider }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">GPS Status</span>
+          <p-tag
+            [value]="vehicle.gpsStatus"
+            [severity]="getGpsSeverity()"
+            styleClass="vcard-tag vcard-tag--xs"
+          />
+        </div>
+      </div>
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">GPS Date &amp; Time</span>
+          <span class="vcard__val">{{ vehicle.gpsDateTime }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">Received</span>
+          <span class="vcard__val">{{ vehicle.receivedDateTime }}</span>
+        </div>
+      </div>
+      <div class="vcard__row">
+        <div class="vcard__field vcard__field--full">
+          <span class="vcard__lbl">Last Location Time</span>
+          <span class="vcard__val">{{ vehicle.lastLocationTime }}</span>
+        </div>
+      </div>
+      <div class="vcard__row">
+        <div class="vcard__field vcard__field--full">
+          <span class="vcard__lbl"><i class="pi pi-map-marker vcard__icon"></i> Address</span>
+          <span class="vcard__val vcard__val--address" [title]="vehicle.address">{{ vehicle.address }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 3 — Trip Info ═════════════════════════════════════════════ -->
+    <div class="vcard__divider">
+      <span class="vcard__divider-lbl">Trip Info</span>
+    </div>
+    <div class="vcard__section">
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">Driver</span>
+          <span class="vcard__val vcard__val--bold" [title]="vehicle.driver">{{ vehicle.driver }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">Mobile</span>
+          <span class="vcard__val">{{ vehicle.driverMobile || '—' }}</span>
+        </div>
+      </div>
+      <div class="vcard__row">
+        <div class="vcard__field">
+          <span class="vcard__lbl">Trip Status</span>
+          <span class="vcard__val vcard__val--accent">{{ vehicle.tripStatus }}</span>
+        </div>
+        <div class="vcard__field">
+          <span class="vcard__lbl">Speed</span>
+          <span class="vcard__val">{{ vehicle.speed }} km/h</span>
+        </div>
+      </div>
+      @if (vehicle.stoppedSince) {
+        <div class="vcard__row">
+          <div class="vcard__field vcard__field--full">
+            <span class="vcard__lbl">Stopped Since</span>
+            <span class="vcard__val vcard__val--danger">{{ vehicle.stoppedSince }}</span>
+          </div>
+        </div>
+      }
+      @if (vehicle.totalDistance) {
+        <div class="vcard__row">
+          <div class="vcard__field">
+            <span class="vcard__lbl">Distance</span>
+            <span class="vcard__val">{{ vehicle.totalDistance }} km</span>
+          </div>
+          @if (vehicle.runningTime) {
+            <div class="vcard__field">
+              <span class="vcard__lbl">Run Time</span>
+              <span class="vcard__val">{{ vehicle.runningTime }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+    <div class="vcard__footer">
+      <span class="vcard__updated">
+        <i class="pi pi-clock"></i> {{ vehicle.lastUpdate }}
+      </span>
+      <div class="vcard__actions">
+        <button
+          pButton type="button" icon="pi pi-map-marker"
+          class="p-button-text p-button-sm vcard__act-btn"
+          pTooltip="View on Map" tooltipPosition="top"
+          (click)="vehicleSelect.emit(vehicle); $event.stopPropagation()"
+        ></button>
+        <button
+          pButton type="button" icon="pi pi-history"
+          class="p-button-text p-button-sm vcard__act-btn"
+          pTooltip="Playback" tooltipPosition="top"
+          (click)="playbackOpen.emit(vehicle); $event.stopPropagation()"
+        ></button>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -40,7 +40,6 @@ export const appRoutes: Routes = [
                 loadChildren: () => import('./app/apps/apps.routes'),
                 canLoad: [AuthGuard]
             },
-            
             {
                 path: 'blocks',
                 data: { breadcrumb: 'Prime Blocks' },
@@ -80,14 +79,22 @@ export const appRoutes: Routes = [
                 path: 'visibility',
                 data: { breadcrumb: 'Visibility' },
                 loadChildren: () => import('@/pages/visibility/visibility.routes').then(m => m.VISIBILITY_ROUTES)
-        }
+            },
+
+            // ─── Vehicle Tracking ──────────────────────────────────────────────
+            {
+                path: 'tracking',
+                data: { breadcrumb: 'Vehicle Tracking' },
+                loadComponent: () =>
+                    import('@/pages/tracking/tracking.component').then(m => m.TrackingComponent),
+                canLoad: [AuthGuard]
+            }
         ]
     },
     {
         path: 'landing',
         loadComponent: () => import('@/pages/landing/landing').then((c) => c.Landing)
     },
-  
     {
         path: 'notfound',
         loadComponent: () => import('@/pages/notfound/notfound').then((c) => c.Notfound)

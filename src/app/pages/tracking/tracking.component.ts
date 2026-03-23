@@ -1,0 +1,403 @@
+// src/app/pages/tracking/tracking.component.ts
+
+import {
+  Component, OnInit, AfterViewInit, OnDestroy,
+  signal, computed, inject, HostListener
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+
+// PrimeNG
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { DropdownModule } from 'primeng/dropdown';
+import { CalendarModule } from 'primeng/calendar';
+import { TooltipModule } from 'primeng/tooltip';
+import { TagModule } from 'primeng/tag';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+
+// Tracking module
+import {
+  Vehicle, FilterTab, PlaybackSession, TrackPoint,
+  PlaybackSpeed, VehicleSummary, TrackingFilter
+} from '@/pages/tracking/tracking.model';
+import { TrackingService } from '@/pages/tracking/tracking.service';
+import { TrackingMapService } from '@/pages/tracking/tracking-map.service';
+import { VehicleCardComponent } from '@/pages/tracking/components/vehicle-card/vehicle-card.component';
+import { PlaybackBarComponent } from '@/pages/tracking/components/playback-bar/playback-bar.component';
+
+@Component({
+  selector: 'app-tracking',
+  standalone: true,
+  providers: [TrackingMapService],
+  imports: [
+    CommonModule, FormsModule,
+    ButtonModule, InputTextModule, DropdownModule, CalendarModule,
+    TooltipModule, TagModule, ProgressSpinnerModule,
+    VehicleCardComponent, PlaybackBarComponent
+  ],
+  templateUrl: './tracking.component.html',
+  styleUrls: ['./tracking.component.scss']
+})
+export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
+
+  private readonly trackingService = inject(TrackingService);
+  private readonly mapService = inject(TrackingMapService);
+  private readonly destroy$ = new Subject<void>();
+
+  // ─── State signals ─────────────────────────────────────────────────────────
+
+  readonly allVehicles = signal<Vehicle[]>([]);
+  readonly selectedVehicle = signal<Vehicle | null>(null);
+  readonly activeFilter = signal<FilterTab>('All');
+  readonly isLive = signal<boolean>(true);
+  readonly isLoading = signal<boolean>(true);
+  readonly isFilterPanelOpen = signal<boolean>(false);
+  readonly isLeftPanelCollapsed = signal<boolean>(false);
+  readonly mapType = signal<'map' | 'satellite'>('map');
+  readonly summary = signal<VehicleSummary | null>(null);
+
+  // ─── Draggable resize state ────────────────────────────────────────────────
+
+  readonly leftPanelWidth = signal<number>(320);
+  isDragging = false;
+  private dragStartX = 0;
+  private dragStartWidth = 0;
+  private readonly MIN_PANEL_WIDTH = 220;
+  private readonly MAX_PANEL_WIDTH = 620;
+
+  // ─── Filter form ───────────────────────────────────────────────────────────
+
+  filter = signal<TrackingFilter>({
+    vehicleNo: '', customerName: 'All', owner: 'All',
+    gpsProvider: 'All', runningStatus: 'All', vehicleStatus: 'All',
+    segment: 'All', fleet: 'All', startDate: null, endDate: null
+  });
+
+  // ─── Dropdown options ──────────────────────────────────────────────────────
+
+  readonly ddCustomers = signal<string[]>(['All']);
+  readonly ddOwners = signal<string[]>(['All']);
+  readonly ddGpsProviders = signal<string[]>(['All']);
+  readonly ddSegments = signal<string[]>(['All']);
+  readonly ddFleets = signal<string[]>(['All']);
+  readonly ddRunningStatus = ['All', 'Running', 'Idle', 'Stopped', 'Offline', 'Maintenance'];
+  readonly ddVehicleStatus = ['All', 'Active', 'Stopped', 'Offline', 'No GPS'];
+
+  // ─── Playback state ────────────────────────────────────────────────────────
+
+  readonly isPlaybackMode = signal<boolean>(false);
+  readonly playbackSession = signal<PlaybackSession | null>(null);
+  readonly isPlaybackLoading = signal<boolean>(false);
+  readonly isPlaying = signal<boolean>(false);
+  readonly playbackProgress = signal<number>(0);
+  readonly playbackSpeed = signal<PlaybackSpeed>(1);
+  readonly currentPlaybackPoint = signal<TrackPoint | null>(null);
+  readonly playbackDateRange = signal<Date[]>([
+    new Date(Date.now() - 86400000), new Date()
+  ]);
+
+  // ─── Computed ──────────────────────────────────────────────────────────────
+
+  readonly filteredVehicles = computed(() => {
+    const f = this.filter();
+    const tab = this.activeFilter();
+    return this.allVehicles().filter(v => {
+      if (tab !== 'All' && v.status !== tab) return false;
+      if (f.vehicleNo && !v.vehicleNo.toLowerCase().includes(f.vehicleNo.toLowerCase())) return false;
+      if (f.customerName !== 'All' && v.customerName !== f.customerName) return false;
+      if (f.owner !== 'All' && v.owner !== f.owner) return false;
+      if (f.gpsProvider !== 'All' && v.gpsProvider !== f.gpsProvider) return false;
+      if (f.runningStatus !== 'All' && v.status !== f.runningStatus) return false;
+      if (f.vehicleStatus !== 'All' && v.gpsStatus !== f.vehicleStatus) return false;
+      if (f.segment !== 'All' && v.segment !== f.segment) return false;
+      if (f.fleet !== 'All' && v.fleet !== f.fleet) return false;
+      return true;
+    });
+  });
+
+  readonly tabCounts = computed(() => {
+    const all = this.allVehicles();
+    return {
+      All: all.length,
+      Running: all.filter(v => v.status === 'Running').length,
+      Idle: all.filter(v => v.status === 'Idle').length,
+      Stopped: all.filter(v => v.status === 'Stopped').length,
+      Offline: all.filter(v => v.status === 'Offline').length,
+      Maintenance: all.filter(v => v.status === 'Maintenance').length
+    };
+  });
+
+  readonly hasActiveFilters = computed(() => {
+    const f = this.filter();
+    return !!(f.vehicleNo || f.customerName !== 'All' || f.owner !== 'All' ||
+      f.gpsProvider !== 'All' || f.runningStatus !== 'All' || f.vehicleStatus !== 'All' ||
+      f.segment !== 'All' || f.fleet !== 'All' || f.startDate || f.endDate);
+  });
+
+  // ─── Static config — tabs with icons ──────────────────────────────────────
+
+  readonly filterTabs: { label: string; value: FilterTab; color: string; icon: string }[] = [
+    { label: 'All',         value: 'All',         color: '',        icon: 'pi-list'       },
+    { label: 'Running',     value: 'Running',     color: '#22c55e', icon: 'pi-play'       },
+    { label: 'Idle',        value: 'Idle',        color: '#f59e0b', icon: 'pi-pause'      },
+    { label: 'Stopped',     value: 'Stopped',     color: '#ef4444', icon: 'pi-minus-circle' },
+    { label: 'Offline',     value: 'Offline',     color: '#6b7280', icon: 'pi-wifi'       },
+    { label: 'Maintenance', value: 'Maintenance', color: '#8b5cf6', icon: 'pi-cog'        }
+  ];
+
+  readonly today = new Date();
+
+  // ─── Summary tiles with icons ──────────────────────────────────────────────
+
+  getSummaryTiles() {
+    const s = this.summary();
+    if (!s) return [];
+    return [
+      { label: 'Total',       value: s.totalVehicles, color: '#3b82f6', icon: 'pi-car',          clickable: false },
+      { label: 'With GPS',    value: s.withGps,       color: '#22c55e', icon: 'pi-map-marker',   clickable: false },
+      { label: 'No GPS',      value: s.withoutGps,    color: '#6b7280', icon: 'pi-ban',          clickable: false },
+      { label: 'Running',     value: s.running,       color: '#22c55e', icon: 'pi-play',         clickable: true  },
+      { label: 'Stopped',     value: s.stopped,       color: '#ef4444', icon: 'pi-minus-circle', clickable: true  },
+      { label: 'Offline',     value: s.offline,       color: '#6b7280', icon: 'pi-wifi',         clickable: true  },
+      { label: 'Maintenance', value: s.onMaintenance, color: '#8b5cf6', icon: 'pi-cog',          clickable: true  }
+    ];
+  }
+
+  // ─── Lifecycle ─────────────────────────────────────────────────────────────
+
+  ngOnInit(): void {
+    this.setupMapCallbacks();
+    this.loadDropdownOptions();
+    this.loadVehicles();
+    this.loadSummary();
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => this.mapService.initMap('tracking-map'), 0);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.mapService.destroy();
+  }
+
+  // ─── Draggable resize handlers ─────────────────────────────────────────────
+
+  onResizeMouseDown(event: MouseEvent): void {
+    event.preventDefault();
+    this.isDragging = true;
+    this.dragStartX = event.clientX;
+    this.dragStartWidth = this.leftPanelWidth();
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  }
+
+  @HostListener('document:mousemove', ['$event'])
+  onDocumentMouseMove(event: MouseEvent): void {
+    if (!this.isDragging) return;
+    const delta = event.clientX - this.dragStartX;
+    const newWidth = Math.max(
+      this.MIN_PANEL_WIDTH,
+      Math.min(this.MAX_PANEL_WIDTH, this.dragStartWidth + delta)
+    );
+    this.leftPanelWidth.set(newWidth);
+    this.mapService.invalidateSize();
+  }
+
+  @HostListener('document:mouseup')
+  onDocumentMouseUp(): void {
+    if (this.isDragging) {
+      this.isDragging = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    }
+  }
+
+  // ─── Data loaders ──────────────────────────────────────────────────────────
+
+  loadVehicles(): void {
+    this.isLoading.set(true);
+    this.trackingService.getVehicles()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: v => {
+          this.allVehicles.set(v);
+          this.isLoading.set(false);
+          setTimeout(() => this.refreshMapMarkers(), 100);
+        },
+        error: () => this.isLoading.set(false)
+      });
+  }
+
+  loadSummary(): void {
+    this.trackingService.getVehicleSummary()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(s => this.summary.set(s));
+  }
+
+  loadDropdownOptions(): void {
+    this.trackingService.getDropdownOptions()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(opts => {
+        this.ddCustomers.set(opts.customers);
+        this.ddOwners.set(opts.owners);
+        this.ddGpsProviders.set(opts.gpsProviders);
+        this.ddSegments.set(opts.segments);
+        this.ddFleets.set(opts.fleets);
+      });
+  }
+
+  loadPlaybackData(): void {
+    const vehicle = this.selectedVehicle();
+    const [start, end] = this.playbackDateRange();
+    if (!vehicle || !start || !end) return;
+    this.isPlaybackLoading.set(true);
+    this.playbackSession.set(null);
+    this.trackingService.getPlaybackData(vehicle.id, start, end)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: s => { this.playbackSession.set(s); this.isPlaybackLoading.set(false); },
+        error: () => this.isPlaybackLoading.set(false)
+      });
+  }
+
+  // ─── Filter handlers ───────────────────────────────────────────────────────
+
+  onFilterChange(tab: FilterTab): void {
+    this.activeFilter.set(tab);
+    setTimeout(() => this.refreshMapMarkers(), 0);
+  }
+
+  onFilterFieldUpdate(field: keyof TrackingFilter, value: any): void {
+    this.filter.update(f => ({ ...f, [field]: value }));
+    setTimeout(() => this.refreshMapMarkers(), 0);
+  }
+
+  onApplyFilters(): void {
+    this.isFilterPanelOpen.set(false);
+    this.refreshMapMarkers();
+  }
+
+  onClearFilters(): void {
+    this.filter.set({
+      vehicleNo: '', customerName: 'All', owner: 'All',
+      gpsProvider: 'All', runningStatus: 'All', vehicleStatus: 'All',
+      segment: 'All', fleet: 'All', startDate: null, endDate: null
+    });
+    this.refreshMapMarkers();
+  }
+
+  // ─── UI handlers ───────────────────────────────────────────────────────────
+
+  onVehicleSelect(vehicle: Vehicle): void {
+    this.selectedVehicle.set(vehicle);
+    this.mapService.zoomToVehicle(vehicle);
+  }
+
+  onFitAll(): void {
+    this.selectedVehicle.set(null);
+    this.mapService.fitAllVehicles();
+  }
+
+  onToggleLive(): void { this.isLive.update(v => !v); }
+
+  onToggleFilterPanel(): void { this.isFilterPanelOpen.update(v => !v); }
+
+  onToggleLeftPanel(): void {
+    this.isLeftPanelCollapsed.update(v => !v);
+    setTimeout(() => this.mapService.invalidateSize(), 310);
+  }
+
+  onMapTypeChange(type: 'map' | 'satellite'): void {
+    this.mapType.set(type);
+    this.mapService.setMapType(type);
+  }
+
+  onSummaryTileClick(label: string): void {
+    const map: Record<string, FilterTab> = {
+      Running: 'Running', Stopped: 'Stopped',
+      Offline: 'Offline', Maintenance: 'Maintenance'
+    };
+    if (map[label]) {
+      this.activeFilter.set(map[label] as FilterTab);
+      this.refreshMapMarkers();
+    }
+  }
+
+  // ─── Playback handlers ─────────────────────────────────────────────────────
+
+  onOpenPlayback(vehicle: Vehicle): void {
+    this.selectedVehicle.set(vehicle);
+    this.isPlaybackMode.set(true);
+    this.mapService.setPlaybackMode(true);
+    this.loadPlaybackData();
+  }
+
+  onClosePlayback(): void {
+    this.isPlaybackMode.set(false);
+    this.isPlaying.set(false);
+    this.playbackSession.set(null);
+    this.playbackProgress.set(0);
+    this.currentPlaybackPoint.set(null);
+    this.mapService.stopPlayback();
+    this.mapService.setPlaybackMode(false);
+    setTimeout(() => this.refreshMapMarkers(), 0);
+  }
+
+  onPlaybackPlay(): void {
+    const s = this.playbackSession(); if (!s) return;
+    this.isPlaying.set(true);
+    this.mapService.startPlayback(s, this.playbackSpeed());
+  }
+
+  onPlaybackPause(): void { this.isPlaying.set(false); this.mapService.pausePlayback(); }
+  onPlaybackResume(): void { this.isPlaying.set(true); this.mapService.resumePlayback(this.playbackSpeed()); }
+
+  onPlaybackStop(): void {
+    this.isPlaying.set(false);
+    this.playbackProgress.set(0);
+    this.currentPlaybackPoint.set(null);
+    this.mapService.stopPlayback();
+  }
+
+  onPlaybackSeek(progress: number): void { this.mapService.seekPlayback(progress); }
+
+  onPlaybackSpeedChange(speed: PlaybackSpeed): void {
+    this.playbackSpeed.set(speed);
+    if (this.isPlaying()) { this.mapService.pausePlayback(); this.mapService.resumePlayback(speed); }
+  }
+
+  onPlaybackDateRangeChange(dates: Date[]): void { this.playbackDateRange.set(dates); }
+
+  onPlaybackLoad(): void {
+    this.isPlaying.set(false);
+    this.playbackProgress.set(0);
+    this.mapService.stopPlayback();
+    this.loadPlaybackData();
+  }
+
+  // ─── Map callbacks ─────────────────────────────────────────────────────────
+
+  private setupMapCallbacks(): void {
+    this.mapService.onMarkerClick((vehicle: Vehicle) => this.selectedVehicle.set(vehicle));
+    this.mapService.onPlaybackProgress((progress: number, point: TrackPoint) => {
+      this.playbackProgress.set(progress);
+      this.currentPlaybackPoint.set(point);
+    });
+    this.mapService.onPlaybackEnd(() => this.isPlaying.set(false));
+  }
+
+  // ─── Utilities ─────────────────────────────────────────────────────────────
+
+  private refreshMapMarkers(): void { this.mapService.addVehicles(this.filteredVehicles()); }
+
+  getTabCount(tab: FilterTab): number {
+    return (this.tabCounts() as Record<string, number>)[tab] ?? 0;
+  }
+
+  trackByVehicleId(_i: number, v: Vehicle): string { return v.id; }
+}
