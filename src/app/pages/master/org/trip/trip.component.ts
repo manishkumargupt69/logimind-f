@@ -1499,6 +1499,45 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Ownership Lookup Helper ──────────────────────────────────────────────────
 
+  private resetAllocationState(): void {
+    this.vehicleOwnershipType = '';
+    this.handlerOwnershipType = '';
+    this.equipmentOwnershipType = '';
+    this.isEditableV = false;
+    this.isEditableH = false;
+    this.isEditableE = false;
+    this.selectedDedicatedVehicleVendor = null;
+    this.selectedDedicatedHandlerVendor = null;
+    this.selectedDedicatedEquipmentVendor = null;
+    this.handlerOptionsMap = {};
+    this.equipmentSerialOptions = {};
+    this.vehicleOptions = [];
+    this.driverOptions = [];
+    this.handlerOptions = [];
+    this.equipmentOptions = [];
+    this.dedicatedVendorOptions = [];
+    this.locationOptions = [];
+    this.ownershipOptions = [];
+    this.roleOptions = [];
+    this.showHandlerDetailPopup = false;
+    this.showEquipmentDetailPopup = false;
+    this.handlerDetailRowIndex = -1;
+    this.equipmentDetailRowIndex = -1;
+    if (this.resourceAllocationForm) {
+      while ((this.resourceAllocationForm.get('handlers') as FormArray)?.length > 0)
+        (this.resourceAllocationForm.get('handlers') as FormArray).removeAt(0);
+      while ((this.resourceAllocationForm.get('equipments') as FormArray)?.length > 0)
+        (this.resourceAllocationForm.get('equipments') as FormArray).removeAt(0);
+      while ((this.resourceAllocationForm.get('vendors') as FormArray)?.length > 0)
+        (this.resourceAllocationForm.get('vendors') as FormArray).removeAt(0);
+      while ((this.resourceAllocationForm.get('handlerVendors') as FormArray)?.length > 0)
+        (this.resourceAllocationForm.get('handlerVendors') as FormArray).removeAt(0);
+      while ((this.resourceAllocationForm.get('equipmentVendors') as FormArray)?.length > 0)
+        (this.resourceAllocationForm.get('equipmentVendors') as FormArray).removeAt(0);
+      this.resourceAllocationForm.reset();
+    }
+  }
+
   private resolveOwnershipOption(apiType: string): { value: any; label: string } | null {
     if (!apiType) return null;
     const normalised = apiType;
@@ -1513,6 +1552,7 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Resource Allocation Dialog ───────────────────────────────────────────────
 
   openAllocateResourceDialog(row: any): void {
+    this.resetAllocationState();
     this.selectedTrip = row;
     if (this.selectedTrip?.status?.codeValue === 'Quotation Received' || this.selectedTrip?.status?.codeValue === 'Quotation Confirmed') {
       this.readOnly = true;
@@ -2042,25 +2082,10 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   closeAllocateResourceDialog(): void {
+    this.resetAllocationState();
     this.openResourceAllocationDialog = false;
     this.selectedTrip = null;
-    this.isEditableV = false;
-    this.isEditableH = false;
-    this.isEditableE = false;
-    this.vehicleOwnershipType = '';
-    this.handlerOwnershipType = '';
-    this.equipmentOwnershipType = '';
-    this.handlerOptionsMap = {};
-    this.equipmentSerialOptions = {};
-    this.showEquipmentDetailPopup = false;
-    this.equipmentDetailRowIndex = -1;
-    this.resourceAllocationForm.reset();
-    while (this.handlers.length > 0) this.handlers.removeAt(0);
-    while (this.equipments.length > 0) this.equipments.removeAt(0);
-    while (this.vendors.length > 0) this.vendors.removeAt(0);
-    while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
-    while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
-    this.locationOptions = [];
+    this.readOnly = false;
   }
 
   // ─── Form Array Getters ───────────────────────────────────────────────────────
