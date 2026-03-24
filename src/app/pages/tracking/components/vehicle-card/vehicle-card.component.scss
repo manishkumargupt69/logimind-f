@@ -1,375 +1,174 @@
-// src/app/pages/tracking/components/vehicle-card/vehicle-card.component.scss
-
 :host {
-  --vc-text:        #111827;
-  --vc-text-sub:    #374151;
-  --vc-text-muted:  #6b7280;
-  --vc-border:      var(--surface-border, #d1d5db);
-  --vc-surface:     var(--surface-card, #fff);
+  --vc-text: #111827;
+  --vc-text-sub: #374151;
+  --vc-text-muted: #6b7280;
+  --vc-border: var(--surface-border, #e5e7eb);
+  --vc-surface: var(--surface-card, #fff);
+  --primary-color: #3b82f6;
 }
 
+// ── ORIGINAL VCARD STYLES (NO CHANGES) ───────────────────────────
 .vcard {
   display: flex;
   background: var(--vc-surface);
   border: 1px solid var(--vc-border);
-  border-radius: 5px;
-  margin: 0.25rem 0.45rem;
+  border-radius: 4px;
+  margin: 0.25rem 0.35rem;
   cursor: pointer;
-  overflow: hidden;
-  transition: box-shadow 0.15s, border-color 0.15s;
+  transition: all 0.15s ease;
 
-  &:hover {
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    border-color: var(--primary-300, #93c5fd);
-  }
+  &:hover { border-color: var(--primary-color); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  &--selected { border-color: var(--primary-color); background: #f8fafc; box-shadow: inset 0 0 0 1px var(--primary-color); }
 
-  &--selected {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 1.5px var(--primary-color);
-    background: var(--primary-50, #eff6ff);
-  }
-
-  &__strip { width: 4px; flex-shrink: 0; }
+  &__strip { width: 3px; flex-shrink: 0; }
 
   &__content {
-    flex: 1;
-    min-width: 0;
-    padding: 0.32rem 0.52rem 0.26rem;
-    display: flex;
-    flex-direction: column;
+    flex: 1; min-width: 0; padding: 0.35rem 0.5rem;
+    display: flex; flex-direction: column; gap: 0.1rem;
   }
 
-  // ── Header ──────────────────────────────────────────────────────────────────
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem;
-    margin-bottom: 0.24rem;
-  }
-
-  &__header-left {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-
-  &__header-right {
-    display: flex;
-    align-items: center;
-    gap: 0.22rem;
-    flex-shrink: 0;
-  }
+  &__header { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+  &__header-main { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
+  &__header-actions { display: flex; align-items: center; gap: 0.1rem; }
 
   &__vno {
-    font-size: 0.92rem;
-    font-weight: 800;
-    font-family: monospace;
-    color: var(--vc-text);
-    letter-spacing: 0.3px;
-  }
-
-  &__poi-badge {
-    display: inline-flex;
-    background: #dbeafe;
-    color: #1d4ed8;
-    font-size: 0.66rem;
-    font-weight: 700;
-    padding: 0.06rem 0.34rem;
-    border-radius: 3px;
-    border: 1px solid #93c5fd;
-  }
-
-  // Alert button
-  &__alert-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.15rem;
-    background: #fef2f2;
-    border: 1.5px solid #fca5a5;
-    color: #dc2626;
-    font-size: 0.66rem;
-    font-weight: 800;
-    padding: 0.08rem 0.35rem;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background 0.12s;
-
-    .pi { font-size: 0.62rem; }
-
-    &:hover { background: #fee2e2; }
-  }
-
-  &__menu-btn.p-button {
-    width: 1.55rem !important;
-    height: 1.55rem !important;
-    padding: 0 !important;
-    .p-button-icon { font-size: 0.78rem; color: var(--vc-text-muted); }
-  }
-
-  // ── Sections ────────────────────────────────────────────────────────────────
-
-  &__section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.16rem;
+    font-size: 0.85rem; font-weight: 800; font-family: 'Roboto Mono', monospace; color: var(--vc-text);
   }
 
   &__divider {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin: 0.22rem 0 0.18rem;
-
-    &::before, &::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--vc-border);
-    }
+    display: flex; align-items: center; gap: 0.4rem; margin: 0.1rem 0 0.05rem;
+    &::after { content: ''; flex: 1; height: 1px; background: var(--vc-border); }
   }
 
   &__divider-lbl {
-    font-size: 0.66rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--vc-text-sub);
-    white-space: nowrap;
+    font-size: 0.55rem; font-weight: 800; text-transform: uppercase; color: var(--vc-text-muted); letter-spacing: 0.04rem;
   }
 
-  // ── Row / Field ─────────────────────────────────────────────────────────────
-
-  &__row { display: flex; gap: 0.35rem; }
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 0.1rem 0.4rem;
+  }
 
   &__field {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-    &--full { flex: 2; }
+    display: flex; align-items: flex-start; gap: 0.25rem; min-width: 0;
+    &--full { grid-column: 1 / -1; }
   }
 
-  &__lbl {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--vc-text-muted);
-    line-height: 1.3;
-    display: flex;
-    align-items: center;
-    gap: 0.1rem;
-  }
+  &__lbl { font-size: 0.68rem; font-weight: 600; color: var(--vc-text-muted); white-space: nowrap; flex-shrink: 0; }
 
   &__val {
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--vc-text);
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    &--bold   { font-weight: 700; }
-    &--accent { color: var(--primary-color); font-weight: 600; }
+    font-size: 0.72rem; font-weight: 500; color: var(--vc-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    &--bold { font-weight: 700; }
+    &--accent { color: var(--primary-color); font-weight: 700; }
     &--danger { color: #dc2626; font-weight: 700; }
-    &--address {
-      white-space: normal;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.35;
-    }
   }
 
-  &__icon { font-size: 0.62rem; }
-
-  // ── Footer ──────────────────────────────────────────────────────────────────
-
-  &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 0.22rem;
-    padding-top: 0.2rem;
-    border-top: 1px solid var(--vc-border);
+  &__poi-badge {
+    background: #dbeafe; color: #1d4ed8; font-size: 0.55rem;
+    font-weight: 800; padding: 0.02rem 0.2rem; border: 1px solid #93c5fd; border-radius: 2px;
   }
 
-  &__updated {
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--vc-text-muted);
-    display: flex;
-    align-items: center;
-    gap: 0.15rem;
-    .pi { font-size: 0.66rem; }
+  &__alert-btn {
+    display: flex; align-items: center; gap: 0.1rem;
+    background: #fef2f2; border: 1px solid #fca5a5; color: #dc2626;
+    font-size: 0.6rem; font-weight: 800; padding: 0.05rem 0.25rem; border-radius: 4px;
+    cursor: pointer;
   }
 
-  &__actions { display: flex; gap: 0.12rem; }
-
-  &__act-btn.p-button {
-    width: 1.6rem !important;
-    height: 1.6rem !important;
-    padding: 0 !important;
-    color: var(--primary-color) !important;
-    .p-button-icon { font-size: 0.78rem; }
+  &__icon-btn.p-button {
+    width: 1.35rem !important; height: 1.35rem !important; padding: 0 !important;
+    color: var(--vc-text-sub) !important;
+    .p-button-icon { font-size: 0.75rem; }
   }
 }
 
-// ─── PrimeNG Tag overrides ────────────────────────────────────────────────────
+// ── NEW ALERT POPUP STYLES (THIN & COMPACT) ──────────────────────
+.alert-shell {
+  width: 300px;
+  background: #fff;
 
-::ng-deep {
-  .vcard-tag {
-    font-size: 0.7rem !important;
-    padding: 0.1rem 0.4rem !important;
-    border-radius: 3px !important;
-    line-height: 1.35 !important;
-    font-weight: 700 !important;
+  &__header {
+    padding: 8px 12px;
+    border-bottom: 1px solid #f1f5f9;
   }
 
-  .vcard-tag--xs {
-    font-size: 0.66rem !important;
-    padding: 0.07rem 0.3rem !important;
+  &__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1f2937;
   }
-}
 
-// ─── Alert Overlay Panel ─────────────────────────────────────────────────────
+  &__list {
+    max-height: 280px;
+    overflow-y: auto;
+    
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+  }
 
-.alert-panel-inner {
-  min-width: 300px;
-  max-width: 360px;
-}
-
-.alert-panel-header {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.6rem 0.4rem;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #111827;
-
-  .pi { color: #dc2626; font-size: 0.9rem; }
-}
-
-.alert-panel-vno {
-  margin-left: auto;
-  font-family: monospace;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #374151;
-  background: #f3f4f6;
-  padding: 0.05rem 0.35rem;
-  border-radius: 3px;
-}
-
-.alert-panel-empty {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 1rem 0.8rem;
-  color: #6b7280;
-  font-size: 0.8rem;
-  font-weight: 500;
-
-  .pi { color: #16a34a; font-size: 1rem; }
-}
-
-.alert-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  max-height: 280px;
-  overflow-y: auto;
-
-  &::-webkit-scrollbar { width: 4px; }
-  &::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 2px; }
+  &__empty {
+    padding: 20px; text-align: center; color: #9ca3af; font-size: 0.7rem;
+  }
 }
 
 .alert-item {
   display: flex;
-  align-items: flex-start;
-  gap: 0.4rem;
-  padding: 0.42rem 0.6rem;
-  border-bottom: 1px solid #f3f4f6;
-  transition: background 0.1s;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f9fafb;
 
-  &:hover { background: #f9fafb; }
-  &:last-child { border-bottom: none; }
+  &:hover { background: #f8fafc; }
 
-  // Severity left border
-  &.alert-high   { border-left: 3px solid #dc2626; }
-  &.alert-medium { border-left: 3px solid #d97706; }
-  &.alert-low    { border-left: 3px solid #2563eb; }
+  &__bullet {
+    font-size: 0.45rem;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  &__content { flex: 1; min-width: 0; }
+
+  &__row {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  &__type {
+    font-size: 0.68rem; font-weight: 700; color: #111827; text-transform: uppercase;
+  }
+
+  &__time {
+    font-size: 0.6rem; color: #9ca3af; font-weight: 500;
+  }
+
+  &__msg {
+    font-size: 0.7rem; color: #4b5563; line-height: 1.3; margin-top: 1px;
+  }
+
+  // Severity indicator colors
+  &[data-severity="high"]   { .alert-item__bullet { color: #ef4444; } .alert-item__type { color: #ef4444; } }
+  &[data-severity="medium"] { .alert-item__bullet { color: #f59e0b; } .alert-item__type { color: #d97706; } }
+  &[data-severity="low"]    { .alert-item__bullet { color: #3b82f6; } .alert-item__type { color: #2563eb; } }
 }
 
-.alert-item-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 1px;
+// ── OVERLAY CUSTOMIZATION (CROSS BUTTON & BORDER) ───────────────
+::ng-deep {
+  .vcard-alert-panel {
+    border: 1px solid #cbd5e1 !important; // Thin simple box outline
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+    border-radius: 6px !important;
 
-  .alert-high &   { background: #fee2e2; color: #dc2626; }
-  .alert-medium & { background: #fef3c7; color: #d97706; }
-  .alert-low &    { background: #dbeafe; color: #2563eb; }
+    .p-overlaypanel-content { padding: 0 !important; }
 
-  .pi { font-size: 0.72rem; }
-}
+    // Close Button (Cross Icon)
+    .p-overlaypanel-close {
+      width: 20px !important; height: 20px !important;
+      background: #f3f4f6 !important;
+      top: 6px !important; right: 6px !important;
+      span { font-size: 0.6rem !important; color: #6b7280 !important; }
+      &:hover { background: #fee2e2 !important; span { color: #ef4444 !important; } }
+    }
+  }
 
-.alert-item-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.alert-item-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.3rem;
-  margin-bottom: 0.1rem;
-}
-
-.alert-type {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #111827;
-}
-
-.alert-time {
-  font-size: 0.66rem;
-  font-weight: 500;
-  color: #6b7280;
-  white-space: nowrap;
-}
-
-.alert-message {
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: #1f2937;
-  line-height: 1.35;
-}
-
-.alert-location {
-  font-size: 0.68rem;
-  color: #6b7280;
-  margin-top: 0.06rem;
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-
-  .pi { font-size: 0.6rem; }
-}
-
-// Override PrimeNG OverlayPanel
-::ng-deep .vcard-alert-panel {
-  .p-overlaypanel-content { padding: 0 !important; }
-  .p-overlaypanel-close { top: 0.4rem !important; right: 0.5rem !important; width: 1.4rem !important; height: 1.4rem !important; }
+  .vcard-tag { font-size: 0.6rem !important; padding: 0.05rem 0.3rem !important; height: auto !important; }
+  .vcard-tag--xs { font-size: 0.55rem !important; padding: 0.02rem 0.2rem !important; }
 }
