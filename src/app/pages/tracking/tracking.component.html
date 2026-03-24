@@ -7,62 +7,42 @@
 
     <!-- Row 1: primary filters -->
     <div class="trk-filter-row">
-
-      <!-- Vehicle Number — plain input, no icon wrapper -->
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">Vehicle Number</label>
-        <input
-          pInputText
-          class="trk-filter-input"
+        <input pInputText class="trk-filter-input"
           placeholder="Enter Vehicle Number"
           [ngModel]="filter().vehicleNo"
-          (ngModelChange)="onFilterFieldUpdate('vehicleNo', $event)"
-        />
+          (ngModelChange)="onFilterFieldUpdate('vehicleNo', $event)" />
       </div>
-
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">Customer Name</label>
-        <p-dropdown
-          [options]="ddCustomers()" [ngModel]="filter().customerName"
+        <p-dropdown [options]="ddCustomers()" [ngModel]="filter().customerName"
           (ngModelChange)="onFilterFieldUpdate('customerName', $event)"
-          placeholder="Select Customer" styleClass="trk-filter-dd" appendTo="body"
-        />
+          placeholder="Select Customer" styleClass="trk-filter-dd" appendTo="body" />
       </div>
-
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">Owner</label>
-        <p-dropdown
-          [options]="ddOwners()" [ngModel]="filter().owner"
+        <p-dropdown [options]="ddOwners()" [ngModel]="filter().owner"
           (ngModelChange)="onFilterFieldUpdate('owner', $event)"
-          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
-        />
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
       </div>
-
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">GPS Service Provider</label>
-        <p-dropdown
-          [options]="ddGpsProviders()" [ngModel]="filter().gpsProvider"
+        <p-dropdown [options]="ddGpsProviders()" [ngModel]="filter().gpsProvider"
           (ngModelChange)="onFilterFieldUpdate('gpsProvider', $event)"
-          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
-        />
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
       </div>
-
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">Running Status</label>
-        <p-dropdown
-          [options]="ddRunningStatus" [ngModel]="filter().runningStatus"
+        <p-dropdown [options]="ddRunningStatus" [ngModel]="filter().runningStatus"
           (ngModelChange)="onFilterFieldUpdate('runningStatus', $event)"
-          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
-        />
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
       </div>
-
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">Vehicle Status</label>
-        <p-dropdown
-          [options]="ddVehicleStatus" [ngModel]="filter().vehicleStatus"
+        <p-dropdown [options]="ddVehicleStatus" [ngModel]="filter().vehicleStatus"
           (ngModelChange)="onFilterFieldUpdate('vehicleStatus', $event)"
-          placeholder="All" styleClass="trk-filter-dd" appendTo="body"
-        />
+          placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
       </div>
     </div>
 
@@ -107,17 +87,14 @@
       </div>
     }
 
-    <!-- Row 3: More Filters toggle + Summary bar (same line) -->
+    <!-- Row 3: More Filters + Summary (same line) -->
     <div class="trk-filter-actions-row">
-
-      <!-- Left: More Filters + Clear All -->
       <div class="trk-filter-actions-left">
         <button pButton type="button"
           [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
           [label]="isFilterPanelOpen() ? 'Fewer Filters' : 'More Filters'"
           class="p-button-text p-button-plain p-button-sm trk-more-btn"
-          (click)="onToggleFilterPanel()"
-        ></button>
+          (click)="onToggleFilterPanel()"></button>
         @if (hasActiveFilters()) {
           <button pButton type="button" icon="pi pi-filter-slash" label="Clear All"
             class="p-button-text p-button-danger p-button-sm"
@@ -125,25 +102,27 @@
         }
       </div>
 
-      <!-- Right: Summary tiles -->
+      <!-- Summary bar — all tiles are clickable -->
       @if (summary()) {
         <div class="trk-summary-bar">
           @for (tile of getSummaryTiles(); track tile.label) {
             <div
               class="trk-summary-tile"
-              [class.trk-summary-tile--clickable]="tile.clickable"
-              (click)="tile.clickable && onSummaryTileClick(tile.label)"
-              [pTooltip]="tile.label" tooltipPosition="bottom"
+              [class.trk-summary-tile--active]="
+                (tile.filterKey === 'All' && activeFilter() === 'All' && !filter().vehicleStatus || filter().vehicleStatus === 'All') ||
+                (tile.filterKey === activeFilter())
+              "
+              (click)="onSummaryTileClick(tile.filterKey)"
+              [pTooltip]="'Filter: ' + tile.label" tooltipPosition="bottom"
             >
-              <i class="pi {{ tile.icon }} trk-sum-icon" [style.color]="tile.color">&nbsp;{{ tile.value }}&nbsp;{{ tile.label }}</i>
-              <!-- <span class="trk-sum-val" [style.color]="tile.color">{{ tile.value }}</span>
-              <span class="trk-sum-lbl">{{ tile.label }}</span> -->
+              <i class="pi {{ tile.icon }}" [style.color]="tile.color"></i>
+              <span class="trk-sum-val" [style.color]="tile.color">{{ tile.count }}</span>
+              <span class="trk-sum-lbl">{{ tile.label }}</span>
             </div>
             @if (!$last) { <div class="trk-sum-sep"></div> }
           }
         </div>
       }
-
     </div>
   </div>
 
@@ -158,15 +137,13 @@
       [style.min-width.px]="isLeftPanelCollapsed() ? 0 : leftPanelWidth()"
     >
 
-      <!-- Status tabs — horizontal scroll, icons, auto adjust -->
+      <!-- Status tabs — scroll, icons, no wrap -->
       <div class="trk-tabs">
         @for (tab of filterTabs; track tab.value) {
-          <button
-            class="trk-tab"
+          <button class="trk-tab"
             [class.trk-tab--active]="activeFilter() === tab.value"
             [style.--tab-color]="tab.color || 'var(--primary-color)'"
-            (click)="onFilterChange(tab.value)"
-          >
+            (click)="onFilterChange(tab.value)">
             <i class="pi {{ tab.icon }}"></i>
             {{ tab.label }}
             <span class="trk-tab-cnt">{{ getTabCount(tab.value) }}</span>
@@ -185,14 +162,11 @@
         <div class="trk-list-actions">
           <button pButton type="button"
             [label]="isLive() ? 'Live' : 'Paused'"
-            [class]="isLive()
-              ? 'p-button-success p-button-sm trk-live-btn trk-live-btn--on'
-              : 'p-button-secondary p-button-sm trk-live-btn'"
+            [class]="isLive() ? 'p-button-success p-button-sm trk-live-btn trk-live-btn--on' : 'p-button-secondary p-button-sm trk-live-btn'"
             (click)="onToggleLive()"></button>
           <button pButton type="button" icon="pi pi-expand"
             class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
-            pTooltip="Fit All" tooltipPosition="bottom"
-            (click)="onFitAll()"></button>
+            pTooltip="Fit All" tooltipPosition="bottom" (click)="onFitAll()"></button>
           <button pButton type="button" icon="pi pi-download"
             class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
             pTooltip="Export" tooltipPosition="bottom"></button>
@@ -223,12 +197,8 @@
         }
       </div>
 
-      <!-- Collapse toggle inside left panel -->
-      <button
-        class="trk-collapse-btn"
-        pTooltip="Hide panel"
-        (click)="onToggleLeftPanel()"
-      >
+      <!-- Collapse button — vertically centered at mid ─────────────────── -->
+      <button class="trk-collapse-btn" pTooltip="Hide panel" (click)="onToggleLeftPanel()">
         <i class="pi pi-chevron-left"></i>
       </button>
 
@@ -236,23 +206,18 @@
 
     <!-- ── Drag resize handle ──────────────────────────────────────────── -->
     @if (!isLeftPanelCollapsed()) {
-      <div
-        class="trk-resize-handle"
+      <div class="trk-resize-handle"
         [class.trk-resize-handle--dragging]="isDragging"
-        (mousedown)="onResizeMouseDown($event)"
-        title="Drag to resize"
-      >
+        (mousedown)="onResizeMouseDown($event)">
         <div class="trk-resize-grip"></div>
       </div>
     }
 
     <!-- Expand button when collapsed -->
     @if (isLeftPanelCollapsed()) {
-      <button
-        class="trk-expand-btn"
+      <button class="trk-expand-btn"
         pTooltip="Show vehicle list" tooltipPosition="right"
-        (click)="onToggleLeftPanel()"
-      >
+        (click)="onToggleLeftPanel()">
         <i class="pi pi-chevron-right"></i>
       </button>
     }
@@ -260,7 +225,6 @@
     <!-- ── Map panel ───────────────────────────────────────────────────── -->
     <div class="trk-map-panel">
 
-      <!-- Leaflet map (full size — no overlay bars blocking zoom controls) -->
       <div id="tracking-map" class="trk-map"></div>
 
       <!-- Map type toggle (top right) -->
@@ -273,30 +237,7 @@
         </div>
       </div>
 
-      <!-- Selected vehicle chip (top left) -->
-      @if (selectedVehicle()) {
-        <div class="trk-sel-chip">
-          <span class="trk-sel-vno">{{ selectedVehicle()!.vehicleNo }}</span>
-          <span
-            class="trk-sel-status"
-            [class.trk-ss--running]="selectedVehicle()!.status === 'Running'"
-            [class.trk-ss--idle]="selectedVehicle()!.status === 'Idle'"
-            [class.trk-ss--stopped]="selectedVehicle()!.status === 'Stopped'"
-            [class.trk-ss--offline]="selectedVehicle()!.status === 'Offline'"
-            [class.trk-ss--maintenance]="selectedVehicle()!.status === 'Maintenance'"
-          >{{ selectedVehicle()!.status }}</span>
-          <button class="trk-sel-btn" pTooltip="Playback"
-            (click)="onOpenPlayback(selectedVehicle()!)">
-            <i class="pi pi-history"></i>
-          </button>
-          <button class="trk-sel-btn" pTooltip="Fit all vehicles"
-            (click)="onFitAll()">
-            <i class="pi pi-times"></i>
-          </button>
-        </div>
-      }
-
-      <!-- Playback loading overlay -->
+      <!-- Playback loading -->
       @if (isPlaybackMode() && isPlaybackLoading()) {
         <div class="trk-pb-loading">
           <p-progressSpinner strokeWidth="3" styleClass="trk-spinner-sm" />
@@ -304,14 +245,13 @@
         </div>
       }
 
-      <!-- Playback bar (bottom of map) -->
+      <!-- Playback bar -->
       @if (isPlaybackMode()) {
         <app-playback-bar
           [session]="playbackSession()"
           [isPlaying]="isPlaying()"
-          [progress]="playbackProgress()"
+          [progressData]="playbackProgressData()"
           [speed]="playbackSpeed()"
-          [currentPoint]="currentPlaybackPoint()"
           [dateRange]="playbackDateRange()"
           (playClicked)="onPlaybackPlay()"
           (pauseClicked)="onPlaybackPause()"
