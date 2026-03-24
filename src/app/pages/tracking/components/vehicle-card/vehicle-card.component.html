@@ -10,40 +10,42 @@
   [class.vcard--maintenance]="vehicle.status === 'Maintenance'"
   (click)="onCardClick()"
 >
-  <!-- Left accent strip colored by status -->
   <div class="vcard__strip" [style.background]="getStatusColor()"></div>
 
   <div class="vcard__content">
 
-    <!-- ── Header: Vehicle No + Status tag + Alert badge + Menu ───────────── -->
+    <!-- ── Header ──────────────────────────────────────────────────────── -->
     <div class="vcard__header">
       <div class="vcard__header-left">
         <span class="vcard__vno">{{ vehicle.vehicleNo }}</span>
-        @if (vehicle.alertCount && vehicle.alertCount > 0) {
-          <span class="vcard__alert-badge" [pTooltip]="vehicle.alertCount + ' Alert(s)'">
-            <i class="pi pi-bell"></i> {{ vehicle.alertCount }}
-          </span>
-        }
         @if (vehicle.insidePoi) {
           <span class="vcard__poi-badge" [pTooltip]="'Inside POI: ' + vehicle.poi">POI</span>
         }
       </div>
       <div class="vcard__header-right">
-        <p-tag
-          [value]="vehicle.status"
-          [severity]="getStatusSeverity()"
-          styleClass="vcard-tag"
-        />
+        <p-tag [value]="vehicle.status" [severity]="getStatusSeverity()" styleClass="vcard-tag" />
+
+        <!-- Alert badge — click opens overlay panel -->
+        @if (vehicle.alertCount && vehicle.alertCount > 0) {
+          <button
+            class="vcard__alert-btn"
+            [pTooltip]="vehicle.alertCount + ' Alert(s) — Last 24h'"
+            tooltipPosition="top"
+            (click)="alertPanel.toggle($event); $event.stopPropagation()"
+          >
+            <i class="pi pi-bell"></i>
+            <span>{{ vehicle.alertCount }}</span>
+          </button>
+        }
+
         <p-menu #vcMenu [model]="menuItems" [popup]="true" appendTo="body" />
-        <button
-          pButton type="button" icon="pi pi-ellipsis-v"
+        <button pButton type="button" icon="pi pi-ellipsis-v"
           class="p-button-text p-button-plain vcard__menu-btn"
-          (click)="vcMenu.toggle($event); $event.stopPropagation()"
-        ></button>
+          (click)="vcMenu.toggle($event); $event.stopPropagation()"></button>
       </div>
     </div>
 
-    <!-- ══ SECTION 1 — Vehicle Info ══════════════════════════════════════════ -->
+    <!-- ══ SECTION 1 — Vehicle Info ════════════════════════════════════ -->
     <div class="vcard__section">
       <div class="vcard__row">
         <div class="vcard__field">
@@ -77,7 +79,7 @@
       </div>
     </div>
 
-    <!-- ══ SECTION 2 — GPS Info ══════════════════════════════════════════════ -->
+    <!-- ══ SECTION 2 — GPS Info ════════════════════════════════════════ -->
     <div class="vcard__divider">
       <span class="vcard__divider-lbl">GPS Info</span>
     </div>
@@ -89,11 +91,7 @@
         </div>
         <div class="vcard__field">
           <span class="vcard__lbl">GPS Status</span>
-          <p-tag
-            [value]="vehicle.gpsStatus"
-            [severity]="getGpsSeverity()"
-            styleClass="vcard-tag vcard-tag--xs"
-          />
+          <p-tag [value]="vehicle.gpsStatus" [severity]="getGpsSeverity()" styleClass="vcard-tag vcard-tag--xs" />
         </div>
       </div>
       <div class="vcard__row">
@@ -120,7 +118,7 @@
       </div>
     </div>
 
-    <!-- ══ SECTION 3 — Trip Info ═════════════════════════════════════════════ -->
+    <!-- ══ SECTION 3 — Trip Info ════════════════════════════════════════ -->
     <div class="vcard__divider">
       <span class="vcard__divider-lbl">Trip Info</span>
     </div>
@@ -142,7 +140,7 @@
         </div>
         <div class="vcard__field">
           <span class="vcard__lbl">Speed</span>
-          <span class="vcard__val">{{ vehicle.speed }} km/h</span>
+          <span class="vcard__val vcard__val--bold">{{ vehicle.speed }} km/h</span>
         </div>
       </div>
       @if (vehicle.stoppedSince) {
@@ -169,26 +167,59 @@
       }
     </div>
 
-    <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+    <!-- ── Footer ────────────────────────────────────────────────────── -->
     <div class="vcard__footer">
       <span class="vcard__updated">
         <i class="pi pi-clock"></i> {{ vehicle.lastUpdate }}
       </span>
       <div class="vcard__actions">
-        <button
-          pButton type="button" icon="pi pi-map-marker"
+        <button pButton type="button" icon="pi pi-map-marker"
           class="p-button-text p-button-sm vcard__act-btn"
           pTooltip="View on Map" tooltipPosition="top"
-          (click)="vehicleSelect.emit(vehicle); $event.stopPropagation()"
-        ></button>
-        <button
-          pButton type="button" icon="pi pi-history"
+          (click)="vehicleSelect.emit(vehicle); $event.stopPropagation()"></button>
+        <button pButton type="button" icon="pi pi-play-circle"
           class="p-button-text p-button-sm vcard__act-btn"
           pTooltip="Playback" tooltipPosition="top"
-          (click)="playbackOpen.emit(vehicle); $event.stopPropagation()"
-        ></button>
+          (click)="playbackOpen.emit(vehicle); $event.stopPropagation()"></button>
       </div>
     </div>
 
+  </div><!-- /content -->
+</div><!-- /vcard -->
+
+<!-- ── Alert Overlay Panel ─────────────────────────────────────────── -->
+<p-overlayPanel #alertPanel [showCloseIcon]="true" appendTo="body" styleClass="vcard-alert-panel">
+  <div class="alert-panel-inner">
+    <div class="alert-panel-header">
+      <i class="pi pi-bell"></i>
+      <span>Alerts — Last 24 Hours</span>
+      <span class="alert-panel-vno">{{ vehicle.vehicleNo }}</span>
+    </div>
+    @if (alerts.length === 0) {
+      <div class="alert-panel-empty">
+        <i class="pi pi-check-circle"></i>
+        <span>No alerts in last 24 hours</span>
+      </div>
+    } @else {
+      <div class="alert-list">
+        @for (alert of alerts; track alert.id) {
+          <div class="alert-item" [class]="getAlertSeverityClass(alert.severity)">
+            <div class="alert-item-icon">
+              <i class="pi {{ getAlertTypeIcon(alert.type) }}"></i>
+            </div>
+            <div class="alert-item-body">
+              <div class="alert-item-header">
+                <span class="alert-type">{{ alert.type }}</span>
+                <span class="alert-time">{{ alert.timestamp }}</span>
+              </div>
+              <div class="alert-message">{{ alert.message }}</div>
+              <div class="alert-location">
+                <i class="pi pi-map-marker"></i> {{ alert.location }}
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
   </div>
-</div>
+</p-overlayPanel>
