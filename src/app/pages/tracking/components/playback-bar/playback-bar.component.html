@@ -2,87 +2,80 @@
 
 <div class="pb-bar">
 
-  <!-- ── Header row ────────────────────────────────────────────────────────── -->
+  <!-- ── Header ────────────────────────────────────────────────────────── -->
   <div class="pb-header">
     <div class="pb-header-left">
-      <i class="pi pi-history pb-icon"></i>
-      <span class="pb-title">Playback: {{ session?.vehicleNo ?? 'Select Vehicle' }}</span>
+      <i class="pi pi-play-circle pb-icon"></i>
+      <span class="pb-title">Playback: {{ session?.vehicleNo ?? '—' }}</span>
       @if (session) {
         <span class="pb-date-label">{{ formatDateRange() }}</span>
       }
     </div>
-
     <div class="pb-header-right">
       @if (session) {
         <div class="pb-stats">
-          <div class="pb-stat">
-            <span class="pb-stat-lbl">Running</span>
-            <span class="pb-stat-val">{{ session.runningTime }}</span>
-          </div>
+          <div class="pb-stat"><span class="pb-stat-lbl">Running</span><span class="pb-stat-val">{{ session.runningTime }}</span></div>
           <div class="pb-stat-sep"></div>
-          <div class="pb-stat">
-            <span class="pb-stat-lbl">Distance</span>
-            <span class="pb-stat-val">{{ session.totalDistance }} KM</span>
-          </div>
+          <div class="pb-stat"><span class="pb-stat-lbl">Total Dist</span><span class="pb-stat-val">{{ session.totalDistance }} KM</span></div>
           <div class="pb-stat-sep"></div>
-          <div class="pb-stat">
-            <span class="pb-stat-lbl">Stopped</span>
-            <span class="pb-stat-val">{{ session.stoppedTime }}</span>
-          </div>
+          <div class="pb-stat"><span class="pb-stat-lbl">Stopped</span><span class="pb-stat-val">{{ session.stoppedTime }}</span></div>
         </div>
       }
-      <button
-        pButton type="button" icon="pi pi-times"
+      <button pButton type="button" icon="pi pi-times"
         class="p-button-text p-button-plain pb-close-btn"
-        pTooltip="Close Playback"
-        (click)="onClose()"
-      ></button>
+        pTooltip="Close Playback" (click)="onClose()"></button>
     </div>
   </div>
 
-  <!-- ── Controls row ──────────────────────────────────────────────────────── -->
+  <!-- ── Controls row ──────────────────────────────────────────────────── -->
   <div class="pb-controls">
 
-    <!-- Date Range picker -->
+    <!-- Date + Time range pickers -->
     <div class="pb-date-section">
-      <p-calendar
-        [(ngModel)]="localDateRange"
-        selectionMode="range"
-        [readonlyInput]="true"
-        dateFormat="dd M yy"
-        placeholder="Select date range"
-        [showIcon]="true"
-        [maxDate]="today"
-        appendTo="body"
-        styleClass="pb-calendar"
-        inputStyleClass="pb-cal-input"
-        (onSelect)="dateRangeChanged.emit(localDateRange)"
-      />
-      <button
-        pButton type="button" label="Load" icon="pi pi-refresh"
+      <div class="pb-datetime-group">
+        <p-calendar
+          [(ngModel)]="localDateRange"
+          selectionMode="range"
+          [readonlyInput]="true"
+          dateFormat="dd M yy"
+          placeholder="Select date range"
+          [showIcon]="true"
+          [maxDate]="today"
+          appendTo="body"
+          styleClass="pb-calendar"
+          inputStyleClass="pb-cal-input"
+        />
+        <!-- Start time -->
+        <div class="pb-time-group">
+          <span class="pb-time-lbl">Start</span>
+          <input type="time" class="pb-time-input" [(ngModel)]="startTime" />
+        </div>
+        <div class="pb-time-sep">—</div>
+        <!-- End time -->
+        <div class="pb-time-group">
+          <span class="pb-time-lbl">End</span>
+          <input type="time" class="pb-time-input" [(ngModel)]="endTime" />
+        </div>
+      </div>
+      <button pButton type="button" label="Load" icon="pi pi-refresh"
         class="p-button-sm p-button-outlined pb-load-btn"
-        (click)="onLoad()"
-      ></button>
+        (click)="onLoad()"></button>
     </div>
 
     <div class="pb-sep"></div>
 
-    <!-- Transport: Stop + Play/Pause -->
+    <!-- Transport controls -->
     <div class="pb-transport">
-      <button
-        pButton type="button" icon="pi pi-stop"
+      <button pButton type="button" icon="pi pi-stop-circle"
         class="p-button-text p-button-plain pb-ctrl-btn"
-        pTooltip="Stop" [disabled]="!session"
-        (click)="onStop()"
-      ></button>
-      <button
-        pButton type="button"
-        [icon]="isPlaying ? 'pi pi-pause' : 'pi pi-play'"
+        pTooltip="Stop" [disabled]="!session" (click)="onStop()"></button>
+      <button pButton type="button"
+        [icon]="isPlaying ? 'pi pi-pause-circle' : 'pi pi-play-circle'"
         class="p-button-sm pb-play-btn"
+        [class.pb-play-btn--playing]="isPlaying"
         [pTooltip]="isPlaying ? 'Pause' : 'Play'"
         [disabled]="!session"
-        (click)="onPlayPause()"
-      ></button>
+        (click)="onPlayPause()"></button>
     </div>
 
     <div class="pb-sep"></div>
@@ -91,36 +84,50 @@
     <div class="pb-speed-section">
       <span class="pb-speed-lbl">Speed:</span>
       @for (opt of speedOptions; track opt.value) {
-        <button
-          class="pb-speed-btn"
+        <button class="pb-speed-btn"
           [class.pb-speed-btn--active]="speed === opt.value"
-          (click)="onSpeedChange(opt.value)"
-        >{{ opt.label }}</button>
+          (click)="onSpeedChange(opt.value)">{{ opt.label }}</button>
       }
     </div>
 
     <div class="pb-sep"></div>
 
-    <!-- Live point info -->
-    @if (currentPoint) {
+    <!-- Live point info + covered/remaining km -->
+    @if (progressData) {
       <div class="pb-live-info">
         <p-tag
-          [value]="currentPoint.eventType | titlecase"
+          [value]="(progressData.point.eventType | titlecase)"
           [severity]="getEventSeverity()"
           styleClass="pb-status-tag"
         />
         <span class="pb-live-speed">{{ getCurrentSpeed() }}</span>
         <span class="pb-live-time">{{ getCurrentTimestamp() }}</span>
       </div>
+
+      <div class="pb-sep"></div>
+
+      <!-- KM info — covered / remaining -->
+      <div class="pb-km-info">
+        <div class="pb-km-item pb-km-item--covered">
+          <i class="pi pi-map-marker"></i>
+          <span class="pb-km-val">{{ coveredKm }}</span>
+          <span class="pb-km-lbl">km done</span>
+        </div>
+        <div class="pb-km-divider">/</div>
+        <div class="pb-km-item pb-km-item--remaining">
+          <i class="pi pi-map"></i>
+          <span class="pb-km-val">{{ remainingKm }}</span>
+          <span class="pb-km-lbl">km left</span>
+        </div>
+        <div class="pb-km-total">({{ totalKm }} total)</div>
+      </div>
     }
 
   </div>
 
-  <!-- ── Progress slider ───────────────────────────────────────────────────── -->
+  <!-- ── Progress Slider ───────────────────────────────────────────────── -->
   <div class="pb-progress-row">
-    <span class="pb-prog-lbl">
-      {{ session ? (session.startDate | date:'HH:mm') : '00:00' }}
-    </span>
+    <span class="pb-prog-lbl">{{ getStartLabel() }}</span>
     <p-slider
       class="pb-slider"
       [(ngModel)]="sliderValue"
@@ -128,9 +135,7 @@
       [disabled]="!session"
       (onChange)="onSliderChange($event.value ?? 0)"
     />
-    <span class="pb-prog-lbl">
-      {{ session ? (session.endDate | date:'HH:mm') : '23:59' }}
-    </span>
+    <span class="pb-prog-lbl">{{ getEndLabel() }}</span>
     <span class="pb-prog-pct">{{ progress | number:'1.0-0' }}%</span>
   </div>
 
