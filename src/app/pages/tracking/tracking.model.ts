@@ -1,3 +1,5 @@
+// src/app/pages/tracking/tracking.model.ts
+
 export type VehicleStatus = 'Running' | 'Idle' | 'Stopped' | 'Offline' | 'Maintenance';
 export type GpsStatus = 'Active' | 'Stopped' | 'No GPS' | 'Offline';
 export type FilterTab = 'All' | 'Running' | 'Idle' | 'Stopped' | 'Offline' | 'Maintenance';
@@ -14,8 +16,9 @@ export interface Vehicle {
   ignition: boolean;
   heading: number;
   alertCount?: number;
+  alerts?: VehicleAlert[];
 
-  // Section 1 – Vehicle Info
+  // ── Section 1: Vehicle Info
   vehicleType: string;
   segment: string;
   container: string;
@@ -24,7 +27,7 @@ export interface Vehicle {
   customerName: string;
   statusDate: string;
 
-  // Section 2 – GPS Info
+  // ── Section 2: GPS Info
   gpsProvider: string;
   gpsStatus: GpsStatus;
   gpsDateTime: string;
@@ -34,7 +37,7 @@ export interface Vehicle {
   poi?: string;
   insidePoi?: boolean;
 
-  // Section 3 – Trip Info
+  // ── Section 3: Trip Info
   driver: string;
   driverMobile: string;
   tripStatus: string;
@@ -45,6 +48,15 @@ export interface Vehicle {
   stoppedTime?: string;
 }
 
+export interface VehicleAlert {
+  id: number;
+  type: 'Overspeed' | 'Geofence' | 'Ignition' | 'Stoppage' | 'Offline' | 'Idle';
+  message: string;
+  timestamp: string;
+  location: string;
+  severity: 'high' | 'medium' | 'low';
+}
+
 export interface TrackPoint {
   lat: number;
   lng: number;
@@ -53,6 +65,14 @@ export interface TrackPoint {
   ignition: boolean;
   location?: string;
   eventType: 'running' | 'stopped' | 'idle';
+}
+
+export interface PlaybackProgress {
+  progress: number;
+  point: TrackPoint;
+  coveredKm: number;
+  remainingKm: number;
+  totalKm: number;
 }
 
 export interface PlaybackSession {
@@ -76,15 +96,6 @@ export interface VehicleEvent {
   location: string;
   description: string;
   stopNumber?: number;
-}
-
-export interface VehicleCounts {
-  all: number;
-  running: number;
-  idle: number;
-  stopped: number;
-  offline: number;
-  maintenance: number;
 }
 
 export interface VehicleSummary {
@@ -111,16 +122,37 @@ export interface TrackingFilter {
 }
 
 export const STATUS_COLORS: Record<string, string> = {
-  Running: '#22c55e',
-  Idle: '#f59e0b',
-  Stopped: '#ef4444',
-  Offline: '#6b7280',
-  Maintenance: '#8b5cf6'
+  Running: '#16a34a',
+  Idle: '#d97706',
+  Stopped: '#dc2626',
+  Offline: '#4b5563',
+  Maintenance: '#7c3aed'
 };
 
 export const GPS_STATUS_COLORS: Record<string, string> = {
-  Active: '#22c55e',
-  Stopped: '#ef4444',
-  'No GPS': '#6b7280',
-  Offline: '#f59e0b'
+  Active: '#16a34a',
+  Stopped: '#dc2626',
+  'No GPS': '#4b5563',
+  Offline: '#d97706'
 };
+
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function buildCumulativeDistances(points: TrackPoint[]): number[] {
+  const dist: number[] = [0];
+  for (let i = 1; i < points.length; i++) {
+    dist.push(dist[i - 1] + haversineKm(
+      points[i - 1].lat, points[i - 1].lng,
+      points[i].lat, points[i].lng
+    ));
+  }
+  return dist;
+}

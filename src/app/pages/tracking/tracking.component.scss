@@ -1,5 +1,16 @@
 // src/app/pages/tracking/tracking.component.scss
 
+// ─── Global dark text ────────────────────────────────────────────────────────
+
+:host {
+  --trk-text:        #111827;
+  --trk-text-sub:    #374151;
+  --trk-text-muted:  #6b7280;
+  --trk-border:      var(--surface-border, #d1d5db);
+  --trk-surface:     var(--surface-card, #fff);
+  --trk-ground:      var(--surface-ground, #f9fafb);
+}
+
 // ─── Page Root ───────────────────────────────────────────────────────────────
 
 .trk-page {
@@ -8,109 +19,117 @@
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: var(--surface-ground);
-  font-size: 0.9rem; // ↑ increased from 0.8rem
+  background: var(--trk-ground);
+  font-size: 0.9rem;
+  color: var(--trk-text);
 }
 
 // ─── Filter Bar ───────────────────────────────────────────────────────────────
 
 .trk-filter-bar {
-  background: var(--surface-card);
-  border-bottom: 1px solid var(--surface-border);
-  padding: 0.4rem 0.7rem 0.2rem;
+  background: var(--trk-surface);
+  border-bottom: 1px solid var(--trk-border);
+  padding: 0.45rem 0.75rem 0.2rem;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.32rem;
   z-index: 30;
 }
 
 .trk-filter-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.55rem;
   align-items: flex-end;
 
   &--secondary {
-    padding-top: 0.2rem;
-    border-top: 1px dashed var(--surface-border);
+    padding-top: 0.22rem;
+    border-top: 1px dashed var(--trk-border);
   }
 }
 
 .trk-filter-field {
   display: flex;
   flex-direction: column;
-  gap: 0.14rem;
+  gap: 0.18rem;
   flex: 1;
   min-width: 130px;
-  max-width: 210px;
+  max-width: 215px;
 
   &--btns {
     flex-direction: row;
     align-items: flex-end;
-    gap: 0.3rem;
+    gap: 0.35rem;
     max-width: none;
     flex: 0 0 auto;
   }
 }
 
+// ── Filter labels: bigger, bolder, darker ────────────────────────────────────
 .trk-filter-lbl {
-  font-size: 0.72rem; // ↑ increased
-  font-weight: 500;
-  color: var(--text-color-secondary);
+  font-size: 0.8rem;        // bigger
+  font-weight: 700;         // bolder
+  color: var(--trk-text);   // darker
   white-space: nowrap;
+  letter-spacing: 0.1px;
 }
 
 ::ng-deep {
   .trk-filter-input.p-inputtext {
-    font-size: 0.8rem !important; // ↑ increased
-    padding: 0.25rem 0.5rem !important;
-    height: 1.9rem !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    color: #111827 !important;
+    padding: 0.26rem 0.52rem !important;
+    height: 1.95rem !important;
     border-radius: 4px !important;
     width: 100% !important;
   }
 
   .trk-filter-dd.p-dropdown {
-    height: 1.9rem !important;
+    height: 1.95rem !important;
     border-radius: 4px !important;
     width: 100% !important;
     min-width: 110px !important;
 
     .p-dropdown-label {
-      font-size: 0.8rem !important; // ↑ increased
-      padding: 0.25rem 0.45rem !important;
+      font-size: 0.82rem !important;
+      font-weight: 500 !important;
+      color: #111827 !important;
+      padding: 0.26rem 0.45rem !important;
       line-height: 1.3 !important;
     }
 
-    .p-dropdown-trigger { width: 1.7rem !important; }
-    .p-dropdown-trigger-icon { font-size: 0.65rem !important; }
+    .p-dropdown-trigger { width: 1.75rem !important; }
+    .p-dropdown-trigger-icon { font-size: 0.68rem !important; }
   }
 
   .trk-filter-cal .p-calendar {
     width: 100% !important;
     .p-inputtext {
-      font-size: 0.8rem !important;
-      padding: 0.25rem 0.45rem !important;
-      height: 1.9rem !important;
+      font-size: 0.82rem !important;
+      padding: 0.26rem 0.45rem !important;
+      height: 1.95rem !important;
       border-radius: 4px !important;
     }
     .p-datepicker-trigger {
-      height: 1.9rem !important;
-      width: 1.9rem !important;
+      height: 1.95rem !important;
+      width: 1.95rem !important;
       border-radius: 0 4px 4px 0 !important;
-      .p-button-icon { font-size: 0.72rem !important; }
+      .p-button-icon { font-size: 0.74rem !important; }
     }
   }
 }
 
 .trk-apply-btn.p-button, .trk-clear-btn.p-button {
-  font-size: 0.8rem !important;
-  padding: 0.25rem 0.7rem !important;
-  height: 1.9rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  padding: 0.26rem 0.75rem !important;
+  height: 1.95rem !important;
   white-space: nowrap;
 }
 
-// ─── Filter Actions Row (More Filters + Summary) ──────────────────────────────
+// ─── Filter Actions Row ───────────────────────────────────────────────────────
 
 .trk-filter-actions-row {
   display: flex;
@@ -118,7 +137,6 @@
   justify-content: space-between;
   gap: 0.5rem;
   flex-wrap: nowrap;
-  min-height: 1.8rem;
 }
 
 .trk-filter-actions-left {
@@ -129,13 +147,14 @@
 }
 
 .trk-more-btn.p-button {
-  font-size: 0.75rem !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: var(--trk-text) !important;
   padding: 0.12rem 0.45rem !important;
-  .p-button-icon { font-size: 0.65rem !important; }
-  .p-button-label { font-size: 0.75rem !important; }
+  .p-button-icon, .p-button-label { font-size: 0.78rem !important; }
 }
 
-// ─── Summary Bar (inside filter area, right side) ─────────────────────────────
+// ─── Summary Bar ─────────────────────────────────────────────────────────────
 
 .trk-summary-bar {
   display: flex;
@@ -143,56 +162,57 @@
   gap: 0;
   flex-shrink: 0;
   overflow-x: auto;
-  background: var(--surface-ground);
-  border: 1px solid var(--surface-border);
+  background: var(--trk-ground);
+  border: 1px solid var(--trk-border);
   border-radius: 5px;
-  padding: 0.18rem 0.3rem;
+  padding: 0.08rem 0.2rem;   // thinner padding
+  height: 2.2rem;             // explicit thin height
 
   &::-webkit-scrollbar { height: 0; }
 }
 
 .trk-summary-tile {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex-direction: row;         // horizontal: icon + count + label
   align-items: center;
-  padding: 0.1rem 0.55rem;
+  gap: 0.22rem;
+  padding: 0 0.4rem;
   border-radius: 4px;
-  transition: background 0.12s;
-  cursor: default;
+  cursor: pointer;
   white-space: nowrap;
-  gap: 0.05rem;
+  transition: background 0.12s;
+  height: 100%;
 
-  &--clickable {
-    cursor: pointer;
-    &:hover { background: var(--surface-hover); }
+  &:hover { background: var(--surface-hover, #f3f4f6); }
+
+  &--active {
+    background: var(--primary-50, #eff6ff);
+  }
+
+  .pi {
+    font-size: 0.82rem;
   }
 }
 
-.trk-sum-icon {
-  font-size: 0.85rem; // ↑ icon size
-  line-height: 1.2;
-}
-
 .trk-sum-val {
-  font-size: 0.95rem; // ↑ increased
+  font-size: 0.9rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .trk-sum-lbl {
-  font-size: 0.62rem; // ↑ increased
-  color: var(--text-color-secondary);
-  line-height: 1.1;
-  text-transform: uppercase;
-  letter-spacing: 0.2px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--trk-text-sub);
+  line-height: 1;
 }
 
 .trk-sum-sep {
   width: 1px;
-  height: 28px;
-  background: var(--surface-border);
+  height: 18px;
+  background: var(--trk-border);
   flex-shrink: 0;
-  margin: 0 0.1rem;
+  margin: 0 0.05rem;
 }
 
 // ─── Body ─────────────────────────────────────────────────────────────────────
@@ -210,64 +230,65 @@
 .trk-left {
   display: flex;
   flex-direction: column;
-  background: var(--surface-card);
-  border-right: 1px solid var(--surface-border);
+  background: var(--trk-surface);
+  border-right: 1px solid var(--trk-border);
   overflow: hidden;
   transition: width 0.25s ease, min-width 0.25s ease;
   z-index: 10;
-  position: relative; // for collapse btn
+  position: relative;
   flex-shrink: 0;
 
   &--collapsed { border-right: none; }
 }
 
-// Collapse button — bottom right of left panel
+// Collapse button — VERTICALLY CENTERED using position absolute + transform
 .trk-collapse-btn {
   position: absolute;
-  bottom: 0.5rem;
-  right: 0.25rem;
-  width: 1.4rem;
-  height: 1.4rem;
-  border: 1px solid var(--surface-border);
-  background: var(--surface-card);
-  border-radius: 50%;
+  right: 0;
+  top: 50%;                       // mid of panel
+  transform: translateY(-50%);    // perfectly centered
+  width: 14px;
+  height: 36px;
+  border: 1px solid var(--trk-border);
+  border-right: none;
+  background: var(--trk-surface);
+  border-radius: 4px 0 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--text-color-secondary);
+  color: var(--trk-text-muted);
   padding: 0;
-  transition: all 0.12s;
   z-index: 5;
+  transition: all 0.12s;
 
-  .pi { font-size: 0.6rem; }
-  &:hover { background: var(--surface-hover); color: var(--primary-color); }
+  .pi { font-size: 0.55rem; }
+  &:hover { background: var(--surface-hover, #f3f4f6); color: var(--primary-color); }
 }
 
-// Expand button shown when panel is collapsed
 .trk-expand-btn {
   width: 16px;
   height: 44px;
-  border: 1px solid var(--surface-border);
+  border: 1px solid var(--trk-border);
   border-left: none;
-  background: var(--surface-card);
+  background: var(--trk-surface);
   border-radius: 0 4px 4px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--text-color-secondary);
+  color: var(--trk-text-muted);
   padding: 0;
   flex-shrink: 0;
   align-self: center;
-  transition: all 0.12s;
   z-index: 10;
+  transition: all 0.12s;
 
   .pi { font-size: 0.55rem; }
-  &:hover { background: var(--surface-hover); color: var(--primary-color); }
+  &:hover { background: var(--surface-hover, #f3f4f6); color: var(--primary-color); }
 }
 
-// ─── Drag Resize Handle ───────────────────────────────────────────────────────
+// ─── Drag Resize ─────────────────────────────────────────────────────────────
 
 .trk-resize-handle {
   width: 5px;
@@ -277,64 +298,58 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s;
   z-index: 15;
+  transition: background 0.15s;
 
-  &:hover, &--dragging {
-    background: var(--primary-200, #bfdbfe);
-  }
+  &:hover, &--dragging { background: var(--primary-100, #dbeafe); }
 }
 
 .trk-resize-grip {
   width: 2px;
   height: 32px;
-  background: var(--surface-border);
+  background: var(--trk-border);
   border-radius: 1px;
   pointer-events: none;
 
   .trk-resize-handle:hover &,
-  .trk-resize-handle--dragging & {
-    background: var(--primary-color);
-  }
+  .trk-resize-handle--dragging & { background: var(--primary-color); }
 }
 
 // ─── Status Tabs ─────────────────────────────────────────────────────────────
 
 .trk-tabs {
   display: flex;
-  flex-wrap: nowrap;          // no wrapping — scroll instead
-  overflow-x: auto;           // horizontal scroll
+  flex-wrap: nowrap;
+  overflow-x: auto;
   padding: 0.3rem 0.4rem 0.2rem;
-  border-bottom: 1px solid var(--surface-border);
-  background: var(--surface-ground);
+  border-bottom: 1px solid var(--trk-border);
+  background: var(--trk-ground);
   gap: 0.2rem;
   flex-shrink: 0;
 
-  // Hide scrollbar but keep functionality
   &::-webkit-scrollbar { height: 3px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: var(--surface-border); border-radius: 2px; }
+  &::-webkit-scrollbar-thumb { background: var(--trk-border); border-radius: 2px; }
 }
 
 .trk-tab {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.78rem; // ↑ increased
-  font-weight: 500;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-color-secondary);
+  color: var(--trk-text-sub);
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.12s;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: all 0.12s;
 
-  .pi { font-size: 0.72rem; }
+  .pi { font-size: 0.75rem; }
 
-  &:hover { background: var(--surface-hover); color: var(--text-color); }
+  &:hover { background: var(--surface-hover, #f3f4f6); color: var(--trk-text); }
 
   &--active {
     background: var(--tab-color);
@@ -347,19 +362,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255,255,255,0.3);
   border-radius: 10px;
-  font-size: 0.68rem; // ↑ increased
+  font-size: 0.7rem;
   font-weight: 700;
-  min-width: 16px;
-  height: 16px;
+  min-width: 18px;
+  height: 17px;
   padding: 0 4px;
   line-height: 1;
 }
 
 .trk-tab:not(.trk-tab--active) .trk-tab-cnt {
-  background: var(--surface-border);
-  color: var(--text-color-secondary);
+  background: var(--surface-200, #e5e7eb);
+  color: var(--trk-text-sub);
 }
 
 // ─── List Header ─────────────────────────────────────────────────────────────
@@ -368,34 +383,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.25rem 0.55rem;
-  border-bottom: 1px solid var(--surface-border);
-  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  border-bottom: 1px solid var(--trk-border);
   flex-shrink: 0;
 }
 
 .trk-list-count {
-  font-size: 0.82rem; // ↑ increased
-  color: var(--text-color-secondary);
-  strong { color: var(--text-color); font-weight: 700; }
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--trk-text);
+
+  strong { color: var(--primary-color); }
 }
 
-.trk-list-total { font-size: 0.75rem; color: var(--text-color-secondary); }
-
+.trk-list-total { font-size: 0.77rem; color: var(--trk-text-muted); }
 .trk-list-actions { display: flex; align-items: center; gap: 0.1rem; }
 
 .trk-live-btn.p-button {
-  font-size: 0.72rem !important;
-  padding: 0.14rem 0.42rem !important;
-  height: 1.65rem !important;
-  .p-button-label { font-size: 0.72rem !important; }
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  padding: 0.14rem 0.45rem !important;
+  height: 1.7rem !important;
+  .p-button-label { font-size: 0.74rem !important; }
 }
 
 .trk-hdr-btn.p-button {
-  width: 1.65rem !important;
-  height: 1.65rem !important;
+  width: 1.7rem !important;
+  height: 1.7rem !important;
   padding: 0 !important;
-  .p-button-icon { font-size: 0.78rem; }
+  .p-button-icon { font-size: 0.8rem; color: var(--trk-text-sub); }
 }
 
 // ─── Vehicle List ─────────────────────────────────────────────────────────────
@@ -407,8 +423,7 @@
   padding: 0.2rem 0;
 
   &::-webkit-scrollbar { width: 4px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: var(--surface-border); border-radius: 2px; }
+  &::-webkit-scrollbar-thumb { background: var(--trk-border); border-radius: 2px; }
 }
 
 .trk-loading, .trk-empty {
@@ -418,9 +433,10 @@
   justify-content: center;
   padding: 2.5rem 1rem;
   gap: 0.6rem;
-  color: var(--text-color-secondary);
-  font-size: 0.85rem; // ↑ increased
-  .pi { font-size: 2rem; opacity: 0.35; }
+  color: var(--trk-text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  .pi { font-size: 2rem; opacity: 0.4; }
 }
 
 ::ng-deep .trk-spinner { width: 28px !important; height: 28px !important; }
@@ -434,11 +450,7 @@
   min-width: 0;
 }
 
-.trk-map {
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
+.trk-map { width: 100%; height: 100%; z-index: 1; }
 
 // ─── Map Overlay Controls ─────────────────────────────────────────────────────
 
@@ -453,80 +465,82 @@
 
 .trk-map-type {
   display: flex;
-  background: var(--surface-card);
-  border: 1px solid var(--surface-border);
+  background: #fff;
+  border: 1px solid var(--trk-border);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 5px rgba(0,0,0,0.2);
 }
 
 .trk-mtype-btn {
-  padding: 0.22rem 0.65rem;
-  font-size: 0.8rem; // ↑ increased
-  font-weight: 500;
+  padding: 0.24rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   border: none;
   background: transparent;
-  color: var(--text-color-secondary);
+  color: var(--trk-text-sub);
   cursor: pointer;
   transition: all 0.12s;
 
-  &:hover { background: var(--surface-hover); }
+  &:hover { background: #f3f4f6; }
   &--active { background: var(--primary-color); color: #fff; }
 }
 
-// ─── Selected Vehicle Chip ────────────────────────────────────────────────────
+// ─── Selected Vehicle Chip — TOP CENTER ───────────────────────────────────────
 
 .trk-sel-chip {
   position: absolute;
   top: 0.5rem;
-  left: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);     // centered horizontally
   z-index: 500;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  background: var(--surface-card);
-  border: 1px solid var(--surface-border);
-  border-radius: 4px;
-  padding: 0.22rem 0.4rem;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
-  font-size: 0.8rem; // ↑ increased
+  gap: 0.38rem;
+  background: #fff;
+  border: 1px solid var(--trk-border);
+  border-radius: 5px;
+  padding: 0.24rem 0.45rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  font-size: 0.84rem;
+  white-space: nowrap;
+
+  &--center {
+    // already centered via left:50% + transform
+  }
 }
 
 .trk-sel-vno {
   font-weight: 700;
-  color: var(--text-color);
+  color: var(--trk-text);
   font-family: monospace;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.4px;
+  font-size: 0.88rem;
 }
 
 .trk-sel-status {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 0.05rem 0.32rem;
+  padding: 0.05rem 0.34rem;
   border-radius: 3px;
 }
 
-.trk-ss--running  { background: rgba(34, 197, 94, .15); color: #16a34a; }
-.trk-ss--idle     { background: rgba(234, 179, 8, .15);  color: #a16207; }
-.trk-ss--stopped  { background: rgba(239, 68, 68, .15);  color: #dc2626; }
-.trk-ss--offline  { background: rgba(107, 114, 128, .15); color: #4b5563; }
-.trk-ss--maintenance { background: rgba(139, 92, 246, .15); color: #7c3aed; }
+.trk-ss--running  { background: rgba(22,163,74,.15);  color: #15803d; }
+.trk-ss--idle     { background: rgba(217,119,6,.15);  color: #b45309; }
+.trk-ss--stopped  { background: rgba(220,38,38,.15);  color: #b91c1c; }
+.trk-ss--offline  { background: rgba(75,85,99,.15);   color: #374151; }
+.trk-ss--maintenance { background: rgba(124,58,237,.15); color: #6d28d9; }
 
 .trk-sel-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px; height: 18px;
-  border: none;
-  background: transparent;
-  color: var(--text-color-secondary);
-  cursor: pointer;
-  border-radius: 3px;
-  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  width: 19px; height: 19px;
+  border: none; background: transparent;
+  color: var(--trk-text-muted); cursor: pointer;
+  border-radius: 3px; padding: 0;
   transition: color 0.12s, background 0.12s;
 
-  .pi { font-size: 0.65rem; }
-  &:hover { background: var(--surface-hover); color: var(--primary-color); }
+  .pi { font-size: 0.68rem; }
+  &:hover { background: #f3f4f6; color: var(--primary-color); }
 }
 
 // ─── Playback Loading ─────────────────────────────────────────────────────────
@@ -535,69 +549,58 @@
   position: absolute;
   bottom: 90px; left: 50%; transform: translateX(-50%);
   z-index: 900;
-  background: var(--surface-card);
-  border: 1px solid var(--surface-border);
-  border-radius: 4px;
+  background: #fff;
+  border: 1px solid var(--trk-border);
+  border-radius: 5px;
   padding: 0.4rem 0.8rem;
   display: flex; align-items: center; gap: 0.4rem;
-  font-size: 0.8rem; // ↑ increased
-  color: var(--text-color-secondary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-size: 0.82rem; font-weight: 500;
+  color: var(--trk-text-sub);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
 }
 
 ::ng-deep .trk-spinner-sm { width: 18px !important; height: 18px !important; }
 
-// ─── Leaflet Popup Styles ─────────────────────────────────────────────────────
+// ─── Leaflet Popup ────────────────────────────────────────────────────────────
 
 ::ng-deep {
   .trk-popup .leaflet-popup-content-wrapper {
-    border-radius: 5px;
-    padding: 0;
+    border-radius: 5px; padding: 0;
     font-family: var(--font-family);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--surface-border);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.22);
+    border: 1px solid var(--trk-border);
   }
 
-  .trk-popup .leaflet-popup-content { margin: 0; font-size: 0.8rem; } // ↑ increased
+  .trk-popup .leaflet-popup-content { margin: 0; font-size: 0.82rem; }
 
   .trk-popup-inner {
-    padding: 0.4rem 0.55rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+    padding: 0.42rem 0.58rem;
+    display: flex; flex-direction: column; gap: 0.22rem;
+    color: #111827;
   }
 
   .trk-popup-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.1rem;
-    padding-bottom: 0.18rem;
-    border-bottom: 1px solid var(--surface-border, #e5e7eb);
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 0.12rem; padding-bottom: 0.18rem;
+    border-bottom: 1px solid #e5e7eb;
   }
 
   .trk-popup-vno {
-    font-size: 0.88rem; // ↑ increased
-    font-weight: 700;
-    font-family: monospace;
-    color: #111;
+    font-size: 0.92rem; font-weight: 700;
+    font-family: monospace; color: #111827;
   }
 
-  .trk-popup-status { font-size: 0.72rem; font-weight: 600; }
+  .trk-popup-status { font-size: 0.74rem; }
 
   .trk-popup-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.3rem;
-    font-size: 0.76rem; // ↑ increased
-    color: #444;
-    line-height: 1.4;
+    display: flex; align-items: flex-start; gap: 0.3rem;
+    font-size: 0.78rem; color: #1f2937; line-height: 1.45;
+    font-weight: 500;
   }
 
   .trk-pi { font-size: 0.72rem; flex-shrink: 0; margin-top: 0.05rem; }
 
-  .veh-div-icon, .cluster-div-icon, .playback-div-icon {
-    background: transparent !important;
-    border: none !important;
+  .veh-div-icon, .cluster-div-icon, .playback-div-icon, .route-arrow-icon {
+    background: transparent !important; border: none !important;
   }
 }
