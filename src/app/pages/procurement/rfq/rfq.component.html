@@ -24,7 +24,7 @@
       <div class="po-rfq-info-item"><span class="po-rfq-label">Delivery Location:</span> <span class="po-rfq-value">{{selectedRfq?.deliveryLocation?.nameCode}}</span></div>
     </div>
 
-    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.bidHeader[0]?.bidSuppliers?.length; else noData">
+    <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.bid?.bidSuppliers?.length; else noData">
       <div class="po-instruction-text">* Select a vendor for each item. Rows with a pre-assigned vendor are locked.</div>
 
       <div class="po-table-wrapper">
@@ -35,10 +35,10 @@
               <th class="po-th-description">Description</th>
               <th class="po-th-qty">Qty</th>
               <th class="po-th-uom">UOM</th>
-              <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
+              <ng-container *ngFor="let supplier of selectedRfq?.bid?.bidSuppliers">
                 <th class="po-th-vendor">
-                  <div class="po-vendor-name">{{supplier.vendorName || '-'}}</div>
-                  <div class="po-vendor-code">{{supplier.vendorCode}}</div>
+                  <div class="po-vendor-name">{{supplier.vendor?.name || '-'}}</div>
+                  <div class="po-vendor-code">{{supplier.vendor?.code}}</div>
                 </th>
               </ng-container>
             </tr>
@@ -55,7 +55,7 @@
               <td class="po-td-description">{{item.itemDescription}}</td>
               <td class="po-td-qty">{{item.quantity}}</td>
               <td class="po-td-uom">{{item.uom}}</td>
-              <ng-container *ngFor="let supplier of selectedRfq.bidHeader[0]?.bidSuppliers">
+              <ng-container *ngFor="let supplier of selectedRfq?.bid?.bidSuppliers">
                 <td class="po-td-vendor">
                   <div class="po-vendor-info-card" *ngIf="getSupplierResponseForItem(supplier, item)">
                     <span class="po-price-badge">₹&nbsp;{{ getSupplierPrice(supplier, item) }}</span>
