@@ -85,7 +85,7 @@ export class RfqComponent implements OnInit, OnDestroy {
         department: { select: { nameCode: true } },
         itemGroup: { select: { nameCode: true } },
         deliveryLocation: { select: { nameCode: true } },
-        bidHeader: { "include": { "bidSuppliers": { "include": { "bidSupplierResponses": true, "vendor": { include: { vendorRating: true } } } } } },
+        bid: { "include": { "bidSuppliers": { "include": { "bidSupplierResponses": true, "vendor": { include: { vendorRating: true } } } } } },
         rfqItem: {
           include: {
             itemSubGroup: { select: { nameCode: true } },
@@ -108,7 +108,7 @@ export class RfqComponent implements OnInit, OnDestroy {
       this.prefillItemIds = new Set();
 
       // Prefill vendor selection from rfqItem.vendorId
-      const suppliers: any[] = rfq.bidHeader?.[0]?.bidSuppliers || [];
+      const suppliers: any[] = rfq.bid?.bidSuppliers || [];
       rfq.rfqItem?.forEach((item: any) => {
         if (item.vendorId) {
           const matched = suppliers.find((s: any) => s.vendorId === item.vendorId);
@@ -160,8 +160,8 @@ export class RfqComponent implements OnInit, OnDestroy {
       return {
         srNumber: idx + 1,
         vendorId: supplier.vendorId,
-        vendorCode: supplier.vendorCode,
-        vendoraddress: supplier.vendorAddress,
+        vendorCode: supplier.vendor?.code,
+        vendoraddress: supplier.vendor?.address1,
         itemId: item.itemId,
         itemCode: item.itemCode,
         itemName: item?.item?.nameCode || '',
