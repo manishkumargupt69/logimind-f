@@ -445,6 +445,11 @@ export const SERVICE_JOB_MAPPING_ENDPOINTS = {
 };
 
 
+export const TRACKING_ENDPOINTS = {
+    GET_ALL: 'tracking/live'
+};
+
+
 export const KILOMETER_ENDPOINTS = {
     GET_KILOMETERS: '/public/getKilometer'
 };

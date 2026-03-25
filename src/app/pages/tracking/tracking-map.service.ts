@@ -1,7 +1,7 @@
 // src/app/pages/tracking/tracking-map.service.ts
 
 import { Injectable, NgZone } from '@angular/core';
-import * as L from 'leaflet';
+const L = (window as any).L;
 import {
   Vehicle, PlaybackSession, TrackPoint,
   STATUS_COLORS, PlaybackSpeed,
@@ -127,7 +127,9 @@ export class TrackingMapService {
     if (!this.map || !this.tileLayer) return;
     this.map.removeLayer(this.tileLayer);
     this.tileLayer = L.tileLayer(this.TILE_LAYERS[type], { maxZoom: 19 }).addTo(this.map);
-    this.tileLayer.bringToBack();
+    if (this.tileLayer) {
+      this.tileLayer.bringToBack();
+    }
   }
 
   // ─── Playback ─────────────────────────────────────────────────────────────
@@ -154,7 +156,9 @@ export class TrackingMapService {
       color: '#1d4ed8', weight: 5, opacity: 0.95
     }).addTo(this.map);
 
-    this.map.fitBounds(this.playbackPolylineFull.getBounds(), { padding: [60, 60] });
+    if (this.map && this.playbackPolylineFull) {
+      this.map.fitBounds(this.playbackPolylineFull.getBounds(), { padding: [60, 60] });
+    }
 
     // Arrow markers along route
     this.addRouteArrows(session.points);
@@ -366,21 +370,7 @@ export class TrackingMapService {
 
     const html = `
       <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;">
-        <div style="
-          background:${color};
-          color:#fff;
-          font-size:9.5px;
-          font-weight:700;
-          font-family:monospace;
-          padding:2px 6px;
-          border-radius:3px 3px 0 0;
-          border:1.5px solid rgba(255,255,255,0.85);
-          border-bottom:none;
-          box-shadow:0 1px 4px rgba(0,0,0,0.4);
-          white-space:nowrap;
-          letter-spacing:0.4px;
-          line-height:1.5;
-        ">${short}</div>
+        
         ${truck}
         <div style="width:0;height:0;
           border-left:5px solid transparent;
