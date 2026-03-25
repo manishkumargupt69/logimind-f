@@ -70,7 +70,7 @@ export class TrackingMapService {
 
     this.clusterGroup = LGlobal.markerClusterGroup({
       chunkedLoading: true,
-      maxClusterRadius: 80,
+      maxClusterRadius: 40,
       disableClusteringAtZoom: 16,   // show individual only at very high zoom
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
