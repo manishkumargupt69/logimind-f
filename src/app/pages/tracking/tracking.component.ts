@@ -306,7 +306,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   downloadTrackingData(): void {
-    
+
   }
 
   // ─── UI handlers ───────────────────────────────────────────────────────────

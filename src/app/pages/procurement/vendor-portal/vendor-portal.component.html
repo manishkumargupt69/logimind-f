@@ -326,6 +326,7 @@
                   styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
                   <ng-template pTemplate="header">
                     <tr>
+                      <th>Name</th>
                       <th>Description</th>
                       <th>Qty</th>
                       <th>Specs</th>
@@ -344,6 +345,7 @@
                   </ng-template>
                   <ng-template pTemplate="body" let-row let-i="rowIndex">
                     <tr>
+                      <td>{{ row.itemName }}</td>
                       <td>{{ row.itemDescription }}</td>
                       <td><span class="count-badge">{{ row.quantity }}</span></td>
                       <td>
@@ -417,6 +419,7 @@
                 styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
                 <ng-template pTemplate="header">
                   <tr>
+                    <th>Name</th>
                     <th>Description</th>
                     <th>Qty</th>
                     <th>UOM</th>
@@ -426,6 +429,7 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-row>
                   <tr>
+                    <td>{{ row.itemName }}</td>
                     <td>{{ row.itemDescription }}</td>
                     <td><span class="count-badge">{{ row.quantity }}</span></td>
                     <td>{{ row.uom || '—' }}</td>
