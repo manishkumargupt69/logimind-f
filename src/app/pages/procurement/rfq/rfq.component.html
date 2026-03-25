@@ -31,7 +31,7 @@
         <table class="po-vendor-table">
           <thead>
             <tr>
-              <th class="po-th-item-code">Item Code</th>
+              <th class="po-th-item-code">Item Name</th>
               <th class="po-th-description">Description</th>
               <th class="po-th-qty">Qty</th>
               <th class="po-th-uom">UOM</th>
@@ -50,7 +50,7 @@
                 <span class="po-lock-icon" *ngIf="isPrefillItem(item.itemId)" title="Vendor pre-assigned">
                   <i class="pi pi-lock"></i>
                 </span>
-                {{item.itemCode}}
+                {{item?.item?.nameCode}}
               </td>
               <td class="po-td-description">{{item.itemDescription}}</td>
               <td class="po-td-qty">{{item.quantity}}</td>
