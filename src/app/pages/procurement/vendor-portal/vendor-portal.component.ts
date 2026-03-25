@@ -124,7 +124,7 @@ export class VendorPortalComponent {
 
   // --- BIDDING_LIST state ---
   showBiddingTable = false;
-  bidType: string = '';          // 'VEHICLE' | 'HANDLER' | 'EQUIPMENT' | 'RFQ'
+  bidType: string = '';          // 'VEHICLE' | 'HANDLER' | 'EQUIPMENT' | 'GOODS_AND_SERVICES'
   bidDetailData: any = null;
   detailResponseItems: DetailResponseItem[] = [];
 
@@ -135,7 +135,7 @@ export class VendorPortalComponent {
   driverName: string = '';
   driverMobile: string = '';
 
-  // RFQ items table (reused for RFQ bid type)
+  // GOODS_AND_SERVICES items table (reused for GOODS_AND_SERVICES bid type)
   itemsTableData: any[] = [];
   showItemsTable = false;
   uomOptions: any[] = [];
@@ -252,7 +252,7 @@ export class VendorPortalComponent {
     this.resetItemsTable();
   }
 
-  // ─── RFQ-specific validation (reuses itemsTableData) ─────────────────────
+  // ─── GOODS_AND_SERVICES-specific validation (reuses itemsTableData) ─────────────────────
   isRfqTableValid(): boolean {
     // After deadline, no validation on prices/remarks required
     if (this.showlastResponseDateError()) return true;
@@ -278,7 +278,7 @@ export class VendorPortalComponent {
       return !this.driverMobile || this.isValidContact(this.driverMobile);
     }
 
-    // HANDLER, EQUIPMENT, RFQ — always submittable once interested is ticked
+    // HANDLER, EQUIPMENT, GOODS_AND_SERVICES — always submittable once interested is ticked
     return true;
   }
 
@@ -318,7 +318,7 @@ export class VendorPortalComponent {
     this.resetBiddingState();
   }
 
-  // ─── BIDDING_LIST: load detail (all types including RFQ) ─────────────────
+  // ─── BIDDING_LIST: load detail (all types including GOODS_AND_SERVICES) ─────────────────
   loadBiddingDetails() {
     const bidId = this.responseRow?.id;
     if (!bidId) return;
@@ -333,8 +333,8 @@ export class VendorPortalComponent {
         this.bidType = data.bidType;
         this.detailedResponse = data;
 
-        if (data.bidType === 'RFQ') {
-          // ── RFQ: pre-fill interest & items ──────────────────────────────
+        if (data.bidType === 'GOODS_AND_SERVICES') {
+          // ── GOODS_AND_SERVICES: pre-fill interest & items ──────────────────────────────
           const prevInterested = data.interested;
           if (prevInterested !== null && prevInterested !== undefined) {
             this.responseForm.patchValue({
@@ -510,9 +510,9 @@ export class VendorPortalComponent {
     return this.tempEquipments.length < (row?.quantity ?? 999);
   }
 
-  // ─── Unified bid submit (all types: VEHICLE | HANDLER | EQUIPMENT | RFQ) ─
+  // ─── Unified bid submit (all types: VEHICLE | HANDLER | EQUIPMENT | GOODS_AND_SERVICES) ─
   onSubmitBid() {
-    // For RFQ, bidSupplierId is at data root; for others it's in data.supplier
+    // For GOODS_AND_SERVICES, bidSupplierId is at data root; for others it's in data.supplier
     const bidSupplierId = this.responseRow.id;
 
     if (!bidSupplierId) {
@@ -538,8 +538,8 @@ export class VendorPortalComponent {
         payload.driverContact = this.driverMobile;   // ← renamed
         payload.driverCode = this.driverCode;      // ← added
 
-      } else if (this.bidType === 'RFQ') {
-        payload.itemResponses = this.itemsTableData.map((item: any) => ({
+      } else if (this.bidType === 'GOODS_AND_SERVICES') {
+        payload.response = this.itemsTableData.map((item: any) => ({
           itemId: item.itemId,
           price: item.price,
           remarks: item.remarks,
@@ -615,8 +615,8 @@ export class VendorPortalComponent {
         handlers: [],
         equipments: []
       }));
-      // For RFQ, clear prices/remarks but keep item rows
-      if (this.bidType === 'RFQ') {
+      // For GOODS_AND_SERVICES, clear prices/remarks but keep item rows
+      if (this.bidType === 'GOODS_AND_SERVICES') {
         this.itemsTableData = this.itemsTableData.map(item => ({
           ...item,
           price: null,
@@ -664,9 +664,9 @@ export class VendorPortalComponent {
   }
 
   getScoreRanking(row: any): void {
-    // Only applicable for RFQ items
+    // Only applicable for GOODS_AND_SERVICES items
     return;
-    if (this.bidType !== 'RFQ') return;
+    if (this.bidType !== 'GOODS_AND_SERVICES') return;
     const payload = {
       rfqId: this.bidDetailData?.rfqNumber,
       itemId: row.itemId,
@@ -740,7 +740,7 @@ export class VendorPortalComponent {
       VEHICLE: 'Vehicle Bid',
       HANDLER: 'Handler Bid',
       EQUIPMENT: 'Equipment Bid',
-      RFQ: 'RFQ Bid',
+      GOODS_AND_SERVICES: 'GOODS_AND_SERVICES Bid',
     };
     return labels[this.bidType] || 'Bid';
   }
