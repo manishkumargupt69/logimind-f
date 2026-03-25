@@ -37,7 +37,7 @@
                 'pi-truck':       bidDetailData.bidType === 'VEHICLE',
                 'pi-users':       bidDetailData.bidType === 'HANDLER',
                 'pi-cog':         bidDetailData.bidType === 'EQUIPMENT',
-                'pi-file-text':   bidDetailData.bidType === 'RFQ'
+                'pi-file-text':   bidDetailData.bidType === 'GOODS_AND_SERVICES'
               }">
             </i>
             {{ bidDetailData.bidType }}
@@ -62,7 +62,7 @@
 
         <!-- Route Banner: VEHICLE / HANDLER / EQUIPMENT only -->
         <div class="bid-route-banner"
-          *ngIf="bidDetailData.bidType !== 'RFQ' && (bidDetailData.source || bidDetailData.destination)">
+          *ngIf="bidDetailData.bidType !== 'GOODS_AND_SERVICES' && (bidDetailData.source || bidDetailData.destination)">
           <div class="bid-route-banner__node bid-route-banner__node--source">
             <span class="bid-route-banner__label">SOURCE</span>
             <span class="bid-route-banner__value">{{ bidDetailData.source || '-' }}</span>
@@ -81,8 +81,8 @@
           </div>
         </div>
 
-        <!-- RFQ Meta Banner -->
-        <div class="bid-route-banner bid-rfq-meta-banner" *ngIf="bidDetailData.bidType === 'RFQ'">
+        <!-- GOODS_AND_SERVICES Meta Banner -->
+        <div class="bid-route-banner bid-rfq-meta-banner" *ngIf="bidDetailData.bidType === 'GOODS_AND_SERVICES'">
           <div class="bid-route-banner__node bid-route-banner__node--source">
             <span class="bid-route-banner__label">RFQ Number</span>
             <span class="bid-route-banner__value">{{ bidDetailData.rfqNumber || '-' }}</span>
@@ -101,7 +101,7 @@
         <div class="bid-info-grid">
 
           <!-- VEHICLE / HANDLER / EQUIPMENT fields -->
-          <ng-container *ngIf="bidDetailData.bidType !== 'RFQ'">
+          <ng-container *ngIf="bidDetailData.bidType !== 'GOODS_AND_SERVICES'">
             <div class="bid-info-item" *ngIf="bidDetailData.startDate">
               <span class="bid-info-item__label">Start Date</span>
               <span class="bid-info-item__value">{{ bidDetailData.startDate | date:'dd-MMM-yyyy' }}</span>
@@ -132,8 +132,8 @@
             </div>
           </ng-container>
 
-          <!-- RFQ-specific fields -->
-          <ng-container *ngIf="bidDetailData.bidType === 'RFQ'">
+          <!-- GOODS_AND_SERVICES-specific fields -->
+          <ng-container *ngIf="bidDetailData.bidType === 'GOODS_AND_SERVICES'">
             <div class="bid-info-item" *ngIf="bidDetailData.rfqDate">
               <span class="bid-info-item__label">RFQ Date</span>
               <span class="bid-info-item__value">{{ bidDetailData.rfqDate | date:'dd-MMM-yyyy' }}</span>
@@ -308,14 +308,14 @@
         </ng-container>
 
         <!-- ════════════════════════════════════════════════════ -->
-        <!-- RFQ: Items Table                                     -->
+        <!-- GOODS_AND_SERVICES: Items Table                                     -->
         <!-- Price & remarks readonly after deadline              -->
         <!-- ════════════════════════════════════════════════════ -->
-        <ng-container *ngIf="bidType === 'RFQ' && showItemsTable && responseForm.get('interested')?.value === true">
+        <ng-container *ngIf="bidType === 'GOODS_AND_SERVICES' && showItemsTable && responseForm.get('interested')?.value === true">
           <div class="bid-details-section">
             <div class="bid-details-section__title">
               <i class="pi pi-file-text"></i>
-              RFQ Items
+              GOODS AND SERVICES Items
               <span *ngIf="showlastResponseDateError()" class="bid-section-locked-tag">
                 <i class="pi pi-lock"></i> Prices &amp; remarks locked
               </span>
@@ -404,12 +404,12 @@
           </div>
         </ng-container>
 
-        <!-- Read-only RFQ items view when not interested yet or not interested -->
-        <ng-container *ngIf="bidType === 'RFQ' && showItemsTable && responseForm.get('interested')?.value !== true">
+        <!-- Read-only GOODS_AND_SERVICES items view when not interested yet or not interested -->
+        <ng-container *ngIf="bidType === 'GOODS_AND_SERVICES' && showItemsTable && responseForm.get('interested')?.value !== true">
           <div class="bid-details-section">
             <div class="bid-details-section__title">
               <i class="pi pi-file-text"></i>
-              RFQ Items
+              GOODS_AND_SERVICES Items
               <span class="bid-vfield-optional" style="margin-left: 6px;">(mark Interested above to enter prices)</span>
             </div>
             <div style="overflow-x: auto;">
