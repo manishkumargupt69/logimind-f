@@ -103,6 +103,7 @@ export interface VehicleSummary {
   withGps: number;
   withoutGps: number;
   running: number;
+  idle: number;
   stopped: number;
   offline: number;
   onMaintenance: number;

@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild, ElementRe
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
-import * as L from 'leaflet';
+const L = (window as any).L;
 
 // ✅ FIX: Configure default marker icons (CRITICAL for NPM installation)
 const iconRetinaUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png';
