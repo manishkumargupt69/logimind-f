@@ -1,13 +1,273 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { delay, map, catchError, shareReplay, tap } from 'rxjs/operators';
 import {
   Vehicle, PlaybackSession, VehicleEvent, TrackPoint,
-  VehicleSummary, TrackingFilter
+  VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus
 } from './tracking.model';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environment/environment';
+import { TRACKING_ENDPOINTS } from '@/apiEndPoint';
+
+
+// ─── Raw API shapes ────────────────────────────────────────────────────────────
+interface ApiVehicle {
+  id: string;
+  vehicleNo: string;
+  status: string;           // raw string from API — cast to VehicleStatus in mapper
+  lat: number;
+  lng: number;
+  speed: number;
+  ignition: boolean;
+  heading: number;
+  vehicleType: string;
+  segment: string;
+  container: string;
+  fleet: string;
+  owner: string;
+  customerName: string;
+  statusDate: string;
+  gpsProvider: string;
+  gpsStatus: string;        // raw string from API — cast to GpsStatus in mapper
+  gpsDateTime: string;
+  receivedDateTime: string;
+  lastLocationTime: string;
+  address: string;
+  driver: string;
+  driverMobile: string;
+  tripStatus: string;
+  lastUpdate: string;
+  stoppedSince: string | null;
+  alertCount: number;
+  poi?: string;
+  insidePoi?: boolean;
+  totalDistance?: number;
+  runningTime?: string;
+  stoppedTime?: string;
+}
+
+interface ApiSummary {
+  total: number;
+  withGPS: number;
+  withoutGPS: number;
+  running: number;
+  stopped: number;
+  idle: number;
+  offline: number;
+}
+
+interface ApiResponse {
+  status: string;
+  message: string;
+  data: {
+    summary: ApiSummary;
+    vehicles: ApiVehicle[];
+  };
+}
+
+// Valid values for each union type — used to safely cast API strings
+const VALID_VEHICLE_STATUSES = new Set<VehicleStatus>(['Running', 'Idle', 'Stopped', 'Offline', 'Maintenance']);
+const VALID_GPS_STATUSES      = new Set<GpsStatus>(['Active', 'Stopped', 'No GPS', 'Offline']);
+// ──────────────────────────────────────────────────────────────────────────────
+
 
 @Injectable({ providedIn: 'root' })
 export class TrackingService {
+
+  private apiResponse$: Observable<ApiResponse> = {} as Observable<ApiResponse>;
+
+
+  constructor(private http: HttpClient) {
+    this.getTrackingData(true);
+  }
+
+
+ getTrackingData(forceRefresh = false): Observable<ApiResponse> {
+  if (!this.apiResponse$ || forceRefresh) {
+    this.apiResponse$ = this.http
+      .get<ApiResponse>(`${environment.baseUrl}${TRACKING_ENDPOINTS['GET_ALL']}`)
+      .pipe(
+        catchError(err => throwError(() => err)),
+        shareReplay({ bufferSize: 1, refCount: true })
+      );
+  }
+  return this.apiResponse$;
+}
+
+  // ─── Mapping helpers ──────────────────────────────────────────────────────
+
+  /** Safely casts an API status string to VehicleStatus, defaulting to 'Offline'. */
+  private toVehicleStatus(raw: string): VehicleStatus {
+    const normalised = raw as VehicleStatus;
+    return VALID_VEHICLE_STATUSES.has(normalised) ? normalised : 'Offline';
+  }
+
+  /** Safely casts an API gpsStatus string to GpsStatus, defaulting to 'No GPS'. */
+  private toGpsStatus(raw: string): GpsStatus {
+    const normalised = raw as GpsStatus;
+    return VALID_GPS_STATUSES.has(normalised) ? normalised : 'No GPS';
+  }
+
+  private mapApiVehicle(v: ApiVehicle): Vehicle {
+    return {
+      id:               v.id,
+      vehicleNo:        v.vehicleNo,
+      status:           this.toVehicleStatus(v.status),
+      lat:              v.lat,
+      lng:              v.lng,
+      speed:            v.speed,
+      ignition:         v.ignition,
+      heading:          v.heading,
+      vehicleType:      v.vehicleType   || '',
+      segment:          v.segment       || '',
+      container:        v.container     || '',
+      fleet:            v.fleet         || '',
+      owner:            v.owner         || '',
+      customerName:     v.customerName  || '',
+      statusDate:       v.statusDate,
+      gpsProvider:      v.gpsProvider   || '',
+      gpsStatus:        this.toGpsStatus(v.gpsStatus),
+      gpsDateTime:      v.gpsDateTime,
+      receivedDateTime: v.receivedDateTime,
+      lastLocationTime: v.lastLocationTime,
+      address:          v.address,
+      poi:              v.poi           || '',
+      insidePoi:        v.insidePoi     ?? false,
+      driver:           v.driver        || '',
+      driverMobile:     v.driverMobile  || '',
+      tripStatus:       v.tripStatus    || '',
+      lastUpdate:       v.lastUpdate,
+      stoppedSince:     v.stoppedSince  ?? undefined,
+      alertCount:       v.alertCount    ?? 0,
+      totalDistance:    v.totalDistance ?? 0,
+      runningTime:      v.runningTime   || '',
+      stoppedTime:      v.stoppedTime   || '',
+    };
+  }
+
+  private mapApiSummary(s: ApiSummary): VehicleSummary {
+    return {
+      totalVehicles: s.total,
+      withGps:       s.withGPS,
+      withoutGps:    s.withoutGPS,
+      running:       s.running,
+      stopped:       s.stopped,
+      idle:          s.idle     ?? 0,
+      offline:       s.offline,
+      onMaintenance: 0,
+    };
+  }
+
+  private computeSummaryFromMock(): VehicleSummary {
+    const all = this.MOCK_VEHICLES;
+    return {
+      totalVehicles: all.length,
+      withGps:       all.filter(v => v.gpsStatus !== 'No GPS').length,
+      withoutGps:    all.filter(v => v.gpsStatus === 'No GPS').length,
+      running:       all.filter(v => v.status === 'Running').length,
+      stopped:       all.filter(v => v.status === 'Stopped').length,
+      idle:          all.filter(v => v.status === 'Idle').length,
+      offline:       all.filter(v => v.status === 'Offline').length,
+      onMaintenance: all.filter(v => v.status === 'Maintenance').length,
+    };
+  }
+
+  // ─── Public API methods ───────────────────────────────────────────────────
+
+  /** Returns the vehicle list derived from the shared cached API call. */
+  getVehicles(): Observable<Vehicle[]> {
+    return this.apiResponse$.pipe(
+      map(res => {
+        if (Array.isArray(res?.data?.vehicles)) {
+          return res.data.vehicles.map(v => this.mapApiVehicle(v));
+        }
+        console.warn('TrackingService: vehicles array missing in response, using mock');
+        return this.MOCK_VEHICLES;
+      }),
+      catchError(err => {
+        console.error('TrackingService: getVehicles() falling back to mock data', err);
+        return of(this.MOCK_VEHICLES).pipe(delay(200));
+      })
+    );
+  }
+
+  /**
+   * Returns the vehicle summary derived from the SAME shared API call.
+   * No second HTTP request is made — summary comes from data.summary
+   * in the cached response.
+   */
+  getVehicleSummary(): Observable<VehicleSummary> {
+    return this.apiResponse$.pipe(
+      map(res => {
+        if (res?.data?.summary) {
+          return this.mapApiSummary(res.data.summary);
+        }
+        console.warn('TrackingService: summary missing in response, computing from mock');
+        return this.computeSummaryFromMock();
+      }),
+      catchError(err => {
+        console.error('TrackingService: getVehicleSummary() falling back to mock data', err);
+        return of(this.computeSummaryFromMock()).pipe(delay(100));
+      })
+    );
+  }
+
+  getFilteredVehicles(filter: Partial<TrackingFilter>): Observable<Vehicle[]> {
+    return this.getVehicles().pipe(
+      map(vehicles => vehicles.filter(v => {
+        if (filter.vehicleNo     && !v.vehicleNo.toLowerCase().includes(filter.vehicleNo.toLowerCase())) return false;
+        if (filter.customerName  && filter.customerName  !== 'All' && v.customerName  !== filter.customerName)  return false;
+        if (filter.owner         && filter.owner         !== 'All' && v.owner         !== filter.owner)         return false;
+        if (filter.gpsProvider   && filter.gpsProvider   !== 'All' && v.gpsProvider   !== filter.gpsProvider)   return false;
+        if (filter.runningStatus && filter.runningStatus !== 'All' && v.status         !== filter.runningStatus) return false;
+        if (filter.segment       && filter.segment       !== 'All' && v.segment        !== filter.segment)       return false;
+        if (filter.fleet         && filter.fleet         !== 'All' && v.fleet          !== filter.fleet)         return false;
+        return true;
+      }))
+    );
+  }
+
+  getDropdownOptions(): Observable<{
+    customers: string[]; owners: string[];
+    gpsProviders: string[]; segments: string[]; fleets: string[];
+  }> {
+    return this.getVehicles().pipe(
+      map(all => {
+        const uniq = (arr: string[]) => ['All', ...Array.from(new Set(arr)).filter(Boolean)];
+        return {
+          customers:    uniq(all.map(v => v.customerName)),
+          owners:       uniq(all.map(v => v.owner)),
+          gpsProviders: uniq(all.map(v => v.gpsProvider)),
+          segments:     uniq(all.map(v => v.segment)),
+          fleets:       uniq(all.map(v => v.fleet)),
+        };
+      })
+    );
+  }
+
+  getVehicleById(id: string): Observable<Vehicle | undefined> {
+    return this.getVehicles().pipe(
+      map(vehicles => vehicles.find(v => v.id === id))
+    );
+  }
+
+  getPlaybackData(vehicleId: string, startDate: Date, endDate: Date): Observable<PlaybackSession> {
+    return this.getVehicleById(vehicleId).pipe(
+      map(vehicle => ({
+        vehicleId,
+        vehicleNo:     vehicle?.vehicleNo ?? '',
+        startDate,
+        endDate,
+        points:        this.generateMockRoutePoints(vehicle?.lat ?? 19.0260, vehicle?.lng ?? 72.8957),
+        runningTime:   '3h 18m',
+        totalDistance: 113.9,
+        stoppedTime:   '20h 41m',
+        events:        this.getMockEvents()
+      }))
+    );
+  }
+
+  // ─── Mock data ────────────────────────────────────────────────────────────
 
   private readonly MOCK_VEHICLES: Vehicle[] = [
     {
@@ -53,299 +313,8 @@ export class TrackingService {
       driver: 'SURESH PATIL', driverMobile: '9812345678',
       tripStatus: 'Loading', lastUpdate: '20 Mar 2026 10:10',
       stoppedSince: '00 hrs:25 min', alertCount: 2
-    },
-    {
-      id: '4', vehicleNo: 'MH02CD5678', status: 'Running',
-      lat: 18.9988, lng: 72.8354, speed: 38, ignition: true, heading: 270,
-      vehicleType: 'Heavy Truck', segment: 'MSIL-OWN', container: 'TR15',
-      fleet: 'MSIL B TR', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:18 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:18 AM', receivedDateTime: '23 Mar 26, 10:18 AM',
-      lastLocationTime: '23 Mar 26, 10:18 AM',
-      address: 'Worli Sea Link, Mumbai, Maharashtra',
-      driver: 'AMIT SHARMA', driverMobile: '9834567890',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:18', totalDistance: 78.5
-    },
-    {
-      id: '5', vehicleNo: 'MH03EF9012', status: 'Stopped',
-      lat: 19.1136, lng: 72.8697, speed: 0, ignition: false, heading: 0,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-OWN', container: '',
-      fleet: 'MSIL A', owner: 'APML', customerName: 'Honda Cars',
-      statusDate: '23 Mar 26, 09:45 AM',
-      gpsProvider: 'Trimble', gpsStatus: 'Stopped',
-      gpsDateTime: '23 Mar 26, 09:45 AM', receivedDateTime: '23 Mar 26, 09:45 AM',
-      lastLocationTime: '23 Mar 26, 09:45 AM',
-      address: 'Andheri East MIDC, Mumbai, Maharashtra',
-      driver: 'PRADEEP YADAV', driverMobile: '9845678901',
-      tripStatus: 'Unloading', lastUpdate: '20 Mar 2026 09:45',
-      stoppedSince: '00 hrs:32 min', alertCount: 1
-    },
-    {
-      id: '6', vehicleNo: 'MH04GH3456', status: 'Running',
-      lat: 19.1176, lng: 72.9059, speed: 65, ignition: true, heading: 135,
-      vehicleType: 'Trailer', segment: 'MSIL-MKT', container: 'TR22',
-      fleet: 'MSIL D TR', owner: 'Vendor', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:20 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:20 AM', receivedDateTime: '23 Mar 26, 10:20 AM',
-      lastLocationTime: '23 Mar 26, 10:20 AM',
-      address: 'Powai Lake Road, Powai, Mumbai, Maharashtra',
-      driver: 'DEEPAK SINGH', driverMobile: '9856789012',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:20', totalDistance: 156.8
-    },
-    {
-      id: '7', vehicleNo: 'MH05IJ7890', status: 'Idle',
-      lat: 19.2183, lng: 72.9781, speed: 0, ignition: true, heading: 225,
-      vehicleType: 'Heavy Truck', segment: 'MSIL-OWN', container: '',
-      fleet: 'MSIL B', owner: 'APML', customerName: 'Tata Motors',
-      statusDate: '23 Mar 26, 10:05 AM',
-      gpsProvider: 'Intellitrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:05 AM', receivedDateTime: '23 Mar 26, 10:05 AM',
-      lastLocationTime: '23 Mar 26, 10:05 AM',
-      address: 'Thane West Station Rd, Thane, Maharashtra',
-      driver: 'MOHAN LAL', driverMobile: '9867890123',
-      tripStatus: 'Waiting', lastUpdate: '20 Mar 2026 10:05',
-      stoppedSince: '00 hrs:18 min'
-    },
-    {
-      id: '8', vehicleNo: 'MH06KL2345', status: 'Running',
-      lat: 19.0330, lng: 73.0297, speed: 48, ignition: true, heading: 45,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-OWN', container: '',
-      fleet: 'MSIL A', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:22 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:22 AM', receivedDateTime: '23 Mar 26, 10:22 AM',
-      lastLocationTime: '23 Mar 26, 10:22 AM',
-      address: 'Vashi Sector 30A, Navi Mumbai, Maharashtra',
-      driver: 'RAJESH KUMAR', driverMobile: '9878901234',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:22', totalDistance: 89.3
-    },
-    {
-      id: '9', vehicleNo: 'MH07MN6789', status: 'Offline',
-      lat: 19.0176, lng: 72.8562, speed: 0, ignition: false, heading: 90,
-      vehicleType: 'Trailer', segment: 'MSIL-MKT', container: 'TR31',
-      fleet: 'MSIL C TR', owner: 'Vendor', customerName: 'Honda Cars',
-      statusDate: '23 Mar 26, 09:00 AM',
-      gpsProvider: 'Trimble', gpsStatus: 'Offline',
-      gpsDateTime: '23 Mar 26, 09:00 AM', receivedDateTime: '23 Mar 26, 09:00 AM',
-      lastLocationTime: '23 Mar 26, 09:00 AM',
-      address: 'Worli, Mumbai, Maharashtra',
-      driver: 'SANJAY MEHTA', driverMobile: '9889012345',
-      tripStatus: 'NA', lastUpdate: '20 Mar 2026 10:00',
-      stoppedSince: '01 hrs:05 min', alertCount: 3
-    },
-    {
-      id: '10', vehicleNo: 'MH08OP1234', status: 'Idle',
-      lat: 18.9093, lng: 72.8225, speed: 0, ignition: true, heading: 315,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-OWN', container: '',
-      fleet: 'MSIL A', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:08 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:08 AM', receivedDateTime: '23 Mar 26, 10:08 AM',
-      lastLocationTime: '23 Mar 26, 10:08 AM',
-      address: 'Colaba Causeway, Mumbai, Maharashtra',
-      driver: 'VINOD TIWARI', driverMobile: '9890123456',
-      tripStatus: 'Waiting', lastUpdate: '20 Mar 2026 10:08',
-      stoppedSince: '00 hrs:42 min'
-    },
-    {
-      id: '11', vehicleNo: 'MH09QR5678', status: 'Running',
-      lat: 19.1873, lng: 72.8488, speed: 55, ignition: true, heading: 180,
-      vehicleType: 'Heavy Truck', segment: 'MSIL-OWN', container: 'TR44',
-      fleet: 'MSIL B TR', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:25 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:25 AM', receivedDateTime: '23 Mar 26, 10:25 AM',
-      lastLocationTime: '23 Mar 26, 10:25 AM',
-      address: 'Malad West SV Rd, Mumbai, Maharashtra',
-      driver: 'PRAKASH VERMA', driverMobile: '9901234567',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:25', totalDistance: 203.4
-    },
-    {
-      id: '12', vehicleNo: 'MH10ST9012', status: 'Maintenance',
-      lat: 19.2307, lng: 72.8567, speed: 0, ignition: false, heading: 270,
-      vehicleType: 'Trailer', segment: 'MSIL-OWN', container: 'TR50',
-      fleet: 'MSIL A TR', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 08:00 AM',
-      gpsProvider: 'Intellitrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 08:00 AM', receivedDateTime: '23 Mar 26, 08:00 AM',
-      lastLocationTime: '23 Mar 26, 08:00 AM',
-      address: 'Borivali East Workshop, Mumbai, Maharashtra',
-      driver: 'RAMESH GUPTA', driverMobile: '9912345678',
-      tripStatus: 'On Maintenance', lastUpdate: '20 Mar 2026 09:30',
-      stoppedSince: '01 hrs:35 min'
-    },
-    {
-      id: '13', vehicleNo: 'MH11UV3456', status: 'Running',
-      lat: 19.1726, lng: 73.0288, speed: 42, ignition: true, heading: 90,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-MKT', container: '',
-      fleet: 'MSIL C', owner: 'Vendor', customerName: 'Tata Motors',
-      statusDate: '23 Mar 26, 10:28 AM',
-      gpsProvider: 'Trimble', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:28 AM', receivedDateTime: '23 Mar 26, 10:28 AM',
-      lastLocationTime: '23 Mar 26, 10:28 AM',
-      address: 'Mulund West LBS Marg, Mumbai, Maharashtra',
-      driver: 'ASHOK JOSHI', driverMobile: '9923456789',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:28', totalDistance: 67.1
-    },
-    {
-      id: '14', vehicleNo: 'MH12WX7890', status: 'Idle',
-      lat: 19.0748, lng: 73.0000, speed: 0, ignition: true, heading: 0,
-      vehicleType: 'Heavy Truck', segment: 'MSIL-OWN', container: '',
-      fleet: 'MSIL B', owner: 'APML', customerName: 'Honda Cars',
-      statusDate: '23 Mar 26, 10:12 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:12 AM', receivedDateTime: '23 Mar 26, 10:12 AM',
-      lastLocationTime: '23 Mar 26, 10:12 AM',
-      address: 'Vashi Sector 17, Navi Mumbai, Maharashtra',
-      driver: 'SUNIL PILLAI', driverMobile: '9934567890',
-      tripStatus: 'Loading', lastUpdate: '20 Mar 2026 10:12',
-      stoppedSince: '00 hrs:15 min'
-    },
-    {
-      id: '15', vehicleNo: 'MH13YZ2345', status: 'Running',
-      lat: 18.9894, lng: 73.1175, speed: 71, ignition: true, heading: 45,
-      vehicleType: 'Trailer', segment: 'MSIL-OWN', container: 'TR62',
-      fleet: 'MSIL D TR', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:30 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:30 AM', receivedDateTime: '23 Mar 26, 10:30 AM',
-      lastLocationTime: '23 Mar 26, 10:30 AM',
-      address: 'Panvel NH-66, Raigad, Maharashtra',
-      driver: 'MANOJ NAIR', driverMobile: '9945678901',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:30', totalDistance: 312.6
-    },
-    {
-      id: '16', vehicleNo: 'NL01N1273', status: 'Stopped',
-      lat: 18.5204, lng: 73.8567, speed: 0, ignition: false, heading: 180,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-OWN', container: 'TR9',
-      fleet: 'MSIL B TR', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:56 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Stopped',
-      gpsDateTime: '23 Mar 26, 10:29 AM', receivedDateTime: '23 Mar 26, 10:29 AM',
-      lastLocationTime: '23 Mar 26, 10:29 AM',
-      address: 'Pune-Bengaluru Highway, Chandanahosahalli, Bangalore Rural, Karnataka',
-      driver: '0', driverMobile: '',
-      tripStatus: 'NA', lastUpdate: '23 Mar 2026 10:56',
-      stoppedSince: '00 hrs:27 min'
-    },
-    {
-      id: '17', vehicleNo: 'MH15CD0123', status: 'Stopped',
-      lat: 19.1473, lng: 72.8545, speed: 0, ignition: false, heading: 135,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-MKT', container: '',
-      fleet: 'MSIL A', owner: 'Vendor', customerName: 'Tata Motors',
-      statusDate: '23 Mar 26, 10:02 AM',
-      gpsProvider: 'Intellitrack', gpsStatus: 'Stopped',
-      gpsDateTime: '23 Mar 26, 10:02 AM', receivedDateTime: '23 Mar 26, 10:02 AM',
-      lastLocationTime: '23 Mar 26, 10:02 AM',
-      address: 'Goregaon East JVLR, Mumbai, Maharashtra',
-      driver: 'ARUN PATEL', driverMobile: '9967890123',
-      tripStatus: 'Unloading', lastUpdate: '20 Mar 2026 10:02',
-      stoppedSince: '00 hrs:28 min', alertCount: 1
-    },
-    {
-      id: '18', vehicleNo: 'MH16EF4567', status: 'Running',
-      lat: 19.0728, lng: 72.8826, speed: 33, ignition: true, heading: 270,
-      vehicleType: 'Heavy Truck', segment: 'MSIL-OWN', container: 'TR77',
-      fleet: 'MSIL C TR', owner: 'APML', customerName: 'Maruti Suzuki',
-      statusDate: '23 Mar 26, 10:32 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:32 AM', receivedDateTime: '23 Mar 26, 10:32 AM',
-      lastLocationTime: '23 Mar 26, 10:32 AM',
-      address: 'Sion Circle, Mumbai, Maharashtra',
-      driver: 'VIJAY RAO', driverMobile: '9978901234',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:32', totalDistance: 88.7
-    },
-    {
-      id: '19', vehicleNo: 'MH17GH8901', status: 'Offline',
-      lat: 19.0437, lng: 73.0619, speed: 0, ignition: false, heading: 90,
-      vehicleType: 'Trailer', segment: 'MSIL-OWN', container: 'TR81',
-      fleet: 'MSIL B TR', owner: 'APML', customerName: 'Honda Cars',
-      statusDate: '23 Mar 26, 08:30 AM',
-      gpsProvider: 'Trimble', gpsStatus: 'Offline',
-      gpsDateTime: '23 Mar 26, 08:30 AM', receivedDateTime: '23 Mar 26, 08:30 AM',
-      lastLocationTime: '23 Mar 26, 08:30 AM',
-      address: 'Belapur CBD, Navi Mumbai, Maharashtra',
-      driver: 'SURESH BABU', driverMobile: '9989012345',
-      tripStatus: 'NA', lastUpdate: '20 Mar 2026 10:09',
-      stoppedSince: '00 hrs:52 min'
-    },
-    {
-      id: '20', vehicleNo: 'MH18IJ2345', status: 'Running',
-      lat: 18.9610, lng: 72.8295, speed: 44, ignition: true, heading: 0,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-MKT', container: '',
-      fleet: 'MSIL D', owner: 'Vendor', customerName: 'Tata Motors',
-      statusDate: '23 Mar 26, 10:33 AM',
-      gpsProvider: 'Intellitrack', gpsStatus: 'Active',
-      gpsDateTime: '23 Mar 26, 10:33 AM', receivedDateTime: '23 Mar 26, 10:33 AM',
-      lastLocationTime: '23 Mar 26, 10:33 AM',
-      address: 'Mahalaxmi Race Course, Mumbai, Maharashtra',
-      driver: 'DILIP SHAH', driverMobile: '9990123456',
-      tripStatus: 'In Transit', lastUpdate: '20 Mar 2026 10:33', totalDistance: 134.2
     }
   ];
-
-  getVehicles(): Observable<Vehicle[]> {
-    return of(this.MOCK_VEHICLES).pipe(delay(200));
-  }
-
-  getFilteredVehicles(filter: Partial<TrackingFilter>): Observable<Vehicle[]> {
-    const result = this.MOCK_VEHICLES.filter(v => {
-      if (filter.vehicleNo && !v.vehicleNo.toLowerCase().includes(filter.vehicleNo.toLowerCase())) return false;
-      if (filter.customerName && filter.customerName !== 'All' && v.customerName !== filter.customerName) return false;
-      if (filter.owner && filter.owner !== 'All' && v.owner !== filter.owner) return false;
-      if (filter.gpsProvider && filter.gpsProvider !== 'All' && v.gpsProvider !== filter.gpsProvider) return false;
-      if (filter.runningStatus && filter.runningStatus !== 'All' && v.status !== filter.runningStatus) return false;
-      if (filter.segment && filter.segment !== 'All' && v.segment !== filter.segment) return false;
-      if (filter.fleet && filter.fleet !== 'All' && v.fleet !== filter.fleet) return false;
-      return true;
-    });
-    return of(result).pipe(delay(200));
-  }
-
-  getVehicleSummary(): Observable<VehicleSummary> {
-    const all = this.MOCK_VEHICLES;
-    return of({
-      totalVehicles: all.length,
-      withGps: all.filter(v => v.gpsStatus !== 'No GPS').length,
-      withoutGps: all.filter(v => v.gpsStatus === 'No GPS').length,
-      running: all.filter(v => v.status === 'Running').length,
-      stopped: all.filter(v => v.status === 'Stopped').length,
-      offline: all.filter(v => v.status === 'Offline').length,
-      onMaintenance: all.filter(v => v.status === 'Maintenance').length
-    }).pipe(delay(100));
-  }
-
-  getDropdownOptions(): Observable<{
-    customers: string[]; owners: string[];
-    gpsProviders: string[]; segments: string[]; fleets: string[];
-  }> {
-    const all = this.MOCK_VEHICLES;
-    const uniq = (arr: string[]) => ['All', ...Array.from(new Set(arr)).filter(Boolean)];
-    return of({
-      customers: uniq(all.map(v => v.customerName)),
-      owners: uniq(all.map(v => v.owner)),
-      gpsProviders: uniq(all.map(v => v.gpsProvider)),
-      segments: uniq(all.map(v => v.segment)),
-      fleets: uniq(all.map(v => v.fleet))
-    });
-  }
-
-  getVehicleById(id: string): Observable<Vehicle | undefined> {
-    return of(this.MOCK_VEHICLES.find(v => v.id === id));
-  }
-
-  getPlaybackData(vehicleId: string, startDate: Date, endDate: Date): Observable<PlaybackSession> {
-    const vehicle = this.MOCK_VEHICLES.find(v => v.id === vehicleId);
-    const points = this.generateMockRoutePoints(vehicle?.lat ?? 19.0260, vehicle?.lng ?? 72.8957);
-    return of({
-      vehicleId, vehicleNo: vehicle?.vehicleNo ?? '',
-      startDate, endDate, points,
-      runningTime: '3h 18m', totalDistance: 113.9,
-      stoppedTime: '20h 41m', events: this.getMockEvents()
-    }).pipe(delay(600));
-  }
 
   private generateMockRoutePoints(startLat: number, startLng: number): TrackPoint[] {
     const points: TrackPoint[] = [];

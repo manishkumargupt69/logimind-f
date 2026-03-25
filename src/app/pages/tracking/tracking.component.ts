@@ -208,6 +208,20 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  refreshTrackingData(): void {
+    this.trackingService.getTrackingData(true).subscribe({
+      next: (res) => {
+        this.loadVehicles();
+        this.loadSummary();
+        this.loadDropdownOptions();
+      },
+      error: (err) => {
+        console.error('Error:', err);
+      }
+    });
+
+  }
+
   // ─── Data loaders ──────────────────────────────────────────────────────────
 
   loadVehicles(): void {
@@ -288,6 +302,11 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.filter.update(f => ({ ...f, runningStatus: 'All', vehicleStatus: 'All' }));
     }
     this.refreshMapMarkers();
+  }
+
+
+  downloadTrackingData(): void {
+    
   }
 
   // ─── UI handlers ───────────────────────────────────────────────────────────

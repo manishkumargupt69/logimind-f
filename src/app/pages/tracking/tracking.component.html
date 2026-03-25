@@ -33,13 +33,13 @@
           placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
       </div>
       <div class="trk-filter-field">
-        <label class="trk-filter-lbl">Running Status</label>
+        <label class="trk-filter-lbl">Vehicle Status</label>
         <p-dropdown [options]="ddRunningStatus" [ngModel]="filter().runningStatus"
           (ngModelChange)="onFilterFieldUpdate('runningStatus', $event)"
           placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
       </div>
       <div class="trk-filter-field">
-        <label class="trk-filter-lbl">Vehicle Status</label>
+        <label class="trk-filter-lbl">GPS Status</label>
         <p-dropdown [options]="ddVehicleStatus" [ngModel]="filter().vehicleStatus"
           (ngModelChange)="onFilterFieldUpdate('vehicleStatus', $event)"
           placeholder="All" styleClass="trk-filter-dd" appendTo="body" />
@@ -164,12 +164,20 @@
             [label]="isLive() ? 'Live' : 'Paused'"
             [class]="isLive() ? 'p-button-success p-button-sm trk-live-btn trk-live-btn--on' : 'p-button-secondary p-button-sm trk-live-btn'"
             (click)="onToggleLive()"></button>
+         <button pButton 
+                  type="button" 
+                  icon="pi pi-refresh"
+                  class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                  pTooltip="Refresh" 
+                  tooltipPosition="bottom" 
+                  (click)="refreshTrackingData()">
+          </button>   
           <button pButton type="button" icon="pi pi-expand"
             class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
             pTooltip="Fit All" tooltipPosition="bottom" (click)="onFitAll()"></button>
           <button pButton type="button" icon="pi pi-download"
             class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
-            pTooltip="Export" tooltipPosition="bottom"></button>
+            pTooltip="Export" (click)="downloadTrackingData()" tooltipPosition="bottom"></button>
         </div>
       </div>
 
