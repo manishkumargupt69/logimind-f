@@ -167,7 +167,7 @@
             <span class="bid-info-item__label">Interested</span>
             <div class="bid-interest-checkbox-row" style="margin-top: 4px;">
               <p-checkbox formControlName="interested" [binary]="true" inputId="bidInterested"
-                [disabled]="showlastResponseDateError()" (onChange)="onInterestedChange($event.checked)">
+                [disabled]="showlastResponseDateError()" [readonly]="showlastResponseDateError()" (onChange)="onInterestedChange($event.checked)">
               </p-checkbox>
               <label for="bidInterested" class="bid-interest-checkbox-label">Interested</label>
             </div>
