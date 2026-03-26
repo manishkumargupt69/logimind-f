@@ -44,6 +44,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly trackingService = inject(TrackingService);
   private readonly mapService = inject(TrackingMapService);
   private readonly destroy$ = new Subject<void>();
+  private hasCenteredOnce = false;
 
   // ─── State signals ─────────────────────────────────────────────────────────
 
@@ -227,7 +228,17 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   loadVehicles(): void {
     this.isLoading.set(true);
     this.trackingService.getVehicles().pipe(takeUntil(this.destroy$)).subscribe({
-      next: v => { this.allVehicles.set(v); this.isLoading.set(false); setTimeout(() => this.refreshMapMarkers(), 100); },
+      next: v => {
+        this.allVehicles.set(v);
+        this.isLoading.set(false);
+        setTimeout(() => {
+          this.refreshMapMarkers();
+          if (!this.hasCenteredOnce) {
+            this.mapService.fitAllVehicles({ fallbackToIndia: true });
+            this.hasCenteredOnce = true;
+          }
+        }, 100);
+      },
       error: () => this.isLoading.set(false)
     });
   }
@@ -320,7 +331,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedVehicle.set(null);
     this.activeFilter.set('All');
     this.filter.update(f => ({ ...f, vehicleStatus: 'All', runningStatus: 'All' }));
-    this.mapService.fitAllVehicles();
+    this.mapService.fitAllVehicles({ fallbackToIndia: true });
   }
 
   onToggleLive(): void { this.isLive.update(v => !v); }
