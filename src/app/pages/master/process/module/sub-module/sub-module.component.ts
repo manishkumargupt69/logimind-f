@@ -15,214 +15,163 @@ import { NavigationDataService } from '@/shared/services/navigation-data.service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { ProcessService } from '../../process.service';
+import { MODULE_ENDPOINTS, COMPONENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-sub-module',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, UiLabelPipe],
+  imports: [
+    CommonModule,
+    DialogModule,
+    DropdownModule,
+    TableModule,
+    ButtonModule,
+    InputTextModule,
+    FormsModule,
+    ConfirmDialogModule,
+    UiLabelPipe
+  ],
   templateUrl: './sub-module.component.html',
   styleUrl: './sub-module.component.scss'
 })
 export class SubModuleComponent implements OnInit {
+
   public isEditMode = false;
   viewOnly = false;
 
-  private commonFunctionService = inject(CommonFunctionService);
-  endpoints = {
-    searchModule: 'module/search-module',
-    quickCode: 'quick/search-generalCode'
-  };
-
-  onModuleDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.searchModule;
-    const filterKey = 'nameCode';
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      filterKey,
-      { sortBy: 'nameCode', sortOrder: 'asc', include: { moduleName: true } }
-    ).subscribe((response: any) => {
-      this.optionsMap['moduleId'] = (response?.data?.data || []).map((e: any) => ({
-        id: e.id,
-        moduleName: e.moduleName?.moduleName || e.moduleName,
-        nameCode: e.nameCode
-      }));
-    });
-  }
-
-  onSubModuleDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.quickCode;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'Sub-Module' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((response: any) => {
-      this.subModuleOptions = response?.data?.data || [];
-    });
-  }
-
-  isMobile = false;
-  showDeleteDialog: boolean = false;
-  deleteTarget: any = null;
-
-  confirmDeleteSubModuleRow(sub: any): void {
-    this.deleteTarget = sub;
-    this.showDeleteDialog = true;
-  }
-
-  handleDeleteConfirmed(): void {
-    if (this.deleteTarget) {
-      this.deleteSubModuleRow(this.deleteTarget);
-      this.showDeleteDialog = false;
-      this.deleteTarget = null;
-    }
-  }
-
-  handleDeleteCancelled(): void {
-    this.showDeleteDialog = false;
-    this.deleteTarget = null;
-  }
-
-  mainFormErrorMessage: string = '';
+  private http = inject(HttpClient);
   private router = inject(Router);
-  private navigationDataService = inject(NavigationDataService);
-
-  errorMessage: string = '';
   private utilityService = inject(UtilityService);
   private uiLabelPipe = inject(UiLabelPipe);
-  selectedSubModules: any[] = [];
-  subModuleOptions: any[] = [];
+  private navigationDataService = inject(NavigationDataService);
   private processService = inject(ProcessService);
+  private commonFunctionService = inject(CommonFunctionService);
 
-  // Helper to get sub module name from id
-  getSubModuleName(id: string): string {
-    const found = this.subModuleOptions.find(opt => opt.id === id);
-    return found ? found.codeValue : '';
-  }
+  endpoints = {
+    searchModule: MODULE_ENDPOINTS['GET_ALL'],
+    menuMaster: COMPONENT_ENDPOINTS['GET_ALL']
+  };
 
-  editingSubService: any = null;
-  private http = inject(HttpClient);
+  optionsMap: any = { moduleId: [] };
 
-  // fields: any[] = [
-  //   { name: 'moduleId', label: 'Module', config: { type: 'select', validations: { required: true }, optionLabel: 'moduleName', optionValue: 'id' }, placeholder: 'Select module' },
-  //   {
-  //     name: 'subModules',
-  //     label: 'Sub Modules',
-  //     config: {
-  //       type: 'tabular',
-  //       tabular: {
-  //         columns: [
-  //           { name: 'subModuleName', label: 'Sub Module Name', type: 'text', placeholder: 'Enter sub module name', validations: { required: true } },
-  //           { name: 'description', label: 'Description', type: 'text', placeholder: 'Enter description' }
-  //         ]
-  //       }
-  //     }
-  //   }
-  // ];
-
-  optionsMap: { [key: string]: any[] } = {
-    moduleId: [],
+  model: any = {
+    moduleId: '',
     subModules: []
   };
-  model: any = { moduleId: '', subModules: [], description: '' };
+
+  selectedSubModules: any[] = [];
+  subModuleOptions: any[] = [];
+
   loading = true;
-  editingRow: any = null;
+  isMobile = false;
+
+  showDeleteDialog = false;
+  deleteTarget: any = null;
   showAddModuleDialog = false;
-  quickCodeOptions: any[] = [];
-  selectedQuickCode: any = null;
-  newServiceDescription: string = '';
+
+  editingSubService: any = null;
 
   ngOnInit(): void {
-    // Detect viewOnly mode from navigation state
+
     const nav = window.history.state;
-    if (nav && nav.viewOnly) {
-      this.viewOnly = true;
-    }
-    // Prefill form if data is passed via router state
-    const formData = this.navigationDataService.getData() || nav?.row?.SubModule?.[0] || { moduleId: nav?.row?.id };
+
+    if (nav?.viewOnly) this.viewOnly = true;
+
+    const formData =
+      this.navigationDataService.getData() ||
+      nav?.row?.SubModule?.[0] ||
+      { moduleId: nav?.row?.id };
+
     if (formData) {
       this.model = { ...this.model, ...formData };
-      // Set the dropdown selection if moduleId is present
+
       if (formData.moduleId) {
-        this.model.moduleId = formData.moduleId;
         this.isEditMode = true;
-        this.fetchAndPatchSubModules(this.model.moduleId);
-      }
-      // If subModules is present in formData, use it (legacy)
-      if (formData.subModules) {
-        this.selectedSubModules = formData.subModules.map((s: any) => ({ ...s }));
       }
     }
+
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
+
     this.loadModuleOptions();
-    if (!this.model.subModules || this.model.subModules.length === 0) {
-      this.model.subModules = [this.getEmptySubModuleRow()];
-    }
+  }
+
+  loadModuleOptions() {
+    const url = environment.baseUrl + this.endpoints.searchModule;
+
+    const payload = {
+      include: { moduleName: true },
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+
+    this.http.post(url, payload).subscribe((res: any) => {
+
+      this.optionsMap['moduleId'] = (res?.data?.data || []).map((e: any) => ({
+        id: e.id,
+        moduleName: e.moduleName,
+        nameCode: e.nameCode
+      }));
+
+      this.loading = false;
+
+      if (this.model.moduleId) {
+        this.fetchAndPatchSubModules(this.model.moduleId);
+      }
+    });
   }
 
   fetchAndPatchSubModules(moduleId: string) {
     if (!moduleId) return;
-    // Always load all sub module options first
-    const quickCodePayload = {
-      filters: { codeType: 'Sub-Module' },
-      sortBy: 'codeValue',
+
+    // Step 1: Load dropdown options
+    const optionsPayload = {
+      filters: { componentType: 'Sub-Module' },
+      sortBy: 'componentName',
       sortOrder: 'asc'
     };
-    this.http.post(environment.baseUrl + this.endpoints.quickCode, quickCodePayload).subscribe((quickCodeRes: any) => {
-      this.subModuleOptions = quickCodeRes?.data?.data || [];
-      // Now fetch selected sub modules for this module
-      const payload = {
-        filters: { moduleId },
-        include: { subModule: { select: { codeValue: true } } }
-      };
-      this.processService.getSubModule(payload).subscribe((response: any) => {
-        const subModules = response?.data?.data || [];
-        this.selectedSubModules = subModules.map((s: any) => ({
-          id: s.id,
-          subModuleId: s.subModuleId,
-          description: s.description || '',
-          editing: false
-        }));
+    this.http.post(environment.baseUrl + this.endpoints.menuMaster, optionsPayload).subscribe((menuRes: any) => {
+        this.subModuleOptions = menuRes?.data?.data || [];
+        const payload = { filters: { moduleId } };
+        this.processService.getSubModule(payload).subscribe((res: any) => {
+          const data = res?.data?.data || [];
+          this.selectedSubModules = data.map((s: any) => ({
+            id: s.id,
+            subModuleId: s.subModuleId,
+            description: s.description || '',
+            editing: false
+          }));
+        });
       });
-    });
-  }
-
-  checkMobile() {
-    this.isMobile = window.innerWidth <= 768;
-  }
-
-  loadModuleOptions() {
-    // Use real API base URL from environment
-    const url = environment.baseUrl + this.endpoints.searchModule;
-    const payload = { include: { moduleName: true }, sortBy: 'nameCode', sortOrder: 'asc' };
-    this.http.post(url, payload).subscribe((response: any) => {
-      this.optionsMap['moduleId'] = (response?.data?.data || []).map((e: any) => ({
-        id: e.id,
-        moduleName: e.moduleName?.moduleName || e.moduleName,
-        nameCode: e.nameCode
-      }));
-      this.loading = false;
-      // After loading options, if moduleId is set, load sub modules
-      if (this.model.moduleId) {
-        this.onModuleChange();
-      }
-    });
   }
 
   onModuleChange() {
-    // Find selected module
-    const selected = this.optionsMap['moduleId'].find((e: any) => e.id === this.model.moduleId);
-    // Clear existing sub modules when changing module
     this.selectedSubModules = [];
     this.editingSubService = null;
   }
 
+  loadSubModuleOptions() {
+    if (!this.model.moduleId) {
+      this.subModuleOptions = [];
+      return;
+    }
+
+    const selected = this.optionsMap['moduleId'].find((e: any) => e.id === this.model.moduleId);
+    const payload = {
+      filters: {
+        componentType: 'Sub-Module',
+        moduleName: selected?.moduleName?.moduleName || ''
+      },
+      sortBy: 'componentName',
+      sortOrder: 'asc'
+    };
+
+    this.http.post(environment.baseUrl + this.endpoints.menuMaster, payload).subscribe((res: any) => {
+        this.subModuleOptions = res?.data?.data || [];
+      });
+  }
+
   addNewSubModuleRow() {
-    // Validation: Only add new row if previous row is filled
     if (this.selectedSubModules.length > 0) {
       const last = this.selectedSubModules[this.selectedSubModules.length - 1];
       if (!last.subModuleId) {
@@ -232,8 +181,9 @@ export class SubModuleComponent implements OnInit {
         return;
       }
     }
-    this.selectedSubModules.push({ subModuleId: '', description: '', editing: true });
-    this.editingSubService = this.selectedSubModules[this.selectedSubModules.length - 1];
+    const row = { subModuleId: '', description: '', editing: true };
+    this.selectedSubModules.push(row);
+    this.editingSubService = row;
     this.loadSubModuleOptions();
   }
 
@@ -257,110 +207,111 @@ export class SubModuleComponent implements OnInit {
       );
       return;
     }
-    if (!sub.id) {
-      const payload = {
-        moduleId: this.model.moduleId,
-        subModuleId: sub.subModuleId,
-        description: sub.description || ''
-      };
-      this.processService.addSubModule(payload).subscribe((response: any) => {
-        if (response?.data?.id) {
-          sub.id = response.data.id;
-        }
-        sub.editing = false;
-        this.editingSubService = null;
-        this.utilityService.openSnackBar(response?.message);
-      });
-    } else {
-      const payload = {
-        moduleId: this.model.moduleId,
-        subModuleId: sub.subModuleId,
-        description: sub.description || ''
-      };
-      this.processService.updateSubModule(sub.id, payload).subscribe((response: any) => {
-        sub.editing = false;
-        this.editingSubService = null;
-        this.utilityService.openSnackBar(response?.message);
-      });
-    }
-  }
+    const payload = {
+      moduleId: this.model.moduleId,
+      subModuleId: sub.subModuleId,
+      description: sub.description || ''
+    };
 
-  cancelSubModuleEdit(sub: any) {
     if (!sub.id) {
-      this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
+      this.processService.addSubModule(payload).subscribe((res: any) => {
+        sub.id = res?.data?.id;
+        sub.editing = false;
+        this.editingSubService = null;
+        this.utilityService.openSnackBar(res?.message);
+      });
     } else {
-      sub.editing = false;
-    }
-    this.editingSubService = null;
-    if (this.model?.subModules) {
-      this.model.subModules = this.model.subModules.filter((s: any) => s !== sub || s.id);
+      this.processService.updateSubModule(sub.id, payload).subscribe((res: any) => {
+        sub.editing = false;
+        this.editingSubService = null;
+        this.utilityService.openSnackBar(res?.message);
+      });
     }
   }
 
   deleteSubModuleRow(sub: any) {
     if (sub.id) {
-      this.processService.deleteSubModule([sub.id]).subscribe((response: any) => {
+      this.processService.deleteSubModule([sub.id]).subscribe((res: any) => {
         this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.openSnackBar(res?.message);
       });
     } else {
       this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
-      this.utilityService.openSnackBar('Sub module deleted successfully');
     }
   }
 
-  loadSubModuleOptions() {
-    const payload = {
-      filters: { codeType: 'Sub-Module' },
-      sortBy: 'codeValue',
+  confirmDeleteSubModuleRow(sub: any) {
+    this.deleteTarget = sub;
+    this.showDeleteDialog = true;
+  }
+
+  handleDeleteConfirmed() {
+    if (this.deleteTarget) {
+      this.deleteSubModuleRow(this.deleteTarget);
+      this.deleteTarget = null;
+      this.showDeleteDialog = false;
+    }
+  }
+
+  handleDeleteCancelled() {
+    this.deleteTarget = null;
+    this.showDeleteDialog = false;
+  }
+
+  checkMobile() {
+    this.isMobile = window.innerWidth <= 768;
+  }
+
+  getSubModuleName(id: string): string {
+    const found = this.subModuleOptions.find(x => x.id === id);
+    return found ? found.componentName : '';
+  }
+
+onModuleDropdownTypeahead(event: any) {
+  const searchTerm = event?.filter ?? '';
+  const endpoint = environment.baseUrl + this.endpoints.searchModule;
+
+  this.commonFunctionService
+    .typeaheadDropdown(endpoint, searchTerm, 'nameCode', {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: { moduleName: true }
+    })
+    .subscribe((res: any) => {
+      this.optionsMap['moduleId'] = (res?.data?.data || []).map((e: any) => ({
+        id: e.id,
+        moduleName: e.moduleName,
+        nameCode: e.nameCode
+      }));
+    });
+}
+
+onSubModuleDropdownTypeahead(event: any) {
+  const searchTerm = event?.filter ?? '';
+  const endpoint = environment.baseUrl + this.endpoints.menuMaster;
+  const selected = this.optionsMap['moduleId'].find((e: any) => e.id === this.model.moduleId);
+  this.commonFunctionService
+    .typeaheadDropdown(endpoint, searchTerm, 'componentName', {
+      filters: { componentType: 'Sub-Module', moduleName: selected?.moduleName?.moduleName || '' },
+      sortBy: 'componentName',
       sortOrder: 'asc'
-    };
-    this.http.post(environment.baseUrl + this.endpoints.quickCode, payload).subscribe((response: any) => {
-      this.subModuleOptions = response?.data?.data || [];
+    })
+    .subscribe((res: any) => {
+      this.subModuleOptions = res?.data?.data || [];
     });
+}
+
+openAddModuleDialog() {
+  this.showAddModuleDialog = true;
+}
+
+cancelSubModuleEdit(sub: any) {
+  if (!sub.id) {
+    this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
+  } else {
+    sub.editing = false;
   }
 
-  getEmptySubModuleRow(): any {
-    return { subModuleName: '', description: '', editing: true };
-  }
-
-  addSubModule() {
-    this.model.subModules.push(this.getEmptySubModuleRow());
-    this.editingRow = this.model.subModules[this.model.subModules.length - 1];
-  }
-
-  editSubModule(row: any) {
-    row.editing = true;
-    this.editingRow = row;
-  }
-
-  saveSubModule(row: any) {
-    row.editing = false;
-    this.editingRow = null;
-  }
-
-  deleteSubModule(row: any) {
-    this.model.subModules = this.model.subModules.filter((s: any) => s !== row);
-  }
-
-  openAddModuleDialog() {
-    this.showAddModuleDialog = true;
-    this.loadQuickCodeOptions();
-  }
-
-  closeAddModuleDialog() {
-    this.showAddModuleDialog = false;
-    this.errorMessage = '';
-    this.selectedQuickCode = null;
-    this.newServiceDescription = '';
-  }
-
-  loadQuickCodeOptions() {
-    const url = environment.baseUrl + this.endpoints.quickCode;
-    const payload = { filters: { codeType: 'Sub-Module' }, sortBy: 'codeValue', sortOrder: 'asc' };
-    this.http.post(url, payload).subscribe((response: any) => {
-      this.quickCodeOptions = response?.data?.data || [];
-    });
-  }
-
+  this.editingSubService = null;
+}
 }

@@ -12,11 +12,6 @@
 
 <p-dialog [(visible)]="showPoDialog" [modal]="true" [styleClass]="'po-dialog'" [maximizable]="true">
   <div class="po-dialog-content">
-    <div class="po-header-bar">
-      <i class="pi pi-shopping-cart po-header-icon"></i>
-      <span class="po-header-title">Create Purchase Order</span>
-    </div>
-
     <div class="po-rfq-info">
       <div class="po-rfq-info-item"><span class="po-rfq-label">RFQ No:</span> <span class="po-rfq-value">{{selectedRfq?.rfqNumber}}</span></div>
       <div class="po-rfq-info-item"><span class="po-rfq-label">Department:</span> <span class="po-rfq-value">{{selectedRfq?.department?.nameCode}}</span></div>
