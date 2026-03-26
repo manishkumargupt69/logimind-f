@@ -45,6 +45,12 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly mapService = inject(TrackingMapService);
   private readonly destroy$ = new Subject<void>();
   private hasCenteredOnce = false;
+  private readonly excelBorder = {
+    top: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
+    left: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
+    bottom: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
+    right: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } }
+  };
 
   // ─── State signals ─────────────────────────────────────────────────────────
 
@@ -317,7 +323,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   downloadTrackingData(): void {
-
+    void this.exportTrackingData();
   }
 
   // ─── UI handlers ───────────────────────────────────────────────────────────
@@ -414,4 +420,194 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   trackByVehicleId(_i: number, v: Vehicle): string { return v.id; }
+
+  private async exportTrackingData(): Promise<void> {
+    const ExcelJS = await import('exceljs');
+    const vehicles = this.filteredVehicles();
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Tracking Report', {
+      views: [{ state: 'frozen', ySplit: 4 }]
+    });
+
+    const headers = [
+      'Vehicle No',
+      'Status',
+      'GPS Status',
+      'Customer',
+      'Owner',
+      'Segment',
+      'Fleet',
+      'Vehicle Type',
+      'GPS Provider',
+      'Driver',
+      'Driver Mobile',
+      'Speed',
+      'Ignition',
+      'Trip Status',
+      'Address',
+      'POI',
+      'Last Update',
+      'GPS Date Time',
+      'Received Date Time',
+      'Status Date',
+      'Latitude',
+      'Longitude',
+      'Total Distance',
+      'Running Time',
+      'Stopped Time'
+    ];
+
+    sheet.mergeCells('A1:Y1');
+    sheet.getCell('A1').value = 'Tracking Report';
+    sheet.getCell('A1').font = { size: 16, bold: true, color: { argb: 'FF0F172A' } };
+    sheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+    sheet.getCell('A1').fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFE2E8F0' }
+    };
+    sheet.getRow(1).height = 26;
+
+    sheet.mergeCells('A2:Y2');
+    sheet.getCell('A2').value = `Generated On: ${this.formatExportDate(new Date())}`;
+    sheet.getCell('A2').font = { italic: true, color: { argb: 'FF475569' } };
+    sheet.getCell('A2').alignment = { horizontal: 'left', vertical: 'middle' };
+
+    sheet.mergeCells('A3:Y3');
+    sheet.getCell('A3').value = this.getExportFilterSummary(vehicles.length);
+    sheet.getCell('A3').font = { size: 11, color: { argb: 'FF334155' } };
+    sheet.getCell('A3').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+    sheet.getRow(3).height = 22;
+
+    const headerRow = sheet.addRow(headers);
+    headerRow.height = 24;
+    headerRow.eachCell(cell => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF1D4ED8' }
+      };
+      cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      cell.border = this.excelBorder;
+    });
+
+    vehicles.forEach(vehicle => {
+      const row = sheet.addRow([
+        vehicle.vehicleNo,
+        vehicle.status,
+        vehicle.gpsStatus,
+        vehicle.customerName,
+        vehicle.owner,
+        vehicle.segment,
+        vehicle.fleet,
+        vehicle.vehicleType,
+        vehicle.gpsProvider,
+        vehicle.driver,
+        vehicle.driverMobile,
+        vehicle.speed,
+        vehicle.ignition ? 'On' : 'Off',
+        vehicle.tripStatus,
+        vehicle.address,
+        vehicle.poi ?? '',
+        this.formatExportDate(vehicle.lastUpdate),
+        this.formatExportDate(vehicle.gpsDateTime),
+        this.formatExportDate(vehicle.receivedDateTime),
+        this.formatExportDate(vehicle.statusDate),
+        vehicle.lat,
+        vehicle.lng,
+        vehicle.totalDistance ?? '',
+        vehicle.runningTime ?? '',
+        vehicle.stoppedTime ?? ''
+      ]);
+
+      row.height = 22;
+      row.eachCell((cell, colNumber) => {
+        cell.border = this.excelBorder;
+        cell.alignment = this.getExportAlignment(colNumber);
+        if (row.number % 2 === 1) {
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFF8FAFC' }
+          };
+        }
+      });
+    });
+
+    if (vehicles.length === 0) {
+      const emptyRow = sheet.addRow(['No tracking data found for the current filters.']);
+      sheet.mergeCells(`A${emptyRow.number}:Y${emptyRow.number}`);
+      emptyRow.height = 24;
+      emptyRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+      emptyRow.getCell(1).font = { italic: true, color: { argb: 'FF64748B' } };
+      emptyRow.getCell(1).border = this.excelBorder;
+    }
+
+    sheet.columns = [
+      { width: 16 }, { width: 14 }, { width: 14 }, { width: 20 }, { width: 18 },
+      { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 18 },
+      { width: 16 }, { width: 10 }, { width: 10 }, { width: 16 }, { width: 36 },
+      { width: 18 }, { width: 20 }, { width: 20 }, { width: 20 }, { width: 20 },
+      { width: 12 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 14 }
+    ];
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob(
+      [buffer],
+      { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+    );
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `tracking-report-${this.getExportFileStamp()}.xlsx`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 500);
+  }
+
+  private getExportFilterSummary(recordCount: number): string {
+    const f = this.filter();
+    const appliedFilters = [
+      `Tab: ${this.activeFilter()}`,
+      f.vehicleNo ? `Vehicle No: ${f.vehicleNo}` : '',
+      f.customerName !== 'All' ? `Customer: ${f.customerName}` : '',
+      f.owner !== 'All' ? `Owner: ${f.owner}` : '',
+      f.gpsProvider !== 'All' ? `GPS Provider: ${f.gpsProvider}` : '',
+      f.runningStatus !== 'All' ? `Running Status: ${f.runningStatus}` : '',
+      f.vehicleStatus !== 'All' ? `Vehicle Status: ${f.vehicleStatus}` : '',
+      f.segment !== 'All' ? `Segment: ${f.segment}` : '',
+      f.fleet !== 'All' ? `Fleet: ${f.fleet}` : '',
+      f.startDate ? `Start Date: ${this.formatExportDate(f.startDate)}` : '',
+      f.endDate ? `End Date: ${this.formatExportDate(f.endDate)}` : '',
+      `Records: ${recordCount}`
+    ].filter(Boolean);
+
+    return `Applied Filters: ${appliedFilters.join(' | ')}`;
+  }
+
+  private getExportAlignment(colNumber: number) {
+    if ([12, 21, 22, 23].includes(colNumber)) {
+      return { horizontal: 'right' as const, vertical: 'middle' as const };
+    }
+    if ([2, 3, 12, 13].includes(colNumber)) {
+      return { horizontal: 'center' as const, vertical: 'middle' as const };
+    }
+    return { horizontal: 'left' as const, vertical: 'middle' as const, wrapText: true };
+  }
+
+  private formatExportDate(value: string | Date | null | undefined): string {
+    if (!value) return '';
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return typeof value === 'string' ? value : '';
+    }
+
+    const pad = (num: number) => num.toString().padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  private getExportFileStamp(): string {
+    const now = new Date();
+    const pad = (num: number) => num.toString().padStart(2, '0');
+    return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+  }
 }
