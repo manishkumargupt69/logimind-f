@@ -1,10 +1,9 @@
 import { environment } from 'src/environment/environment';
 
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
-import { Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
 import { CommonModule, JsonPipe, NgClass, NgIf } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -38,6 +37,9 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 })
 
 export class RoleComponentMapComponent implements OnInit {
+  @Input() embedMode: boolean = false;
+  @Output() payloadSelected = new EventEmitter<any>();
+  @Output() cancel = new EventEmitter<void>();
   endpoints = {
     quickRole: 'role/search-role',
   };
@@ -95,6 +97,11 @@ export class RoleComponentMapComponent implements OnInit {
         ...r,
         displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
       }));
+
+      if (this.embedMode && this.roleOptions.length) {
+        const firstRoleId = this.roleOptions[0].id;
+        this.form.get('mapcontrole')?.setValue(firstRoleId);
+      }
     });
   }
 
@@ -409,6 +416,21 @@ export class RoleComponentMapComponent implements OnInit {
       components
     };
 
+    if (!payload.roleId) {
+      this.utilityService.openSnackBar('Please select a role.');
+      return;
+    }
+
+    if (!components.length) {
+      this.utilityService.openSnackBar('Select at least one menu item.');
+      return;
+    }
+
+    if (this.embedMode) {
+      this.payloadSelected.emit(payload);
+      return;
+    }
+
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
       this.utilityService.openSnackBar(res?.message);
@@ -416,5 +438,9 @@ export class RoleComponentMapComponent implements OnInit {
     });
   }
 
-
+  onCancel(): void {
+    if (this.embedMode) {
+      this.cancel.emit();
+    }
+  }
 }

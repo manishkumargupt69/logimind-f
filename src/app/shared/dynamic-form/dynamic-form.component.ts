@@ -31,6 +31,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
 import { UiLabelPipe } from '../pipe/ui-label.pipe';
+import { RoleComponentMapComponent } from '@/pages/master/client/role-component-map/role-component-map.component';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -118,7 +119,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules
+    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleComponentMapComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
@@ -135,6 +136,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
   filterStates: Record<string, WritableSignal<boolean>> = {};
+  showRoleDialog = true;
+  clientRolePayload: any = null;
 
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
@@ -1548,9 +1551,14 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.form.markAllAsTouched();
       return;
     }
-
-
+    if (this.master === 'client' && !this.clientRolePayload) {
+      this.isSubmitting = false;
+      this.showRoleDialog = true;
+      return;
+    }
     this.isSubmitting = true;
+
+
     const rawMainFormValue = this.form.getRawValue();
     this.form.disable();
 
@@ -1746,6 +1754,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           finalPayload[fieldName] = [];
         }
       });
+    }
+
+    if (this.master === 'client' && this.clientRolePayload) {
+      finalPayload.components = this.clientRolePayload.components;
     }
 
     // Process multiselect fields in the final payload
@@ -4978,6 +4990,19 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.form && this.form.get('totalAmount')) {
       this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
     }
+  }
+
+  onRoleDialogConfirm(payload: any): void {
+    this.clientRolePayload = payload;
+    this.showRoleDialog = false;
+    this.isSubmitting = false;
+    this.onSubmit();
+  }
+
+  onRoleDialogCancel(): void {
+    this.showRoleDialog = false;
+    this.isSubmitting = false;
+    this.form?.enable();
   }
 
   // private setPrDetailsData(rows: any[]) {
