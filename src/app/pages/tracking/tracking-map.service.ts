@@ -30,6 +30,10 @@ export class TrackingMapService {
   private onMarkerClickCb?: (vehicle: Vehicle) => void;
   private onPlaybackProgressCb?: (data: PlaybackProgress) => void;
   private onPlaybackEndCb?: () => void;
+  private readonly INDIA_BOUNDS = L.latLngBounds(
+    [6.5546, 68.1114],
+    [35.6745, 97.3956]
+  );
 
   private readonly TILE_LAYERS = {
     map: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -44,8 +48,8 @@ export class TrackingMapService {
     if (this.map) { this.map.remove(); }
 
     this.map = L.map(containerId, {
-      center: [19.0760, 72.8777],
-      zoom: 11,
+      center: [22.5, 79],
+      zoom: 5,
       zoomControl: true,
       attributionControl: false
     });
@@ -56,6 +60,7 @@ export class TrackingMapService {
 
     L.control.attribution({ position: 'bottomright', prefix: false }).addTo(this.map);
     this.initClusterGroup();
+    this.fitIndia();
   }
 
   private initClusterGroup(): void {
@@ -115,10 +120,21 @@ export class TrackingMapService {
     }, 1300);
   }
 
-  fitAllVehicles(): void {
-    if (!this.map || this.markers.size === 0) return;
-    const latlngs = Array.from(this.markers.values()).map(m => m.getLatLng());
-    this.map.fitBounds(L.latLngBounds(latlngs), { padding: [50, 50], maxZoom: 14 });
+  fitAllVehicles(options: { fallbackToIndia?: boolean } = {}): void {
+    if (!this.map) return;
+    if (this.markers.size > 0) {
+      const latlngs = Array.from(this.markers.values()).map(m => m.getLatLng());
+      this.map.fitBounds(L.latLngBounds(latlngs), { padding: [50, 50], maxZoom: 14 });
+      return;
+    }
+    if (options.fallbackToIndia) {
+      this.fitIndia();
+    }
+  }
+
+  fitIndia(): void {
+    if (!this.map) return;
+    this.map.fitBounds(this.INDIA_BOUNDS, { padding: [50, 50], maxZoom: 6 });
   }
 
   // ─── Map Type ─────────────────────────────────────────────────────────────
