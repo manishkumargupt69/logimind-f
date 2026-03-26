@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-tripsheet',
@@ -29,7 +30,8 @@ export class TripsheetComponent {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -129,6 +131,7 @@ export class TripsheetComponent {
       // }
     });
   }
+  
   viewData(row: any) {
     if (!row) {
       this.orgService.getTripsheet(this.buildPayload()).subscribe(response => {
@@ -149,12 +152,16 @@ export class TripsheetComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.router.navigate(['/master/org/tripsheet/tripsheet-form'], {
@@ -175,23 +182,31 @@ export class TripsheetComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one tripsheet to delete.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one tripsheet to delete.')
+      );
       return;
     }
 
+    const messageText = this.uiLabelPipe.transform(
+      'dialogs.deleteConfirmationMessage',
+      `Are you sure you want to delete ${idArray.length} tripsheet(s)?`
+    );
+    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} tripsheet(s)?`,
-      header: 'Delete Confirmation',
+      message: messageText,
+      header: headerText,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.orgService?.deleteTripsheet(idArray)?.subscribe({
-          next: () => {
-            this.utilityService?.openSnackBar('Tripsheet(s) deleted successfully.');
+          next: (res: any) => {
+             this.utilityService?.openSnackBar(res?.message);
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting tripsheet(s).');
+             this.utilityService.openSnackBar(err?.message);
           },
         });
       },

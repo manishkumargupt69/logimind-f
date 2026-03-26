@@ -15,6 +15,7 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
+import { COMPONENT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-module-form',
@@ -33,7 +34,8 @@ export class ModuleFormComponent {
   isReadOnly = false;
   moduleOptions: any[] = [];
   endpoints: any = {
-    quickCode: 'quick/search-generalCode'
+    quickCode: QUICK_CODE_ENDPOINTS.GET_ALL,
+    menuMaster: COMPONENT_ENDPOINTS.GET_ALL
   };
   constructor(
     private fb: FormBuilder,
@@ -41,7 +43,8 @@ export class ModuleFormComponent {
     private http: HttpClient,
     private processService: ProcessService,
     private commonFunctionService: CommonFunctionService,
-    private quickService: QuickCodeService
+    private quickService: QuickCodeService,
+    private orgService: OrgService
   ) { }
 
   ngOnInit(): void {
@@ -115,13 +118,13 @@ export class ModuleFormComponent {
   }
 
   loadModuleOptions() {
-    this.quickService.getQuickCode({
-      sortBy: 'codeValue',
+    this.orgService.getComponent({
+      sortBy: 'moduleName',
       sortOrder: 'asc',
-      filters: { codeType: 'Module' },
+      filters: { componentType: 'Module' },
     }).subscribe((res: any) => {
       this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
+        label: item.moduleName,
         value: item.id
       }));
     });
@@ -129,17 +132,17 @@ export class ModuleFormComponent {
 
   onModuleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrl}${this.endpoints.menuMaster}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'codeValue',
-      { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'Module' } }
+      'moduleName',
+      { sortBy: 'moduleName', sortOrder: 'asc', filters: { componentType: 'Module' } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.moduleOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.codeValue,
+        label: s.moduleName,
       }));
     });
   }

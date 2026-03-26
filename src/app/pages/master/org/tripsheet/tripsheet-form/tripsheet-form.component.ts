@@ -17,11 +17,12 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import {primeNgModules} from '@/importPrimeNg';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-tripsheet-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules, UiLabelPipe],
   templateUrl: './tripsheet-form.component.html',
   styleUrl: './tripsheet-form.component.scss'
 })
@@ -127,31 +128,35 @@ export class TripsheetFormComponent {
       };
       if (id) {
         this.orgService.updateTripsheet(id, data).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.loading = false;
             this.updateSuccess = true;
-            this.utilityService.openSnackBar('Tripsheet updated successfully');
+            // ✅ API response as-is
+            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Tripsheet updated successfully');
             this.router.navigate(['/master/org/tripsheet']);
           },
           error: (err: any) => {
             this.loading = false;
             this.updateSuccess = false;
-            const errorMessage = err?.error?.message || 'Failed to update tripsheet.';
+            // ✅ API error as-is
+            const errorMessage = err?.error?.message || err?.message || 'Failed to update tripsheet.';
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
         this.orgService.addTripsheet(data).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.loading = false;
             this.updateSuccess = true;
-            this.utilityService.openSnackBar('Tripsheet added successfully');
+            // ✅ API response as-is
+            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Tripsheet added successfully');
             this.router.navigate(['/master/org/tripsheet']);
           },
           error: (err: any) => {
             this.loading = false;
             this.updateSuccess = false;
-            const errorMessage = err?.error?.message || 'Failed to add tripsheet.';
+            // ✅ API error as-is
+            const errorMessage = err?.error?.message || err?.message || 'Failed to add tripsheet.';
             this.utilityService.openSnackBar(errorMessage);
           }
         });
