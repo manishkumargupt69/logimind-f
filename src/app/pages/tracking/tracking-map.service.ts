@@ -120,11 +120,14 @@ export class TrackingMapService {
     }, 1300);
   }
 
-  fitAllVehicles(options: { fallbackToIndia?: boolean } = {}): void {
+  fitAllVehicles(options: { fallbackToIndia?: boolean; maxZoom?: number } = {}): void {
     if (!this.map) return;
     if (this.markers.size > 0) {
       const latlngs = Array.from(this.markers.values()).map(m => m.getLatLng());
-      this.map.fitBounds(L.latLngBounds(latlngs), { padding: [50, 50], maxZoom: 14 });
+      this.map.fitBounds(L.latLngBounds(latlngs), {
+        padding: [50, 50],
+        maxZoom: options.maxZoom ?? 14
+      });
       return;
     }
     if (options.fallbackToIndia) {

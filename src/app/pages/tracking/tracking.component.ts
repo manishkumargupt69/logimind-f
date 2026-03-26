@@ -234,7 +234,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
         setTimeout(() => {
           this.refreshMapMarkers();
           if (!this.hasCenteredOnce) {
-            this.mapService.fitAllVehicles({ fallbackToIndia: true });
+            this.mapService.fitAllVehicles({ fallbackToIndia: true, maxZoom: 10 });
             this.hasCenteredOnce = true;
           }
         }, 100);
