@@ -333,7 +333,8 @@ export class Login implements OnDestroy {
     const loginData = {
       userId: this.loginForm.value.emailId,
       password: ciphertext.password,
-      iv: ciphertext.ivBase64
+      iv: ciphertext.ivBase64,
+      detail:true
     };
 
     this.http.post<{ status: string; data: any; message: string }>(
