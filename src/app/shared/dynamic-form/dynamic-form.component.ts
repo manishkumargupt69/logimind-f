@@ -136,7 +136,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
   filterStates: Record<string, WritableSignal<boolean>> = {};
-  showRoleDialog = true;
+  showRoleDialog = false;
   clientRolePayload: any = null;
 
   private setupFullNameAutoFill() {
