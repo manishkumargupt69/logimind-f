@@ -130,7 +130,7 @@ export class StationaryComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
@@ -155,7 +155,7 @@ export class StationaryComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one stationary item to delete.');
+      this.utilityService.showWarn('Please select at least one stationary item to delete.');
       return;
     }
 
@@ -170,7 +170,7 @@ export class StationaryComponent implements OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

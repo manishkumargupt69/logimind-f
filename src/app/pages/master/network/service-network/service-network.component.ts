@@ -125,7 +125,7 @@ export class ServiceNetworkComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
@@ -133,7 +133,7 @@ export class ServiceNetworkComponent implements OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -148,7 +148,7 @@ export class ServiceNetworkComponent implements OnDestroy {
   
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
@@ -173,7 +173,7 @@ export class ServiceNetworkComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -198,7 +198,7 @@ export class ServiceNetworkComponent implements OnDestroy {
           },
           error: (err: any) => {
             // ✅ API error as-is
-            this.utilityService.showSuccess(err?.error?.message || err?.message || 'Error deleting service network(s).');
+            this.utilityService.showError(err?.error?.message || err?.message || 'Error deleting service network(s).');
           }
         });
       },

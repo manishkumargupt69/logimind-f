@@ -328,7 +328,7 @@ export class NonTransportJobPlanningComponent {
     onFormSubmit() {
       let {mode, vehicleType, from, to, legBehavior, destination}=this.nonTransportationExecutionForm.value;
       if(mode && mode==='Road' && !vehicleType){
-        this.utilityService.showSuccess('Please select vehicle type for Road transport mode','Close');
+        this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
         return;
       }
       let Payload={
@@ -351,7 +351,7 @@ export class NonTransportJobPlanningComponent {
             this.utilityService.showSuccess('Trip allocated successfully','Close');
             window.location.reload();
           }, (error: any) => {
-            this.utilityService.showSuccess(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
+            this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
           });
     }
 

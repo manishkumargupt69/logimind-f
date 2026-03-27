@@ -219,7 +219,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -249,7 +249,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one support ticket to delete.');
+      this.utilityService.showWarn('Please select at least one support ticket to delete.');
       return;
     }
     this.confirmationService.confirm({
@@ -263,7 +263,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
             this.utilityService.showSuccess('Support ticket(s) deleted successfully.');
           },
           error: () => {
-            this.utilityService.showSuccess('Error deleting support ticket(s).');
+            this.utilityService.showError('Error deleting support ticket(s).');
           }
         });
       },
@@ -326,7 +326,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     
     if (selected?.assignedToId !== null) {
-      this.utilityService.showSuccess('This ticket is already assigned.');
+      this.utilityService.showWarn('This ticket is already assigned.');
       return;
     }
     this.selectedTicket = selected;
@@ -340,7 +340,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   openUpdateStatusDialog(row: any): void {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to update status.');
+      this.utilityService.showWarn('Please select a row to update status.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -356,7 +356,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   submitAssignTo(): void {
     if (this.statusForm.invalid) {
-      this.utilityService.showSuccess('Please fill all required fields.');
+      this.utilityService.showWarn('Please fill all required fields.');
       return;
     }
     const formValue = this.statusForm.value;
@@ -367,19 +367,19 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     }));
     this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
       next: (response: any) => {
-        this.utilityService.showSuccess(response?.message);
+        this.utilityService.showError(response?.message);
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.showSuccess(error?.error?.message);
+        this.utilityService.showError(error?.error?.message);
       }
     });
   }
 
   submitUpdateStatus(): void {
     if (this.updateStatusForm.invalid) {
-      this.utilityService.showSuccess('Please fill all required fields.');
+      this.utilityService.showWarn('Please fill all required fields.');
       return;
     }
     const formValue = this.updateStatusForm.value;
@@ -400,7 +400,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.showSuccess(error?.message);
+        this.utilityService.showError(error?.message);
       }
     });
   }

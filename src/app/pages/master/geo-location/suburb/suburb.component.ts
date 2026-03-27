@@ -135,7 +135,7 @@ export class SuburbComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -211,7 +211,7 @@ export class SuburbComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one suburb to delete.');
+      this.utilityService.showWarn('Please select at least one suburb to delete.');
       return;
     }
 
@@ -227,7 +227,7 @@ export class SuburbComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess('Error deleting suburb(s).');
+            this.utilityService.showError('Error deleting suburb(s).');
           }
         });
       }

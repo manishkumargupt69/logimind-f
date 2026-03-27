@@ -127,7 +127,7 @@ export class UserRoleComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -146,7 +146,7 @@ export class UserRoleComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to view.');
+      this.utilityService.showWarn('Please select a row to view.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -161,7 +161,7 @@ export class UserRoleComponent implements OnDestroy {
   }
   confirmDelete(id: any) {
     if (!id) {
-      this.utilityService.showSuccess('Please select a row to delete.');
+      this.utilityService.showWarn('Please select a row to delete.');
       return;
     }
     this.confirmationService.confirm({
@@ -175,7 +175,7 @@ export class UserRoleComponent implements OnDestroy {
             this.utilityService.showSuccess('User role deleted successfully');
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       }

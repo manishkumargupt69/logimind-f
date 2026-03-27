@@ -128,7 +128,7 @@ export class OemComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -168,7 +168,7 @@ export class OemComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one OEM to delete.');
+      this.utilityService.showWarn('Please select at least one OEM to delete.');
       return;
     }
 
@@ -183,7 +183,7 @@ export class OemComponent implements OnDestroy {
             this.utilityService.showSuccess('OEM(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting OEM(s).');
+            this.utilityService.showError('Error deleting OEM(s).');
           }
         });
       },

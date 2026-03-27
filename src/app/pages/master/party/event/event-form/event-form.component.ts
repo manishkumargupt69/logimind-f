@@ -115,23 +115,23 @@ export class EventFormComponent {
       if (id) {
         this.partyService.updateEvent(id, data).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(res?.message);
+            this.utilityService.showError(res?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       } else {
         this.partyService.addEvent(data).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(res?.message);
+            this.utilityService.showError(res?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       }

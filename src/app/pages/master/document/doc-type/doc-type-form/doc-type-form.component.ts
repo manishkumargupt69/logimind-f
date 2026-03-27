@@ -125,7 +125,7 @@ export class DocTypeFormComponent {
             this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            this.utilityService.showSuccess(err?.message);
+            this.utilityService.showError(err?.message);
           }
         });
       } else {
@@ -137,7 +137,7 @@ export class DocTypeFormComponent {
             this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            this.utilityService.showSuccess(err?.message);
+            this.utilityService.showError(err?.message);
           }
         });
       }

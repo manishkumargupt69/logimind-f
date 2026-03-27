@@ -147,7 +147,7 @@ export class DepartmentComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -174,7 +174,7 @@ export class DepartmentComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one department to delete.');
+      this.utilityService.showWarn('Please select at least one department to delete.');
       return;
     }
 
@@ -185,12 +185,12 @@ export class DepartmentComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteDepartment(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.openSnackBar('Department(s) deleted successfully.');
+            this.utilityService?.showSuccess('Department(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess(err?.error?.message || 'Error deleting department(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting department(s).');
           },
         });
       },

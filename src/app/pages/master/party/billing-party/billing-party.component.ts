@@ -136,7 +136,7 @@ export class BillingPartyComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
@@ -182,7 +182,7 @@ export class BillingPartyComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one billing party to delete.');
+      this.utilityService.showWarn('Please select at least one billing party to delete.');
       return;
     }
 
@@ -197,7 +197,7 @@ export class BillingPartyComponent implements OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

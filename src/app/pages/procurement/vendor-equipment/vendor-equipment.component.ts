@@ -114,7 +114,7 @@ export class VendorEquipmentComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching equipment data:', err);
-        this.utilityService.showSuccess('Error fetching equipment data.');
+        this.utilityService.showError('Error fetching equipment data.');
       },
     });
   }
@@ -145,7 +145,7 @@ export class VendorEquipmentComponent implements OnInit {
 
   editData(row: any): void {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
@@ -163,7 +163,7 @@ export class VendorEquipmentComponent implements OnInit {
 
   viewData(row: any): void {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to view.');
+      this.utilityService.showWarn('Please select a row to view.');
       return;
     }
 
@@ -181,7 +181,7 @@ export class VendorEquipmentComponent implements OnInit {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one equipment to delete.');
+      this.utilityService.showWarn('Please select at least one equipment to delete.');
       return;
     }
 
@@ -193,12 +193,12 @@ export class VendorEquipmentComponent implements OnInit {
         this.procurementService.deleteVendorEquipment(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(
+            this.utilityService.showError(
               response?.message
             );
           },
           error: (err: any) => {
-            this.utilityService.showSuccess(
+            this.utilityService.showError(
               err?.error?.message
             );
           }

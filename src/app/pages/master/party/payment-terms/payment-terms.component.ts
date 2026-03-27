@@ -127,7 +127,7 @@ export class PaymentTermsComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
@@ -172,7 +172,7 @@ export class PaymentTermsComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one payment term to delete.');
+      this.utilityService.showWarn('Please select at least one payment term to delete.');
       return;
     }
 
@@ -187,7 +187,7 @@ export class PaymentTermsComponent implements OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

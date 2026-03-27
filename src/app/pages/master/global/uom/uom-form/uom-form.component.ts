@@ -115,24 +115,24 @@ export class UomFormComponent {
         this.globalService.updateUom(id, data).subscribe({
           next: (response: any) => {
             // ✅ API response as-is (no uiLabel)
-            this.utilityService.showSuccess(response?.data?.message || response?.message);
+            this.utilityService.showError(response?.data?.message || response?.message);
             this.router.navigate(['/master/global/uom']);
           },
           error: (err: any) => {
             // ✅ API error as-is (no uiLabel)
-            this.utilityService.showSuccess(err?.error?.message || err?.message);
+            this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       } else {
         this.globalService.addUom(data).subscribe({
           next: (response: any) => {
             // ✅ API response as-is (no uiLabel)
-            this.utilityService.showSuccess(response?.data?.message || response?.message);
+            this.utilityService.showError(response?.data?.message || response?.message);
             this.router.navigate(['/master/global/uom']);
           },
           error: (err: any) => {
             // ✅ API error as-is (no uiLabel)
-            this.utilityService.showSuccess(err?.error?.message || err?.message);
+            this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       }

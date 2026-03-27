@@ -204,7 +204,7 @@ export class BulkuploadFormComponent implements OnInit {
       },
       error: (err: any) => {
         const errorMessage = err?.error?.message;
-        this.utilityService.showSuccess(errorMessage);
+        this.utilityService.showError(errorMessage);
       }
     });
   }

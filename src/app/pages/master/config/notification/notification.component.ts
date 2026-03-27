@@ -83,7 +83,7 @@ export class NotificationComponent {
     this.config_Service.retryNotifications({ ids }).subscribe({
       next: () => this.getData(this.lastPayload),
       error: () => {
-        this.utilityService.showSuccess('Error retrying notifications.');
+        this.utilityService.showError('Error retrying notifications.');
       }
     });
   }
@@ -92,7 +92,7 @@ export class NotificationComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one notification to delete.');
+      this.utilityService.showWarn('Please select at least one notification to delete.');
       return;
     }
 
@@ -107,7 +107,7 @@ export class NotificationComponent {
             this.utilityService.showSuccess('Notification(s) deleted successfully.');
           },
           error: () => {
-            this.utilityService.showSuccess('Error deleting notification(s).');
+            this.utilityService.showError('Error deleting notification(s).');
           }
         });
       },

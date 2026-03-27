@@ -865,7 +865,7 @@ export class GsrnFormComponent implements OnInit {
     const row = isPoTable ? this.poDetailsTable.at(rowIndex) : this.gsrnDetails.at(rowIndex);
     this.serialQty = row.get('gsrnQty')?.value || 0;
     if (!this.serialQty || this.serialQty < 1) {
-      this.utilityService.showSuccess('Enter a valid Qty first.');
+      this.utilityService.showWarn('Enter a valid Qty first.');
       return;
     }
     this.serialRowIndex = rowIndex;
@@ -904,7 +904,7 @@ export class GsrnFormComponent implements OnInit {
       for (let i = 0; i < this.poDetailsTable.length; i++) {
         const ctrl = this.poDetailsTable.at(i);
         if (this.isSerialRequired(ctrl) && (!ctrl.get('serialNo')?.value || !Array.isArray(ctrl.get('serialNo')?.value) || ctrl.get('serialNo')?.value.length === 0)) {
-          this.utilityService.showSuccess('Please add serial numbers for all required items before submitting.');
+          this.utilityService.showWarn('Please add serial numbers for all required items before submitting.');
           return;
         }
       }
@@ -917,7 +917,7 @@ export class GsrnFormComponent implements OnInit {
       for (let i = 0; i < this.gsrnDetails.length; i++) {
         const ctrl = this.gsrnDetails.at(i);
         if (this.isSerialRequired(ctrl) && (!ctrl.get('serialNo')?.value || !Array.isArray(ctrl.get('serialNo')?.value) || ctrl.get('serialNo')?.value.length === 0)) {
-          this.utilityService.showSuccess('Please add serial numbers for all required items before submitting.');
+          this.utilityService.showWarn('Please add serial numbers for all required items before submitting.');
           return;
         }
       }
@@ -939,11 +939,11 @@ export class GsrnFormComponent implements OnInit {
 
     action$.subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message);
+        this.utilityService.showError(res?.message);
         this.route.navigate(['/procurement/gsrn']);
       },
       error: (err: any) => {
-        this.utilityService.showSuccess(err?.error?.message);
+        this.utilityService.showError(err?.error?.message);
       }
     });
   }

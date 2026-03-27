@@ -154,7 +154,7 @@ export class ServiceEditComponent implements OnInit {
                     error: () => {
                         this.updateSuccess = false;
                         this.loading = false;
-                        this.utilityService.showSuccess('Error updating service');
+                        this.utilityService.showError('Error updating service');
                     }
                 });
             }else {
@@ -169,7 +169,7 @@ export class ServiceEditComponent implements OnInit {
                         this.loading = false;
                         this.updateSuccess = false;
                         const errorMessage = err?.error?.message || 'Failed to add service.';
-                        this.utilityService.showSuccess(errorMessage);
+                        this.utilityService.showError(errorMessage);
                     }
                 });
 

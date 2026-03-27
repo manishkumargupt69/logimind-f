@@ -135,7 +135,7 @@ export class ScheduleComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -180,7 +180,7 @@ export class ScheduleComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one schedule to delete.');
+      this.utilityService.showWarn('Please select at least one schedule to delete.');
       return;
     }
 
@@ -191,11 +191,11 @@ export class ScheduleComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteSchedule(idArray).subscribe({
           next: (response: any) => {
-            this.utilityService.showSuccess(response?.message);
+            this.utilityService.showError(response?.message);
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err?.error?.message);
+            this.utilityService.showError(err?.error?.message);
           },
         });
       },

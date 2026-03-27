@@ -141,14 +141,4 @@ export class UtilityService {
     this.showToast('error', message, summary);
   }
 
-  /** @deprecated Use showSuccess / showInfo / showWarn / showError instead */
-  openSnackBar(message: string, _actionBtn = 'Close', actionClass?: string): void {
-    const severityMap: Record<string, () => void> = {
-      'snackbar-success': () => this.showSuccess(message),
-      'snackbar-warn':    () => this.showWarn(message),
-      'snackbar-error':   () => this.showError(message),
-    };
-    const matched = actionClass ? severityMap[actionClass] : null;
-    matched ? matched() : this.showInfo(message);
-  }
 }

@@ -155,7 +155,7 @@ export class PostalCodeComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -186,7 +186,7 @@ export class PostalCodeComponent implements OnDestroy {
 
     // Guard: No valid IDs
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one item to delete.');
+      this.utilityService.showWarn('Please select at least one item to delete.');
       return;
     }
 
@@ -203,7 +203,7 @@ export class PostalCodeComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess('Error deleting item(s).');
+            this.utilityService.showError('Error deleting item(s).');
           }
         });
       }

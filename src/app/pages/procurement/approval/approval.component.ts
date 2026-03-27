@@ -92,7 +92,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         this.selectedHyperlinkRow.id = '';
       }
       if(!this.selectedHyperlinkRow.id){
-        return this.utilityService.showSuccess(`No valid Document Id found for ${this.fromPage}.`);
+        return this.utilityService.showInfo(`No valid Document Id found for ${this.fromPage}.`);
       }else{
         this.openHyperlinkDialog = true;
       }
@@ -110,7 +110,7 @@ onAddApproval() {
   let id = '';
   if (Array.isArray(this.selectedRow)) {
     if (this.selectedRow.length !== 1) {
-      this.utilityService.showSuccess('Please select exactly one row to approve.');
+      this.utilityService.showWarn('Please select exactly one row to approve.');
       return;
     }
     id = this.selectedRow[0]?.id;
@@ -118,7 +118,7 @@ onAddApproval() {
     id = this.selectedRow?.id;
   }
   if (!id) {
-    this.utilityService.showSuccess('No row selected for approval.');
+    this.utilityService.showWarn('No row selected for approval.');
     return;
   }
   
@@ -131,7 +131,7 @@ onRejectApproval() {
   let id = '';
   if (Array.isArray(this.selectedRow)) {
     if (this.selectedRow.length !== 1) {
-      this.utilityService.showSuccess('Please select exactly one row to reject.');
+      this.utilityService.showWarn('Please select exactly one row to reject.');
       return;
     }
     id = this.selectedRow[0]?.id;
@@ -139,7 +139,7 @@ onRejectApproval() {
     id = this.selectedRow?.id;
   }
   if (!id) {
-    this.utilityService.showSuccess('No row selected for reject.');
+    this.utilityService.showWarn('No row selected for reject.');
     return;
   }
   
@@ -150,7 +150,7 @@ onRejectApproval() {
 
 submitRemarks() {
   if (!this.remarks || this.remarks.trim() === '') {
-    this.utilityService.showSuccess('Remarks are mandatory.');
+    this.utilityService.showWarn('Remarks are mandatory.');
     return;
   }
 
@@ -160,7 +160,7 @@ submitRemarks() {
     this.process_Service.approveById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
-          this.utilityService.showSuccess(response?.message || 'Approval failed.');
+          this.utilityService.showError(response?.message || 'Approval failed.');
         } else {
           this.utilityService.showSuccess(response?.message || 'Approved successfully.');
           this.getData(this.lastPayload);
@@ -169,7 +169,7 @@ submitRemarks() {
       },
       error: (err) => {
         const msg = err?.error?.message || 'Approval failed.';
-        this.utilityService.showSuccess(msg);
+        this.utilityService.showError(msg);
         this.closeRemarksDialog();
       }
     });
@@ -177,16 +177,16 @@ submitRemarks() {
     this.process_Service.rejectById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
-          this.utilityService.showSuccess(response?.message);
+          this.utilityService.showError(response?.message);
         } else {
-          this.utilityService.showSuccess(response?.message);
+          this.utilityService.showSuccess(response?.message || 'Rejected successfully.');
           this.getData(this.lastPayload);
         }
         this.closeRemarksDialog();
       },
       error: (err) => {
         const msg = err?.error?.message;
-        this.utilityService.showSuccess(msg);
+        this.utilityService.showError(msg);
         this.closeRemarksDialog();
       }
     });
@@ -303,7 +303,7 @@ getDialogHeader(): string {
         this.totalItems = response?.data?.totalRecords || 0;
       },
       error: () => {
-        this.utilityService.showSuccess('Error fetching approval data.');
+        this.utilityService.showError('Error fetching approval data.');
       }
     });
   }

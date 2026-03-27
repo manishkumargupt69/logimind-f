@@ -182,7 +182,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async confirmCn(row: any) {
   if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before calling api, resolve your options:
@@ -196,7 +196,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -216,7 +216,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   async confirmDelete(selectedIds: string[]) {
     if (!selectedIds || selectedIds.length === 0) {
-      this.utilityService.showSuccess('Please select rows to delete.');
+      this.utilityService.showWarn('Please select rows to delete.');
       return;
     }
 

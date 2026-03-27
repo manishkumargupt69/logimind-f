@@ -186,7 +186,7 @@ export class JobComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -195,7 +195,7 @@ export class JobComponent implements OnDestroy {
     //   return;
     // }
     if (!selected.id) {
-      this.utilityService.showSuccess('Invalid job selected.');
+      this.utilityService.showWarn('Invalid job selected.');
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: selected } });
@@ -211,7 +211,7 @@ export class JobComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.showSuccess('Invalid job selected.');
+      this.utilityService.showWarn('Invalid job selected.');
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], {
@@ -223,7 +223,7 @@ export class JobComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one job to delete.');
+      this.utilityService.showWarn('Please select at least one job to delete.');
       return;
     }
 
@@ -238,7 +238,7 @@ export class JobComponent implements OnDestroy {
             this.utilityService.showSuccess('Job(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting job(s).');
+            this.utilityService.showError('Error deleting job(s).');
           }
         });
       },

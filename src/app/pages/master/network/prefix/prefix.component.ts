@@ -129,7 +129,7 @@ export class PrefixComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return
     }
     // Before navigating, resolve your options:
@@ -147,7 +147,7 @@ export class PrefixComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one prefix to delete.');
+      this.utilityService.showWarn('Please select at least one prefix to delete.');
       return;
     }
 
@@ -163,7 +163,7 @@ export class PrefixComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess('Error deleting prefix(s).');
+            this.utilityService.showError('Error deleting prefix(s).');
           }
         });
       }

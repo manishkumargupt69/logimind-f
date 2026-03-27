@@ -128,7 +128,7 @@ export class EquipmentComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -172,7 +172,7 @@ export class EquipmentComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one equipment to delete.');
+      this.utilityService.showWarn('Please select at least one equipment to delete.');
       return;
     }
 
@@ -187,7 +187,7 @@ export class EquipmentComponent implements OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err?.error?.message || 'Error deleting job(s)');
+            this.utilityService.showError(err?.error?.message || 'Error deleting job(s)');
           }
         });
       },

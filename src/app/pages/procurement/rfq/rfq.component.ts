@@ -99,7 +99,7 @@ export class RfqComponent implements OnInit, OnDestroy {
 
   onAddPo() {
     if (!this.selectedRows?.length) {
-      this.utilityService.showSuccess('Please select one row.');
+      this.utilityService.showWarn('Please select one row.');
       return;
     }
     const rfq = this.rowData.find(r => r.id === this.selectedRows[0]?.id) || null;

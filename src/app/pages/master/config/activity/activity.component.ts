@@ -126,7 +126,7 @@ export class ActivityComponent implements OnDestroy{
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
@@ -169,7 +169,7 @@ export class ActivityComponent implements OnDestroy{
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one activity to delete.');
+      this.utilityService.showWarn('Please select at least one activity to delete.');
       return;
     }
 
@@ -184,7 +184,7 @@ export class ActivityComponent implements OnDestroy{
             this.utilityService.showSuccess('Activity(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting activity(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting activity(s).');
           }
         });
       },

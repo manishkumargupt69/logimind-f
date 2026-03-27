@@ -126,7 +126,7 @@ export class AccountHeadComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -164,7 +164,7 @@ export class AccountHeadComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one account head to delete.');
+      this.utilityService.showWarn('Please select at least one account head to delete.');
       return;
     }
 
@@ -179,7 +179,7 @@ export class AccountHeadComponent {
             this.utilityService.showSuccess('Account head(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting account head(s).');
+            this.utilityService.showError('Error deleting account head(s).');
           }
         });
       },

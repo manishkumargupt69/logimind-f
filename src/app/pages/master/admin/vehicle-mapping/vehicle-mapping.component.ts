@@ -138,7 +138,7 @@ export class VehicleMappingComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -177,7 +177,7 @@ export class VehicleMappingComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one vehicle mapping to delete.');
+      this.utilityService.showWarn('Please select at least one vehicle mapping to delete.');
       return;
     }
 
@@ -192,7 +192,7 @@ export class VehicleMappingComponent {
             this.utilityService.showSuccess('Vehicle Mapping(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting vehicle mapping(s).');
+            this.utilityService.showError('Error deleting vehicle mapping(s).');
           }
         });
       },

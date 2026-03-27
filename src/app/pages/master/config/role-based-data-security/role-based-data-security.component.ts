@@ -132,7 +132,7 @@ export class RoleBasedDataSecurityComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -172,7 +172,7 @@ export class RoleBasedDataSecurityComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one record delete.');
+      this.utilityService.showWarn('Please select at least one record delete.');
       return;
     }
 
@@ -187,7 +187,7 @@ export class RoleBasedDataSecurityComponent implements OnDestroy {
             this.utilityService.showSuccess('Data deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting record.');
+            this.utilityService.showError('Error deleting record.');
           }
         });
       },

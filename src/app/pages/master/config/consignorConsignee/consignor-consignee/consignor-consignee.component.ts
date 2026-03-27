@@ -134,7 +134,7 @@ export class ConsignorConsigneeComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -173,7 +173,7 @@ export class ConsignorConsigneeComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one consignor consignee to delete.');
+      this.utilityService.showWarn('Please select at least one consignor consignee to delete.');
       return;
     }
 
@@ -188,7 +188,7 @@ export class ConsignorConsigneeComponent implements OnDestroy {
             this.utilityService.showSuccess('Consignor consignee(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting consignor consignee(s).');
+            this.utilityService.showError('Error deleting consignor consignee(s).');
           }
         });
       },

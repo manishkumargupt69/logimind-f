@@ -184,7 +184,7 @@ export class SubProcessFormComponent {
     if (this.selectedProcessSubProcesses.length > 0) {
       const last = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
       if (!last.name || !last.description) {
-        this.utilityService.showSuccess(
+        this.utilityService.showWarn(
          this.uilabelPipe.transform( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
         );
         return;
@@ -201,7 +201,7 @@ export class SubProcessFormComponent {
 
   saveSubProcessEdit(sub: any) {
     if (!sub.name || sub.name.trim() === '') {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uilabelPipe.transform('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
       );
       return;
@@ -210,7 +210,7 @@ export class SubProcessFormComponent {
     const nameToCheck = sub.name.trim().toLowerCase();
     const isDuplicate = this.selectedProcessSubProcesses.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uilabelPipe.transform('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
       );
       return;

@@ -93,7 +93,7 @@ export class TransportComponent {
 
   inpProgressJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.showSuccess('Please select a valid job to In Progress.');
+      this.utilityService.showWarn('Please select a valid job to In Progress.');
       return;
     }
     this.bookingService.inprogressBookingJob(row).subscribe(response => {
@@ -104,7 +104,7 @@ export class TransportComponent {
 
   completeJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.showSuccess('Please select a valid job to complete.');
+      this.utilityService.showWarn('Please select a valid job to complete.');
       return;
     }
     this.bookingService.completeBookingJob(row).subscribe(response => {

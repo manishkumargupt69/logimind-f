@@ -145,7 +145,7 @@ export class StockTransferComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
 
@@ -160,7 +160,7 @@ export class StockTransferComponent implements OnDestroy {
             this.utilityService.showSuccess('stock transfer(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       }
@@ -200,7 +200,7 @@ export class StockTransferComponent implements OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -209,7 +209,7 @@ export class StockTransferComponent implements OnDestroy {
       return;
     }
     if (selected && selected.submit === true) {
-      this.utilityService.showSuccess("You can't edit this form because it has already been submitted.");
+      this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
       return;
     }
     this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {

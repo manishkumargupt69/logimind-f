@@ -125,7 +125,7 @@ export class TransportRouteComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -147,7 +147,7 @@ export class TransportRouteComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.showSuccess('Invalid transport route selected.');
+      this.utilityService.showWarn('Invalid transport route selected.');
       return;
     }
     this.formMode = 'view';
@@ -167,7 +167,7 @@ export class TransportRouteComponent implements OnDestroy {
       : (typeof item === 'string' ? [item] : (item && typeof item === 'object' && item.id ? [item.id] : []));
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one transport route to delete.');
+      this.utilityService.showWarn('Please select at least one transport route to delete.');
       return;
     }
 
@@ -182,7 +182,7 @@ export class TransportRouteComponent implements OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error?.message || 'Error deleting transport route(s).');
+            this.utilityService.showError(err.error?.message || 'Error deleting transport route(s).');
           }
         });
       }

@@ -129,7 +129,7 @@ export class DefaultComponentComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -174,7 +174,7 @@ export class DefaultComponentComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one default component to delete.');
+      this.utilityService.showWarn('Please select at least one default component to delete.');
       return;
     }
 
@@ -185,12 +185,12 @@ export class DefaultComponentComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteDefaultComponent(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.openSnackBar('Default Component(s) deleted successfully.');
+            this.utilityService?.showSuccess('Default Component(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess(err?.error?.message || 'Error deleting default component(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting default component(s).');
           },
         });
       },

@@ -114,7 +114,7 @@ export class VendorTeamComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching team data:', err);
-        this.utilityService.showSuccess('Error fetching team data.');
+        this.utilityService.showError('Error fetching team data.');
       },
     });
   }
@@ -167,7 +167,7 @@ export class VendorTeamComponent implements OnInit {
 
   viewData(row: any): void {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to view.');
+      this.utilityService.showWarn('Please select a row to view.');
       return;
     }
     
@@ -185,7 +185,7 @@ export class VendorTeamComponent implements OnInit {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one team member to delete.');
+      this.utilityService.showWarn('Please select at least one team member to delete.');
       return;
     }
 
@@ -197,12 +197,12 @@ export class VendorTeamComponent implements OnInit {
         this.procurementService.deleteTeam(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(
+            this.utilityService.showError(
               response?.message || 'Team member(s) deleted successfully.'
             );
           },
           error: (err: any) => {
-            this.utilityService.showSuccess(
+            this.utilityService.showError(
               err?.error?.message || 'Error deleting team member(s).'
             );
           }
