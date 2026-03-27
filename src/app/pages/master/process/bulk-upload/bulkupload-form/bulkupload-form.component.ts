@@ -17,6 +17,8 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '../../process.service';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-bulkupload-form',
@@ -28,7 +30,8 @@ import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-
     InputTextModule, 
     ButtonModule, 
     DropdownModule, 
-    CheckboxModule
+    CheckboxModule,
+    UiLabelPipe
   ],
   templateUrl: './bulkupload-form.component.html',
   styleUrl: './bulkupload-form.component.scss',
@@ -61,7 +64,7 @@ export class BulkuploadFormComponent implements OnInit {
   };
 
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
     payload: { 
       filters: { codeType: 'ContractDocument' }, 
       sortBy: 'codeValue', 
@@ -193,15 +196,14 @@ export class BulkuploadFormComponent implements OnInit {
       : this.processService.uploadExcel(formData);
 
     request$.subscribe({
-      next: () => {
+      next: (res: any) => {
         this.utilityService.openSnackBar(
-          this.isEditMode ? 'Support ticket updated successfully' : 'Support ticket added successfully'
+          this.isEditMode ? res?.message : res?.message
         );
         this.router.navigate(['/master/process/support-ticket']);
       },
       error: (err: any) => {
-        const errorMessage = err?.error?.message || 
-          `Failed to ${this.isEditMode ? 'update' : 'add'} support ticket.`;
+        const errorMessage = err?.error?.message;
         this.utilityService.openSnackBar(errorMessage);
       }
     });
@@ -232,7 +234,7 @@ export class BulkuploadFormComponent implements OnInit {
 
   onSeverityDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

@@ -85,7 +85,7 @@ export class TrackingService {
  getTrackingData(forceRefresh = false): Observable<ApiResponse> {
   if (!this.apiResponse$ || forceRefresh) {
     this.apiResponse$ = this.http
-      .get<ApiResponse>(`${environment.baseUrl}${TRACKING_ENDPOINTS['GET_ALL']}`)
+      .get<ApiResponse>(`${environment.baseUrls.api}${TRACKING_ENDPOINTS['GET_ALL']}`)
       .pipe(
         catchError(err => throwError(() => err)),
         shareReplay({ bufferSize: 1, refCount: true })

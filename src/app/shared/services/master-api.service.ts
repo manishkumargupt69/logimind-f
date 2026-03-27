@@ -202,7 +202,7 @@ export class MasterApiService {
     if (!endpoints) {
       throw new Error(`No endpoints found for master: ${master}`);
     }
-    return this.http.post(`${environment.baseUrl}${endpoints.ADD}`, data);
+    return this.http.post(`${environment.baseUrls.api}${endpoints.ADD}`, data);
   }
 
   updateMaster(master: string, id: string, data: any): Observable<any> {
@@ -210,7 +210,7 @@ export class MasterApiService {
     if (!endpoints) {
       throw new Error(`No endpoints found for master: ${master}`);
     }
-    return this.http.put(`${environment.baseUrl}${endpoints.UPDATE}/${id}`, data);
+    return this.http.put(`${environment.baseUrls.api}${endpoints.UPDATE}/${id}`, data);
   }
 
   deleteMaster(master: string, ids: string[]): Observable<any> {
@@ -218,7 +218,7 @@ export class MasterApiService {
     if (!endpoints) {
       throw new Error(`No endpoints found for master: ${master}`);
     }
-    return this.http.request('delete', `${environment.baseUrl}${endpoints.DELETE}`, {
+    return this.http.request('delete', `${environment.baseUrls.api}${endpoints.DELETE}`, {
       body: { ids }
     });
   }

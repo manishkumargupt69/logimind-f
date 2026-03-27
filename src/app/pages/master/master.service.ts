@@ -9,6 +9,6 @@ export class MasterService {
   constructor(private http: HttpClient) { }
 
   getOptions(apiEndPoint: string, payload: any): Observable<any> {
-    return this.http.post<{ status: string; data: any }>(`${environment.baseUrl}${apiEndPoint}`, payload ? payload : {});
+    return this.http.post<{ status: string; data: any }>(`${environment.baseUrls.api}${apiEndPoint}`, payload ? payload : {});
   }
 }

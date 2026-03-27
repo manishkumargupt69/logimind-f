@@ -2,4 +2,11 @@ node_modules/
 package-lock.json
 .angular/
 .angular/cache/
+.codex
+.github
+.dist
+.output
+.vscode
+.idea
+
 

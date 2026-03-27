@@ -59,7 +59,7 @@
 					<td>
 						<ng-container *ngIf="sub.editing; else viewSubModule">
 							<p-dropdown [options]="subModuleOptions" [(ngModel)]="sub.subModuleId"
-								optionLabel="codeValue" optionValue="id" [placeholder]="'placeholder.selectSubModule' | uiLabel: 'Select Sub Module'" [appendTo]="'body'"
+								optionLabel="componentName" optionValue="id" [placeholder]="'placeholder.selectSubModule' | uiLabel: 'Select Sub Module'" [appendTo]="'body'"
 								[filter]="true" (onFilter)="onSubModuleDropdownTypeahead($event)" class="w-full">
 							</p-dropdown>
 						</ng-container>

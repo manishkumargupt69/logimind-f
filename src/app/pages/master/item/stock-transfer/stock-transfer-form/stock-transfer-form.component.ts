@@ -419,7 +419,7 @@ export class StockTransferFormComponent implements OnInit {
     }
     onItemGroupDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.itemGroup}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.itemGroup}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
@@ -436,7 +436,7 @@ export class StockTransferFormComponent implements OnInit {
 
     onBranchDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.branch}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.branch}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
@@ -453,7 +453,7 @@ export class StockTransferFormComponent implements OnInit {
 
     onToStoreDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.store}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.store}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
@@ -469,7 +469,7 @@ export class StockTransferFormComponent implements OnInit {
     }
     onFromStoreDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.store}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.store}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
@@ -507,7 +507,7 @@ export class StockTransferFormComponent implements OnInit {
     }
     onItemStatusDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
@@ -524,7 +524,7 @@ export class StockTransferFormComponent implements OnInit {
 
     onItemDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.item}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.item}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,

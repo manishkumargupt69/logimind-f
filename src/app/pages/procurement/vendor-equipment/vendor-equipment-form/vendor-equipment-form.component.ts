@@ -12,6 +12,7 @@ import { ProcurementService } from '../../procurement.service';
 import { environment } from '../../../../../environment/environment';
 import { ITEM_ENDPOINTS } from '@/apiEndPoint'; // adjust path as needed
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service'; // adjust path as needed
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-vendor-equipment-form',
@@ -23,6 +24,7 @@ import { CommonFunctionService } from 'src/app/shared/services/common-function.s
     ButtonModule,
     DropdownModule,
     ChipsModule,
+    UiLabelPipe
   ],
   templateUrl: './vendor-equipment-form.component.html',
   styleUrl: './vendor-equipment-form.component.scss',
@@ -78,7 +80,7 @@ export class VendorEquipmentFormComponent implements OnInit {
   // ─── Dropdown ─────────────────────────────────────────────────────────────
 
   private loadEquipment(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + ITEM_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       sortBy: 'nameCode',
@@ -211,10 +213,10 @@ export class VendorEquipmentFormComponent implements OnInit {
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.openSnackBar(response?.message || response?.data?.message);
         this.router.navigate(['/procurement/vendorEquipment']);
       },
-      error: (err: any) => this.utilityService.openSnackBar(err?.error?.message),
+      error: (err: any) => this.utilityService.openSnackBar(err?.error?.message || err?.message),
     });
   }
 

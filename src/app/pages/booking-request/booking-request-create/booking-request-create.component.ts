@@ -226,7 +226,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   loadFormConfig(): void {
-    const endpoint = environment.baseUrl + this.endpoints.fetchFormConfig;
+    const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
     const payload = {
       filters: { formName: 'BookingForm' },
       page: 1,
@@ -492,7 +492,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   deliveryBranchOptions: any[] = [];
   documentTypeOptions: any[] = [];
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
     payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
     labelField: 'codeValue',
     valueField: 'id'
@@ -802,7 +802,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       limit: 1000
     };
 
-    this.commonFunctionService.postApi(environment.baseUrl + this.endpoints.article, payload)
+    this.commonFunctionService.postApi(environment.baseUrls.api + this.endpoints.article, payload)
       .subscribe({
         next: (res: any) => {
           this.articleValidating = false;
@@ -1216,7 +1216,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadWeightUomOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.uom;
+    const endpoint = environment.baseUrls.api + this.endpoints.uom;
     const payload: any = {
       filters: { type: { codeValue: 'Weight' } },
       sortBy: 'options',
@@ -2265,7 +2265,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadInstructionTypeOptions(event?.filter ?? '');
   }
   loadInstructionTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2315,7 +2315,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const endpoint = environment.baseUrl + this.endpoints.fetchInstructions; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.fetchInstructions; // Set this in your endpoints
     const payload: any = {
       sortBy: 'name',
       sortOrder: 'asc',
@@ -2340,7 +2340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   loadRoleBasedSecuTypeOptions(): void {
-    const endpoint = environment.baseUrl + this.endpoints.getRoleBasedDataSecurity; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.getRoleBasedDataSecurity; // Set this in your endpoints
     const payload: any = {
       sortBy: 'process.name',
       sortOrder: 'asc',
@@ -2372,7 +2372,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadGcTypeOptions(event?.filter ?? '');
   }
   loadGcTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2397,7 +2397,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   shipPointType: any = null;
   loadShipPointType(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -3721,7 +3721,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading customer options (typeahead or initial)
   private loadCustomerOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.customer; // Adjust if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.customer; // Adjust if needed
     // Only use 'filters' for typeahead, do not send 'filter'
     const payload: any = {
       page: 1,
@@ -3763,7 +3763,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.transportSubServiceIdOptions = [];
       return;
     }
-    const endpoint = environment.baseUrl + this.endpoints.subService;
+    const endpoint = environment.baseUrls.api + this.endpoints.subService;
     const payload: any = {
       sortBy: 'name',
       sortOrder: 'asc',
@@ -3805,7 +3805,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading consignor options (typeahead or initial)
   private loadConsignorConsigneeOptions(searchTerm: string = '', type: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.getShippoints;
+    const endpoint = environment.baseUrls.api + this.endpoints.getShippoints;
     const customerId = this.bookingForm.get('customerId')?.value;
 
     const payload: any = {
@@ -4182,7 +4182,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     this.deleteAutoPopulatedCharges();
-    const endpoint = environment.baseUrl + this.endpoints.fetchRates; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.fetchRates; // Set this in your endpoints
     const payload: any = {
       customerId: customer,
       serviceSubServiceIds: serviceSubServiceIds,
@@ -4344,7 +4344,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadRiskCoverOptions(event?.filter ?? '');
   }
   loadRiskCoverOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -4371,7 +4371,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadBookingStatusOptions(event?.filter ?? '');
   }
   loadBookingStatusOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -4399,7 +4399,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading GHU options (typeahead or initial)
   loadGHUOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.ghu; // Make sure this is defined in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.ghu; // Make sure this is defined in your endpoints
     const payload: any = {
       page: 1,
       limit: 100,
@@ -4452,7 +4452,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   loadArticleCategoryOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -4482,7 +4482,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   loadArticleLocationOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -4513,7 +4513,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (searchTerm && searchTerm.length < 2) {
       return;
     }
-    const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.article; // Set this in your endpoints
     const payload: any = {
       search: { name: searchTerm || '' },
       sortBy: "articleName", sortOrder: "asc"
@@ -4541,7 +4541,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadChargeTypeOptions(event?.filter ?? '');
   }
   loadChargeTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.item;
+    const endpoint = environment.baseUrls.api + this.endpoints.item;
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
@@ -4572,7 +4572,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadUOMIdOptions(event?.filter ?? '');
   }
   loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -4601,7 +4601,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading service type options (typeahead or initial)
   private loadServiceTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.service;
+    const endpoint = environment.baseUrls.api + this.endpoints.service;
     const payload: any = {
       page: 1,
       limit: 50,
@@ -4690,7 +4690,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadMaterialMasterOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.material; // Adjust endpoint if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.material; // Adjust endpoint if needed
     const payload: any = {
       page: 1,
       limit: 50,
@@ -5150,7 +5150,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Centralized loader for TransportServiceType with typeahead and common service
   private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.service; // Adjust if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.service; // Adjust if needed
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',

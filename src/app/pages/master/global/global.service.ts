@@ -13,13 +13,13 @@ export class GlobalService {
   constructor(private http: HttpClient) { }
 
   getUom(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${UOM_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${UOM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteUom(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${UOM_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${UOM_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -28,18 +28,18 @@ export class GlobalService {
 
   updateUom(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${UOM_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${UOM_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addUom(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${UOM_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${UOM_ENDPOINTS['ADD']}`, data
     );
   }
 
   detailUom(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${UOM_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${UOM_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
 }

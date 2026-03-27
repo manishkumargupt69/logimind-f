@@ -173,7 +173,7 @@ export class NonTransportJobPlanningComponent {
     }
   
     private loadBr(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL;
+        const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL;
         const payload: any = {
           page: 1,
           limit: 25,
@@ -206,7 +206,7 @@ export class NonTransportJobPlanningComponent {
     }
   
     private loadCustomer(searchTerm: string = ''): void {
-      const endpoint = environment.baseUrl + CUSTOMER_ENDPOINTS.GET_ALL; // Adjust if needed
+      const endpoint = environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL; // Adjust if needed
       const payload: any = {
         page: 1,
         limit: 50,
@@ -239,7 +239,7 @@ export class NonTransportJobPlanningComponent {
     }
   
     private loadJobName(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+        const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
         const payload: any = {
           page: 1,
           limit: 25,
@@ -301,7 +301,7 @@ export class NonTransportJobPlanningComponent {
   
   
     private searchBookingJobs(filters: any={}): void {
-        const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+        const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
         const payload: any = {
           page: 1,
           limit: 50,
@@ -345,7 +345,7 @@ export class NonTransportJobPlanningComponent {
     }
   
     private allocate(payload: any={}): void {
-        const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
+        const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
         this.commonFunctionService.searchDropdown(endpoint, payload)
           .subscribe((response: any) => {
             this.utilityService.openSnackBar('Trip allocated successfully','Close');

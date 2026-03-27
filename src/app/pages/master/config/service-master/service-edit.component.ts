@@ -31,11 +31,11 @@ export class ServiceEditComponent implements OnInit {
     };
     private typeaheadTimeout: any;
     addEditType: 'Save' | 'Update' = 'Save';
-    url = environment.baseUrl + this.endpoints.addService;
+    url = environment.baseUrls.api + this.endpoints.addService;
 
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrl}${this.endpoints.searchService}`;
+        const endpoint = `${environment.baseUrls.api}${this.endpoints.searchService}`;
         this.commonFunctionService.typeaheadDropdown(
             endpoint,
             searchTerm,
@@ -84,7 +84,7 @@ export class ServiceEditComponent implements OnInit {
 
         // Direct API call to quick/search-generalCode for ServiceName
         const payload = { filters: { goodsService:{codeValue: 'Services'} }, sortBy: 'nameCode', sortOrder: 'asc' };
-        this.http.post(`${environment.baseUrl}${this.endpoints.searchService}`, payload).subscribe((res: any) => {
+        this.http.post(`${environment.baseUrls.api}${this.endpoints.searchService}`, payload).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.services = arr.map((s: any) => ({
                 id: s.id,
@@ -142,7 +142,7 @@ export class ServiceEditComponent implements OnInit {
                 transport: this.editForm.value.transport
             };
             // Example usage of endpoints.updateService if you want to use it here
-            // const endpoint = `${environment.baseUrl}${endpoints.updateService}`;
+            // const endpoint = `${environment.baseUrls.api}${endpoints.updateService}`;
             if(id){
                 this.configService.updateService(id, data).subscribe({
                     next: () => {

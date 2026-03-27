@@ -130,7 +130,7 @@ export class ProcessFormComponent {
 
   onDepartmentDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.department}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.department}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

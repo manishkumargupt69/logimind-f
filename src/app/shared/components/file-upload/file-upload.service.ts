@@ -25,7 +25,7 @@ export interface UploadResponse {
   providedIn: 'root'
 })
 export class FileUploadService {
-  private baseUrl = environment.baseUrl || 'http://localhost:5012';
+  private baseUrl = environment.baseUrls.api || 'http://localhost:5012';
 
   constructor(private http: HttpClient) {}
 
@@ -39,7 +39,7 @@ export class FileUploadService {
     formData: FormData, 
     progressCallback?: (progress: number) => void
   ): Observable<UploadResponse> {
-    const url = `${this.baseUrl}/document/upload`;
+    const url = `${thisbaseUrls.api}/document/upload`;
     
     const req = new HttpRequest('POST', url, formData, {
       reportProgress: true,
@@ -125,7 +125,7 @@ export class FileUploadService {
    * @returns Observable with signed URL
    */
   getFilePreviewUrl(gcsPath: string): Observable<{ signedUrl: string }> {
-    const url = `${this.baseUrl}/document/preview`;
+    const url = `${thisbaseUrls.api}/document/preview`;
     return this.http.post<{ signedUrl: string }>(url, { gcsPath });
   }
 
@@ -135,7 +135,7 @@ export class FileUploadService {
    * @returns Observable with deletion response
    */
   deleteFile(fileId: string): Observable<{ status: string; message: string }> {
-    const url = `${this.baseUrl}/document/delete/${fileId}`;
+    const url = `${thisbaseUrls.api}/document/delete/${fileId}`;
     return this.http.delete<{ status: string; message: string }>(url);
   }
 
@@ -145,7 +145,7 @@ export class FileUploadService {
    * @returns Observable with file information
    */
   getFileInfo(fileId: string): Observable<any> {
-    const url = `${this.baseUrl}/document/info/${fileId}`;
+    const url = `${thisbaseUrls.api}/document/info/${fileId}`;
     return this.http.get<any>(url);
   }
 
@@ -155,7 +155,7 @@ export class FileUploadService {
    * @returns Observable with file blob
    */
   downloadFile(gcsPath: string): Observable<Blob> {
-    const url = `${this.baseUrl}/document/download`;
+    const url = `${thisbaseUrls.api}/document/download`;
     return this.http.post(url, { gcsPath }, { responseType: 'blob' });
   }
 

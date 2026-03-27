@@ -154,7 +154,7 @@ export class JobMasterEditComponent implements OnInit {
     // Typeahead handler for the service dropdown
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = environment.baseUrl + this.endpoints.searchService;
+        const endpoint = environment.baseUrls.api + this.endpoints.searchService;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', { include: { serviceName: true, SubService: true }, sortBy: "nameCode", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -171,7 +171,7 @@ export class JobMasterEditComponent implements OnInit {
         const searchTerm = event?.filter ?? '';
         const selectedServiceId = this.jobForm.get('serviceId')?.value;
         if (!selectedServiceId) return;
-        const endpoint = environment.baseUrl + this.endpoints.searchSubService;
+        const endpoint = environment.baseUrls.api + this.endpoints.searchSubService;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId }, sortBy: "name", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.subServiceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -185,7 +185,7 @@ export class JobMasterEditComponent implements OnInit {
     // Typeahead handler for the quick code dropdown
     onQuickCodeDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = environment.baseUrl + this.endpoints.quickCode;
+        const endpoint = environment.baseUrls.api + this.endpoints.quickCode;
         this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filter: { codeType: 'JobMaster' }, sortBy: "codeValue", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.quickCodeOptions = response?.data?.data || [];
@@ -330,7 +330,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadServiceOptions() {
-        const url = environment.baseUrl + this.endpoints.searchService;
+        const url = environment.baseUrls.api + this.endpoints.searchService;
         const payload = { include: { serviceName: true, SubService: { orderBy: { name: 'asc' } } }, sortBy: "nameCode", sortOrder: "asc" };
         this.http.post(url, payload).subscribe((response: any) => {
             this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -365,7 +365,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadQuickCodeOptions() {
-        const url = environment.baseUrl + this.endpoints.quickCode;
+        const url = environment.baseUrls.api + this.endpoints.quickCode;
         const payload = { filters: { codeType: 'JobMaster' }, sortBy: "codeValue", sortOrder: "asc" };
         this.http.post(url, payload).subscribe((response: any) => {
             this.quickCodeOptions = response?.data?.data || [];
@@ -377,7 +377,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadBuildingConfigurationOptions(searchTerm: string = '') {
-        const url = environment.baseUrl + this.endpoints.quickCode;
+        const url = environment.baseUrls.api + this.endpoints.quickCode;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -434,7 +434,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadProcessLevelOptions(searchTerm: string = '') {
-        const url = environment.baseUrl + this.endpoints.getProcessesLevel;
+        const url = environment.baseUrls.api + this.endpoints.getProcessesLevel;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -466,7 +466,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadPurposeOptions(searchTerm: string = '') {
-        const url = environment.baseUrl + this.endpoints.quickCode;
+        const url = environment.baseUrls.api + this.endpoints.quickCode;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -503,7 +503,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadLocationOptions(searchTerm: string = '') {
-        const url = environment.baseUrl + this.endpoints.quickCode;
+        const url = environment.baseUrls.api + this.endpoints.quickCode;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -557,7 +557,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadInstructionOptions(searchTerm: string = ''): void {
-        const url = environment.baseUrl + this.endpoints.getInstructions;
+        const url = environment.baseUrls.api + this.endpoints.getInstructions;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -592,7 +592,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     private loadEquipmentOptions(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + this.endpoints.getItems;
+        const endpoint = environment.baseUrls.api + this.endpoints.getItems;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -629,7 +629,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadUOMOptions(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + this.endpoints.uom;
+        const endpoint = environment.baseUrls.api + this.endpoints.uom;
         const payload: any = {
             filters: { type: { codeValue: 'Weight' } },
             sortBy: 'options',
@@ -658,7 +658,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadRoleOptions(searchTerm: string = '') {
-        const endpoint = environment.baseUrl + this.endpoints.getRoles;
+        const endpoint = environment.baseUrls.api + this.endpoints.getRoles;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -691,7 +691,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadArticleOptions(searchTerm: string = '') {
-        const endpoint = environment.baseUrl + this.endpoints.getArticles;
+        const endpoint = environment.baseUrls.api + this.endpoints.getArticles;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -724,7 +724,7 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     loadItemOptions(searchTerm: string = '') {
-        const endpoint = environment.baseUrl + this.endpoints.getItems;
+        const endpoint = environment.baseUrls.api + this.endpoints.getItems;
         const payload: any = {
             limit: 25,
             page: 1,
@@ -877,7 +877,7 @@ export class JobMasterEditComponent implements OnInit {
             jobInstruction: jobInstruction
         };
         if (id) {
-            const url = environment.baseUrl + this.endpoints.updateJob + '/' + id;
+            const url = environment.baseUrls.api + this.endpoints.updateJob + '/' + id;
             this.http.put(url, payload).subscribe({
                 next: (response: any) => {
                     this.utilityService.openSnackBar('Job updated successfully.');
@@ -893,7 +893,7 @@ export class JobMasterEditComponent implements OnInit {
                 }
             });
         } else {
-            const url = environment.baseUrl + this.endpoints.addJob;
+            const url = environment.baseUrls.api + this.endpoints.addJob;
             this.http.post(url, payload).subscribe({
                 next: (response: any) => {
                     this.utilityService.openSnackBar('Job added successfully.');

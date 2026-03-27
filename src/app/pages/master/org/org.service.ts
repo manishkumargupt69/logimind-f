@@ -17,23 +17,23 @@ export class OrgService {
 
   // TableSetting api
   getTableSettings(payload?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${GET_TABLE_SETTINGS['GET_ALL']}`, payload || {});
+    return this.http.post(`${environment.baseUrls.api}${GET_TABLE_SETTINGS['GET_ALL']}`, payload || {});
   }
 
   // Get Effective Table Settings
   getEffectiveTableSettings(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${GET_TABLE_SETTINGS['GET_DETAIL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${GET_TABLE_SETTINGS['GET_DETAIL']}`, payload);
   }
 
   // user api 
   getUser(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${USER_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${USER_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteUser(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${USER_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${USER_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -42,172 +42,172 @@ export class OrgService {
 
   updateUser(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${USER_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addUser(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${USER_ENDPOINTS['ADD']}`, data
     );
   }
 
   // role api 
   getRole(payload?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload);
   }
   getRoleComponentMap(id: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['GET_ROLE_COMPONENT_MAP']}/${id}`, {});
+    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ROLE_COMPONENT_MAP']}/${id}`, {});
   }
   saveRoleComponentMap(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ROLE_ENDPOINTS['SAVE_ROLE_COMPONENT_MAP']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['SAVE_ROLE_COMPONENT_MAP']}`, payload);
   }
   deleteRole(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${ROLE_ENDPOINTS['DELETE']}/${id}`
+      `${environment.baseUrls.api}${ROLE_ENDPOINTS['DELETE']}/${id}`
     );
   }
 
   updateRole(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${ROLE_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${ROLE_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addRole(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${ROLE_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${ROLE_ENDPOINTS['ADD']}`, data
     );
   }
 
   // company api 
   getCompany(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${COMPANY_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${COMPANY_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteCompany(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${COMPANY_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${COMPANY_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
 
   updateCompany(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${COMPANY_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${COMPANY_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addCompany(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${COMPANY_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${COMPANY_ENDPOINTS['ADD']}`, data
     );
   }
 
   // userRole api 
   getUserRole(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${USER_ROLE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteUserRole(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_ROLE_ENDPOINTS['DELETE']}/${id}`
+      `${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['DELETE']}/${id}`
     );
   }
 
   updateUserRole(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_ROLE_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addUserRole(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_ROLE_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['ADD']}`, data
     );
   }
 
   // role component api 
   getRoleComponent(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ROLE_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteRoleComponent(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['DELETE']}/${id}`
+      `${environment.baseUrls.api}${ROLE_COMPONENT_ENDPOINTS['DELETE']}/${id}`
     );
   }
 
   updateRoleComponent(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${ROLE_COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addRoleComponent(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${ROLE_COMPONENT_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${ROLE_COMPONENT_ENDPOINTS['ADD']}`, data
     );
   }
 
   // component api 
   getComponent(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteComponent(id: string[]): Observable<{ status: string; data: any }> {
     return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrl}${COMPONENT_ENDPOINTS['DELETE']}/${id}`
+      `${environment.baseUrls.api}${COMPONENT_ENDPOINTS['DELETE']}/${id}`
     );
   }
 
   updateComponent(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addComponent(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${COMPONENT_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${COMPONENT_ENDPOINTS['ADD']}`, data
     );
   }
 
   //  default component 
   getDefaultComponent(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${DEFAULT_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteDefaultComponent(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${DEFAULT_COMPONENT_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
 
   updateDefaultComponent(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${DEFAULT_COMPONENT_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addDefaultComponent(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${DEFAULT_COMPONENT_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${DEFAULT_COMPONENT_ENDPOINTS['ADD']}`, data
     );
   }
 
   // user branch api 
   getUserBranch(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${USER_BRANCH_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteUserBranch(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${USER_BRANCH_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -216,62 +216,62 @@ export class OrgService {
 
   updateUserBranch(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_BRANCH_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addUserBranch(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${USER_BRANCH_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['ADD']}`, data
     );
   }
   //  instruction 
   getInstruction(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${INSTRUCTION_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${INSTRUCTION_ENDPOINTS.GET_ALL}`, payload);
   }
 
   deleteInstruction(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${INSTRUCTION_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${INSTRUCTION_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
   // itemgroup
   getItemGroup(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ITEM_GROUP_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.GET_ALL}`, payload);
   }
 
   deleteItemGroup(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${ITEM_GROUP_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
   // item sub group
   getItemSubGroup(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ITEM_SUB_GROUP_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.GET_ALL}`, payload);
   }
 
   deleteItemSubGroup(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${ITEM_SUB_GROUP_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
 
   // department
   getDepartment(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${DEPARTMENT_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${DEPARTMENT_ENDPOINTS.GET_ALL}`, payload);
   }
 
   // Delete departments by array of ids
   deleteDepartment(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${DEPARTMENT_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${DEPARTMENT_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
@@ -279,91 +279,91 @@ export class OrgService {
 
   // Get WorkEngine list
   getWorkEngine(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${WORK_ENGINE_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${WORK_ENGINE_ENDPOINTS.GET_ALL}`, payload);
   }
 
   // Delete WorkEngines by array of ids 
   deleteWorkEngine(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${WORK_ENGINE_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${WORK_ENGINE_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
   // trip
   // Get Trip list
   getTrip(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${TRIP_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${TRIP_ENDPOINTS.GET_ALL}`, payload);
   }
 
   // Delete Trips by array of ids
   deleteTrip(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${TRIP_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${TRIP_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
 
   // changelog congif api 
   getConfig(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${CHANGE_LOG_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${CHANGE_LOG_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   addConfig(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${CHANGE_LOG_CONFIG_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${CHANGE_LOG_CONFIG_ENDPOINTS['ADD']}`, data
     );
   }
 
   release(id: any): Observable<any> {
-    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.RELEASE_TRIP}/${id}`;
+    const endpoint = `${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS.RELEASE_TRIP}/${id}`;
     return this.http.put(endpoint, {});
   }
 
   allocateResources(payload: any): Observable<any> {
-    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.ALLOCATE_TRIP}/${payload.tripId}`;
+    const endpoint = `${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS.ALLOCATE_TRIP}/${payload.tripId}`;
     return this.http.put(endpoint, payload);
   }
 
   biddingProcess(payload: any): Observable<any> {
-    const endpoint = `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.BIDDING_VEHICLE}`;
+    const endpoint = `${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS.BIDDING_VEHICLE}`;
     return this.http.post(endpoint, payload);
   }
 
   // Trip sheet api
   getTripsheet(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS.GET_ALL}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS.GET_ALL}`, payload);
   }
 
   deleteTripsheet(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${TRIPSHEET_ENDPOINTS.DELETE}`,
+      `${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }
 
   updateTripsheet(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${TRIPSHEET_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addTripsheet(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${TRIPSHEET_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS['ADD']}`, data
     );
   }
 
   detailTripsheet(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${TRIPSHEET_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${TRIPSHEET_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
   // trip event add
     addTripEvent(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${TRIP_ENDPOINTS['ADD_EVENT']}`, data
+      `${environment.baseUrls.api}${TRIP_ENDPOINTS['ADD_EVENT']}`, data
     );
   }
 

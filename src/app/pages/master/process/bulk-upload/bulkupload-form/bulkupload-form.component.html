@@ -4,9 +4,9 @@
 
       <!-- Severity Dropdown -->
       <div class="form-field col-span-6">
-        <label for="processType" class="form-label">Severity <span style="color: black">*</span></label>
+        <label for="processType" class="form-label">{{ 'label.severity' | uiLabel: 'Severity' }} <span style="color: black">*</span></label>
         <p-dropdown formControlName="processType" [options]="severityOptions" [readonly]="isReadOnly" optionLabel="label"
-          optionValue="value" placeholder="Select Severity" class="form-dropdown"
+          optionValue="value" placeholder="{{ 'placeholder.selectSeverity' | uiLabel: 'Select Severity' }}" class="form-dropdown"
           (onFilter)="onSeverityDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
@@ -25,13 +25,13 @@
 
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
   <div class="flex gap-2">
-    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+    <button pButton type="button" (click)="onCancel()" label="{{ 'buttons.cancel' | uiLabel: 'Cancel' }}" icon="pi pi-times"
       class="p-button-primary"></button>
-    <button pButton type="reset" (click)="editForm.reset()" label="Reset" icon="pi pi-refresh"
+    <button pButton type="reset" (click)="editForm.reset()" label="{{ 'buttons.reset' | uiLabel: 'Reset' }}" icon="pi pi-refresh"
       class="p-button-primary"></button>
   </div>
   <div class="flex gap-2">
-    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')" icon="pi pi-save" class="p-button-primary"
       [disabled]="!editForm.valid"></button>
   </div>
 </div>
