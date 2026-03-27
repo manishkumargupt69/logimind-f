@@ -937,3 +937,6 @@ export const GPS_ENDPOINTS = {
     GPS_DATA: `gpsData/search-gpsData`,
     GPS_POV: `gpsData/search-point-of-interest`
 }
+export const VENDOR_DASHBOARD_ENDPOINTS = {
+    GET_DASHBOARD_DATA: `bid/status-count`
+}
