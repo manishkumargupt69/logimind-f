@@ -93,7 +93,7 @@ export class ProcessFormComponent {
       if (id) {
         this.processService.updateProcess(id, data).subscribe({
           next: (response: any) => {
-            this.utilityService.showError(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/process']);
           },
           error: (err: any) => {
@@ -104,7 +104,7 @@ export class ProcessFormComponent {
       } else {
         this.processService.addProcess(data).subscribe({
           next: (response: any) => {
-            this.utilityService.showError(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/process']);
           },
           error: (err: any) => {

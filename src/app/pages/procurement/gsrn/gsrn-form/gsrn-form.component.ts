@@ -939,7 +939,7 @@ export class GsrnFormComponent implements OnInit {
 
     action$.subscribe({
       next: (res: any) => {
-        this.utilityService.showError(res?.message);
+        this.utilityService.showSuccess(res?.message);
         this.route.navigate(['/procurement/gsrn']);
       },
       error: (err: any) => {

@@ -197,7 +197,7 @@ export class VendorTeamComponent implements OnInit {
         this.procurementService.deleteTeam(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showError(
+            this.utilityService.showSuccess(
               response?.message || 'Team member(s) deleted successfully.'
             );
           },

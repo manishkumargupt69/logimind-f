@@ -471,7 +471,7 @@ export class CityComponent implements OnDestroy {
 
     this.geoService.facilityCity(updatePayload).subscribe({
       next: (response: any) => {
-        this.utilityService.showError(response?.data?.message || response?.message);
+        this.utilityService.showSuccess(response?.data?.message || response?.message);
         this.closeFacilityDialog();
         this.getData(this.lastPayload);
       },

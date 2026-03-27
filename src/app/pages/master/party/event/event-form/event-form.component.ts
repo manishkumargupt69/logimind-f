@@ -115,7 +115,7 @@ export class EventFormComponent {
       if (id) {
         this.partyService.updateEvent(id, data).subscribe({
           next: (res: any) => {
-            this.utilityService.showError(res?.message);
+            this.utilityService.showSuccess(res?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {
@@ -126,7 +126,7 @@ export class EventFormComponent {
       } else {
         this.partyService.addEvent(data).subscribe({
           next: (res: any) => {
-            this.utilityService.showError(res?.message);
+            this.utilityService.showSuccess(res?.message);
             this.router.navigate(['/master/party/event']);
           },
           error: (err: any) => {

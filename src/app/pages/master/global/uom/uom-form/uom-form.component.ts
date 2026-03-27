@@ -115,7 +115,7 @@ export class UomFormComponent {
         this.globalService.updateUom(id, data).subscribe({
           next: (response: any) => {
             // ✅ API response as-is (no uiLabel)
-            this.utilityService.showError(response?.data?.message || response?.message);
+            this.utilityService.showSuccess(response?.data?.message || response?.message);
             this.router.navigate(['/master/global/uom']);
           },
           error: (err: any) => {
@@ -127,7 +127,7 @@ export class UomFormComponent {
         this.globalService.addUom(data).subscribe({
           next: (response: any) => {
             // ✅ API response as-is (no uiLabel)
-            this.utilityService.showError(response?.data?.message || response?.message);
+            this.utilityService.showSuccess(response?.data?.message || response?.message);
             this.router.navigate(['/master/global/uom']);
           },
           error: (err: any) => {

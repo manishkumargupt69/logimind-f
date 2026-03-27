@@ -243,7 +243,7 @@ export class StatusManagementComponent {
         this.processService.deleteStatus(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showError(res?.message || res?.message);
+            this.utilityService.showSuccess(res?.message || res?.message);
           },
           error: (err) => {
             console.error('Delete API error:', err);
@@ -535,7 +535,7 @@ export class StatusManagementComponent {
 
     this.commonFunctionService[apiMethod](url, payload)
       .subscribe((response: any) => {
-        this.utilityService.showError(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       }, (error: any) => {

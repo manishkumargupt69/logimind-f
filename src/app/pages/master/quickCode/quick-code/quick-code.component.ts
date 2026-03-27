@@ -314,7 +314,7 @@ export class QuickCodeComponent implements OnDestroy {
     }
     this.quickService.upsertALias(dataObject).subscribe({
       next: (response: any) => {
-        this.utilityService.showError(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.closeAliasDialog();
         this.getData(this.lastPayload);
       },

@@ -244,7 +244,7 @@ export class VendorTeamFormComponent implements OnInit {
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.showError(
+        this.utilityService.showSuccess(
           response?.message);
         this.router.navigate(['/procurement/vendorTeam']);
       },

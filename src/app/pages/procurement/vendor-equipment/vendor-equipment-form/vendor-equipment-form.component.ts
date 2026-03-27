@@ -213,7 +213,7 @@ export class VendorEquipmentFormComponent implements OnInit {
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.showError(response?.message || response?.data?.message);
+        this.utilityService.showSuccess(response?.message || response?.data?.message);
         this.router.navigate(['/procurement/vendorEquipment']);
       },
       error: (err: any) => this.utilityService.showError(err?.error?.message || err?.message),

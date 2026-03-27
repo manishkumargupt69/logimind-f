@@ -188,7 +188,7 @@ export class DocTypeComponent implements OnDestroy {
         this.docService.deleteDocType(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showError(
+            this.utilityService.showSuccess(
              res?.message
             );
           },

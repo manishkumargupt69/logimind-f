@@ -94,7 +94,7 @@ export class ModuleFormComponent {
       if (id) {
         this.processService.updateModule(id, data).subscribe({
           next: (response: any) => {
-            this.utilityService.showError(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/module']);
           },
           error: (err: any) => {
@@ -105,7 +105,7 @@ export class ModuleFormComponent {
       } else {
         this.processService.addModule(data).subscribe({
           next: (response: any) => {
-            this.utilityService.showError(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/module']);
           },
           error: (err: any) => {

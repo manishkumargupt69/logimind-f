@@ -367,7 +367,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     }));
     this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
       next: (response: any) => {
-        this.utilityService.showError(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       },
