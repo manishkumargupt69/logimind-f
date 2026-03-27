@@ -434,7 +434,7 @@ export class RoleComponentMapComponent implements OnInit {
     // Call your service here
     this.orgService.saveRoleComponentMap(payload).subscribe({
       next: (res: any) => {
-        this.utilityService.showError(res?.message);
+        this.utilityService.showSuccess(res?.message);
         this.router.navigate(['/dashboards/analytics']);
       },
       error: (err) => {
