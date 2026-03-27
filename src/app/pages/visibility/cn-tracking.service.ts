@@ -10,11 +10,11 @@ export class CnTrackingService {
         //   {"page":1,"limit":10,"filters":{cnNumber:"GC002345"}}
 
        getCnTrackingInfo(payload: any): Observable<any> {
-        return this.http.post(`${environment.baseUrl}${CNMANAGEMENT_ENDPOINTS['TRACKING']}`, payload);
+        return this.http.post(`${environment.baseUrls.api}${CNMANAGEMENT_ENDPOINTS['TRACKING']}`, payload);
       }
        //   {"page":1,"limit":10,"filters":{packageNumber:"GC002345"}}
        getPackageTrackingInfo(payload: any): Observable<any> {
-        return this.http.post(`${environment.baseUrl}${CNMANAGEMENT_ENDPOINTS['TRACKING_PACKAGE']}`, payload);
+        return this.http.post(`${environment.baseUrls.api}${CNMANAGEMENT_ENDPOINTS['TRACKING_PACKAGE']}`, payload);
       }
    
 

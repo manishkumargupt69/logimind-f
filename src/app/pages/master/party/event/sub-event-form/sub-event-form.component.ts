@@ -40,7 +40,7 @@ export class SubEventFormComponent {
   // Typeahead handler for the service dropdown
   onServiceDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.searchEvent;
+    const endpoint = environment.baseUrls.api + this.endpoints.searchEvent;
     const filterKey = 'nameCode';
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
@@ -58,7 +58,7 @@ export class SubEventFormComponent {
 
   onQuickCodeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.quickCode;
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -110,7 +110,7 @@ export class SubEventFormComponent {
         sortBy: 'codeValue',
         sortOrder: 'asc'
       };
-      this.http.post(environment.baseUrl + this.endpoints.quickCode, payload).subscribe((response: any) => {
+      this.http.post(environment.baseUrls.api + this.endpoints.quickCode, payload).subscribe((response: any) => {
         this.subEventOptions = response?.data?.data || [];
       });
     }
@@ -190,7 +190,7 @@ export class SubEventFormComponent {
       sortBy: 'codeValue',
       sortOrder: 'asc'
     };
-    this.http.post(environment.baseUrl + this.endpoints.quickCode, quickCodePayload).subscribe((quickCodeRes: any) => {
+    this.http.post(environment.baseUrls.api + this.endpoints.quickCode, quickCodePayload).subscribe((quickCodeRes: any) => {
       this.subEventOptions = quickCodeRes?.data?.data || [];
       // Now fetch selected sub events for this event
         const payload = {
@@ -214,7 +214,7 @@ export class SubEventFormComponent {
 
   loadServiceOptions() {
     // Use real API base URL from environment
-    const url = environment.baseUrl + this.endpoints.searchEvent;
+    const url = environment.baseUrls.api + this.endpoints.searchEvent;
     const payload = { include: { eventName: true }, sortBy: 'nameCode', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.optionsMap['eventId'] = (response?.data?.data || []).map((e: any) => ({
@@ -335,7 +335,7 @@ export class SubEventFormComponent {
       sortBy: 'codeValue',
       sortOrder: 'asc'
     };
-    this.http.post(environment.baseUrl + this.endpoints.quickCode, payload).subscribe((response: any) => {
+    this.http.post(environment.baseUrls.api + this.endpoints.quickCode, payload).subscribe((response: any) => {
       this.subEventOptions = response?.data?.data || [];
     });
   }
@@ -384,7 +384,7 @@ export class SubEventFormComponent {
   }
 
   loadQuickCodeOptions() {
-    const url = environment.baseUrl + this.endpoints.quickCode;
+    const url = environment.baseUrls.api + this.endpoints.quickCode;
     const payload = { filters: { codeType: 'ServiceName' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
@@ -392,7 +392,7 @@ export class SubEventFormComponent {
   }
 
   saveNewService() {
-    const url = environment.baseUrl + this.endpoints.addService;
+    const url = environment.baseUrls.api + this.endpoints.addService;
     const payload = {
       serviceNameId: this.selectedQuickCode,
       description: this.newServiceDescription

@@ -49,7 +49,7 @@ export class PrTableComponent implements OnInit {
   }
   
   private loadItemGroups(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrl + PR_ENDPOINTS.GET_UNIQUE_ITEM_GROUP;
+        const endpoint = environment.baseUrls.api + PR_ENDPOINTS.GET_UNIQUE_ITEM_GROUP;
         const payload: any = {
           
         };
@@ -75,7 +75,7 @@ export class PrTableComponent implements OnInit {
   }
 
   onSearchPR() {
-    const endpoint = environment.baseUrl + PR_ENDPOINTS.GET_APPROVED_PR;
+    const endpoint = environment.baseUrls.api + PR_ENDPOINTS.GET_APPROVED_PR;
     const payload: any = {
       items: this.searchForm.get('items')?.value ? [this.searchForm.get('items')?.value] : []
     };

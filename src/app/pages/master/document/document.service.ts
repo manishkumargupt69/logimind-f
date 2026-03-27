@@ -13,13 +13,13 @@ export class DocumentService {
   constructor(private http: HttpClient) { }
 
   getDocType(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${DOCUMENT_TYPE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${DOCUMENT_TYPE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteDocType(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${DOCUMENT_TYPE_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${DOCUMENT_TYPE_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -28,18 +28,18 @@ export class DocumentService {
 
   updateDocType(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${DOCUMENT_TYPE_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${DOCUMENT_TYPE_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addDocType(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${DOCUMENT_TYPE_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${DOCUMENT_TYPE_ENDPOINTS['ADD']}`, data
     );
   }
 
   detailDocType(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${DOCUMENT_TYPE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${DOCUMENT_TYPE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
 }

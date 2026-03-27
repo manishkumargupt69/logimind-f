@@ -1,14 +1,13 @@
 import { Component, inject, OnDestroy, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
-import { LOGIN_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NgClass, NgIf, NgFor } from '@angular/common';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { environment } from 'src/environment/environment';
+import { AuthFacade } from '../auth.facade';
 
 @Component({
   selector: 'app-login',
@@ -22,9 +21,9 @@ export class Login implements OnDestroy {
   router = inject(Router);
   commonService = inject(CommonFunctionService);
   fb = inject(FormBuilder);
+  authFacade = inject(AuthFacade);
 
-  constructor(private http: HttpClient,
-    private confirmationService: ConfirmationService,
+  constructor(private confirmationService: ConfirmationService,
     private messageService: MessageService
   ) {
     this.initializeForms();
@@ -349,10 +348,7 @@ export class Login implements OnDestroy {
       detail: true
     };
 
-    this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
-      loginData
-    ).subscribe({
+    this.authFacade.login(loginData).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.status === "error") {
@@ -384,10 +380,7 @@ export class Login implements OnDestroy {
         mobile: this.otpFormControl['mobile'].value + ""
       };
 
-      this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}${LOGIN_ENDPOINTS.OTP_LOGIN_GENERATE_OTP}`,
-        otpData
-      ).subscribe({
+      this.authFacade.sendOtp(otpData).subscribe({
         next: (res) => {
           this.isLoading = false;
           if (res.status === "success") {
@@ -429,10 +422,7 @@ export class Login implements OnDestroy {
         loginOtp: this.getOtpValue()
       };
 
-      this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
-        verifyData
-      ).subscribe({
+      this.authFacade.login(verifyData).subscribe({
         next: (res) => {
           this.isLoading = false;
           if (res.status === "success") {
@@ -469,10 +459,7 @@ export class Login implements OnDestroy {
       mpin: this.getMpinValue()
     };
 
-    this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
-      mpinData
-    ).subscribe({
+    this.authFacade.login(mpinData).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.status === "error") {

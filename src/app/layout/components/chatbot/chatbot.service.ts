@@ -46,7 +46,7 @@ export class ChatbotService {
 
   getFaqCategories(payload: any): Observable<FaqCategory[]> {
     return this.http.post<ApiResponse>(
-      `${environment.baseUrl}${CHATBOT_ADMIN_ENDPOINTS['FAQS']}`, 
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS['FAQS']}`, 
       payload
     ).pipe(
       map(response => response.data.data)
@@ -65,7 +65,7 @@ export class ChatbotService {
     };
     
     return this.http.post<ApiResponse>(
-      `${environment.baseUrl}${CHATBOT_ADMIN_ENDPOINTS['FAQS']}`, 
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS['FAQS']}`, 
       payload
     ).pipe(
       map(response => {

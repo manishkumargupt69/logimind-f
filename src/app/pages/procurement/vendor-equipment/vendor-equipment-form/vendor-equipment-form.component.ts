@@ -80,7 +80,7 @@ export class VendorEquipmentFormComponent implements OnInit {
   // ─── Dropdown ─────────────────────────────────────────────────────────────
 
   private loadEquipment(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + ITEM_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       sortBy: 'nameCode',

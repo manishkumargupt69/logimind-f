@@ -97,7 +97,7 @@ export class SubModuleComponent implements OnInit {
   }
 
   loadModuleOptions() {
-    const url = environment.baseUrl + this.endpoints.searchModule;
+    const url = environment.baseUrls.api + this.endpoints.searchModule;
 
     const payload = {
       include: { moduleName: true },
@@ -130,7 +130,7 @@ export class SubModuleComponent implements OnInit {
       sortBy: 'componentName',
       sortOrder: 'asc'
     };
-    this.http.post(environment.baseUrl + this.endpoints.menuMaster, optionsPayload).subscribe((menuRes: any) => {
+    this.http.post(environment.baseUrls.api + this.endpoints.menuMaster, optionsPayload).subscribe((menuRes: any) => {
         this.subModuleOptions = menuRes?.data?.data || [];
         const payload = { filters: { moduleId } };
         this.processService.getSubModule(payload).subscribe((res: any) => {
@@ -166,7 +166,7 @@ export class SubModuleComponent implements OnInit {
       sortOrder: 'asc'
     };
 
-    this.http.post(environment.baseUrl + this.endpoints.menuMaster, payload).subscribe((res: any) => {
+    this.http.post(environment.baseUrls.api + this.endpoints.menuMaster, payload).subscribe((res: any) => {
         this.subModuleOptions = res?.data?.data || [];
       });
   }
@@ -269,7 +269,7 @@ export class SubModuleComponent implements OnInit {
 
 onModuleDropdownTypeahead(event: any) {
   const searchTerm = event?.filter ?? '';
-  const endpoint = environment.baseUrl + this.endpoints.searchModule;
+  const endpoint = environment.baseUrls.api + this.endpoints.searchModule;
 
   this.commonFunctionService
     .typeaheadDropdown(endpoint, searchTerm, 'nameCode', {
@@ -288,7 +288,7 @@ onModuleDropdownTypeahead(event: any) {
 
 onSubModuleDropdownTypeahead(event: any) {
   const searchTerm = event?.filter ?? '';
-  const endpoint = environment.baseUrl + this.endpoints.menuMaster;
+  const endpoint = environment.baseUrls.api + this.endpoints.menuMaster;
   const selected = this.optionsMap['moduleId'].find((e: any) => e.id === this.model.moduleId);
   this.commonFunctionService
     .typeaheadDropdown(endpoint, searchTerm, 'componentName', {

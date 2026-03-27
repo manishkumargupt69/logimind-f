@@ -13,14 +13,14 @@ Edit `src/environment/environment.ts` (and dev/prod/test variants):
 | key        | purpose                         | default                        |
 |------------|---------------------------------|--------------------------------|
 | baseUrl    | Core API base                   | http://192.168.1.38:5012/      |
-| aiBaseUrl  | AI/utility API base             | http://34.100.253.156:8000/    |
+| baseUrls.ai  | AI/utility API base             | http://34.100.253.156:8000/    |
 | secretKey  | Client-side crypto seed         | Innolabs                       |
 
 ## Architecture (quick view)
 - Routing: `app.routes.ts` with lazy modules for dashboards, operations, procurement, master, tracking, apps, utility, blocks. AuthGuard protects feature routes; auth flows handled under `/auth/*` with Login/Otp guards.
 - Layout: `AppLayout` shell from Ultima theme (header + sidebar) wraps authenticated pages.
 - UI: PrimeNG + Ultima + Aura preset overrides (`app.config.ts`); Leaflet for maps; AG Grid where used.
-- Data: HttpClient services using `environment.baseUrl` and endpoint maps in `app/apiEndPoint.ts`; TrackingService caches responses with `shareReplay`.
+- Data: HttpClient services using `environment.baseUrls.api` and endpoint maps in `app/apiEndPoint.ts`; TrackingService caches responses with `shareReplay`.
 - Cross-cutting: `AuthInterceptor` injects Authorization/Company/Role/Branch/etc headers and toggles `LoaderService`; `UtilityService` shows snackbars on HTTP errors.
 
 ## Key Feature Areas

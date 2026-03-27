@@ -13,13 +13,13 @@ export class AdminService {
   constructor(private http: HttpClient) { }
 
   getVehMap(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${VEHICLE_MAPPING_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${VEHICLE_MAPPING_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteVehMap(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${VEHICLE_MAPPING_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${VEHICLE_MAPPING_ENDPOINTS['DELETE']}`,
       {
         body: { ids }
       }
@@ -28,13 +28,13 @@ export class AdminService {
 
   updateVehMap(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${VEHICLE_MAPPING_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${VEHICLE_MAPPING_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addVehMap(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${VEHICLE_MAPPING_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${VEHICLE_MAPPING_ENDPOINTS['ADD']}`, data
     );
   }
 

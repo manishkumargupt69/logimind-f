@@ -45,7 +45,7 @@ export class ServiceMasterFormComponent implements OnInit {
   // Typeahead handler for the service dropdown
   onServiceDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.searchService;
+    const endpoint = environment.baseUrls.api + this.endpoints.searchService;
     // Add sortBy and sortOrder for dropdown
     const filterKey = 'nameCode';
     this.commonFunctionService.typeaheadDropdown(
@@ -64,7 +64,7 @@ export class ServiceMasterFormComponent implements OnInit {
 
   onQuickCodeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.quickCode;
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -172,7 +172,7 @@ export class ServiceMasterFormComponent implements OnInit {
 
   loadServiceOptions() {
     // Use real API base URL from environment
-    const url = environment.baseUrl + this.endpoints.searchService;
+    const url = environment.baseUrls.api + this.endpoints.searchService;
     const payload = { include: { serviceName: true, SubService: true }, sortBy: 'nameCode', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
@@ -190,7 +190,7 @@ export class ServiceMasterFormComponent implements OnInit {
 
   loadSubServiceOptions() {
     const payload = { filters: { goodsService:{codeValue: 'Services'} }, sortBy: 'nameCode', sortOrder: 'asc' };
-        this.http.post(`${environment.baseUrl}${this.endpoints.searchItems}`, payload).subscribe((res: any) => {
+        this.http.post(`${environment.baseUrls.api}${this.endpoints.searchItems}`, payload).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.subServiceNameOptions = arr.map((s: any) => ({
                 id: s.id,
@@ -284,7 +284,7 @@ export class ServiceMasterFormComponent implements OnInit {
     }
     if (!sub.id) {
       // New subservice, call API
-      const url = environment.baseUrl + this.endpoints.addSubService;
+      const url = environment.baseUrls.api + this.endpoints.addSubService;
       const payload = {
         subServiceNameId: sub.subServiceNameId,
         description: sub.description,
@@ -301,7 +301,7 @@ export class ServiceMasterFormComponent implements OnInit {
       });
     } else {
       // Existing subservice, call update API
-      const url = environment.baseUrl + `${this.endpoints.updateSubService}/${sub.id}`;
+      const url = environment.baseUrls.api + `${this.endpoints.updateSubService}/${sub.id}`;
       const payload = {
         subServiceNameId: sub.subServiceNameId,
         description: sub.description,
@@ -338,7 +338,7 @@ export class ServiceMasterFormComponent implements OnInit {
       }
     };
     if (sub.id) {
-      const url = environment.baseUrl + `${this.endpoints.deleteSubService}/${sub.id}`;
+      const url = environment.baseUrls.api + `${this.endpoints.deleteSubService}/${sub.id}`;
       this.http.delete(url).subscribe(() => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
         updateTabularFromField();
@@ -396,7 +396,7 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   loadQuickCodeOptions() {
-    const url = environment.baseUrl + this.endpoints.quickCode;
+    const url = environment.baseUrls.api + this.endpoints.quickCode;
     const payload = { filters: { codeType: 'ServiceName' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
@@ -404,7 +404,7 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   saveNewService() {
-    const url = environment.baseUrl + this.endpoints.addService;
+    const url = environment.baseUrls.api + this.endpoints.addService;
     const payload = {
       serviceNameId: this.selectedQuickCode,
       description: this.newServiceDescription

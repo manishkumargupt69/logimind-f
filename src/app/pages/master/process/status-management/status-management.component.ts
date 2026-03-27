@@ -339,7 +339,7 @@ export class StatusManagementComponent {
 
   onDocDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.docStatus}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.docStatus}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -356,7 +356,7 @@ export class StatusManagementComponent {
 
   onStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.status}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.status}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -446,7 +446,7 @@ export class StatusManagementComponent {
     if (!id) {
       return;
     }
-    const url = environment.baseUrl + DOCTYPE_STATUS_ENDPOINTS.GET_ALL;
+    const url = environment.baseUrls.api + DOCTYPE_STATUS_ENDPOINTS.GET_ALL;
     const payload: any = {
       limit: 25,
       page: 1,
@@ -467,7 +467,7 @@ export class StatusManagementComponent {
     if (!this.statusType) {
       return;
     }
-    const url = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
+    const url = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
     const payload = { filters: { codeType: this.statusType }, sortBy: "codeValue", sortOrder: "asc" };
     this.commonFunctionService.postApi(url, payload)
       .subscribe((response: any) => {
@@ -509,7 +509,7 @@ export class StatusManagementComponent {
   }
 
   submitStatus() {
-    let url = environment.baseUrl;
+    let url = environment.baseUrls.api;
     let payload: any = {};
     let apiMethod: 'postApi' | 'putApi' = 'postApi';
 

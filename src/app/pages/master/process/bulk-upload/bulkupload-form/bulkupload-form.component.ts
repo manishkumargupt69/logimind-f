@@ -64,7 +64,7 @@ export class BulkuploadFormComponent implements OnInit {
   };
 
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL,
+    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
     payload: { 
       filters: { codeType: 'ContractDocument' }, 
       sortBy: 'codeValue', 
@@ -234,7 +234,7 @@ export class BulkuploadFormComponent implements OnInit {
 
   onSeverityDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

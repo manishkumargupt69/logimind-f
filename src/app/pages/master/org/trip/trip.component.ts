@@ -220,7 +220,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   private loadDedicatedEquipmentsByVendor(vendorId: string, callback?: () => void): void {
     if (!vendorId) return;
-    const endpoint = environment.baseUrl + VENDOR_EQUIPMENT_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + VENDOR_EQUIPMENT_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, limit: 200, sortBy: 'createdAt', sortOrder: 'asc',
       filters: { vendorId: { equals: vendorId } },
@@ -244,7 +244,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
   private loadAllDedicatedVehicles(): void {
-    const endpoint = environment.baseUrl + VEHICLE_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
     const payload: any = {
       sortBy: 'vehicleNumber', sortOrder: 'asc',
       include: {
@@ -272,7 +272,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ── CHANGED: added optional callback parameter ──────────────────────────────
   private loadAllDedicatedVendors(callback?: () => void): void {
-    const endpoint = environment.baseUrl + VENDOR_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       sortBy: 'nameCode', sortOrder: 'asc',
@@ -316,7 +316,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   loadRoleOptions(searchTerm: string = '') {
-    const endpoint = environment.baseUrl + ROLE_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + ROLE_ENDPOINTS.GET_ALL;
     const payload: any = {
       limit: 25, page: 1, sortBy: 'roleName', sortOrder: 'asc',
       select: { id: true, roleName: true },
@@ -602,7 +602,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   private loadHandlersByRole(roleId: string, rowIndex: number): void {
-    const endpoint = environment.baseUrl + EMPLOYEE_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, limit: 100, sortBy: 'fullName', sortOrder: 'asc',
       filters: { roleId: { equals: roleId } },
@@ -833,7 +833,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   private loadEquipmentSerials(itemId: string, rowIndex: number): void {
-    const endpoint = environment.baseUrl + ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, limit: 200, sortBy: 'createdAt', sortOrder: 'asc',
       filters: { itemId: { equals: itemId } },
@@ -964,7 +964,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onHandlerFilter(event: any): void { this.loadHandler(event?.filter ?? ''); }
 
   private loadHandler(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + EMPLOYEE_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
     const payload: any = { page: 1, sortBy: 'fullName', sortOrder: 'asc' };
     if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) payload.filters = { ...payload.filters, fullName: { contains: searchTerm } };
@@ -1016,7 +1016,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onEquipmentFilter(event: any): void { this.loadEquipment(event?.filter ?? ''); }
 
   private loadEquipment(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + ITEM_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, sortBy: 'nameCode', sortOrder: 'asc',
       filters: {
@@ -1260,7 +1260,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.viewTripBidLoading = true;
     this.viewTripBidError = null;
 
-    const endpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
+    const endpoint = `${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
     this.commonFunctionService.putApi(endpoint, {}).subscribe({
       next: (res: any) => {
         this.viewTripBidLoading = false;
@@ -2039,7 +2039,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   private loadAllVendorsInto(targetArray: FormArray): void {
-    const endpoint = environment.baseUrl + VENDOR_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc',
@@ -2175,7 +2175,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onVehicleFilter(event: any): void { this.loadVehicle(event?.filter ?? ''); }
 
   private loadVehicle(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + TRIPSHEET_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, limit: 25, sortBy: 'vehicle.vehicleNumber', sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
@@ -2214,7 +2214,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onDriverFilter(event: any): void { this.loadDriver(event?.filter ?? ''); }
 
   private loadDriver(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + DRIVER_MASTER_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + DRIVER_MASTER_ENDPOINTS.GET_ALL;
     const payload: any = { page: 1, limit: 25, sortBy: 'nameCode', sortOrder: 'asc' };
     if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
@@ -2229,7 +2229,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onOwnershipTypeFilter(event: any): void { this.loadownershipType(event?.filter ?? ''); }
 
   private loadownershipType(searchTerm: string = '', callback?: () => void): void {
-    const endpoint = environment.baseUrl + QUICK_CODE_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
     const payload: any = { page: 1, limit: 25, sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'OwnershipType' } };
     if (searchTerm && searchTerm.length < 2) { if (callback) callback(); return; }
     if (searchTerm) payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -2774,7 +2774,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.bidSummaryLoading = true;
     this.bidSummaryError = null;
 
-    const endpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
+    const endpoint = `${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
     this.commonFunctionService.putApi(endpoint, {}).subscribe({
       next: (res: any) => {
         this.bidSummaryLoading = false;
@@ -2972,7 +2972,7 @@ export class TripComponent implements OnInit, OnDestroy {
       payload.equipment = this.groupBySupplier(this.selectedEquipmentVendors);
     }
 
-    const confirmEndpoint = `${environment.baseUrl}${VENDOR_PORTAL_ENDPOINTS.SELECT_SUPPLIER}/${payload?.tripId}`;
+    const confirmEndpoint = `${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS.SELECT_SUPPLIER}/${payload?.tripId}`;
     this.commonFunctionService.putApi(confirmEndpoint, payload).subscribe({
       next: (res: any) => {
         this.utilityService.openSnackBar(res?.message || 'Bid selection confirmed successfully!');

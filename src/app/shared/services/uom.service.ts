@@ -10,7 +10,7 @@ export class UomService {
 
   getUomOptions(): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${QUICK_CODE_ENDPOINTS.GET_ALL}`,
+      `${environment.baseUrls.api}${QUICK_CODE_ENDPOINTS.GET_ALL}`,
       {
         filters: { codeType: 'UOM' },
         sortBy: 'codeValue',

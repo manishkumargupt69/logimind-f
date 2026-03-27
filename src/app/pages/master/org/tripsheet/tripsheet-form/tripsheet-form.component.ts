@@ -218,7 +218,7 @@ export class TripsheetFormComponent {
 
   onVehicleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.vehicle}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.vehicle}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -235,7 +235,7 @@ export class TripsheetFormComponent {
 
   onDriverDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.driver}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.driver}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -252,7 +252,7 @@ export class TripsheetFormComponent {
 
   onShipPointDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.shipPoint}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.shipPoint}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -269,7 +269,7 @@ export class TripsheetFormComponent {
 
     onStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

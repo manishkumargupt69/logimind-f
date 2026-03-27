@@ -331,7 +331,7 @@ export class MasterFormComponent implements OnInit {
 
   getMaster(endpoint: string, id: string, payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${endpoint}/${id}`,
+      `${environment.baseUrls.api}${endpoint}/${id}`,
       payload
     );
   }

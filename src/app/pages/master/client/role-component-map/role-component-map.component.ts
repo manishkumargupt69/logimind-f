@@ -107,7 +107,7 @@ export class RoleComponentMapComponent implements OnInit {
 
   onRoleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickRole}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickRole}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

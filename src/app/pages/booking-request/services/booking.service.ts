@@ -87,7 +87,7 @@ export interface BookingResponse {
   providedIn: 'root'
 })
 export class BookingService {
-  private baseUrl = environment.baseUrl;
+  private baseUrl = environment.baseUrls.api;
 
   constructor(private http: HttpClient) { }
 

@@ -12,12 +12,12 @@ export class AiUtilityService {
   constructor(private http: HttpClient) { }
 
   getAiApiLog(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${UTILITIES_ENDPOINTS['AI_API_LOGS']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS['AI_API_LOGS']}`, payload);
   }
 
   getDetailAiApiLog(id: any): Observable<any> {
     return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrl}${UTILITIES_ENDPOINTS['AI_API_LOGS_DETAILS']}/${id}`,{});
+    `${environment.baseUrls.api}${UTILITIES_ENDPOINTS['AI_API_LOGS_DETAILS']}/${id}`,{});
   }
 
 }

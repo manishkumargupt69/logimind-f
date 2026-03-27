@@ -419,7 +419,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   onUserDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.user}`;
     this.commonfunctionservice.typeaheadDropdown(
       endpoint, searchTerm, 'nameCode',
       { sortBy: 'nameCode', sortOrder: 'asc', filters: { departmentId: { equals: this.selectedTicket?.departmentId } } }
@@ -431,7 +431,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   onStatusDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonfunctionservice.typeaheadDropdown(
       endpoint,
       searchTerm,
