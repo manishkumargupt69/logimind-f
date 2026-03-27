@@ -157,12 +157,12 @@ export class DriverComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/party/driver/driver-form'], {
@@ -184,7 +184,7 @@ export class DriverComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one driver to delete.');
+      this.utilityService.showWarn('Please select at least one driver to delete.');
       return;
     }
 
@@ -195,11 +195,11 @@ export class DriverComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteDriver(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Driver(s) deleted successfully');
+            this.utilityService.showSuccess('Driver(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

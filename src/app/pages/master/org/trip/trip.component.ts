@@ -236,7 +236,7 @@ export class TripComponent implements OnInit, OnDestroy {
         if (callback) callback();
       },
       () => {
-        this.utilityService.openSnackBar('Error loading vendor equipments.');
+        this.utilityService.showError('Error loading vendor equipments.');
         if (callback) callback();
       },
     );
@@ -266,7 +266,7 @@ export class TripComponent implements OnInit, OnDestroy {
           label: item.vehicleNumber, value: item.id, data: item,
         })) || [];
       },
-      () => { this.utilityService.openSnackBar('Error loading Dedicated vehicles.'); },
+      () => { this.utilityService.showError('Error loading Dedicated vehicles.'); },
     );
   }
 
@@ -303,7 +303,7 @@ export class TripComponent implements OnInit, OnDestroy {
         if (callback) callback();
       },
       () => {
-        this.utilityService.openSnackBar('Error loading additional vendors.');
+        this.utilityService.showError('Error loading additional vendors.');
         // ── CHANGED: invoke callback even on error so callers don't hang ──────
         if (callback) callback();
       },
@@ -488,13 +488,13 @@ export class TripComponent implements OnInit, OnDestroy {
     for (let i = 0; i < this.handlers.length; i++) {
       const h = this.handlers.at(i);
       const err = this.validateRowTimeRange(h.get('timeFrom')?.value, h.get('timeTo')?.value, `Handler row ${i + 1}`, tripStart, tripEnd);
-      if (err) { this.utilityService.openSnackBar(err); return false; }
+      if (err) { this.utilityService.showError(err); return false; }
     }
 
     for (let i = 0; i < this.equipments.length; i++) {
       const e = this.equipments.at(i);
       const err = this.validateRowTimeRange(e.get('timeFrom')?.value, e.get('timeTo')?.value, `Equipment row ${i + 1}`, tripStart, tripEnd);
-      if (err) { this.utilityService.openSnackBar(err); return false; }
+      if (err) { this.utilityService.showError(err); return false; }
     }
 
     return true;
@@ -642,19 +642,19 @@ export class TripComponent implements OnInit, OnDestroy {
     const row = this.handlers.at(rowIndex) as FormGroup;
     const count = row.get('handlerCount')?.value;
     if (!count || count < 1) {
-      this.utilityService.openSnackBar('Please enter Handler Count before adding handler details.');
+      this.utilityService.showWarn('Please enter Handler Count before adding handler details.');
       return;
     }
     if (this.handlerOwnershipType === 'Dedicated') {
       const available = this.getAvailableDedicatedHandlerCount(rowIndex);
       if (available === 0) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showWarn(
           'No team members available for this role. Please select a role first or check vendor team configuration.'
         );
         return;
       }
       if (count > available) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showWarn(
           `Handler Count (${count}) exceeds available team members (${available}) for the selected role. Please reduce Handler Count.`
         );
         return;
@@ -706,11 +706,11 @@ export class TripComponent implements OnInit, OnDestroy {
     const row = this.equipments.at(rowIndex) as FormGroup;
     const qty = row.get('quantity')?.value;
     if (!qty || qty < 1) {
-      this.utilityService.openSnackBar('Please enter Quantity before adding equipment details.');
+      this.utilityService.showWarn('Please enter Quantity before adding equipment details.');
       return;
     }
     if (!row.get('equipmentId')?.value) {
-      this.utilityService.openSnackBar('Please select an Equipment before adding details.');
+      this.utilityService.showWarn('Please select an Equipment before adding details.');
       return;
     }
     this.equipmentDetailRowIndex = rowIndex;
@@ -737,13 +737,13 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.equipmentOwnershipType === 'Dedicated') {
       const available = this.equipmentSerialOptions[rowIndex]?.length || 0;
       if (available === 0) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showWarn(
           'No serials available for this equipment. Please select equipment first or check vendor inventory.'
         );
         return;
       }
       if (qty > available) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showWarn(
           `Quantity (${qty}) exceeds available serials (${available}). Please reduce quantity.`
         );
         return;
@@ -806,7 +806,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const details = this.getEquipmentDetails(this.equipmentDetailRowIndex);
     const maxCount = this.equipments.at(this.equipmentDetailRowIndex).get('quantity')?.value || 0;
     if (details.length >= maxCount) {
-      this.utilityService.openSnackBar(`Cannot add more than ${maxCount} equipment detail(s).`);
+      this.utilityService.showWarn(`Cannot add more than ${maxCount} equipment detail(s).`);
       return;
     }
     details.push(this.fb.group({
@@ -913,7 +913,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const details = this.getHandlerDetails(this.handlerDetailRowIndex);
     const maxCount = this.handlers.at(this.handlerDetailRowIndex).get('handlerCount')?.value || 0;
     if (details.length >= maxCount) {
-      this.utilityService.openSnackBar(`Cannot add more than ${maxCount} handler(s).`);
+      this.utilityService.showWarn(`Cannot add more than ${maxCount} handler(s).`);
       return;
     }
     details.push(this.fb.group({
@@ -1064,7 +1064,7 @@ export class TripComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error fetching trip data:', err);
-        this.utilityService.openSnackBar('Error fetching trip data.');
+        this.utilityService.showError('Error fetching trip data.');
       },
     });
   }
@@ -1228,7 +1228,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   viewData(row: any): void {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.utilityService.showWarn('Please select a row to view.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -1352,7 +1352,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   async editData(row: any): Promise<void> {
-    if (!row) { this.utilityService.openSnackBar('Please select a row to edit.'); return; }
+    if (!row) { this.utilityService.showWarn('Please select a row to edit.'); return; }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/operations/transport-job-planning'], {
       info: { master: 'trip', initialValue: selected, returnUrl: this.router.url },
@@ -1366,7 +1366,7 @@ export class TripComponent implements OnInit, OnDestroy {
         : item && typeof item === 'object' && item.id ? [item.id] : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
     this.confirmationService.confirm({
@@ -1376,12 +1376,12 @@ export class TripComponent implements OnInit, OnDestroy {
       accept: () => {
         this.orgService.deleteTrip(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Trip(s) deleted successfully');
+            this.utilityService.showSuccess('Trip(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting trip(s).');
+            this.utilityService.showError('Error deleting trip(s).');
           },
         });
       },
@@ -1392,10 +1392,10 @@ export class TripComponent implements OnInit, OnDestroy {
 
   addHandler(): void {
     if (!this.handlerOwnershipType) {
-      this.utilityService.openSnackBar('Please select an Ownership Type first.'); return;
+      this.utilityService.showWarn('Please select an Ownership Type first.'); return;
     }
     if (!this.isLastHandlerRowValid()) {
-      this.utilityService.openSnackBar('Please complete the current handler row before adding a new one.');
+      this.utilityService.showWarn('Please complete the current handler row before adding a new one.');
       if (this.handlers.length > 0) {
         const lastGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
         Object.keys(lastGroup.controls).forEach((key) => lastGroup.get(key)?.markAsTouched());
@@ -1433,10 +1433,10 @@ export class TripComponent implements OnInit, OnDestroy {
 
   addEquipment(): void {
     if (!this.equipmentOwnershipType) {
-      this.utilityService.openSnackBar('Please select an Ownership Type first.'); return;
+      this.utilityService.showWarn('Please select an Ownership Type first.'); return;
     }
     if (!this.isLastEquipmentRowValid()) {
-      this.utilityService.openSnackBar('Please complete the current equipment row before adding a new one.');
+      this.utilityService.showWarn('Please complete the current equipment row before adding a new one.');
       if (this.equipments.length > 0) {
         const lastGroup = this.equipments.at(this.equipments.length - 1) as FormGroup;
         Object.keys(lastGroup.controls).forEach((key) => lastGroup.get(key)?.markAsTouched());
@@ -1476,7 +1476,7 @@ export class TripComponent implements OnInit, OnDestroy {
   removeVendor(index: number): void {
     const vendor = this.vendors.at(index);
     if (vendor.get('hasResponses')?.value) {
-      this.utilityService.openSnackBar('Cannot remove vendor: Bids have already been received.'); return;
+      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
     }
     this.vendors.removeAt(index);
   }
@@ -1484,7 +1484,7 @@ export class TripComponent implements OnInit, OnDestroy {
   removeHandlerVendor(index: number): void {
     const vendor = this.handlerVendors.at(index);
     if (vendor.get('hasResponses')?.value) {
-      this.utilityService.openSnackBar('Cannot remove vendor: Bids have already been received.'); return;
+      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
     }
     this.handlerVendors.removeAt(index);
   }
@@ -1492,7 +1492,7 @@ export class TripComponent implements OnInit, OnDestroy {
   removeEquipmentVendor(index: number): void {
     const vendor = this.equipmentVendors.at(index);
     if (vendor.get('hasResponses')?.value) {
-      this.utilityService.openSnackBar('Cannot remove vendor: Bids have already been received.'); return;
+      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
     }
     this.equipmentVendors.removeAt(index);
   }
@@ -2077,7 +2077,7 @@ export class TripComponent implements OnInit, OnDestroy {
           }
         });
       },
-      () => { this.utilityService.openSnackBar('Error loading additional vendors.'); },
+      () => { this.utilityService.showError('Error loading additional vendors.'); },
     );
   }
 
@@ -2382,7 +2382,7 @@ export class TripComponent implements OnInit, OnDestroy {
     // ── Vehicle tab: Ownership Type is always mandatory ───────────────────────
     if (!this.vehicleOwnershipType) {
       this.resourceAllocationForm.get('ownershipType')?.markAsTouched();
-      this.utilityService.openSnackBar('Vehicle/Driver tab: Ownership Type is required. Please select an ownership type in the first tab.');
+      this.utilityService.showWarn('Vehicle/Driver tab: Ownership Type is required. Please select an ownership type in the first tab.');
       return false;
     }
 
@@ -2390,16 +2390,16 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.vehicleOwnershipType === 'Own') {
       if (!this.resourceAllocationForm.get('vehicleId')?.value) {
         this.resourceAllocationForm.get('vehicleId')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Vehicle is required.');
+        this.utilityService.showWarn('Vehicle tab: Vehicle is required.');
         return false;
       }
       if (!this.resourceAllocationForm.get('driverId')?.value) {
         this.resourceAllocationForm.get('driverId')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Driver is required. Please select a vehicle with an assigned driver.');
+        this.utilityService.showWarn('Vehicle tab: Driver is required. Please select a vehicle with an assigned driver.');
         return false;
       }
       if (!this.resourceAllocationForm.get('settlementId')?.value) {
-        this.utilityService.openSnackBar('Vehicle tab: Please select a valid vehicle to auto-assign the settlement.');
+        this.utilityService.showWarn('Vehicle tab: Please select a valid vehicle to auto-assign the settlement.');
         return false;
       }
     }
@@ -2407,17 +2407,17 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.vehicleOwnershipType === 'Dedicated') {
       if (!this.resourceAllocationForm.get('vendorId')?.value) {
         this.resourceAllocationForm.get('vendorId')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Vendor is required.');
+        this.utilityService.showWarn('Vehicle tab: Vendor is required.');
         return false;
       }
       if (!this.resourceAllocationForm.get('vehicleId')?.value) {
         this.resourceAllocationForm.get('vehicleId')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Vehicle is required.');
+        this.utilityService.showWarn('Vehicle tab: Vehicle is required.');
         return false;
       }
       if (!this.resourceAllocationForm.get('driverId')?.value) {
         this.resourceAllocationForm.get('driverId')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Driver is required.');
+        this.utilityService.showWarn('Vehicle tab: Driver is required.');
         return false;
       }
     }
@@ -2425,18 +2425,18 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.vehicleOwnershipType === 'Market') {
       if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
         this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Last Response Date & Time is required.');
+        this.utilityService.showWarn('Vehicle tab: Last Response Date & Time is required.');
         return false;
       }
       if (this.resourceAllocationForm.get('vehicleAskingPrice')?.value === null
         || this.resourceAllocationForm.get('vehicleAskingPrice')?.value === ''
         || this.resourceAllocationForm.get('vehicleAskingPrice')?.value === undefined) {
         this.resourceAllocationForm.get('vehicleAskingPrice')?.markAsTouched();
-        this.utilityService.openSnackBar('Vehicle tab: Asking Price is required.');
+        this.utilityService.showWarn('Vehicle tab: Asking Price is required.');
         return false;
       }
       if (this.vendors.length === 0) {
-        this.utilityService.openSnackBar('Vehicle tab: At least one vendor is required for Market ownership.');
+        this.utilityService.showWarn('Vehicle tab: At least one vendor is required for Market ownership.');
         return false;
       }
     }
@@ -2445,22 +2445,22 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.handlerOwnershipType) {
       if (this.handlerOwnershipType === 'Dedicated' && !this.resourceAllocationForm.get('handlerVendorId')?.value) {
         this.resourceAllocationForm.get('handlerVendorId')?.markAsTouched();
-        this.utilityService.openSnackBar('Handler tab: Vendor is required for Dedicated ownership.');
+        this.utilityService.showWarn('Handler tab: Vendor is required for Dedicated ownership.');
         return false;
       }
       if (this.handlerOwnershipType === 'Market') {
         if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
           this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
-          this.utilityService.openSnackBar('Handler tab: Last Response Date & Time is required.');
+          this.utilityService.showWarn('Handler tab: Last Response Date & Time is required.');
           return false;
         }
         if (this.handlerVendors.length === 0) {
-          this.utilityService.openSnackBar('Handler tab: At least one vendor/supplier is required for Market ownership.');
+          this.utilityService.showWarn('Handler tab: At least one vendor/supplier is required for Market ownership.');
           return false;
         }
       }
       if (this.handlers.length === 0) {
-        this.utilityService.openSnackBar('Handler tab: Please add at least one handler row.');
+        this.utilityService.showWarn('Handler tab: Please add at least one handler row.');
         return false;
       }
     }
@@ -2469,41 +2469,41 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.equipmentOwnershipType) {
       if (this.equipmentOwnershipType === 'Dedicated' && !this.resourceAllocationForm.get('equipmentVendorId')?.value) {
         this.resourceAllocationForm.get('equipmentVendorId')?.markAsTouched();
-        this.utilityService.openSnackBar('Equipment tab: Vendor is required for Dedicated ownership.');
+        this.utilityService.showWarn('Equipment tab: Vendor is required for Dedicated ownership.');
         return false;
       }
       if (this.equipmentOwnershipType === 'Market') {
         if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
           this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
-          this.utilityService.openSnackBar('Equipment tab: Last Response Date & Time is required.');
+          this.utilityService.showWarn('Equipment tab: Last Response Date & Time is required.');
           return false;
         }
         if (this.equipmentVendors.length === 0) {
-          this.utilityService.openSnackBar('Equipment tab: At least one vendor/supplier is required for Market ownership.');
+          this.utilityService.showWarn('Equipment tab: At least one vendor/supplier is required for Market ownership.');
           return false;
         }
       }
       if (this.equipments.length === 0) {
-        this.utilityService.openSnackBar('Equipment tab: Please add at least one equipment row.');
+        this.utilityService.showWarn('Equipment tab: Please add at least one equipment row.');
         return false;
       }
     }
 
     // ── Row-level Mandatory Fields ────────────────────────────────────────────
     const handlerErr = this.validateHandlerMandatoryFields();
-    if (handlerErr) { this.utilityService.openSnackBar(handlerErr); return false; }
+    if (handlerErr) { this.utilityService.showWarn(handlerErr); return false; }
 
     const equipErr = this.validateEquipmentMandatoryFields();
-    if (equipErr) { this.utilityService.openSnackBar(equipErr); return false; }
+    if (equipErr) { this.utilityService.showWarn(equipErr); return false; }
 
     // ── Duplicate Row Checks ──────────────────────────────────────────────────
     if (this.handlerOwnershipType && this.hasDuplicateHandlers()) {
-      this.utilityService.openSnackBar('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).');
+      this.utilityService.showWarn('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).');
       return false;
     }
 
     if (this.equipmentOwnershipType && this.hasDuplicateEquipment()) {
-      this.utilityService.openSnackBar('Duplicate equipment rows are not allowed (same Equipment, Time From, Time To, and Location).');
+      this.utilityService.showWarn('Duplicate equipment rows are not allowed (same Equipment, Time From, Time To, and Location).');
       return false;
     }
 
@@ -2680,15 +2680,15 @@ export class TripComponent implements OnInit, OnDestroy {
   submitResourceAllocation(): void {
     if (!this.validateResourceAllocation()) return;
     const payload = this.prepareAllocationPayload();
-    if (!payload.tripId) { this.utilityService.openSnackBar('Please fill all mandatory fields.'); return; }
+    if (!payload.tripId) { this.utilityService.showWarn('Please fill all mandatory fields.'); return; }
     this.orgService.allocateResources(payload).subscribe({
       next: () => {
-        this.utilityService.openSnackBar('Resources allocated successfully!');
+        this.utilityService.showSuccess('Resources allocated successfully!');
         this.closeAllocateResourceDialog();
         this.getData(this.lastPayload);
       },
       error: (error: any) => {
-        this.utilityService.openSnackBar(error?.error?.message || 'Error allocating resources. Please try again.');
+        this.utilityService.showError(error?.error?.message || 'Error allocating resources. Please try again.');
       },
     });
   }
@@ -2708,7 +2708,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const id = row?.id;
 
     if (!id) {
-      this.utilityService.openSnackBar('Please select row to Release.');
+      this.utilityService.showWarn('Please select row to Release.');
       return;
     }
 
@@ -2720,10 +2720,10 @@ export class TripComponent implements OnInit, OnDestroy {
         this.orgService.release(id).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar(res.message || 'Released successfully!');
+            this.utilityService.showSuccess(res.message || 'Released successfully!');
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err?.error?.message || 'Error releasing. Please try again');
+            this.utilityService.showError(err?.error?.message || 'Error releasing. Please try again');
           }
         });
       },
@@ -2745,7 +2745,7 @@ export class TripComponent implements OnInit, OnDestroy {
     // }
 
     if (this.readOnly) {
-      this.utilityService.openSnackBar('Quotation not received.');
+      this.utilityService.showInfo('Quotation not received.');
       return;
     }
 
@@ -2950,7 +2950,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   confirmBidSelection(): void {
     if (!this.canConfirmBidSelection()) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         !this.hasAnyBidSelection()
           ? 'Please select at least one vendor before confirming.'
           : 'Cannot confirm — response deadline has not yet passed for the selected section(s).'
@@ -2975,12 +2975,12 @@ export class TripComponent implements OnInit, OnDestroy {
     const confirmEndpoint = `${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS.SELECT_SUPPLIER}/${payload?.tripId}`;
     this.commonFunctionService.putApi(confirmEndpoint, payload).subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar(res?.message || 'Bid selection confirmed successfully!');
+        this.utilityService.showSuccess(res?.message || 'Bid selection confirmed successfully!');
         this.closeBidResponseDialog();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar(err?.error?.message || 'Failed to confirm bid selection.');
+        this.utilityService.showError(err?.error?.message || 'Failed to confirm bid selection.');
       },
     });
   }

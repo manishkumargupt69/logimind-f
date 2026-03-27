@@ -166,13 +166,13 @@ export class PoComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if(selected.status?.codeValue === 'Fully Closed'){
-      this.utilityService.openSnackBar('Cannot edit a PO that is Fully Closed.');
+      this.utilityService.showWarn('Cannot edit a PO that is Fully Closed.');
       return;
     }
     this.router.navigate(['/procurement/po/po-form'], {
@@ -189,7 +189,7 @@ export class PoComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one po to delete.');
+      this.utilityService.showWarn('Please select at least one po to delete.');
       return;
     }
 
@@ -201,10 +201,10 @@ export class PoComponent {
         this.process_Service.deletePo(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('PO(s) deleted successfully.');
+            this.utilityService.showSuccess('PO(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting po(s).');
+            this.utilityService.showError('Error deleting po(s).');
           }
         });
       },

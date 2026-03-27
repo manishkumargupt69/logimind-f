@@ -173,7 +173,7 @@ export class InventoryTransactionComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
 
@@ -185,10 +185,10 @@ export class InventoryTransactionComponent implements OnDestroy {
         this.itemService.deleteInventoryTransaction(idArray).subscribe({  // service method same
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Transaction(s) deleted successfully.');  // message updated
+            this.utilityService.showSuccess('Transaction(s) deleted successfully.');  // message updated
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       }

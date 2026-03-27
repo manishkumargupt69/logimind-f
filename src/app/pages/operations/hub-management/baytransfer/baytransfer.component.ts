@@ -133,7 +133,7 @@ export class BayTransferListComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one bay transfer to delete.');
+      this.utilityService.showWarn('Please select at least one bay transfer to delete.');
       return;
     }
 
@@ -144,12 +144,12 @@ export class BayTransferListComponent implements OnDestroy {
       accept: () => {
         this.hubService?.deleteBaytransfer(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.openSnackBar('Bay transfer(s) deleted successfully.');
+            this.utilityService?.showSuccess('Bay transfer(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err:any) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting bay transfer(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting bay transfer(s).');
           },
         });
       },
@@ -157,7 +157,7 @@ export class BayTransferListComponent implements OnDestroy {
   }
  async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

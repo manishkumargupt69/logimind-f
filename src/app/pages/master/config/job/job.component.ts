@@ -186,16 +186,16 @@ export class JobComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     // if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-    //   this.utilityService.openSnackBar('You are not allowed to edit this record.');
+    //   this.utilityService.showWarn('You are not allowed to edit this record.');
     //   return;
     // }
     if (!selected.id) {
-      this.utilityService.openSnackBar('Invalid job selected.');
+      this.utilityService.showWarn('Invalid job selected.');
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: selected } });
@@ -211,7 +211,7 @@ export class JobComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.openSnackBar('Invalid job selected.');
+      this.utilityService.showWarn('Invalid job selected.');
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], {
@@ -223,7 +223,7 @@ export class JobComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one job to delete.');
+      this.utilityService.showWarn('Please select at least one job to delete.');
       return;
     }
 
@@ -235,10 +235,10 @@ export class JobComponent implements OnDestroy {
         this.config_Service.deleteJob(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Job(s) deleted successfully.');
+            this.utilityService.showSuccess('Job(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting job(s).');
+            this.utilityService.showError('Error deleting job(s).');
           }
         });
       },

@@ -109,7 +109,7 @@ export class ProfileComponent implements OnInit {
         this.loading = false;
         this.profileDetail();
         this.commonService.updateProfileUserData(res?.data)
-        this.utilityService.showSnackBar('Information updated sucessfully');
+        this.utilityService.showSuccess('Information updated sucessfully');
         // --- Update localStorage with new profile info ---
         const loginData = localStorage.getItem('loginDataInfo');
         if (loginData) {

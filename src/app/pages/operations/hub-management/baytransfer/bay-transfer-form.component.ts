@@ -317,13 +317,13 @@ export class BayTransferFormComponent implements OnInit {
       this.hubService.addBaytransfer(payload).subscribe({
         next: (res) => {
           if(res) {
-            this.utilityService.openSnackBar('Bay Location saved successfully.');
+            this.utilityService.showSuccess('Bay Location saved successfully.');
             this.router.navigate(['operations/hub-management/bay-transfer']);
           }
      
         },
         error: (err) => {
-          this.utilityService.openSnackBar('Error confirming Bay Location.');
+          this.utilityService.showError('Error confirming Bay Location.');
         }
       });
     }
@@ -373,10 +373,10 @@ export class BayTransferFormComponent implements OnInit {
       this.hubService.updateBaytransfer(payload,this.bayId).subscribe({
         next: () => {
           this.onPopupCancel();
-          this.utilityService.openSnackBar('Bay Location updated successfully.');
+          this.utilityService.showSuccess('Bay Location updated successfully.');
         },
         error: () => {
-          this.utilityService.openSnackBar('Error updating Bay Location.');
+          this.utilityService.showError('Error updating Bay Location.');
         }
       });
     }

@@ -141,7 +141,7 @@ export class VendorTeamFormComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar(err?.error?.message || 'Error fetching team member details');
+        this.utilityService.showError(err?.error?.message || 'Error fetching team member details');
       }
     });
   }
@@ -201,7 +201,7 @@ export class VendorTeamFormComponent implements OnInit {
 
   onSubmit(): void {
     if (!this.editForm.valid) {
-      this.utilityService.openSnackBar('Please fill all required fields');
+      this.utilityService.showWarn('Please fill all required fields');
       return;
     }
 
@@ -210,7 +210,7 @@ export class VendorTeamFormComponent implements OnInit {
     const vendorId = loginInfo?.userData?.userVendor?.[0]?.vendorId;
 
     if (!vendorId) {
-      this.utilityService.openSnackBar('Vendor ID not found. Please login again.');
+      this.utilityService.showWarn('Vendor ID not found. Please login again.');
       return;
     }
 
@@ -244,13 +244,13 @@ export class VendorTeamFormComponent implements OnInit {
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(
+        this.utilityService.showSuccess(
           response?.message);
         this.router.navigate(['/procurement/vendorTeam']);
       },
       error: (err: any) => {
         const errorMessage = err?.error?.message;
-        this.utilityService.openSnackBar(errorMessage);
+        this.utilityService.showError(errorMessage);
       }
     });
   }

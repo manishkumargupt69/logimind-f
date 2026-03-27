@@ -141,7 +141,7 @@ export class WorkEngineLogComponent implements OnInit, OnDestroy {
         this.totalItems = response?.data?.totalRecords || 0;
       },
       error: () => {
-        this.utilityService.openSnackBar('Error fetching approval data.');
+        this.utilityService.showError('Error fetching approval data.');
       }
     });
   }

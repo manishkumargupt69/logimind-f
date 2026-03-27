@@ -4,11 +4,11 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideRouter, withEnabledBlockingInitialNavigation, withInMemoryScrolling } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { appRoutes } from './app.routes';
-import Material from '@primeng/themes/material';
 import { definePreset } from '@primeng/themes';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './auth-interceptor.ts';
 import Aura from '@primeng/themes/aura';
+import { MessageService } from 'primeng/api';
 
 const MyPreset = definePreset(Aura, {
     semantic: {
@@ -78,7 +78,7 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        
+
         // Dropdown/Select inputs
         select: {
             paddingX: '0.5rem',
@@ -122,7 +122,7 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        
+
         // Date/Time inputs
         calendar: {
             paddingX: '0.5rem',
@@ -137,7 +137,7 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        
+
         // Boolean/Toggle inputs
         checkbox: {
             paddingX: '0.5rem',
@@ -171,7 +171,7 @@ const MyPreset = definePreset(Aura, {
             height: '1rem',
             borderRadius: '0.25rem'
         },
-        
+
         // Selection inputs
         selectbutton: {
             paddingX: '0.5rem',
@@ -185,7 +185,7 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        
+
         // Range/Slider inputs
         slider: {
             trackHeight: '0.375rem',
@@ -197,13 +197,13 @@ const MyPreset = definePreset(Aura, {
             size: '6rem',
             fontSize: '0.875rem'
         },
-        
+
         // Rating input
         rating: {
             iconSize: '1rem',
             gap: '0.25rem'
         },
-        
+
         // File input
         fileupload: {
             paddingX: '0.5rem',
@@ -211,7 +211,7 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        
+
         // Color input
         colorpicker: {
             paddingX: '0.5rem',
@@ -219,7 +219,7 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        
+
         // Editor
         editor: {
             toolbarPadding: '0.5rem',
@@ -231,6 +231,7 @@ const MyPreset = definePreset(Aura, {
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        MessageService,
         provideRouter(
             appRoutes,
             withInMemoryScrolling({
@@ -240,7 +241,6 @@ export const appConfig: ApplicationConfig = {
             withEnabledBlockingInitialNavigation()
         ),
         provideHttpClient(withInterceptorsFromDi()),
-
         {
             provide: HTTP_INTERCEPTORS,
             useClass: AuthInterceptor,
@@ -251,7 +251,7 @@ export const appConfig: ApplicationConfig = {
             ripple: true,
             inputStyle: 'outlined',
             theme: { preset: MyPreset, options: { darkModeSelector: '.app-dark' } },
-            zIndex: {                // 👈 add this block
+            zIndex: {
                 modal: 1100,
                 overlay: 1000,
                 menu: 1000,
