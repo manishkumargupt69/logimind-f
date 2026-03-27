@@ -755,7 +755,7 @@ export class TransportJobPlanningComponent implements OnInit {
   onFormSubmit() {
     let {mode, vehicleType, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
-      this.utilityService.openSnackBar('Please select vehicle type for Road transport mode','Close');
+      this.utilityService.showSuccess('Please select vehicle type for Road transport mode','Close');
       return;
     }
     let Payload={
@@ -779,10 +779,10 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
-          this.utilityService.openSnackBar('Trip allocated successfully','Close');
+          this.utilityService.showSuccess('Trip allocated successfully','Close');
           window.location.reload();
         }, (error: any) => {
-          this.utilityService.openSnackBar(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
+          this.utilityService.showSuccess(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         });
   }
 

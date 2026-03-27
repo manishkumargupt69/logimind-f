@@ -125,7 +125,7 @@ export class ServiceNetworkComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
@@ -133,7 +133,7 @@ export class ServiceNetworkComponent implements OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -148,7 +148,7 @@ export class ServiceNetworkComponent implements OnDestroy {
   
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
@@ -173,7 +173,7 @@ export class ServiceNetworkComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -193,12 +193,12 @@ export class ServiceNetworkComponent implements OnDestroy {
         this.networkService.deleteServiceNetwork(idArray).subscribe({
           next: (res: any) => {
             // ✅ API response as-is
-            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Service network(s) deleted successfully');
+            this.utilityService.showSuccess(res?.data?.message || res?.message || 'Service network(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err: any) => {
             // ✅ API error as-is
-            this.utilityService.openSnackBar(err?.error?.message || err?.message || 'Error deleting service network(s).');
+            this.utilityService.showSuccess(err?.error?.message || err?.message || 'Error deleting service network(s).');
           }
         });
       },

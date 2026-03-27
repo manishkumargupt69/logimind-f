@@ -116,14 +116,14 @@ export class TripExecutionComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching trip execution data:', err);
-        this.utilityService.openSnackBar('Error fetching trip data.');
+        this.utilityService.showSuccess('Error fetching trip data.');
       },
     });
   }
 
   openTripEventDialog(row: any): void {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row to update.')
       );
       return;
@@ -182,7 +182,7 @@ export class TripExecutionComponent implements OnInit {
         }));
       },
       error: (err) => {
-        this.utilityService.openSnackBar('Error loading events.');
+        this.utilityService.showSuccess('Error loading events.');
         this.filteredEventOptions = [];
       }
     });
@@ -190,7 +190,7 @@ export class TripExecutionComponent implements OnInit {
 
   submitTripEvent(): void {
     if (this.tripEventForm.invalid) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
@@ -204,13 +204,13 @@ export class TripExecutionComponent implements OnInit {
 
     this.orgService.addTripEvent(payload).subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar(res?.message || 'Trip Event added successfully');
+        this.utilityService.showSuccess(res?.message || 'Trip Event added successfully');
         this.closeTripEventDialog();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         const errorMessage = err?.error?.message || 'Error adding trip event';
-        this.utilityService.openSnackBar(errorMessage);
+        this.utilityService.showSuccess(errorMessage);
       }
     });
   }

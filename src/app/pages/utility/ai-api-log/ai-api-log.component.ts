@@ -92,7 +92,7 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
 
   viewData(row: any) {
     if (!row?.id) {
-      this.utilityService.openSnackBar('Please select a row');
+      this.utilityService.showSuccess('Please select a row');
       return;
     }
     this.selectedLog = null;
@@ -103,7 +103,7 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
       next: (response) => { this.selectedLog = response?.data?.data || null; },
       error: () => {
         this.viewDialogVisible = false;
-        this.utilityService.openSnackBar('Failed to fetch log details');
+        this.utilityService.showSuccess('Failed to fetch log details');
       }
     });
   }

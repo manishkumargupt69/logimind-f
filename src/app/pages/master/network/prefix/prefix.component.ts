@@ -129,7 +129,7 @@ export class PrefixComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return
     }
     // Before navigating, resolve your options:
@@ -147,7 +147,7 @@ export class PrefixComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one prefix to delete.');
+      this.utilityService.showSuccess('Please select at least one prefix to delete.');
       return;
     }
 
@@ -159,11 +159,11 @@ export class PrefixComponent implements OnDestroy {
         this.NetworkService.deletePrefix(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Prefix(s) deleted successfully.');
+            this.utilityService.showSuccess('Prefix(s) deleted successfully.');
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting prefix(s).');
+            this.utilityService.showSuccess('Error deleting prefix(s).');
           }
         });
       }

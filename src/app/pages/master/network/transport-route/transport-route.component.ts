@@ -125,12 +125,12 @@ export class TransportRouteComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.formMode = 'edit';
@@ -147,7 +147,7 @@ export class TransportRouteComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.openSnackBar('Invalid transport route selected.');
+      this.utilityService.showSuccess('Invalid transport route selected.');
       return;
     }
     this.formMode = 'view';
@@ -167,7 +167,7 @@ export class TransportRouteComponent implements OnDestroy {
       : (typeof item === 'string' ? [item] : (item && typeof item === 'object' && item.id ? [item.id] : []));
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one transport route to delete.');
+      this.utilityService.showSuccess('Please select at least one transport route to delete.');
       return;
     }
 
@@ -178,11 +178,11 @@ export class TransportRouteComponent implements OnDestroy {
       accept: () => {
         this.networkService.deleteTransportRoute(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Transport route(s) deleted successfully.');
+            this.utilityService.showSuccess('Transport route(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error?.message || 'Error deleting transport route(s).');
+            this.utilityService.showSuccess(err.error?.message || 'Error deleting transport route(s).');
           }
         });
       }

@@ -1068,7 +1068,7 @@ export class ContractFormComponent implements OnInit {
       if (chargeTypeId) {
         const includingChargeTypes = this.rateChartInputForm.get('includingChargeType')?.value || [];
         if (includingChargeTypes.includes(chargeTypeId)) {
-          this.utilityService.openSnackBar('Charge Type cannot be same as Including Charge Type');
+          this.utilityService.showSuccess('Charge Type cannot be same as Including Charge Type');
           setTimeout(() => { this.rateChartInputForm.patchValue({ chargeTypeId: null }); this.cdr.detectChanges(); }, 0);
         }
       }
@@ -1076,7 +1076,7 @@ export class ContractFormComponent implements OnInit {
     this.rateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
       const chargeTypeId = this.rateChartInputForm.get('chargeTypeId')?.value;
       if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
-        this.utilityService.openSnackBar('Including Charge Type cannot contain the same value as Charge Type');
+        this.utilityService.showSuccess('Including Charge Type cannot contain the same value as Charge Type');
         setTimeout(() => {
           const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
           this.rateChartInputForm.patchValue({ includingChargeType: filtered });
@@ -1088,7 +1088,7 @@ export class ContractFormComponent implements OnInit {
       if (chargeTypeId) {
         const includingChargeTypes = this.ntRateChartInputForm.get('includingChargeType')?.value || [];
         if (includingChargeTypes.includes(chargeTypeId)) {
-          this.utilityService.openSnackBar('Charge Type cannot be same as Including Charge Type');
+          this.utilityService.showSuccess('Charge Type cannot be same as Including Charge Type');
           setTimeout(() => { this.ntRateChartInputForm.patchValue({ chargeTypeId: null }); this.cdr.detectChanges(); }, 0);
         }
       }
@@ -1096,7 +1096,7 @@ export class ContractFormComponent implements OnInit {
     this.ntRateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
       const chargeTypeId = this.ntRateChartInputForm.get('chargeTypeId')?.value;
       if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
-        this.utilityService.openSnackBar('Including Charge Type cannot contain the same value as Charge Type');
+        this.utilityService.showSuccess('Including Charge Type cannot contain the same value as Charge Type');
         setTimeout(() => {
           const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
           this.ntRateChartInputForm.patchValue({ includingChargeType: filtered });

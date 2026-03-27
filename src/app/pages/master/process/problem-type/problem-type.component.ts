@@ -128,7 +128,7 @@ export class ProblemTypeComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -168,7 +168,7 @@ export class ProblemTypeComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one problem type to delete.');
+      this.utilityService.showSuccess('Please select at least one problem type to delete.');
       return;
     }
 
@@ -179,11 +179,11 @@ export class ProblemTypeComponent {
       accept: () => {
         this.processService.deleteProblemType(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Problem type(s) deleted successfully');
+            this.utilityService.showSuccess('Problem type(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showSuccess(err.error.message);
           }
         });
       },

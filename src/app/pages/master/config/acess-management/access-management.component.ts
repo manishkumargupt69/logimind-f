@@ -105,7 +105,7 @@ export class AccessManagementComponent implements OnInit {
       },
       error: (err: any) => {
         this.loadingTables = false;
-        this.utilityService.openSnackBar('Failed to load tables.', 'error');
+        this.utilityService.showSuccess('Failed to load tables.', 'error');
       }
     });
   }
@@ -161,7 +161,7 @@ export class AccessManagementComponent implements OnInit {
       },
       error: (err: any) => {
         this.loadingUsers = false;
-        this.utilityService.openSnackBar('Failed to load users.', 'Close', 'snackbar-error');
+        this.utilityService.showSuccess('Failed to load users.');
       }
     });
   }
@@ -235,13 +235,13 @@ export class AccessManagementComponent implements OnInit {
           },
           error: (err: any) => {
             this.loadingColumns = false;
-            this.utilityService.openSnackBar('Failed to load user columns.', 'error');
+            this.utilityService.showSuccess('Failed to load user columns.', 'error');
           }
         });
       },
       error: (err: any) => {
         this.loadingColumns = false;
-        this.utilityService.openSnackBar('Failed to load admin columns.', 'error');
+        this.utilityService.showSuccess('Failed to load admin columns.', 'error');
       }
     });
   }
@@ -269,7 +269,7 @@ export class AccessManagementComponent implements OnInit {
     this.columnsError = !this.hasSelectedColumns();
 
     if (!this.selectedTable || !this.selectedUser || this.columnsError) {
-      this.utilityService.openSnackBar('Please fill all mandatory fields and select at least one column.', 'error');
+      this.utilityService.showSuccess('Please fill all mandatory fields and select at least one column.', 'error');
       return;
     }
 
@@ -292,7 +292,7 @@ export class AccessManagementComponent implements OnInit {
     this.geoService.saveTableSetting(payload).subscribe({
       next: (res: any) => {
         this.loadingSave = false;
-        this.utilityService.openSnackBar(res.message, 'success');
+        this.utilityService.showSuccess(res.message, 'success');
 
         // Reset all fields after success
         this.selectedTable = null;
@@ -313,7 +313,7 @@ export class AccessManagementComponent implements OnInit {
       },
       error: (err: any) => {
         this.loadingSave = false;
-        // this.utilityService.openSnackBar('Failed to save settings. Please try again.', 'error');
+        // this.utilityService.showSuccess('Failed to save settings. Please try again.', 'error');
 
       }
     });
