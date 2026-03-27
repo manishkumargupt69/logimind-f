@@ -749,7 +749,7 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   onCancel() {
-    this.utilityService.openSnackBar('Action cancelled.');
+    this.utilityService.showInfo('Action cancelled.');
     this.close.emit();
   }
 
@@ -788,12 +788,12 @@ export class TransportRouteFormComponent implements OnInit {
       }
       if (this.mode === 'edit' && this.model && this.model.id) {
         this.networkService.updateTransportRoute(this.model.id, payload).subscribe(res => {
-          this.utilityService.openSnackBar('Transport route updated successfully.');
+          this.utilityService.showSuccess('Transport route updated successfully.');
           this.close.emit();
         });
       } else {
         this.networkService.addTransportRoute(payload).subscribe(res => {
-          this.utilityService.openSnackBar('Transport route saved successfully.');
+          this.utilityService.showSuccess('Transport route saved successfully.');
           this.close.emit();
         });
       }

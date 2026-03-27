@@ -313,24 +313,24 @@ export class ServiceNetworkFormComponent implements OnInit {
       ).subscribe({
         next: (res: any) => {
           // ✅ API response as-is
-          this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Service network updated successfully.');
+          this.utilityService.showSuccess(res?.data?.message || res?.message || 'Service network updated successfully.');
           this.router.navigate(['/master/network/service-network']);
         },
         error: (err: any) => {
           // ✅ API error as-is
-          this.utilityService.openSnackBar(err?.error?.message || err?.message);
+          this.utilityService.showError(err?.error?.message || err?.message);
         }
       });
     } else {
       this.http.post<any>(environment.baseUrls.api + 'serviceNetwork/add-serviceNetwork', payload).subscribe({
         next: (res: any) => {
           // ✅ API response as-is
-          this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Service network saved successfully.');
+          this.utilityService.showSuccess(res?.data?.message || res?.message || 'Service network saved successfully.');
           this.router.navigate(['/master/network/service-network']);
         },
         error: (err: any) => {
           // ✅ API error as-is
-          this.utilityService.openSnackBar(err?.error?.message || err?.message);
+          this.utilityService.showError(err?.error?.message || err?.message);
         }
       });
     }
@@ -440,7 +440,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     if (this.networkArray.length === 0) {
       const mainFrom = this.form.get('fromGeoName')?.value;
       if (mainFrom && newLeg.from && mainFrom !== newLeg.from) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showSuccess(
           this.uiLabelPipe.transform('errorMessages.fromPointShouldBeSame', 'From point should be same')
         );
         return;
@@ -449,7 +449,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       const prevLeg = this.networkArray.at(this.networkArray.length - 1);
       const prevTo = prevLeg.get('to')?.value;
       if (prevTo && newLeg.from && prevTo !== newLeg.from) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showSuccess(
           this.uiLabelPipe.transform('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
         );
         return;

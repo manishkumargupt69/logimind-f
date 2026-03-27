@@ -127,7 +127,7 @@ export class RoleComponentComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -142,7 +142,7 @@ export class RoleComponentComponent implements OnDestroy {
 
   confirmDelete(ids: any[]) {
     if (!ids || !ids.length) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
 
@@ -155,10 +155,10 @@ export class RoleComponentComponent implements OnDestroy {
         this.orgService.deleteRoleComponent(idArray).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Role component(s) deleted successfully');
+            this.utilityService.showSuccess('Role component(s) deleted successfully');
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

@@ -28,7 +28,7 @@ export class ApkComponent {
   downloadApp(option: ApkOption): void {
     this.downloadingKey = option.key;
     this.utilityService.downloadApkFile(option.key, option.filename);
-    this.utilityService.openSnackBar(`Downloading ${option.label}... Check your downloads folder.`, 'OK');
+    this.utilityService.showSuccess(`Downloading ${option.label}... Check your downloads folder.`, 'OK');
     setTimeout(() => this.downloadingKey = null, 3000);
   }
 

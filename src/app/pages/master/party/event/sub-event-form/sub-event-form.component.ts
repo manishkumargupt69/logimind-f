@@ -243,7 +243,7 @@ export class SubEventFormComponent {
     if (this.selectedServiceSubServices.length > 0) {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subEventNameId) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showWarn(
           this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
         );
         return;
@@ -263,7 +263,7 @@ export class SubEventFormComponent {
 
   saveSubServiceEdit(sub: any) {
     if (!sub.subEventNameId) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event.')
       );
       return;
@@ -271,7 +271,7 @@ export class SubEventFormComponent {
     // Check for duplicate subEventNameId in other rows
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subEventNameId === sub.subEventNameId);
     if (isDuplicate) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
       );
       return;
@@ -288,7 +288,7 @@ export class SubEventFormComponent {
         }
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
       });
     } else {
       // Existing sub event, call update API
@@ -299,7 +299,7 @@ export class SubEventFormComponent {
       this.partyService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
       });
     }
   }
@@ -322,11 +322,11 @@ export class SubEventFormComponent {
     if (sub.id) {
       this.partyService.deleteSubEvent([sub.id]).subscribe((response: any) => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
       });
     } else {
       this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
-      this.utilityService.openSnackBar('Sub event deleted successfully');
+      this.utilityService.showSuccess('Sub event deleted successfully');
     }
   }
   loadSubEventOptions() {
@@ -401,7 +401,7 @@ export class SubEventFormComponent {
       next: (response: any) => {
         this.closeAddServiceDialog();
         this.errorMessage = '';
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.loadServiceOptions(); // Reload the service options so the new service appears
       },
       error: (err) => {

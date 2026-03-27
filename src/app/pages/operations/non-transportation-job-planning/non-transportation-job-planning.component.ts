@@ -182,7 +182,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
 
   openResourceAllocationDialog(): void {
     if (!this.selectedJob) {
-      this.utilityService.openSnackBar('Please select a job first', 'Close');
+      this.utilityService.showWarn('Please select a job first', 'Close');
       return;
     }
     this.resourceAllocationForm.reset();
@@ -196,7 +196,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
 
   allocateResourceAndPlan(): void {
     if (this.resourceAllocationForm.invalid || !this.selectedJob) {
-      this.utilityService.openSnackBar('Please fill all required fields', 'Close');
+      this.utilityService.showWarn('Please fill all required fields', 'Close');
       return;
     }
 
@@ -234,7 +234,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
       this.filteredEligibleJobs = [...this.eligibleJobs];
       this.selectedJob = null;
       this.closeResourceDialog();
-      this.utilityService.openSnackBar('Job planned successfully', 'Close');
+      this.utilityService.showSuccess('Job planned successfully', 'Close');
     }, 500);
 
     // Uncomment when actual API is available:
@@ -255,9 +255,9 @@ export class NonTransportationJobPlanningComponent implements OnInit {
         this.filteredEligibleJobs = [...this.eligibleJobs];
         this.selectedJob = null;
         this.closeResourceDialog();
-        this.utilityService.openSnackBar('Job planned successfully', 'Close');
+        this.utilityService.showSuccess('Job planned successfully', 'Close');
       }, (error: any) => {
-        this.utilityService.openSnackBar(error.message || 'Error planning job', 'Close');
+        this.utilityService.showError(error.message || 'Error planning job', 'Close');
       });
     */
   }
@@ -409,10 +409,10 @@ export class NonTransportationJobPlanningComponent implements OnInit {
     const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
     this.commonFunctionService.searchDropdown(endpoint, payload)
       .subscribe((response: any) => {
-        this.utilityService.openSnackBar('Trip allocated successfully', 'Close');
+        this.utilityService.showSuccess('Trip allocated successfully', 'Close');
         window.location.reload();
       }, (error: any) => {
-        this.utilityService.openSnackBar(error.message || 'Error allocating booking jobs', error.status || 'Unknown error');
+        this.utilityService.showError(error.message || 'Error allocating booking jobs', error.status || 'Unknown error');
       });
   }
 

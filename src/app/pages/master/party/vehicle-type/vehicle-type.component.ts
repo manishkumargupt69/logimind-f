@@ -123,7 +123,7 @@ export class VehicleTypeComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -163,7 +163,7 @@ export class VehicleTypeComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one vendor type to delete.');
+      this.utilityService.showWarn('Please select at least one vendor type to delete.');
       return;
     }
 
@@ -174,11 +174,11 @@ export class VehicleTypeComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteVehicleType(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Vendor type(s) deleted successfully');
+            this.utilityService.showSuccess('Vendor type(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

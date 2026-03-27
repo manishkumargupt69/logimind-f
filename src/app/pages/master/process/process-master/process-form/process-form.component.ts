@@ -93,23 +93,23 @@ export class ProcessFormComponent {
       if (id) {
         this.processService.updateProcess(id, data).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/process']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       } else {
         this.processService.addProcess(data).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/process']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       }

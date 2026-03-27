@@ -91,22 +91,22 @@ export class NonTransportComponent {
 
   inpProgressJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.openSnackBar('Please select a valid job to In Progress.');
+      this.utilityService.showWarn('Please select a valid job to In Progress.');
       return;
     }
     this.bookingService.inprogressBookingJob(row).subscribe(response => {
-      this.utilityService.openSnackBar('Job marked as In Progress successfully.');
+      this.utilityService.showSuccess('Job marked as In Progress successfully.');
       this.onTablePayload({});
     });
   }
 
   completeJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.openSnackBar('Please select a valid job to complete.');
+      this.utilityService.showWarn('Please select a valid job to complete.');
       return;
     }
     this.bookingService.completeBookingJob(row).subscribe(response => {
-      this.utilityService.openSnackBar('Job completed successfully.');
+      this.utilityService.showSuccess('Job completed successfully.');
       this.onTablePayload({});
     });
   }

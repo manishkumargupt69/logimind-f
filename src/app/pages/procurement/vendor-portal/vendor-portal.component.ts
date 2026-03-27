@@ -177,7 +177,7 @@ export class VendorPortalComponent {
     const bidSupplierId = row?.id;
 
     if (!bidSupplierId) {
-      this.utilityService.openSnackBar('No Bid Supplier found.');
+      this.utilityService.showInfo('No Bid Supplier found.');
       return;
     }
 
@@ -195,11 +195,11 @@ export class VendorPortalComponent {
           payload
         ).subscribe({
           next: (res: any) => {
-            this.utilityService.openSnackBar(res?.message || 'Interest submitted successfully');
+            this.utilityService.showSuccess(res?.message || 'Interest submitted successfully');
             this.getData(this.lastPayload);
           },
           error: (err: any) => {
-            this.utilityService.openSnackBar(err?.error?.message || 'Failed to submit');
+            this.utilityService.showError(err?.error?.message || 'Failed to submit');
           }
         });
       },
@@ -388,7 +388,7 @@ export class VendorPortalComponent {
         this.cdr.detectChanges();
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar(err?.error?.message || 'Failed to load bid details');
+        this.utilityService.showError(err?.error?.message || 'Failed to load bid details');
         this.showBiddingTable = false;
       }
     });
@@ -516,7 +516,7 @@ export class VendorPortalComponent {
     const bidSupplierId = this.responseRow.id;
 
     if (!bidSupplierId) {
-      this.utilityService.openSnackBar('Bid supplier ID not found!');
+      this.utilityService.showWarn('Bid supplier ID not found!');
       return;
     }
 
@@ -586,13 +586,13 @@ export class VendorPortalComponent {
       payload
     ).subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar(res?.message || 'Response submitted successfully');
+        this.utilityService.showSuccess(res?.message || 'Response submitted successfully');
         this.showResponseDialog = false;
         this.resetBiddingState();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar(err?.error?.message || 'Failed to submit response');
+        this.utilityService.showError(err?.error?.message || 'Failed to submit response');
       }
     });
   }
@@ -674,7 +674,7 @@ export class VendorPortalComponent {
     };
     this.process_Service.getScoreRanking(payload).subscribe({
       next: (res: any) => { row.scoreRanking = res?.data?.rank || 0; },
-      error: (err: any) => { this.utilityService.openSnackBar(err?.error?.message); }
+      error: (err: any) => { this.utilityService.showError(err?.error?.message); }
     });
   }
 

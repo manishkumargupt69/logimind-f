@@ -400,11 +400,11 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
         const apiEndpoint = environment.baseUrls.api + this.endpoints.DELETE_IMAGE;
         this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
           if(res && res.status && res.status.toLowerCase() === 'error'){
-            this.utilityService.openSnackBar(res.message || "Error deleting file", res.status || 'Close');
+            this.utilityService.showError(res.message || "Error deleting file", res.status || 'Close');
             return;
           }else{
             this.selectedFiles.splice(fileIndex, 1);
-            this.utilityService.openSnackBar(res.message || "File deleted successfully", res.status || 'Close');
+            this.utilityService.showSuccess(res.message || "File deleted successfully", res.status || 'Close');
           }
         });
       }else{

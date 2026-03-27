@@ -880,7 +880,7 @@ export class JobMasterEditComponent implements OnInit {
             const url = environment.baseUrls.api + this.endpoints.updateJob + '/' + id;
             this.http.put(url, payload).subscribe({
                 next: (response: any) => {
-                    this.utilityService.openSnackBar('Job updated successfully.');
+                    this.utilityService.showSuccess('Job updated successfully.');
                     if (!reload && response?.data?.id) {
                         window.history.state.row = response?.data;
                         this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: response?.data } });
@@ -896,7 +896,7 @@ export class JobMasterEditComponent implements OnInit {
             const url = environment.baseUrls.api + this.endpoints.addJob;
             this.http.post(url, payload).subscribe({
                 next: (response: any) => {
-                    this.utilityService.openSnackBar('Job added successfully.');
+                    this.utilityService.showSuccess('Job added successfully.');
                     if (!reload && response?.data?.id) {
                         window.history.state.row = response?.data;
                         this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: response?.data } });
