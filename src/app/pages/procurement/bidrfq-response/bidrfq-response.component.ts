@@ -164,7 +164,7 @@ export class BidrfqResponseComponent {
     const formValue = this.responseForm.getRawValue();
     const rfqId = this.responseRow?.rfqId;
     if (!rfqId) {
-      this.utilityService.openSnackBar('RFQ ID not found!');
+      this.utilityService.showSuccess('RFQ ID not found!');
       return;
     }
     const responseParty = this.itemsTableData.map(item => {
@@ -179,13 +179,13 @@ export class BidrfqResponseComponent {
     };
     this.process_Service.vendorShowInterest(rfqId, payload).subscribe({
       next: (res) => {
-        this.utilityService.openSnackBar('Response submitted!');
+        this.utilityService.showSuccess('Response submitted!');
         this.showResponseDialog = false;
         this.getData(this.lastPayload);
         this.router.navigate(['procurement/vendor-portal']);
       },
       error: (err) => {
-        this.utilityService.openSnackBar('Failed to submit response!');
+        this.utilityService.showSuccess('Failed to submit response!');
       }
     });
   }
@@ -215,7 +215,7 @@ export class BidrfqResponseComponent {
         row.scoreRanking = res?.data?.rank || 0;
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar('Failed to fetch score ranking!');
+        this.utilityService.showSuccess('Failed to fetch score ranking!');
       }
     });
   }
@@ -236,7 +236,7 @@ export class BidrfqResponseComponent {
           }
         },
         error: (err) => {
-          this.utilityService.openSnackBar('Failed to fetch RFQ details!');
+          this.utilityService.showSuccess('Failed to fetch RFQ details!');
           this.showItemsTable = false;
         }
       });

@@ -569,7 +569,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const typeId = this.shipPointType?.value;
     const typeLabel = this.shipPointType?.label;
     if (!typeId) {
-      this.utilityService.openSnackBar('Please Create a ShipPointType Consignor-Consignee first');
+      this.utilityService.showSuccess('Please Create a ShipPointType Consignor-Consignee first');
       return;
     }
     this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId } };
@@ -586,7 +586,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (true) {
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: (response: any) => {
-          this.utilityService.openSnackBar('Data Created Successfully');
+          this.utilityService.showSuccess('Data Created Successfully');
           this.isSubmitting = false;
           this.showAddConsignorConsigneeDialog = false;
           if (!response || !response?.data || !response?.data?.id) {
@@ -608,7 +608,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           }
         },
         error: (err: any) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
           this.showAddConsignorConsigneeDialog = false;
         }
@@ -1012,7 +1012,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const serviceFormGroup = this.bookingServiceArray.at(index) as FormGroup;
     const serviceid = serviceFormGroup.get('serviceId')?.value;
     if (this.isDuplicateService(serviceid, index)) {
-      this.utilityService.openSnackBar('This Service is already added. Please select a different Service.');
+      this.utilityService.showSuccess('This Service is already added. Please select a different Service.');
       serviceFormGroup.patchValue({
         subServiceId: null,
         serviceId: null,
@@ -1054,7 +1054,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isDuplicateServiceSubService(serviceid, subServiceid, index)) {
-      this.utilityService.openSnackBar('This Service and Sub-Service combination is already added. Please select a different Sub-Service.');
+      this.utilityService.showSuccess('This Service and Sub-Service combination is already added. Please select a different Sub-Service.');
       serviceFormGroup.patchValue({
         subServiceId: null
       }, { emitEvent: false });

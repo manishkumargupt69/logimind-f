@@ -182,14 +182,14 @@ export class StatusManagementComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -226,7 +226,7 @@ export class StatusManagementComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -243,11 +243,11 @@ export class StatusManagementComponent {
         this.processService.deleteStatus(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar(res?.message || res?.message);
+            this.utilityService.showSuccess(res?.message || res?.message);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.message);
+            this.utilityService.showSuccess(err?.message);
           }
         });
       }
@@ -311,7 +311,7 @@ export class StatusManagementComponent {
   submitDocumentStatus() {
     // Validate inputs
     if (!this.documentStatusData.statusType || !this.documentStatusData.docTypeId) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.fillAllFields', 'Please fill in all fields.')
       );
       return;
@@ -326,13 +326,13 @@ export class StatusManagementComponent {
     // Call addStatus API
     this.processService.addDocStatus(payload).subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.closeDocumentStatusDialog();
         // Optionally refresh the data
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
-        this.utilityService.openSnackBar(err?.message);
+        this.utilityService.showSuccess(err?.message);
       }
     });
   }
@@ -387,14 +387,14 @@ export class StatusManagementComponent {
   editStatus(row: any) {
     this.readOnlyStatus = false;
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -411,14 +411,14 @@ export class StatusManagementComponent {
 
   viewStatus(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.notAllowedToView', 'You are not allowed to view this record.')
       );
       return;
@@ -527,7 +527,7 @@ export class StatusManagementComponent {
     };
 
     if (!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all mandatory fields.')
       );
       return;
@@ -535,12 +535,12 @@ export class StatusManagementComponent {
 
     this.commonFunctionService[apiMethod](url, payload)
       .subscribe((response: any) => {
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       }, (error: any) => {
         console.log(error);
-        this.utilityService.openSnackBar(error?.message);
+        this.utilityService.showSuccess(error?.message);
       });
   }
 

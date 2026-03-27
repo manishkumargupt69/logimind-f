@@ -156,13 +156,13 @@ export class RegionListComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
@@ -212,7 +212,7 @@ export class RegionListComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one row to delete.');
+      this.utilityService.showSuccess('Please select at least one row to delete.');
       return;
     }
 
@@ -224,11 +224,11 @@ export class RegionListComponent implements OnDestroy {
         this.geoService.deleteRegion(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Region(s) deleted successfully.');
+            this.utilityService.showSuccess('Region(s) deleted successfully.');
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting region(s).');
+            this.utilityService.showSuccess('Error deleting region(s).');
           }
         });
       },

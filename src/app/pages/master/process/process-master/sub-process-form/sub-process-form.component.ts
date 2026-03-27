@@ -184,7 +184,7 @@ export class SubProcessFormComponent {
     if (this.selectedProcessSubProcesses.length > 0) {
       const last = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
       if (!last.name || !last.description) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showSuccess(
          this.uilabelPipe.transform( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
         );
         return;
@@ -201,7 +201,7 @@ export class SubProcessFormComponent {
 
   saveSubProcessEdit(sub: any) {
     if (!sub.name || sub.name.trim() === '') {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uilabelPipe.transform('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
       );
       return;
@@ -210,7 +210,7 @@ export class SubProcessFormComponent {
     const nameToCheck = sub.name.trim().toLowerCase();
     const isDuplicate = this.selectedProcessSubProcesses.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uilabelPipe.transform('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
       );
       return;
@@ -228,7 +228,7 @@ export class SubProcessFormComponent {
         }
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
       });
     } else {
       // Existing subprocess, call update API
@@ -240,7 +240,7 @@ export class SubProcessFormComponent {
       this.processService.updateSubProcessForm(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
       });
     }
   }
@@ -269,12 +269,12 @@ export class SubProcessFormComponent {
         this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
         updateTabularFromField();
         this.loadProcessOptions();
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
       });
     } else {
       this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
       updateTabularFromField();
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uilabelPipe.transform('successMessages.subProcessDeleted', 'Sub process deleted successfully')
       );
     }

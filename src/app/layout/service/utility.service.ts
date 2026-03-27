@@ -1,13 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MessageService } from 'primeng/api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilityService {
-  private snackBar = inject(MatSnackBar);
-
-  constructor() { }
+  private messageService = inject(MessageService);
 
   private apkFiles: Record<string, string> = {
     logimind: '1fTccsRfH7jIBRpWIOsr3kgVe_pZNXzsZ',
@@ -31,21 +29,30 @@ export class UtilityService {
     document.body.removeChild(anchor);
   }
 
-  openSnackBar(message: string, actionBtn = 'Close', actionClass?: string) {
-    if (!message) {
-      this.showSnackBar('Message is not defined', actionBtn);
-    } else {
-      this.showSnackBar(message, actionBtn, actionClass);
-    }
+  showSuccess(message: string, summary = 'Success'): void {
+    this.messageService.add({ severity: 'success', summary, detail: message || 'Operation successful', life: 5000 });
   }
 
-  showSnackBar(msg: string, action?: any, classRequired?: any): void {
-    const WAITTIME = 10000;
-    this.snackBar.open(msg, action, {
-      duration: WAITTIME,
-      panelClass: [classRequired || 'snackbar-light'],
-      horizontalPosition: 'center',
-      verticalPosition: 'top',
-    });
+  showInfo(message: string, summary = 'Info'): void {
+    this.messageService.add({ severity: 'info', summary, detail: message || 'Message is not defined', life: 5000 });
+  }
+
+  showWarn(message: string, summary = 'Warning'): void {
+    this.messageService.add({ severity: 'warn', summary, detail: message || 'Message is not defined', sticky: true });
+  }
+
+  showError(message: string, summary = 'Error'): void {
+    this.messageService.add({ severity: 'error', summary, detail: message || 'Message is not defined', sticky: true });
+  }
+
+  /** @deprecated Use showSuccess / showInfo / showWarn / showError instead */
+  openSnackBar(message: string, _actionBtn = 'Close', actionClass?: string): void {
+    const severityMap: Record<string, () => void> = {
+      'snackbar-success': () => this.showSuccess(message),
+      'snackbar-warn':    () => this.showWarn(message),
+      'snackbar-error':   () => this.showError(message),
+    };
+    const matched = actionClass ? severityMap[actionClass] : null;
+    matched ? matched() : this.showInfo(message);
   }
 }

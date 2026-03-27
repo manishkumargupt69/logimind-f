@@ -147,7 +147,7 @@ export class ServiceJobMappingComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -163,7 +163,7 @@ export class ServiceJobMappingComponent implements OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one mapping to delete.');
+      this.utilityService.showSuccess('Please select at least one mapping to delete.');
       return;
     }
 
@@ -175,10 +175,10 @@ export class ServiceJobMappingComponent implements OnDestroy {
         this.configService.deleteServiceJobMapping(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Mapping(s) deleted successfully.');
+            this.utilityService.showSuccess('Mapping(s) deleted successfully.');
           },
           error: () => {
-            this.utilityService.openSnackBar('Error deleting mapping(s).');
+            this.utilityService.showSuccess('Error deleting mapping(s).');
           }
         });
       }

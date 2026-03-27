@@ -219,12 +219,12 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
@@ -249,7 +249,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one support ticket to delete.');
+      this.utilityService.showSuccess('Please select at least one support ticket to delete.');
       return;
     }
     this.confirmationService.confirm({
@@ -260,10 +260,10 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         this.processService.deleteSupportTicket(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Support ticket(s) deleted successfully.');
+            this.utilityService.showSuccess('Support ticket(s) deleted successfully.');
           },
           error: () => {
-            this.utilityService.openSnackBar('Error deleting support ticket(s).');
+            this.utilityService.showSuccess('Error deleting support ticket(s).');
           }
         });
       },
@@ -326,7 +326,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     
     if (selected?.assignedToId !== null) {
-      this.utilityService.openSnackBar('This ticket is already assigned.');
+      this.utilityService.showSuccess('This ticket is already assigned.');
       return;
     }
     this.selectedTicket = selected;
@@ -340,7 +340,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   openUpdateStatusDialog(row: any): void {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to update status.');
+      this.utilityService.showSuccess('Please select a row to update status.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -356,7 +356,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   submitAssignTo(): void {
     if (this.statusForm.invalid) {
-      this.utilityService.openSnackBar('Please fill all required fields.');
+      this.utilityService.showSuccess('Please fill all required fields.');
       return;
     }
     const formValue = this.statusForm.value;
@@ -367,19 +367,19 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     }));
     this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.showSuccess(error?.error?.message);
       }
     });
   }
 
   submitUpdateStatus(): void {
     if (this.updateStatusForm.invalid) {
-      this.utilityService.openSnackBar('Please fill all required fields.');
+      this.utilityService.showSuccess('Please fill all required fields.');
       return;
     }
     const formValue = this.updateStatusForm.value;
@@ -392,7 +392,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
     this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar(res?.message);
+        this.utilityService.showSuccess(res?.message);
         this.closeUpdateStatusDialog();
         this.activeStatusFilter = null;
         this.statusFilterOptions = [{ label: 'All', value: null }];
@@ -400,7 +400,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.openSnackBar(error?.message);
+        this.utilityService.showSuccess(error?.message);
       }
     });
   }

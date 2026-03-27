@@ -152,14 +152,14 @@ export class TripsheetComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -182,7 +182,7 @@ export class TripsheetComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one tripsheet to delete.')
       );
       return;
@@ -206,7 +206,7 @@ export class TripsheetComponent {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-             this.utilityService.openSnackBar(err?.message);
+             this.utilityService.showSuccess(err?.message);
           },
         });
       },

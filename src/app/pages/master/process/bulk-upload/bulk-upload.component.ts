@@ -139,14 +139,14 @@ export class BulkUploadComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -178,7 +178,7 @@ export class BulkUploadComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showSuccess(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -198,10 +198,10 @@ export class BulkUploadComponent implements OnDestroy {
         this.processService.deleteSupportTicket(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-             this.utilityService.openSnackBar(res?.data?.message || res?.message);
+             this.utilityService.showSuccess(res?.data?.message || res?.message);
           },
           error: (err: any) => {
-            this.utilityService.openSnackBar(err?.error?.message || err?.message);
+            this.utilityService.showSuccess(err?.error?.message || err?.message);
           }
         });
       },

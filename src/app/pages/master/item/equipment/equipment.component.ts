@@ -128,12 +128,12 @@ export class EquipmentComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/item/equipment/equipment-form'], {
@@ -172,7 +172,7 @@ export class EquipmentComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one equipment to delete.');
+      this.utilityService.showSuccess('Please select at least one equipment to delete.');
       return;
     }
 
@@ -183,11 +183,11 @@ export class EquipmentComponent implements OnDestroy {
       accept: () => {
         this.itemService.deleteEquipment(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Equipment(s) deleted successfully');
+            this.utilityService.showSuccess('Equipment(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting job(s)');
+            this.utilityService.showSuccess(err?.error?.message || 'Error deleting job(s)');
           }
         });
       },

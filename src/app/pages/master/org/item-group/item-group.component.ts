@@ -126,13 +126,13 @@ export class ItemGroupComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/org/item-group/item-group-form'], {
@@ -171,7 +171,7 @@ export class ItemGroupComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one item group to delete.');
+      this.utilityService.showSuccess('Please select at least one item group to delete.');
       return;
     }
 
@@ -182,12 +182,12 @@ export class ItemGroupComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteItemGroup(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Item group(s) deleted successfully.');
+            this.utilityService.showSuccess('Item group(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting item group(s).');
+            this.utilityService.showSuccess(err?.error?.message || 'Error deleting item group(s).');
           },
         });
       },

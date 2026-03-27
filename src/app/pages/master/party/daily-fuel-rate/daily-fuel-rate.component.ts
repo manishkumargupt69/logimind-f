@@ -127,7 +127,7 @@ export class DailyFuelRateComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -167,7 +167,7 @@ export class DailyFuelRateComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one daily fuel rate to delete.');
+      this.utilityService.showSuccess('Please select at least one daily fuel rate to delete.');
       return;
     }
 
@@ -178,11 +178,11 @@ export class DailyFuelRateComponent {
       accept: () => {
         this.partyService.deleteDailyFuelRate(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Daily fuel rate(s) deleted successfully');
+            this.utilityService.showSuccess('Daily fuel rate(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showSuccess(err.error.message);
           }
         });
       },

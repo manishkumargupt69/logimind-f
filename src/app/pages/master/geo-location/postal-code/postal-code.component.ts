@@ -155,13 +155,13 @@ export class PostalCodeComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/geo-location/postal-code/postal-code-form'], {
@@ -186,7 +186,7 @@ export class PostalCodeComponent implements OnDestroy {
 
     // Guard: No valid IDs
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one item to delete.');
+      this.utilityService.showSuccess('Please select at least one item to delete.');
       return;
     }
 
@@ -198,12 +198,12 @@ export class PostalCodeComponent implements OnDestroy {
       accept: () => {
         this.geoService.deletePostalCode(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Item(s) deleted successfully.');
+            this.utilityService.showSuccess('Item(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting item(s).');
+            this.utilityService.showSuccess('Error deleting item(s).');
           }
         });
       }

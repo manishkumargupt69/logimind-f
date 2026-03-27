@@ -148,13 +148,13 @@ export class ServiceEditComponent implements OnInit {
                     next: () => {
                         this.updateSuccess = true;
                         this.loading = false;
-                        this.utilityService.openSnackBar('Service updated successfully');
+                        this.utilityService.showSuccess('Service updated successfully');
                         this.router.navigate(['/master/config/service']); // Navigate after successful update
                     },
                     error: () => {
                         this.updateSuccess = false;
                         this.loading = false;
-                        this.utilityService.openSnackBar('Error updating service');
+                        this.utilityService.showSuccess('Error updating service');
                     }
                 });
             }else {
@@ -162,14 +162,14 @@ export class ServiceEditComponent implements OnInit {
                     next: () => {
                         this.loading = false;
                         this.updateSuccess = true;
-                        this.utilityService.openSnackBar('service added successfully ');
+                        this.utilityService.showSuccess('service added successfully ');
                         this.router.navigate(['/master/config/service']);
                     },
                     error: (err) => {
                         this.loading = false;
                         this.updateSuccess = false;
                         const errorMessage = err?.error?.message || 'Failed to add service.';
-                        this.utilityService.openSnackBar(errorMessage);
+                        this.utilityService.showSuccess(errorMessage);
                     }
                 });
 

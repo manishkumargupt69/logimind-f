@@ -135,13 +135,13 @@ export class ScheduleComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/config/schedule/schedule-form'], {
@@ -180,7 +180,7 @@ export class ScheduleComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one schedule to delete.');
+      this.utilityService.showSuccess('Please select at least one schedule to delete.');
       return;
     }
 
@@ -191,11 +191,11 @@ export class ScheduleComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteSchedule(idArray).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err?.error?.message);
+            this.utilityService.showSuccess(err?.error?.message);
           },
         });
       },

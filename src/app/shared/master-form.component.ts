@@ -348,11 +348,11 @@ export class MasterFormComponent implements OnInit {
       // Update existing record
       this.masterApiService.updateMaster(this.master, id, value).subscribe({
         next: () => {
-          this.utilityService.openSnackBar('Data Updated Successfully');
+          this.utilityService.showSuccess('Data Updated Successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Error updating data');
+          this.utilityService.showSuccess(err.error?.message || 'Error updating data');
           this.isSubmitting = false;
         }
       });
@@ -360,11 +360,11 @@ export class MasterFormComponent implements OnInit {
       // Add new record
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: () => {
-          this.utilityService.openSnackBar('Data Created Successfully');
+          this.utilityService.showSuccess('Data Created Successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
         }
       });
@@ -377,11 +377,11 @@ export class MasterFormComponent implements OnInit {
       this.isSubmitting = true;
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: () => {
-          this.utilityService.openSnackBar('Data Submited Successfully');
+          this.utilityService.showSuccess('Data Submited Successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
         }
       });
@@ -390,11 +390,11 @@ export class MasterFormComponent implements OnInit {
       this.isSubmitting = true;
       this.masterApiService.updateMaster(this.master, this.initialValue?.id, value).subscribe({
         next: () => {
-          this.utilityService.openSnackBar('Data Submited Successfully');
+          this.utilityService.showSuccess('Data Submited Successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
         }
       });

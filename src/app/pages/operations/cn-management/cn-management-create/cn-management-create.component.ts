@@ -306,7 +306,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const customerId = this.cnForm.get('customerId')?.value;
     const customerLabel = this.getLabelFromOptions(customerId, this.customerOptions);
     if(!customerId){
-      this.utilityService.openSnackBar('Please select a customer first');
+      this.utilityService.showSuccess('Please select a customer first');
       return;
     }
     this.initialValue={customerId: customerLabel, Customer: {"nameCode": customerLabel,id:customerId}};
@@ -323,7 +323,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     if (true) {
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: (response: any) => {
-          this.utilityService.openSnackBar('Data Created Successfully');
+          this.utilityService.showSuccess('Data Created Successfully');
           this.isSubmitting = false;
           this.showAddConsignorConsigneeDialog = false;
           if(!response || !response?.data||!response?.data?.id) {
@@ -345,7 +345,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
           }
         },
         error: (err: any) => {
-          this.utilityService.openSnackBar(err.error?.message || 'Error creating data');
+          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
           this.showAddConsignorConsigneeDialog = false;
         }

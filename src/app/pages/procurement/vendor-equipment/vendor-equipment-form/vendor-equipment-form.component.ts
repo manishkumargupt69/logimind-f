@@ -143,7 +143,7 @@ export class VendorEquipmentFormComponent implements OnInit {
         const data = res?.data?.data;
         if (data) this.patchFormWithData(data);
       },
-      error: (err: any) => this.utilityService.openSnackBar(err?.error?.message),
+      error: (err: any) => this.utilityService.showSuccess(err?.error?.message),
     });
   }
 
@@ -185,7 +185,7 @@ export class VendorEquipmentFormComponent implements OnInit {
     this.editForm.markAllAsTouched();
 
     if (!this.editForm.valid) {
-      this.utilityService.openSnackBar('Please fill all required fields');
+      this.utilityService.showSuccess('Please fill all required fields');
       return;
     }
 
@@ -196,7 +196,7 @@ export class VendorEquipmentFormComponent implements OnInit {
     const vendorId = loginInfo?.userData?.userVendor?.[0]?.vendorId;
 
     if (!vendorId) {
-      this.utilityService.openSnackBar('Vendor ID not found. Please login again.');
+      this.utilityService.showSuccess('Vendor ID not found. Please login again.');
       return;
     }
 
@@ -213,10 +213,10 @@ export class VendorEquipmentFormComponent implements OnInit {
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(response?.message || response?.data?.message);
+        this.utilityService.showSuccess(response?.message || response?.data?.message);
         this.router.navigate(['/procurement/vendorEquipment']);
       },
-      error: (err: any) => this.utilityService.openSnackBar(err?.error?.message || err?.message),
+      error: (err: any) => this.utilityService.showSuccess(err?.error?.message || err?.message),
     });
   }
 

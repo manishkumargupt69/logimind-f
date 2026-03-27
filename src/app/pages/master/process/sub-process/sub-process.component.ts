@@ -133,7 +133,7 @@ export class SubProcessComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -173,7 +173,7 @@ export class SubProcessComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one sub-process to delete.');
+      this.utilityService.showSuccess('Please select at least one sub-process to delete.');
       return;
     }
 
@@ -184,11 +184,11 @@ export class SubProcessComponent implements OnDestroy {
       accept: () => {
         this.processService.deleteSubProcess(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Sub-process(es) deleted successfully');
+            this.utilityService.showSuccess('Sub-process(es) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showSuccess(err.error.message);
           }
         });
       },

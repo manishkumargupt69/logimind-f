@@ -124,7 +124,7 @@ export class ApplicationComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -164,7 +164,7 @@ export class ApplicationComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one application to delete.');
+      this.utilityService.showSuccess('Please select at least one application to delete.');
       return;
     }
 
@@ -175,11 +175,11 @@ export class ApplicationComponent {
       accept: () => {
         this.processService.deleteApplication(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Application(s) deleted successfully');
+            this.utilityService.showSuccess('Application(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showSuccess(err.error.message);
           }
         });
       },
