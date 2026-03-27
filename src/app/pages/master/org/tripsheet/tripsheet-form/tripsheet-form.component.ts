@@ -132,7 +132,7 @@ export class TripsheetFormComponent {
             this.loading = false;
             this.updateSuccess = true;
             // ✅ API response as-is
-            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Tripsheet updated successfully');
+            this.utilityService.showSuccess(res?.data?.message || res?.message || 'Tripsheet updated successfully');
             this.router.navigate(['/master/org/tripsheet']);
           },
           error: (err: any) => {
@@ -140,7 +140,7 @@ export class TripsheetFormComponent {
             this.updateSuccess = false;
             // ✅ API error as-is
             const errorMessage = err?.error?.message || err?.message || 'Failed to update tripsheet.';
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       } else {
@@ -149,7 +149,7 @@ export class TripsheetFormComponent {
             this.loading = false;
             this.updateSuccess = true;
             // ✅ API response as-is
-            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Tripsheet added successfully');
+            this.utilityService.showSuccess(res?.data?.message || res?.message || 'Tripsheet added successfully');
             this.router.navigate(['/master/org/tripsheet']);
           },
           error: (err: any) => {
@@ -157,7 +157,7 @@ export class TripsheetFormComponent {
             this.updateSuccess = false;
             // ✅ API error as-is
             const errorMessage = err?.error?.message || err?.message || 'Failed to add tripsheet.';
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       }

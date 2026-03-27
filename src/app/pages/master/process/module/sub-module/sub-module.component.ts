@@ -175,7 +175,7 @@ export class SubModuleComponent implements OnInit {
     if (this.selectedSubModules.length > 0) {
       const last = this.selectedSubModules[this.selectedSubModules.length - 1];
       if (!last.subModuleId) {
-        this.utilityService.openSnackBar(
+        this.utilityService.showWarn(
           this.uiLabelPipe.transform('errorMessages.selectSubModule', 'Please select a sub module in the current row before adding a new one.')
         );
         return;
@@ -195,14 +195,14 @@ export class SubModuleComponent implements OnInit {
 
   saveSubModuleEdit(sub: any) {
     if (!sub.subModuleId) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectSubModule', 'Please select a sub module.')
       );
       return;
     }
     const isDuplicate = this.selectedSubModules.some((s: any) => s !== sub && s.subModuleId === sub.subModuleId);
     if (isDuplicate) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.duplicateSubModule', 'Duplicate sub module is not allowed.')
       );
       return;
@@ -218,13 +218,13 @@ export class SubModuleComponent implements OnInit {
         sub.id = res?.data?.id;
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar(res?.message);
+        this.utilityService.showSuccess(res?.message);
       });
     } else {
       this.processService.updateSubModule(sub.id, payload).subscribe((res: any) => {
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.openSnackBar(res?.message);
+        this.utilityService.showSuccess(res?.message);
       });
     }
   }
@@ -233,7 +233,7 @@ export class SubModuleComponent implements OnInit {
     if (sub.id) {
       this.processService.deleteSubModule([sub.id]).subscribe((res: any) => {
         this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);
-        this.utilityService.openSnackBar(res?.message);
+        this.utilityService.showSuccess(res?.message);
       });
     } else {
       this.selectedSubModules = this.selectedSubModules.filter(s => s !== sub);

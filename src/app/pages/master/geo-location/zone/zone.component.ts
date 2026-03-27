@@ -160,13 +160,13 @@ export class ZoneComponent implements OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
@@ -225,7 +225,7 @@ export class ZoneComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one zone to delete.');
+      this.utilityService.showWarn('Please select at least one zone to delete.');
       return;
     }
 
@@ -236,12 +236,12 @@ export class ZoneComponent implements OnDestroy {
       accept: () => {
         this.geoService.deleteZone(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Zone(s) deleted successfully.');
+            this.utilityService.showSuccess('Zone(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting zone(s).');
+            this.utilityService.showError('Error deleting zone(s).');
           }
         });
       }

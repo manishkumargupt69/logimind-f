@@ -177,14 +177,14 @@ export class CityComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -227,7 +227,7 @@ export class CityComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -243,13 +243,13 @@ export class CityComponent implements OnDestroy {
       accept: () => {
         this.geoService.deleteCity(idArray).subscribe({
           next: (res: any) => {
-            this.utilityService.openSnackBar(
+            this.utilityService.showSuccess(
               res?.data?.message || res?.message 
             );
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(
+            this.utilityService.showError(
               err?.error?.message || err?.message
             );
           }
@@ -260,7 +260,7 @@ export class CityComponent implements OnDestroy {
 
   openDialog(row: any): void {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
       );
       return;
@@ -451,7 +451,7 @@ export class CityComponent implements OnDestroy {
 
   submitFacilityUpdate(): void {
     if (this.facilityForm.invalid) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
@@ -471,12 +471,12 @@ export class CityComponent implements OnDestroy {
 
     this.geoService.facilityCity(updatePayload).subscribe({
       next: (response: any) => {
-        this.utilityService.openSnackBar(response?.data?.message || response?.message);
+        this.utilityService.showSuccess(response?.data?.message || response?.message);
         this.closeFacilityDialog();
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.openSnackBar(error?.error?.message);
+        this.utilityService.showError(error?.error?.message);
       }
     });
   }

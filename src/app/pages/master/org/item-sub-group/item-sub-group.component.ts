@@ -131,13 +131,13 @@ export class ItemSubGroupComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/org/item-sub-group/item-sub-group-form'], {
@@ -176,7 +176,7 @@ export class ItemSubGroupComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one item sub group to delete.');
+      this.utilityService.showWarn('Please select at least one item sub group to delete.');
       return;
     }
 
@@ -187,12 +187,12 @@ export class ItemSubGroupComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteItemSubGroup(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Item sub group(s) deleted successfully.');
+            this.utilityService.showSuccess('Item sub group(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting item sub group(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting item sub group(s).');
           },
         });
       },

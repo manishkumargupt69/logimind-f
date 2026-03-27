@@ -124,7 +124,7 @@ export class CusGHUMapComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -165,7 +165,7 @@ export class CusGHUMapComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one customer to delete.');
+      this.utilityService.showWarn('Please select at least one customer to delete.');
       return;
     }
 
@@ -176,12 +176,12 @@ export class CusGHUMapComponent implements OnDestroy {
       accept: () => {
         this.ghuService.deleteCusGHUMap(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Customer ghu mapping(s) deleted successfully');
+            this.utilityService.showSuccess('Customer ghu mapping(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting customer ghu mapping(s).');
+            this.utilityService.showError('Error deleting customer ghu mapping(s).');
           }
         });
       },

@@ -51,12 +51,12 @@ export class ImageToTextComponent {
 
   processImage(): void {
     if (!this.selectedFile) {
-      this.utilityService.openSnackBar('Please select an image first');
+      this.utilityService.showWarn('Please select an image first');
       return;
     }
 
     if (!this.selectedDocType) {
-      this.utilityService.openSnackBar('Please select document type');
+      this.utilityService.showWarn('Please select document type');
       return;
     }
 
@@ -74,18 +74,18 @@ export class ImageToTextComponent {
       formData.append('file', this.selectedFile);
     } else {
       this.isLoading = false;
-      return this.utilityService.openSnackBar('Invalid processing type selected');
+      return this.utilityService.showWarn('Invalid processing type selected');
     }
 
     this.http.post(url, formData).subscribe({
       next: (response: any) => {
         this.ocrResponse = response;
         this.isLoading = false;
-        this.utilityService.openSnackBar('Image processed successfully');
+        this.utilityService.showSuccess('Image processed successfully');
       },
       error: (error: any) => {
         this.isLoading = false;
-        this.utilityService.openSnackBar('Failed to process image: ' + (error.error?.message || error.message));
+        this.utilityService.showError('Failed to process image: ' + (error.error?.message || error.message));
         console.error('Error processing image:', error);
       }
     });
@@ -116,10 +116,10 @@ export class ImageToTextComponent {
   copyToClipboard(): void {
     const text = this.getFormattedJson(this.ocrResponse);
     navigator.clipboard.writeText(text).then(() => {
-      this.utilityService.openSnackBar('JSON response copied to clipboard');
+      this.utilityService.showSuccess('JSON response copied to clipboard');
     }).catch(err => {
       console.error('Failed to copy: ', err);
-      this.utilityService.openSnackBar('Failed to copy JSON response to clipboard');
+      this.utilityService.showError('Failed to copy JSON response to clipboard');
     });
   }
 
@@ -148,7 +148,7 @@ export class ImageToTextComponent {
 
   onDrop(event: DragEvent): void {
     if (!this.selectedDocType) {
-      this.utilityService.openSnackBar('Please select document type first');
+      this.utilityService.showWarn('Please select document type first');
       return;
     }
 
@@ -166,13 +166,13 @@ export class ImageToTextComponent {
   private handleFileUpload(file: File): void {
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      this.utilityService.openSnackBar('Please select an image file');
+      this.utilityService.showWarn('Please select an image file');
       return;
     }
 
     // Validate file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      this.utilityService.openSnackBar('Image size should not exceed 10MB.');
+      this.utilityService.showWarn('Image size should not exceed 10MB.');
       return;
     }
 
@@ -186,6 +186,6 @@ export class ImageToTextComponent {
     };
     reader.readAsDataURL(file);
 
-    this.utilityService.openSnackBar(`${file.name} selected successfully`);
+    this.utilityService.showSuccess(`${file.name} selected successfully`);
   }
 }

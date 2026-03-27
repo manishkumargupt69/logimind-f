@@ -458,7 +458,7 @@ export class SupportTicketFormComponent implements OnInit {
 
     request$.subscribe({
       next: () => {
-        this.utilityService.openSnackBar(
+        this.utilityService.showSuccess(
           this.isEditMode ? 'Data updated successfully' : 'Data added successfully'
         );
         this.router.navigate(['/master/process/support-ticket']);
@@ -466,7 +466,7 @@ export class SupportTicketFormComponent implements OnInit {
       error: (err: any) => {
         const errorMessage = err?.error?.message ||
           `Failed to ${this.isEditMode ? 'update' : 'add'} support ticket.`;
-        this.utilityService.openSnackBar(errorMessage);
+        this.utilityService.showError(errorMessage);
       }
     });
   }

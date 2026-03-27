@@ -130,14 +130,14 @@ export class UomComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -168,7 +168,7 @@ export class UomComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -188,10 +188,10 @@ export class UomComponent implements OnDestroy {
         this.globalService.deleteUom(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-             this.utilityService.openSnackBar(response?.message);
+             this.utilityService.showError(response?.message);
           },
           error: (err: any) => {
-             this.utilityService.openSnackBar(err?.message);
+             this.utilityService.showError(err?.message);
           }
         });
       },

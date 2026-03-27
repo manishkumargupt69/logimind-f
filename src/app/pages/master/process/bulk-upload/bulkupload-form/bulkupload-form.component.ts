@@ -197,14 +197,14 @@ export class BulkuploadFormComponent implements OnInit {
 
     request$.subscribe({
       next: (res: any) => {
-        this.utilityService.openSnackBar(
+        this.utilityService.showSuccess(
           this.isEditMode ? res?.message : res?.message
         );
         this.router.navigate(['/master/process/support-ticket']);
       },
       error: (err: any) => {
         const errorMessage = err?.error?.message;
-        this.utilityService.openSnackBar(errorMessage);
+        this.utilityService.showError(errorMessage);
       }
     });
   }

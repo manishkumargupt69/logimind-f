@@ -178,13 +178,13 @@ export class GsrnComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (selected && selected.submit === true) {
-      this.utilityService.openSnackBar("You can't edit this form because it has already been submitted.");
+      this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
       return;
     }
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
@@ -202,7 +202,7 @@ export class GsrnComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one gsrn to delete.');
+      this.utilityService.showWarn('Please select at least one gsrn to delete.');
       return;
     }
 
@@ -214,10 +214,10 @@ export class GsrnComponent {
         this.process_Service.deleteGsrn(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('GSRN(s) deleted successfully.');
+            this.utilityService.showSuccess('GSRN(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting gsrn(s).');
+            this.utilityService.showError('Error deleting gsrn(s).');
           }
         });
       },

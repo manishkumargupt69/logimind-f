@@ -358,7 +358,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     const rfqId = item?.RFQId || item?.rfqId || item?.id;
     const vendorId = item?.vendorId || item?.vendor?.id || item?.vendorID;
     if (!rfqId || !vendorId) {
-      this.utilityService.openSnackBar('Missing RFQ or Vendor ID.');
+      this.utilityService.showWarn('Missing RFQ or Vendor ID.');
       this.sendToVendorDisabled = false;
       return;
     }
@@ -368,11 +368,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         // Mark as sent
         item.sentToVendor = true;
         this.sentToVendorMap[vendorId] = true;
-        this.utilityService.openSnackBar('Sent to vendor successfully.');
+        this.utilityService.showSuccess('Sent to vendor successfully.');
         this.sendToVendorDisabled = false;
       },
       error: () => {
-        this.utilityService.openSnackBar('Failed to send to vendor.');
+        this.utilityService.showError('Failed to send to vendor.');
         this.sendToVendorDisabled = false;
       }
     });
@@ -3867,7 +3867,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
           return row.serviceNameId === convertedValue.serviceNameId;
         });
         if (isDuplicateService) {
-          this.utilityService.openSnackBar('This service is already added.');
+          this.utilityService.showWarn('This service is already added.');
           return;
         }
       }
@@ -3901,7 +3901,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       const existingRows = this.tabularFieldData[fieldName].filter((row: any, idx: number) => editingIndex === undefined || editingIndex < 0 || idx !== editingIndex);
       const duplicate = existingRows.find(row => isDuplicate(row, convertedValue));
       if (duplicate) {
-        this.utilityService.openSnackBar('Duplicate data is not allowed.');
+        this.utilityService.showWarn('Duplicate data is not allowed.');
         return;
       }
 

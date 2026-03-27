@@ -128,13 +128,13 @@ export class SystemLevelComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/config/system-level/system-level-form'], {
@@ -168,7 +168,7 @@ export class SystemLevelComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one system level to delete.');
+      this.utilityService.showWarn('Please select at least one system level to delete.');
       return;
     }
 
@@ -180,10 +180,10 @@ export class SystemLevelComponent implements OnDestroy {
         this.config_Service.deleteSystemLevel(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('System Level(s) deleted successfully.');
+            this.utilityService.showSuccess('System Level(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting system level(s).');
+            this.utilityService.showError('Error deleting system level(s).');
           }
         });
       },
