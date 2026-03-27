@@ -401,7 +401,7 @@ export class SubEventFormComponent {
       next: (response: any) => {
         this.closeAddServiceDialog();
         this.errorMessage = '';
-        this.utilityService.showError(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.loadServiceOptions(); // Reload the service options so the new service appears
       },
       error: (err) => {
