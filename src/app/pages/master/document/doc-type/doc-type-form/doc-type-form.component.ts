@@ -119,25 +119,25 @@ export class DocTypeFormComponent {
       if (id) {
         this.docTypeService.updateDocType(id, data).subscribe({
           next: (res: any) => {
-            this.utilityService.openSnackBar(
+            this.utilityService.showSuccess(
             res?.message
             );
             this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            this.utilityService.openSnackBar(err?.message);
+            this.utilityService.showSuccess(err?.message);
           }
         });
       } else {
         this.docTypeService.addDocType(data).subscribe({
           next: (res: any) => {
-            this.utilityService.openSnackBar(
+            this.utilityService.showSuccess(
               res?.message
             );
             this.router.navigate(['/master/document/doc-type']);
           },
           error: (err: any) => {
-            this.utilityService.openSnackBar(err?.message);
+            this.utilityService.showSuccess(err?.message);
           }
         });
       }

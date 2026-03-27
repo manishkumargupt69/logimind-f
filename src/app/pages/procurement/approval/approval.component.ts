@@ -96,7 +96,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         this.selectedHyperlinkRow.id = '';
       }
       if(!this.selectedHyperlinkRow.id){
-        return this.utilityService.openSnackBar(`No valid Document Id found for ${this.fromPage}.`);
+        return this.utilityService.showSuccess(`No valid Document Id found for ${this.fromPage}.`);
       }else{
         this.openHyperlinkDialog = true;
       }
@@ -114,7 +114,7 @@ onAddApproval() {
   let id = '';
   if (Array.isArray(this.selectedRow)) {
     if (this.selectedRow.length !== 1) {
-      this.utilityService.openSnackBar(this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.'));
+      this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.'));
       return;
     }
     id = this.selectedRow[0]?.id;
@@ -122,7 +122,7 @@ onAddApproval() {
     id = this.selectedRow?.id;
   }
   if (!id) {
-    this.utilityService.openSnackBar(this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.'));
+    this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.'));
     return;
   }
   
@@ -135,7 +135,7 @@ onRejectApproval() {
   let id = '';
   if (Array.isArray(this.selectedRow)) {
     if (this.selectedRow.length !== 1) {
-      this.utilityService.openSnackBar(this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.'));
+      this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.'));
       return;
     }
     id = this.selectedRow[0]?.id;
@@ -143,7 +143,7 @@ onRejectApproval() {
     id = this.selectedRow?.id;
   }
   if (!id) {
-    this.utilityService.openSnackBar(this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.'));
+    this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.'));
     return;
   }
   
@@ -155,7 +155,7 @@ onRejectApproval() {
 submitRemarks() {
 
   if (!this.remarks || this.remarks.trim() === '') {
-    this.utilityService.openSnackBar(this.uiLabelPipe.transform('errorMessages.remarksRequired', 'Remarks are mandatory.'));
+    this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.remarksRequired', 'Remarks are mandatory.'));
     return;
   }
 
@@ -165,16 +165,16 @@ submitRemarks() {
     this.process_Service.approveById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
-          this.utilityService.openSnackBar(response?.message || 'Approval failed.');
+          this.utilityService.showSuccess(response?.message || 'Approval failed.');
         } else {
-          this.utilityService.openSnackBar(response?.message || 'Approved successfully.');
+          this.utilityService.showSuccess(response?.message || 'Approved successfully.');
           this.getData(this.lastPayload);
         }
         this.closeRemarksDialog();
       },
       error: (err) => {
         const msg = err?.error?.message || 'Approval failed.';
-        this.utilityService.openSnackBar(msg);
+        this.utilityService.showSuccess(msg);
         this.closeRemarksDialog();
       }
     });
@@ -182,16 +182,16 @@ submitRemarks() {
     this.process_Service.rejectById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
-          this.utilityService.openSnackBar(response?.message);
+          this.utilityService.showSuccess(response?.message);
         } else {
-          this.utilityService.openSnackBar(response?.message);
+          this.utilityService.showSuccess(response?.message);
           this.getData(this.lastPayload);
         }
         this.closeRemarksDialog();
       },
       error: (err) => {
         const msg = err?.error?.message;
-        this.utilityService.openSnackBar(msg);
+        this.utilityService.showSuccess(msg);
         this.closeRemarksDialog();
       }
     });
@@ -308,7 +308,7 @@ getDialogHeader(): string {
         this.totalItems = response?.data?.totalRecords || 0;
       },
       error: () => {
-        this.utilityService.openSnackBar('Error fetching approval data.');
+        this.utilityService.showSuccess('Error fetching approval data.');
       }
     });
   }

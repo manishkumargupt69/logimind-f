@@ -94,23 +94,23 @@ export class ModuleFormComponent {
       if (id) {
         this.processService.updateModule(id, data).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/module']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.showSuccess(errorMessage);
           }
         });
       } else {
         this.processService.addModule(data).subscribe({
           next: (response: any) => {
-            this.utilityService.openSnackBar(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/module']);
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.openSnackBar(errorMessage);
+            this.utilityService.showSuccess(errorMessage);
           }
         });
       }

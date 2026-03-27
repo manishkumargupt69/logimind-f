@@ -126,13 +126,13 @@ export class ActivityComponent implements OnDestroy{
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
 
@@ -169,7 +169,7 @@ export class ActivityComponent implements OnDestroy{
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one activity to delete.');
+      this.utilityService.showSuccess('Please select at least one activity to delete.');
       return;
     }
 
@@ -181,10 +181,10 @@ export class ActivityComponent implements OnDestroy{
         this.config_Service.deleteActivity(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Activity(s) deleted successfully.');
+            this.utilityService.showSuccess('Activity(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting activity(s).');
+            this.utilityService.showSuccess('Error deleting activity(s).');
           }
         });
       },

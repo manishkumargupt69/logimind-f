@@ -130,13 +130,13 @@ export class ProcessLevelComponent implements OnDestroy {
 
   async editData(row: any) {
       if (!row) {
-        this.utilityService.openSnackBar('Please select a row to edit.');
+        this.utilityService.showSuccess('Please select a row to edit.');
         return;
       }
       // Before navigating, resolve your options:
       const selected = Array.isArray(row) ? row[0] : row;
       if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-        this.utilityService.openSnackBar('You are not allowed to edit this record.');
+        this.utilityService.showSuccess('You are not allowed to edit this record.');
         return;
       }
       this.router.navigate(['/master/config/process-level/process-level-form'], {
@@ -170,7 +170,7 @@ export class ProcessLevelComponent implements OnDestroy {
       const idArray = Array.isArray(ids) ? ids : [ids];
 
       if (idArray.length === 0) {
-        this.utilityService.openSnackBar('Please select at least one process level to delete.');
+        this.utilityService.showSuccess('Please select at least one process level to delete.');
         return;
       }
 
@@ -182,10 +182,10 @@ export class ProcessLevelComponent implements OnDestroy {
           this.config_Service.deleteProcessLevel(idArray).subscribe({
             next: () => {
               this.getData(this.lastPayload);
-              this.utilityService.openSnackBar('Process Level(s) deleted successfully.');
+              this.utilityService.showSuccess('Process Level(s) deleted successfully.');
             },
             error: (err) => {
-              this.utilityService.openSnackBar('Error deleting process level(s).');
+              this.utilityService.showSuccess('Error deleting process level(s).');
             }
           });
         },

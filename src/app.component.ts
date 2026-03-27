@@ -4,12 +4,17 @@ import { AuthService } from './app/pages/auth/auth.service';
 import { LayoutService } from './app/layout/service/layout.service';
 import { LoaderComponent } from './app/shared/loader/loader.component';
 import { OrgService } from './app/pages/master/org/org.service';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [RouterModule, LoaderComponent],
-    template: `<app-loader></app-loader><router-outlet></router-outlet>`
+    imports: [RouterModule, LoaderComponent, ToastModule],
+    template: `
+        <p-toast position="top-right" [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}" />
+        <app-loader></app-loader>
+        <router-outlet></router-outlet>
+    `
 })
 export class AppComponent implements OnInit {
     private authService = inject(AuthService);

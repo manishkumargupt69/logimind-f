@@ -263,7 +263,7 @@ export class JobMasterFormComponent implements OnInit {
         if (Array.isArray(this.model.taskMaster)) {
           this.model.taskMaster.splice(index, 1);
         }
-        this.utilityService.showSnackBar('Task deleted successfully');
+        this.utilityService.showSuccess('Task deleted successfully');
       },
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Failed to delete task.';
@@ -311,13 +311,13 @@ export class JobMasterFormComponent implements OnInit {
 	if (Array.isArray(tasks) && tasks.length > 0) {
 		const last = tasks[tasks.length - 1];
 		if (last.editing || !last.name || !last.sequence) {
-			this.utilityService.openSnackBar('Please fill all fields in the current row before adding a new one.');
+			this.utilityService.showSuccess('Please fill all fields in the current row before adding a new one.');
 			return;
 		}
 		// Check for duplicate name (case-insensitive, trimmed)
 		const nameToCheck = last.name?.trim().toLowerCase();
 		if (nameToCheck && tasks.slice(0, -1).some((t: any) => (t.name?.trim().toLowerCase() === nameToCheck))) {
-			this.utilityService.openSnackBar('Duplicate task name is not allowed.');
+			this.utilityService.showSuccess('Duplicate task name is not allowed.');
 			return;
 		}
 	}
@@ -362,14 +362,14 @@ export class JobMasterFormComponent implements OnInit {
 
   saveJobRoleEdit(task: any) {
     if (!task.name || !task.sequence) {
-      this.utilityService.openSnackBar('Please fill all fields before saving.');
+      this.utilityService.showSuccess('Please fill all fields before saving.');
       return;
     }
     // Check for duplicate name (case-insensitive, trimmed) in other rows
     const nameToCheck = task.name.trim().toLowerCase();
     const isDuplicate = (this.model.taskMaster || []).some((t: any) => t !== task && t.name && t.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.openSnackBar('Duplicate task name is not allowed.');
+      this.utilityService.showSuccess('Duplicate task name is not allowed.');
       return;
     }
     const payload = {
@@ -390,10 +390,10 @@ export class JobMasterFormComponent implements OnInit {
             task.id = res.data.id;
           }
           task.editing = false;
-          this.utilityService.openSnackBar('Task added successfully');
+          this.utilityService.showSuccess('Task added successfully');
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message || 'Failed to add task.');
+          this.utilityService.showSuccess(err?.error?.message || 'Failed to add task.');
         }
       });
     } else {
@@ -401,10 +401,10 @@ export class JobMasterFormComponent implements OnInit {
       this.http.put(environment.baseUrls.api + this.endpoints.updateTask + '/' + task.id, payload).subscribe({
         next: () => {
           task.editing = false;
-          this.utilityService.openSnackBar('Task updated successfully');
+          this.utilityService.showSuccess('Task updated successfully');
         },
         error: (err) => {
-          this.utilityService.openSnackBar(err?.error?.message || 'Failed to update task.');
+          this.utilityService.showSuccess(err?.error?.message || 'Failed to update task.');
         }
       });
     }
@@ -618,7 +618,7 @@ export class JobMasterFormComponent implements OnInit {
     };
     this.http.post(url, payload).subscribe({
       next: () => {
-        this.utilityService.openSnackBar('Job added successfully.');
+        this.utilityService.showSuccess('Job added successfully.');
         this.closeAddJobDialog();
         this.errorMessage = '';
         this.router.navigate(['/master/config/job']);
@@ -971,7 +971,7 @@ export class JobMasterFormComponent implements OnInit {
         (control as FormGroup).controls[fieldKey].markAsTouched();
       });
     });
-    this.utilityService.openSnackBar('Please fill all required fields.');
+    this.utilityService.showSuccess('Please fill all required fields.');
     return;
   }
 
@@ -981,7 +981,7 @@ export class JobMasterFormComponent implements OnInit {
   }
   
   this.closeTaskActionsDialog();
-  this.utilityService.openSnackBar('Task actions updated successfully.');
+  this.utilityService.showSuccess('Task actions updated successfully.');
 }
 
   
@@ -1040,7 +1040,7 @@ export class JobMasterFormComponent implements OnInit {
         (control as FormGroup).controls[fieldKey].markAsTouched();
       });
     });
-    this.utilityService.openSnackBar('Please fill all required fields.');
+    this.utilityService.showSuccess('Please fill all required fields.');
     return;
   }
 
@@ -1050,7 +1050,7 @@ export class JobMasterFormComponent implements OnInit {
   }
   
   this.closeTaskInstructionsDialog();
-  this.utilityService.openSnackBar('Task instructions updated successfully.');
+  this.utilityService.showSuccess('Task instructions updated successfully.');
 }
 
   

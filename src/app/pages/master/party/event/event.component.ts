@@ -156,12 +156,12 @@ export class EventComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/party/event/event-form'], {
@@ -190,7 +190,7 @@ export class EventComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one event to delete.');
+      this.utilityService.showSuccess('Please select at least one event to delete.');
       return;
     }
 
@@ -202,10 +202,10 @@ export class EventComponent implements OnDestroy {
         this.partyService.deleteEvent(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Event(s) deleted successfully.');
+            this.utilityService.showSuccess('Event(s) deleted successfully.');
           },
           error: () => {
-            this.utilityService.openSnackBar('Error deleting event(s).');
+            this.utilityService.showSuccess('Error deleting event(s).');
           }
         });
       },
@@ -214,7 +214,7 @@ export class EventComponent implements OnDestroy {
 
   onSubEvent(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

@@ -144,7 +144,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -168,7 +168,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to view.');
+      this.utilityService.showSuccess('Please select a row to view.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -201,7 +201,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one work engine to delete.');
+      this.utilityService.showSuccess('Please select at least one work engine to delete.');
       return;
     }
 
@@ -216,7 +216,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting work engine(s).');
+            this.utilityService.showSuccess(err?.error?.message || 'Error deleting work engine(s).');
           },
         });
       },

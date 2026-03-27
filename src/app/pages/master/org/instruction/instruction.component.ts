@@ -130,7 +130,7 @@ export class InstructionComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -170,7 +170,7 @@ export class InstructionComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one instruction to delete.');
+      this.utilityService.showSuccess('Please select at least one instruction to delete.');
       return;
     }
 
@@ -181,12 +181,12 @@ export class InstructionComponent implements OnDestroy {
       accept: () => {
         this.orgService.deleteInstruction(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Instruction(s) deleted successfully.');
+            this.utilityService.showSuccess('Instruction(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar(err?.error?.message || 'Error deleting instruction(s).');
+            this.utilityService.showSuccess(err?.error?.message || 'Error deleting instruction(s).');
           },
         });
       },

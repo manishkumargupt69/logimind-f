@@ -126,14 +126,14 @@ export class UserBranchComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     // Map branchId to branchIds array for multi-select autofill
@@ -160,7 +160,7 @@ export class UserBranchComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one user branch to delete.');
+      this.utilityService.showSuccess('Please select at least one user branch to delete.');
       return;
     }
 
@@ -171,12 +171,12 @@ export class UserBranchComponent implements OnDestroy {
       accept: () => {
         this.orgService.deleteUserBranch(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('User Branch(s) deleted successfully');
+            this.utilityService.showSuccess('User Branch(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.openSnackBar('Error deleting user branch(s).');
+            this.utilityService.showSuccess('Error deleting user branch(s).');
           }
         });
       },

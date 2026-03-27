@@ -111,7 +111,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
     if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.openSnackBar('Please Select Single record only.');
+      return this.utilityService.showSuccess('Please Select Single record only.');
     }
     this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'SUBMITTED';
   }
@@ -235,7 +235,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async viewData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -257,7 +257,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -279,14 +279,14 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async confirmBr(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     this.bookingService.confirmBooking(selected?.id).subscribe(response => {
       if (response && response['status'] === 'success') {
-        this.utilityService.openSnackBar('Booking confirmed successfully.');
+        this.utilityService.showSuccess('Booking confirmed successfully.');
         this.getData(this.lastPayload);
       }
     });
@@ -303,7 +303,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one BR to delete.');
+      this.utilityService.showSuccess('Please select at least one BR to delete.');
       return;
     }
 
@@ -315,10 +315,10 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         this.bookingService.deleteBooking(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('BR(s) deleted successfully.');
+            this.utilityService.showSuccess('BR(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.openSnackBar('Error deleting Br(s).');
+            this.utilityService.showSuccess('Error deleting Br(s).');
           }
         });
       },

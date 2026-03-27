@@ -182,21 +182,21 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async confirmCn(row: any) {
   if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
      this.masterDataService.confirmCn(selected?.id).subscribe(response => {
       if(response && response['status'] === 'success'){
-        this.utilityService.openSnackBar('CN confirmed successfully.');
+        this.utilityService.showSuccess('CN confirmed successfully.');
         this.getData(this.lastPayload);
       }
     }); 
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -216,7 +216,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   async confirmDelete(selectedIds: string[]) {
     if (!selectedIds || selectedIds.length === 0) {
-      this.utilityService.openSnackBar('Please select rows to delete.');
+      this.utilityService.showSuccess('Please select rows to delete.');
       return;
     }
 

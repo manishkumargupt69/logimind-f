@@ -153,12 +153,12 @@ export class VehicleComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.showSuccess('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.showSuccess('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/party/vehicle/vehicle-form'], {
@@ -197,7 +197,7 @@ export class VehicleComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one vehicle to delete.');
+      this.utilityService.showSuccess('Please select at least one vehicle to delete.');
       return;
     }
 
@@ -208,11 +208,11 @@ export class VehicleComponent {
       accept: () => {
         this.partyService.deleteVehicle(idArray).subscribe({
           next: () => {
-            this.utilityService.openSnackBar('Vehicle(s) deleted successfully');
+            this.utilityService.showSuccess('Vehicle(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.openSnackBar(err.error.message);
+            this.utilityService.showSuccess(err.error.message);
           }
         });
       },
