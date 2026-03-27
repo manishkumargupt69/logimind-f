@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 
 @Injectable()
-export class CnTrackingService {
+export class VisibilityService {
     constructor(private http: HttpClient) { }
         //   {"page":1,"limit":10,"filters":{cnNumber:"GC002345"}}
 
