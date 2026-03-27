@@ -427,7 +427,7 @@ export class GsrnFormComponent implements OnInit {
 
   onInventoryStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -443,7 +443,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onItemGroupDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.itemGroup}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.itemGroup}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -480,7 +480,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onItemStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -496,7 +496,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onItemDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.item}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.item}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -512,7 +512,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onGSRNDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -528,7 +528,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onStoreDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.store}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.store}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -544,7 +544,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onBranchDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.branch}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.branch}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -561,7 +561,7 @@ export class GsrnFormComponent implements OnInit {
 
   onVendorDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.vendor}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.vendor}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -577,7 +577,7 @@ export class GsrnFormComponent implements OnInit {
   }
   onPODropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.po}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.po}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

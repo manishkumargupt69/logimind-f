@@ -151,7 +151,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       if (this.initialValue.geoType && this.geoTypeEndpoints[this.initialValue.geoType]) {
         const config = this.geoTypeEndpoints[this.initialValue.geoType];
         this.http.post<any>(
-          environment.baseUrl + config.endpoint,
+          environment.baseUrls.api + config.endpoint,
           config.payload
         ).subscribe(res => {
           const arr = res?.data?.data || [];
@@ -163,7 +163,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       
       if (this.initialValue.serviceId) {
         this.http.post<any>(
-          environment.baseUrl + 'subService/search-subService',
+          environment.baseUrls.api + 'subService/search-subService',
           {
             filters: {
               serviceMasterId: {
@@ -201,7 +201,7 @@ export class ServiceNetworkFormComponent implements OnInit {
 
     // Load dropdown options (API calls - no uiLabel)
     this.http.post<any>(
-      environment.baseUrl + 'quick/search-generalCode',
+      environment.baseUrls.api + 'quick/search-generalCode',
       { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe(res => {
       this.geoTypeOptions = res?.data?.data?.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
@@ -209,7 +209,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     });
 
     this.http.post<any>(
-      environment.baseUrl + 'service/search-service',
+      environment.baseUrls.api + 'service/search-service',
       { sortBy: 'nameCode', sortOrder: 'asc' }
     ).subscribe(res => {
       this.serviceOptions = res?.data?.data?.map((item: any) => ({ label: item.nameCode, value: item.id }));
@@ -225,7 +225,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       if (geoType && this.geoTypeEndpoints[geoType]) {
         const config = this.geoTypeEndpoints[geoType];
         this.http.post<any>(
-          environment.baseUrl + config.endpoint,
+          environment.baseUrls.api + config.endpoint,
           config.payload
         ).subscribe(res => {
           const arr = res?.data?.data || [];
@@ -240,7 +240,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.subServiceOptions = [];
       if (serviceId) {
         this.http.post<any>(
-          environment.baseUrl + 'subService/search-subService',
+          environment.baseUrls.api + 'subService/search-subService',
           {
             filters: {
               serviceMasterId: {
@@ -259,7 +259,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     });
 
     this.http.post<any>(
-      environment.baseUrl + 'transportRoute/search-transport',
+      environment.baseUrls.api + 'transportRoute/search-transport',
       { sortBy: 'name', sortOrder: 'asc', include: { transportMode: true } }
     ).subscribe(res => {
       const arr = res?.data?.data || [];
@@ -307,7 +307,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     const initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
     if (initialValue && initialValue.id) {
       this.http.put<any>(
-        environment.baseUrl + 'serviceNetwork/update-serviceNetwork/' + initialValue.id,
+        environment.baseUrls.api + 'serviceNetwork/update-serviceNetwork/' + initialValue.id,
         payload,
         { headers: { id: initialValue.id } }
       ).subscribe({
@@ -322,7 +322,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<any>(environment.baseUrl + 'serviceNetwork/add-serviceNetwork', payload).subscribe({
+      this.http.post<any>(environment.baseUrls.api + 'serviceNetwork/add-serviceNetwork', payload).subscribe({
         next: (res: any) => {
           // ✅ API response as-is
           this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Service network saved successfully.');
@@ -507,7 +507,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + config.endpoint,
+      environment.baseUrls.api + config.endpoint,
       event.filter,
       config.optionValue,
       config.payload
@@ -526,7 +526,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + config.endpoint,
+      environment.baseUrls.api + config.endpoint,
       event.filter,
       config.optionValue,
       config.payload
@@ -542,7 +542,7 @@ export class ServiceNetworkFormComponent implements OnInit {
 
   onFilterService(event: { filter: string }) {
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + 'service/search-service',
+      environment.baseUrls.api + 'service/search-service',
       event.filter,
       'nameCode',
       { sortBy: 'nameCode', sortOrder: 'asc' }
@@ -560,7 +560,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     const serviceId = this.form.get('serviceId')?.value;
     if (!serviceId) return;
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + 'subService/search-subService',
+      environment.baseUrls.api + 'subService/search-subService',
       event.filter,
       'name',
       {
@@ -594,7 +594,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       include: { transportMode: true }
     };
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + 'transportRoute/search-transport',
+      environment.baseUrls.api + 'transportRoute/search-transport',
       event.filter,
       'name',
       payload

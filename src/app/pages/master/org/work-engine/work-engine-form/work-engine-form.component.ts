@@ -157,7 +157,7 @@ export class WorkEngineFormComponent implements OnInit {
       payload.id = formValue.id;
     }
     const isEdit = this.mode === 'edit';
-    let url = environment.baseUrl + (isEdit ? 'WorkEngine/update-WorkEngine/' + (formValue.id || '') : 'WorkEngine/add-WorkEngine/');
+    let url = environment.baseUrls.api + (isEdit ? 'WorkEngine/update-WorkEngine/' + (formValue.id || '') : 'WorkEngine/add-WorkEngine/');
     const httpCall = isEdit ? this.http.put<any>(url, payload) : this.http.post<any>(url, payload);
     httpCall.subscribe({
       next: (res: any) => {
@@ -185,7 +185,7 @@ export class WorkEngineFormComponent implements OnInit {
     // If checked, fields become editable again (no value change)
   }
   loadDocumentTypeOptions() {
-    const url = environment.baseUrl + 'quick/search-generalCode';
+    const url = environment.baseUrls.api + 'quick/search-generalCode';
     const payload = { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
@@ -198,7 +198,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   loadDepartmentOptions() {
-    const url = environment.baseUrl + 'department/search-department';
+    const url = environment.baseUrls.api + 'department/search-department';
     const payload = { sortBy: 'name', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
@@ -211,7 +211,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   loadLevelOptions() {
-    const url = environment.baseUrl + 'quick/search-generalCode';
+    const url = environment.baseUrls.api + 'quick/search-generalCode';
     const payload = { filters: { codeType: 'WorkFlowLevel' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
@@ -233,7 +233,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   loadRoleOptions() {
-    const url = environment.baseUrl + 'role/search-role';
+    const url = environment.baseUrls.api + 'role/search-role';
     const payload = { sortBy: 'roleName', sortOrder: 'asc' };
     this.http.post<any>(url, payload).subscribe({
       next: (res) => {
@@ -378,7 +378,7 @@ export class WorkEngineFormComponent implements OnInit {
   }
   onDocumentTypeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + 'quick/search-generalCode';
+    const endpoint = environment.baseUrls.api + 'quick/search-generalCode';
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -391,7 +391,7 @@ export class WorkEngineFormComponent implements OnInit {
 
   onDepartmentDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + 'department/search-department';
+    const endpoint = environment.baseUrls.api + 'department/search-department';
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -404,7 +404,7 @@ export class WorkEngineFormComponent implements OnInit {
 
   onLevelDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + 'quick/search-generalCode';
+    const endpoint = environment.baseUrls.api + 'quick/search-generalCode';
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -417,7 +417,7 @@ export class WorkEngineFormComponent implements OnInit {
 
   onRoleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + 'role/search-role';
+    const endpoint = environment.baseUrls.api + 'role/search-role';
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

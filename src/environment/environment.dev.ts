@@ -1,8 +1,12 @@
-let secretKey = "Innolabs";
+const secretKey = 'Innolabs';
 
 export const environment = {
-    production: false,
-    baseUrl: '/api/',
-    aiBaseUrl: 'http://34.100.253.156:8000/',
-    secretKey: secretKey
-};
+  production: false,
+  baseUrls: {
+    api: '/api/',
+    ai:  'http://34.100.253.156:8000/',
+  },
+  secretKey,
+} as const;
+
+export type BaseUrlKey = keyof typeof environment.baseUrls;

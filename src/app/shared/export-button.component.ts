@@ -250,7 +250,7 @@ export class ExportButtonsComponent {
     this.exportFn(cleanedPayload).subscribe({
       next: (response) => {
         if (response?.data?.url) {
-          const baseUrl = environment.baseUrl.replace(/\/$/, '');
+          const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
           const fileUrl = baseUrl + (response.data.url.startsWith('/') ? response.data.url : '/' + response.data.url);
           const link = document.createElement('a');
           link.href = fileUrl;

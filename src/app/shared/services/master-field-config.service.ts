@@ -8566,7 +8566,7 @@ export class MasterFieldConfigService {
                 showDelete: true,
                 viewMode: 'both',
                 documentTypeOptionsConfig: {
-                  apiUrl: environment.baseUrl + 'quick/search-generalCode',
+                  apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
                   payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
                   labelField: 'codeValue',
                   valueField: 'id'

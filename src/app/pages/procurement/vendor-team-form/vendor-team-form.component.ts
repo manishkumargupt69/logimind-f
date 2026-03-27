@@ -67,7 +67,7 @@ export class VendorTeamFormComponent implements OnInit {
   };
 
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
     payload: {
       filters: { codeType: 'DocumentType' },
       sortBy: 'codeValue',
@@ -279,7 +279,7 @@ export class VendorTeamFormComponent implements OnInit {
 
   onRoleDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.role}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.role}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

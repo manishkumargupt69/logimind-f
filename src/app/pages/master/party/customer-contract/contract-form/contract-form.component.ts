@@ -266,7 +266,7 @@ export class ContractFormComponent implements OnInit {
   };
 
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
     payload: { filters: { codeType: 'ContractDocument' }, sortBy: 'codeValue', sortOrder: 'asc' },
     labelField: 'codeValue',
     valueField: 'id'
@@ -433,7 +433,7 @@ export class ContractFormComponent implements OnInit {
     this.loadSubServiceLov();
 
     this.http.post<any>(
-      environment.baseUrl + 'quick/search-generalCode',
+      environment.baseUrls.api + 'quick/search-generalCode',
       { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe(res => {
       this.geoTypeOptions = res?.data?.data?.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
@@ -500,7 +500,7 @@ export class ContractFormComponent implements OnInit {
     let versions = structuredClone(apiPayload.include);
     delete versions.status;
     apiPayload.include = { ...apiPayload.include, versions: { include: versions } };
-    const apiEndpoint = environment.baseUrl + this.endpoints.GET_DETAIL;
+    const apiEndpoint = environment.baseUrls.api + this.endpoints.GET_DETAIL;
     this.commonFunctionService.postApi(apiEndpoint, { id, ...apiPayload }).subscribe((res: any) => {
       const contractData = res?.data?.data || null;
       this.patchFormWithInitialValue(contractData);
@@ -679,7 +679,7 @@ export class ContractFormComponent implements OnInit {
       const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
       if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
         const config = this.geoTypeEndpoints[selectedGeoType];
-        this.http.post<any>(environment.baseUrl + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+        this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
           .subscribe((res: any) => {
             this.fromGeoNameOptions = res.data?.data?.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] })) || [];
             this.toGeoNameOptions = [...this.fromGeoNameOptions];
@@ -697,7 +697,7 @@ export class ContractFormComponent implements OnInit {
       const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
       if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
         const config = this.geoTypeEndpoints[selectedGeoType];
-        this.http.post<any>(environment.baseUrl + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+        this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
           .subscribe((res: any) => {
             this.geoNameOptions = res.data?.data?.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] })) || [];
             this.allGeoNames = [...this.geoNameOptions];
@@ -763,7 +763,7 @@ export class ContractFormComponent implements OnInit {
     const geoType = this.rateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
-    this.commonFunctionService.typeaheadDropdown(environment.baseUrl + config.endpoint, event.filter, config.optionValue, config.payload)
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
       .subscribe((res: any) => {
         const arr = res?.data?.data || [];
         this.geoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
@@ -776,7 +776,7 @@ export class ContractFormComponent implements OnInit {
     const geoType = this.rateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
-    this.commonFunctionService.typeaheadDropdown(environment.baseUrl + config.endpoint, event.filter, config.optionValue, config.payload)
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
       .subscribe((res: any) => {
         const arr = res?.data?.data || [];
         this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
@@ -788,7 +788,7 @@ export class ContractFormComponent implements OnInit {
     const geoType = this.rateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
-    this.commonFunctionService.typeaheadDropdown(environment.baseUrl + config.endpoint, event.filter, config.optionValue, config.payload)
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
       .subscribe((res: any) => {
         const arr = res?.data?.data || [];
         this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
@@ -966,13 +966,13 @@ export class ContractFormComponent implements OnInit {
   }
   loadSubServiceLov() {
     const payload = { sortBy: 'name', sortOrder: 'asc' };
-    this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+    this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', payload)
       .subscribe((res: any) => { this.subServiceLov = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
 
   private loadDeliveryZoneOdaOptions(payload: any, type: string = ''): void {
     if (!payload) return;
-    const apiEndpoint = environment.baseUrl + this.endpoints.GET_ODA;
+    const apiEndpoint = environment.baseUrls.api + this.endpoints.GET_ODA;
     this.commonFunctionService.postApi(apiEndpoint, payload).subscribe((response: any) => {
       if (response) {
         let options = (response?.data?.data || []).map((item: any) => ({ label: item?.odaName || 'Normal', value: item?.id, data: item }));
@@ -1029,7 +1029,7 @@ export class ContractFormComponent implements OnInit {
     return new Promise((resolve) => {
       if (!serviceId) { this.subServiceIdOptions = []; resolve(); return; }
       const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
-      this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+      this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', payload)
         .subscribe((res: any) => { this.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
     });
   }
@@ -1038,7 +1038,7 @@ export class ContractFormComponent implements OnInit {
     return new Promise((resolve) => {
       if (!serviceId) { this.ntSubServiceIdOptions = []; resolve(); return; }
       const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
-      this.http.post<any>(environment.baseUrl + 'subService/search-subService', payload)
+      this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', payload)
         .subscribe((res: any) => { this.ntSubServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
     });
   }
@@ -1107,7 +1107,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   loadAllSubServices() {
-    this.http.post<any>(environment.baseUrl + 'subService/search-subService', { sortBy: 'name', sortOrder: 'asc', filters: {} })
+    this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', { sortBy: 'name', sortOrder: 'asc', filters: {} })
       .subscribe((res: any) => { this.allSubServices = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
 
@@ -1286,7 +1286,7 @@ export class ContractFormComponent implements OnInit {
     const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
     if (!selectedGeoType || !this.geoTypeEndpoints[selectedGeoType]) return;
     const config = this.geoTypeEndpoints[selectedGeoType];
-    this.commonFunctionService.typeaheadDropdown(environment.baseUrl + config.endpoint, event.filter, config.optionValue, config.payload)
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
       .subscribe((res: any) => {
         const arr = res?.data?.data || [];
         this.exceptionGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
@@ -2074,7 +2074,7 @@ export class ContractFormComponent implements OnInit {
       includingChargeType: r.mapped.includingChargeType,
     }));
 
-    this.http.post<any>(environment.baseUrl + 'contract/validate-rate-charts', { rateCharts: payload })
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-rate-charts', { rateCharts: payload })
       .subscribe({
         next: (res: any) => {
           this.transportValidating = false;
@@ -2196,7 +2196,7 @@ export class ContractFormComponent implements OnInit {
       includingChargeType: r.mapped.includingChargeType,
     }));
 
-    this.http.post<any>(environment.baseUrl + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
       .subscribe({
         next: (res: any) => {
           this.ntValidating = false;
@@ -2385,7 +2385,7 @@ export class ContractFormComponent implements OnInit {
       includingChargeType: row.mapped.includingChargeType,
     }];
 
-    this.http.post<any>(environment.baseUrl + 'contract/validate-rate-charts', { rateCharts: payload })
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-rate-charts', { rateCharts: payload })
       .subscribe({
         next: (res: any) => {
           this.rowValidating[index] = false;
@@ -2450,7 +2450,7 @@ export class ContractFormComponent implements OnInit {
       includingChargeType: row.mapped.includingChargeType,
     }];
 
-    this.http.post<any>(environment.baseUrl + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
       .subscribe({
         next: (res: any) => {
           this.rowValidating[index] = false;

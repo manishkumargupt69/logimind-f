@@ -1,14 +1,13 @@
 import { Component, inject, OnDestroy, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
-import { LOGIN_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NgClass, NgIf, NgFor } from '@angular/common';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { environment } from 'src/environment/environment';
+import { AuthFacade } from '../auth.facade';
 
 @Component({
   selector: 'app-login',
@@ -22,9 +21,9 @@ export class Login implements OnDestroy {
   router = inject(Router);
   commonService = inject(CommonFunctionService);
   fb = inject(FormBuilder);
+  authFacade = inject(AuthFacade);
 
-  constructor(private http: HttpClient,
-    private confirmationService: ConfirmationService,
+  constructor(private confirmationService: ConfirmationService,
     private messageService: MessageService
   ) {
     this.initializeForms();
@@ -316,6 +315,18 @@ export class Login implements OnDestroy {
     }, 100);
   }
 
+  private handleLoginSuccess(res: any) {
+    if (res?.data) {
+      sessionStorage.setItem('userData', JSON.stringify(res.data));
+    }
+    this.authService.saveLoginInfo(res?.data);
+    // Check if vendor
+    if (this.authService.isVendor()) {
+      this.router.navigate(['/dashboards/vendor-dashboard']);
+    } else {
+      this.router.navigate(['/dashboards']);
+    }
+  }
 
   // Password Login
   onLogin() {
@@ -333,23 +344,17 @@ export class Login implements OnDestroy {
     const loginData = {
       userId: this.loginForm.value.emailId,
       password: ciphertext.password,
-      iv: ciphertext.ivBase64
+      iv: ciphertext.ivBase64,
+      detail: true
     };
 
-    this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
-      loginData
-    ).subscribe({
+    this.authFacade.login(loginData).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          if (res?.data) {
-            sessionStorage.setItem('userData', JSON.stringify(res.data));
-          }
-          this.authService.saveLoginInfo(res?.data);
-          this.router.navigate(['/dashboards']);
+          this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
@@ -375,10 +380,7 @@ export class Login implements OnDestroy {
         mobile: this.otpFormControl['mobile'].value + ""
       };
 
-      this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}${LOGIN_ENDPOINTS.OTP_LOGIN_GENERATE_OTP}`,
-        otpData
-      ).subscribe({
+      this.authFacade.sendOtp(otpData).subscribe({
         next: (res) => {
           this.isLoading = false;
           if (res.status === "success") {
@@ -398,11 +400,11 @@ export class Login implements OnDestroy {
         error: (err) => {
           this.isLoading = false;
           this.messageService.add({
-            severity: 'warn',
-            summary: 'Failed to login',
-            detail: err?.error?.message,
-            life: 3000,
-          });
+          severity: 'warn',
+          summary: 'Failed to login',
+          detail: err?.error?.message,
+          life: 3000,
+        });
         }
       });
     } else {
@@ -420,18 +422,12 @@ export class Login implements OnDestroy {
         loginOtp: this.getOtpValue()
       };
 
-      this.http.post<{ status: string; data: any; message: string }>(
-        `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
-        verifyData
-      ).subscribe({
+      this.authFacade.login(verifyData).subscribe({
         next: (res) => {
           this.isLoading = false;
           if (res.status === "success") {
-            if (res?.data) {
-              sessionStorage.setItem('userData', JSON.stringify(res.data));
-            }
-            this.authService.saveLoginInfo(res?.data);
-            this.router.navigate(['/dashboards']);
+            this.handleLoginSuccess(res);
+
           }
         },
         error: (err) => {
@@ -463,20 +459,13 @@ export class Login implements OnDestroy {
       mpin: this.getMpinValue()
     };
 
-    this.http.post<{ status: string; data: any; message: string }>(
-      `${environment.baseUrl}${LOGIN_ENDPOINTS.LOGIN}`,
-      mpinData
-    ).subscribe({
+    this.authFacade.login(mpinData).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          if (res?.data) {
-            sessionStorage.setItem('userData', JSON.stringify(res.data));
-          }
-          this.authService.saveLoginInfo(res?.data);
-          this.router.navigate(['/dashboards']);
+          this.handleLoginSuccess(res);
         }
       },
       error: (err) => {

@@ -175,7 +175,7 @@ export class EventFormComponent {
 
   onEventNameDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -192,7 +192,7 @@ export class EventFormComponent {
 
   onDocTypeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -209,7 +209,7 @@ export class EventFormComponent {
 
     onPrerequisiteDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.event}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.event}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

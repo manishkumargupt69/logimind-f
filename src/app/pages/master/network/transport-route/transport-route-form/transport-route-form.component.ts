@@ -294,7 +294,7 @@ export class TransportRouteFormComponent implements OnInit {
   // Typeahead and sorting for Geo Type dropdown
   onGeoTypeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -316,7 +316,7 @@ export class TransportRouteFormComponent implements OnInit {
       };
     }
     if (fromGeoName && !this.fromShipPointLatLng?.lat && !this.fromShipPointLatLng?.lng) {
-            this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
+            this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
               const loc = res?.data?.location;
               if (loc) {
                 this.form.patchValue({
@@ -342,7 +342,7 @@ export class TransportRouteFormComponent implements OnInit {
       };
     }
     if (toGeoName && !this.toShipPointLatLng?.lat && !this.toShipPointLatLng?.lng) {
-        this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: toGeoName }).subscribe((res: any) => {
+        this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: toGeoName }).subscribe((res: any) => {
           const loc = res?.data?.location;
           if (loc) {
             this.form.patchValue({
@@ -365,7 +365,7 @@ export class TransportRouteFormComponent implements OnInit {
     if (!geoTypeLabel || !this.geoTypeEndpoints[geoTypeLabel]) return;
     const config = this.geoTypeEndpoints[geoTypeLabel];
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + config.endpoint,
+      environment.baseUrls.api + config.endpoint,
       searchTerm,
       config.optionValue,
       { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
@@ -383,7 +383,7 @@ export class TransportRouteFormComponent implements OnInit {
     if (!geoTypeLabel || !this.geoTypeEndpoints[geoTypeLabel]) return;
     const config = this.geoTypeEndpoints[geoTypeLabel];
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrl + config.endpoint,
+      environment.baseUrls.api + config.endpoint,
       searchTerm,
       config.optionValue,
       { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
@@ -408,7 +408,7 @@ export class TransportRouteFormComponent implements OnInit {
           destinations: `${toLat},${toLng}`,
           mode: modeLabel
         };
-        this.http.post<any>(environment.baseUrl + 'public/getKilometer', payload).subscribe((res: any) => {
+        this.http.post<any>(environment.baseUrls.api + 'public/getKilometer', payload).subscribe((res: any) => {
           const data = res?.data;
           let patch: any = {};
           if (data?.distance) {
@@ -542,7 +542,7 @@ export class TransportRouteFormComponent implements OnInit {
         if(this.model.fromGoogleLoc?.latitude && this.model.fromGoogleLoc?.longitude) {
           this.form.patchValue({ fromLatitude: this.model.fromGoogleLoc.latitude, fromLongitude: this.model.fromGoogleLoc.longitude });
         }else if (this.model.fromGeoName) {
-          this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
+          this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
             const loc = res?.data?.location;
             if (loc) {
               this.form.patchValue({ fromLatitude: loc.lat, fromLongitude: loc.lng });
@@ -552,7 +552,7 @@ export class TransportRouteFormComponent implements OnInit {
         if(this.model.toGoogleLoc?.latitude && this.model.toGoogleLoc?.longitude) {
           this.form.patchValue({ toLatitude: this.model.toGoogleLoc.latitude, toLongitude: this.model.toGoogleLoc.longitude });
         } else if (this.model.toGeoName) {
-          this.http.post<any>(environment.baseUrl + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
+          this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
             const loc = res?.data?.location;
             if (loc) {
               this.form.patchValue({ toLatitude: loc.lat, toLongitude: loc.lng });
@@ -588,7 +588,7 @@ export class TransportRouteFormComponent implements OnInit {
       const selectedGeoType = this.geoTypeOptions.find((opt: { label: string; value: string }) => opt.value === geoTypeId)?.label;
       if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
         const config = this.geoTypeEndpoints[selectedGeoType];
-        this.http.post<any>(environment.baseUrl + config.endpoint, config.payload).subscribe((res: any) => {
+        this.http.post<any>(environment.baseUrls.api + config.endpoint, config.payload).subscribe((res: any) => {
           if (res && res.data && Array.isArray(res.data.data)) {
             const geoNameOptions = res.data.data.map((item: any) => ({
               label: config.optionLabel(item),
@@ -623,7 +623,7 @@ export class TransportRouteFormComponent implements OnInit {
 
     // Fetch geoType options from API with sorting
     this.http.post<any>(
-      environment.baseUrl + 'quick/search-generalCode',
+      environment.baseUrls.api + 'quick/search-generalCode',
       { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
@@ -678,7 +678,7 @@ export class TransportRouteFormComponent implements OnInit {
 
     // Fetch transport modes from API with sorting
     this.http.post<any>(
-      environment.baseUrl + 'quick/search-generalCode',
+      environment.baseUrls.api + 'quick/search-generalCode',
       { filters: { codeType: 'TransportMode' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       if (res && res.data && res.data.data) {
@@ -709,7 +709,7 @@ export class TransportRouteFormComponent implements OnInit {
       if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
         const config = this.geoTypeEndpoints[selectedGeoType];
         this.http.post<any>(
-          environment.baseUrl + config.endpoint,
+          environment.baseUrls.api + config.endpoint,
           { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
         ).subscribe((res: any) => {
           if (res && res.data && Array.isArray(res.data.data)) {

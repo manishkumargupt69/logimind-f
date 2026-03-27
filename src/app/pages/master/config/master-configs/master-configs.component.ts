@@ -79,7 +79,7 @@ export class MasterConfigsComponent implements OnInit {
       loaded: false 
     },
     { 
-      title: 'Process Parameters', 
+      title: 'Module Parameters', 
       titleKey: 'tabs.processParameters',
       selector: 'process-level', 
       component: ProcessLevelComponent, 

@@ -459,12 +459,28 @@
     </div>
   </div>
 
-  <!-- Confirmation Dialog for Delete -->
-  <p-confirmDialog></p-confirmDialog>
+<!-- Client role/component dialog -->
+<p-dialog 
+  [(visible)]="showRoleDialog"
+  [modal]="true"
+  [closable]="false"
+  [showHeader]="false"
+  [style]="{ width: '70vw', height: '100vh' }"
+  [contentStyle]="{ height: '100%', padding: '0' }"
+>
+  <app-role-component-map
+    [embedMode]="true"
+    (payloadSelected)="onRoleDialogConfirm($event)"
+    (cancel)="onRoleDialogCancel()">
+  </app-role-component-map>
+</p-dialog>
 
-  <!-- Dynamic Submit Confirmation Dialog -->
-  <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
-    [style]="{width: '400px'}">
+<!-- Confirmation Dialog for Delete -->
+<p-confirmDialog></p-confirmDialog>
+
+<!-- Dynamic Submit Confirmation Dialog -->
+<p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+  [style]="{width: '400px'}">
     <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
       created?</div>
     <div class="flex justify-end gap-4 mt-6">

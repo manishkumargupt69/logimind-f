@@ -234,7 +234,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   taxRateOptions: any[] = [];
   documentTypeOptions: any[] = [];
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrl + 'quick/search-generalCode',
+    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
     payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
     labelField: 'codeValue',
     valueField: 'id'
@@ -2463,7 +2463,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading customer options (typeahead or initial)
   private loadCustomerOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.customer; // Adjust if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.customer; // Adjust if needed
     // Only use 'filters' for typeahead, do not send 'filter'
     const payload: any = {
       page: 1,
@@ -2505,7 +2505,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       this.transportSubServiceIdOptions = [];
       return;
     }
-    const endpoint = environment.baseUrl + this.endpoints.subService;
+    const endpoint = environment.baseUrls.api + this.endpoints.subService;
     const payload: any = {
       sortBy: 'name',
       sortOrder: 'asc',
@@ -2544,7 +2544,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading consignor options (typeahead or initial)
   private loadConsignorConsigneeOptions(searchTerm: string = '', type: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.consignorConsignee; // Adjust endpoint if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.consignorConsignee; // Adjust endpoint if needed
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
@@ -2766,7 +2766,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadRiskCoverOptions(event?.filter ?? '');
   }
   loadRiskCoverOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2793,7 +2793,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadCnStatusOptions(event?.filter ?? '');
   }
   loadCnStatusOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2821,7 +2821,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading GHU options (typeahead or initial)
   loadGHUOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.ghu; // Make sure this is defined in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.ghu; // Make sure this is defined in your endpoints
     const payload: any = {
       page: 1,
       limit: 100,
@@ -2874,7 +2874,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
   loadArticleCategoryOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2904,7 +2904,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
 
   loadArticleLocationOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2935,7 +2935,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     if (searchTerm && searchTerm.length < 2) {
       return;
     }
-    const endpoint = environment.baseUrl + this.endpoints.article; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.article; // Set this in your endpoints
     const payload: any = {
       search: { name: searchTerm || '' },
     };
@@ -2962,7 +2962,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadChargeTypeOptions(event?.filter ?? '');
   }
   loadChargeTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -2989,7 +2989,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadUOMIdOptions(event?.filter ?? '');
   }
   loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -3017,7 +3017,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadTaxRateOptions(event?.filter ?? '');
   }
   loadTaxRateOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
@@ -3045,7 +3045,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Centralized function for loading service type options (typeahead or initial)
   private loadServiceTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.service;
+    const endpoint = environment.baseUrls.api + this.endpoints.service;
     const payload: any = {
       page: 1,
       limit: 50,
@@ -3150,7 +3150,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   }
 
   loadMaterialMasterOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.material; // Adjust endpoint if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.material; // Adjust endpoint if needed
     const payload: any = {
       page: 1,
       limit: 50,
@@ -3521,7 +3521,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
   // Centralized loader for TransportServiceType with typeahead and common service
   private loadTransportServiceTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.service; // Adjust if needed
+    const endpoint = environment.baseUrls.api + this.endpoints.service; // Adjust if needed
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
@@ -3544,7 +3544,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     this.loadGcTypeOptions(event?.filter ?? '');
   }
   loadGcTypeOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
