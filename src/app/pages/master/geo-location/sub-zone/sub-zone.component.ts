@@ -164,7 +164,7 @@ export class SubZoneComponent implements OnDestroy {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     // Map geo to geoIds for dynamic form multi-select (like userCompany in user)

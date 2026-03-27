@@ -156,7 +156,7 @@ export class VendorTeamComponent implements OnInit {
     const selected = Array.isArray(row) ? row[0] : row;
     
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     
