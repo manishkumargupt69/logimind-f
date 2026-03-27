@@ -1,4 +1,4 @@
-import { LOGIN_ENDPOINTS, LOGOUT_ENDPOINTS } from '@/apiEndPoint';
+import { LOGIN_ENDPOINTS, LOGOUT_ENDPOINTS, VENDOR_DASHBOARD_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -194,6 +194,34 @@ export class AuthService {
     const loginInfo = this.getLoginInfo();
     return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload,);
   }
+
+  /**
+   * Get vendor bid status summary
+   * @param vendorId The vendor's ID
+   * @returns Observable with bid status data
+   */
+  // getVendorBidStatus(vendorId: string) {
+  //   return this.http.get(`${environment.baseUrl}/bid/status-count?vendorId=${vendorId}`);
+  // }
+
+    getVendorBidStatus(data: any) {
+    return this.http.post(`${environment.baseUrl}${VENDOR_DASHBOARD_ENDPOINTS['GET_DASHBOARD_DATA']}`, data);
+  }
+
+  isVendor(): boolean {
+    const loginInfo = this.getLoginInfo();
+    const userData = loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
+    return userData?.vendorId ? true : false;
+  }
+
+  getVendorId(): string | null {
+    const loginInfo = this.getLoginInfo();
+    const userData = loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
+    return userData?.vendorId || null;
+  }
+
+  getUserData(): any {
+    const loginInfo = this.getLoginInfo();
+    return loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
+  }
 }
-
-
