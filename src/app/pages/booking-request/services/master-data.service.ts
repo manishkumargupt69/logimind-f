@@ -98,56 +98,56 @@ export class MasterDataService {
 
   // Customer related APIs
   getCustomers(searchParams?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}/${CUSTOMER_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrls.api}/${CUSTOMER_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   getCustomerById(id: string): Observable<any> {
-    return this.http.get(`${environment.baseUrl}/${CUSTOMER_ENDPOINTS.GET_DETAIL}/${id}`);
+    return this.http.get(`${environment.baseUrls.api}/${CUSTOMER_ENDPOINTS.GET_DETAIL}/${id}`);
   }
 
   // Customer Contract APIs
   getCustomerContracts(customerId: string): Observable<any> {
     const searchParams = { customerId };
-    return this.http.post(`${environment.baseUrl}/${CUSTOMER_CONTRACT_ENDPOINTS.GET_ALL}`, searchParams);
+    return this.http.post(`${environment.baseUrls.api}/${CUSTOMER_CONTRACT_ENDPOINTS.GET_ALL}`, searchParams);
   }
 
   // Consignor/Consignee APIs
   getConsignorConsignees(searchParams?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}/${CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrls.api}/${CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
   confirmCn(id: string): Observable<any> {
-    return this.http.put<any>(`${environment.baseUrl}${GN.CONFIRM}/${id}`, {});
+    return this.http.put<any>(`${environment.baseUrls.api}${GN.CONFIRM}/${id}`, {});
   }
 
 
   // GHU APIs
   getGHUs(searchParams?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${GHU_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrls.api}${GHU_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
 
   // article api 
   getArticle(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   // Service Network APIs
   getServiceNetworks(searchParams?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}/${SERVICE_NETWORK_ENDPOINTS.GET_ALL}`, searchParams || {});
+    return this.http.post(`${environment.baseUrls.api}/${SERVICE_NETWORK_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
   getQuickCode(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${QUICK_CODE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${QUICK_CODE_ENDPOINTS['GET_ALL']}`, payload);
   }
   getServiceType(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${SERVICE_TYPE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${SERVICE_TYPE_ENDPOINTS['GET_ALL']}`, payload);
   }
   getContract(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${CUSTOMER_CONTRACT_ENDPOINTS['GET_ALL']}`, payload);
   }
   getLocationBranch(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${LOCATION_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${LOCATION_ENDPOINTS['GET_ALL']}`, payload);
   }
   getAllConsignmentNotes(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${GN['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${GN['GET_ALL']}`, payload);
   }
 
   // e-Waybill API
@@ -156,14 +156,14 @@ export class MasterDataService {
   }
   // Dynamic form config API 
   getDynamicFormConfig(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['ADD']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${DYNAMIC_FORM_CONFIG_ENDPOINTS['ADD']}`, payload);
   }
   // Dynamic form config API 
   getConfigFormList(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${DYNAMIC_FORM_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
   }
   updateConfigFormList(payload: any ,id:string): Observable<any> {
-    return this.http.put(`${environment.baseUrl}${DYNAMIC_FORM_CONFIG_ENDPOINTS['UPDATE']}/${id}`, payload);
+    return this.http.put(`${environment.baseUrls.api}${DYNAMIC_FORM_CONFIG_ENDPOINTS['UPDATE']}/${id}`, payload);
   }
 
 }

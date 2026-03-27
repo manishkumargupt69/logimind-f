@@ -88,7 +88,7 @@ export interface BookingResponse {
   providedIn: 'root'
 })
 export class cnManagementService {
-  private baseUrl = environment.baseUrl;
+  private baseUrl = environment.baseUrls.api;
 
   constructor(private http: HttpClient) { }
 

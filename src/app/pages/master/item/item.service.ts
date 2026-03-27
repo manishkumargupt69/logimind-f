@@ -12,57 +12,57 @@ export class ItemService {
 
   // item api 
   getItem(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ITEM_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ITEM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteItem(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ITEM_ENDPOINTS['DELETE']}`, {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${ITEM_ENDPOINTS['DELETE']}`, {
       body: { ids }
     });
   }
 
   updateItem(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${ITEM_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${ITEM_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addItem(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${ITEM_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${ITEM_ENDPOINTS['ADD']}`, data
     );
   }
 
   // article api 
   getArticle(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ARTICLE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
 
   deleteArticle(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrl}${ARTICLE_ENDPOINTS['DELETE']}`, {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${ARTICLE_ENDPOINTS['DELETE']}`, {
       body: { ids }
     });
   }
   updateArticle(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${ARTICLE_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${ARTICLE_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addArticle(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${ARTICLE_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${ARTICLE_ENDPOINTS['ADD']}`, data
     );
   }
   // oem api 
   getOem(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${OEM_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${OEM_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteOem(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>('delete',
-      `${environment.baseUrl}${OEM_ENDPOINTS['DELETE']}`, {
+      `${environment.baseUrls.api}${OEM_ENDPOINTS['DELETE']}`, {
       body: { ids }
     }
     );
@@ -70,45 +70,45 @@ export class ItemService {
 
   updateOem(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${OEM_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${OEM_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addOem(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${OEM_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${OEM_ENDPOINTS['ADD']}`, data
     );
   }
 
   // equipment api 
   getEquipment(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${EQUIPMENT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${EQUIPMENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deleteEquipment(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${EQUIPMENT_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
 
   updateEquipment(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${EQUIPMENT_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addEquipment(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${EQUIPMENT_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${EQUIPMENT_ENDPOINTS['ADD']}`, data
     );
   }
   // stock transfer
 
   getStockTransfers(payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL']}`,
+      `${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL']}`,
       payload
     );
   }
@@ -116,41 +116,41 @@ export class ItemService {
   deleteStockTransfers(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
   updateStockTransfer(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addStockTransfer(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['ADD']}`, data
     );
   }
 
   detailStockTransfer(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
   dispatchStockTransfer(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DISPATCH']}/${id}`, data
+      `${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DISPATCH']}/${id}`, data
     );
   }
 
   receiveStockTransfer(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['RECEIVE']}/${id}`, data
+      `${environment.baseUrls.api}${INTERNAL_STOCK_TRANSFER_ENDPOINTS['RECEIVE']}/${id}`, data
     );
   }
   // istn dispatch
   getIStnDispatchList(payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${ISTN_DISPATCH_ENDPOINTS['GET_ALL']}`,
+      `${environment.baseUrls.api}${ISTN_DISPATCH_ENDPOINTS['GET_ALL']}`,
       payload
     );
   }
@@ -158,7 +158,7 @@ export class ItemService {
   deleteIStnDispatch(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${ISTN_DISPATCH_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${ISTN_DISPATCH_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
@@ -167,7 +167,7 @@ export class ItemService {
   // 🔍 Get all ISTN Receive entries
   getIStnReceiveList(payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${ISTN_RECEIVE_ENDPOINTS['GET_ALL']}`,
+      `${environment.baseUrls.api}${ISTN_RECEIVE_ENDPOINTS['GET_ALL']}`,
       payload
     );
   }
@@ -175,7 +175,7 @@ export class ItemService {
   deleteIStnReceive(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${ISTN_RECEIVE_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${ISTN_RECEIVE_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
@@ -184,14 +184,14 @@ export class ItemService {
 
   getInventoryTransactionList(payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${INVENTORY_TRANSACTION_ENDPOINTS['GET_ALL']}`,
+      `${environment.baseUrls.api}${INVENTORY_TRANSACTION_ENDPOINTS['GET_ALL']}`,
       payload
     );
   }
 
   getInventoryItemByCompany(payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['GET_CO_ITEM']}`,
+      `${environment.baseUrls.api}${ON_HAND_INVENTORY_ENDPOINTS['GET_CO_ITEM']}`,
       payload
     );
   }
@@ -199,14 +199,14 @@ export class ItemService {
   deleteInventoryTransaction(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${INVENTORY_TRANSACTION_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${INVENTORY_TRANSACTION_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
   // onhand 
   getOnHandInventoryList(payload: any): Observable<any> {
     return this.http.post(
-      `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['GET_ALL']}`,
+      `${environment.baseUrls.api}${ON_HAND_INVENTORY_ENDPOINTS['GET_ALL']}`,
       payload
     );
   }
@@ -214,19 +214,19 @@ export class ItemService {
   deleteOnHandInventory(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['DELETE']}`,
+      `${environment.baseUrls.api}${ON_HAND_INVENTORY_ENDPOINTS['DELETE']}`,
       { body: { ids } }
     );
   }
 
   // HSN Code API
   gethsnCode(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${HSN_CODE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${HSN_CODE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   deletehsnCode(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>('delete',
-      `${environment.baseUrl}${HSN_CODE_ENDPOINTS['DELETE']}`, {
+      `${environment.baseUrls.api}${HSN_CODE_ENDPOINTS['DELETE']}`, {
       body: { ids }
     }
     );
@@ -234,25 +234,25 @@ export class ItemService {
 
   updatehsnCode(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${HSN_CODE_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${HSN_CODE_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addhsnCode(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${HSN_CODE_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${HSN_CODE_ENDPOINTS['ADD']}`, data
     );
   }
 
 
   //  onHandInventoryDayWise api 
   getInventoryDayWise(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   // dornload report in onhand inventory
   downloadReport(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${ON_HAND_INVENTORY_ENDPOINTS['DOWN_REPORT']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${ON_HAND_INVENTORY_ENDPOINTS['DOWN_REPORT']}`, payload);
   }
 }
 

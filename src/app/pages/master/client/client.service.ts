@@ -13,19 +13,19 @@ export class ClientService {
   constructor(private http: HttpClient) { }
 
   getClient(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrl}${CLIENT_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${CLIENT_ENDPOINTS['GET_ALL']}`, payload);
   }
 
 
   // deleteClient(id: number[]): Observable<{ status: string; data: any }> {
   //   return this.http.delete<{ status: string; data: any }>(
-  //     `${environment.baseUrl}${CLIENT_ENDPOINTS['DELETE']}/${id}`
+  //     `${environment.baseUrls.api}${CLIENT_ENDPOINTS['DELETE']}/${id}`
   //   );
   // }
   deleteClient(ids: string[]): Observable<{ status: string; data: any }> {
   return this.http.request<{ status: string; data: any }>(
     'delete',
-    `${environment.baseUrl}${CLIENT_ENDPOINTS['DELETE']}`,
+    `${environment.baseUrls.api}${CLIENT_ENDPOINTS['DELETE']}`,
     {
       body: { ids }
     }
@@ -35,13 +35,13 @@ export class ClientService {
 
   updateClient(id: number, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrl}${CLIENT_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${CLIENT_ENDPOINTS['UPDATE']}/${id}`, data
     );
   }
 
   addClient(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrl}${CLIENT_ENDPOINTS['ADD']}`, data
+      `${environment.baseUrls.api}${CLIENT_ENDPOINTS['ADD']}`, data
     );
   }
 

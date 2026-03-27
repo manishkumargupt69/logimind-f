@@ -1,10 +1,16 @@
 :host {
   --vc-text: #111827;
-  --vc-text-sub: #374151;
-  --vc-text-muted: #6b7280;
-  --vc-border: var(--surface-border, #e5e7eb);
+  --vc-text-sub: #334155;
+  --vc-text-muted: #475569;
+  --vc-border: var(--surface-border, #e2e8f0);
   --vc-surface: var(--surface-card, #fff);
-  --primary-color: #3b82f6;
+  --primary-color: #2563eb;
+  --vc-separator: #cbd5e1;
+  --vc-value: #0f172a;
+  --vc-accent: #1d4ed8;
+  --vc-vehicle: linear-gradient(90deg, #e0f2fe 0%, #eff6ff 100%);
+  --vc-gps: linear-gradient(90deg, #ecfeff 0%, #f1f5f9 100%);
+  --vc-trip: linear-gradient(90deg, #fef9c3 0%, #fff7ed 100%);
 }
 
 // ── ORIGINAL VCARD STYLES (NO CHANGES) ───────────────────────────
@@ -36,8 +42,17 @@
   }
 
   &__divider {
-    display: flex; align-items: center; gap: 0.4rem; margin: 0.1rem 0 0.05rem;
-    &::after { content: ''; flex: 1; height: 1px; background: var(--vc-border); }
+    display: flex; align-items: center; gap: 0.4rem; margin: 0.18rem 0 0.08rem;
+    &::after { content: ''; flex: 1; height: 1px; background: #94a3b8; }
+    &--vehicle::before,
+    &--gps::before,
+    &--trip::before {
+      content: '';
+      width: 4px;
+      height: 12px;
+      background: #94a3b8;
+      border-radius: 2px;
+    }
   }
 
   &__divider-lbl {
@@ -51,17 +66,38 @@
   }
 
   &__field {
-    display: flex; align-items: flex-start; gap: 0.25rem; min-width: 0;
+    display: flex; align-items: flex-start; gap: 0.3rem; min-width: 0;
+    padding: 0.12rem 0;
+    border-bottom: 1px dashed #cbd5e1;
     &--full { grid-column: 1 / -1; }
   }
 
-  &__lbl { font-size: 0.68rem; font-weight: 600; color: var(--vc-text-muted); white-space: nowrap; flex-shrink: 0; }
+  &__lbl { font-size: 0.64rem; font-weight: 650; color: #475569; white-space: nowrap; flex-shrink: 0; }
 
   &__val {
-    font-size: 0.72rem; font-weight: 500; color: var(--vc-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    &--bold { font-weight: 700; }
-    &--accent { color: var(--primary-color); font-weight: 700; }
+    font-size: 0.71rem; font-weight: 600; color: #0b132b;
+    overflow: auto;
+    text-overflow: unset;
+    white-space: nowrap;
+    scrollbar-width: none; /* Firefox hide */
+    -ms-overflow-style: none; /* IE/Edge */
+    &::-webkit-scrollbar { display: none; }
+    &--bold { font-weight: 700; color: #111827; }
+    &--accent { color: #1d4ed8; font-weight: 700; }
     &--danger { color: #dc2626; font-weight: 700; }
+    &--fleet { color: #0ea5e9; }
+    &--owner { color: #8b5cf6; }
+    &--date { color: #f97316; }
+    &--gpstime { color: #16a34a; }
+    &--loctime { color: #e11d48; }
+    &--address { color: #2563eb; }
+    &--speed { color: #0ea5e9; }
+    &--mobile { color: #2563eb; }
+    &--vehicleType { color: #14b8a6; }
+    &--provider { color: #6366f1; }
+    &--trip { color: #fb7185; }
+    &--dist { color: #22c55e; }
+    &--run { color: #f59e0b; }
   }
 
   &__poi-badge {

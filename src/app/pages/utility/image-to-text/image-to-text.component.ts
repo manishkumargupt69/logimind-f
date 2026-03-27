@@ -17,8 +17,8 @@ export class ImageToTextComponent {
   imagePreview: string | null = null;
   isLoading: boolean = false;
   ocrResponse: any = null;
-  imageToBankDetailsUrl: string = environment.aiBaseUrl + UTILITIES_ENDPOINTS.IMAGE_TO_BANKDETAILS;
-  imageToVehicleLicenseUrl: string = environment.aiBaseUrl + UTILITIES_ENDPOINTS.IMAGE_TO_LICENSE_PLATE;
+  imageToBankDetailsUrl: string = environment.baseUrls.ai + UTILITIES_ENDPOINTS.IMAGE_TO_BANKDETAILS;
+  imageToVehicleLicenseUrl: string = environment.baseUrls.ai + UTILITIES_ENDPOINTS.IMAGE_TO_LICENSE_PLATE;
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Bank Details', value: 'Bank' },
     { label: 'Vehicle License', value: 'Vehicle' }

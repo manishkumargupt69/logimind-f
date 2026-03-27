@@ -259,7 +259,7 @@ export class CommonFunctionService {
     }
   }
   uploadToCloud(file: any, id: string) {
-    return this.httpClient.put(`${environment.baseUrl}user/upload/${id}`, file);
+    return this.httpClient.put(`${environment.baseUrls.api}user/upload/${id}`, file);
   }
   getProfileImage(): string {
     // 1. Check for uploaded profile image

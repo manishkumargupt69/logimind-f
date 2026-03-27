@@ -129,7 +129,7 @@ export class JobMasterFormComponent implements OnInit {
   }
 
   loadActivityOptions(searchTerm: string = '') {
-      const url = environment.baseUrl + this.endpoints.getActivity;
+      const url = environment.baseUrls.api + this.endpoints.getActivity;
       const payload: any = {
           limit: 25,
           page: 1,
@@ -159,7 +159,7 @@ export class JobMasterFormComponent implements OnInit {
   // Typeahead handler for the service dropdown
   onMainServiceDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints.searchService;
+    const endpoint = environment.baseUrls.api + this.endpoints.searchService;
     // Use codeValue for filtering, add sortBy/sortOrder for dropdown
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
@@ -180,7 +180,7 @@ export class JobMasterFormComponent implements OnInit {
     const searchTerm = event?.filter ?? '';
     const selectedServiceId = this.mainForm.get('mainSelectedService')?.value;
     if (!selectedServiceId) return;
-    const endpoint = environment.baseUrl + this.endpoints.searchSubService;
+    const endpoint = environment.baseUrls.api + this.endpoints.searchSubService;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -200,7 +200,7 @@ export class JobMasterFormComponent implements OnInit {
     const searchTerm = event?.filter ?? '';
     const selectedSubServiceId = this.mainForm.get('mainSelectedSubService')?.value;
     if (!selectedSubServiceId) return;
-    const endpoint = environment.baseUrl + this.endpoints.searchJob;
+    const endpoint = environment.baseUrls.api + this.endpoints.searchJob;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -216,7 +216,7 @@ export class JobMasterFormComponent implements OnInit {
     const searchTerm = event?.filter ?? '';
     const selectedServiceId = this.popupForm.get('popupSelectedService')?.value;
     if (!selectedServiceId) return;
-    const endpoint = environment.baseUrl + this.endpoints.searchSubService;
+    const endpoint = environment.baseUrls.api + this.endpoints.searchSubService;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -234,7 +234,7 @@ export class JobMasterFormComponent implements OnInit {
   // Typeahead handler for the quick code dropdown in popup
   onQuickCodeDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrl + this.endpoints?.quickCode;
+    const endpoint = environment.baseUrls.api + this.endpoints?.quickCode;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -258,7 +258,7 @@ export class JobMasterFormComponent implements OnInit {
   mainForm!: FormGroup;
   addJobRoleForm!: FormGroup;
   deleteJobRole(task: any, index: number): void {
-    this.http.delete(environment.baseUrl + this.endpoints.deleteTask + '/' + task.id).subscribe({
+    this.http.delete(environment.baseUrls.api + this.endpoints.deleteTask + '/' + task.id).subscribe({
       next: (res: any) => {
         if (Array.isArray(this.model.taskMaster)) {
           this.model.taskMaster.splice(index, 1);
@@ -384,7 +384,7 @@ export class JobMasterFormComponent implements OnInit {
     };
     if (!task.id) {
       // New row, call add-task
-      this.http.post(environment.baseUrl + this.endpoints.addTask, payload).subscribe({
+      this.http.post(environment.baseUrls.api + this.endpoints.addTask, payload).subscribe({
         next: (res: any) => {
           if (res?.data?.id) {
             task.id = res.data.id;
@@ -398,7 +398,7 @@ export class JobMasterFormComponent implements OnInit {
       });
     } else {
       // Existing row, call update-task
-      this.http.put(environment.baseUrl + this.endpoints.updateTask + '/' + task.id, payload).subscribe({
+      this.http.put(environment.baseUrls.api + this.endpoints.updateTask + '/' + task.id, payload).subscribe({
         next: () => {
           task.editing = false;
           this.utilityService.openSnackBar('Task updated successfully');
@@ -423,7 +423,7 @@ export class JobMasterFormComponent implements OnInit {
 
   // Loads service options and, if prefillData is present, triggers the full prefill chain
   loadServiceOptions(callback?: () => void) {
-    const url = environment.baseUrl + this.endpoints.searchService;
+    const url = environment.baseUrls.api + this.endpoints.searchService;
     const payload = { include: { serviceName: true, SubService: true }, sortBy: 'nameCode', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
@@ -549,7 +549,7 @@ export class JobMasterFormComponent implements OnInit {
       if (callback) callback();
       return;
     }
-    const url = environment.baseUrl + this.endpoints.searchJob;
+    const url = environment.baseUrls.api + this.endpoints.searchJob;
     const payload = {
       include: {
         TaskMaster:{
@@ -599,7 +599,7 @@ export class JobMasterFormComponent implements OnInit {
 
 
   loadQuickCodeOptions() {
-    const url = environment.baseUrl + this.endpoints.quickCode;
+    const url = environment.baseUrls.api + this.endpoints.quickCode;
     const payload = { filters: { codeType: 'JobMaster' }, sortBy: 'codeValue', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.quickCodeOptions = response?.data?.data || [];
@@ -607,7 +607,7 @@ export class JobMasterFormComponent implements OnInit {
   }
 
   saveNewJob() {
-    const url = environment.baseUrl + this.endpoints.addJob;
+    const url = environment.baseUrls.api + this.endpoints.addJob;
     const payload = {
       subServiceId: this.popupForm.get('popupSelectedSubService')?.value,
       quickCodeId: this.popupForm.get('popupSelectedQuickCode')?.value,
@@ -873,7 +873,7 @@ export class JobMasterFormComponent implements OnInit {
         }
       }
     };
-    this.http.post(environment.baseUrl + this.endpoints.searchJob, payload).subscribe((res: any) => {
+    this.http.post(environment.baseUrls.api + this.endpoints.searchJob, payload).subscribe((res: any) => {
       // Store the full job objects as returned by the API
       this.optionsMap['jobId'] = (res?.data?.data || []).map((job: any) => ({ ...job }));
       // Debug: log the first job object to verify structure
@@ -892,7 +892,7 @@ export class JobMasterFormComponent implements OnInit {
     }
 
     loadInstructionOptions(searchTerm: string = ''): void {
-        const url = environment.baseUrl + this.endpoints.getInstructions;
+        const url = environment.baseUrls.api + this.endpoints.getInstructions;
         const payload: any = {
             limit: 25,
             page: 1,

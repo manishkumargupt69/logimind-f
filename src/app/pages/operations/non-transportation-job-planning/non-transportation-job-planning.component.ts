@@ -216,7 +216,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
 
   private planJob(payload: any): void {
     // Dummy API endpoint - replace with actual endpoint
-    const endpoint = environment.baseUrl + '/api/booking-jobs/plan'; // Dummy endpoint
+    const endpoint = environment.baseUrls.api + '/api/booking-jobs/plan'; // Dummy endpoint
     
     // For now, simulate API call with timeout
     setTimeout(() => {
@@ -372,7 +372,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private searchBookingJobs(filters: any = {}): void {
-    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+    const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
     const payload: any = {
       page: 1,
       limit: 50,
@@ -406,7 +406,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private allocate(payload: any = {}): void {
-    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
+    const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
     this.commonFunctionService.searchDropdown(endpoint, payload)
       .subscribe((response: any) => {
         this.utilityService.openSnackBar('Trip allocated successfully', 'Close');
@@ -422,7 +422,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private loadCn(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + GN.GET_ALL;
+    const endpoint = environment.baseUrls.api + GN.GET_ALL;
     const payload: any = {
       page: 1,
       limit: 25,
@@ -455,7 +455,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private loadBr(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       limit: 25,
@@ -488,7 +488,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private loadCustomer(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + CUSTOMER_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       limit: 50,
@@ -519,7 +519,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private loadConsignorConsignee(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL;
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
@@ -553,7 +553,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   loadGhu(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + GHU_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + GHU_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       limit: 100,
@@ -586,7 +586,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private loadLocation(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + LOCATION_ENDPOINTS.GET_ALL;
+    const endpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
       limit: 25,
@@ -621,7 +621,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
   }
 
   private loadJobName(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrl + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+    const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
     const payload: any = {
       page: 1,
       limit: 25,

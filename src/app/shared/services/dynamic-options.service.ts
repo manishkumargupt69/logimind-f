@@ -9,7 +9,7 @@ import { CITY_ENDPOINTS, KILOMETER_ENDPOINTS, LONGITUDE_LATITUDE_ENDPOINTS } fro
   providedIn: 'root'
 })
 export class DynamicOptionsService {
-  private baseUrl = environment.baseUrl;
+  private baseUrl = environment.baseUrls.api;
 
   constructor(private http: HttpClient) { }
 

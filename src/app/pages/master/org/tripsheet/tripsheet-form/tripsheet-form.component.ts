@@ -17,11 +17,12 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import {primeNgModules} from '@/importPrimeNg';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-tripsheet-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules, UiLabelPipe],
   templateUrl: './tripsheet-form.component.html',
   styleUrl: './tripsheet-form.component.scss'
 })
@@ -127,31 +128,35 @@ export class TripsheetFormComponent {
       };
       if (id) {
         this.orgService.updateTripsheet(id, data).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.loading = false;
             this.updateSuccess = true;
-            this.utilityService.openSnackBar('Tripsheet updated successfully');
+            // ✅ API response as-is
+            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Tripsheet updated successfully');
             this.router.navigate(['/master/org/tripsheet']);
           },
           error: (err: any) => {
             this.loading = false;
             this.updateSuccess = false;
-            const errorMessage = err?.error?.message || 'Failed to update tripsheet.';
+            // ✅ API error as-is
+            const errorMessage = err?.error?.message || err?.message || 'Failed to update tripsheet.';
             this.utilityService.openSnackBar(errorMessage);
           }
         });
       } else {
         this.orgService.addTripsheet(data).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.loading = false;
             this.updateSuccess = true;
-            this.utilityService.openSnackBar('Tripsheet added successfully');
+            // ✅ API response as-is
+            this.utilityService.openSnackBar(res?.data?.message || res?.message || 'Tripsheet added successfully');
             this.router.navigate(['/master/org/tripsheet']);
           },
           error: (err: any) => {
             this.loading = false;
             this.updateSuccess = false;
-            const errorMessage = err?.error?.message || 'Failed to add tripsheet.';
+            // ✅ API error as-is
+            const errorMessage = err?.error?.message || err?.message || 'Failed to add tripsheet.';
             this.utilityService.openSnackBar(errorMessage);
           }
         });
@@ -213,7 +218,7 @@ export class TripsheetFormComponent {
 
   onVehicleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.vehicle}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.vehicle}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -230,7 +235,7 @@ export class TripsheetFormComponent {
 
   onDriverDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.driver}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.driver}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -247,7 +252,7 @@ export class TripsheetFormComponent {
 
   onShipPointDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.shipPoint}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.shipPoint}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -264,7 +269,7 @@ export class TripsheetFormComponent {
 
     onStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

@@ -10,12 +10,13 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-bulk-upload',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  providers: [ConfirmationService, UiLabelPipe],
+  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
   templateUrl: './bulk-upload.component.html',
   styleUrl: './bulk-upload.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -31,6 +32,7 @@ export class BulkUploadComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -88,6 +90,7 @@ export class BulkUploadComponent implements OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.processService.getSupportTicket(finalPayload);
   };
+  
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -136,12 +139,16 @@ export class BulkUploadComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.openSnackBar('Please select a row to edit.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.openSnackBar('You are not allowed to edit this record.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
     this.router.navigate(['/master/process/bulk-upload/bulkupload-form'], {
@@ -171,22 +178,30 @@ export class BulkUploadComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.openSnackBar('Please select at least one support ticket to delete.');
+      this.utilityService.openSnackBar(
+        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+      );
       return;
     }
 
+    const messageText = this.uiLabelPipe.transform(
+      'dialogs.deleteConfirmationMessage',
+      `Are you sure you want to delete ${idArray.length} support ticket(s)?`
+    );
+    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} support ticket(s)?`,
-      header: 'Delete Confirmation',
+      message: messageText,
+      header: headerText,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteSupportTicket(idArray).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.openSnackBar('Support ticket(s) deleted successfully.');
+             this.utilityService.openSnackBar(res?.data?.message || res?.message);
           },
-          error: () => {
-            this.utilityService.openSnackBar('Error deleting support ticket(s).');
+          error: (err: any) => {
+            this.utilityService.openSnackBar(err?.error?.message || err?.message);
           }
         });
       },

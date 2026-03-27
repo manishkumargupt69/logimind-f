@@ -332,7 +332,7 @@ export class QuickCodeComponent implements OnDestroy {
 
   onRoleDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.role}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.role}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

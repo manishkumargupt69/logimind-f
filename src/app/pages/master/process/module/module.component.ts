@@ -73,7 +73,7 @@ export class ModuleComponent implements OnDestroy {
       ...extra,
       include: {
         subModule: true,
-        moduleName: { select: { 'codeValue': true } }
+        // moduleName: { select: { 'codeValue': true } }
       }
     };
   }

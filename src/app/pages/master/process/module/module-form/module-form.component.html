@@ -35,9 +35,9 @@
     </div>
 </form>
 
-<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
-    <div class="flex gap-2">
-        <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
+    <div class="flex gap-2 flex-grow justify-start"> 
+         <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
             class="p-button-primary"></button>
         <button pButton type="reset" (click)="editForm.reset({ name: '', description: '' })" [label]="'buttons.reset' | uiLabel: 'Reset'"
             icon="pi pi-refresh" class="p-button-primary"></button>
