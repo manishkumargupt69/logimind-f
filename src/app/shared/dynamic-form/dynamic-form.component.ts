@@ -975,7 +975,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
-        const url = `${environment.baseUrl}${fileUploadField.config.fetchEndpoint}/${this.initialValue.id}`;
+        const url = `${environment.baseUrls.api}${fileUploadField.config.fetchEndpoint}/${this.initialValue.id}`;
         const payload = fileUploadField.config.fetchPayload || {};
         // Use POST and send payload as body
         this.http.post(url, payload).subscribe({

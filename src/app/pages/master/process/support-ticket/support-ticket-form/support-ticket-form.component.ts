@@ -94,7 +94,7 @@ export class SupportTicketFormComponent implements OnInit {
   };
 
   // documentTypeOptionsConfig: any = {
-  //   apiUrl: environment.baseUrl + 'quick/search-generalCode',
+  //   apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
   //   payload: {
   //     filters: { codeType: 'ContractDocument' },
   //     sortBy: 'codeValue',
@@ -650,7 +650,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onProblemTypeDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.problemType}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.problemType}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -667,7 +667,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onPriorityDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -684,7 +684,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onSeverityDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -701,7 +701,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onEnvDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.quickCode}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -718,7 +718,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onUserDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.user}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.user}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -735,7 +735,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onApplicationDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.application}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.application}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -752,7 +752,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onDepartmentDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.department}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.department}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -769,7 +769,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onSubProcessDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.subProcess}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.subProcess}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -786,7 +786,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onProcessDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.process}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.process}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

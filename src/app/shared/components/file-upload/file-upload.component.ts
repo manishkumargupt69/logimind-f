@@ -211,7 +211,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit() {
     if(this.docType){
-      const endpoint = environment.baseUrl + this.endpoints.getDocumentCategories; // Set this in your endpoints
+      const endpoint = environment.baseUrls.api + this.endpoints.getDocumentCategories; // Set this in your endpoints
           const payload: any = {
             sortBy: 'createdAt',
             sortOrder: 'desc',
@@ -397,7 +397,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
       URL.revokeObjectURL(file.objectURL);
 
       if(!(file.originalFile)) {
-        const apiEndpoint = environment.baseUrl + this.endpoints.DELETE_IMAGE;
+        const apiEndpoint = environment.baseUrls.api + this.endpoints.DELETE_IMAGE;
         this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
           if(res && res.status && res.status.toLowerCase() === 'error'){
             this.utilityService.openSnackBar(res.message || "Error deleting file", res.status || 'Close');

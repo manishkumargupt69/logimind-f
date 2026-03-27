@@ -17,7 +17,7 @@
 - Guards: `AuthGuard` for protected routes; `LoginGuard` prevents logged-in users from auth pages; `OtpFlowGuard` gates OTP/reset flows.
 
 ## Data & Services
-- Base URLs: `environment/*.ts` (dev/prod/test) define `baseUrl` and `aiBaseUrl`.
+- Base URLs: `environment/*.ts` (dev/prod/test) define `baseUrl` and `baseUrls.ai`.
 - Endpoints: central map `app/apiEndPoint.ts` consumed by feature services.
 - HTTP interceptor: `src/auth-interceptor.ts.ts` clones requests, adds Authorization/Company/Year/Language/Branch/Role headers, shows loader, handles 401/404/500 with snackbars + logout on 401.
 - Tracking: `tracking.service.ts` uses HttpClient, caches responses with `shareReplay`, maps API payloads to typed models; playback and summary helpers included.

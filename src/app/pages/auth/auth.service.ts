@@ -1,50 +1,45 @@
 import { LOGIN_ENDPOINTS, LOGOUT_ENDPOINTS } from '@/apiEndPoint';
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from 'src/environment/environment';
-import { RoleManagementService, UserRole } from '@/shared/services/role-management.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectNameService } from '@/shared/services/project-name.service';
 import { LayoutService } from '@/layout/service/layout.service';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { SessionFacade } from '@/core/session/session.facade';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private tokenKey = 'loginInfo';
-  private selectedRole = 'selectedRole';
-  private mobileNumber: string | null = null;
-  private otpExpiry: number | null = null;
   private layoutService = inject(LayoutService);
+  private apiClient = inject(ApiClientService);
+  private sessionFacade = inject(SessionFacade);
 
   constructor(
-    private http: HttpClient,
     private router: Router,
     private roleManagementService: RoleManagementService,
     private projectNameService: ProjectNameService
   ) { }
 
   setMobileNumber(mobile: string) {
-    this.mobileNumber = mobile;
-    sessionStorage.setItem('otpMobile', mobile);
+    this.sessionFacade.setMobileNumber(mobile);
   }
 
   getMobileNumber(): string | null {
-    return this.mobileNumber || sessionStorage.getItem('otpMobile');
+    return this.sessionFacade.getMobileNumber();
   }
 
   removeMobileNumber() {
-    this.mobileNumber = null;
-    sessionStorage.removeItem('otpMobile');
+    this.sessionFacade.removeMobileNumber();
   }
 
   verifyOtp(data: any) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['OTP_VERIFY']}`, data);
+    return this.apiClient.post(LOGIN_ENDPOINTS['OTP_VERIFY'], data);
   }
 
   sendOtp(data: any) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GENERATE_OTP']}`, data);
+    return this.apiClient.post(LOGIN_ENDPOINTS['GENERATE_OTP'], data);
   }
 
   private getUpdatedThemeConfig(config: any, user: any) {
@@ -66,9 +61,8 @@ export class AuthService {
       console.error('Attempted to save an empty token');
       return;
     }
-    localStorage?.setItem(this.tokenKey, JSON.stringify(loginInfo));
-    sessionStorage.setItem('userData', JSON.stringify(loginInfo.userData));
-    localStorage.setItem('userData', JSON.stringify(loginInfo.userData));
+    this.sessionFacade.saveLoginInfo(loginInfo);
+    this.sessionFacade.saveUserData(loginInfo.userData);
     await this.projectNameService.loadProjectName();
     const userData = loginInfo?.userData;
     console.log('userData:', userData);
@@ -90,7 +84,7 @@ export class AuthService {
     }
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
       next: (res: any) => {
-        localStorage.setItem('ProfileImage', res?.signedUrl);
+        this.sessionFacade.saveProfileImage(res?.signedUrl);
       },
       error: (err) => {
         console.error('HTTP Error', err);
@@ -103,12 +97,11 @@ export class AuthService {
   }
 
   setProfilePic(picPath: string) {
-    return this.http.get(`${environment.baseUrl}${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
+    return this.apiClient.get(`${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
   }
 
   getLoginInfo() {
-    const loginInfo = JSON.parse(localStorage.getItem(this.tokenKey) || '{}');
-    return loginInfo
+    return this.sessionFacade.getLoginInfo();
   }
 
   selectedRole$ = new BehaviorSubject<any>(null);
@@ -118,15 +111,14 @@ export class AuthService {
   }
 
   removeToken() {
-    localStorage.clear();
-    sessionStorage.clear();
+    this.sessionFacade.clear();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
   }
 
   logoutFunction() {
     const loginInfo = this.getLoginInfo();
-    this.http.post(`${environment.baseUrl}${LOGOUT_ENDPOINTS.LOGOUT}`, {}, {
+    this.apiClient.post(LOGOUT_ENDPOINTS.LOGOUT,{}, 'api', {
       headers: { Authorization: `Bearer ${loginInfo?.token}` }
     }).subscribe({
       next: () => {
@@ -142,31 +134,31 @@ export class AuthService {
   }
 
   resetPassword(data: any) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['NEW_PASSWORD']}`, data);
+    return this.apiClient.post(LOGIN_ENDPOINTS['NEW_PASSWORD'], data);
   }
 
   resetMpin(data: any) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['NEW_MPIN']}`, data);
+    return this.apiClient.post(LOGIN_ENDPOINTS['NEW_MPIN'], data);
   }
 
   setOtpExpiry(expiry: number) {
-    this.otpExpiry = expiry;
+    this.sessionFacade.setOtpExpiry(expiry);
   }
 
   getOtpExpiry(): number | null {
-    return this.otpExpiry;
+    return this.sessionFacade.getOtpExpiry();
   }
 
   updateUserProfile(data: any, id: string) {
-    return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
   }
 
   getUserDetail(id: string) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, {});
+    return this.apiClient.post(`${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, {});
   }
 
   changeLanguage(language: any) {
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['CHANGE_LANGUAGE']}`, language);
+    return this.apiClient.post(`${LOGIN_ENDPOINTS['CHANGE_LANGUAGE']}`, language);
   }
 
   /**
@@ -175,8 +167,7 @@ export class AuthService {
    * @returns Observable with the new role data
    */
   switchRole(roleId: string) {
-    const loginInfo = this.getLoginInfo();
-    return this.http.post(`${environment.baseUrl}${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId },
+    return this.apiClient.post(`${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId },
     );
   }
 
@@ -191,8 +182,7 @@ export class AuthService {
       defaultRoleId,
       defaultRoleName
     };
-    const loginInfo = this.getLoginInfo();
-    return this.http.put(`${environment.baseUrl}${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload,);
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload,);
   }
 }
 

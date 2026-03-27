@@ -132,7 +132,7 @@ export class ModuleFormComponent {
 
   onModuleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrl}${this.endpoints.menuMaster}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.menuMaster}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
