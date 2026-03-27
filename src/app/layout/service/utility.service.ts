@@ -42,7 +42,7 @@ export class UtilityService {
       severity,
       summary: summary || this.defaultSummary[severity],
       detail: message || (severity === 'success' ? 'Operation successful' : 'Message is not defined'),
-      ...(severity === 'success' || severity === 'info' ? { life: 5000 } : { sticky: true })
+      ...(severity === 'success' || severity === 'info' || severity === 'error' || severity === 'warn' ? { life: 5000 } : { sticky: true })
     });
   }
 
