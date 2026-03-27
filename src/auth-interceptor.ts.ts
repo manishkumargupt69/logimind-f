@@ -47,11 +47,11 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message || 'An error occurred';
         if (error.status === 500) {
-          this.utilityService.showSuccess(message);
+          this.utilityService.showError(message);
         } else if (error.status === 404) {
-          this.utilityService.showSuccess(message);
+          this.utilityService.showWarn(message);
         } else if (error.status === 401) {
-          this.utilityService.showSuccess(message);
+          this.utilityService.showError(message);
           this.auth.logoutFunction();
         }
         return throwError(() => error);
