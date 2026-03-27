@@ -316,6 +316,18 @@ export class Login implements OnDestroy {
     }, 100);
   }
 
+  private handleLoginSuccess(res: any) {
+    if (res?.data) {
+      sessionStorage.setItem('userData', JSON.stringify(res.data));
+    }
+    this.authService.saveLoginInfo(res?.data);
+    // Check if vendor
+    if (this.authService.isVendor()) {
+      this.router.navigate(['/dashboards/vendor-dashboard']);
+    } else {
+      this.router.navigate(['/dashboards']);
+    }
+  }
 
   // Password Login
   onLogin() {
@@ -334,7 +346,7 @@ export class Login implements OnDestroy {
       userId: this.loginForm.value.emailId,
       password: ciphertext.password,
       iv: ciphertext.ivBase64,
-      detail:true
+      detail: true
     };
 
     this.http.post<{ status: string; data: any; message: string }>(
@@ -346,11 +358,7 @@ export class Login implements OnDestroy {
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          if (res?.data) {
-            sessionStorage.setItem('userData', JSON.stringify(res.data));
-          }
-          this.authService.saveLoginInfo(res?.data);
-          this.router.navigate(['/dashboards']);
+          this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
@@ -399,11 +407,11 @@ export class Login implements OnDestroy {
         error: (err) => {
           this.isLoading = false;
           this.messageService.add({
-            severity: 'warn',
-            summary: 'Failed to login',
-            detail: err?.error?.message,
-            life: 3000,
-          });
+          severity: 'warn',
+          summary: 'Failed to login',
+          detail: err?.error?.message,
+          life: 3000,
+        });
         }
       });
     } else {
@@ -428,11 +436,8 @@ export class Login implements OnDestroy {
         next: (res) => {
           this.isLoading = false;
           if (res.status === "success") {
-            if (res?.data) {
-              sessionStorage.setItem('userData', JSON.stringify(res.data));
-            }
-            this.authService.saveLoginInfo(res?.data);
-            this.router.navigate(['/dashboards']);
+            this.handleLoginSuccess(res);
+
           }
         },
         error: (err) => {
@@ -473,11 +478,7 @@ export class Login implements OnDestroy {
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          if (res?.data) {
-            sessionStorage.setItem('userData', JSON.stringify(res.data));
-          }
-          this.authService.saveLoginInfo(res?.data);
-          this.router.navigate(['/dashboards']);
+          this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
