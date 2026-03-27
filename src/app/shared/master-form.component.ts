@@ -352,7 +352,7 @@ export class MasterFormComponent implements OnInit {
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.showSuccess(err.error?.message || 'Error updating data');
+          this.utilityService.showError(err.error?.message || 'Error updating data');
           this.isSubmitting = false;
         }
       });
@@ -364,7 +364,7 @@ export class MasterFormComponent implements OnInit {
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
+          this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
         }
       });
@@ -381,7 +381,7 @@ export class MasterFormComponent implements OnInit {
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
+          this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
         }
       });
@@ -394,7 +394,7 @@ export class MasterFormComponent implements OnInit {
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          this.utilityService.showSuccess(err.error?.message || 'Error creating data');
+          this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
         }
       });

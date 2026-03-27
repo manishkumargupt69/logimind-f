@@ -311,13 +311,13 @@ export class JobMasterFormComponent implements OnInit {
 	if (Array.isArray(tasks) && tasks.length > 0) {
 		const last = tasks[tasks.length - 1];
 		if (last.editing || !last.name || !last.sequence) {
-			this.utilityService.showSuccess('Please fill all fields in the current row before adding a new one.');
+			this.utilityService.showWarn('Please fill all fields in the current row before adding a new one.');
 			return;
 		}
 		// Check for duplicate name (case-insensitive, trimmed)
 		const nameToCheck = last.name?.trim().toLowerCase();
 		if (nameToCheck && tasks.slice(0, -1).some((t: any) => (t.name?.trim().toLowerCase() === nameToCheck))) {
-			this.utilityService.showSuccess('Duplicate task name is not allowed.');
+			this.utilityService.showWarn('Duplicate task name is not allowed.');
 			return;
 		}
 	}
@@ -362,14 +362,14 @@ export class JobMasterFormComponent implements OnInit {
 
   saveJobRoleEdit(task: any) {
     if (!task.name || !task.sequence) {
-      this.utilityService.showSuccess('Please fill all fields before saving.');
+      this.utilityService.showWarn('Please fill all fields before saving.');
       return;
     }
     // Check for duplicate name (case-insensitive, trimmed) in other rows
     const nameToCheck = task.name.trim().toLowerCase();
     const isDuplicate = (this.model.taskMaster || []).some((t: any) => t !== task && t.name && t.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.showSuccess('Duplicate task name is not allowed.');
+      this.utilityService.showWarn('Duplicate task name is not allowed.');
       return;
     }
     const payload = {
@@ -393,7 +393,7 @@ export class JobMasterFormComponent implements OnInit {
           this.utilityService.showSuccess('Task added successfully');
         },
         error: (err) => {
-          this.utilityService.showSuccess(err?.error?.message || 'Failed to add task.');
+          this.utilityService.showError(err?.error?.message || 'Failed to add task.');
         }
       });
     } else {
@@ -404,7 +404,7 @@ export class JobMasterFormComponent implements OnInit {
           this.utilityService.showSuccess('Task updated successfully');
         },
         error: (err) => {
-          this.utilityService.showSuccess(err?.error?.message || 'Failed to update task.');
+          this.utilityService.showError(err?.error?.message || 'Failed to update task.');
         }
       });
     }
@@ -971,7 +971,7 @@ export class JobMasterFormComponent implements OnInit {
         (control as FormGroup).controls[fieldKey].markAsTouched();
       });
     });
-    this.utilityService.showSuccess('Please fill all required fields.');
+    this.utilityService.showWarn('Please fill all required fields.');
     return;
   }
 
@@ -1040,7 +1040,7 @@ export class JobMasterFormComponent implements OnInit {
         (control as FormGroup).controls[fieldKey].markAsTouched();
       });
     });
-    this.utilityService.showSuccess('Please fill all required fields.');
+    this.utilityService.showWarn('Please fill all required fields.');
     return;
   }
 

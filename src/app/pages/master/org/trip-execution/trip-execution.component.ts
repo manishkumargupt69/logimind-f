@@ -116,14 +116,14 @@ export class TripExecutionComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching trip execution data:', err);
-        this.utilityService.showSuccess('Error fetching trip data.');
+        this.utilityService.showError('Error fetching trip data.');
       },
     });
   }
 
   openTripEventDialog(row: any): void {
     if (!row) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row to update.')
       );
       return;
@@ -182,7 +182,7 @@ export class TripExecutionComponent implements OnInit {
         }));
       },
       error: (err) => {
-        this.utilityService.showSuccess('Error loading events.');
+        this.utilityService.showError('Error loading events.');
         this.filteredEventOptions = [];
       }
     });
@@ -190,7 +190,7 @@ export class TripExecutionComponent implements OnInit {
 
   submitTripEvent(): void {
     if (this.tripEventForm.invalid) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
@@ -210,7 +210,7 @@ export class TripExecutionComponent implements OnInit {
       },
       error: (err: any) => {
         const errorMessage = err?.error?.message || 'Error adding trip event';
-        this.utilityService.showSuccess(errorMessage);
+        this.utilityService.showError(errorMessage);
       }
     });
   }

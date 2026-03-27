@@ -206,10 +206,10 @@ export class ChangeLogConfigurationComponent implements OnInit {
     const payload = { tableName, logFields };
     this.orgService.addConfig(payload).subscribe(
       (res: any) => {
-        this.utilityService.showSuccess(res?.message);
+        this.utilityService.showError(res?.message);
         this.onReset();
       },
-      err => this.utilityService.showSuccess(err?.message)
+      err => this.utilityService.showError(err?.error?.message || 'Failed to save settings. Please try again.')
     );
   }
 }

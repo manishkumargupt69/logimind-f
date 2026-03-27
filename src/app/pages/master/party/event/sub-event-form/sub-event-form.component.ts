@@ -243,7 +243,7 @@ export class SubEventFormComponent {
     if (this.selectedServiceSubServices.length > 0) {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subEventNameId) {
-        this.utilityService.showSuccess(
+        this.utilityService.showWarn(
           this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
         );
         return;
@@ -263,7 +263,7 @@ export class SubEventFormComponent {
 
   saveSubServiceEdit(sub: any) {
     if (!sub.subEventNameId) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event.')
       );
       return;
@@ -271,7 +271,7 @@ export class SubEventFormComponent {
     // Check for duplicate subEventNameId in other rows
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subEventNameId === sub.subEventNameId);
     if (isDuplicate) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
       );
       return;

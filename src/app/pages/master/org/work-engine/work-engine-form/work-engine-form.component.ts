@@ -162,11 +162,11 @@ export class WorkEngineFormComponent implements OnInit {
     httpCall.subscribe({
       next: (res: any) => {
         // Show success snackbar and navigate back
-        this.utilityService.showSuccess(res?.message); this.onBack();
+        this.utilityService.showError(res?.message); this.onBack();
       },
       error: (err: any) => {
         // handle error, e.g., show a message
-        this.utilityService.showSuccess(err?.error?.message);
+        this.utilityService.showError(err?.error?.message);
       }
     });
   }

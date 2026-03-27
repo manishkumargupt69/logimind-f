@@ -83,7 +83,7 @@ export class ChargeHierarchyComponent implements OnInit {
       },
       error: (error: any) => {
         this.isLoading = false;
-        this.utilityService.showSuccess(error?.message);
+        this.utilityService.showError(error?.message || 'Failed to load hierarchy. Please try again.');
       }
     });
   }
@@ -96,7 +96,7 @@ export class ChargeHierarchyComponent implements OnInit {
     // Check if the selected geo is already present in the rows
     const alreadyExists = this.rows.controls.some(row => row.get('hierarchy')?.value === selectedValue);
     if (alreadyExists) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
           this.uiLabelPipe.transform('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
       );
       // Clear dropdown immediately after selection
@@ -136,8 +136,9 @@ export class ChargeHierarchyComponent implements OnInit {
 
   onSubmit() {
     if (this.hierarchyForm.invalid) {
-      this.utilityService.showSuccess(
-        this.uiLabelPipe.transform('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.')
+      this.utilityService.showError(
+        this.uiLabelPipe.transform('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.'),
+        'error'
       );
       return;
     }
@@ -149,11 +150,11 @@ export class ChargeHierarchyComponent implements OnInit {
 
     this.configService.addHierarchy({ hierarchy: payload }).subscribe({
       next: (response: any) => {
-        this.utilityService.showSuccess(response?.message);
+        this.utilityService.showError(response?.message);
         this.loadExistingHierarchy();
       },
       error: (error: any) => {
-        this.utilityService.showSuccess(error?.message);
+        this.utilityService.showError(error?.message || 'Failed to save hierarchy. Please try again.');
       }
     });
   }

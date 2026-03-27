@@ -134,13 +134,13 @@ export class CompanyComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/org/company/company-form'], {
@@ -179,7 +179,7 @@ export class CompanyComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one company to delete.');
+      this.utilityService.showWarn('Please select at least one company to delete.');
       return;
     }
 
@@ -190,12 +190,12 @@ export class CompanyComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteCompany(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.openSnackBar('Company(s) deleted successfully.');
+            this.utilityService?.showSuccess('Company(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess(err?.error?.message || 'Error deleting company(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting company(s).');
           },
         });
       },

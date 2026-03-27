@@ -417,12 +417,12 @@ export class RoleComponentMapComponent implements OnInit {
     };
 
     if (!payload.roleId) {
-      this.utilityService.showSuccess('Please select a role.');
+      this.utilityService.showWarn('Please select a role.');
       return;
     }
 
     if (!components.length) {
-      this.utilityService.showSuccess('Select at least one menu item.');
+      this.utilityService.showWarn('Select at least one menu item.');
       return;
     }
 
@@ -432,9 +432,14 @@ export class RoleComponentMapComponent implements OnInit {
     }
 
     // Call your service here
-    this.orgService.saveRoleComponentMap(payload).subscribe((res: any) => {
-      this.utilityService.showSuccess(res?.message);
-      this.router.navigate(['/dashboards/analytics']);
+    this.orgService.saveRoleComponentMap(payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message);
+        this.router.navigate(['/dashboards/analytics']);
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || 'Error saving role component map.');
+      }
     });
   }
 

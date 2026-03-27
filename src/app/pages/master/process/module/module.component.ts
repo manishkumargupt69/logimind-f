@@ -131,12 +131,12 @@ export class ModuleComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/process/module-form'], {
@@ -165,7 +165,7 @@ export class ModuleComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one service to delete.');
+      this.utilityService.showWarn('Please select at least one service to delete.');
       return;
     }
 
@@ -180,7 +180,7 @@ export class ModuleComponent implements OnDestroy {
             this.utilityService.showSuccess('Service(s) deleted successfully.');
           },
           error: () => {
-            this.utilityService.showSuccess('Error deleting service(s).');
+            this.utilityService.showError('Error deleting service(s).');
           }
         });
       },
@@ -189,7 +189,7 @@ export class ModuleComponent implements OnDestroy {
 
   onSubModule(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;

@@ -126,7 +126,7 @@ export class StoreComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -166,7 +166,7 @@ export class StoreComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one store to delete.');
+      this.utilityService.showWarn('Please select at least one store to delete.');
       return;
     }
 
@@ -181,7 +181,7 @@ export class StoreComponent {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },

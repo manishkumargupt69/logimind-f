@@ -318,7 +318,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         },
         error: (err: any) => {
           // ✅ API error as-is
-          this.utilityService.showSuccess(err?.error?.message || err?.message);
+          this.utilityService.showError(err?.error?.message || err?.message);
         }
       });
     } else {
@@ -330,7 +330,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         },
         error: (err: any) => {
           // ✅ API error as-is
-          this.utilityService.showSuccess(err?.error?.message || err?.message);
+          this.utilityService.showError(err?.error?.message || err?.message);
         }
       });
     }

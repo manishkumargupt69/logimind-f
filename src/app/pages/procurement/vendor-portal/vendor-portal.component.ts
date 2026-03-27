@@ -177,7 +177,7 @@ export class VendorPortalComponent {
     const bidSupplierId = row?.id;
 
     if (!bidSupplierId) {
-      this.utilityService.showSuccess('No Bid Supplier found.');
+      this.utilityService.showInfo('No Bid Supplier found.');
       return;
     }
 
@@ -199,7 +199,7 @@ export class VendorPortalComponent {
             this.getData(this.lastPayload);
           },
           error: (err: any) => {
-            this.utilityService.showSuccess(err?.error?.message || 'Failed to submit');
+            this.utilityService.showError(err?.error?.message || 'Failed to submit');
           }
         });
       },
@@ -388,7 +388,7 @@ export class VendorPortalComponent {
         this.cdr.detectChanges();
       },
       error: (err: any) => {
-        this.utilityService.showSuccess(err?.error?.message || 'Failed to load bid details');
+        this.utilityService.showError(err?.error?.message || 'Failed to load bid details');
         this.showBiddingTable = false;
       }
     });
@@ -516,7 +516,7 @@ export class VendorPortalComponent {
     const bidSupplierId = this.responseRow.id;
 
     if (!bidSupplierId) {
-      this.utilityService.showSuccess('Bid supplier ID not found!');
+      this.utilityService.showWarn('Bid supplier ID not found!');
       return;
     }
 
@@ -592,7 +592,7 @@ export class VendorPortalComponent {
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
-        this.utilityService.showSuccess(err?.error?.message || 'Failed to submit response');
+        this.utilityService.showError(err?.error?.message || 'Failed to submit response');
       }
     });
   }
@@ -674,7 +674,7 @@ export class VendorPortalComponent {
     };
     this.process_Service.getScoreRanking(payload).subscribe({
       next: (res: any) => { row.scoreRanking = res?.data?.rank || 0; },
-      error: (err: any) => { this.utilityService.showSuccess(err?.error?.message); }
+      error: (err: any) => { this.utilityService.showError(err?.error?.message); }
     });
   }
 

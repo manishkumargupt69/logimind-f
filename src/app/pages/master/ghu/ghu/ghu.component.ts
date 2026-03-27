@@ -139,7 +139,7 @@ export class GhuComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
@@ -180,7 +180,7 @@ export class GhuComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one customer to delete.');
+      this.utilityService.showWarn('Please select at least one customer to delete.');
       return;
     }
 
@@ -196,7 +196,7 @@ export class GhuComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess('Error deleting ghu(s).');
+            this.utilityService.showError('Error deleting ghu(s).');
           }
         });
       },

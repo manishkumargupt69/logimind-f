@@ -164,7 +164,7 @@ export class BidrfqResponseComponent {
     const formValue = this.responseForm.getRawValue();
     const rfqId = this.responseRow?.rfqId;
     if (!rfqId) {
-      this.utilityService.showSuccess('RFQ ID not found!');
+      this.utilityService.showWarn('RFQ ID not found!');
       return;
     }
     const responseParty = this.itemsTableData.map(item => {
@@ -185,7 +185,7 @@ export class BidrfqResponseComponent {
         this.router.navigate(['procurement/vendor-portal']);
       },
       error: (err) => {
-        this.utilityService.showSuccess('Failed to submit response!');
+        this.utilityService.showError('Failed to submit response!');
       }
     });
   }
@@ -215,7 +215,7 @@ export class BidrfqResponseComponent {
         row.scoreRanking = res?.data?.rank || 0;
       },
       error: (err: any) => {
-        this.utilityService.showSuccess('Failed to fetch score ranking!');
+        this.utilityService.showError('Failed to fetch score ranking!');
       }
     });
   }
@@ -236,7 +236,7 @@ export class BidrfqResponseComponent {
           }
         },
         error: (err) => {
-          this.utilityService.showSuccess('Failed to fetch RFQ details!');
+          this.utilityService.showError('Failed to fetch RFQ details!');
           this.showItemsTable = false;
         }
       });

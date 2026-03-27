@@ -99,7 +99,7 @@ export class ModuleFormComponent {
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       } else {
@@ -110,7 +110,7 @@ export class ModuleFormComponent {
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       }

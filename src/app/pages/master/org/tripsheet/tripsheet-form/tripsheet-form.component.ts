@@ -140,7 +140,7 @@ export class TripsheetFormComponent {
             this.updateSuccess = false;
             // ✅ API error as-is
             const errorMessage = err?.error?.message || err?.message || 'Failed to update tripsheet.';
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       } else {
@@ -157,7 +157,7 @@ export class TripsheetFormComponent {
             this.updateSuccess = false;
             // ✅ API error as-is
             const errorMessage = err?.error?.message || err?.message || 'Failed to add tripsheet.';
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       }

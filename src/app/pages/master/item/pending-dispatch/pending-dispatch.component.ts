@@ -151,7 +151,7 @@ export class PendingDispatchComponent {
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
     if (selected?.status?.codeValue !== 'Submitted') {
-      this.utilityService.showSuccess('Dispatch is allowed for Submitted status.');
+      this.utilityService.showWarn('Dispatch is allowed for Submitted status.');
       return;
     }
     this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {

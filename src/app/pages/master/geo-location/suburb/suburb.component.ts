@@ -135,12 +135,12 @@ export class SuburbComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     // Fetch all postal code areas and map suburb codes to IDs
@@ -175,7 +175,7 @@ export class SuburbComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     // Fetch all postal code areas and map suburb codes to IDs
@@ -211,7 +211,7 @@ export class SuburbComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one suburb to delete.');
+      this.utilityService.showWarn('Please select at least one suburb to delete.');
       return;
     }
 
@@ -227,7 +227,7 @@ export class SuburbComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess('Error deleting suburb(s).');
+            this.utilityService.showError('Error deleting suburb(s).');
           }
         });
       }

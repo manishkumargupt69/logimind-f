@@ -182,7 +182,7 @@ export class QuickCodeComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
@@ -190,7 +190,7 @@ export class QuickCodeComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
@@ -206,7 +206,7 @@ export class QuickCodeComponent implements OnDestroy {
   
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
@@ -232,7 +232,7 @@ export class QuickCodeComponent implements OnDestroy {
           : [];
 
     if (!idArray.length) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
@@ -251,7 +251,7 @@ export class QuickCodeComponent implements OnDestroy {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       },
@@ -300,7 +300,7 @@ export class QuickCodeComponent implements OnDestroy {
   // Update the submitAliasUpdate function
   submitAliasUpdate(): void {
     if (this.aliasForm.invalid) {
-      this.utilityService.showSuccess(
+      this.utilityService.showWarn(
         this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
@@ -319,7 +319,7 @@ export class QuickCodeComponent implements OnDestroy {
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.showSuccess(error?.error?.message);
+        this.utilityService.showError(error?.error?.message);
       }
     });
   }
