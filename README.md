@@ -141,6 +141,9 @@ Core shared pieces:
 - PrimeNG is the default UI library for inputs, dialogs, tables, overlays, toasts, and actions
 - Ultima theme configuration controls fonts, backgrounds, table heading appearance, and table header colors
 - Do not manually override theme-owned table header colors or typography unless there is a clear business requirement
+- The project follows a multilingual approach, and some pages already implement localization
+- New components and screens should follow the same multilingual pattern from design time and implementation time instead of hardcoding user-visible text
+- Keep labels, headings, buttons, table text, helper text, empty states, and validation/user-facing messages localization-ready
 - Use AG Grid for complex, data-dense tables
 - Use normal reactive forms for stable screen-specific forms
 - Use the shared dynamic form system plus master field config for config-driven master forms
