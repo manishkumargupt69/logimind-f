@@ -17,11 +17,22 @@ export class ImageToTextComponent {
   imagePreview: string | null = null;
   isLoading: boolean = false;
   ocrResponse: any = null;
-  imageToBankDetailsUrl: string = environment.baseUrls.ai + UTILITIES_ENDPOINTS.IMAGE_TO_BANKDETAILS;
-  imageToVehicleLicenseUrl: string = environment.baseUrls.ai + UTILITIES_ENDPOINTS.IMAGE_TO_LICENSE_PLATE;
+  imageToBankDetailsUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.IMAGE_TO_BANKDETAILS;
+  imageToVehicleLicenseUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.IMAGE_TO_LICENSE_PLATE;
+  extractTyreNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_TYRE_NUMBER;
+  extractContainerNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTAINER_NUMBER;
+  detectPersonWithLogoUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.DETECT_PERSON_WITH_LOGO;
+  classifyDocumentUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CLASSIFY_DOCUMENT;
+  recognizeLicensePlateUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.RECOGNIZE_LICENSE_PLATE;
+
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Bank Details', value: 'Bank' },
-    { label: 'Vehicle License', value: 'Vehicle' }
+    { label: 'Vehicle License', value: 'Vehicle' },
+    { label: 'Tyre Number', value: 'Tyre' },
+    { label: 'Container Number', value: 'Container' },
+    { label: 'Person with Logo', value: 'PersonWithLogo' },
+    { label: 'Classify Document', value: 'ClassifyDocument' },
+    { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' }
   ];
   selectedDocType: string = '';
   showImageDialog: boolean = false;
@@ -72,6 +83,21 @@ export class ImageToTextComponent {
     } else if (this.selectedDocType === 'Bank') {
       url = this.imageToBankDetailsUrl;
       formData.append('file', this.selectedFile);
+    } else if (this.selectedDocType === 'Tyre') {
+      url = this.extractTyreNumberUrl;
+      formData.append('image', this.selectedFile);
+    } else if (this.selectedDocType === 'Container') {
+      url = this.extractContainerNumberUrl;
+      formData.append('image', this.selectedFile);
+    } else if (this.selectedDocType === 'PersonWithLogo') {
+      url = this.detectPersonWithLogoUrl;
+      formData.append('file', this.selectedFile);
+    } else if (this.selectedDocType === 'ClassifyDocument') { 
+      url = this.classifyDocumentUrl;
+      formData.append('file', this.selectedFile);
+    } else if (this.selectedDocType === 'RecognizeLicensePlate') {
+      url = this.recognizeLicensePlateUrl;
+      formData.append('image', this.selectedFile);
     } else {
       this.isLoading = false;
       return this.utilityService.showWarn('Invalid processing type selected');
