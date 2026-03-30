@@ -351,7 +351,7 @@ export class TrackingMapService {
     return this.buildTruckMarkerIcon({
       color,
       ignition: vehicle.ignition,
-      badgeText: vehicle.vehicleNo.slice(-4),
+      bodyText: vehicle.vehicleNo.slice(-4),
       angleDeg: 90,
       className: 'veh-div-icon'
     });
@@ -373,11 +373,17 @@ export class TrackingMapService {
   private buildTruckMarkerIcon(config: {
     color: string;
     ignition: boolean;
+    bodyText?: string;
     badgeText?: string;
     angleDeg?: number;
     className: string;
   }): L.DivIcon {
-    const truck = this.buildTruckSvg(config.color, config.ignition, config.angleDeg ?? 0);
+    const truck = this.buildTruckSvg(
+      config.color,
+      config.ignition,
+      config.angleDeg ?? 0,
+      config.bodyText
+    );
     const badge = config.badgeText
       ? `<div style="
           background:${config.color};
@@ -408,7 +414,12 @@ export class TrackingMapService {
     });
   }
 
-  private buildTruckSvg(color: string, ignition: boolean, angleDeg: number): string {
+  private buildTruckSvg(color: string, ignition: boolean, angleDeg: number, bodyText?: string): string {
+    const bodyLabel = bodyText
+      ? `<text x="22.5" y="26.6" text-anchor="middle" fill="#ffffff"
+           style="font-size:10px;font-weight:800;font-family:monospace;letter-spacing:0.2px;">${bodyText}</text>`
+      : '';
+
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" width="48" height="32"
       style="display:block;transform:rotate(${angleDeg - 90}deg);transform-origin:center center;">
       <defs>
@@ -420,6 +431,7 @@ export class TrackingMapService {
         <rect x="7" y="18" width="31" height="14" rx="3" fill="${color}" stroke="#ffffff" stroke-width="1.6"/>
         <rect x="10" y="21" width="25" height="2.2" rx="1.1" fill="rgba(255,255,255,0.26)"/>
         <rect x="10" y="25.5" width="25" height="2.2" rx="1.1" fill="rgba(255,255,255,0.2)"/>
+        ${bodyLabel}
         <path d="M38 18 H48.5 L55 24.5 V32 H38 Z" fill="${color}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
         <path d="M41 20.5 H48 L52.5 25 V27.8 H41 Z" fill="rgba(255,255,255,0.42)"/>
         <rect x="51.2" y="27.3" width="2.4" height="3.5" rx="1.1" fill="#e5e7eb"/>
@@ -427,7 +439,6 @@ export class TrackingMapService {
         <circle cx="18" cy="34" r="2" fill="#dbeafe"/>
         <circle cx="44" cy="34" r="5.4" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
         <circle cx="44" cy="34" r="2" fill="#dbeafe"/>
-        <circle cx="11.5" cy="25" r="3.1" fill="${ignition ? '#22c55e' : '#ef4444'}" stroke="#ffffff" stroke-width="1.2"/>
         <circle cx="53.8" cy="25.2" r="1.8" fill="#fef3c7" stroke="#ffffff" stroke-width="0.8"/>
         <rect x="17" y="13.8" width="20" height="3.2" rx="1.6" fill="#1f2937" opacity="0.22"/>
       </g>
