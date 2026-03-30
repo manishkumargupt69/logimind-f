@@ -1,7 +1,7 @@
 // src/app/pages/tracking/tracking.component.ts
 
 import {
-  Component, OnInit, AfterViewInit, OnDestroy,
+  Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectionStrategy,
   signal, computed, inject, HostListener
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -21,7 +21,7 @@ import {
   Vehicle, FilterTab, PlaybackSession, PlaybackProgress,
   PlaybackSpeed, VehicleSummary, TrackingFilter
 } from '@/pages/tracking/tracking.model';
-import { TrackingService } from '@/pages/tracking/tracking.service';
+import { TrackingFacade } from '@/pages/tracking/tracking.facade';
 import { TrackingMapService } from '@/pages/tracking/tracking-map.service';
 import { VehicleCardComponent } from '@/pages/tracking/components/vehicle-card/vehicle-card.component';
 import { PlaybackBarComponent } from '@/pages/tracking/components/playback-bar/playback-bar.component';
@@ -29,7 +29,8 @@ import { PlaybackBarComponent } from '@/pages/tracking/components/playback-bar/p
 @Component({
   selector: 'app-tracking',
   standalone: true,
-  providers: [TrackingMapService],
+  providers: [TrackingMapService, TrackingFacade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule, FormsModule,
     ButtonModule, InputTextModule, DropdownModule, CalendarModule,
@@ -41,10 +42,13 @@ import { PlaybackBarComponent } from '@/pages/tracking/components/playback-bar/p
 })
 export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  private readonly trackingService = inject(TrackingService);
+  private readonly trackingFacade = inject(TrackingFacade);
   private readonly mapService = inject(TrackingMapService);
   private readonly destroy$ = new Subject<void>();
   private hasCenteredOnce = false;
+  private mapRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private mapInvalidateFrame: number | null = null;
+  private vehicleNoCommitTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly excelBorder = {
     top: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
     left: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
@@ -80,6 +84,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     gpsProvider: 'All', runningStatus: 'All', vehicleStatus: 'All',
     segment: 'All', fleet: 'All', startDate: null, endDate: null
   });
+  readonly vehicleNoInput = signal<string>('');
 
   readonly ddCustomers = signal<string[]>(['All']);
   readonly ddOwners = signal<string[]>(['All']);
@@ -151,7 +156,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly today = new Date();
 
   // ── All summary tiles are now clickable and filter list ───────────────────
-  getSummaryTiles() {
+  readonly summaryTiles = computed(() => {
     const s = this.summary();
     if (!s) return [];
     return [
@@ -163,7 +168,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       { label: 'Offline',     count: s.offline,       color: '#4b5563', icon: 'pi-wifi',          filterKey: 'Offline'     },
       { label: 'Maintenance', count: s.onMaintenance, color: '#7c3aed', icon: 'pi-cog',           filterKey: 'Maintenance' }
     ];
-  }
+  });
 
   // ─── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -179,6 +184,15 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.mapRefreshTimer) {
+      clearTimeout(this.mapRefreshTimer);
+    }
+    if (this.vehicleNoCommitTimer) {
+      clearTimeout(this.vehicleNoCommitTimer);
+    }
+    if (this.mapInvalidateFrame !== null) {
+      cancelAnimationFrame(this.mapInvalidateFrame);
+    }
     this.destroy$.next();
     this.destroy$.complete();
     this.mapService.destroy();
@@ -203,7 +217,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       Math.min(this.MAX_PANEL_WIDTH, this.dragStartWidth + event.clientX - this.dragStartX)
     );
     this.leftPanelWidth.set(newWidth);
-    this.mapService.invalidateSize();
+    this.scheduleMapInvalidate();
   }
 
   @HostListener('document:mouseup')
@@ -212,11 +226,12 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isDragging = false;
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      this.scheduleMapInvalidate();
     }
   }
 
   refreshTrackingData(): void {
-    this.trackingService.getTrackingData(true).subscribe({
+    this.trackingFacade.refreshLiveTracking().subscribe({
       next: (res) => {
         this.loadVehicles();
         this.loadSummary();
@@ -233,12 +248,12 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   loadVehicles(): void {
     this.isLoading.set(true);
-    this.trackingService.getVehicles().pipe(takeUntil(this.destroy$)).subscribe({
+    this.trackingFacade.getVehicles().pipe(takeUntil(this.destroy$)).subscribe({
       next: v => {
         this.allVehicles.set(v);
         this.isLoading.set(false);
+        this.scheduleMapRefresh(100);
         setTimeout(() => {
-          this.refreshMapMarkers();
           if (!this.hasCenteredOnce) {
             this.mapService.fitAllVehicles({ fallbackToIndia: true, maxZoom: 10 });
             this.hasCenteredOnce = true;
@@ -250,12 +265,12 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   loadSummary(): void {
-    this.trackingService.getVehicleSummary().pipe(takeUntil(this.destroy$))
+    this.trackingFacade.getVehicleSummary().pipe(takeUntil(this.destroy$))
       .subscribe(s => this.summary.set(s));
   }
 
   loadDropdownOptions(): void {
-    this.trackingService.getDropdownOptions().pipe(takeUntil(this.destroy$)).subscribe(opts => {
+    this.trackingFacade.getDropdownOptions().pipe(takeUntil(this.destroy$)).subscribe(opts => {
       this.ddCustomers.set(opts.customers);
       this.ddOwners.set(opts.owners);
       this.ddGpsProviders.set(opts.gpsProviders);
@@ -270,7 +285,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!vehicle || !start || !end) return;
     this.isPlaybackLoading.set(true);
     this.playbackSession.set(null);
-    this.trackingService.getPlaybackData(vehicle.id, start, end)
+    this.trackingFacade.getPlaybackData(vehicle.id, start, end)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: s => { this.playbackSession.set(s); this.isPlaybackLoading.set(false); },
@@ -282,24 +297,53 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onFilterChange(tab: FilterTab): void {
     this.activeFilter.set(tab);
-    setTimeout(() => this.refreshMapMarkers(), 0);
+    this.scheduleMapRefresh();
   }
 
   onFilterFieldUpdate(field: keyof TrackingFilter, value: any): void {
     this.filter.update(f => ({ ...f, [field]: value }));
-    setTimeout(() => this.refreshMapMarkers(), 0);
+    this.scheduleMapRefresh(120);
   }
 
-  onApplyFilters(): void { this.isFilterPanelOpen.set(false); this.refreshMapMarkers(); }
+  onVehicleNoInput(value: string): void {
+    const rawValue = value ?? '';
+    const normalizedValue = rawValue.trim();
+    this.vehicleNoInput.set(rawValue);
+
+    if (this.vehicleNoCommitTimer) {
+      clearTimeout(this.vehicleNoCommitTimer);
+      this.vehicleNoCommitTimer = null;
+    }
+
+    if (!normalizedValue) {
+      this.commitVehicleNoFilter('');
+      return;
+    }
+
+    this.vehicleNoCommitTimer = setTimeout(() => {
+      this.vehicleNoCommitTimer = null;
+      this.commitVehicleNoFilter(normalizedValue);
+    }, 180);
+  }
+
+  onApplyFilters(): void {
+    this.isFilterPanelOpen.set(false);
+    this.scheduleMapRefresh();
+  }
 
   onClearFilters(): void {
+    if (this.vehicleNoCommitTimer) {
+      clearTimeout(this.vehicleNoCommitTimer);
+      this.vehicleNoCommitTimer = null;
+    }
+    this.vehicleNoInput.set('');
     this.filter.set({
       vehicleNo: '', customerName: 'All', owner: 'All',
       gpsProvider: 'All', runningStatus: 'All', vehicleStatus: 'All',
       segment: 'All', fleet: 'All', startDate: null, endDate: null
     });
     this.activeFilter.set('All');
-    this.refreshMapMarkers();
+    this.scheduleMapRefresh();
   }
 
   // ─── Summary tile click — ALL tiles filter ────────────────────────────────
@@ -318,7 +362,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.activeFilter.set(filterKey as FilterTab);
       this.filter.update(f => ({ ...f, runningStatus: 'All', vehicleStatus: 'All' }));
     }
-    this.refreshMapMarkers();
+    this.scheduleMapRefresh();
   }
 
 
@@ -369,7 +413,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.playbackProgressData.set(null);
     this.mapService.stopPlayback();
     this.mapService.setPlaybackMode(false);
-    setTimeout(() => this.refreshMapMarkers(), 0);
+    this.scheduleMapRefresh();
   }
 
   onPlaybackPlay(): void {
@@ -414,6 +458,38 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private refreshMapMarkers(): void { this.mapService.addVehicles(this.filteredVehicles()); }
+
+  private scheduleMapRefresh(delay = 0): void {
+    if (this.mapRefreshTimer) {
+      clearTimeout(this.mapRefreshTimer);
+    }
+    this.mapRefreshTimer = setTimeout(() => {
+      this.mapRefreshTimer = null;
+      this.refreshMapMarkers();
+    }, delay);
+  }
+
+  private scheduleMapInvalidate(): void {
+    if (this.mapInvalidateFrame !== null) {
+      return;
+    }
+    this.mapInvalidateFrame = requestAnimationFrame(() => {
+      this.mapInvalidateFrame = null;
+      this.mapService.invalidateSize();
+    });
+  }
+
+  private commitVehicleNoFilter(vehicleNo: string): void {
+    if (this.filter().vehicleNo === vehicleNo) {
+      if (!vehicleNo) {
+        this.scheduleMapRefresh();
+      }
+      return;
+    }
+
+    this.filter.update(f => ({ ...f, vehicleNo }));
+    this.scheduleMapRefresh(vehicleNo ? 60 : 0);
+  }
 
   getTabCount(tab: FilterTab): number {
     return (this.tabCounts() as Record<string, number>)[tab] ?? 0;
