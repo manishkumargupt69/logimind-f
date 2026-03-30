@@ -348,60 +348,11 @@ export class TrackingMapService {
 
   private buildVehicleIcon(vehicle: Vehicle): L.DivIcon {
     const color = STATUS_COLORS[vehicle.status] ?? '#4b5563';
-    const short = vehicle.vehicleNo.slice(-8);
-
-    // SVG truck body
-    const truck = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 24" width="32" height="20">
-      <!-- 1. Cargo Body (High-sided Indian 'Dala') -->
-      <rect x="2" y="8" width="22" height="11" rx="0.5" fill="${color}" stroke="white" stroke-width="0.8"/>
-      
-      <!-- Decorative Body Lines (Typical for Indian trucks) -->
-      <line x1="2" y1="11" x2="24" y2="11" stroke="white" stroke-width="0.5" stroke-opacity="0.4"/>
-      <line x1="2" y1="14" x2="24" y2="14" stroke="white" stroke-width="0.5" stroke-opacity="0.4"/>
-
-      <!-- 2. The Tall Indian Cabin (Flat-front Lorry style) -->
-      <path d="M24 19 L35 19 L35 7 L28 7 L24 9 Z" fill="${color}" stroke="white" stroke-width="0.8"/>
-      
-      <!-- 3. The 'Carrier' / Crown (Top luggage rack) -->
-      <rect x="27" y="4" width="7" height="3" rx="0.5" fill="${color}" stroke="white" stroke-width="0.6"/>
-      <line x1="29" y1="5.5" x2="32" y2="5.5" stroke="white" stroke-width="0.4"/>
-
-      <!-- 4. Windshield -->
-      <rect x="28" y="9" width="6" height="5" rx="0.5" fill="rgba(255,255,255,0.45)"/>
-
-      <!-- 5. Front Bumper and Headlight -->
-      <rect x="35.5" y="16" width="1.5" height="3" rx="0.5" fill="#1f2937"/>
-      <circle cx="34.5" cy="15.5" r="1.2" fill="#fffae6" stroke="white" stroke-width="0.3"/>
-
-      <!-- 6. Ignition Status Dot -->
-      <circle cx="6" cy="12" r="2.5" fill="${vehicle.ignition ? '#4ade80' : '#f87171'}" stroke="white" stroke-width="0.6"/>
-
-      <!-- 7. Heavy Wheels (3-Axle Setup) -->
-      <circle cx="8" cy="20" r="3" fill="#111827" stroke="white" stroke-width="0.8"/>
-      <circle cx="18" cy="20" r="3" fill="#111827" stroke="white" stroke-width="0.8"/>
-      <circle cx="30" cy="20" r="3" fill="#111827" stroke="white" stroke-width="0.8"/>
-      
-      <!-- Wheel Hubs -->
-      <circle cx="8" cy="20" r="0.8" fill="white"/>
-      <circle cx="18" cy="20" r="0.8" fill="white"/>
-      <circle cx="30" cy="20" r="0.8" fill="white"/>
-    </svg>`;
-
-    const html = `
-      <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;">
-        
-        ${truck}
-        <div style="width:0;height:0;
-          border-left:5px solid transparent;
-          border-right:5px solid transparent;
-          border-top:6px solid ${color};
-        "></div>
-      </div>`;
-
-    return L.divIcon({
-      html,
-      iconSize: [85, 44],
-      iconAnchor: [42, 42],
+    return this.buildTruckMarkerIcon({
+      color,
+      ignition: vehicle.ignition,
+      bodyText: vehicle.vehicleNo.slice(-4),
+      angleDeg: 90,
       className: 'veh-div-icon'
     });
   }
@@ -410,61 +361,88 @@ export class TrackingMapService {
     const color = eventType === 'running' ? '#1d4ed8'
       : eventType === 'idle' ? '#d97706'
       : '#dc2626';
+    return this.buildTruckMarkerIcon({
+      color,
+      ignition: speed > 0,
+      badgeText: `${speed} km/h`,
+      angleDeg,
+      className: 'playback-div-icon'
+    });
+  }
 
-    const truck = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" width="30" height="20"
-      style="transform:rotate(${angleDeg - 90}deg);display:block;">
-      <!-- Chassis / Base Frame -->
-      <rect x="2" y="15" width="30" height="2" fill="#374151" rx="1"/>
-      
-      <!-- Cargo Body (Dala) - High-sided back -->
-      <rect x="2" y="6" width="20" height="10" fill="${color}" stroke="white" stroke-width="0.8" rx="0.5"/>
-      <!-- Cargo Slats/Lines (Typical for Indian wooden bodies) -->
-      <line x1="2" y1="9" x2="22" y2="9" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
-      <line x1="2" y1="12" x2="22" y2="12" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
-
-      <!-- The Indian Cabin (Tall & Boxy) -->
-      <path d="M22 16 L31 16 L31 7 L25 7 L22 9 Z" fill="${color}" stroke="white" stroke-width="0.8"/>
-      
-      <!-- The 'Carrier' (Iconic Rack on Top of Cabin) -->
-      <rect x="24" y="4" width="6" height="3" fill="${color}" stroke="white" stroke-width="0.6" rx="0.5"/>
-      <line x1="26" y1="4.5" x2="28" y2="4.5" stroke="white" stroke-width="0.4"/>
-
-      <!-- Windshield -->
-      <path d="M26 8 L30 8 L30 11 L24 11 Z" fill="rgba(255,255,255,0.5)"/>
-      
-      <!-- Front Bumper / Grill -->
-      <rect x="31" y="13" width="1.5" height="3" fill="#1f2937" rx="0.5"/>
-
-      <!-- Wheels (Three-axle setup) -->
-      <circle cx="6" cy="17" r="2.8" fill="#111827" stroke="white" stroke-width="0.7"/>
-      <circle cx="15" cy="17" r="2.8" fill="#111827" stroke="white" stroke-width="0.7"/>
-      <circle cx="27" cy="17" r="2.8" fill="#111827" stroke="white" stroke-width="0.7"/>
-      
-      <!-- Wheel Hubs -->
-      <circle cx="6" cy="17" r="0.8" fill="white"/>
-      <circle cx="15" cy="17" r="0.8" fill="white"/>
-      <circle cx="27" cy="17" r="0.8" fill="white"/>
-    </svg>`;
+  private buildTruckMarkerIcon(config: {
+    color: string;
+    ignition: boolean;
+    bodyText?: string;
+    badgeText?: string;
+    angleDeg?: number;
+    className: string;
+  }): L.DivIcon {
+    const truck = this.buildTruckSvg(
+      config.color,
+      config.ignition,
+      config.angleDeg ?? 0,
+      config.bodyText
+    );
+    const badge = config.badgeText
+      ? `<div style="
+          background:${config.color};
+          color:#fff;
+          font-size:9px;
+          font-weight:700;
+          font-family:monospace;
+          line-height:1;
+          padding:2px 5px;
+          border-radius:999px;
+          white-space:nowrap;
+          box-shadow:0 2px 6px rgba(15,23,42,0.22);
+          margin-top:2px;
+        ">${config.badgeText}</div>`
+      : '';
 
     const html = `
-      <div style="display:flex;flex-direction:column;align-items:center;">
+      <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;">
         ${truck}
-        <div style="
-          background:${color};color:#fff;
-          font-size:9px;font-weight:700;font-family:monospace;
-          padding:1px 5px;border-radius:3px;
-          white-space:nowrap;
-          box-shadow:0 1px 4px rgba(0,0,0,0.35);
-          margin-top:1px;
-        ">${speed} km/h</div>
+        ${badge}
       </div>`;
 
     return L.divIcon({
       html,
-      iconSize: [60, 36],
-      iconAnchor: [30, 20],
-      className: 'playback-div-icon'
+      iconSize: [68, 44],
+      iconAnchor: [34, 22],
+      className: config.className
     });
+  }
+
+  private buildTruckSvg(color: string, ignition: boolean, angleDeg: number, bodyText?: string): string {
+    const bodyLabel = bodyText
+      ? `<text x="22.5" y="26.6" text-anchor="middle" fill="#ffffff"
+           style="font-size:10px;font-weight:800;font-family:monospace;letter-spacing:0.2px;">${bodyText}</text>`
+      : '';
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" width="48" height="32"
+      style="display:block;transform:rotate(${angleDeg - 90}deg);transform-origin:center center;">
+      <defs>
+        <filter id="trkTruckShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="rgba(15,23,42,0.28)"/>
+        </filter>
+      </defs>
+      <g filter="url(#trkTruckShadow)">
+        <rect x="7" y="18" width="31" height="14" rx="3" fill="${color}" stroke="#ffffff" stroke-width="1.6"/>
+        <rect x="10" y="21" width="25" height="2.2" rx="1.1" fill="rgba(255,255,255,0.26)"/>
+        <rect x="10" y="25.5" width="25" height="2.2" rx="1.1" fill="rgba(255,255,255,0.2)"/>
+        ${bodyLabel}
+        <path d="M38 18 H48.5 L55 24.5 V32 H38 Z" fill="${color}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M41 20.5 H48 L52.5 25 V27.8 H41 Z" fill="rgba(255,255,255,0.42)"/>
+        <rect x="51.2" y="27.3" width="2.4" height="3.5" rx="1.1" fill="#e5e7eb"/>
+        <circle cx="18" cy="34" r="5.4" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="18" cy="34" r="2" fill="#dbeafe"/>
+        <circle cx="44" cy="34" r="5.4" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="44" cy="34" r="2" fill="#dbeafe"/>
+        <circle cx="53.8" cy="25.2" r="1.8" fill="#fef3c7" stroke="#ffffff" stroke-width="0.8"/>
+        <rect x="17" y="13.8" width="20" height="3.2" rx="1.6" fill="#1f2937" opacity="0.22"/>
+      </g>
+    </svg>`;
   }
 
   private buildClusterIcon(cluster: any): L.DivIcon {
