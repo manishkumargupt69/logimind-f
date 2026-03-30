@@ -17,11 +17,13 @@ import {ContractFormComponent} from '../../master/party/customer-contract/contra
 import {MasterFormComponent} from '@/shared/master-form.component';
 import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
 
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+
 @Component({
   selector: 'app-approval',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent, FormsModule, InputTextModule, GsrnFormComponent],
+  providers: [ConfirmationService, UiLabelPipe],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent, FormsModule, InputTextModule, GsrnFormComponent, UiLabelPipe],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -32,6 +34,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private process_Service = inject(ProcurementService);
+
+  private uiLabelPipe = inject(UiLabelPipe);
 
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
@@ -110,7 +114,7 @@ onAddApproval() {
   let id = '';
   if (Array.isArray(this.selectedRow)) {
     if (this.selectedRow.length !== 1) {
-      this.utilityService.showWarn('Please select exactly one row to approve.');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.'));
       return;
     }
     id = this.selectedRow[0]?.id;
@@ -118,7 +122,7 @@ onAddApproval() {
     id = this.selectedRow?.id;
   }
   if (!id) {
-    this.utilityService.showWarn('No row selected for approval.');
+    this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.'));
     return;
   }
   
@@ -131,7 +135,7 @@ onRejectApproval() {
   let id = '';
   if (Array.isArray(this.selectedRow)) {
     if (this.selectedRow.length !== 1) {
-      this.utilityService.showWarn('Please select exactly one row to reject.');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.'));
       return;
     }
     id = this.selectedRow[0]?.id;
@@ -139,7 +143,7 @@ onRejectApproval() {
     id = this.selectedRow?.id;
   }
   if (!id) {
-    this.utilityService.showWarn('No row selected for reject.');
+    this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.'));
     return;
   }
   
@@ -149,8 +153,9 @@ onRejectApproval() {
 }
 
 submitRemarks() {
+
   if (!this.remarks || this.remarks.trim() === '') {
-    this.utilityService.showWarn('Remarks are mandatory.');
+    this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.remarksRequired', 'Remarks are mandatory.'));
     return;
   }
 
