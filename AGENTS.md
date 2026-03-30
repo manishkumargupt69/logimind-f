@@ -59,6 +59,8 @@ Important files:
 - Keep route definitions lazy and feature-oriented.
 - Use route `data` for breadcrumb/metadata when extending navigation.
 - Respect existing guards and permission flow before exposing new screens or actions.
+- The project follows a multilingual approach. Some pages already implement localization, and new components/screens should follow the same pattern from the design and implementation stage rather than hardcoding visible text.
+- For new UI work, keep labels, headings, button text, table text, empty states, helper text, and validation/user-facing messages ready for localization.
 
 ## PrimeNG Guidance
 
@@ -226,6 +228,7 @@ Important files:
 - Do not introduce inconsistent spacing, button styles, or input density.
 - Do not manually style theme-owned concerns such as font family, table heading appearance, table header color, or background color unless the requirement explicitly calls for a non-theme override.
 - Maintain accessibility basics: labels, disabled states, keyboard-friendly actions, and validation feedback.
+- While designing new components, consider text expansion/contraction for multilingual UI so layouts remain stable across languages.
 
 ## File and Naming Conventions
 
