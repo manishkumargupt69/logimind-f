@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
-import { CnTrackingService } from './cn-tracking.service';
+import { VisibilityService } from './cn-tracking.service';
 
 @NgModule({
-  providers: [CnTrackingService]
+  providers: [VisibilityService]
 })
 export class VisibilityModule {}

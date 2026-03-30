@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewChild, ElementRef, inject, signal, WritableSignal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef, inject, signal, WritableSignal } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -125,7 +125,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
 })
-export class DynamicFormComponent implements OnInit, OnChanges {
+export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _shipPointNameManualEditSub: any;
 
   // --- Ship-point Name Auto-fill ---
@@ -717,6 +717,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   tabularDependencies: Map<string, any> = new Map();
   formGroup: any;
   cityOptions: any;
+  visibleFlatFields: any[] = [];
+  private flattenedFieldsCache: any[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -931,9 +933,10 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         this.setupCityAutoFill();
       });
     }
-    this.form.valueChanges.subscribe(() => {
+    this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(25)).subscribe(() => {
       this.updateDynamicValidators();
-    });
+      this.refreshRenderedFieldState();
+    }));
     if (
       (this.form.get('fromDate') && this.form.get('toDate')) ||
       (this.form.get('startDate') && this.form.get('endDate'))
@@ -966,12 +969,9 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     };
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
-    this.setupSyncFields();
-    this.setupLinkedFieldHandlers();
-    this.setupSyncFields();
     this.setupFieldSync();
-    this.setupTemplateAutoFill();
     this.updateDynamicValidators();
+    this.refreshRenderedFieldState();
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
@@ -1037,6 +1037,8 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.setupDependentFields();
       this.setupGeoAutoFill();
       this.setupSyncFields();
+      this.updateDynamicValidators();
+      this.refreshRenderedFieldState();
       // If master or fields change, re-setup ship-point name auto-fill
       if (this.master === 'ship-point' && this.form) {
         setTimeout(() => this.setupShipPointNameAutoFill(), 0);
@@ -1044,7 +1046,15 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     } else if (changes['master'] && this.master) {
       this.setupFieldSync();
       this.updateDynamicValidators();
+      this.refreshRenderedFieldState();
     }
+  }
+
+  ngOnDestroy(): void {
+    this._shipPointNameAutoFillSub?.unsubscribe?.();
+    this._shipPointNameManualEditSub?.unsubscribe?.();
+    this.subscriptions.forEach(sub => sub?.unsubscribe?.());
+    this.tabularFormSubscriptions.forEach(sub => sub?.unsubscribe?.());
   }
 
   private setupShipPointNameAutoFill() {
@@ -1551,7 +1561,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.form.markAllAsTouched();
       return;
     }
-    if (this.master === 'client' && !this.clientRolePayload) {
+    if (this.master === 'client' && !this.clientRolePayload && this.isAddMode) {
       this.isSubmitting = false;
       this.showRoleDialog = true;
       return;
@@ -1756,7 +1766,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
 
-    if (this.master === 'client' && this.clientRolePayload) {
+    if (this.master === 'client' && this.clientRolePayload && this.isAddMode) {
       finalPayload.components = this.clientRolePayload.components;
     }
 
@@ -1898,7 +1908,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
-  getVisibleFields(fields: any[]) {
+  private refreshRenderedFieldState(): void {
+    if (!this.fields?.length) {
+      this.visibleFlatFields = [];
+      this.flattenedFieldsCache = [];
+      return;
+    }
+
+    const flattened = this.fields[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
+
+    this.flattenedFieldsCache = flattened;
+
+    if (this.fields[0]?.group) {
+      this.fields.forEach((group: any) => {
+        group._visibleFields = this.computeVisibleFields(group?.fields || []);
+      });
+      this.visibleFlatFields = [];
+      return;
+    }
+
+    this.visibleFlatFields = this.computeVisibleFields(this.fields);
+  }
+
+  private computeVisibleFields(fields: any[]) {
     if (!this.form) return fields;
     const formValue = this.form.getRawValue();
     // Only hide from UI, not from form group
@@ -1978,15 +2012,18 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   onReset() { this.form.reset(); }
 
   isRequired(field: any) {
+    if (field && typeof field === 'object' && '_isRequired' in field) {
+      return field._isRequired;
+    }
+
     // Handle both regular fields and tabular field columns
-    if (field.config?.validations?.required === true) {
-      return true;
+    const required = field.config?.validations?.required === true || field?.validations?.required === true;
+
+    if (field && typeof field === 'object') {
+      field._isRequired = required;
     }
-    // For tabular field columns, check if they have validations
-    if (field?.validations?.required === true) {
-      return true;
-    }
-    return false;
+
+    return required;
   }
 
   buildValidators(field: any): any[] {
@@ -2740,10 +2777,17 @@ export class DynamicFormComponent implements OnInit, OnChanges {
  * }
  */
   getResponsiveColClass(field: any): string {
+    if (field && typeof field === 'object' && field._responsiveColClass) {
+      return field._responsiveColClass;
+    }
+
     const base = field?.colClass || 'col-span-12';
 
     // If field already has custom responsive classes, return as-is
     if (/sm:|md:|lg:|xl:/.test(base)) {
+      if (field && typeof field === 'object') {
+        field._responsiveColClass = base;
+      }
       return base;
     }
 
@@ -2757,13 +2801,21 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (config.lg) classes.push(`lg:col-span-${config.lg}`);
       if (config.xl) classes.push(`xl:col-span-${config.xl}`);
 
-      return classes.join(' ');
+      const responsiveClasses = classes.join(' ');
+      if (field && typeof field === 'object') {
+        field._responsiveColClass = responsiveClasses;
+      }
+      return responsiveClasses;
     }
 
     // Extract base column number
     const colMatch = base.match(/col-span-(\d+)/);
     if (!colMatch) {
-      return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
+      const fallbackClasses = 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
+      if (field && typeof field === 'object') {
+        field._responsiveColClass = fallbackClasses;
+      }
+      return fallbackClasses;
     }
 
     const colNum = parseInt(colMatch[1], 10);
@@ -2804,7 +2856,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 xl:col-span-2';
     };
 
-    return getResponsiveBreakpoints(colNum);
+    const responsiveClasses = getResponsiveBreakpoints(colNum);
+    if (field && typeof field === 'object') {
+      field._responsiveColClass = responsiveClasses;
+    }
+    return responsiveClasses;
   }
 
 
@@ -4470,21 +4526,11 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
   // Get flattened fields for template rendering (including tabular fields)
   get flattenedFields(): any[] {
-    if (!this.fields || this.fields.length === 0) {
-      return [];
-    }
+    return this.flattenedFieldsCache;
+  }
 
-    // If fields are already flat, return as is
-    if (!this.fields[0]?.group) {
-      return this.fields;
-    }
-
-    // Flatten grouped fields for template rendering
-    const flattened = this.flattenGroupedFields(this.fields, true);
-    // Check for tabular fields in flattened result
-    const tabularFields = flattened?.filter(field => field.config?.type === 'tabular');
-
-    return flattened;
+  trackByField(index: number, field: any): string {
+    return field?.name || index.toString();
   }
 
   // Get field configuration by name

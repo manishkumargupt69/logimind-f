@@ -11,8 +11,8 @@
         <label class="trk-filter-lbl">Vehicle Number</label>
         <input pInputText class="trk-filter-input"
           placeholder="Enter Vehicle Number"
-          [ngModel]="filter().vehicleNo"
-          (ngModelChange)="onFilterFieldUpdate('vehicleNo', $event)" />
+          [ngModel]="vehicleNoInput()"
+          (ngModelChange)="onVehicleNoInput($event)" />
       </div>
       <div class="trk-filter-field">
         <label class="trk-filter-lbl">Customer Name</label>
@@ -105,7 +105,7 @@
       <!-- Summary bar — all tiles are clickable -->
       @if (summary()) {
         <div class="trk-summary-bar">
-          @for (tile of getSummaryTiles(); track tile.label) {
+          @for (tile of summaryTiles(); track tile.label) {
             <div
               class="trk-summary-tile"
               [class.trk-summary-tile--active]="

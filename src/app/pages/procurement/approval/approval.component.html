@@ -43,31 +43,31 @@
 
   <div class="form-field">
     <label for="remarks">
-      Remarks <span class="required">*</span>
+      {{ 'label.remarks' | uiLabel: 'Remarks' }} <span class="required">*</span>
     </label>
     <input 
       pInputText 
       id="remarks"
       [(ngModel)]="remarks"
-      [placeholder]="'Enter ' + dialogType + ' remarks...'"
+      [placeholder]="('placeholder.enterRemarks' | uiLabel: ('Enter remarks...'))"
       class="w-full"
     />
     <div class="error-message" *ngIf="!remarks || remarks.trim() === ''" style="color: red; font-size: 12px; margin-top: 4px;">
-      Remarks are required
+      {{ 'errorMessages.remarksRequired' | uiLabel: 'Remarks are required' }}
     </div>
   </div>
   
   <ng-template pTemplate="footer">
     <button 
       pButton 
-      label="Cancel" 
+      [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
       icon="pi pi-times" 
       class="p-button-text" 
       (click)="closeRemarksDialog()">
     </button>
     <button 
       pButton 
-      label="Submit" 
+      [label]="'buttons.submit' | uiLabel: 'Submit'" 
       [disabled]="!remarks"
       icon="pi pi-check" 
       (click)="submitRemarks()">
@@ -112,7 +112,7 @@
 
     <ng-template pTemplate="footer">
       <p-button 
-        label="Close" 
+        [label]="'buttons.close' | uiLabel: 'Close'" 
         icon="pi pi-times" 
         (onClick)="closeDialog()"
         styleClass="p-button-primary">

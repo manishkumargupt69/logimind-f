@@ -5,8 +5,7 @@ import {
   Vehicle, PlaybackSession, VehicleEvent, TrackPoint,
   VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus
 } from './tracking.model';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environment/environment';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { TRACKING_ENDPOINTS } from '@/apiEndPoint';
 
 
@@ -77,15 +76,15 @@ export class TrackingService {
   private apiResponse$: Observable<ApiResponse> = {} as Observable<ApiResponse>;
 
 
-  constructor(private http: HttpClient) {
+  constructor(private apiClient: ApiClientService) {
     this.getTrackingData(true);
   }
 
 
  getTrackingData(forceRefresh = false): Observable<ApiResponse> {
   if (!this.apiResponse$ || forceRefresh) {
-    this.apiResponse$ = this.http
-      .get<ApiResponse>(`${environment.baseUrls.api}${TRACKING_ENDPOINTS['GET_ALL']}`)
+    this.apiResponse$ = this.apiClient
+      .get<ApiResponse>(TRACKING_ENDPOINTS.GET_ALL)
       .pipe(
         catchError(err => throwError(() => err)),
         shareReplay({ bufferSize: 1, refCount: true })
