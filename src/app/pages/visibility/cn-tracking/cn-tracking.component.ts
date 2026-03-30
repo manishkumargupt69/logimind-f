@@ -5,11 +5,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { VisibilityService } from '../cn-tracking.service';
 import { ButtonModule } from 'primeng/button';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-cn-tracking',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, UiLabelPipe],
   providers: [VisibilityService],
   templateUrl: './cn-tracking.component.html',
   styleUrls: ['./cn-tracking.component.scss']
