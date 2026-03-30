@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
-import { CnTrackingService } from '../cn-tracking.service';
+import { VisibilityService } from '../cn-tracking.service';
 import { ButtonModule } from 'primeng/button';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 
@@ -10,7 +10,7 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
   selector: 'app-cn-tracking',
   standalone: true,
   imports: [CommonModule, FormsModule, InputTextModule, ButtonModule],
-  providers: [CnTrackingService],
+  providers: [VisibilityService],
   templateUrl: './cn-tracking.component.html',
   styleUrls: ['./cn-tracking.component.scss']
 })
@@ -24,11 +24,13 @@ export class CnTrackingComponent {
   selectedStep: number | null = null;
   allStatuses: any[] = [];
   showInfo = false;
-  constructor(private trackingService: CnTrackingService, private quickService: QuickCodeService) { }
+  
+  constructor(private trackingService: VisibilityService, private quickService: QuickCodeService) { }
 
   onViewDetail() {
     this.showAllDetails = !this.showAllDetails;
   }
+
   onGcInput() {
     if (this.gcNumber) {
       this.trackingTimeline = [];
@@ -45,7 +47,6 @@ export class CnTrackingComponent {
 
   onStepLeave() {
     this.selectedStep = null;
-    this.showAllDetails = false;
   }
 
   onGcSearch() {
@@ -91,25 +92,7 @@ export class CnTrackingComponent {
       }
     });
   }
-  // onPackageSearch() {
-  //   this.gcNumber = '';
-  //   this.searched = false;
-  //   this.trackingTimeline = [];
-  //   this.loading = true;
-  //   const pkgPayload = { page: 1, limit: 10, filters: { packageNumber: this.packageNumber } };
-  //   this.trackingService.getPackageTrackingInfo(pkgPayload).subscribe({
-  //     next: (res: any) => {
-  //       this.trackingTimeline = Array.isArray(res?.data?.data) ? res.data.data : [];
-  //       this.loading = false;
-  //       this.searched = true;
-  //     },
-  //     error: () => {
-  //       this.trackingTimeline = [];
-  //       this.loading = false;
-  //       this.searched = true;
-  //     }
-  //   });
-  // }
+
   getTrackingForStatus(statusValue: string) {
     return (this.trackingTimeline || []).find((t: any) => t.status?.toLowerCase() === statusValue?.toLowerCase());
   }
