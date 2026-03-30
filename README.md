@@ -2,6 +2,9 @@
 
 Angular 19 single-page application using PrimeNG (Aura + Ultima theme) for transport management: bookings, operations, procurement, master data, and live vehicle tracking.
 
+## Project Instructions
+- For future project-specific coding guidance and implementation rules, use [`AGENTS.md`](D:\Projects\Tms-frontend\AGENTS.md).
+
 ## Getting Started
 - Install: `npm install`
 - Dev server: `npm start` → http://localhost:4200/
@@ -12,8 +15,8 @@ Angular 19 single-page application using PrimeNG (Aura + Ultima theme) for trans
 Edit `src/environment/environment.ts` (and dev/prod/test variants):
 | key        | purpose                         | default                        |
 |------------|---------------------------------|--------------------------------|
-| baseUrl    | Core API base                   | http://192.168.1.38:5012/      |
-| baseUrls.ai  | AI/utility API base             | http://34.100.253.156:8000/    |
+| baseUrl.api    | Core API base                   | http://192.168.1.38:5012/      |
+| baseUrl.ai  | AI/utility API base             | http://34.100.253.156:8000/    |
 | secretKey  | Client-side crypto seed         | Innolabs                       |
 
 ## Architecture (quick view)
