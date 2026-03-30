@@ -98,7 +98,7 @@ export class ProcessFormComponent {
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       } else {
@@ -109,7 +109,7 @@ export class ProcessFormComponent {
           },
           error: (err: any) => {
             const errorMessage = err?.message;
-            this.utilityService.showSuccess(errorMessage);
+            this.utilityService.showError(errorMessage);
           }
         });
       }

@@ -131,13 +131,13 @@ export class ItemSubGroupComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/org/item-sub-group/item-sub-group-form'], {
@@ -176,7 +176,7 @@ export class ItemSubGroupComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one item sub group to delete.');
+      this.utilityService.showWarn('Please select at least one item sub group to delete.');
       return;
     }
 
@@ -192,7 +192,7 @@ export class ItemSubGroupComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess(err?.error?.message || 'Error deleting item sub group(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting item sub group(s).');
           },
         });
       },

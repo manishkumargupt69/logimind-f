@@ -130,7 +130,7 @@ export class PrTableComponent implements OnInit {
 
   onSubmit() {
   if (this.selectedRows.length === 0) {
-      this.utilityService.showSuccess('No rows selected for RFQ conversion.');
+      this.utilityService.showWarn('No rows selected for RFQ conversion.');
       return;
     } else {
      console.log(this.selectedRows);
@@ -157,7 +157,7 @@ export class PrTableComponent implements OnInit {
           this.router.navigate(['/procurement/purchaserequisition']);
         },
         error: (err: any) => {
-          this.utilityService.showSuccess(err.error.message);
+          this.utilityService.showError(err.error.message);
         }
       });
     }

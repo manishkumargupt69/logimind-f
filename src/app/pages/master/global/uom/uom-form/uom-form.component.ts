@@ -120,7 +120,7 @@ export class UomFormComponent {
           },
           error: (err: any) => {
             // ✅ API error as-is (no uiLabel)
-            this.utilityService.showSuccess(err?.error?.message || err?.message);
+            this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       } else {
@@ -132,7 +132,7 @@ export class UomFormComponent {
           },
           error: (err: any) => {
             // ✅ API error as-is (no uiLabel)
-            this.utilityService.showSuccess(err?.error?.message || err?.message);
+            this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       }

@@ -749,7 +749,7 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   onCancel() {
-    this.utilityService.showSuccess('Action cancelled.');
+    this.utilityService.showInfo('Action cancelled.');
     this.close.emit();
   }
 

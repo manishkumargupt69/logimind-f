@@ -323,7 +323,7 @@ export class BayTransferFormComponent implements OnInit {
      
         },
         error: (err) => {
-          this.utilityService.showSuccess('Error confirming Bay Location.');
+          this.utilityService.showError('Error confirming Bay Location.');
         }
       });
     }
@@ -376,7 +376,7 @@ export class BayTransferFormComponent implements OnInit {
           this.utilityService.showSuccess('Bay Location updated successfully.');
         },
         error: () => {
-          this.utilityService.showSuccess('Error updating Bay Location.');
+          this.utilityService.showError('Error updating Bay Location.');
         }
       });
     }

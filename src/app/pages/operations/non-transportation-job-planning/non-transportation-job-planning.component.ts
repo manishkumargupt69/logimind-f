@@ -182,7 +182,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
 
   openResourceAllocationDialog(): void {
     if (!this.selectedJob) {
-      this.utilityService.showSuccess('Please select a job first', 'Close');
+      this.utilityService.showWarn('Please select a job first', 'Close');
       return;
     }
     this.resourceAllocationForm.reset();
@@ -196,7 +196,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
 
   allocateResourceAndPlan(): void {
     if (this.resourceAllocationForm.invalid || !this.selectedJob) {
-      this.utilityService.showSuccess('Please fill all required fields', 'Close');
+      this.utilityService.showWarn('Please fill all required fields', 'Close');
       return;
     }
 
@@ -257,7 +257,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
         this.closeResourceDialog();
         this.utilityService.showSuccess('Job planned successfully', 'Close');
       }, (error: any) => {
-        this.utilityService.showSuccess(error.message || 'Error planning job', 'Close');
+        this.utilityService.showError(error.message || 'Error planning job', 'Close');
       });
     */
   }
@@ -412,7 +412,7 @@ export class NonTransportationJobPlanningComponent implements OnInit {
         this.utilityService.showSuccess('Trip allocated successfully', 'Close');
         window.location.reload();
       }, (error: any) => {
-        this.utilityService.showSuccess(error.message || 'Error allocating booking jobs', error.status || 'Unknown error');
+        this.utilityService.showError(error.message || 'Error allocating booking jobs', error.status || 'Unknown error');
       });
   }
 

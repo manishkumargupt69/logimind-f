@@ -126,13 +126,13 @@ export class AccountHeadComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/finance/account-head/account-head-form'], {
@@ -164,7 +164,7 @@ export class AccountHeadComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one account head to delete.');
+      this.utilityService.showWarn('Please select at least one account head to delete.');
       return;
     }
 
@@ -179,7 +179,7 @@ export class AccountHeadComponent {
             this.utilityService.showSuccess('Account head(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting account head(s).');
+            this.utilityService.showError('Error deleting account head(s).');
           }
         });
       },

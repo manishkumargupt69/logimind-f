@@ -178,7 +178,7 @@ export class StockTransferFormComponent implements OnInit {
         this.stockTransferDetailsForm.get('requestedQty')?.valueChanges.subscribe((requestedQty) => {
             const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value;
             if (requestedQty != null && availableQty != null && requestedQty > availableQty) {
-                this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.requestedQtyExceedsAvailable', 'Requested Qty cannot be greater than Available Qty.'));
+                this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.requestedQtyExceedsAvailable', 'Requested Qty cannot be greater than Available Qty.'));
                 this.stockTransferDetailsForm.get('requestedQty')?.setValue(availableQty);
             }
         });
@@ -199,14 +199,14 @@ export class StockTransferFormComponent implements OnInit {
                 const receivedQty = row.get('receivedQty')?.value;
                 // Validate dispatchedQty
                 if (dispatchedQty != null && requestedQty != null && dispatchedQty > requestedQty) {
-                    this.utilityService.showSuccess(
+                    this.utilityService.showWarn(
                         this.uiLabelPipe.transform('errorMessages.dispatchQtyExceedsRequested', `Row ${i + 1}: Dispatch Qty cannot be greater than Requested Qty.`));
                     row.get('dispatchedQty')?.setValue(requestedQty);
                     row.get('dispatchedQty')?.updateValueAndValidity();
                 }
                 // Validate receivedQty
                 if (receivedQty != null && dispatchedQty != null && receivedQty > dispatchedQty) {
-                    this.utilityService.showSuccess(
+                    this.utilityService.showWarn(
                         this.uiLabelPipe.transform('errorMessages.receivedQtyExceedsDispatched', `Row ${i + 1}: Received Qty cannot be greater than Dispatched Qty.`));
                     row.get('receivedQty')?.setValue(dispatchedQty);
                     row.get('receivedQty')?.updateValueAndValidity();
@@ -263,7 +263,7 @@ export class StockTransferFormComponent implements OnInit {
         const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
         const toLocation = this.stockTransferForm.get('toLocationId')?.value;
         if (fromLocation && toLocation && fromLocation === toLocation) {
-            this.utilityService.showSuccess(
+            this.utilityService.showWarn(
                 this.uiLabelPipe.transform('errorMessages.sameFromToLocation', 'From Location and To Location cannot be the same.')
             );
         } else {
@@ -329,7 +329,7 @@ export class StockTransferFormComponent implements OnInit {
                 });
             },
             error: (err: any) => {
-                this.utilityService.showSuccess(err?.message);
+                this.utilityService.showError(err?.message);
             }
         });
     }
@@ -576,7 +576,7 @@ export class StockTransferFormComponent implements OnInit {
                 return existingItemId === newItemId;
             });
             if (isDuplicate) {
-                this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.') );
+                this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.') );
                 return;
             }
             let itemLabel = '';
@@ -616,7 +616,7 @@ export class StockTransferFormComponent implements OnInit {
             });
 
             if (isDuplicate) {
-                this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.') );
+                this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.') );
                 return;
             }
             this.lines.push(this.createStockTransferDetailFormGroup(this.stockTransferDetailsForm.value));
@@ -712,18 +712,18 @@ export class StockTransferFormComponent implements OnInit {
         const requestQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
         const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value;
         if (fromLocation && toLocation && fromLocation === toLocation) {
-            this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.sameFromToLocation', 'From Location and To Location cannot be the same.'));
+            this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.sameFromToLocation', 'From Location and To Location cannot be the same.'));
             return;
         }
         if (requestQty > availableQty) {
-            this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.requestedQtyExceedsAvailable', 'Requested Qty cannot be greater than Available Qty.'));
+            this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.requestedQtyExceedsAvailable', 'Requested Qty cannot be greater than Available Qty.'));
             return;
         }
         // Check for serial requirement and empty serialNo
         for (let i = 0; i < this.lines.length; i++) {
             const row = this.lines.at(i).value;
             if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
-                this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
+                this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
                 return;
             }
         }
@@ -749,11 +749,11 @@ export class StockTransferFormComponent implements OnInit {
             : this.itemService.addStockTransfer(payload);
         action$.subscribe({
             next: (res: any) => {
-                this.utilityService.showSuccess(res?.message);
+                this.utilityService.showError(res?.message);
                 this.router.navigate(['/master/item/stock-transfer']);
             },
             error: (err: any) => {
-                this.utilityService.showSuccess(err?.message);
+                this.utilityService.showError(err?.message);
             }
         });
     }
@@ -781,7 +781,7 @@ export class StockTransferFormComponent implements OnInit {
         for (let i = 0; i < this.lines.length; i++) {
             const row = this.lines.at(i).value;
             if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
-                this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
+                this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
                 return;
             }
         }
@@ -806,12 +806,12 @@ export class StockTransferFormComponent implements OnInit {
         }
         this.itemService.dispatchStockTransfer(id, payload).subscribe({
             next: (res: any) => {
-                this.utilityService.showSuccess(res?.message);
+                this.utilityService.showError(res?.message);
                 this.isDispatchSubmitDialogVisible = false;
                 this.router.navigate(['/master/item/pending-dispatch']);
             },
             error: (err: any) => {
-                this.utilityService.showSuccess(err?.message);
+                this.utilityService.showError(err?.message);
             }
         });
     }
@@ -824,7 +824,7 @@ export class StockTransferFormComponent implements OnInit {
         for (let i = 0; i < this.lines.length; i++) {
             const row = this.lines.at(i).value;
             if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
-                this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
+                this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
                 return;
             }
         }
@@ -842,12 +842,12 @@ export class StockTransferFormComponent implements OnInit {
         }
         this.itemService.receiveStockTransfer(id, payload).subscribe({
             next: (res: any) => {
-                this.utilityService.showSuccess(res?.message);
+                this.utilityService.showError(res?.message);
                 this.isReceiveSubmitDialogVisible = false;
                 this.router.navigate(['/master/item/istn-receive']);
             },
             error: (err: any) => {
-                this.utilityService.showSuccess(err?.message);
+                this.utilityService.showError(err?.message);
             }
         });
     }
@@ -878,7 +878,7 @@ export class StockTransferFormComponent implements OnInit {
             this.serialQty = row.get('requestedQty')?.value || 0;
         }
         if (!this.serialQty || this.serialQty < 1) {
-            this.utilityService.showSuccess(this.uiLabelPipe.transform('errorMessages.enterValidQty', 'Enter a valid Qty first.'));
+            this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.enterValidQty', 'Enter a valid Qty first.'));
             return;
         }
         this.serialRowIndex = rowIndex;

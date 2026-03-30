@@ -192,7 +192,7 @@ export class OnHandComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -209,7 +209,7 @@ export class OnHandComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
 
@@ -224,7 +224,7 @@ export class OnHandComponent implements OnDestroy {
             this.utilityService.showSuccess('Inventory record(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess(err.error.message);
+            this.utilityService.showError(err.error.message);
           }
         });
       }
@@ -243,17 +243,17 @@ export class OnHandComponent implements OnDestroy {
         link.click();
         document.body.removeChild(link);
       } else {
-        this.utilityService.showSuccess('Download URL not found.');
+        this.utilityService.showError('Download URL not found.');
       }
     }, error => {
-      this.utilityService.showSuccess(error?.message);
+      this.utilityService.showError(error?.message);
     });
   }
 
   onShowItemCoInventory(event: any) {
     const selectedRow = event && event.data ? event.data : event;
     if (!selectedRow || !selectedRow.companyId || !selectedRow.itemId) {
-      this.utilityService.showSuccess('Please select a row with companyId and itemId.');
+      this.utilityService.showWarn('Please select a row with companyId and itemId.');
       return;
     }
     const payload: {} = {
@@ -267,11 +267,11 @@ export class OnHandComponent implements OnDestroy {
           this.inventoryDialogData = response.data;
           this.showInventoryDialog = true;
         } else {
-          this.utilityService.showSuccess('No inventory data found.');
+          this.utilityService.showError('No inventory data found.');
         }
       },
       error: (err) => {
-        this.utilityService.showSuccess(err?.error?.message || 'Error fetching inventory data.');
+        this.utilityService.showError(err?.error?.message || 'Error fetching inventory data.');
       }
     });
   }

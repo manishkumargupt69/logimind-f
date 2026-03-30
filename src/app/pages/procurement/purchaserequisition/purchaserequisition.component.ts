@@ -171,12 +171,12 @@ export class PurchaserequisitionComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
@@ -193,7 +193,7 @@ export class PurchaserequisitionComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one purchase requisition to delete.');
+      this.utilityService.showWarn('Please select at least one purchase requisition to delete.');
       return;
     }
 
@@ -208,7 +208,7 @@ export class PurchaserequisitionComponent {
             this.utilityService.showSuccess('Purchase requisition(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting purchase requisition(s).');
+            this.utilityService.showError('Error deleting purchase requisition(s).');
           }
         });
       },

@@ -6,9 +6,50 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { LoaderService } from './app/shared/loader/loader.service';
 
+const HTTP_STATUS = Object.freeze({
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  UNPROCESSABLE_ENTITY: 422,
+  INTERNAL_SERVER_ERROR: 500,
+  SERVICE_UNAVAILABLE: 503,
+  GATEWAY_TIMEOUT: 504,
+  TOO_MANY_REQUESTS: 429
+});
+
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   constructor(private utilityService: UtilityService, private auth: AuthService, private loader: LoaderService) { }
+
+  private handleHttpStatusMessage(status: number, message: string): void {
+    switch (status) {
+      case HTTP_STATUS.OK:
+      case HTTP_STATUS.CREATED:
+        this.utilityService.showSuccess(message);
+        break;
+      case HTTP_STATUS.BAD_REQUEST:
+      case HTTP_STATUS.UNPROCESSABLE_ENTITY:
+        this.utilityService.showWarn(message);
+        break;
+      case HTTP_STATUS.NOT_FOUND:
+        this.utilityService.showInfo(message);
+        break;
+      case HTTP_STATUS.UNAUTHORIZED:
+      case HTTP_STATUS.FORBIDDEN:
+      case HTTP_STATUS.INTERNAL_SERVER_ERROR:
+      case HTTP_STATUS.SERVICE_UNAVAILABLE:
+      case HTTP_STATUS.GATEWAY_TIMEOUT:
+      case HTTP_STATUS.TOO_MANY_REQUESTS:
+        this.utilityService.showError(message);
+        break;
+      default:
+        this.utilityService.showError(message);
+        break;
+    }
+  }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
@@ -46,14 +87,12 @@ export class AuthInterceptor implements HttpInterceptor {
     return next.handle(clonedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message || 'An error occurred';
-        if (error.status === 500) {
-          this.utilityService.showError(message);
-        } else if (error.status === 404) {
-          this.utilityService.showWarn(message);
-        } else if (error.status === 401) {
-          this.utilityService.showError(message);
+        this.handleHttpStatusMessage(error.status, message);
+
+        if (error.status === HTTP_STATUS.UNAUTHORIZED) {
           this.auth.logoutFunction();
         }
+
         return throwError(() => error);
       }),
       finalize(() => {

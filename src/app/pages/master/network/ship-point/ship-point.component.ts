@@ -147,13 +147,13 @@ export class ShipPointComponent implements OnDestroy {
   }
   editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['master/network/ship-point/ship-point-form'], {
@@ -168,7 +168,7 @@ export class ShipPointComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one ship point to delete.');
+      this.utilityService.showWarn('Please select at least one ship point to delete.');
       return;
     }
 
@@ -184,7 +184,7 @@ export class ShipPointComponent implements OnDestroy {
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showSuccess('Error deleting ship point(s).');
+            this.utilityService.showError('Error deleting ship point(s).');
           }
         });
       }

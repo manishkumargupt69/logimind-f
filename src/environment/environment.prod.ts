@@ -1,4 +1,4 @@
-const secretKey = 'Innolabs';
+const secretKey = 'b5c721820ba59d6aca1f67b708b61452';
 
 export const environment = {
   production: true,

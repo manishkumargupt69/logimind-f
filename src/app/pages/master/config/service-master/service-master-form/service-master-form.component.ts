@@ -217,7 +217,7 @@ export class ServiceMasterFormComponent implements OnInit {
     if (this.selectedServiceSubServices.length > 0) {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subServiceNameId || !last.description) {
-        this.utilityService.showSuccess('Please fill all fields in the current row before adding a new one.');
+        this.utilityService.showWarn('Please fill all fields in the current row before adding a new one.');
         return;
       }
     }
@@ -228,7 +228,7 @@ export class ServiceMasterFormComponent implements OnInit {
   onSubServiceNameChange(sub: any) {
     //check model.serviceId and subServiceNameId cant be same 
     if (this.model.serviceNameId === sub.subServiceNameId) {
-      this.utilityService.showSuccess('Service and subservice cannot be the same.');
+      this.utilityService.showWarn('Service and subservice cannot be the same.');
       setTimeout(() => {
         sub.subServiceNameId = '';
         sub.name = '';
@@ -240,7 +240,7 @@ export class ServiceMasterFormComponent implements OnInit {
     // Check for duplicate in other rows
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subServiceNameId && s.subServiceNameId === sub.subServiceNameId);
     if (isDuplicate) {
-      this.utilityService.showSuccess('Duplicate subservice not allowed.');
+      this.utilityService.showWarn('Duplicate subservice not allowed.');
       setTimeout(() => {
         sub.subServiceNameId = '';
         sub.name = '';
@@ -272,14 +272,14 @@ export class ServiceMasterFormComponent implements OnInit {
 
   saveSubServiceEdit(sub: any) {
     if (!sub.subServiceNameId) {
-      this.utilityService.showSuccess('Please Select subservice.');
+      this.utilityService.showWarn('Please Select subservice.');
       return;
     }
     // Check for duplicate in other rows
     const nameToCheck = sub.subServiceNameId;
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subServiceNameId && s.subServiceNameId === nameToCheck);
     if (isDuplicate) {
-      this.utilityService.showSuccess('Duplicate subservice not allowed.');
+      this.utilityService.showWarn('Duplicate subservice not allowed.');
       return;
     }
     if (!sub.id) {

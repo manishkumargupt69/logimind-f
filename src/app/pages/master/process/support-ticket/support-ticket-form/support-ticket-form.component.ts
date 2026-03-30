@@ -466,7 +466,7 @@ export class SupportTicketFormComponent implements OnInit {
       error: (err: any) => {
         const errorMessage = err?.error?.message ||
           `Failed to ${this.isEditMode ? 'update' : 'add'} support ticket.`;
-        this.utilityService.showSuccess(errorMessage);
+        this.utilityService.showError(errorMessage);
       }
     });
   }

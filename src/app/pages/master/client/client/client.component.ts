@@ -133,14 +133,14 @@ export class ClientComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonfunctionservice.getCurrentUserClientId();
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to edit this record.');
+      this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/master/client/client/client-form'], {
@@ -173,7 +173,7 @@ export class ClientComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
 
@@ -188,7 +188,7 @@ export class ClientComponent implements OnDestroy {
             this.utilityService.showSuccess('Client(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting client(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting client(s).');
           }
         });
       },

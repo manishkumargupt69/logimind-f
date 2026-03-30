@@ -111,7 +111,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
     if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.showSuccess('Please Select Single record only.');
+      return this.utilityService.showWarn('Please Select Single record only.');
     }
     this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'SUBMITTED';
   }
@@ -235,7 +235,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async viewData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to view.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -257,7 +257,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -279,7 +279,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async confirmBr(row: any) {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to edit.');
+      this.utilityService.showWarn('Please select a row to confirm.');
       return;
     }
     // Before calling api, resolve your options:
@@ -303,7 +303,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showSuccess('Please select at least one BR to delete.');
+      this.utilityService.showWarn('Please select at least one BR to delete.');
       return;
     }
 
@@ -318,7 +318,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
             this.utilityService.showSuccess('BR(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showSuccess('Error deleting Br(s).');
+            this.utilityService.showError('Error deleting Br(s).');
           }
         });
       },

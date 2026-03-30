@@ -309,12 +309,12 @@ export class AssignedTicketComponent {
 
   openStatusUpdateDialog(row: any): void {
     if (!row) {
-      this.utilityService.showSuccess('Please select a row to update status.');
+      this.utilityService.showWarn('Please select a row to update status.');
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showSuccess('You are not allowed to update this record.');
+      this.utilityService.showWarn('You are not allowed to update this record.');
       return;
     }
     this.selectedTicket = selected;
@@ -333,7 +333,7 @@ export class AssignedTicketComponent {
 
   submitStatusUpdate(): void {
     if (this.statusForm.invalid) {
-      this.utilityService.showSuccess('Please fill all required fields.');
+      this.utilityService.showWarn('Please fill all required fields.');
       return;
     }
     const formValue = this.statusForm.value;
@@ -360,7 +360,7 @@ export class AssignedTicketComponent {
         this.getData(this.lastPayload);
       },
       error: (error) => {
-        this.utilityService.showSuccess(error?.message);
+        this.utilityService.showError(error?.message);
       }
     });
   }
