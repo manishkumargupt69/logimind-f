@@ -1551,7 +1551,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.form.markAllAsTouched();
       return;
     }
-    if (this.master === 'client' && !this.clientRolePayload) {
+    if (this.master === 'client' && !this.clientRolePayload && this.isAddMode) {
       this.isSubmitting = false;
       this.showRoleDialog = true;
       return;
@@ -1756,7 +1756,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       });
     }
 
-    if (this.master === 'client' && this.clientRolePayload) {
+    if (this.master === 'client' && this.clientRolePayload && this.isAddMode) {
       finalPayload.components = this.clientRolePayload.components;
     }
 
