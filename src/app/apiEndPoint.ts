@@ -878,6 +878,9 @@ export const API_MODULE_ENDPOINTS = {
     DELETE: `apiModule/delete-apiModule`,
     GET_DETAIL: `apiModule/details-apiModule`
 }
+export const CLIENT_API_ASSIGNMENT_ENDPOINTS = {
+    ADD: `clientApiAssignment/add-clientApiAssignment`
+}
 export const PROBLEM_TYPE_ENDPOINTS = {
     ADD: `problemType/add-problemType`,
     GET_ALL: `problemType/search-problemType`,
