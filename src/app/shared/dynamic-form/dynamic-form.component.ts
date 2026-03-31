@@ -5087,7 +5087,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const updateFullUrl = () => {
       if (!tabularForm) return;
       const baseUrl = baseUrlControl?.value || '';
-      const apiUrl = tabularForm.get('apiUrl')?.value || '';
+      const apiUrl = tabularForm.get('path')?.value || '';
       const fullUrlControl = tabularForm.get('fullUrl');
       if (fullUrlControl) {
         fullUrlControl.setValue(baseUrl + apiUrl, { emitEvent: false });
