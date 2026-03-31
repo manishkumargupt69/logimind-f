@@ -2,7 +2,7 @@
   <!-- Header -->
   <div class="cn-tracking-header">
     <i class="pi pi-box"></i>
-    <span>CN Tracking</span>
+    <span>{{ 'group.cnTracking' | uiLabel: 'CN Tracking' }}</span>
   </div>
 
   <!-- Search Bar -->
@@ -10,10 +10,10 @@
     <div class="search-group">
       <i class="pi pi-search"></i>
       <input pInputText id="gcNumberInput" [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()"
-        placeholder="Enter GC Number" [ngModelOptions]="{standalone: true}" class="search-input" />
+        [placeholder]="'placeholder.enterGcNumber' | uiLabel: 'Enter GC Number'" [ngModelOptions]="{standalone: true}" class="search-input" />
       <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()"
         [disabled]="!gcNumber || loading">
-        <span *ngIf="!loading">Search</span>
+        <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
         <span *ngIf="loading" class="spinner"></span>
       </button>
     </div>
@@ -26,7 +26,7 @@
         <i class="pi pi-tag"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">GC Number</span>
+        <span class="card-label">{{ 'label.gcNumber' | uiLabel: 'GC Number' }}</span>
         <span class="card-value">{{ trackingTimeline[0]?.cnNumber }}</span>
       </div>
     </div>
@@ -36,7 +36,7 @@
         <i class="pi pi-send"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">Consignor</span>
+        <span class="card-label">{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
         <span class="card-value">{{ trackingTimeline[0]?.gc?.consignorName }}</span>
       </div>
     </div>
@@ -46,7 +46,7 @@
         <i class="pi pi-inbox"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">Consignee</span>
+        <span class="card-label">{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
         <span class="card-value">{{ trackingTimeline[0]?.gc?.consigneeName }}</span>
       </div>
     </div>
@@ -56,7 +56,7 @@
         <i class="pi pi-user"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">Customer</span>
+        <span class="card-label">{{ 'label.customer' | uiLabel: 'Customer' }}</span>
         <span class="card-value">{{ trackingTimeline[0]?.gc?.customerName }} ({{ trackingTimeline[0]?.gc?.customerCode
           }})</span>
       </div>
@@ -125,7 +125,7 @@
   <div class="button-row" *ngIf="trackingTimeline?.length">
     <button pButton class="view-btn" (click)="onViewDetail()">
       <i [ngClass]="showAllDetails ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"></i>
-      {{ showAllDetails ? 'Hide Details' : 'View Full Timeline' }}
+      {{ showAllDetails ? ('buttons.hideDetails' | uiLabel: 'Hide Details') : ('buttons.viewFullTimeline' | uiLabel: 'View Full Timeline') }}
     </button>
   </div>
 
@@ -142,21 +142,21 @@
             <div class="detail-row">
               <i class="pi pi-arrow-right"></i>
               <div>
-                <span class="detail-label">From:</span>
+                <span class="detail-label">{{ 'label.from' | uiLabel: 'From:' }}</span>
                 <span class="detail-value">{{ track.fromBranch?.branchName }}</span>
               </div>
             </div>
             <div class="detail-row">
               <i class="pi pi-arrow-left"></i>
               <div>
-                <span class="detail-label">To:</span>
+                <span class="detail-label">{{ 'label.to' | uiLabel: 'To:' }}</span>
                 <span class="detail-value">{{ track.toLocation?.branchName }}</span>
               </div>
             </div>
             <div class="detail-row">
               <i class="pi pi-tag"></i>
               <div>
-                <span class="detail-label">CN:</span>
+                <span class="detail-label">{{ 'label.gcNumber' | uiLabel: 'CN:' }}</span>
                 <span class="detail-value">{{ track.cnNumber }}</span>
               </div>
             </div>
@@ -172,6 +172,6 @@
   <!-- No Data -->
   <div *ngIf="searched && !trackingTimeline?.length" class="no-data">
     <i class="pi pi-inbox"></i>
-    <p>No tracking information found</p>
+    <p>{{ 'errorMessages.noTrackingInfo' | uiLabel: 'No tracking information found' }}</p>
   </div>
 </div>
