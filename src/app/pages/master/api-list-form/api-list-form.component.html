@@ -23,6 +23,19 @@
 [button1Icon]="'pi pi-user'"
 [button1Tooltip]="'Assign API'"
 (button1Function)="assignApi($event)"
+
+[button2Show]="true"
+[button2Label]="'Configuration'"
+[button2Icon]="'pi pi-cog'"
+[button2Tooltip]="'Add Configuration'"
+(button2Function)="addConfig($event)"
+
+[button3Show]="true"
+[button3Label]="'Scheduler'"
+[button3Icon]="'pi pi-calendar'"
+[button3Tooltip]="'Add Scheduler'"
+(button3Function)="addScheduler($event)"
+
 (selectionChange)="onSelectionChange($event)"
 
 [exportFn]="exportFn"

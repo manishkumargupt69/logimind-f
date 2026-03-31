@@ -139,8 +139,23 @@ export class ApiListFormComponent implements OnDestroy {
 
   }
 
+  addScheduler(event: any) {
+    const selectedRows = Array.isArray(event) ? event : event ? [event] : [];
+  }
+
+
+  addConfig(event: any) {
+    const selectedRows = Array.isArray(event) ? event : event ? [event] : [];
+  }
+
   assignApi(event: any) {
     const selectedRows = Array.isArray(event) ? event : event ? [event] : [];
+
+    if (!(this.commonfunctionservice.getCurrentUserClientId() === 1000)) {
+      this.utilityService.showWarn('You are not allowed to Assign API.');
+      return;
+    }
+
     if (selectedRows.length !== 1 || !selectedRows[0]?.id) {
       this.utilityService.showWarn('Please select row to assign.');
       return;
@@ -274,10 +289,10 @@ export class ApiListFormComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    // if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-    //   this.utilityService.showWarn('You are not allowed to edit this record.');
-    //   return;
-    // }
+    if (!(this.commonfunctionservice.getCurrentUserClientId() === 1000) && selected?.ownerType === 'CLIENT') {
+      this.utilityService.showWarn('You are not allowed to edit this record.');
+      return;
+    }
     this.router.navigate(['/master/api/api-module/form'], {
       info: {
         master: 'api',
