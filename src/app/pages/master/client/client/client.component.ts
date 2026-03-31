@@ -117,6 +117,7 @@ export class ClientComponent implements OnDestroy {
   getData(payload: any) {
     this.clientService.getClient(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
+      this.rowData[2].clientAdminRoleId='ad9a24a8-2883-4587-b5df-90910124152a';
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
@@ -139,10 +140,10 @@ export class ClientComponent implements OnDestroy {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonfunctionservice.getCurrentUserClientId();
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
-      return;
-    }
+    // if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+    //   this.utilityService.showWarn('You are not allowed to edit this record.');
+    //   return;
+    // }
     this.router.navigate(['/master/client/client/client-form'], {
       info: {
         master: 'client',

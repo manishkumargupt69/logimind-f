@@ -1,7 +1,7 @@
 import { environment } from 'src/environment/environment';
 
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
@@ -19,6 +19,7 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
 import { OrgService } from '../../org/org.service';
 import { TreeModule } from 'primeng/tree';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { CheckboxModule } from 'primeng/checkbox';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
@@ -30,14 +31,16 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ButtonModule
     , ButtonGroupModule,
     TreeModule,
-    MultiSelectModule, NgIf, UiLabelPipe
+    MultiSelectModule, CheckboxModule, NgIf, UiLabelPipe
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './role-component-map.component.html',
   styleUrls: ['./role-component-map.component.scss']
 })
 
 export class RoleComponentMapComponent implements OnInit {
   @Input() embedMode: boolean = false;
+  @Input() selectedRoleId: number | string | null = null;
   @Output() payloadSelected = new EventEmitter<any>();
   @Output() cancel = new EventEmitter<void>();
   endpoints = {
@@ -49,11 +52,17 @@ export class RoleComponentMapComponent implements OnInit {
   roleOptions: { roleName: string; id: number; displayLabel: string }[] = [];
   treeStructure: TreeNode[] = [];  // Avoid undefined error
   selectedNodes: any[] = [];
+  private selectedNodeKeySet = new Set<string | number>();
+  private disabledNodeKeySet = new Set<string | number>();
+  private nodeLookup = new Map<string | number, TreeNode>();
+  private actionOptionsCache = new Map<string, { label: string; value: string }[]>();
+  private parentSelectedCache = new Map<string | number, boolean>();
   form!: FormGroup;
 
 
 
   constructor(
+    private cdr: ChangeDetectorRef,
     private commonFunctionService: CommonFunctionService,
     private route: ActivatedRoute,
     private orgService: OrgService,
@@ -99,9 +108,14 @@ export class RoleComponentMapComponent implements OnInit {
       }));
 
       if (this.embedMode && this.roleOptions.length) {
-        const firstRoleId = this.roleOptions[0].id;
-        this.form.get('mapcontrole')?.setValue(firstRoleId);
+        const matchedRole = this.selectedRoleId != null
+          ? this.roleOptions.find((role) => String(role.id) === String(this.selectedRoleId))
+          : null;
+        const prefilledRoleId = matchedRole?.id ?? this.roleOptions[0].id;
+        this.form.get('mapcontrole')?.setValue(prefilledRoleId);
       }
+
+      this.cdr.markForCheck();
     });
   }
 
@@ -119,34 +133,51 @@ export class RoleComponentMapComponent implements OnInit {
         ...r,
         displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
       }));
+      this.cdr.markForCheck();
     });
   }
   isParentSelected(node: TreeNode): boolean {
+    if (node?.key !== undefined && this.parentSelectedCache.has(node.key)) {
+      return this.parentSelectedCache.get(node.key) ?? false;
+    }
+
     let current = node.parent;
     while (current) {
-      if (this.selectedNodes.includes(current)) {
+      if (this.isNodeSelected(current)) {
+        if (node?.key !== undefined) {
+          this.parentSelectedCache.set(node.key, true);
+        }
         return true;
       }
       current = current.parent;
+    }
+
+    if (node?.key !== undefined) {
+      this.parentSelectedCache.set(node.key, false);
     }
     return false;
   }
 
   hasSelectedChildren(node: TreeNode): boolean {
     if (!node.children?.length) return false;
-    return node.children.some(child => this.selectedNodes.includes(child));
+    return node.children.some(child => this.isNodeSelected(child));
   }
 
   isCheckboxDisabled(node: TreeNode): boolean {
-    // Disable child checkbox if parent is selected
-    return this.isParentSelected(node);
+    return node?.key !== undefined && this.disabledNodeKeySet.has(node.key);
   }
   getRoleComponentMap(selectedRoleId: number) {
     this.orgService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
       const rawData = res?.data;
+      this.nodeLookup.clear();
+      this.actionOptionsCache.clear();
+      this.parentSelectedCache.clear();
+      this.disabledNodeKeySet.clear();
       this.treeStructure = this.transformToTreeNodes(rawData);
       this.selectedNodes = [];
+      this.selectedNodeKeySet.clear();
       this.setSelectedNodes(this.treeStructure);
+      this.cdr.detectChanges();
     });
   }
   onNodeClick(event: MouseEvent) {
@@ -154,54 +185,26 @@ export class RoleComponentMapComponent implements OnInit {
     event.stopPropagation();
   }
 
-  // Override the tree's selection behavior
-  onNodeSelect(event: any) {
-    // Only allow selection if it's from a checkbox
-    if (event && event.node && event.originalEvent) {
-      const target = event.originalEvent.target as HTMLElement;
+  onCheckboxChange(node: TreeNode, checked: boolean, originalEvent?: Event): void {
+    originalEvent?.preventDefault();
+    originalEvent?.stopPropagation();
 
-      // Check if the click was on a checkbox
-      if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
-        // Prevent selection of children if parent is already selected
-        if (this.isParentSelected(event.node)) {
-          // Remove the node from selection since parent is already selected
-          this.selectedNodes = this.selectedNodes.filter(node => node.key !== event.node.key);
-          return;
-        }
-        // Allow the selection and handle parent-child relationships manually
-        this.handleCheckboxSelection(event.node, true);
-      } else {
-        // Prevent selection by removing the node from selection
-        this.selectedNodes = this.selectedNodes.filter(node => node.key !== event.node.key);
-      }
+    if (this.isCheckboxDisabled(node)) {
+      return;
     }
+
+    this.handleCheckboxSelection(node, checked);
   }
 
-  onNodeUnselect(event: any) {
-    // Only allow unselection if it's from a checkbox
-    if (event && event.node && event.originalEvent) {
-      const target = event.originalEvent.target as HTMLElement;
-
-      // Check if the click was on a checkbox
-      if (target.closest('.p-checkbox') || target.classList.contains('p-checkbox')) {
-        // Allow the unselection and handle parent-child relationships manually
-        this.handleCheckboxSelection(event.node, false);
-      } else {
-        // Prevent unselection by adding the node back to selection
-        if (!this.selectedNodes.find(node => node.key === event.node.key)) {
-          this.selectedNodes = [...this.selectedNodes, event.node];
-        }
-      }
-    }
+  isNodeChecked(node: TreeNode): boolean {
+    return this.isNodeSelected(node);
   }
 
   // Handle checkbox selection with manual parent-child propagation
   handleCheckboxSelection(node: TreeNode, isSelected: boolean) {
     if (isSelected) {
       // Add the node to selection
-      if (!this.selectedNodes.find(n => n.key === node.key)) {
-        this.selectedNodes = [...this.selectedNodes, node];
-      }
+      this.selectNode(node);
       // Set hasAccess true for selected node
       if (node.data) {
         node.data.hasAccess = true;
@@ -228,16 +231,14 @@ export class RoleComponentMapComponent implements OnInit {
       if (node.parent && node.parent.children) {
         const parent = node.parent;
         const siblings = parent.children ?? [];
-        const allSiblingsSelected = siblings.length > 0 && siblings.every(child => this.selectedNodes.find(n => n.key === child.key));
+        const allSiblingsSelected = siblings.length > 0 && siblings.every(child => this.isNodeSelected(child));
         if (allSiblingsSelected && parent && parent.key !== undefined) {
           // Select parent
-          if (!this.selectedNodes.find(n => n.key === parent.key)) {
-            this.selectedNodes = [...this.selectedNodes, parent];
-            if (parent.data) parent.data.hasAccess = true;
-          }
+          this.selectNode(parent);
+          if (parent.data) parent.data.hasAccess = true;
           // Unselect all siblings (children)
           siblings.forEach(child => {
-            this.selectedNodes = this.selectedNodes.filter(n => n.key !== child.key);
+            this.deselectNode(child);
             if (child.data) {
               child.data.hasAccess = false;
               child.data.assignedActions = [];
@@ -247,7 +248,7 @@ export class RoleComponentMapComponent implements OnInit {
       }
     } else {
       // Remove the node from selection
-      this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      this.deselectNode(node);
       // Set hasAccess false for unselected node
       if (node.data) {
         node.data.hasAccess = false;
@@ -258,12 +259,14 @@ export class RoleComponentMapComponent implements OnInit {
         this.addChildrenBackToSelection(node);
       }
     }
+
+    this.syncSelectedNodesFromSet();
   }
 
   // Remove children from selection when parent is selected
   private removeChildrenFromSelection(parentNode: TreeNode) {
     const removeChildren = (node: TreeNode) => {
-      this.selectedNodes = this.selectedNodes.filter(n => n.key !== node.key);
+      this.deselectNode(node);
       // Clear child actions when parent is selected
       if (node.data) {
         node.data.assignedActions = [];
@@ -282,7 +285,7 @@ export class RoleComponentMapComponent implements OnInit {
   private removeParentFromSelection(childNode: TreeNode) {
     let current = childNode.parent;
     while (current) {
-      this.selectedNodes = this.selectedNodes.filter(n => n.key !== current!.key);
+      this.deselectNode(current);
       current = current.parent;
     }
   }
@@ -290,8 +293,8 @@ export class RoleComponentMapComponent implements OnInit {
   // Add children back to selection when parent is unselected
   private addChildrenBackToSelection(parentNode: TreeNode) {
     const addChildren = (node: TreeNode) => {
-      if (node.data?.hasAccess && !this.selectedNodes.find(n => n.key === node.key)) {
-        this.selectedNodes = [...this.selectedNodes, node];
+      if (node.data?.hasAccess && !this.isNodeSelected(node)) {
+        this.selectNode(node);
       }
       if (node.children?.length) {
         node.children.forEach(addChildren);
@@ -303,25 +306,12 @@ export class RoleComponentMapComponent implements OnInit {
     }
   }
 
-  // Prevent tree from handling non-checkbox clicks
-  onTreeClick(event: any) {
-    const target = event.target as HTMLElement;
-
-    // If clicking on anything other than checkbox, prevent the event
-    if (!target.closest('.p-checkbox') && !target.classList.contains('p-checkbox')) {
-      event.preventDefault();
-      event.stopPropagation();
-      return false;
-    }
-
-    return true;
-  }
   transformToTreeNodes(data: any[]): TreeNode[] {
     return data.map((item) => this.mapNode(item));
   }
 
   mapNode(item: any): TreeNode {
-    return {
+    const node: TreeNode = {
       label: item.componentName,
       key: item.id,
       icon: item.icon,
@@ -330,9 +320,15 @@ export class RoleComponentMapComponent implements OnInit {
       expanded: true,
       children: item.children?.length ? item.children.map((child: any) => this.mapNode(child)) : []
     };
+    if (node.key !== undefined) {
+      this.nodeLookup.set(node.key, node);
+    }
+    return node;
   }
   setSelectedNodes(nodes: TreeNode[]) {
-    this.selectedNodes = []; // Reset and ensure it's an array
+    this.selectedNodes = [];
+    this.selectedNodeKeySet.clear();
+    this.parentSelectedCache.clear();
     const collectSelected = (tree: TreeNode[], parentSelected = false) => {
       for (let node of tree) {
         if (parentSelected) {
@@ -341,7 +337,7 @@ export class RoleComponentMapComponent implements OnInit {
         }
         const currentHasAccess = node?.data?.hasAccess;
         if (currentHasAccess) {
-          this.selectedNodes.push(node);
+          this.selectNode(node);
           // Ensure hasAccess is true for selected node
           node.data.hasAccess = true;
           if (node.data?.availableActions) {
@@ -362,13 +358,12 @@ export class RoleComponentMapComponent implements OnInit {
       }
     };
     collectSelected(nodes, false);
+    this.syncSelectedNodesFromSet();
   }
 
   private addChildrenForVisualFeedback(parentNode: TreeNode) {
     const addChildren = (node: TreeNode) => {
-      if (!this.selectedNodes.find(n => n.key === node.key)) {
-        this.selectedNodes.push(node);
-      }
+      this.selectNode(node);
       if (node.children?.length) {
         node.children.forEach(addChildren);
       }
@@ -380,12 +375,26 @@ export class RoleComponentMapComponent implements OnInit {
   }
 
   getActionOptions(actions: string[]): { label: string; value: string }[] {
-    return actions.map(action => ({ label: action, value: action }));
+    const cacheKey = actions.join('|');
+    const cached = this.actionOptionsCache.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    const mapped = actions.map(action => ({ label: action, value: action }));
+    this.actionOptionsCache.set(cacheKey, mapped);
+    return mapped;
   }
   onReset(): void {
     this.form.get('mapcontrole')?.setValue(null); // Clear dropdown
     this.treeStructure = [];                      // Clear tree
     this.selectedNodes = [];                      // Clear selection
+    this.selectedNodeKeySet.clear();
+    this.disabledNodeKeySet.clear();
+    this.nodeLookup.clear();
+    this.actionOptionsCache.clear();
+    this.parentSelectedCache.clear();
+    this.cdr.markForCheck();
   }
   submitForm() {
     const selectedComponentIds = new Set(this.selectedNodes?.map(n => n.key));
@@ -448,4 +457,48 @@ export class RoleComponentMapComponent implements OnInit {
       this.cancel.emit();
     }
   }
+
+  private isNodeSelected(node: TreeNode): boolean {
+    return node?.key !== undefined && this.selectedNodeKeySet.has(node.key);
+  }
+
+  private selectNode(node: TreeNode): void {
+    if (node?.key === undefined || this.selectedNodeKeySet.has(node.key)) {
+      return;
+    }
+
+    this.selectedNodeKeySet.add(node.key);
+    this.nodeLookup.set(node.key, node);
+  }
+
+  private deselectNode(node: TreeNode): void {
+    if (node?.key === undefined || !this.selectedNodeKeySet.has(node.key)) {
+      return;
+    }
+
+    this.selectedNodeKeySet.delete(node.key);
+  }
+
+  private syncSelectedNodesFromSet(): void {
+    this.parentSelectedCache.clear();
+    this.disabledNodeKeySet.clear();
+    this.selectedNodes = Array.from(this.selectedNodeKeySet)
+      .map((key) => this.nodeLookup.get(key))
+      .filter((node): node is TreeNode => !!node);
+    for (const node of this.selectedNodes) {
+      this.markDescendantsDisabled(node);
+    }
+    this.cdr.markForCheck();
+  }
+
+  private markDescendantsDisabled(node: TreeNode): void {
+    if (!node.children?.length) return;
+    for (const child of node.children) {
+      if (child.key !== undefined) {
+        this.disabledNodeKeySet.add(child.key);
+      }
+      this.markDescendantsDisabled(child);
+    }
+  }
+
 }

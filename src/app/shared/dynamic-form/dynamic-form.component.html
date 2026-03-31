@@ -464,13 +464,16 @@
   *ngIf="showRoleDialog"
   [(visible)]="showRoleDialog"
   [modal]="true"
+  [dismissableMask]="true"
   [closable]="false"
   [showHeader]="false"
   [style]="{ width: '70vw', height: '100vh' }"
   [contentStyle]="{ height: '100%', padding: '0' }"
+  (onHide)="onRoleDialogHide()"
 >
   <app-role-component-map
     [embedMode]="true"
+    [selectedRoleId]="getSelectedClientAdminRoleId()"
     (payloadSelected)="onRoleDialogConfirm($event)"
     (cancel)="onRoleDialogCancel()">
   </app-role-component-map>
