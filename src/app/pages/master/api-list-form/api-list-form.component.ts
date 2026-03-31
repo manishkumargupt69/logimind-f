@@ -465,6 +465,7 @@ export class ApiListFormComponent implements OnDestroy {
         this.utilityService.showSuccess(
           this.editingConfigId ? 'API config updated successfully.' : 'API config added successfully.'
         );
+        this.getData(this.lastPayload);
         this.closeConfigDialog();
       },
       error: (err) => {
@@ -504,6 +505,7 @@ export class ApiListFormComponent implements OnDestroy {
         this.utilityService.showSuccess(
           this.editingScheduleId ? 'API schedule updated successfully.' : 'API schedule added successfully.'
         );
+        this.getData(this.lastPayload);
         this.closeScheduleDialog();
       },
       error: (err) => {
@@ -532,6 +534,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.api_service.addClientApiAssignment(payload).subscribe({
       next: () => {
         this.utilityService.showSuccess('API assigned successfully.');
+        this.getData(this.lastPayload);
         this.closeAssignDialog();
       },
       error: (err) => {
