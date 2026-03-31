@@ -18154,7 +18154,8 @@ export class MasterFieldConfigService {
                       config: {
                         editable: true,
                       },
-                      placeholder: 'Enter Handler Key'
+                      placeholder: 'Enter Handler Key',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'authType',
