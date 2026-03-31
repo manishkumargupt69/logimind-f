@@ -43,15 +43,9 @@
   [closable]="true"
   [dismissableMask]="true"
   [style]="{ width: '42rem', maxWidth: '95vw' }"
-  header="Assign API"
+  header="Assign API - ({{ selectedAssignmentRow?.category || selectedAssignmentRow?.moduleCode || 'Selected API Module' }})"
   (onHide)="closeAssignDialog()">
   <form [formGroup]="assignForm" (ngSubmit)="submitAssignment()" class="grid grid-cols-12 gap-4 pt-2">
-    <div class="col-span-12">
-      <div class="text-sm text-600">
-        {{ selectedAssignmentRow?.category || selectedAssignmentRow?.moduleCode || 'Selected API Module' }}
-      </div>
-    </div>
-
     <div class="col-span-12 md:col-span-6">
       <label for="assignApiId" class="block mb-2 font-medium">API List *</label>
       <p-dropdown
