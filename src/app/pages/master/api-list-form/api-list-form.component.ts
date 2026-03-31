@@ -89,7 +89,6 @@ export class ApiListFormComponent implements OnDestroy {
     apiId: [null as string | null, Validators.required],
     configName: ['', Validators.required],
     baseUrlOverride: [''],
-    queryParamConfig: [''],
     secretConfig: [''],
     isActive: [true]
   });
@@ -247,7 +246,6 @@ export class ApiListFormComponent implements OnDestroy {
       apiId: this.configApiOptions[0]?.value ?? null,
       configName: '',
       baseUrlOverride: '',
-      queryParamConfig: '',
       secretConfig: '',
       isActive: true
     });
@@ -361,7 +359,6 @@ export class ApiListFormComponent implements OnDestroy {
       apiId: null,
       configName: '',
       baseUrlOverride: '',
-      queryParamConfig: '',
       secretConfig: '',
       isActive: true
     });
@@ -391,7 +388,6 @@ export class ApiListFormComponent implements OnDestroy {
       apiId: apiId ?? null,
       configName: config?.configName || '',
       baseUrlOverride: config?.baseUrlOverride || '',
-      queryParamConfig: config?.queryParamConfig ? JSON.stringify(config.queryParamConfig, null, 2) : '',
       secretConfig: config?.secretConfig ? JSON.stringify(config.secretConfig, null, 2) : '',
       isActive: config?.isActive ?? true
     }, { emitEvent: false });
@@ -425,17 +421,7 @@ export class ApiListFormComponent implements OnDestroy {
       return;
     }
 
-    let queryParamConfig: any = {};
     let secretConfig: any = {};
-
-    try {
-      queryParamConfig = formValue.queryParamConfig?.trim()
-        ? JSON.parse(formValue.queryParamConfig)
-        : {};
-    } catch {
-      this.utilityService.showWarn('Query Param Config must be valid JSON.');
-      return;
-    }
 
     try {
       secretConfig = formValue.secretConfig?.trim()
@@ -450,7 +436,6 @@ export class ApiListFormComponent implements OnDestroy {
       assignmentId: selectedApi.assignmentId,
       configName: formValue.configName?.trim(),
       baseUrlOverride: formValue.baseUrlOverride?.trim() || '',
-      queryParamConfig,
       secretConfig,
       isActive: !!formValue.isActive
     };
