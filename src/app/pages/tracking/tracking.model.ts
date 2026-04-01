@@ -1,10 +1,12 @@
 // src/app/pages/tracking/tracking.model.ts
 
-export type VehicleStatus = 'Running' | 'Idle' | 'Stopped' | 'Offline' | 'Maintenance';
-export type GpsStatus = 'Active' | 'Stopped' | 'No GPS' | 'Offline';
-export type FilterTab = 'All' | 'Running' | 'Idle' | 'Stopped' | 'Offline' | 'Maintenance';
+export type VehicleStatus = string;
+export type GpsStatus = 'Running' | 'Stopped' | 'No GPS' | 'Offline';
+export type FilterTab = 'All' | 'Running' | 'Stopped' | 'No GPS' | 'Offline';
 export type PlaybackSpeed = 1 | 2 | 5 | 10;
 export type MapType = 'map' | 'satellite';
+export type ActivityTab = 'all' | 'movement' | 'stoppage' | 'alert';
+export type ActivityRangePreset = 'yesterday' | 'last24Hours' | 'lastWeek' | 'lastMonth' | 'custom';
 
 export interface Vehicle {
   id: string;
@@ -21,7 +23,6 @@ export interface Vehicle {
   // ── Section 1: Vehicle Info
   vehicleType: string;
   segment: string;
-  container: string;
   fleet: string;
   owner: string;
   customerName: string;
@@ -122,16 +123,45 @@ export interface TrackingFilter {
   endDate: Date | null;
 }
 
+export interface VehicleActivitySummary {
+  runningTime: string;
+  totalDistance: string;
+  stoppedTime: string;
+  alertCount: number;
+  movementCount: number;
+  stoppageCount: number;
+}
+
+export interface VehicleActivityItem {
+  id: number;
+  type: 'movement' | 'stoppage' | 'alert';
+  title: string;
+  subtitle: string;
+  timestamp: string;
+  duration?: string;
+  distance?: string;
+  location: string;
+}
+
+export interface VehicleActivityDetails {
+  vehicleId: string;
+  vehicleNo: string;
+  fromDate: Date;
+  toDate: Date;
+  summary: VehicleActivitySummary;
+  items: VehicleActivityItem[];
+}
+
 export const STATUS_COLORS: Record<string, string> = {
   Running: '#16a34a',
-  Idle: '#d97706',
+  'No GPS': '#d97706',
   Stopped: '#dc2626',
   Offline: '#4b5563',
   Maintenance: '#7c3aed'
 };
 
 export const GPS_STATUS_COLORS: Record<string, string> = {
-  Active: '#16a34a',
+  Running: '#16a34a',
   Stopped: '#dc2626',
   'No GPS': '#4b5563',
   Offline: '#d97706'

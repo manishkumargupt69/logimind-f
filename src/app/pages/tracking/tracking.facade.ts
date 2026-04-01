@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  VehicleActivityDetails,
   PlaybackSession,
   TrackingFilter,
   Vehicle,
@@ -33,6 +34,10 @@ export class TrackingFacade {
 
   getPlaybackData(vehicleId: string, startDate: Date, endDate: Date): Observable<PlaybackSession> {
     return this.trackingService.getPlaybackData(vehicleId, startDate, endDate);
+  }
+
+  getVehicleActivityDetails(vehicleId: string, startDate: Date, endDate: Date): Observable<VehicleActivityDetails> {
+    return this.trackingService.getVehicleActivityDetails(vehicleId, startDate, endDate);
   }
 
   refreshLiveTracking(): Observable<unknown> {
