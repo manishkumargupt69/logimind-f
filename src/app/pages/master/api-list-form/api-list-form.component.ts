@@ -544,9 +544,11 @@ export class ApiListFormComponent implements OnDestroy {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
+    let isSuperAdmin = this.commonfunctionservice.getCurrentUserClientId() === 1000;
+    let isOwnerClient = row?.ownerType === 'CLIENT'
+
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!(this.commonfunctionservice.getCurrentUserClientId() === 1000) && selected?.ownerType === 'CLIENT') {
+    if (!(isSuperAdmin && !isOwnerClient) && !(!isSuperAdmin && isOwnerClient)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
