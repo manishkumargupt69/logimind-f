@@ -1,13 +1,13 @@
 <div
   class="vcard"
   [class.vcard--selected]="selected"
-  [class.vcard--running]="vehicle.status === 'Running'"
-  [class.vcard--idle]="vehicle.status === 'Idle'"
-  [class.vcard--stopped]="vehicle.status === 'Stopped'"
-  [class.vcard--offline]="vehicle.status === 'Offline'"
+  [class.vcard--running]="vehicle.gpsStatus === 'Running'"
+  [class.vcard--idle]="vehicle.gpsStatus === 'No GPS'"
+  [class.vcard--stopped]="vehicle.gpsStatus === 'Stopped'"
+  [class.vcard--offline]="vehicle.gpsStatus === 'Offline'"
   (click)="onCardClick()"
 >
-  <div class="vcard__strip" [style.background]="getStatusColor()"></div>
+  <div class="vcard__strip" [style.background]="getGpsStatusColor()"></div>
 
   <div class="vcard__content">
     
@@ -18,7 +18,7 @@
         @if (vehicle.insidePoi) {
           <span class="vcard__poi-badge" [pTooltip]="'Inside POI: ' + vehicle.poi">POI</span>
         }
-        <p-tag [value]="vehicle.status" [severity]="getStatusSeverity()" styleClass="vcard-tag" />
+        <p-tag [value]="vehicle.gpsStatus" [severity]="getGpsSeverity()" styleClass="vcard-tag" />
       </div>
 
       <div class="vcard__header-actions">
@@ -32,6 +32,10 @@
         <button pButton type="button" icon="pi pi-map-marker"
           class="p-button-text vcard__icon-btn" pTooltip="View on Map"
           (click)="vehicleSelect.emit(vehicle); $event.stopPropagation()"></button>
+
+        <button pButton type="button" icon="pi pi-list"
+          class="p-button-text vcard__icon-btn" pTooltip="Journey Details"
+          (click)="detailOpen.emit(vehicle); $event.stopPropagation()"></button>
         
         <button pButton type="button" icon="pi pi-play-circle"
           class="p-button-text vcard__icon-btn" pTooltip="Playback"
@@ -52,6 +56,7 @@
       <div class="vcard__field"><span class="vcard__lbl">Fleet:</span><span class="vcard__val vcard__val--fleet">{{ vehicle.fleet }}</span></div>
       <div class="vcard__field"><span class="vcard__lbl">Owner:</span><span class="vcard__val vcard__val--owner" [pTooltip]="vehicle.owner">{{ vehicle.owner }}</span></div>
       <div class="vcard__field"><span class="vcard__lbl">Date:</span><span class="vcard__val vcard__val--date">{{ vehicle.statusDate }}</span></div>
+      <div class="vcard__field"><span class="vcard__lbl">Status:</span><span class="vcard__val vcard__val--status">{{ vehicle.status }}</span></div>
     </div>
 
     <!-- ── SECTION 2: GPS Info ──────────────────────────────────────── -->

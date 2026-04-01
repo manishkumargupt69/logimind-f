@@ -2,7 +2,7 @@
 
 import {
   Component, Input, Output, EventEmitter,
-  ChangeDetectionStrategy, OnInit, signal
+  ChangeDetectionStrategy, OnInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
@@ -13,7 +13,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { MenuItem } from 'primeng/api';
 import {
   Vehicle, VehicleAlert,
-  STATUS_COLORS, GPS_STATUS_COLORS
+  GPS_STATUS_COLORS
 } from '@/pages/tracking/tracking.model';
 
 @Component({
@@ -29,6 +29,7 @@ export class VehicleCardComponent implements OnInit {
   @Input() selected = false;
 
   @Output() vehicleSelect = new EventEmitter<Vehicle>();
+  @Output() detailOpen = new EventEmitter<Vehicle>();
   @Output() playbackOpen = new EventEmitter<Vehicle>();
 
   menuItems: MenuItem[] = [];
@@ -58,25 +59,24 @@ export class VehicleCardComponent implements OnInit {
 
   onCardClick(): void { this.vehicleSelect.emit(this.vehicle); }
 
-  getStatusColor(): string   { return STATUS_COLORS[this.vehicle.status] ?? '#4b5563'; }
   getGpsStatusColor(): string { return GPS_STATUS_COLORS[this.vehicle.gpsStatus] ?? '#4b5563'; }
 
   getStatusSeverity(): 'success' | 'warn' | 'danger' | 'secondary' | 'info' {
     switch (this.vehicle.status) {
       case 'Running':     return 'success';
-      case 'Idle':        return 'warn';
       case 'Stopped':     return 'danger';
-      case 'Offline':     return 'secondary';
+      case 'Offline':     return 'warn';
       case 'Maintenance': return 'info';
       default:            return 'secondary';
     }
   }
 
-  getGpsSeverity(): 'success' | 'warn' | 'danger' | 'secondary' {
+  getGpsSeverity(): 'success' | 'warn' | 'danger' | 'secondary' | 'info' {
     switch (this.vehicle.gpsStatus) {
-      case 'Active':  return 'success';
+      case 'Running':  return 'success';
       case 'Stopped': return 'danger';
-      case 'Offline': return 'warn';
+      case 'Offline': return 'info';
+      case 'No GPS':      return 'warn';
       default:        return 'secondary';
     }
   }
