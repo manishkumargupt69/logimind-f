@@ -69,7 +69,7 @@ export const MASTER_ROUTES: Routes = [
       {
         path: 'api',
         data: { breadcrumb: 'API' },
-        loadChildren: () => import('./api-list-form/api-list-form.routes').then(p => p.API_LIST_ROUTES)
+        loadChildren: () => import('./api/api.routes').then(p => p.API_ROUTES)
       },
       {
         path: 'document',
