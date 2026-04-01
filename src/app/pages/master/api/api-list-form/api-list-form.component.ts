@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CheckboxModule } from 'primeng/checkbox';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextarea } from 'primeng/inputtextarea';
@@ -31,6 +32,7 @@ import { ApiService } from '../api.service';
     DialogModule,
     DropdownModule,
     CheckboxModule,
+    ToggleSwitchModule,
     ButtonModule,
     InputTextModule,
     InputTextarea
@@ -71,6 +73,7 @@ export class ApiListFormComponent implements OnDestroy {
   scheduleSubmitting = false;
   editingConfigId: string | null = null;
   editingScheduleId: string | null = null;
+  showAssign = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -89,14 +92,14 @@ export class ApiListFormComponent implements OnDestroy {
     apiId: [null as string | null, Validators.required],
     configName: ['', Validators.required],
     baseUrlOverride: [''],
-    queryParamConfig: [''],
     secretConfig: [''],
     isActive: [true]
   });
   scheduleForm = this.fb.group({
     apiId: [null as string | null, Validators.required],
     scheduleName: ['', Validators.required],
-    intervalMinutes: [null as number | null, [Validators.required, Validators.min(1)]]
+    intervalMinutes: [null as number | null, [Validators.required, Validators.min(1)]],
+    isActive: [true]
   });
   defaultColDef = {
     resizable: true,
@@ -177,6 +180,10 @@ export class ApiListFormComponent implements OnDestroy {
       this.prefillScheduleForm(apiId);
     });
 
+    if(this.commonfunctionservice.getCurrentUserClientId() === 1000){
+      this.showAssign = true;
+    }
+
   }
 
   addScheduler(event: any) {
@@ -209,7 +216,8 @@ export class ApiListFormComponent implements OnDestroy {
     this.scheduleForm.reset({
       apiId: this.scheduleApiOptions[0]?.value ?? null,
       scheduleName: '',
-      intervalMinutes: null
+      intervalMinutes: null,
+      isActive: true
     });
     this.prefillScheduleForm(this.scheduleApiOptions[0]?.value ?? null);
     this.showScheduleDialog = true;
@@ -247,7 +255,6 @@ export class ApiListFormComponent implements OnDestroy {
       apiId: this.configApiOptions[0]?.value ?? null,
       configName: '',
       baseUrlOverride: '',
-      queryParamConfig: '',
       secretConfig: '',
       isActive: true
     });
@@ -361,7 +368,6 @@ export class ApiListFormComponent implements OnDestroy {
       apiId: null,
       configName: '',
       baseUrlOverride: '',
-      queryParamConfig: '',
       secretConfig: '',
       isActive: true
     });
@@ -376,7 +382,8 @@ export class ApiListFormComponent implements OnDestroy {
     this.scheduleForm.reset({
       apiId: null,
       scheduleName: '',
-      intervalMinutes: null
+      intervalMinutes: null,
+      isActive: true
     });
   }
 
@@ -391,7 +398,6 @@ export class ApiListFormComponent implements OnDestroy {
       apiId: apiId ?? null,
       configName: config?.configName || '',
       baseUrlOverride: config?.baseUrlOverride || '',
-      queryParamConfig: config?.queryParamConfig ? JSON.stringify(config.queryParamConfig, null, 2) : '',
       secretConfig: config?.secretConfig ? JSON.stringify(config.secretConfig, null, 2) : '',
       isActive: config?.isActive ?? true
     }, { emitEvent: false });
@@ -407,7 +413,8 @@ export class ApiListFormComponent implements OnDestroy {
     this.scheduleForm.patchValue({
       apiId: apiId ?? null,
       scheduleName: schedule?.scheduleName || '',
-      intervalMinutes: schedule?.intervalMinutes ?? null
+      intervalMinutes: schedule?.intervalMinutes ?? null,
+      isActive: schedule?.isActive ?? true
     }, { emitEvent: false });
   }
 
@@ -425,17 +432,7 @@ export class ApiListFormComponent implements OnDestroy {
       return;
     }
 
-    let queryParamConfig: any = {};
     let secretConfig: any = {};
-
-    try {
-      queryParamConfig = formValue.queryParamConfig?.trim()
-        ? JSON.parse(formValue.queryParamConfig)
-        : {};
-    } catch {
-      this.utilityService.showWarn('Query Param Config must be valid JSON.');
-      return;
-    }
 
     try {
       secretConfig = formValue.secretConfig?.trim()
@@ -450,7 +447,6 @@ export class ApiListFormComponent implements OnDestroy {
       assignmentId: selectedApi.assignmentId,
       configName: formValue.configName?.trim(),
       baseUrlOverride: formValue.baseUrlOverride?.trim() || '',
-      queryParamConfig,
       secretConfig,
       isActive: !!formValue.isActive
     };
@@ -492,7 +488,8 @@ export class ApiListFormComponent implements OnDestroy {
     const payload = {
       assignmentId: selectedApi.assignmentId,
       scheduleName: formValue.scheduleName?.trim(),
-      intervalMinutes: Number(formValue.intervalMinutes)
+      intervalMinutes: Number(formValue.intervalMinutes),
+      isActive: !!formValue.isActive
     };
 
     this.scheduleSubmitting = true;
@@ -559,9 +556,11 @@ export class ApiListFormComponent implements OnDestroy {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
+    let isSuperAdmin = this.commonfunctionservice.getCurrentUserClientId() === 1000;
+    let isOwnerClient = row?.ownerType === 'CLIENT'
+
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!(this.commonfunctionservice.getCurrentUserClientId() === 1000) && selected?.ownerType === 'CLIENT') {
+    if (!(isSuperAdmin && !isOwnerClient) && !(!isSuperAdmin && isOwnerClient)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
