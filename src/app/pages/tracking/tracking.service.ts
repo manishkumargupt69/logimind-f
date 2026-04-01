@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { delay, map, catchError, shareReplay, tap } from 'rxjs/operators';
 import {
+  VehicleActivityDetails,
+  VehicleActivityItem,
   Vehicle, PlaybackSession, VehicleEvent, TrackPoint,
   VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus
 } from './tracking.model';
@@ -21,7 +23,7 @@ interface ApiVehicle {
   heading: number;
   vehicleType: string;
   segment: string;
-  container: string;
+  vehicleStatus: string;
   fleet: string;
   owner: string;
   customerName: string;
@@ -65,8 +67,7 @@ interface ApiResponse {
 }
 
 // Valid values for each union type — used to safely cast API strings
-const VALID_VEHICLE_STATUSES = new Set<VehicleStatus>(['Running', 'Idle', 'Stopped', 'Offline', 'Maintenance']);
-const VALID_GPS_STATUSES      = new Set<GpsStatus>(['Active', 'Stopped', 'No GPS', 'Offline']);
+const VALID_GPS_STATUSES      = new Set<GpsStatus>(['Running', 'Stopped', 'No GPS', 'Offline']);
 // ──────────────────────────────────────────────────────────────────────────────
 
 
@@ -95,10 +96,8 @@ export class TrackingService {
 
   // ─── Mapping helpers ──────────────────────────────────────────────────────
 
-  /** Safely casts an API status string to VehicleStatus, defaulting to 'Offline'. */
   private toVehicleStatus(raw: string): VehicleStatus {
-    const normalised = raw as VehicleStatus;
-    return VALID_VEHICLE_STATUSES.has(normalised) ? normalised : 'Offline';
+    return (raw ?? '').trim() || 'Unknown';
   }
 
   /** Safely casts an API gpsStatus string to GpsStatus, defaulting to 'No GPS'. */
@@ -111,7 +110,6 @@ export class TrackingService {
     return {
       id:               v.id,
       vehicleNo:        v.vehicleNo,
-      status:           this.toVehicleStatus(v.status),
       lat:              v.lat,
       lng:              v.lng,
       speed:            v.speed,
@@ -119,7 +117,7 @@ export class TrackingService {
       heading:          v.heading,
       vehicleType:      v.vehicleType   || '',
       segment:          v.segment       || '',
-      container:        v.container     || '',
+      status:           this.toVehicleStatus(v.status),
       fleet:            v.fleet         || '',
       owner:            v.owner         || '',
       customerName:     v.customerName  || '',
@@ -266,13 +264,37 @@ export class TrackingService {
     );
   }
 
+  getVehicleActivityDetails(vehicleId: string, startDate: Date, endDate: Date): Observable<VehicleActivityDetails> {
+    return this.getVehicleById(vehicleId).pipe(
+      map(vehicle => {
+        const items = this.buildMockActivityItems(startDate, endDate);
+        return {
+          vehicleId,
+          vehicleNo: vehicle?.vehicleNo ?? '',
+          fromDate: startDate,
+          toDate: endDate,
+          summary: {
+            runningTime: '3h 18m',
+            totalDistance: '113.9 KM',
+            stoppedTime: '20h 41m',
+            alertCount: items.filter(item => item.type === 'alert').length,
+            movementCount: items.filter(item => item.type === 'movement').length,
+            stoppageCount: items.filter(item => item.type === 'stoppage').length
+          },
+          items
+        };
+      }),
+      delay(180)
+    );
+  }
+
   // ─── Mock data ────────────────────────────────────────────────────────────
 
   private readonly MOCK_VEHICLES: Vehicle[] = [
     {
       id: '1', vehicleNo: 'MH04JU5257', status: 'Stopped',
       lat: 19.0260, lng: 72.8957, speed: 0, ignition: false, heading: 45,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-OWN', container: 'TR9',
+      vehicleType: 'Four Wheeler', segment: 'MSIL-OWN',
       fleet: 'MSIL B TR', owner: 'APML', customerName: 'Maruti Suzuki',
       statusDate: '23 Mar 26, 10:56 AM',
       gpsProvider: 'Axestrack', gpsStatus: 'Stopped',
@@ -288,10 +310,10 @@ export class TrackingService {
     {
       id: '2', vehicleNo: 'MH04JU5701', status: 'Running',
       lat: 19.0596, lng: 72.8295, speed: 52, ignition: true, heading: 90,
-      vehicleType: 'Trailer', segment: 'MSIL-OWN', container: 'TR12',
+      vehicleType: 'Trailer', segment: 'MSIL-OWN',
       fleet: 'MSIL A TR', owner: 'APML', customerName: 'Maruti Suzuki',
       statusDate: '23 Mar 26, 10:15 AM',
-      gpsProvider: 'Axestrack', gpsStatus: 'Active',
+      gpsProvider: 'Axestrack', gpsStatus: 'Running',
       gpsDateTime: '23 Mar 26, 10:15 AM', receivedDateTime: '23 Mar 26, 10:15 AM',
       lastLocationTime: '23 Mar 26, 10:15 AM',
       address: 'LBS Marg, Kurla West, Mumbai, Maharashtra',
@@ -302,10 +324,10 @@ export class TrackingService {
     {
       id: '3', vehicleNo: 'MH01AB1234', status: 'Idle',
       lat: 19.0544, lng: 72.8402, speed: 0, ignition: true, heading: 180,
-      vehicleType: 'Four Wheeler', segment: 'MSIL-MKT', container: '',
+      vehicleType: 'Four Wheeler', segment: 'MSIL-MKT',
       fleet: 'MSIL C', owner: 'Vendor', customerName: 'Tata Motors',
       statusDate: '23 Mar 26, 10:10 AM',
-      gpsProvider: 'Intellitrack', gpsStatus: 'Active',
+      gpsProvider: 'Intellitrack', gpsStatus: 'Running',
       gpsDateTime: '23 Mar 26, 10:10 AM', receivedDateTime: '23 Mar 26, 10:10 AM',
       lastLocationTime: '23 Mar 26, 10:10 AM',
       address: 'Bandra East BKC, Mumbai, Maharashtra',
@@ -349,6 +371,71 @@ export class TrackingService {
       }
     }
     return points;
+  }
+
+  private buildMockActivityItems(startDate: Date, endDate: Date): VehicleActivityItem[] {
+    const end = endDate.getTime();
+    const span = Math.max(end - startDate.getTime(), 60 * 60 * 1000);
+    const makeTime = (ratio: number) => new Date(end - span * ratio);
+
+    return [
+      {
+        id: 1,
+        type: 'movement',
+        title: 'Ran for 1 Hour 23 Mins',
+        subtitle: 'APM Chowk to Navi Mumbai route',
+        timestamp: this.formatActivityTimestamp(makeTime(0.15)),
+        duration: '1h 23m',
+        distance: '55 KM',
+        location: 'APM Chowk, Mumbai'
+      },
+      {
+        id: 2,
+        type: 'stoppage',
+        title: 'Stopped for 2 Hours 58 Mins',
+        subtitle: 'Vehicle remained inside POI',
+        timestamp: this.formatActivityTimestamp(makeTime(0.38)),
+        duration: '2h 58m',
+        location: 'Lower Parel Bridge, Mumbai'
+      },
+      {
+        id: 3,
+        type: 'alert',
+        title: 'Overspeed alert detected',
+        subtitle: 'Speed crossed 82 km/h',
+        timestamp: this.formatActivityTimestamp(makeTime(0.52)),
+        location: 'Eastern Express Highway, Mumbai'
+      },
+      {
+        id: 4,
+        type: 'movement',
+        title: 'Ran for 42 Mins',
+        subtitle: 'Short city movement',
+        timestamp: this.formatActivityTimestamp(makeTime(0.7)),
+        duration: '42m',
+        distance: '18 KM',
+        location: 'Chembur, Mumbai'
+      },
+      {
+        id: 5,
+        type: 'alert',
+        title: 'GPS offline alert',
+        subtitle: 'Device lost connectivity for 14 mins',
+        timestamp: this.formatActivityTimestamp(makeTime(0.86)),
+        location: 'Kurla West, Mumbai'
+      }
+    ];
+  }
+
+  private formatActivityTimestamp(value: Date): string {
+    return value.toLocaleString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
   }
 
   private getMockEvents(): VehicleEvent[] {
