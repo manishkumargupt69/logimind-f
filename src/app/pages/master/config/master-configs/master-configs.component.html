@@ -6,15 +6,10 @@
   </div>
 
   <div *ngIf="masterTabs.length > 0">
-    <p-tabView 
-      [(activeIndex)]="activeTabIndex"
-      (onChange)="onTabChange($event)"
-      [scrollable]="true">
-      
-      <p-tabPanel 
-        *ngFor="let tab of masterTabs; let i = index" 
-        [header]="tab.titleKey | uiLabel: tab.title">
-        
+    <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)" [scrollable]="true">
+
+      <p-tabPanel *ngFor="let tab of masterTabs; let i = index" [header]="tab.titleKey | uiLabel: tab.title">
+
         <div class="tab-content">
           <!-- Load content only when tab is clicked -->
           <ng-container *ngIf="tab.loaded; else loading">
@@ -29,10 +24,11 @@
               <app-role-based-data-security *ngSwitchCase="'role-based-data-security'"></app-role-based-data-security>
               <app-transaction *ngSwitchCase="'transaction'"></app-transaction>
               <app-work-engine *ngSwitchCase="'work-engine'"></app-work-engine>
-              <app-change-log-configuration *ngSwitchCase="'change-log-configuration'"></app-change-log-configuration>             
+              <app-change-log-configuration *ngSwitchCase="'change-log-configuration'"></app-change-log-configuration>
+              <app-access-management-table *ngSwitchCase="'access-management-table'"></app-access-management-table>
             </ng-container>
           </ng-container>
-          
+
           <ng-template #loading>
             <div class="tab-loading">
               <i class="pi pi-spin pi-spinner" style="font-size: 2rem;"></i>
@@ -40,9 +36,9 @@
             </div>
           </ng-template>
         </div>
-        
+
       </p-tabPanel>
-      
+
     </p-tabView>
   </div>
 </div>

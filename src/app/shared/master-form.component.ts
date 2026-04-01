@@ -430,7 +430,7 @@ export class MasterFormComponent implements OnInit {
       'activityMaster': '/master/config/activity',
       'job': '/master/config/job',
       'access-management': '/master/config/access-management',
-      'accessManagement': '/master/config/access-management-table',
+      'accessManagement': '/master/config/master-configs',
       'stationary': '/master/config/stationary',
       'consignor-consignee': '/master/config/consignor-consignee',
       'material': '/master/config/material',

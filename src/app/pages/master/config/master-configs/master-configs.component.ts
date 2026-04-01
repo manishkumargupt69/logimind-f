@@ -16,6 +16,7 @@ import { TransactionComponent } from '../transaction/transaction.component';
 import { WorkEngineComponent } from '../../org/work-engine/work-engine.component';
 import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
 
 
 interface MasterTab {
@@ -43,6 +44,7 @@ interface MasterTab {
     TransactionComponent,
     WorkEngineComponent,
     ChangeLogConfigurationComponent,
+    AccessManagementTableComponent,
     UiLabelPipe // ✅ Added UiLabelPipe
   ],
   templateUrl: './master-configs.component.html',
@@ -133,6 +135,13 @@ export class MasterConfigsComponent implements OnInit {
       selector: 'change-log-configuration', 
       component: ChangeLogConfigurationComponent, 
       loaded: false 
+    },
+    {
+      title: 'Access',
+      titleKey: 'tabs.access',
+      selector: 'access-management-table',
+      component: AccessManagementTableComponent,
+      loaded: false
     }
   ];
 
