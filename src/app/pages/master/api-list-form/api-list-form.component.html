@@ -18,7 +18,7 @@
 [showGlobalSearch]="true"
 [showExportButtons]="true"
 
-[button1Show]="true"
+[button1Show]="showAssign"
 [button1Label]="'Assignment'"
 [button1Icon]="'pi pi-user'"
 [button1Tooltip]="'Assign API'"
@@ -271,6 +271,18 @@
       <small *ngIf="scheduleForm.get('intervalMinutes')?.invalid && scheduleForm.get('intervalMinutes')?.touched" class="text-red-500">
         Interval Minutes is required and must be greater than 0.
       </small>
+    </div>
+
+    <div class="col-span-12 pt-2">
+      <div class="schedule-toggle-row">
+        <span class="schedule-toggle-label" [class.is-active]="!scheduleForm.get('isActive')?.value">OFF</span>
+        <p-toggleswitch
+          inputId="scheduleIsActive"
+          formControlName="isActive"
+          styleClass="schedule-toggle-switch">
+        </p-toggleswitch>
+        <span class="schedule-toggle-label" [class.is-active]="!!scheduleForm.get('isActive')?.value">ON</span>
+      </div>
     </div>
 
     <div class="col-span-12 flex justify-end gap-2 pt-2">
