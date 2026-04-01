@@ -17,7 +17,7 @@ interface TableEntry {
 }
 
 @Component({
-  selector: 'app-access-management',
+  selector: 'app-access-management-table',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
