@@ -139,10 +139,10 @@ export class ClientComponent implements OnDestroy {
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonfunctionservice.getCurrentUserClientId();
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
-      return;
-    }
+    // if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+    //   this.utilityService.showWarn('You are not allowed to edit this record.');
+    //   return;
+    // }
     this.router.navigate(['/master/client/client/client-form'], {
       info: {
         master: 'client',

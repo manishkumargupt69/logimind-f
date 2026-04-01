@@ -14,6 +14,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterDataService } from '../../services/master-data.service';
 import { BookingService } from '../../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-transport',
@@ -35,7 +36,7 @@ export class TransportComponent {
   private config_Service = inject(ConfigService);
   private bookingService = inject(BookingService);
   private roleManagementService = inject(RoleManagementService);
-
+  private uiLabel = inject(UiLabelPipe);
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
@@ -93,22 +94,22 @@ export class TransportComponent {
 
   inpProgressJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.showWarn('Please select a valid job to In Progress.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectValidJobInProgress', 'Please select a valid job to In Progress.'));
       return;
     }
     this.bookingService.inprogressBookingJob(row).subscribe(response => {
-      this.utilityService.showSuccess('Job marked as In Progress successfully.');
+      this.utilityService.showSuccess( response?.message || 'Job marked as In Progress successfully.');
       this.onTablePayload({});
     });
   }
 
   completeJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.showWarn('Please select a valid job to complete.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectValidJobComplete', 'Please select a valid job to complete.'));
       return;
     }
     this.bookingService.completeBookingJob(row).subscribe(response => {
-      this.utilityService.showSuccess('Job completed successfully.');
+      this.utilityService.showSuccess( response?.message || 'Job completed successfully.');
       this.onTablePayload({});
     });
   }

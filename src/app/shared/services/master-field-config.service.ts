@@ -17923,6 +17923,18 @@ export class MasterFieldConfigService {
               specialCase: '- /.:\|#$%"&'
             },
             {
+              name: 'moduleCode',
+              label: 'Module Code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+              },
+              transformType: 'uppercase',
+              placeholder: 'e.g. TRACKING_API',
+              specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+            },
+            {
               name: 'description',
               label: 'label.description',
               colClass: 'col-span-3',
@@ -17930,10 +17942,6 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Description is required'
                 }
               },
               transformType: 'capitalizeWithNumbers',
@@ -17948,15 +17956,48 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: false,
-                },
-                errorMessages: {
-                  required: 'Base URL is required',
+                  required: true,
                 }
               },
               transformType: 'lowercase',
-              placeholder: 'e.g. https://dev.tms.com',
+              placeholder: 'https://dev.tms.com',
               specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+            },
+            {
+              name: 'displayOrder',
+              label: 'Display Order',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  min: 0
+                },
+                errorMessages: {
+                  min: 'Display order must be 0 or greater'
+                }
+              },
+              placeholder: 'e.g. 1'
+            },
+            {
+              name: 'isSystem',
+              label: 'Is System',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            {
+              name: 'isActive',
+              label: 'label.active',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: true
+              }
             },
             {
               name: 'apis',
@@ -17988,8 +18029,8 @@ export class MasterFieldConfigService {
                       specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
-                      name: 'apiUrl',
-                      label: 'API URL',
+                      name: 'apiCode',
+                      label: 'API Code',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
@@ -17998,7 +18039,22 @@ export class MasterFieldConfigService {
                           required: true
                         }
                       },
-                      placeholder: 'Enter API URL',
+                      transformType: 'uppercase',
+                      placeholder: 'e.g. TRACKING_FETCH',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                    },
+                    {
+                      name: 'path',
+                      label: 'Endpoint Path',
+                      colClass: 'col-span-3',
+                      type: 'text',
+                      config: {
+                        editable: true,
+                        validations: {
+                          required: true
+                        }
+                      },
+                      placeholder: 'e.g. /ticket/add-ticket',
                       specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
@@ -18012,7 +18068,8 @@ export class MasterFieldConfigService {
                           required: false
                         }
                       },
-                      placeholder: 'Auto-generated full URL'
+                      placeholder: 'Auto-generated full URL',
+                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
                       name: 'method',
@@ -18042,28 +18099,62 @@ export class MasterFieldConfigService {
                       placeholder: 'Select Method'
                     },
                     {
-                      name: 'responseBody',
-                      label: 'Response Body',
-                      colClass: 'col-span-6',
-                      type: 'text',
+                      name: 'apiType',
+                      label: 'API Type',
+                      colClass: 'col-span-3',
+                      type: 'select',
                       config: {
                         editable: true,
+                        defaultValue: 'OUTBOUND',
                         validations: {
                           required: true
                         }
                       },
-                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `',
-                      placeholder: 'Enter JSON schema or response'
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'Inbound', value: 'INBOUND' },
+                          { label: 'Outbound', value: 'OUTBOUND' },
+                          { label: 'Sync', value: 'SYNC' },
+                          { label: 'AI', value: 'AI' },
+                          { label: 'Webhook', value: 'WEBHOOK' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select API Type'
                     },
                     {
-                      name: 'description',
-                      label: 'Description',
+                      name: 'providerType',
+                      label: 'Provider Type',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        defaultValue: 'CUSTOM',
+                      },
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'GPS', value: 'GPS' },
+                          { label: 'AI', value: 'AI' },
+                          { label: 'E-Way Bill', value: 'EWAY_BILL' },
+                          { label: 'Custom', value: 'CUSTOM' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select Provider Type'
+                    },
+                    {
+                      name: 'handlerKey',
+                      label: 'Handler Key',
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
                         editable: true,
                       },
-                      placeholder: 'Enter Description',
+                      placeholder: 'Enter Handler Key',
                       specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
@@ -18093,33 +18184,81 @@ export class MasterFieldConfigService {
                       placeholder: 'Select Auth Type'
                     },
                     {
-                      name: 'remarks',
-                      label: 'Remarks',
+                      name: 'authPlacement',
+                      label: 'Auth Placement',
                       colClass: 'col-span-3',
-                      type: 'text',
+                      type: 'select',
                       config: {
                         editable: true,
-                        validations: {
-                          required: false
-                        }
+                        defaultValue: 'HEADER',
                       },
-                      placeholder: 'Additional remarks',
+                      options: {
+                        type: 'static',
+                        data: [
+                          { label: 'Header', value: 'HEADER' },
+                          { label: 'Query', value: 'QUERY' },
+                          { label: 'Body', value: 'BODY' },
+                          { label: 'Basic', value: 'BASIC' },
+                          { label: 'None', value: 'NONE' }
+                        ],
+                        optionLabel: 'label',
+                        optionValue: 'value'
+                      },
+                      placeholder: 'Select Auth Placement'
+                    },
+                    {
+                      name: 'requestSample',
+                      label: 'Request Sample',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                      },
+                      placeholder: 'Enter request sample JSON'
+                    },
+                    {
+                      name: 'responseSample',
+                      label: 'Response Sample',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                      },
+                      placeholder: 'Enter response sample JSON'
+                    },
+                    {
+                      name: 'description',
+                      label: 'Description',
+                      colClass: 'col-span-3',
+                      type: 'textarea',
+                      config: {
+                        editable: true,
+                      },
+                      placeholder: 'Enter Description',
                       specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
                     {
-                      name: 'requestCUrl',
-                      label: 'Request C URL',
-                      colClass: 'col-span-3',
-                      type: 'text',
+                      name: 'isSchedulable',
+                      label: 'Is Schedulable',
+                      colClass: 'col-span-1',
+                      type: 'checkbox',
                       config: {
+                        type: 'checkbox',
                         editable: true,
-                        validations: {
-                          required: false
-                        }
-                      },
-                      placeholder: 'Enter Request C URL',
-                      specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
-                    }
+                        defaultValue: false
+                      }
+                    },
+                    {
+                      name: 'allowClientOverride',
+                      label: 'Allow Client Override',
+                      colClass: 'col-span-1',
+                      type: 'checkbox',
+                      config: {
+                        type: 'checkbox',
+                        editable: true,
+                        defaultValue: false
+                      }
+                    },                    
                   ],
                   defaultData: [],
                   allowAdd: true,
@@ -18127,7 +18266,7 @@ export class MasterFieldConfigService {
                   allowDelete: true,
                   allowView: true,
                   maxRows: 20,
-                  minRows: 0
+                  minRows: 1
                 }
               }
             },

@@ -105,7 +105,7 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP'
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE'
       ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
@@ -113,32 +113,32 @@ ModuleRegistry.registerModules([]);
       [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET')  && button2Show"
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE')  && button2Show"
       [button2Label]="button2Label"
       [button2Icon]="button2Icon"
       [button2Tooltip]="button2Tooltip"
       [button2Enable]="!!selectedRow"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"
-      [button3Enable]="button3Enable"
+      [button3Enable]="button3Enable||!!selectedRow"
       (button3Function)="button3Function.emit(selectedRow)"
 
       [button4Show]="button4Show"
       [button4Label]="button4Label"
       [button4Icon]="button4Icon"
       [button4Tooltip]="button4Tooltip"
-      [button4Enable]="button4Enable"
+      [button4Enable]="button4Enable||!!selectedRow"
       (button4Function)="button4Function.emit(selectedRow)"
 
       [button5Show]="button5Show"
       [button5Label]="button5Label"
       [button5Icon]="button5Icon"
       [button5Tooltip]="button5Tooltip"
-      [button5Enable]="button5Enable"
+      [button5Enable]="button5Enable||!!selectedRow"
       (button5Function)="button5Function.emit(selectedRow)"
 
       (edit)="edit.emit(selectedRow)"
@@ -385,7 +385,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button1Function = new EventEmitter<void>();
 
   // --- button2 ---
-  @Input() button2Enable: boolean = true;
+  @Input() button2Enable: boolean = false;
   @Input() button2Show: boolean = false;
   @Input() button2Label: string = '';
   @Input() button2Icon: string = '';
@@ -393,7 +393,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button2Function = new EventEmitter<void>();
 
   // --- button3 ---
-  @Input() button3Enable: boolean = true;
+  @Input() button3Enable: boolean = false;
   @Input() button3Show: boolean = false;
   @Input() button3Label: string = '';
   @Input() button3Icon: string = '';
@@ -401,7 +401,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button3Function = new EventEmitter<void>();
 
   // --- button4 ---
-  @Input() button4Enable: boolean = true;
+  @Input() button4Enable: boolean = false;
   @Input() button4Show: boolean = false;
   @Input() button4Label: string = '';
   @Input() button4Icon: string = '';
@@ -409,7 +409,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button4Function = new EventEmitter<void>();
 
   // --- button5 ---
-  @Input() button5Enable: boolean = true;
+  @Input() button5Enable: boolean = false;
   @Input() button5Show: boolean = false;
   @Input() button5Label: string = '';
   @Input() button5Icon: string = '';
