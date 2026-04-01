@@ -7,7 +7,7 @@ import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, CLIENT_API_CONFI
 @Injectable({
   providedIn: 'root'
 })
-export class ApiListService {
+export class ApiService {
   private baseUrl = environment.baseUrls.api;
 
   constructor(private http: HttpClient) { }

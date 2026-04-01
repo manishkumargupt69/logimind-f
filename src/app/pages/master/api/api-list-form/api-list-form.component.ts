@@ -17,7 +17,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { ApiListService } from './api-list-form.service';
+import { ApiService } from '../api.service';
 
 @Component({
   selector: 'app-api-list-form',
@@ -44,7 +44,7 @@ export class ApiListFormComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private api_service = inject(ApiListService);
+  private api_service = inject(ApiService);
   private fb = inject(FormBuilder);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
