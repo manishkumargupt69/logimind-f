@@ -17,6 +17,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
 import { MasterDataService } from '../services/master-data.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 
 @Component({
@@ -42,6 +43,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private bookingService = inject(BookingService);
   private roleManagementService = inject(RoleManagementService);
+  private uiLabel = inject(UiLabelPipe);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -111,7 +113,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
     if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.showWarn('Please Select Single record only.');
+      return this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
     this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'SUBMITTED';
   }
@@ -235,7 +237,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -257,7 +259,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -279,14 +281,14 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async confirmBr(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to confirm.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
       return;
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     this.bookingService.confirmBooking(selected?.id).subscribe(response => {
       if (response && response['status'] === 'success') {
-        this.utilityService.showSuccess('Booking confirmed successfully.');
+        this.utilityService.showSuccess(response?.message || 'Booking confirmed successfully.');
         this.getData(this.lastPayload);
       }
     });
@@ -303,22 +305,22 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one BR to delete.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectAtLeastOneBr', 'Please select at least one BR to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} Br(s)?`,
-      header: 'Delete Confirmation',
+      message: this.uiLabel.transform('messages.deleteConfirmationMessage', `Are you sure you want to delete ${idArray.length} Br(s)?`),
+      header: this.uiLabel.transform('headers.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.bookingService.deleteBooking(idArray).subscribe({
-          next: () => {
+          next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('BR(s) deleted successfully.');
+            this.utilityService.showSuccess( response?.message || 'BR(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting Br(s).');
+            this.utilityService.showError(err?.error?.message || 'Failed to delete BR(s). Please try again.');
           }
         });
       },

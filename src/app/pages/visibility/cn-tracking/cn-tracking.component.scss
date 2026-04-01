@@ -1,6 +1,6 @@
 // Colors
-$primary: #3c6ae7;
-$primary-dark: #2546b8;
+$primary: var(--topbar-menu-button-bg);
+$primary-dark: color-mix(in srgb, var(--topbar-menu-button-bg) 80%, black);
 $success: #2ecc71;
 $gray-light: #f8fafc;
 $gray-border: #e2e8f0;
@@ -60,7 +60,8 @@ $white: #fff;
 }
 
 .search-input {
-  flex: 5;
+  flex: 1;
+  max-width: 200px;
   padding: 10px 12px 10px 38px !important;
   border: 1.5px solid $gray-border !important;
   border-radius: 6px;

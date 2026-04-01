@@ -15,6 +15,7 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '../procurement.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-vendor-team-form',
@@ -27,7 +28,8 @@ import { ProcurementService } from '../procurement.service';
     ButtonModule,
     DropdownModule,
     CheckboxModule,
-    DatePickerModule
+    DatePickerModule,
+    UiLabelPipe
   ],
   templateUrl: './vendor-team-form.component.html',
   styleUrl: './vendor-team-form.component.scss',
@@ -141,7 +143,7 @@ export class VendorTeamFormComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || 'Error fetching team member details');
+        this.utilityService.showError(err?.error?.message);
       }
     });
   }
@@ -244,12 +246,11 @@ export class VendorTeamFormComponent implements OnInit {
 
     request$.subscribe({
       next: (response: any) => {
-        this.utilityService.showSuccess(
-          response?.message);
+        this.utilityService.showSuccess(response?.data?.message || response?.message);
         this.router.navigate(['/procurement/vendorTeam']);
       },
       error: (err: any) => {
-        const errorMessage = err?.error?.message;
+        const errorMessage = err?.error?.message || err?.message;
         this.utilityService.showError(errorMessage);
       }
     });

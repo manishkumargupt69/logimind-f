@@ -9,6 +9,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { AdminService } from '../admin.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-vehicle-mapping',
@@ -27,7 +28,8 @@ export class VehicleMappingComponent {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private uiLabel = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -138,13 +140,13 @@ export class VehicleMappingComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/master/admin/vehicle-mapping/vehicle-mapping-form'], {
@@ -177,7 +179,7 @@ export class VehicleMappingComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vehicle mapping to delete.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectAtLeastOneVehicleMapping', 'Please select at least one vehicle mapping to delete.'));
       return;
     }
 
@@ -187,12 +189,12 @@ export class VehicleMappingComponent {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.adminService.deleteVehMap(idArray).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Vehicle Mapping(s) deleted successfully.');
+            this.utilityService.showSuccess( res?.message || 'Vehicle Mapping(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting vehicle mapping(s).');
+            this.utilityService.showError( err?.message || 'Error deleting vehicle mapping(s).');
           }
         });
       },

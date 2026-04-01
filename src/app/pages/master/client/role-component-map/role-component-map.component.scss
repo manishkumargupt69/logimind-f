@@ -55,10 +55,27 @@
   border-radius: 0.375rem;
   margin-bottom: 0.5rem;
   cursor: default;
+  pointer-events: none;
 }
 
 ::ng-deep .p-tree .p-checkbox {
   cursor: pointer;
+  pointer-events: auto;
+}
+
+::ng-deep .p-tree .p-checkbox * {
+  pointer-events: auto;
+}
+
+::ng-deep .p-tree .p-tree-node-toggle-button,
+::ng-deep .p-tree .p-tree-toggler,
+::ng-deep .p-tree .p-tree-toggler-icon {
+  pointer-events: auto;
+}
+
+::ng-deep .p-tree .tree-action-wrap,
+::ng-deep .p-tree .tree-action-wrap * {
+  pointer-events: auto;
 }
 
 ::ng-deep .p-multiselect {
