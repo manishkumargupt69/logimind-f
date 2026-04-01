@@ -25,18 +25,20 @@
         <div class="tree-scroll">
           <p-tree
             [value]="treeStructure"
-            selectionMode="checkbox"
-            [(selection)]="selectedNodes"
-            [propagateSelectionUp]="false"
-            [propagateSelectionDown]="false"
             class="w-full"
-            (onNodeSelect)="onNodeSelect($event)"
-            (onNodeUnselect)="onNodeUnselect($event)"
-            (click)="onTreeClick($event)"
           >
             <ng-template let-node pTemplate="default">
               <div class="flex items-center justify-between w-full px-2 py-2 gap-4 hover:bg-gray-50">
                 <div class="flex-1 text-sm text-gray-800 flex items-center gap-2">
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="isNodeChecked(node)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isCheckboxDisabled(node)"
+                    (onChange)="onCheckboxChange(node, $event.checked, $event.originalEvent)"
+                    (mousedown)="$event.stopPropagation()"
+                    (click)="$event.stopPropagation()"
+                  ></p-checkbox>
                   <span [class.text-gray-400]="isCheckboxDisabled(node)" [class.cursor-not-allowed]="isCheckboxDisabled(node)">
                     {{ node.label }}
                   </span>
@@ -44,7 +46,7 @@
                 </div>
                 <div
                   *ngIf="node?.data?.availableActions?.length && node.data.hasAccess"
-                  class="min-w-[300px] max-w-sm"
+                  class="tree-action-wrap min-w-[300px] max-w-sm"
                   (click)="$event.stopPropagation()"
                 >
                   <p-multiSelect
@@ -56,7 +58,6 @@
                     placeholder="{{ 'placeholder.actions' | uiLabel: 'Actions'}}"
                     class="w-full"
                     [appendTo]="'body'"
-                    (onChange)="actionDropdown.hide()"
                   ></p-multiSelect>
                 </div>
               </div>

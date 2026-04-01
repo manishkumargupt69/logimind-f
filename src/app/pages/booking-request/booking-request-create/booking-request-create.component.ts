@@ -48,6 +48,7 @@ import { BranchCommunicationService } from '@/shared/services/branch-communicati
 import { BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
 import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-management/cn-management-create/cn-management-form-visibility.config';
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 interface StepItem {
   label: string;
   command: () => void;
@@ -139,6 +140,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
   private networkService = inject(NetworkService);
+  private uiLabel = inject(UiLabelPipe)
 
   endpoints = {
     item: 'item/search-item',
@@ -569,7 +571,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const typeId = this.shipPointType?.value;
     const typeLabel = this.shipPointType?.label;
     if (!typeId) {
-      this.utilityService.showWarn('Please Create a ShipPointType Consignor-Consignee first');
+      this.utilityService.showWarn(this.uiLabel.transform( 'errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
       return;
     }
     this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId } };
@@ -586,7 +588,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (true) {
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: (response: any) => {
-          this.utilityService.showSuccess('Data Created Successfully');
+          this.utilityService.showSuccess(response.message || 'Information added successfully');
           this.isSubmitting = false;
           this.showAddConsignorConsigneeDialog = false;
           if (!response || !response?.data || !response?.data?.id) {
@@ -1012,7 +1014,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const serviceFormGroup = this.bookingServiceArray.at(index) as FormGroup;
     const serviceid = serviceFormGroup.get('serviceId')?.value;
     if (this.isDuplicateService(serviceid, index)) {
-      this.utilityService.showWarn('This Service is already added. Please select a different Service.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.duplicateService', 'This Service is already added. Please select a different Service.'));
       serviceFormGroup.patchValue({
         subServiceId: null,
         serviceId: null,
@@ -1054,7 +1056,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isDuplicateServiceSubService(serviceid, subServiceid, index)) {
-      this.utilityService.showWarn('This Service and Sub-Service combination is already added. Please select a different Sub-Service.');
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.duplicateServiceSubService', 'This Service and Sub-Service combination is already added. Please select a different Sub-Service.'));
       serviceFormGroup.patchValue({
         subServiceId: null
       }, { emitEvent: false });

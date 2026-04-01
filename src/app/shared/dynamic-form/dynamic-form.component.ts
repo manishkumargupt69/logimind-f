@@ -138,6 +138,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   filterStates: Record<string, WritableSignal<boolean>> = {};
   showRoleDialog = false;
   clientRolePayload: any = null;
+  private roleDialogClosingByAction = false;
 
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
@@ -1561,7 +1562,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.form.markAllAsTouched();
       return;
     }
-    if (this.master === 'client' && !this.clientRolePayload && this.isAddMode) {
+    if (this.master === 'client' && !this.clientRolePayload && (this.commonFunctionService.getCurrentUserClientId() === 1000)) {
       this.isSubmitting = false;
       this.showRoleDialog = true;
       return;
@@ -1766,7 +1767,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       });
     }
 
-    if (this.master === 'client' && this.clientRolePayload && this.isAddMode) {
+    if (this.master === 'client' && this.clientRolePayload && (this.commonFunctionService.getCurrentUserClientId() === 1000)) {
       finalPayload.components = this.clientRolePayload.components;
     }
 
@@ -5039,6 +5040,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRoleDialogConfirm(payload: any): void {
+    this.roleDialogClosingByAction = true;
     this.clientRolePayload = payload;
     this.showRoleDialog = false;
     this.isSubmitting = false;
@@ -5046,9 +5048,29 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRoleDialogCancel(): void {
+    this.roleDialogClosingByAction = true;
     this.showRoleDialog = false;
     this.isSubmitting = false;
     this.form?.enable();
+  }
+
+  onRoleDialogHide(): void {
+    const closingByAction = this.roleDialogClosingByAction;
+    this.roleDialogClosingByAction = false;
+
+    if (closingByAction) {
+      return;
+    }
+
+    this.onRoleDialogCancel();
+  }
+
+  getSelectedClientAdminRoleId(): string | number | null {
+    if (this.master !== 'client') {
+      return null;
+    }
+
+    return this.initialValue?.clientAdminRoleId ?? null;
   }
 
   // private setPrDetailsData(rows: any[]) {
@@ -5065,7 +5087,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const updateFullUrl = () => {
       if (!tabularForm) return;
       const baseUrl = baseUrlControl?.value || '';
-      const apiUrl = tabularForm.get('apiUrl')?.value || '';
+      const apiUrl = tabularForm.get('path')?.value || '';
       const fullUrlControl = tabularForm.get('fullUrl');
       if (fullUrlControl) {
         fullUrlControl.setValue(baseUrl + apiUrl, { emitEvent: false });
