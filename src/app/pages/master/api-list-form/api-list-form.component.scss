@@ -123,6 +123,31 @@
   .p-inputtextarea {
     font-family: 'Courier New', monospace;
   }
+
+  .schedule-toggle-switch {
+    .p-toggleswitch {
+      transform: scale(1.05);
+    }
+
+    .p-toggleswitch-slider {
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      border: 1px solid #94a3b8;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .p-toggleswitch-handle {
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      transition: transform 0.25s ease;
+    }
+
+    .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border-color: #15803d;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+    }
+  }
 }
 
 // Validation styles
@@ -174,6 +199,30 @@
 
 .font-semibold {
   font-weight: 600;
+}
+
+.schedule-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #dbe3f0;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eef4ff 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.schedule-toggle-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  transition: color 0.2s ease, transform 0.2s ease;
+
+  &.is-active {
+    color: #0f172a;
+    transform: scale(1.04);
+  }
 }
 
 // Color utilities
