@@ -7,6 +7,7 @@ import { ProjectNameService } from '@/shared/services/project-name.service';
 import { LayoutService } from '@/layout/service/layout.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { SessionFacade } from '@/core/session/session.facade';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +16,7 @@ export class AuthService {
   private layoutService = inject(LayoutService);
   private apiClient = inject(ApiClientService);
   private sessionFacade = inject(SessionFacade);
+  private commonFunctionService = inject(CommonFunctionService);
 
   constructor(
     private router: Router,
@@ -61,10 +63,14 @@ export class AuthService {
       console.error('Attempted to save an empty token');
       return;
     }
+    this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
     await this.projectNameService.loadProjectName();
     const userData = loginInfo?.userData;
+    if (userData?.profile) {
+      this.commonFunctionService.updateProfileImage(userData.profile);
+    }
     console.log('userData:', userData);
     setTimeout(() => {
       this.layoutService.layoutConfig.update((config) =>
@@ -82,9 +88,17 @@ export class AuthService {
         loginInfo.userData.defaultRole // object with roleId, roleComponent
       );
     }
+
+    if(!loginInfo?.userData?.profilePic){
+      return;
+    }
+
     this.setProfilePic(loginInfo?.userData?.profilePic).subscribe({
       next: (res: any) => {
-        this.sessionFacade.saveProfileImage(res?.signedUrl);
+        const signedUrl = res?.data?.signedUrl;
+        if (signedUrl) {
+          this.commonFunctionService.updateProfileImage(signedUrl);
+        }
       },
       error: (err) => {
         console.error('HTTP Error', err);
