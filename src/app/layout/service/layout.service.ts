@@ -1,5 +1,6 @@
 import { computed, effect, Injectable, signal, Signal, WritableSignal } from '@angular/core';
 import { Subject } from 'rxjs';
+import { DEFAULT_ERP_FONT_FAMILY } from '@/layout/config/font-options';
 // import { MenuItem } from 'primeng/api/menuitem'; // Commented out due to missing module or type declarations
 
 export type MenuMode = 'static' | 'overlay' | 'slim-plus' | 'slim' | 'horizontal' | 'reveal' | 'drawer';
@@ -45,7 +46,7 @@ export interface TabCloseEvent {
 })
 export class LayoutService {
     _config: layoutConfig = {
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        fontFamily: DEFAULT_ERP_FONT_FAMILY,
         primary: 'cyan',
         surface: null,
         darkTheme: false,
