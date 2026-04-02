@@ -1,33 +1,33 @@
 <form (ngSubmit)="onSave()" #accessForm="ngForm" novalidate>
   <div class="access-management-container">
     <div class="mandatory-note">
-      All three fields are mandatory to fill.
+      Role, table, and at least one column are mandatory.
     </div>
 
 
     <!-- Responsive Row for all fields -->
     <div class="access-row-responsive">
-      <!-- User Dropdown -->
+      <!-- Role Dropdown -->
       <div class="form-field access-inline-field">
-        <label class="form-label">{{ userRoleDisplay }}</label>
-        <p-dropdown [options]="userList" [(ngModel)]="selectedUser" optionLabel="name" optionValue="id"
-          placeholder="Select a user" [filter]="true" filterPlaceholder="Search users..." [disabled]="loadingUsers"
-          name="userSelect" class="field-dropdown" (onChange)="onUserOrTableChanged()"
-          (onBlur)="userFilterTouched = true" [appendTo]="'body'" />
-        <div class="error-message" *ngIf="!selectedUser && userFilterTouched">
-          User selection is required.
+        <label class="form-label">Role <span class="required-mark">*</span></label>
+        <p-dropdown [options]="roleDropdownOptions" [(ngModel)]="selectedRoleId" optionLabel="displayLabel" optionValue="id"
+          placeholder="Select a role" [filter]="true" filterPlaceholder="Search roles..." [disabled]="loadingRoles"
+          name="roleSelect" class="field-dropdown" (onChange)="onRoleChange()"
+          (onBlur)="roleFilterTouched = true" [appendTo]="'body'" />
+        <div class="error-message" *ngIf="!selectedRoleId && roleFilterTouched">
+          Role selection is required.
         </div>
-        <div *ngIf="loadingUsers" class="loading-indicator">
-          Loading users...
+        <div *ngIf="loadingRoles" class="loading-indicator">
+          Loading roles...
         </div>
       </div>
 
       <!-- Table Dropdown -->
       <div class="form-field access-inline-field">
-        <label class="form-label">Tables</label>
+        <label class="form-label">Tables <span class="required-mark">*</span></label>
         <p-dropdown [options]="tableDropdownOptions" [(ngModel)]="selectedTable" name="tableSelect"
           placeholder="Select a table" [filter]="true" filterPlaceholder="Search tables..." [disabled]="loadingTables"
-          class="field-dropdown" (onChange)="onUserOrTableChanged()" (onBlur)="tableFilterTouched = true"
+          class="field-dropdown" optionLabel="label" optionValue="value" (onChange)="onTableChange()" (onBlur)="tableFilterTouched = true"
           [appendTo]="'body'" />
         <div class="error-message" *ngIf="!selectedTable && tableFilterTouched">
           Table selection is required.
@@ -68,7 +68,7 @@
 </form>
 <!-- Save Button -->
 <div class="dynamic-form-sticky-actions">
-  <button pButton type="button" (click)="onSave()" [disabled]="!selectedTable || !selectedUser || !hasSelectedColumns() || loadingSave"
+  <button pButton type="button" (click)="onSave()" [disabled]="!selectedTable || !selectedRoleId || !hasSelectedColumns() || loadingSave"
     class="btn-save">
     <i class="pi pi-save" style="margin-right: 0.5rem;"></i>
     {{ loadingSave ? 'Saving...' : 'Save' }}

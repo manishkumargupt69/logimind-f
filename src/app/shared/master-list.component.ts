@@ -837,6 +837,10 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     const hasAnyDiff = newSettings.some((newSetting, index) => {
       const old = this.columnSettings[index];
+
+      // Fallback: if no matching old setting exists, treat it as a diff
+      if (!old) return true;
+
       return (
         old.field !== newSetting.field ||
         old.visible !== newSetting.visible ||
