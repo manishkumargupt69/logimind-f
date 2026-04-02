@@ -24,6 +24,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
+  readonly defaultProfileImage = '/images/default-image.png';
   profileForm: FormGroup;
   imagePreview: string | ArrayBuffer | null = null;
   selectedImage: File | null = null;
@@ -66,6 +67,9 @@ export class ProfileComponent implements OnInit {
   }
   imageInputClickHandler(event:any) {
     document.getElementById('profile-upload')?.click();
+  }
+  onProfileImageError() {
+    this.imagePreview = this.defaultProfileImage;
   }
  async docsInputChangeHandler(event:any) {
     let validation = await this.commonService.checkValidFile(event);

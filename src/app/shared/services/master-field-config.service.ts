@@ -2727,7 +2727,7 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'moduleId',
+              name: 'parentId',
               label: 'label.moduleName',
               colClass: 'col-span-3',
               config: {
@@ -2742,12 +2742,13 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'module/search-module',
-                optionLabel: 'nameCode',
+                endpoint: 'component/search-component',
+                optionLabel: 'moduleName',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortBy: 'moduleName',
+                  sortOrder: 'asc',
+                  filters: { componentType: 'Module' }
                 }
               },
               placeholder: 'select module'
@@ -2768,13 +2769,14 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dependent',
-                endpoint: 'subModule/search-sub-Module',
-                parentField: 'moduleId',
-                optionLabel: 'nameCode',
+                endpoint: 'component/search-component',
+                parentField: 'parentId',
+                optionLabel: 'componentName',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortBy: 'componentName',
+                  sortOrder: 'asc',
+                  filters: { componentType: 'Sub-Module' }
                 }
               },
               placeholder: 'Select SubModule'
@@ -5280,7 +5282,7 @@ export class MasterFieldConfigService {
                         endpoint: 'item/search-item',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: {filters: { itemType: { codeValue: 'Equipment' } }, sortBy: 'nameCode', sortOrder: 'asc' }
+                        payload: { filters: { itemType: { codeValue: 'Equipment' } }, sortBy: 'nameCode', sortOrder: 'asc' }
                       }
                     },
                     {
@@ -18258,7 +18260,7 @@ export class MasterFieldConfigService {
                         editable: true,
                         defaultValue: false
                       }
-                    },                    
+                    },
                   ],
                   defaultData: [],
                   allowAdd: true,

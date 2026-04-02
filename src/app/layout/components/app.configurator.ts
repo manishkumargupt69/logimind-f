@@ -13,6 +13,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { SelectModule } from 'primeng/select';
 import { OrgService } from '@/pages/master/org/org.service';
 import { AuthService } from '@/pages/auth/auth.service';
+import { ERP_FONT_OPTIONS, FontOption, normalizeFontFamily } from '@/layout/config/font-options';
 
 const presets = {
     Material
@@ -37,12 +38,6 @@ declare type SurfacesType = {
         950?: string;
     };
 };
-
-interface FontOption {
-    label: string;
-    value: string;
-    category?: string;
-}
 
 @Component({
     selector: 'app-configurator',
@@ -249,104 +244,7 @@ export class AppConfigurator {
         return this.authService.getLoginInfo()?.userData?.id || '';
     }
 
-    // Comprehensive font families matching your Google Fonts imports
-    fontFamilies: FontOption[] = [
-        // System/Default
-        { label: 'Sans Serif', value: '"sans-serif", sans-serif', category: 'Sans-Serif' },
-        // Popular Sans-Serif Fonts
-        { label: 'Roboto', value: '"Roboto", sans-serif', category: 'Sans-Serif' },
-        { label: 'Open Sans', value: '"Open Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Lato', value: '"Lato", sans-serif', category: 'Sans-Serif' },
-        { label: 'Montserrat', value: '"Montserrat", sans-serif', category: 'Sans-Serif' },
-        { label: 'Roboto Condensed', value: '"Roboto Condensed", sans-serif', category: 'Sans-Serif' },
-        { label: 'Source Sans Pro', value: '"Source Sans Pro", sans-serif', category: 'Sans-Serif' },
-        { label: 'Oswald', value: '"Oswald", sans-serif', category: 'Sans-Serif' },
-        { label: 'Raleway', value: '"Raleway", sans-serif', category: 'Sans-Serif' },
-        { label: 'Poppins', value: '"Poppins", sans-serif', category: 'Sans-Serif' },
-        { label: 'PT Sans', value: '"PT Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Noto Sans', value: '"Noto Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Ubuntu', value: '"Ubuntu", sans-serif', category: 'Sans-Serif' },
-        { label: 'Nunito', value: '"Nunito", sans-serif', category: 'Sans-Serif' },
-        { label: 'Mukta', value: '"Mukta", sans-serif', category: 'Sans-Serif' },
-        { label: 'Work Sans', value: '"Work Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Nunito Sans', value: '"Nunito Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Inter', value: '"Inter", sans-serif', category: 'Sans-Serif' },
-        { label: 'Quicksand', value: '"Quicksand", sans-serif', category: 'Sans-Serif' },
-        { label: 'Rubik', value: '"Rubik", sans-serif', category: 'Sans-Serif' },
-        { label: 'Barlow', value: '"Barlow", sans-serif', category: 'Sans-Serif' },
-        { label: 'Karla', value: '"Karla", sans-serif', category: 'Sans-Serif' },
-        { label: 'Oxygen', value: '"Oxygen", sans-serif', category: 'Sans-Serif' },
-        { label: 'Titillium Web', value: '"Titillium Web", sans-serif', category: 'Sans-Serif' },
-        { label: 'Fira Sans', value: '"Fira Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Dosis', value: '"Dosis", sans-serif', category: 'Sans-Serif' },
-        { label: 'Heebo', value: '"Heebo", sans-serif', category: 'Sans-Serif' },
-        { label: 'Josefin Sans', value: '"Josefin Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Anton', value: '"Anton", sans-serif', category: 'Sans-Serif' },
-        { label: 'Libre Franklin', value: '"Libre Franklin", sans-serif', category: 'Sans-Serif' },
-        { label: 'Hind', value: '"Hind", sans-serif', category: 'Sans-Serif' },
-        { label: 'Cabin', value: '"Cabin", sans-serif', category: 'Sans-Serif' },
-        { label: 'Arimo', value: '"Arimo", sans-serif', category: 'Sans-Serif' },
-        { label: 'Bebas Neue', value: '"Bebas Neue", sans-serif', category: 'Sans-Serif' },
-        { label: 'Exo 2', value: '"Exo 2", sans-serif', category: 'Sans-Serif' },
-        { label: 'IBM Plex Sans', value: '"IBM Plex Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Manrope', value: '"Manrope", sans-serif', category: 'Sans-Serif' },
-        { label: 'DM Sans', value: '"DM Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Fjalla One', value: '"Fjalla One", sans-serif', category: 'Sans-Serif' },
-        { label: 'Assistant', value: '"Assistant", sans-serif', category: 'Sans-Serif' },
-        { label: 'Abel', value: '"Abel", sans-serif', category: 'Sans-Serif' },
-        { label: 'Yanone Kaffeesatz', value: '"Yanone Kaffeesatz", sans-serif', category: 'Sans-Serif' },
-        { label: 'Archivo', value: '"Archivo", sans-serif', category: 'Sans-Serif' },
-        { label: 'Comfortaa', value: '"Comfortaa", sans-serif', category: 'Sans-Serif' },
-        { label: 'Maven Pro', value: '"Maven Pro", sans-serif', category: 'Sans-Serif' },
-        { label: 'Asap', value: '"Asap", sans-serif', category: 'Sans-Serif' },
-        { label: 'Plus Jakarta Sans', value: '"Plus Jakarta Sans", sans-serif', category: 'Sans-Serif' },
-        { label: 'Space Grotesk', value: '"Space Grotesk", sans-serif', category: 'Sans-Serif' },
-        { label: 'Sora', value: '"Sora", sans-serif', category: 'Sans-Serif' },
-        { label: 'Outfit', value: '"Outfit", sans-serif', category: 'Sans-Serif' },
-        { label: 'Red Hat Display', value: '"Red Hat Display", sans-serif', category: 'Sans-Serif' },
-        
-        // Serif Fonts
-        { label: 'Playfair Display', value: '"Playfair Display", serif', category: 'Serif' },
-        { label: 'Roboto Slab', value: '"Roboto Slab", serif', category: 'Serif' },
-        { label: 'Merriweather', value: '"Merriweather", serif', category: 'Serif' },
-        { label: 'PT Serif', value: '"PT Serif", serif', category: 'Serif' },
-        { label: 'Lora', value: '"Lora", serif', category: 'Serif' },
-        { label: 'Crimson Text', value: '"Crimson Text", serif', category: 'Serif' },
-        { label: 'Source Serif Pro', value: '"Source Serif Pro", serif', category: 'Serif' },
-        { label: 'Libre Baskerville', value: '"Libre Baskerville", serif', category: 'Serif' },
-        { label: 'Arvo', value: '"Arvo", serif', category: 'Serif' },
-        { label: 'Noto Serif', value: '"Noto Serif", serif', category: 'Serif' },
-        { label: 'Cormorant', value: '"Cormorant", serif', category: 'Serif' },
-        { label: 'Vollkorn', value: '"Vollkorn", serif', category: 'Serif' },
-        { label: 'EB Garamond', value: '"EB Garamond", serif', category: 'Serif' },
-        { label: 'Cardo', value: '"Cardo", serif', category: 'Serif' },
-        { label: 'Spectral', value: '"Spectral", serif', category: 'Serif' },
-        { label: 'Alegreya', value: '"Alegreya", serif', category: 'Serif' },
-        { label: 'Neuton', value: '"Neuton", serif', category: 'Serif' },
-        { label: 'Old Standard TT', value: '"Old Standard TT", serif', category: 'Serif' },
-        { label: 'Gelasio', value: '"Gelasio", serif', category: 'Serif' },
-        { label: 'Cinzel', value: '"Cinzel", serif', category: 'Serif' },
-        { label: 'Bitter', value: '"Bitter", serif', category: 'Serif' },
-        { label: 'Marcellus', value: '"Marcellus", serif', category: 'Serif' },
-        { label: 'Italiana', value: '"Italiana", serif', category: 'Serif' },
-        { label: 'Abril Fatface', value: '"Abril Fatface", serif', category: 'Serif' },
-        { label: 'Georgia', value: 'Georgia, serif', category: 'Serif' },
-        
-        // Monospace Fonts
-        { label: 'Roboto Mono', value: '"Roboto Mono", monospace', category: 'Monospace' },
-        { label: 'Source Code Pro', value: '"Source Code Pro", monospace', category: 'Monospace' },
-        { label: 'Fira Code', value: '"Fira Code", monospace', category: 'Monospace' },
-        { label: 'JetBrains Mono', value: '"JetBrains Mono", monospace', category: 'Monospace' },
-        { label: 'IBM Plex Mono', value: '"IBM Plex Mono", monospace', category: 'Monospace' },
-        { label: 'Inconsolata', value: '"Inconsolata", monospace', category: 'Monospace' },
-        { label: 'Space Mono', value: '"Space Mono", monospace', category: 'Monospace' },
-        { label: 'Courier Prime', value: '"Courier Prime", monospace', category: 'Monospace' },
-        { label: 'Anonymous Pro', value: '"Anonymous Pro", monospace', category: 'Monospace' },
-        { label: 'Overpass Mono', value: '"Overpass Mono", monospace', category: 'Monospace' },
-        { label: 'PT Mono', value: '"PT Mono", monospace', category: 'Monospace' },
-        { label: 'Ubuntu Mono', value: '"Ubuntu Mono", monospace', category: 'Monospace' },
-        { label: 'Courier New', value: '"Courier New", monospace', category: 'Monospace' }
-    ];
+    fontFamilies: FontOption[] = [...ERP_FONT_OPTIONS];
 
     themeOptions = [
         { name: 'Light', value: false },
@@ -601,15 +499,16 @@ export class AppConfigurator {
     }
 
     get fontFamily(): string {
-        return this.layoutService.layoutConfig().fontFamily || '"Marcellus", "Google Sans", "Manrope", sans-serif';
+        return normalizeFontFamily(this.layoutService.layoutConfig().fontFamily);
     }
 
     set fontFamily(val: string) {
+        const normalizedFontFamily = normalizeFontFamily(val);
         this.layoutService.layoutConfig.update((config) => ({
             ...config,
-            fontFamily: val
+            fontFamily: normalizedFontFamily
         }));
-        this.applyFontFamily(val);
+        this.applyFontFamily(normalizedFontFamily);
         this.updateUserThemeSettings();
     }
 

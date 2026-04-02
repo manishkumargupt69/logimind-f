@@ -143,6 +143,10 @@ export class ConfigService {
     );
   }
 
+  getProcessDetail(id: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${PROCESS_LEVEL_ENDPOINTS['GET_DETAIL']}/${id}`, {});
+  }
+
   // Activity api
   getActivity(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['GET_ALL']}`, payload);
@@ -504,6 +508,6 @@ export class ConfigService {
   }
 
   getFaceLogDetail(id: string): Observable<any> {
-    return this.http.post( `${environment.baseUrls.api}${FACE_LOG_ENDPOINTS['GET_DETAIL']}/${id}`, {});
+    return this.http.post(`${environment.baseUrls.api}${FACE_LOG_ENDPOINTS['GET_DETAIL']}/${id}`, {});
   }
 }
