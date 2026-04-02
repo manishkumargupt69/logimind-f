@@ -21,6 +21,7 @@ export interface ColumnSettingDto {
 export interface TableSettingDto {
   tableName: string;
   userId?: string | null;
+  roleId?: string | null;
   settings: ColumnSettingDto[];
 }
 
@@ -276,11 +277,16 @@ export class GeoServiceService {
 
 
 
-  getAllUserTableSettings(payload: any) {
+  searchTableSettings(payload: any) {
     return this.http.post<any>(`${environment.baseUrls.api}tableSetting/search-tableSetting`, payload);
   }
 
-  getEffectiveSettingByTableName(payload: { tableName: string }): Observable<{ status: string; data: any }> {
+  getEffectiveSettingByTableName(payload: {
+    tableName: string;
+    clientId?: number | null;
+    targetUserId?: string;
+    targetRoleId?: string | number;
+  }): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}tableSetting/get-effective-setting`,
       payload
@@ -308,7 +314,13 @@ export class GeoServiceService {
   //   return this.http.post(`${environment.baseUrls.api}tableSetting/save-tableSetting`, payload);
   // }
 
-  saveTableSetting(payload: { tableName: string; settings: any[]; targetUserId?: string }): Observable<any> {
+  saveTableSetting(payload: {
+    tableName: string;
+    settings: any[];
+    clientId?: number | null;
+    targetUserId?: string;
+    targetRoleId?: string | number;
+  }): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}tableSetting/save-tableSetting`, payload);
   }
 
