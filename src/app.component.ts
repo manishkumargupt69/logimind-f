@@ -5,6 +5,7 @@ import { LayoutService } from './app/layout/service/layout.service';
 import { LoaderComponent } from './app/shared/loader/loader.component';
 import { OrgService } from './app/pages/master/org/org.service';
 import { ToastModule } from 'primeng/toast';
+import { normalizeFontFamily } from './app/layout/config/font-options';
 
 @Component({
     selector: 'app-root',
@@ -27,9 +28,7 @@ export class AppComponent implements OnInit {
             this.layoutService.layoutConfig.update((config) =>
                 this.getUpdatedThemeConfig(config, userDataLocal)
             );
-            if (userDataLocal?.fontFamily) {
-                this.applyFontFamily(userDataLocal.fontFamily);
-            }
+            this.applyFontFamily(normalizeFontFamily(userDataLocal?.fontFamily));
         }, 100);
     }
 
@@ -38,7 +37,7 @@ export class AppComponent implements OnInit {
             ...config,
             primary: user?.primary || config.primary,
             surface: user?.surface || config.surface,
-            fontFamily: user?.fontFamily || config.fontFamily,
+            fontFamily: normalizeFontFamily(user?.fontFamily || config.fontFamily),
             menuTheme: user?.menuTheme || config.menuTheme,
             topbarTheme: user?.topbarTheme || config.topbarTheme,
             darkTheme: user?.darkTheme !== undefined ? user.darkTheme : config.darkTheme,

@@ -12,9 +12,6 @@ import { StatusManagementComponent } from "./status-management/status-management
 import { Breadcrumb } from "primeng/breadcrumb";
 import { AssignedTicketComponent } from "./assigned-ticket/assigned-ticket.component";
 import { ProblemTypeComponent } from "./problem-type/problem-type.component";
-import { ModuleComponent } from "./module/module.component";
-import { ModuleFormComponent } from "./module/module-form/module-form.component";
-import { SubModuleComponent } from "./module/sub-module/sub-module.component";
 // import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
 // import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
 
@@ -102,20 +99,5 @@ export const PROCESS_ROUTES: Routes = [
         data: { breadcrumb: 'Problem Type Form' },
         component: MasterFormComponent,
         canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'module',
-        data: { breadcrumb: 'Module/Sub-Module' },
-        component: ModuleComponent
-    },
-    {
-        path: 'module-form',
-        data: { breadcrumb: 'Module/Sub-Module Form' },
-        component: ModuleFormComponent
-    },
-    {
-        path: 'module/sub-module-form',
-        data: { breadcrumb: 'Module/Sub-Module Form' },
-        component: SubModuleComponent
     }
 ]

@@ -32,6 +32,7 @@ import { TransactionComponent } from "./transaction/transaction.component";
 import { MasterConfigsComponent } from "./master-configs/master-configs.component";
 import { FaceLogComponent } from "./face-log/face-log.component";
 import { FaceLogFormComponent } from "./face-log/face-log-form/face-log-form.component";
+import { ProcessLevelFormComponent } from "./process-level/process-level-form/process-level-form.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
@@ -78,11 +79,10 @@ export const CONFIG_ROUTES: Routes = [
         component: ProcessLevelComponent
     },
     {
-        path: 'process-level/process-level-form',
+        path: 'master-configs/process-level-form',
         data: { breadcrumb: 'Process Parameters Form' },
-        component: MasterFormComponent,
-        canActivate: [FormAccessGuard]
-    },
+        component: ProcessLevelFormComponent,
+     },
     {
         path: 'role-based-data-security',
         data: { breadcrumb: 'Role Base Data Security' },

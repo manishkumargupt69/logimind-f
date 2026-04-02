@@ -93,7 +93,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
                     </li>
                     <li>
                         <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                            <img [src]="profileImageUrl" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+                            <img [src]="profileImageUrl" (error)="onProfileImageError()" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
                         </a>
 
                         <div class="hidden">
@@ -368,6 +368,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     `
 })
 export class AppTopbar {
+    readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
     masterDataService = inject(MasterDataService);
@@ -391,7 +392,7 @@ export class AppTopbar {
     isDefaultRoleUpdating: boolean = false;
     defaultRoleName: string = '';
     model: MegaMenuItem[] = [];
-    profileImageUrl: string = '/images/default-image.png';
+    profileImageUrl: string = this.defaultProfileImage;
     private projectNameService = inject(ProjectNameService);
     projectName: Signal<string> = this.projectNameService.projectName;
     currentTime: string = '';
@@ -668,6 +669,9 @@ export class AppTopbar {
     getProfileImage(): string {
         return this.commonService.getProfileImage();
     }
+    onProfileImageError() {
+        this.profileImageUrl = this.defaultProfileImage;
+    }
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
 
@@ -895,5 +899,6 @@ export class AppTopbar {
             } catch (e) { }
         }
         // 3. Fallback to default avatar
+        this.profileImageUrl = this.defaultProfileImage;
     }
 }
