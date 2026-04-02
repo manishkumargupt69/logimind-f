@@ -1,13 +1,13 @@
-import { Component, ElementRef, inject, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
 import { RoleManagementService, Component as RoleComponent } from '@/shared/services/role-management.service';
 import { ContextService } from '@/shared/services/context.service';
 import { LayoutService } from '@/layout/service/layout.service';
+import { SidebarNavigationRetryService } from '@/layout/service/sidebar-navigation-retry.service';
 import { getSidebarMenuTree } from './print-sidebar-menu';
 
 @Component({
@@ -130,15 +130,17 @@ export class AppMenu implements OnInit {
             .slice(0, 10);
     }
 
-    public navigateToResult(result: any) {
+    public async navigateToResult(result: any) {
         if (!result) return;
         this.contextService?.setContext?.(
             result.moduleName || '',
             result.componentName || ''
         );
         if (result.routerLink) {
-            this.router.navigate(result.routerLink, {
+            await this.sidebarNavigationRetryService.navigate(result.routerLink, {
                 queryParams: result.queryParams || {}
+            }, {
+                label: result.componentName || result.labelPath
             });
         }
         this.searchTerm = '';
@@ -210,7 +212,7 @@ export class AppMenu implements OnInit {
         private roleManagementService: RoleManagementService,
         private contextService: ContextService,
         public layoutService: LayoutService,
-        private router: Router
+        private readonly sidebarNavigationRetryService: SidebarNavigationRetryService
     ) { }
 
     ngOnInit() {
