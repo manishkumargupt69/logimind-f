@@ -18,7 +18,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     imports: [CommonModule, TooltipModule, ButtonModule,UiLabelPipe, RouterModule],
     template: `
     <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
-            <img [src]="profileImageUrl" alt="avatar" style="width: 32px; height: 32px;" />
+            <img [src]="profileImageUrl" (error)="onProfileImageError()" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
                 <strong>{{userData?.name}}</strong>
                 <small>{{ role }}</small>
@@ -56,6 +56,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     }
 })
 export class AppMenuProfile implements OnDestroy {
+    readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     renderer = inject(Renderer2);
     auth = inject(AuthService);
@@ -75,7 +76,7 @@ export class AppMenuProfile implements OnDestroy {
     loginInfo: any;
     userData: any;
     role: any;
-    profileImageUrl: string = '/images/default-image.png';
+    profileImageUrl: string = this.defaultProfileImage;
 
     constructor(
         private http: HttpClient,
@@ -160,6 +161,10 @@ export class AppMenuProfile implements OnDestroy {
         this.auth.logoutFunction();
     }
 
+    onProfileImageError() {
+        this.profileImageUrl = this.defaultProfileImage;
+    }
+
     setProfileImage() {
         // 1. Check for uploaded profile image
         const uploaded = localStorage.getItem('ProfileImage');
@@ -189,7 +194,7 @@ export class AppMenuProfile implements OnDestroy {
             } catch (e) { }
         }
         // 3. Fallback to default avatar
-        this.profileImageUrl = '/images/default-image.png';
+        this.profileImageUrl = this.defaultProfileImage;
     }
 
     setUserData() {

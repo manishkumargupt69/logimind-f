@@ -11,6 +11,7 @@ import { HttpHeaders } from '@angular/common/http';
   providedIn: 'root'
 })
 export class CommonFunctionService {
+  readonly defaultProfileImage = '/images/default-image.png';
   /**
    * Checks if the given row clientId matches the current user's clientId.
    * Returns true if allowed to edit, false otherwise.
@@ -268,7 +269,7 @@ export class CommonFunctionService {
       return uploaded;
     }
 
-    return '/images/default-image.png';
+    return this.defaultProfileImage;
   }
 
   private profileImageSubject = new BehaviorSubject<string>(this.getInitialProfileImage());
@@ -285,12 +286,17 @@ export class CommonFunctionService {
         if (parsed?.userData?.profile) return parsed.userData.profile;
       } catch { }
     }
-    return '/images/default-image.png';
+    return this.defaultProfileImage;
   }
 
   updateProfileImage(url: string) {
     localStorage.setItem('ProfileImage', url);
     this.profileImageSubject.next(url);
+  }
+
+  clearProfileImage() {
+    localStorage.removeItem('ProfileImage');
+    this.profileImageSubject.next(this.defaultProfileImage);
   }
 
   profileUserData$ = new BehaviorSubject<any>(null);
