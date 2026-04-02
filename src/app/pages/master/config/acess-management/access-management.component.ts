@@ -4,8 +4,33 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeoServiceService } from '../../geo-location/geo-service.service';
 import { DropdownModule } from 'primeng/dropdown';
-import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { OrgService } from '../../org/org.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+
+interface RoleOption {
+  id: string | number;
+  roleName: string;
+  displayLabel: string;
+}
+
+interface TableOption {
+  label: string;
+  value: string;
+}
+
+interface AccessManagementInitialValue {
+  id?: string;
+  tableName?: string | null;
+  roleId?: string | null;
+  roleName?: string | null;
+  clientId?: number | null;
+  settings?: Array<{ field: string; headerName: string; hide?: boolean; [key: string]: any }>;
+  Role?: {
+    id?: string;
+    roleName?: string;
+  };
+}
 
 @Component({
   selector: 'app-access-management',
@@ -16,186 +41,229 @@ import { UtilityService } from '@/layout/service/utility.service';
 })
 export class AccessManagementComponent implements OnInit {
   selectedTable: string | null = null;
-  selectedUser: string | null = null;
+  selectedRoleId: string | number | null = null;
+  initialValue: AccessManagementInitialValue | null = null;
+  isEditMode = false;
 
-  tableList: string[] = [];
-  filteredTableList: string[] = [];
-  tableFilter: string = '';
   tableFilterTouched: boolean = false;
 
-  userList: Array<{ id: string; name: string }> = [];
-  filteredUserList: Array<{ id: string; name: string }> = [];
-  userFilter: string = '';
-  userFilterTouched: boolean = false;
-  tableDropdownOptions: Array<{ label: string; value: string }> = [];
+  roleDropdownOptions: RoleOption[] = [];
+  roleFilterTouched: boolean = false;
+  tableDropdownOptions: TableOption[] = [];
 
   columns: Array<{ field: string; headerName: string; selected: boolean }> = [];
 
   loadingTables = false;
-  loadingUsers = false;
+  loadingRoles = false;
   loadingColumns = false;
   loadingSave = false;
 
   columnsError = false;
-
-  // Removed alertMessage and alertClass, using snackbar instead
-
-  userRoleDisplay = 'Users'; // <-- Default label for user section
-
-  private quickCodeService = inject(QuickCodeService);
   private geoService = inject(GeoServiceService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
+  private orgService = inject(OrgService);
+  private commonFunctionService = inject(CommonFunctionService);
+
+  constructor() {
+    this.readNavigationState();
+    this.seedInitialEditValues();
+  }
 
   goBack() {
     this.router.navigate(['/master/config/access-management-table']);
   }
 
   ngOnInit(): void {
-
-    const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
-    const user = loginInfo?.userData;
-
-    if (user) {
-      const simplifiedUser = {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isSuperAdmin: user.isSuperAdmin,
-        isAdmin: user.isAdmin
-      };
-
-      localStorage.setItem('currentUser', JSON.stringify(simplifiedUser));
-    }
-
-    this.setUserRoleLabel();
-    this.fetchTableNames();
-    this.fetchUsers();
+    this.fetchRoles();
   }
 
-  setUserRoleLabel() {
-    const userData = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  private readNavigationState() {
+    const currentNavigation = this.router.getCurrentNavigation();
+    const navigationInfo = currentNavigation?.extras?.info as { initialValue?: AccessManagementInitialValue } | undefined;
+    const historyInfo = window.history.state?.info as { initialValue?: AccessManagementInitialValue } | undefined;
+    const initialValue = navigationInfo?.initialValue || historyInfo?.initialValue;
 
-    if (userData?.role?.toUpperCase() === 'SUPERADMIN') {
-      this.userRoleDisplay = 'Admins';
-    } else if (userData?.role?.toUpperCase() === 'ADMIN') {
-      this.userRoleDisplay = 'Users';
-    } else {
-      this.userRoleDisplay = 'Users';
+    if (initialValue && Object.keys(initialValue).length) {
+      this.initialValue = initialValue as AccessManagementInitialValue;
+      this.isEditMode = true;
     }
   }
 
-  fetchTableNames() {
-    this.loadingTables = true;
-    const payload = {
-      filters: { codeType: 'Table' },
-      select: { codeValue: true },
-      page: 1,
-      limit: 1000000
+  private seedInitialEditValues() {
+    if (!this.initialValue || !this.isEditMode) {
+      return;
+    }
+
+    this.selectedRoleId = this.initialValue.roleId || this.initialValue.Role?.id || null;
+    this.selectedTable = this.initialValue.tableName || null;
+
+    if (this.selectedTable) {
+      this.ensureInitialTableOption(this.selectedTable);
+    }
+
+    this.applyInitialColumns();
+  }
+
+  fetchRoles() {
+    this.loadingRoles = true;
+    const payload: any = {
+      sortBy: 'roleName',
+      sortOrder: 'asc',
+      include: { company: { select: { name: true } } }
     };
 
-    this.quickCodeService.getQuickCode(payload).subscribe({
+    if (this.commonFunctionService.getCurrentUserClientId() === 1000) {
+      payload.filters = {
+        roleName: 'Client Admin'
+      };
+    }
+
+    this.orgService.getRole(payload).subscribe({
       next: (res: any) => {
-        this.loadingTables = false;
-        const items = res?.data?.data || res?.data || [];
-        this.tableList = items.map((item: any) => item.codeValue).filter((v: string) => !!v);
-        this.tableDropdownOptions = this.tableList.map(t => ({ label: t, value: t }));
-        this.filteredTableList = [...this.tableList];
+        this.loadingRoles = false;
+        this.roleDropdownOptions = (res?.data?.data || []).map((role: any) => ({
+          id: role.id,
+          roleName: role.roleName,
+          displayLabel: role.company?.name ? `${role.roleName} (${role.company.name})` : role.roleName
+        }));
+
+        this.ensureInitialRoleOption();
+        this.applyInitialSelection();
       },
       error: (err: any) => {
-        this.loadingTables = false;
-        this.utilityService.showError('Failed to load tables.');
+        this.loadingRoles = false;
+        this.utilityService.showError(err?.error?.message || 'Failed to load roles.');
       }
     });
   }
 
-  filterTables() {
-    this.tableFilterTouched = true;
-    const filter = this.tableFilter.toLowerCase();
-    this.filteredTableList = this.tableList.filter(table =>
-      table.toLowerCase().includes(filter)
-    );
-    if (this.selectedTable && !this.selectedTable.toLowerCase().includes(filter)) {
-      this.selectedTable = null;
-      this.columns = [];
+  private applyInitialSelection() {
+    if (!this.initialValue || !this.isEditMode) {
+      return;
+    }
+
+    const prefilledRoleId = this.initialValue.roleId || this.initialValue.Role?.id || null;
+    const prefilledTableName = this.initialValue.tableName || null;
+
+    if (prefilledRoleId) {
+      this.selectedRoleId = prefilledRoleId;
+      this.roleFilterTouched = false;
+      this.fetchTableNamesByRole(prefilledRoleId, {
+        preselectTableName: prefilledTableName,
+        useInitialSettings: true
+      });
+      return;
+    }
+
+    if (prefilledTableName) {
+      this.selectedTable = prefilledTableName;
+      this.ensureInitialTableOption(prefilledTableName);
+      this.applyInitialColumns();
     }
   }
 
-  selectTable(table: string) {
-    this.selectedTable = table;
-    this.tableFilter = table;
+  private ensureInitialRoleOption() {
+    if (!this.initialValue) {
+      return;
+    }
+
+    const roleId = this.initialValue.roleId || this.initialValue.Role?.id;
+    const roleName = this.initialValue.roleName || this.initialValue.Role?.roleName;
+
+    if (!roleId || !roleName) {
+      return;
+    }
+
+    const exists = this.roleDropdownOptions.some(role => String(role.id) === String(roleId));
+    if (!exists) {
+      this.roleDropdownOptions = [
+        {
+          id: roleId,
+          roleName,
+          displayLabel: roleName
+        },
+        ...this.roleDropdownOptions
+      ];
+    }
+  }
+
+  private ensureInitialTableOption(tableName: string) {
+    const exists = this.tableDropdownOptions.some(option => option.value === tableName);
+    if (!exists) {
+      this.tableDropdownOptions = [
+        ...this.tableDropdownOptions,
+        { label: tableName, value: tableName }
+      ];
+    }
+  }
+
+  onRoleChange() {
+    this.roleFilterTouched = true;
+    this.selectedTable = null;
     this.tableFilterTouched = false;
-    this.onTableChange();
-  }
+    this.tableDropdownOptions = [];
+    this.columns = [];
 
-  onTableInputBlur() {
-    if (!this.selectedTable || this.tableFilter !== this.selectedTable) {
-      this.selectedTable = null;
-      this.columns = [];
+    if (!this.selectedRoleId) {
+      return;
     }
+
+    this.fetchTableNamesByRole(this.selectedRoleId);
   }
 
-  fetchUsers() {
-    this.loadingUsers = true;
-    this.geoService.getAllUsers().subscribe({
+  fetchTableNamesByRole(
+    roleId: string | number,
+    options?: { preselectTableName?: string | null; useInitialSettings?: boolean }
+  ) {
+    this.loadingTables = true;
+    const payload: any = {
+      page: 1,
+      limit: 1000000,
+      sortBy: 'tableName',
+      sortOrder: 'asc',
+      clientId: this.commonFunctionService.getCurrentUserClientId(),
+      filters: { targetRoleId: roleId },
+      select: { tableName: true }
+    };
+
+    this.geoService.searchTableSettings(payload).subscribe({
       next: (res: any) => {
-        this.loadingUsers = false;
+        this.loadingTables = false;
+        const data = res?.data?.data || [];
+        const tableNames = data
+          .map((item: any) => item?.tableName as string | null | undefined)
+          .filter((tableName: string | null | undefined): tableName is string => !!tableName);
+        const uniqueTables = [...new Set<string>(tableNames)];
 
-        let allUsers = res?.data?.data || [];
+        this.tableDropdownOptions = uniqueTables.map((tableName: string) => ({
+          label: tableName,
+          value: tableName
+        }));
 
-        // Get current user role
-        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-        const currentUserRole = (currentUser.role || '').toUpperCase();
+        const preselectTableName = options?.preselectTableName || null;
+        if (preselectTableName) {
+          this.ensureInitialTableOption(preselectTableName);
+          this.selectedTable = preselectTableName;
 
-        if (currentUserRole === 'SUPERADMIN') {
-          // Show only users with role ADMIN
-          this.userList = allUsers.filter((user: any) => (user.role || '').toUpperCase() === 'ADMIN');
-        } else if (currentUserRole === 'ADMIN') {
-          this.userList = allUsers.filter((user: any) => (user.role || '').toUpperCase() === 'USER');
-        } else {
-          this.userList = [];
+          if (options?.useInitialSettings) {
+            this.applyInitialColumns();
+          } else {
+            this.onTableChange();
+          }
         }
-
-        this.filteredUserList = [...this.userList];
       },
       error: (err: any) => {
-        this.loadingUsers = false;
-        this.utilityService.showError(err?.error?.message || 'Failed to load users.');
+        this.loadingTables = false;
+        this.utilityService.showError(err?.error?.message || 'Failed to load tables.');
       }
     });
-  }
-
-
-  filterUsers() {
-    this.userFilterTouched = true;
-    const filter = this.userFilter.toLowerCase();
-    this.filteredUserList = this.userList.filter(user =>
-      user.name.toLowerCase().includes(filter)
-    );
-    if (this.selectedUser) {
-      const selectedUserObj = this.userList.find(u => u.id === this.selectedUser);
-      if (!selectedUserObj || !selectedUserObj.name.toLowerCase().includes(filter)) {
-        this.selectedUser = null;
-      }
-    }
-  }
-
-  selectUser(user: { id: string; name: string }) {
-    this.selectedUser = user.id;
-    this.userFilter = user.name;
-    this.userFilterTouched = false;
-  }
-
-  onUserInputBlur() {
-    const selectedUserObj = this.userList.find(u => u.id === this.selectedUser);
-    if (!selectedUserObj || this.userFilter !== selectedUserObj.name) {
-      this.selectedUser = null;
-    }
   }
 
   onTableChange() {
-    if (!this.selectedTable || !this.selectedUser) {
+    this.tableFilterTouched = true;
+
+    if (!this.selectedTable || !this.selectedRoleId) {
       this.columns = [];
       return;
     }
@@ -204,58 +272,50 @@ export class AccessManagementComponent implements OnInit {
     this.loadingColumns = true;
     this.columns = [];
 
-    // Step 1: Get admin's columns for the table
-    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if (this.isEditMode && this.shouldUseInitialSettings()) {
+      this.loadingColumns = false;
+      this.applyInitialColumns();
+      return;
+    }
 
-    const adminPayload = { tableName: this.selectedTable || '', targetUserId: currentUser.id };
-    this.geoService.getEffectiveSettingByTableName(adminPayload).subscribe({
-      next: (adminRes: any) => {
-        const adminSettings = adminRes?.data?.settings || [];
+    const payload = {
+      tableName: this.selectedTable,
+      clientId: this.commonFunctionService.getCurrentUserClientId(),
+      targetRoleId: this.selectedRoleId
+    };
 
-        // Step 2: Get selected user's columns for the table
-        const userPayload = { tableName: this.selectedTable || '', targetUserId: this.selectedUser };
-        this.geoService.getEffectiveSettingByTableName(userPayload).subscribe({
-          next: (userRes: any) => {
-            this.loadingColumns = false;
-            const userSettings = userRes?.data?.settings || [];
-            const userFields = userSettings.map((col: any) => col.field);
-            const adminFields = adminSettings.map((col: any) => col.field);
-
-
-            // Only show admin's columns, tick those the user already has
-            this.columns = adminSettings.map((col: any) => {
-              const isPrefilled = userFields.includes(col.field);
-              if (isPrefilled) {
-              }
-              return {
-                ...col,
-                selected: isPrefilled
-              };
-            });
-          },
-          error: (err: any) => {
-            this.loadingColumns = false;
-            this.utilityService.showError(err?.error?.message || 'Failed to load user columns.');
-          }
-        });
+    this.geoService.getEffectiveSettingByTableName(payload).subscribe({
+      next: (res: any) => {
+        this.loadingColumns = false;
+        const settings = res?.data?.settings || [];
+        this.columns = settings.map((column: any) => ({
+          ...column,
+          selected: column?.hide === false
+        }));
       },
       error: (err: any) => {
         this.loadingColumns = false;
-        this.utilityService.showError(err?.error?.message || 'Failed to load admin columns.');
+        this.utilityService.showError(err?.error?.message || 'Failed to load table columns.');
       }
     });
   }
 
-
-  onUserOrTableChanged() {
-
-    if (this.selectedUser && this.selectedTable) {
-      this.onTableChange();
-    } else {
-    }
+  private shouldUseInitialSettings(): boolean {
+    return !!(
+      this.initialValue?.settings?.length &&
+      this.initialValue?.tableName === this.selectedTable &&
+      String(this.initialValue?.roleId || this.initialValue?.Role?.id || '') === String(this.selectedRoleId || '')
+    );
   }
 
-
+  private applyInitialColumns() {
+    const settings = this.initialValue?.settings || [];
+    this.columns = settings.map((column: any) => ({
+      ...column,
+      selected: column?.hide === false
+    }));
+    this.columnsError = false;
+  }
 
   validateColumns() {
     this.columnsError = !this.hasSelectedColumns();
@@ -268,24 +328,30 @@ export class AccessManagementComponent implements OnInit {
   onSave() {
     this.columnsError = !this.hasSelectedColumns();
 
-    if (!this.selectedTable || !this.selectedUser || this.columnsError) {
+    if (!this.selectedTable || !this.selectedRoleId || this.columnsError) {
       this.utilityService.showWarn('Please fill all mandatory fields and select at least one column.');
       return;
     }
 
-    // Send the full column object for selected columns, matching the API structure
-    const selectedColumns = this.columns
-      .filter(col => col.selected)
-      .map(col => {
-        // Remove 'selected' property and keep all others
-        const { selected, ...rest } = col;
-        return rest;
-      });
+    const selectedFields = new Set(
+      this.columns
+        .filter(col => col.selected)
+        .map(col => col.field)
+    );
+
+    const settings = this.columns.map(col => {
+      const { selected, ...rest } = col;
+      return {
+        ...rest,
+        hide: !selectedFields.has(col.field)
+      };
+    });
 
     const payload = {
       tableName: this.selectedTable,
-      settings: selectedColumns,
-      targetUserId: this.selectedUser
+      clientId: this.commonFunctionService.getCurrentUserClientId(),
+      settings,
+      targetRoleId: this.selectedRoleId
     };
 
     this.loadingSave = true;
@@ -296,12 +362,10 @@ export class AccessManagementComponent implements OnInit {
 
         // Reset all fields after success
         this.selectedTable = null;
-        this.tableFilter = '';
         this.tableFilterTouched = false;
-
-        this.selectedUser = null;
-        this.userFilter = '';
-        this.userFilterTouched = false;
+        this.selectedRoleId = null;
+        this.roleFilterTouched = false;
+        this.tableDropdownOptions = [];
 
         this.columns = [];
         this.columnsError = false;
