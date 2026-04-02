@@ -16,7 +16,7 @@ export class SidebarNavigationRetryService {
 
     private readonly defaultMaxAttempts = 10;
     private readonly attemptTimeoutMs = 4000;
-    private readonly retryDelayMs = 300;
+    private readonly retryDelayMs = 2000;
 
     private latestRequestId = 0;
 
