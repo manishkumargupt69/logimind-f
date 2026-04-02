@@ -1,5 +1,5 @@
-import { Component, computed, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { Component, computed, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { IsActiveMatchOptions, NavigationEnd, NavigationExtras, Router } from '@angular/router';
 import { animate, AnimationEvent, state, style, transition, trigger } from '@angular/animations';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -7,12 +7,13 @@ import { TooltipModule } from 'primeng/tooltip';
 import { CommonModule } from '@angular/common';
 import { RippleModule } from 'primeng/ripple';
 import { LayoutService } from '@/layout/service/layout.service';
+import { SidebarNavigationRetryService } from '@/layout/service/sidebar-navigation-retry.service';
 import { DomHandler } from "primeng/dom";
 
 @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
     selector: '[app-menuitem]',
-    imports: [CommonModule, RouterModule, RippleModule, TooltipModule],
+    imports: [CommonModule, RippleModule, TooltipModule],
     template: `
         <ng-container>
             <a
@@ -37,24 +38,8 @@ import { DomHandler } from "primeng/dom";
                 *ngIf="item.routerLink && !item.items && item.visible !== false"
                 (click)="itemClick($event)"
                 (mouseenter)="onMouseEnter()"
-                [ngClass]="item.class + ' layout-menuitem-link'"
-                [routerLink]="item.routerLink"
-                routerLinkActive="active-route"
-                [routerLinkActiveOptions]="
-                    item.routerLinkActiveOptions || {
-                        paths: 'exact',
-                        queryParams: 'ignored',
-                        matrixParams: 'ignored',
-                        fragment: 'ignored'
-                    }
-                "
-                [fragment]="item.fragment"
-                [queryParamsHandling]="item.queryParamsHandling"
-                [preserveFragment]="item.preserveFragment"
-                [skipLocationChange]="item.skipLocationChange"
-                [replaceUrl]="item.replaceUrl"
-                [state]="item.state"
-                [queryParams]="item.queryParams"
+                [ngClass]="getRouterLinkClasses()"
+                [attr.href]="getRouterLinkHref()"
                 [attr.target]="item.target"
                 tabindex="0"
                 pRipple
@@ -105,6 +90,13 @@ import { DomHandler } from "primeng/dom";
     ]
 })
 export class AppMenuitem implements OnInit, OnDestroy {
+    private readonly defaultMatchOptions: IsActiveMatchOptions = {
+        paths: 'exact',
+        queryParams: 'ignored',
+        matrixParams: 'ignored',
+        fragment: 'ignored'
+    };
+
     @Input() item: any;
 
     @Input() index!: number;
@@ -152,7 +144,8 @@ export class AppMenuitem implements OnInit, OnDestroy {
 
     constructor(
         public layoutService: LayoutService,
-        public router: Router
+        public router: Router,
+        private readonly sidebarNavigationRetryService: SidebarNavigationRetryService
     ) {
         this.menuSourceSubscription = this.layoutService.menuSource$.subscribe((value) => {
             Promise.resolve(null).then(() => {
@@ -202,12 +195,7 @@ export class AppMenuitem implements OnInit, OnDestroy {
     }
 
     updateActiveStateFromRoute() {
-        let activeRoute = this.router.isActive(this.item.routerLink[0], {
-            paths: 'exact',
-            queryParams: 'ignored',
-            matrixParams: 'ignored',
-            fragment: 'ignored'
-        });
+        const activeRoute = this.isRouteActive();
 
         if (activeRoute) {
             this.layoutService.onMenuStateChange({
@@ -247,15 +235,13 @@ export class AppMenuitem implements OnInit, OnDestroy {
         }
     }
 
-    itemClick(event: MouseEvent) {
-        // Debug: print route info on every click
-        if (this.item.routerLink) {
-            console.log('Sidebar menu clicked:', this.item.label, 'routerLink:', this.item.routerLink);
-        } else if (this.item.url) {
-            console.log('Sidebar menu clicked:', this.item.label, 'url:', this.item.url);
-        } else {
-            console.log('Sidebar menu clicked:', this.item.label, 'no route or url');
+    async itemClick(event: MouseEvent) {
+        const shouldHandleRouterNavigation = !!this.item.routerLink && !this.item.items;
+
+        if (shouldHandleRouterNavigation) {
+            event.preventDefault();
         }
+
         // avoid processing disabled items
         if (this.item.disabled) {
             event.preventDefault();
@@ -307,6 +293,14 @@ export class AppMenuitem implements OnInit, OnDestroy {
         if (this.item.menuClick) {
             this.layoutService.onMenuToggle();
         }
+
+        if (shouldHandleRouterNavigation) {
+            await this.sidebarNavigationRetryService.navigate(
+                this.getRouterCommands(),
+                this.getNavigationExtras(),
+                { label: this.item.label }
+            );
+        }
     }
 
     onMouseEnter() {
@@ -327,5 +321,53 @@ export class AppMenuitem implements OnInit, OnDestroy {
         if (this.menuResetSubscription) {
             this.menuResetSubscription.unsubscribe();
         }
+    }
+
+    getRouterLinkHref(): string | null {
+        if (!this.item?.routerLink) {
+            return null;
+        }
+
+        return this.router.serializeUrl(
+            this.router.createUrlTree(this.getRouterCommands(), this.getUrlCreationOptions())
+        );
+    }
+
+    getRouterLinkClasses(): string {
+        return `${this.item.class || ''} layout-menuitem-link${this.isRouteActive() ? ' active-route' : ''}`;
+    }
+
+    isRouteActive(): boolean {
+        if (!this.item?.routerLink) {
+            return false;
+        }
+
+        const urlTree = this.router.createUrlTree(this.getRouterCommands(), this.getUrlCreationOptions());
+        return this.router.isActive(urlTree, this.item.routerLinkActiveOptions || this.defaultMatchOptions);
+    }
+
+    private getRouterCommands(): unknown[] {
+        return Array.isArray(this.item?.routerLink) ? this.item.routerLink : [this.item.routerLink];
+    }
+
+    private getNavigationExtras(): NavigationExtras {
+        return {
+            fragment: this.item.fragment,
+            queryParams: this.item.queryParams,
+            queryParamsHandling: this.item.queryParamsHandling,
+            preserveFragment: this.item.preserveFragment,
+            skipLocationChange: this.item.skipLocationChange,
+            replaceUrl: this.item.replaceUrl,
+            state: this.item.state
+        };
+    }
+
+    private getUrlCreationOptions(): NavigationExtras {
+        return {
+            fragment: this.item.fragment,
+            queryParams: this.item.queryParams,
+            queryParamsHandling: this.item.queryParamsHandling,
+            preserveFragment: this.item.preserveFragment
+        };
     }
 }
