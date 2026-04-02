@@ -47,10 +47,11 @@ export class SidebarNavigationRetryService {
         }
 
         const pageLabel = options.label || 'the selected page';
+        const errorMessage = this.buildErrorMessage(lastError, pageLabel, maxAttempts);
         this.messageService.add({
             severity: 'error',
-            summary: 'Page load failed',
-            detail: `Unable to open ${pageLabel} after ${maxAttempts} attempts. Please try again.`
+            summary: errorMessage.summary,
+            detail: errorMessage.detail
         });
 
         console.error('Sidebar navigation failed after retries:', {
@@ -61,6 +62,29 @@ export class SidebarNavigationRetryService {
         });
 
         return false;
+    }
+
+    private buildErrorMessage(lastError: unknown, pageLabel: string, maxAttempts: number): { summary: string; detail: string } {
+        const message = this.getErrorText(lastError);
+
+        if (this.isNotFoundError(message)) {
+            return {
+                summary: 'Page not found',
+                detail: `${pageLabel} could not be opened because the page or route was not found after ${maxAttempts} attempts.`
+            };
+        }
+
+        if (this.isNetworkError(message)) {
+            return {
+                summary: 'Network error',
+                detail: `${pageLabel} could not be loaded because of a network or lazy-load download issue after ${maxAttempts} attempts. Please check your connection and try again.`
+            };
+        }
+
+        return {
+            summary: 'Page load failed',
+            detail: `Unable to open ${pageLabel} after ${maxAttempts} attempts. Please try again.`
+        };
     }
 
     private navigateOnce(commands: readonly unknown[], extras: NavigationExtras): Promise<boolean> {
@@ -76,5 +100,44 @@ export class SidebarNavigationRetryService {
         return new Promise((resolve) => {
             setTimeout(resolve, ms);
         });
+    }
+
+    private getErrorText(error: unknown): string {
+        if (typeof error === 'string') {
+            return error.toLowerCase();
+        }
+
+        if (error instanceof Error) {
+            return error.message.toLowerCase();
+        }
+
+        return '';
+    }
+
+    private isNetworkError(message: string): boolean {
+        const networkIndicators = [
+            'loading chunk',
+            'failed to fetch dynamically imported module',
+            'fetch',
+            'networkerror',
+            'network error',
+            'timeout',
+            'err_internet_disconnected',
+            'err_network_changed',
+            'err_connection_reset',
+            'chunkloaderror'
+        ];
+
+        return networkIndicators.some((indicator) => message.includes(indicator));
+    }
+
+    private isNotFoundError(message: string): boolean {
+        const notFoundIndicators = [
+            'cannot match any routes',
+            'not found',
+            '404'
+        ];
+
+        return notFoundIndicators.some((indicator) => message.includes(indicator));
     }
 }
