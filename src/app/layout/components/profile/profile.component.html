@@ -10,6 +10,7 @@
         <img
           class="profile-pic"
           [src]="imagePreview || '/images/default-image.png'"
+          (error)="onProfileImageError()"
           alt="Profile Picture"
         />
         <input
