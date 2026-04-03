@@ -5,7 +5,6 @@ import { MessageService } from 'primeng/api';
 interface SidebarNavigationRetryOptions {
     label?: string;
     maxAttempts?: number;
-    recoveryUrl?: string | null;
 }
 
 @Injectable({
@@ -17,27 +16,13 @@ export class SidebarNavigationRetryService {
 
     private readonly defaultMaxAttempts = 10;
     private readonly attemptTimeoutMs = 4000;
-    private readonly retryDelayMs = 4000;
-    private readonly onlineRetryDelayMs = 500;
-    private readonly recoveryStorageKey = 'sidebar-lazy-route-recovery';
-    private readonly maxAutoReloadsPerRoute = 1;
-    private readonly recoveryWindowMs = 60_000;
+    private readonly retryDelayMs = 2000;
 
     private latestRequestId = 0;
-
-    constructor() {
-        this.clearStaleRecoveryState();
-    }
 
     async navigate(commands: readonly unknown[], extras: NavigationExtras = {}, options: SidebarNavigationRetryOptions = {}): Promise<boolean> {
         const requestId = ++this.latestRequestId;
         const maxAttempts = options.maxAttempts ?? this.defaultMaxAttempts;
-        const targetUrl = this.getTargetUrl(commands, extras, options.recoveryUrl ?? null);
-
-        if (this.isCurrentUrl(targetUrl)) {
-            return true;
-        }
-
         let lastError: unknown = null;
 
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -47,31 +32,21 @@ export class SidebarNavigationRetryService {
 
             try {
                 const didNavigate = await this.navigateOnce(commands, extras);
-                if (didNavigate || this.isCurrentUrl(targetUrl)) {
+                if (didNavigate) {
                     return true;
                 }
 
-                lastError = new Error('Navigation returned false before route activation.');
+                lastError = new Error('Navigation returned false.');
             } catch (error) {
                 lastError = error;
-
-                if (this.isCurrentUrl(targetUrl)) {
-                    return true;
-                }
             }
 
             if (attempt < maxAttempts) {
-                await this.waitBeforeRetry(lastError, requestId);
+                await this.delay(this.retryDelayMs);
             }
         }
 
         const pageLabel = options.label || 'the selected page';
-        const errorText = this.getErrorText(lastError);
-
-        if (this.tryRecoverWithReload(targetUrl, pageLabel, errorText)) {
-            return false;
-        }
-
         const errorMessage = this.buildErrorMessage(lastError, pageLabel, maxAttempts);
         this.messageService.add({
             severity: 'error',
@@ -127,24 +102,6 @@ export class SidebarNavigationRetryService {
         });
     }
 
-    private async waitBeforeRetry(lastError: unknown, requestId: number): Promise<void> {
-        const errorText = this.getErrorText(lastError);
-
-        if (this.isNetworkError(errorText) && typeof navigator !== 'undefined' && !navigator.onLine) {
-            const reconnected = await Promise.race([
-                this.waitForOnline(requestId),
-                this.delay(this.retryDelayMs).then(() => false)
-            ]);
-
-            if (reconnected) {
-                await this.delay(this.onlineRetryDelayMs);
-            }
-            return;
-        }
-
-        await this.delay(this.onlineRetryDelayMs);
-    }
-
     private getErrorText(error: unknown): string {
         if (typeof error === 'string') {
             return error.toLowerCase();
@@ -174,17 +131,6 @@ export class SidebarNavigationRetryService {
         return networkIndicators.some((indicator) => message.includes(indicator));
     }
 
-    private isLazyLoadRecoveryCandidate(message: string): boolean {
-        const recoveryIndicators = [
-            'loading chunk',
-            'failed to fetch dynamically imported module',
-            'chunkloaderror',
-            'timeout'
-        ];
-
-        return recoveryIndicators.some((indicator) => message.includes(indicator));
-    }
-
     private isNotFoundError(message: string): boolean {
         const notFoundIndicators = [
             'cannot match any routes',
@@ -193,248 +139,5 @@ export class SidebarNavigationRetryService {
         ];
 
         return notFoundIndicators.some((indicator) => message.includes(indicator));
-    }
-
-    private getTargetUrl(commands: readonly unknown[], extras: NavigationExtras, recoveryUrl: string | null): string {
-        const normalizedRecoveryUrl = this.normalizeTargetUrl(recoveryUrl ?? '');
-        if (normalizedRecoveryUrl !== '/') {
-            return normalizedRecoveryUrl;
-        }
-
-        const commandPath = this.extractPathFromCommands(commands);
-        if (commandPath) {
-            return this.applyNavigationExtras(commandPath, extras);
-        }
-
-        const urlTree = this.router.createUrlTree([...commands], {
-            fragment: extras.fragment,
-            queryParams: extras.queryParams,
-            queryParamsHandling: extras.queryParamsHandling,
-            preserveFragment: extras.preserveFragment
-        });
-
-        return this.normalizeTargetUrl(this.router.serializeUrl(urlTree));
-    }
-
-    private extractPathFromCommands(commands: readonly unknown[]): string | null {
-        for (const command of commands) {
-            if (typeof command === 'string') {
-                const trimmedCommand = command.trim();
-                if (!trimmedCommand) {
-                    continue;
-                }
-
-                if (/^https?:\/\//i.test(trimmedCommand)) {
-                    return trimmedCommand;
-                }
-
-                return this.normalizeTargetUrl(trimmedCommand);
-            }
-
-            if (typeof command === 'number') {
-                return this.normalizeTargetUrl(String(command));
-            }
-        }
-
-        return null;
-    }
-
-    private applyNavigationExtras(path: string, extras: NavigationExtras): string {
-        const normalizedPath = this.normalizeTargetUrl(path);
-        const queryString = this.toQueryString(extras.queryParams);
-        const fragment = extras.fragment ? `#${encodeURIComponent(extras.fragment)}` : '';
-
-        return `${normalizedPath}${queryString}${fragment}`;
-    }
-
-    private toQueryString(queryParams: NavigationExtras['queryParams']): string {
-        if (!queryParams) {
-            return '';
-        }
-
-        const searchParams = new URLSearchParams();
-
-        Object.entries(queryParams).forEach(([key, value]) => {
-            if (value === null || value === undefined) {
-                return;
-            }
-
-            if (Array.isArray(value)) {
-                value.forEach((item) => {
-                    if (item !== null && item !== undefined) {
-                        searchParams.append(key, String(item));
-                    }
-                });
-                return;
-            }
-
-            searchParams.set(key, String(value));
-        });
-
-        const serialized = searchParams.toString();
-        return serialized ? `?${serialized}` : '';
-    }
-
-    private async waitForOnline(requestId: number): Promise<boolean> {
-        if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-            return false;
-        }
-
-        if (navigator.onLine) {
-            return true;
-        }
-
-        return new Promise<boolean>((resolve) => {
-            const handleOnline = () => {
-                cleanup();
-                resolve(true);
-            };
-
-            const cleanup = () => {
-                window.removeEventListener('online', handleOnline);
-            };
-
-            window.addEventListener('online', handleOnline, { once: true });
-
-            if (requestId !== this.latestRequestId) {
-                cleanup();
-                resolve(false);
-            }
-        });
-    }
-
-    private tryRecoverWithReload(targetUrl: string, pageLabel: string, errorText: string): boolean {
-        if (!this.isLazyLoadRecoveryCandidate(errorText)) {
-            return false;
-        }
-
-        const currentState = this.getRecoveryState();
-        const now = Date.now();
-        const isSameRecentRoute = currentState?.targetUrl === targetUrl && now - currentState.timestamp < this.recoveryWindowMs;
-        const nextCount = isSameRecentRoute ? currentState!.count + 1 : 1;
-
-        if (nextCount > this.maxAutoReloadsPerRoute) {
-            return false;
-        }
-
-        this.setRecoveryState({
-            targetUrl,
-            timestamp: now,
-            count: nextCount
-        });
-
-        if (typeof navigator !== 'undefined' && !navigator.onLine) {
-            this.messageService.add({
-                severity: 'warn',
-                summary: 'Waiting for network',
-                detail: `${pageLabel} will reopen automatically when the connection is restored.`
-            });
-
-            if (typeof window !== 'undefined') {
-                window.addEventListener('online', () => this.reloadToTarget(targetUrl), { once: true });
-            }
-
-            return true;
-        }
-
-        this.messageService.add({
-            severity: 'info',
-            summary: 'Recovering page',
-            detail: `${pageLabel} is being reopened to recover the interrupted lazy load.`
-        });
-
-        this.reloadToTarget(targetUrl);
-        return true;
-    }
-
-    private reloadToTarget(targetUrl: string): void {
-        if (typeof window === 'undefined') {
-            return;
-        }
-
-        setTimeout(() => {
-            window.location.assign(this.toAbsoluteBrowserUrl(targetUrl));
-        }, 150);
-    }
-
-    private isCurrentUrl(targetUrl: string): boolean {
-        if (typeof window === 'undefined') {
-            return false;
-        }
-
-        return this.normalizeComparableUrl(window.location.pathname + window.location.search + window.location.hash) === this.normalizeComparableUrl(targetUrl);
-    }
-
-    private clearStaleRecoveryState(): void {
-        if (typeof window === 'undefined') {
-            return;
-        }
-
-        const state = this.getRecoveryState();
-        if (!state) {
-            return;
-        }
-
-        const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-        const isExpired = Date.now() - state.timestamp > this.recoveryWindowMs;
-        const isRecoveredTarget = currentUrl === state.targetUrl;
-
-        if (isExpired || isRecoveredTarget) {
-            sessionStorage.removeItem(this.recoveryStorageKey);
-        }
-    }
-
-    private getRecoveryState(): { targetUrl: string; timestamp: number; count: number } | null {
-        if (typeof sessionStorage === 'undefined') {
-            return null;
-        }
-
-        const rawState = sessionStorage.getItem(this.recoveryStorageKey);
-        if (!rawState) {
-            return null;
-        }
-
-        try {
-            return JSON.parse(rawState) as { targetUrl: string; timestamp: number; count: number };
-        } catch {
-            sessionStorage.removeItem(this.recoveryStorageKey);
-            return null;
-        }
-    }
-
-    private setRecoveryState(state: { targetUrl: string; timestamp: number; count: number }): void {
-        if (typeof sessionStorage === 'undefined') {
-            return;
-        }
-
-        sessionStorage.setItem(this.recoveryStorageKey, JSON.stringify(state));
-    }
-
-    private normalizeTargetUrl(targetUrl: string): string {
-        if (!targetUrl) {
-            return '/';
-        }
-
-        if (/^https?:\/\//i.test(targetUrl)) {
-            return targetUrl;
-        }
-
-        return targetUrl.startsWith('/') ? targetUrl : `/${targetUrl}`;
-    }
-
-    private normalizeComparableUrl(targetUrl: string): string {
-        const normalizedTargetUrl = this.normalizeTargetUrl(targetUrl);
-
-        if (/^https?:\/\//i.test(normalizedTargetUrl)) {
-            const parsedUrl = new URL(normalizedTargetUrl);
-            return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}` || '/';
-        }
-
-        return normalizedTargetUrl;
-    }
-
-    private toAbsoluteBrowserUrl(targetUrl: string): string {
-        const normalizedTargetUrl = this.normalizeTargetUrl(targetUrl);
-        return new URL(normalizedTargetUrl, window.location.origin).toString();
     }
 }

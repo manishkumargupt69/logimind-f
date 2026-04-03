@@ -298,10 +298,7 @@ export class AppMenuitem implements OnInit, OnDestroy {
             await this.sidebarNavigationRetryService.navigate(
                 this.getRouterCommands(),
                 this.getNavigationExtras(),
-                {
-                    label: this.item.label,
-                    recoveryUrl: this.getRouterLinkHref()
-                }
+                { label: this.item.label }
             );
         }
     }
