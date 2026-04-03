@@ -19,14 +19,14 @@ import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { DropdownModule } from 'primeng/dropdown';
 
-import { TrackingFacade } from '@/pages/tracking/tracking.facade';
+import { TrackingFacade } from '@/pages/gps-data/tracking/tracking.facade';
 import {
   ActivityRangePreset,
   ActivityTab,
   Vehicle,
   VehicleActivityDetails,
   VehicleActivityItem
-} from '@/pages/tracking/tracking.model';
+} from '@/pages/gps-data/tracking/tracking.model';
 
 interface RangePresetOption {
   label: string;

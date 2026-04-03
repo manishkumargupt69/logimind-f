@@ -14,7 +14,7 @@ import { MenuItem } from 'primeng/api';
 import {
   Vehicle, VehicleAlert,
   GPS_STATUS_COLORS
-} from '@/pages/tracking/tracking.model';
+} from '@/pages/gps-data/tracking/tracking.model';
 
 @Component({
   selector: 'app-vehicle-card',
