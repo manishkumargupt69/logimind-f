@@ -33,11 +33,6 @@ export class SidebarNavigationRetryService {
         const requestId = ++this.latestRequestId;
         const maxAttempts = options.maxAttempts ?? this.defaultMaxAttempts;
         const targetUrl = this.getTargetUrl(commands, extras, options.recoveryUrl ?? null);
-
-        if (this.isCurrentUrl(targetUrl)) {
-            return true;
-        }
-
         let lastError: unknown = null;
 
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -47,17 +42,13 @@ export class SidebarNavigationRetryService {
 
             try {
                 const didNavigate = await this.navigateOnce(commands, extras);
-                if (didNavigate || this.isCurrentUrl(targetUrl)) {
+                if (didNavigate) {
                     return true;
                 }
 
-                lastError = new Error('Navigation returned false before route activation.');
+                lastError = new Error('Navigation returned false.');
             } catch (error) {
                 lastError = error;
-
-                if (this.isCurrentUrl(targetUrl)) {
-                    return true;
-                }
             }
 
             if (attempt < maxAttempts) {
@@ -357,14 +348,6 @@ export class SidebarNavigationRetryService {
         }, 150);
     }
 
-    private isCurrentUrl(targetUrl: string): boolean {
-        if (typeof window === 'undefined') {
-            return false;
-        }
-
-        return this.normalizeComparableUrl(window.location.pathname + window.location.search + window.location.hash) === this.normalizeComparableUrl(targetUrl);
-    }
-
     private clearStaleRecoveryState(): void {
         if (typeof window === 'undefined') {
             return;
@@ -420,17 +403,6 @@ export class SidebarNavigationRetryService {
         }
 
         return targetUrl.startsWith('/') ? targetUrl : `/${targetUrl}`;
-    }
-
-    private normalizeComparableUrl(targetUrl: string): string {
-        const normalizedTargetUrl = this.normalizeTargetUrl(targetUrl);
-
-        if (/^https?:\/\//i.test(normalizedTargetUrl)) {
-            const parsedUrl = new URL(normalizedTargetUrl);
-            return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}` || '/';
-        }
-
-        return normalizedTargetUrl;
     }
 
     private toAbsoluteBrowserUrl(targetUrl: string): string {
