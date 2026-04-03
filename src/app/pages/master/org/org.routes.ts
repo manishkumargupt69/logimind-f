@@ -24,6 +24,7 @@ import { WorkEngineLogComponent } from "./work-engine-log/work-engine-log.compon
 import { TripsheetComponent } from "./tripsheet/tripsheet.component";
 import { TripsheetFormComponent } from "./tripsheet/tripsheet-form/tripsheet-form.component";
 import {TripExecutionComponent} from "./trip-execution/trip-execution.component";
+import { UserFormComponent } from "./user/user-form/user-form.component";
 
 
 
@@ -36,7 +37,7 @@ export const ORG_ROUTES: Routes = [
     {
         path: 'user/user-form',
         data: { breadcrumb: 'User Master Form' },
-        component: MasterFormComponent,
+        component: UserFormComponent,
         canActivate: [FormAccessGuard]
     },
     {

@@ -147,6 +147,18 @@ export class AuthService {
     });
   }
 
+  getActiveSessions() {
+    return this.apiClient.get<any>(LOGOUT_ENDPOINTS.ACTIVE_SESSIONS);
+  }
+
+  logoutSession(id: string) {
+    return this.apiClient.post<any>(`${LOGOUT_ENDPOINTS.LOGOUT_SESSION}/${id}`, {});
+  }
+
+  logoutAllSessions() {
+    return this.apiClient.post<any>(LOGOUT_ENDPOINTS.LOGOUT_ALL_SESSIONS, {});
+  }
+
   resetPassword(data: any) {
     return this.apiClient.post(LOGIN_ENDPOINTS['NEW_PASSWORD'], data);
   }

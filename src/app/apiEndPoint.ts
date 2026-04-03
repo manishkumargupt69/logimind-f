@@ -14,7 +14,10 @@ export const LOGIN_ENDPOINTS = {
 }
 
 export const LOGOUT_ENDPOINTS = {
-    LOGOUT: `auth/logout`
+    LOGOUT: `auth/logout`,
+    ACTIVE_SESSIONS: `auth/active-sessions`,
+    LOGOUT_SESSION: `auth/logout-session`,
+    LOGOUT_ALL_SESSIONS: `auth/logout-all-sessions`
 }
 
 export const REGION_ENDPOINTS = {

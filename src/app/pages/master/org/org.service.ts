@@ -52,6 +52,12 @@ export class OrgService {
     );
   }
 
+  detailUser(id: string, payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrls.api}${USER_ENDPOINTS['GET_DETAIL']}/${id}`, payload
+    );
+  }
+
   // role api 
   getRole(payload?: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload);
