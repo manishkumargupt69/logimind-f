@@ -398,6 +398,7 @@ export class AppTopbar {
     currentTime: string = '';
     currentDate: string = '';
     private timerId!: number;
+    private hasTriedProfileImageRefresh = false;
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -457,6 +458,7 @@ export class AppTopbar {
     ) {
         this.commonService.profileImage$.subscribe((url) => {
             this.profileImageUrl = url;
+            this.hasTriedProfileImageRefresh = false;
         });
     }
 
@@ -670,7 +672,17 @@ export class AppTopbar {
         return this.commonService.getProfileImage();
     }
     onProfileImageError() {
-        this.profileImageUrl = this.defaultProfileImage;
+        if (this.hasTriedProfileImageRefresh) {
+            this.profileImageUrl = this.defaultProfileImage;
+            return;
+        }
+
+        this.hasTriedProfileImageRefresh = true;
+        this.auth.refreshProfileImageSignedUrl().subscribe((signedUrl) => {
+            if (!signedUrl) {
+                this.profileImageUrl = this.defaultProfileImage;
+            }
+        });
     }
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
