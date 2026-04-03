@@ -161,8 +161,9 @@ export class ProcessLevelFormComponent implements OnInit, OnDestroy {
       remark: data.remark,
     }, { emitEvent: false });
 
+    this.isPopulating = false;
     this.selectedModuleId = data.moduleId;
-    this.loadAndPatchDependentDropdowns(data);
+    // this.loadAndPatchDependentDropdowns(data);
   }
 
   private loadAndPatchDependentDropdowns(data: any): void {
