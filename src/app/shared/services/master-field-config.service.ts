@@ -6810,6 +6810,36 @@ export class MasterFieldConfigService {
           group: 'group.basicInformation',
           fields: [
             {
+              name: 'autoCodeGenerated',
+              label: 'label.autoCodeGenerated',
+              colClass: 'col-span-1',
+              defaultValue: true,
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: true
+              }
+            },
+            {
+              name: 'code',
+              label: 'label.code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Code is required',
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. CODE-101',
+              specialCase: '-',
+              showWhen: { field: 'autoCodeGenerated', value: false }
+            },
+            {
               name: 'name',
               label: 'label.name',
               colClass: 'col-span-3',
@@ -8584,6 +8614,36 @@ export class MasterFieldConfigService {
         {
           group: 'group.basicInformation',
           fields: [
+            {
+              name: 'autoCodeGenerated',
+              label: 'label.autoCodeGenerated',
+              colClass: 'col-span-1',
+              defaultValue: true,
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: true
+              }
+            },
+            {
+              name: 'code',
+              label: 'label.code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Code is required',
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. CODE-101',
+              specialCase: '-',
+              showWhen: { field: 'autoCodeGenerated', value: false }
+            },
             {
               name: 'name',
               label: 'label.name',
@@ -10921,6 +10981,36 @@ export class MasterFieldConfigService {
         {
           group: 'group.basicInformation',
           fields: [
+            {
+              name: 'autoCodeGenerated',
+              label: 'label.autoCodeGenerated',
+              colClass: 'col-span-1',
+              defaultValue: true,
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: true
+              }
+            },
+            {
+              name: 'code',
+              label: 'label.code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Code is required',
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. CODE-101',
+              specialCase: '-',
+              showWhen: { field: 'autoCodeGenerated', value: false }
+            },
             {
               name: 'name',
               label: 'label.name',
@@ -16160,6 +16250,36 @@ export class MasterFieldConfigService {
         {
           group: 'group.basicInformation',
           fields: [
+            {
+              name: 'autoCodeGenerated',
+              label: 'label.autoCodeGenerated',
+              colClass: 'col-span-1',
+              defaultValue: true,
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: true
+              }
+            },
+            {
+              name: 'employeeCode',
+              label: 'label.code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Code is required',
+                }
+              },
+              transformType: 'uppercaseWithNumbers',
+              placeholder: 'e.g. CODE-101',
+              specialCase: '-',
+              showWhen: { field: 'autoCodeGenerated', value: false }
+            },
             {
               name: 'firstName',
               label: 'label.firstName',
