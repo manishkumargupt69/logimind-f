@@ -8,6 +8,7 @@ import { NgClass, NgIf, NgFor } from '@angular/common';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from 'src/environment/environment';
 import { AuthFacade } from '../auth.facade';
+import { hardNavigateTo } from '@/core/version/version-sync';
 
 @Component({
   selector: 'app-login',
@@ -315,16 +316,16 @@ export class Login implements OnDestroy {
     }, 100);
   }
 
-  private handleLoginSuccess(res: any) {
+  private async handleLoginSuccess(res: any) {
     if (res?.data) {
       sessionStorage.setItem('userData', JSON.stringify(res.data));
     }
-    this.authService.saveLoginInfo(res?.data);
+    await this.authService.saveLoginInfo(res?.data);
     // Check if vendor
     if (this.authService.isVendor()) {
-      this.router.navigate(['/dashboards/vendor-dashboard']);
+      hardNavigateTo('/dashboards/vendor-dashboard');
     } else {
-      this.router.navigate(['/dashboards']);
+      hardNavigateTo('/dashboards');
     }
   }
 
@@ -349,12 +350,12 @@ export class Login implements OnDestroy {
     };
 
     this.authFacade.login(loginData).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          this.handleLoginSuccess(res);
+          await this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
@@ -423,10 +424,10 @@ export class Login implements OnDestroy {
       };
 
       this.authFacade.login(verifyData).subscribe({
-        next: (res) => {
+        next: async (res) => {
           this.isLoading = false;
           if (res.status === "success") {
-            this.handleLoginSuccess(res);
+            await this.handleLoginSuccess(res);
 
           }
         },
@@ -460,12 +461,12 @@ export class Login implements OnDestroy {
     };
 
     this.authFacade.login(mpinData).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          this.handleLoginSuccess(res);
+          await this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
@@ -512,3 +513,4 @@ export class Login implements OnDestroy {
     this.clearOtpTimer();
   }
 }
+
