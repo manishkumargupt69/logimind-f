@@ -10,6 +10,7 @@ import { SessionFacade } from '@/core/session/session.facade';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { Observable, of } from 'rxjs';
 import { map, tap, catchError } from 'rxjs/operators';
+import { hardNavigateTo } from '@/core/version/version-sync';
 
 @Injectable({
   providedIn: 'root'
@@ -161,12 +162,12 @@ export class AuthService {
     }).subscribe({
       next: () => {
         this.removeToken();
-        this.router.navigate(['auth/login']);
+        hardNavigateTo('/auth/login');
       },
       error: (err) => {
         console.error('Logout failed:', err);
         this.removeToken(); // Even if API fails, still remove token
-        this.router.navigate(['auth/login']);
+        hardNavigateTo('/auth/login');
       }
     });
   }
@@ -253,3 +254,4 @@ export class AuthService {
     return loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
   }
 }
+
