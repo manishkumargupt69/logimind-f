@@ -20,11 +20,12 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
 
 @Component({
     selector: '[app-topbar]',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe,UiLabelPipe, TooltipModule],
+    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, UiLabelPipe, TooltipModule, ActiveSessionsComponent],
     template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
             <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
                 <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
@@ -266,6 +267,19 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
                                                 </div>
                                             </div>
                                         </div>
+                                    </p-overlayPanel>
+                                </li>
+
+                                <!-- Active Sessions -->
+                                <li>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="sessionsOverlay.toggle($event)">
+                                        <i class="pi pi-desktop mr-2"></i>
+                                        <span>{{ 'navbar.activeSessions' | uiLabel: 'Active Sessions' }}</span>
+                                        <span class="ml-auto">{{ 'common.manage' | uiLabel: 'Manage' }}</span>
+                                    </button>
+
+                                    <p-overlayPanel #sessionsOverlay appendTo="body" [style]="{ minWidth: '360px', maxWidth: '420px' }" (onShow)="activeSessionsComponent.loadSessions(true)">
+                                        <app-active-sessions #activeSessionsComponent (closePanel)="sessionsOverlay.hide()"></app-active-sessions>
                                     </p-overlayPanel>
                                 </li>
 

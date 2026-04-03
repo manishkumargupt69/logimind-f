@@ -35,6 +35,10 @@ export class PartyService {
     );
   }
 
+  detailCustomer(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+
   // vendor api 
   getVendor(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${VENDOR_ENDPOINTS['GET_ALL']}`, payload);
@@ -58,6 +62,10 @@ export class PartyService {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${VENDOR_ENDPOINTS['ADD']}`, data
     );
+  }
+
+  detailVendor(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${VENDOR_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
   //  contract customer 
@@ -194,6 +202,10 @@ export class PartyService {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['ADD']}`, data
     );
+  }
+
+  detailDriver(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
   // vendor  api 

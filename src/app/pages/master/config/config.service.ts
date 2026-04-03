@@ -422,6 +422,10 @@ export class ConfigService {
     );
   }
 
+  detailEmployee(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+
   //  Carrier API
   getCarrier(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${CARRIER_ENDPOINTS['GET_ALL']}`, payload);

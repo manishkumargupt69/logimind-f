@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { ImageToTextComponent } from './image-to-text/image-to-text.component';
-import { AiApiLogComponent } from './ai-api-log/ai-api-log.component';
 
 export const UTILITY_ROUTES: Routes = [
   {
@@ -13,13 +11,16 @@ export const UTILITY_ROUTES: Routes = [
       },
       {
         path: 'image-to-text',
-        component: ImageToTextComponent
+        loadComponent: () => import('./image-to-text/image-to-text.component').then((m) => m.ImageToTextComponent)
       },
       {
         path: 'aiApiLog',
-        component: AiApiLogComponent
+        loadComponent: () => import('./ai-api-log/ai-api-log.component').then((m) => m.AiApiLogComponent)
       },
-      
+      {
+        path: 'api-docs',
+        loadComponent: () => import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent)
+      }
     ]
   }
 ];
