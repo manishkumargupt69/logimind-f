@@ -193,7 +193,7 @@ export class SidebarNavigationRetryService {
             preserveFragment: extras.preserveFragment
         });
 
-        return this.router.serializeUrl(urlTree);
+        return this.normalizeTargetUrl(this.router.serializeUrl(urlTree));
     }
 
     private async waitForOnline(requestId: number): Promise<boolean> {
@@ -274,7 +274,7 @@ export class SidebarNavigationRetryService {
         }
 
         setTimeout(() => {
-            window.location.assign(targetUrl);
+            window.location.assign(this.toAbsoluteBrowserUrl(targetUrl));
         }, 150);
     }
 
@@ -321,5 +321,22 @@ export class SidebarNavigationRetryService {
         }
 
         sessionStorage.setItem(this.recoveryStorageKey, JSON.stringify(state));
+    }
+
+    private normalizeTargetUrl(targetUrl: string): string {
+        if (!targetUrl) {
+            return '/';
+        }
+
+        if (/^https?:\/\//i.test(targetUrl)) {
+            return targetUrl;
+        }
+
+        return targetUrl.startsWith('/') ? targetUrl : `/${targetUrl}`;
+    }
+
+    private toAbsoluteBrowserUrl(targetUrl: string): string {
+        const normalizedTargetUrl = this.normalizeTargetUrl(targetUrl);
+        return new URL(normalizedTargetUrl, window.location.origin).toString();
     }
 }
