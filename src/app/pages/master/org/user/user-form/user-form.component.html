@@ -1,0 +1,320 @@
+<form *ngIf="userForm" [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form" autocomplete="off">
+  <div class="card w-full mt-1.5 p-8 user-form__card">
+    <div class="grid grid-cols-12 gap-4">
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="userType" class="form-label">
+          {{ 'label.userType' | uiLabel: 'User Type' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="userType" formControlName="userType" [options]="userTypeOptions" optionLabel="label"
+          optionValue="value" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectUserType' | uiLabel: 'Select user type'" (onChange)="onUserTypeChange()"
+          [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('userType', 'required')" class="form-error">
+          {{ 'errorMessages.userTypeRequired' | uiLabel: 'Please select a user type.' }}
+        </div>
+      </div>
+
+      <div *ngIf="selectedUserType === 'VENDOR'" class="form-field col-span-12 md:col-span-3">
+        <label for="vendorId" class="form-label">
+          {{ 'label.vendor' | uiLabel: 'Vendor' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="vendorId" formControlName="vendorId" [options]="vendorOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectVendor' | uiLabel: 'Select vendor'" (onFilter)="onVendorTypeahead($event)"
+          (onChange)="onPartySelectionChange('vendorId')" [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('vendorId', 'required')" class="form-error">
+          {{ 'errorMessages.vendorRequired' | uiLabel: 'Please select a vendor.' }}
+        </div>
+      </div>
+
+      <div *ngIf="selectedUserType === 'EMPLOYEE'" class="form-field col-span-12 md:col-span-3">
+        <label for="employeeId" class="form-label">
+          {{ 'label.employee' | uiLabel: 'Employee' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="employeeId" formControlName="employeeId" [options]="employeeOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectEmployee' | uiLabel: 'Select employee'"
+          (onFilter)="onEmployeeTypeahead($event)" (onChange)="onPartySelectionChange('employeeId')"
+          [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('employeeId', 'required')" class="form-error">
+          {{ 'errorMessages.employeeRequired' | uiLabel: 'Please select an employee.' }}
+        </div>
+      </div>
+
+      <div *ngIf="selectedUserType === 'DRIVER'" class="form-field col-span-12 md:col-span-3">
+        <label for="driverId" class="form-label">
+          {{ 'label.driver' | uiLabel: 'Driver' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="driverId" formControlName="driverId" [options]="driverOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectDriver' | uiLabel: 'Select driver'" (onFilter)="onDriverTypeahead($event)"
+          (onChange)="onPartySelectionChange('driverId')" [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('driverId', 'required')" class="form-error">
+          {{ 'errorMessages.driverRequired' | uiLabel: 'Please select a driver.' }}
+        </div>
+      </div>
+
+      <div *ngIf="selectedUserType === 'CUSTOMER'" class="form-field col-span-12 md:col-span-3">
+        <label for="customerId" class="form-label">
+          {{ 'label.customer' | uiLabel: 'Customer' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="customerId" formControlName="customerId" [options]="customerOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select customer'"
+          (onFilter)="onCustomerTypeahead($event)" (onChange)="onPartySelectionChange('customerId')"
+          [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('customerId', 'required')" class="form-error">
+          {{ 'errorMessages.customerRequired' | uiLabel: 'Please select a customer.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="name" class="form-label">
+          {{ 'label.name' | uiLabel: 'Name' }} <span class="text-red-500">*</span>
+        </label>
+        <input id="name" pInputText formControlName="name" [readonly]="isReadOnly" class="w-full"
+          [placeholder]="'placeholder.enterName' | uiLabel: 'Enter name'" />
+        <div *ngIf="hasError('name')" class="form-error">
+          {{ 'errorMessages.userNameRequired' | uiLabel: 'User name is required and must contain only letters and
+          spaces.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="mobile" class="form-label">
+          {{ 'label.mobile' | uiLabel: 'Mobile' }} <span class="text-red-500">*</span>
+        </label>
+        <input id="mobile" pInputText formControlName="mobile" maxlength="10" [readonly]="isReadOnly" class="w-full"
+          [placeholder]="'placeholder.enterMobile' | uiLabel: 'Enter mobile number'" />
+        <div *ngIf="hasError('mobile')" class="form-error">
+          {{ 'errorMessages.mobileRequired' | uiLabel: 'Enter a valid 10-digit mobile number.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="email" class="form-label">
+          {{ 'label.email' | uiLabel: 'Email' }} <span class="text-red-500">*</span>
+        </label>
+        <input id="email" pInputText formControlName="email" [readonly]="isReadOnly" class="w-full" autocomplete="off"
+          name="masterUserEmail" [placeholder]="'placeholder.enterEmail' | uiLabel: 'Enter email'" />
+        <div *ngIf="hasError('email')" class="form-error">
+          {{ 'errorMessages.emailRequired' | uiLabel: 'Enter a valid email address.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3 user-form__user-id-field">
+        <label for="userId" class="form-label">
+          {{ 'label.userId' | uiLabel: 'User Id' }} <span class="text-red-500">*</span>
+        </label>
+        <input id="userId" pInputText formControlName="userId" class="w-full" autocomplete="off" name="masterUserId"
+          [readonly]="isReadOnly || userIdMode !== 'custom'" (focus)="onUserIdFocus()" (blur)="verifyCustomUserId()"
+          [placeholder]="'placeholder.userId' | uiLabel: 'Select or enter user ID'" />
+        <div class="user-form__user-id-helper" *ngIf="userIdSuggestionVisible && !isReadOnly">
+          <div class="user-form__user-id-header">
+            <span>{{ 'label.userIdSuggestions' | uiLabel: 'Suggested User IDs' }}</span>
+            <small *ngIf="verifyingUserId">{{ 'label.verifying' | uiLabel: 'Checking availability...' }}</small>
+          </div>
+          <div class="user-form__user-id-options">
+            <button *ngFor="let suggestion of userIdSuggestions" pButton type="button"
+              class="p-button-outlined user-form__suggestion-btn" [label]="suggestion"
+              (click)="selectUserIdSuggestion(suggestion)">
+            </button>
+            <button pButton type="button" class="p-button-secondary p-button-outlined user-form__suggestion-btn"
+              [label]="'buttons.customizeBySelf' | uiLabel: 'Customize by yourself'" (click)="useCustomUserId()">
+            </button>
+          </div>
+        </div>
+        <div *ngIf="hasError('userId', 'required')" class="form-error">
+          {{ 'errorMessages.userIdRequired' | uiLabel: 'Please select or enter a user ID.' }}
+        </div>
+        <div *ngIf="hasError('userId', 'userIdTaken')" class="form-error">
+          {{ 'errorMessages.userIdTaken' | uiLabel: 'This user ID already exists. Please choose another one.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="dob">
+          {{ 'label.dob' | uiLabel: 'Date of Birth' }}
+        </label>
+        <p-datepicker id="dob" formControlName="dob" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="!isReadOnly"
+          [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [disabled]="isReadOnly"
+          [placeholder]="'placeholder.selectDob' | uiLabel: 'Select date of birth'" appendTo="body" class="w-full" [style]="{'width':'100%'}">
+        </p-datepicker>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3" *ngIf="!userId">
+        <label for="pwdHash" class="form-label">
+          {{ 'label.password' | uiLabel: 'Password' }} <span class="text-red-500">*</span>
+        </label>
+        <p-password id="pwdHash" formControlName="pwdHash" [feedback]="false" [toggleMask]="true"
+          [disabled]="isReadOnly" [placeholder]="'placeholder.enterPassword' | uiLabel: 'Enter password'"
+          inputStyleClass="w-full" inputId="master-user-password" autocomplete="new-password" styleClass="w-full">
+        </p-password>
+        <div *ngIf="hasError('pwdHash', 'required')" class="form-error">
+          {{ 'errorMessages.passwordRequired' | uiLabel: 'Password is required.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="departmentId" class="form-label">
+          {{ 'label.department' | uiLabel: 'Department' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="departmentId" formControlName="departmentId" [options]="departmentOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectDepartment' | uiLabel: 'Select department'"
+          (onFilter)="onDepartmentTypeahead($event)" [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('departmentId', 'required')" class="form-error">
+          {{ 'errorMessages.departmentRequired' | uiLabel: 'Please select a department.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="stateId" class="form-label">
+          {{ 'label.stateName' | uiLabel: 'State' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="stateId" formControlName="stateId" [options]="stateOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectState' | uiLabel: 'Select state'" (onFilter)="onStateTypeahead($event)"
+          [disabled]="isReadOnly" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('stateId', 'required')" class="form-error">
+          {{ 'errorMessages.stateRequired' | uiLabel: 'Please select a state.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="cityId" class="form-label">
+          {{ 'label.cityName' | uiLabel: 'City' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="cityId" formControlName="cityId" [options]="cityOptions" optionLabel="label" optionValue="value"
+          [filter]="true" [appendTo]="'body'" [placeholder]="'placeholder.selectCity' | uiLabel: 'Select city'"
+          [disabled]="isReadOnly || !userForm.get('stateId')?.value" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('cityId', 'required')" class="form-error">
+          {{ 'errorMessages.cityRequired' | uiLabel: 'Please select a city.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="postalCodeId" class="form-label">
+          {{ 'label.postalCode' | uiLabel: 'Postal Code' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="postalCodeId" formControlName="postalCodeId" [options]="postalCodeOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectPostalCode' | uiLabel: 'Select postal code'"
+          [disabled]="isReadOnly || !userForm.get('cityId')?.value" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('postalCodeId', 'required')" class="form-error">
+          {{ 'errorMessages.postalCodeRequired' | uiLabel: 'Please select a postal code.' }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-6">
+        <label for="userVendor" class="form-label">
+          {{ 'label.vendor' | uiLabel: 'Vendor Mapping' }}
+        </label>
+        <p-multiSelect id="userVendor" formControlName="userVendor" [options]="userVendorOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectVendor' | uiLabel: 'Select vendor'"
+          (onFilter)="onUserVendorTypeahead($event)" [disabled]="isReadOnly" display="chip" class="w-full">
+        </p-multiSelect>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-6">
+        <label for="userCustomer" class="form-label">
+          {{ 'label.customer' | uiLabel: 'Customer Mapping' }}
+        </label>
+        <p-multiSelect id="userCustomer" formControlName="userCustomer" [options]="userCustomerOptions"
+          optionLabel="label" optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select customers'"
+          (onFilter)="onUserCustomerTypeahead($event)" [disabled]="isReadOnly" display="chip" class="w-full">
+        </p-multiSelect>
+      </div>
+    </div>
+  </div>
+
+  <div class="card w-full mt-4 p-8">
+    <div class="user-form__section-header">
+      <div>
+        <h3 class="text-xl font-semibold mb-0">{{ 'label.companyDetails' | uiLabel: 'Company Details' }}</h3>
+      </div>
+      <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="'buttons.add' | uiLabel: 'Add Row'"
+        class="p-button-primary" (click)="addCompanyRow()"></button>
+    </div>
+
+    <div formArrayName="userCompany" class="user-form__table-wrap">
+      <table class="user-form__table" *ngIf="userCompanies.controls.length;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ 'label.company' | uiLabel: 'Company' }}</th>
+            <th>{{ 'label.branches' | uiLabel: 'Branches' }}</th>
+            <th>{{ 'label.roles' | uiLabel: 'Roles' }}</th>
+            <th *ngIf="!isReadOnly">{{ 'label.action' | uiLabel: 'Action' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of userCompanies.controls; let i = index; trackBy: trackByIndex" [formGroupName]="i">
+            <td>{{ i + 1 }}</td>
+            <td>
+              <p-dropdown formControlName="companyId" [options]="companyOptions" optionLabel="label" optionValue="value"
+                [filter]="true" [appendTo]="'body'"
+                [placeholder]="'placeholder.selectCompany' | uiLabel: 'Select company'"
+                (onFilter)="onCompanyTypeahead($event)" [disabled]="isReadOnly" class="w-full">
+              </p-dropdown>
+              <div *ngIf="rowHasError(i, 'companyId')" class="form-error">
+                {{ 'errorMessages.companyRequired' | uiLabel: 'Company is required.' }}
+              </div>
+            </td>
+            <td>
+              <p-multiSelect formControlName="userBranch" [options]="branchOptionsByRow[i] || []" optionLabel="label"
+                optionValue="value" [filter]="true" [appendTo]="'body'"
+                [placeholder]="'placeholder.selectBranch' | uiLabel: 'Select branches'"
+                (onFilter)="onBranchTypeahead(i, $event)" [disabled]="isReadOnly || !row.get('companyId')?.value"
+                display="chip" class="w-full">
+              </p-multiSelect>
+            </td>
+            <td>
+              <p-multiSelect formControlName="userRole" [options]="roleOptionsByRow[i] || []" optionLabel="label"
+                optionValue="value" [filter]="true" [appendTo]="'body'"
+                [placeholder]="'placeholder.selectRole' | uiLabel: 'Select roles'"
+                (onFilter)="onRoleTypeahead(i, $event)" [disabled]="isReadOnly || !row.get('companyId')?.value"
+                display="chip" class="w-full">
+              </p-multiSelect>
+            </td>
+            <td *ngIf="!isReadOnly" class="user-form__action-cell">
+              <button pButton type="button" icon="pi pi-trash" class="p-button-danger p-button-text"
+                (click)="removeCompanyRow(i)"></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- <ng-template #noRows>
+      <div class="user-form__empty">
+        {{ 'label.companyDetails' | uiLabel: 'No company rows added yet.' }}
+      </div>
+    </ng-template> -->
+  </div>
+</form>
+
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+      class="p-button-primary"></button>
+    <button pButton type="button" (click)="onReset()" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh"
+      class="p-button-primary p-button-outlined"></button>
+  </div>
+  <div class="flex gap-2">
+    <button pButton type="button" (click)="onSubmit()"
+      [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')"
+      icon="pi pi-save" class="p-button-primary" [disabled]="loading"></button>
+  </div>
+</div>
