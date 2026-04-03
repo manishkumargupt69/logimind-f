@@ -10,8 +10,6 @@ import { PostalCodeComponent } from './postal-code/postal-code.component';
 import { SuburbComponent } from './suburb/suburb.component';
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
-import { GpsDataComponent } from './gps-data/gps-data.component';
-import { GpsPovComponent } from './gps-pov/gps-pov.component';
 
 export const GEO_LOCATION_ROUTES: Routes = [
   { 
@@ -104,12 +102,12 @@ export const GEO_LOCATION_ROUTES: Routes = [
   },
   {
     path: 'gps-data',
-    data: { breadcrumb: 'GPS Data' },
-    component: GpsDataComponent
+    redirectTo: '/gps-data/gps',
+    pathMatch: 'full'
   },
   {
     path: 'gps-pov',
-    data: { breadcrumb: 'GPS Point of Interest' },
-    component: GpsPovComponent
+    redirectTo: '/gps-data/point-of-interest',
+    pathMatch: 'full'
   }
 ]; 

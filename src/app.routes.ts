@@ -70,6 +70,12 @@ export const appRoutes: Routes = [
                 canLoad: [AuthGuard]
             },
             {
+                path: 'gps-data',
+                data: { breadcrumb: 'GPS Data' },
+                loadChildren: () => import('@/pages/gps-data/gps-data.module').then((m) => m.GpsDataModule),
+                canLoad: [AuthGuard]
+            },
+            {
                 path: 'mobile-app',
                 data: { breadcrumb: 'Mobile App' },
                 loadChildren: () => import('@/pages/mobileApp/mobileApp.routes').then(m => m.MOBILE_APP_ROUTES),
@@ -84,10 +90,8 @@ export const appRoutes: Routes = [
             // ─── Vehicle Tracking ──────────────────────────────────────────────
             {
                 path: 'tracking',
-                data: { breadcrumb: 'Vehicle Tracking' },
-                loadComponent: () =>
-                    import('@/pages/tracking/tracking.component').then(m => m.TrackingComponent),
-                canLoad: [AuthGuard]
+                redirectTo: 'gps-data/tracking',
+                pathMatch: 'full'
             }
         ]
     },

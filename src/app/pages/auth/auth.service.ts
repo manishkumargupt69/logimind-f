@@ -8,6 +8,8 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { SessionFacade } from '@/core/session/session.facade';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { Observable, of } from 'rxjs';
+import { map, tap, catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -112,6 +114,28 @@ export class AuthService {
 
   setProfilePic(picPath: string) {
     return this.apiClient.get(`${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
+  }
+
+  refreshProfileImageSignedUrl(): Observable<string | null> {
+    const loginInfo = this.getLoginInfo();
+    const profilePicPath = loginInfo?.userData?.profilePic;
+
+    if (!profilePicPath) {
+      return of(null);
+    }
+
+    return this.setProfilePic(profilePicPath).pipe(
+      map((res: any) => res?.data?.signedUrl || null),
+      tap((signedUrl) => {
+        if (signedUrl) {
+          this.commonFunctionService.updateProfileImage(signedUrl);
+        }
+      }),
+      catchError((error) => {
+        console.error('Failed to refresh profile image signed URL:', error);
+        return of(null);
+      })
+    );
   }
 
   getLoginInfo() {

@@ -4,7 +4,7 @@ package-lock.json
 .angular/cache/
 .codex
 .github
-.dist
+dist/
 .output
 .vscode
 .idea

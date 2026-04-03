@@ -1,27 +1,26 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
+import { MasterService } from '@/pages/master/master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { GeoServiceService } from '../geo-service.service';
-import { MapComponent } from '@/shared/components/leaflet-location/map.component';
+import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 
 @Component({
-  selector: 'app-gps-pov',
+  selector: 'app-gps-data',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, MapComponent],
-  templateUrl: './gps-pov.component.html',
-  styleUrl: './gps-pov.component.scss'
+  imports: [MasterListComponent, ConfirmDialogModule],
+  templateUrl: './gps-data.component.html',
+  styleUrl: './gps-data.component.scss'
 })
-export class GpsPovComponent {
+export class GpsDataComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -57,17 +56,10 @@ export class GpsPovComponent {
       headerCheckbox: true
     }
   };
-  
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getGpsPov(finalPayload);
+    return this.itemService.getGPS(finalPayload);
   };
-
-  // Map viewer properties
-  showMapDialog = false;
-  mapLatitude: number = 0;
-  mapLongitude: number = 0;
-  mapAddress: string = '';
 
   buildPayload(extra = {}) {
     return {
@@ -80,7 +72,6 @@ export class GpsPovComponent {
       ...extra
     };
   }
-  
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -113,33 +104,18 @@ export class GpsPovComponent {
   }
 
   getData(payload: any) {
-    this.itemService.getGpsPov(this.buildPayload()).subscribe(response => {
+    this.itemService.getGPS(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   viewData(row: any) {
-    this.itemService.getGpsPov(this.buildPayload()).subscribe(response => {
+    this.itemService.getGPS(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
     return;
-  }
-
-  onHyperlinkClicked(rowData: any) {
-        if (rowData.latitude && rowData.longitude) {
-      this.mapLatitude = rowData.latitude;
-      this.mapLongitude = rowData.longitude;
-      this.mapAddress = rowData.address || '';
-      this.showMapDialog = true;
-    } else {
-      console.error('Invalid location data:', rowData);
-    }
-  }
-
-  onMapDialogClose() {
-    this.showMapDialog = false;
   }
 
   ngOnDestroy(): void {
