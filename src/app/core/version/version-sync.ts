@@ -7,6 +7,7 @@ interface VersionManifest {
 
 const APP_VERSION_STORAGE_KEY = 'appBuildVersion';
 const CACHE_BUSTER_QUERY_PARAM = 'appv';
+const SIDEBAR_RECOVERY_STORAGE_KEY = 'sidebar-lazy-route-recovery';
 
 async function fetchLatestVersion(): Promise<VersionManifest | null> {
     try {
@@ -59,6 +60,14 @@ function persistVersion(version: string): void {
     localStorage.setItem(APP_VERSION_STORAGE_KEY, version);
 }
 
+function isSidebarRecoveryInProgress(): boolean {
+    try {
+        return Boolean(sessionStorage.getItem(SIDEBAR_RECOVERY_STORAGE_KEY));
+    } catch {
+        return false;
+    }
+}
+
 function getCacheBustedUrl(path: string): string {
     const targetUrl = new URL(path, window.location.origin);
     targetUrl.searchParams.set(CACHE_BUSTER_QUERY_PARAM, BUILD_VERSION);
@@ -75,8 +84,14 @@ export async function ensureLatestAppVersion(): Promise<boolean> {
 
     const currentUrl = new URL(window.location.href);
     const currentCacheBuster = currentUrl.searchParams.get(CACHE_BUSTER_QUERY_PARAM);
+    const isRecoveringLazyRoute = isSidebarRecoveryInProgress();
 
     if (latestVersion.version !== BUILD_VERSION && currentCacheBuster !== latestVersion.version) {
+        if (isRecoveringLazyRoute) {
+            persistVersion(latestVersion.version);
+            return true;
+        }
+
         persistVersion(latestVersion.version);
         await clearBrowserCaches();
         currentUrl.searchParams.set(CACHE_BUSTER_QUERY_PARAM, latestVersion.version);
