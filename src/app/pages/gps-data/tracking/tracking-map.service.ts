@@ -6,7 +6,7 @@ import {
   Vehicle, PlaybackSession, TrackPoint,
   STATUS_COLORS, PlaybackSpeed,
   PlaybackProgress, buildCumulativeDistances, haversineKm
-} from '@/pages/tracking/tracking.model';
+} from '@/pages/gps-data/tracking/tracking.model';
 
 @Injectable()
 export class TrackingMapService {
