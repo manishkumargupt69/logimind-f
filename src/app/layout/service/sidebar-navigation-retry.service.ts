@@ -17,6 +17,7 @@ export class SidebarNavigationRetryService {
     private readonly defaultMaxAttempts = 10;
     private readonly attemptTimeoutMs = 4000;
     private readonly retryDelayMs = 4000;
+    private readonly onlineRetryDelayMs = 500;
     private readonly recoveryStorageKey = 'sidebar-lazy-route-recovery';
     private readonly maxAutoReloadsPerRoute = 1;
     private readonly recoveryWindowMs = 60_000;
@@ -120,14 +121,18 @@ export class SidebarNavigationRetryService {
         const errorText = this.getErrorText(lastError);
 
         if (this.isNetworkError(errorText) && typeof navigator !== 'undefined' && !navigator.onLine) {
-            await Promise.race([
+            const reconnected = await Promise.race([
                 this.waitForOnline(requestId),
-                this.delay(this.retryDelayMs)
+                this.delay(this.retryDelayMs).then(() => false)
             ]);
+
+            if (reconnected) {
+                await this.delay(this.onlineRetryDelayMs);
+            }
             return;
         }
 
-        await this.delay(this.retryDelayMs);
+        await this.delay(this.onlineRetryDelayMs);
     }
 
     private getErrorText(error: unknown): string {
@@ -191,15 +196,19 @@ export class SidebarNavigationRetryService {
         return this.router.serializeUrl(urlTree);
     }
 
-    private async waitForOnline(requestId: number): Promise<void> {
-        if (typeof window === 'undefined' || typeof navigator === 'undefined' || navigator.onLine) {
-            return;
+    private async waitForOnline(requestId: number): Promise<boolean> {
+        if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+            return false;
         }
 
-        await new Promise<void>((resolve) => {
+        if (navigator.onLine) {
+            return true;
+        }
+
+        return new Promise<boolean>((resolve) => {
             const handleOnline = () => {
                 cleanup();
-                resolve();
+                resolve(true);
             };
 
             const cleanup = () => {
@@ -210,7 +219,7 @@ export class SidebarNavigationRetryService {
 
             if (requestId !== this.latestRequestId) {
                 cleanup();
-                resolve();
+                resolve(false);
             }
         });
     }

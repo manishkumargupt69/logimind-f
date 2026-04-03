@@ -179,11 +179,22 @@ const MyPreset = definePreset(Aura, {
             fontSize: '0.875rem',
             borderRadius: '0.375rem'
         },
-        chips: {
+        inputchips: {
+            root: {
+                paddingX: '0.5rem',
+                paddingY: '0.40625rem',
+                borderRadius: '0.375rem'
+            },
+            chip: {
+                borderRadius: '0.375rem',
+                color: '{surface.800}'
+            }
+        },
+        chip: {
             paddingX: '0.5rem',
-            paddingY: '0.375rem',
-            fontSize: '0.875rem',
-            borderRadius: '0.375rem'
+            paddingY: '0.25rem',
+            borderRadius: '0.375rem',
+            color: '{surface.800}'
         },
 
         // Range/Slider inputs

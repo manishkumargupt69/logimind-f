@@ -1,9 +1,20 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
 import { UTILITIES_ENDPOINTS } from '@/apiEndPoint';
 
+export interface ApiDocsPayload {
+  fileName: string;
+  contentType: string;
+  content: string;
+}
+
+export interface ApiDocsResponse {
+  status: string;
+  message: string;
+  data: ApiDocsPayload;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +29,27 @@ export class AiUtilityService {
   getDetailAiApiLog(id: any): Observable<any> {
     return this.http.post<{ status: string; data: any }>(
     `${environment.baseUrls.api}${UTILITIES_ENDPOINTS['AI_API_LOGS_DETAILS']}/${id}`,{});
+  }
+
+  getApiDocs(): Observable<ApiDocsResponse> {
+    return this.http.get<ApiDocsResponse>(
+      `${environment.baseUrls.api}${UTILITIES_ENDPOINTS.API_DOCS}`,
+      {
+        headers: new HttpHeaders({
+          accept: 'application/json'
+        })
+      }
+    );
+  }
+
+  downloadApiDocs(): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS.API_DOCS_DOWNLOAD}`, {
+      headers: new HttpHeaders({
+        accept: 'text/markdown'
+      }),
+      observe: 'response',
+      responseType: 'blob'
+    });
   }
 
 }
