@@ -161,6 +161,10 @@ export class AppBreadcrumb implements AfterViewInit {
             }
         }
 
+        if (breadcrumbs.length === 0) {
+            breadcrumbs = this.buildRouteBreadcrumbs(currentRoute);
+        }
+
         // Remove duplicates (by label)
         const seen = new Set();
         breadcrumbs = breadcrumbs.filter(b => {
@@ -169,6 +173,31 @@ export class AppBreadcrumb implements AfterViewInit {
             return true;
         });
         this._breadcrumbs$.next(breadcrumbs);
+    }
+
+    private buildRouteBreadcrumbs(root: ActivatedRouteSnapshot): Breadcrumb[] {
+        const breadcrumbs: Breadcrumb[] = [];
+        const segments: string[] = [];
+        let current: ActivatedRouteSnapshot | null = root;
+
+        while (current) {
+            const currentSegments = current.url?.map((segment) => segment.path).filter(Boolean) ?? [];
+            if (currentSegments.length > 0) {
+                segments.push(...currentSegments);
+            }
+
+            const label = current.data?.['breadcrumb'];
+            if (label) {
+                breadcrumbs.push({
+                    label,
+                    url: segments.length > 0 ? '/' + segments.join('/') : undefined
+                });
+            }
+
+            current = current.firstChild;
+        }
+
+        return breadcrumbs;
     }
 
     // Walks the activated route tree from root to leaf, collecting nodes and their url segments

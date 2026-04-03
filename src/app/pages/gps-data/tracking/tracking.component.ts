@@ -20,12 +20,12 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import {
   Vehicle, FilterTab, PlaybackSession, PlaybackProgress,
   PlaybackSpeed, VehicleSummary, TrackingFilter, GpsStatus, VehicleStatus
-} from '@/pages/tracking/tracking.model';
-import { TrackingFacade } from '@/pages/tracking/tracking.facade';
-import { TrackingMapService } from '@/pages/tracking/tracking-map.service';
-import { VehicleCardComponent } from '@/pages/tracking/components/vehicle-card/vehicle-card.component';
-import { PlaybackBarComponent } from '@/pages/tracking/components/playback-bar/playback-bar.component';
-import { TrackingDetailsPanelComponent } from '@/pages/tracking/components/tracking-details-panel/tracking-details-panel.component';
+} from '@/pages/gps-data/tracking/tracking.model';
+import { TrackingFacade } from '@/pages/gps-data/tracking/tracking.facade';
+import { TrackingMapService } from '@/pages/gps-data/tracking/tracking-map.service';
+import { VehicleCardComponent } from '@/pages/gps-data/tracking/components/vehicle-card/vehicle-card.component';
+import { PlaybackBarComponent } from '@/pages/gps-data/tracking/components/playback-bar/playback-bar.component';
+import { TrackingDetailsPanelComponent } from '@/pages/gps-data/tracking/components/tracking-details-panel/tracking-details-panel.component';
 
 @Component({
   selector: 'app-tracking',

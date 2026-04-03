@@ -10,7 +10,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 
-import { PlaybackSession, PlaybackProgress, PlaybackSpeed } from '@/pages/tracking/tracking.model';
+import { PlaybackSession, PlaybackProgress, PlaybackSpeed } from '@/pages/gps-data/tracking/tracking.model';
 
 @Component({
   selector: 'app-playback-bar',
