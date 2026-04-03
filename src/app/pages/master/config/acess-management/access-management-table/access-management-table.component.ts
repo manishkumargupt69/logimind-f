@@ -12,8 +12,16 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 interface TableEntry {
   id: string;
   tableName: string;
-  createdBy: string;
-  // other fields omitted because you don't need them now
+  roleId?: string;
+  roleName: string;
+  settings?: any[];
+  clientId?: number | null;
+  Role?: {
+    id?: string;
+    roleName?: string;
+    clientId?: number | null;
+    admin?: boolean;
+  };
 }
 
 @Component({
@@ -42,11 +50,11 @@ export class AccessManagementTableComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
 
-  // Fixed column definitions for only 'User Name' and 'Table Name'
+  // Fixed column definitions for only 'Role Name' and 'Table Name'
   columnDefs = [
-    { field: 'createdBy', headerName: 'User Name', sortable: true, filter: true, width: 200 },
+    { field: 'roleName', headerName: 'Role Name', sortable: true, filter: true, width: 220 },
     { field: 'tableName', headerName: 'Table Name', sortable: true, filter: true, width: 200 }
   ];
 
@@ -68,8 +76,9 @@ export class AccessManagementTableComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-exportFn = (payload: any) => this.geoService.getAllUsers(payload);
-constructor(private route: ActivatedRoute) {}
+  exportFn = (payload: any) => this.geoService.searchTableSettings(payload);
+
+  constructor(private route: ActivatedRoute) {}
 
 ngOnInit(): void {
   // First try to get from query params
@@ -115,11 +124,13 @@ getData(payload: any) {
     ...(payload.filters ? { filters: payload.filters } : {})
   };
 
-  this.geoService.getAllUserTableSettings(apiPayload).subscribe(response => {
+  this.geoService.searchTableSettings(apiPayload).subscribe(response => {
     const data = response?.data?.data || [];
     this.rowData = data.map((entry: any) => ({
+      ...entry,
       id: entry.id,
-      createdBy: entry.createdBy,
+      roleId: entry.roleId || entry.Role?.id,
+      roleName: entry.Role?.roleName,
       tableName: entry.tableName,
     }));
     this.totalItems = response?.data?.totalRecords || data.length;
