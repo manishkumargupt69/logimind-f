@@ -8,6 +8,7 @@ import { NgClass, NgIf, NgFor } from '@angular/common';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from 'src/environment/environment';
 import { AuthFacade } from '../auth.facade';
+import { hardNavigateTo } from '@/core/version/version-sync';
 
 @Component({
   selector: 'app-login',
@@ -322,9 +323,9 @@ export class Login implements OnDestroy {
     this.authService.saveLoginInfo(res?.data);
     // Check if vendor
     if (this.authService.isVendor()) {
-      this.router.navigate(['/dashboards/vendor-dashboard']);
+      hardNavigateTo('/dashboards/vendor-dashboard');
     } else {
-      this.router.navigate(['/dashboards']);
+      hardNavigateTo('/dashboards');
     }
   }
 
@@ -512,3 +513,4 @@ export class Login implements OnDestroy {
     this.clearOtpTimer();
   }
 }
+
