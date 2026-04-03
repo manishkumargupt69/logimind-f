@@ -6,6 +6,8 @@ import { LoaderComponent } from './app/shared/loader/loader.component';
 import { OrgService } from './app/pages/master/org/org.service';
 import { ToastModule } from 'primeng/toast';
 import { normalizeFontFamily } from './app/layout/config/font-options';
+import { ProjectNameService } from './app/shared/services/project-name.service';
+import { SessionFacade } from './app/core/session/session.facade';
 
 @Component({
     selector: 'app-root',
@@ -21,6 +23,8 @@ export class AppComponent implements OnInit {
     private authService = inject(AuthService);
     private layoutService = inject(LayoutService);
     private orgService = inject(OrgService);
+    private projectNameService = inject(ProjectNameService);
+    private sessionFacade = inject(SessionFacade);
 
     ngOnInit() {
         const userDataLocal = JSON.parse(localStorage.getItem('userData') || '{}');
@@ -30,6 +34,11 @@ export class AppComponent implements OnInit {
             );
             this.applyFontFamily(normalizeFontFamily(userDataLocal?.fontFamily));
         }, 100);
+
+        void this.projectNameService.ensureProjectNameOnReload(
+            this.isBrowserReload(),
+            this.sessionFacade.isAuthenticated()
+        );
     }
 
     private getUpdatedThemeConfig(config: any, user: any) {
@@ -48,5 +57,22 @@ export class AppComponent implements OnInit {
 
     private applyFontFamily(fontFamily: string) {
         document.documentElement.style.setProperty('--primary-font', fontFamily);
+    }
+
+    private isBrowserReload(): boolean {
+        const navigationEntries = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+        const navigationEntry = navigationEntries[0];
+
+        if (navigationEntry) {
+            return navigationEntry.type === 'reload';
+        }
+
+        const legacyNavigation = performance as Performance & {
+            navigation?: {
+                type?: number;
+            };
+        };
+
+        return legacyNavigation.navigation?.type === 1;
     }
 }

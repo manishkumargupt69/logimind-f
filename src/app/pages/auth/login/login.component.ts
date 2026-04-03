@@ -316,11 +316,11 @@ export class Login implements OnDestroy {
     }, 100);
   }
 
-  private handleLoginSuccess(res: any) {
+  private async handleLoginSuccess(res: any) {
     if (res?.data) {
       sessionStorage.setItem('userData', JSON.stringify(res.data));
     }
-    this.authService.saveLoginInfo(res?.data);
+    await this.authService.saveLoginInfo(res?.data);
     // Check if vendor
     if (this.authService.isVendor()) {
       hardNavigateTo('/dashboards/vendor-dashboard');
@@ -350,12 +350,12 @@ export class Login implements OnDestroy {
     };
 
     this.authFacade.login(loginData).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          this.handleLoginSuccess(res);
+          await this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
@@ -424,10 +424,10 @@ export class Login implements OnDestroy {
       };
 
       this.authFacade.login(verifyData).subscribe({
-        next: (res) => {
+        next: async (res) => {
           this.isLoading = false;
           if (res.status === "success") {
-            this.handleLoginSuccess(res);
+            await this.handleLoginSuccess(res);
 
           }
         },
@@ -461,12 +461,12 @@ export class Login implements OnDestroy {
     };
 
     this.authFacade.login(mpinData).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
         } else {
-          this.handleLoginSuccess(res);
+          await this.handleLoginSuccess(res);
         }
       },
       error: (err) => {
