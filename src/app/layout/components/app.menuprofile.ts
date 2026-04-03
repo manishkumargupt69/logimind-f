@@ -77,6 +77,7 @@ export class AppMenuProfile implements OnDestroy {
     userData: any;
     role: any;
     profileImageUrl: string = this.defaultProfileImage;
+    private hasTriedProfileImageRefresh = false;
 
     constructor(
         private http: HttpClient,
@@ -103,6 +104,7 @@ export class AppMenuProfile implements OnDestroy {
         this.setProfileImage();
         this.commonService.profileImage$.subscribe(url => {
             this.profileImageUrl = url;
+            this.hasTriedProfileImageRefresh = false;
         });
         // Subscribe to a new BehaviorSubject for user data changes
         if (this.commonService.profileUserData$) {
@@ -162,7 +164,17 @@ export class AppMenuProfile implements OnDestroy {
     }
 
     onProfileImageError() {
-        this.profileImageUrl = this.defaultProfileImage;
+        if (this.hasTriedProfileImageRefresh) {
+            this.profileImageUrl = this.defaultProfileImage;
+            return;
+        }
+
+        this.hasTriedProfileImageRefresh = true;
+        this.auth.refreshProfileImageSignedUrl().subscribe((signedUrl) => {
+            if (!signedUrl) {
+                this.profileImageUrl = this.defaultProfileImage;
+            }
+        });
     }
 
     setProfileImage() {
