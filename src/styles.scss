@@ -99,6 +99,32 @@ i {
   color: var(--app-text-color);
 }
 
+.p-inputchips {
+  height: calc(2.5rem + 1px);
+  min-height: calc(2.5rem + 1px);
+}
+
+.p-inputchips .p-inputchips-input {
+  height: calc(2.5rem - 1px);
+  min-height: calc(2.5rem - 1px);
+  align-items: center;
+  padding: 0 0.75rem;
+}
+
+.p-inputchips .p-inputchips-input-item {
+  display: flex;
+  align-items: center;
+  min-height: calc(2.5rem - 1px);
+}
+
+.p-inputchips .p-inputchips-input-item input {
+  height: 100%;
+  min-height: 100%;
+  font-family: var(--primary-font);
+  font-size: var(--app-body-font-size);
+  line-height: var(--app-input-line-height);
+}
+
 .p-button,
 .p-button .p-button-label,
 button,
