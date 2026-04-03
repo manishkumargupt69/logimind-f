@@ -8,6 +8,9 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { SessionFacade } from '@/core/session/session.facade';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { Observable, of } from 'rxjs';
+import { map, tap, catchError } from 'rxjs/operators';
+import { hardNavigateTo } from '@/core/version/version-sync';
 
 @Injectable({
   providedIn: 'root'
@@ -114,6 +117,28 @@ export class AuthService {
     return this.apiClient.get(`${LOGIN_ENDPOINTS['PROFILE_PIC_GET']}${picPath}`);
   }
 
+  refreshProfileImageSignedUrl(): Observable<string | null> {
+    const loginInfo = this.getLoginInfo();
+    const profilePicPath = loginInfo?.userData?.profilePic;
+
+    if (!profilePicPath) {
+      return of(null);
+    }
+
+    return this.setProfilePic(profilePicPath).pipe(
+      map((res: any) => res?.data?.signedUrl || null),
+      tap((signedUrl) => {
+        if (signedUrl) {
+          this.commonFunctionService.updateProfileImage(signedUrl);
+        }
+      }),
+      catchError((error) => {
+        console.error('Failed to refresh profile image signed URL:', error);
+        return of(null);
+      })
+    );
+  }
+
   getLoginInfo() {
     return this.sessionFacade.getLoginInfo();
   }
@@ -137,12 +162,12 @@ export class AuthService {
     }).subscribe({
       next: () => {
         this.removeToken();
-        this.router.navigate(['auth/login']);
+        hardNavigateTo('/auth/login');
       },
       error: (err) => {
         console.error('Logout failed:', err);
         this.removeToken(); // Even if API fails, still remove token
-        this.router.navigate(['auth/login']);
+        hardNavigateTo('/auth/login');
       }
     });
   }
@@ -241,3 +266,4 @@ export class AuthService {
     return loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
   }
 }
+

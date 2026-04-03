@@ -28,11 +28,37 @@
 
 :root {
   --primary-font: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --app-text-color: #334155;
+  --app-text-muted: #475569;
+  --app-placeholder-color: #c7d2df;
+  --app-heading-color: #0f172a;
+  --app-body-font-size: 0.875rem;
+  --app-label-font-size: 0.875rem;
+  --app-table-font-size: 0.875rem;
+  --app-body-font-weight: 400;
+  --app-label-font-weight: 500;
+  --app-button-font-weight: 500;
+  --app-heading-font-weight: 600;
+  --app-heading-strong-font-weight: 700;
+  --app-table-header-font-weight: 600;
+  --app-placeholder-font-weight: 400;
+  --app-body-line-height: 1.5;
+  --app-heading-line-height: 1.3;
+  --app-input-line-height: 1.4;
+  --app-table-line-height: 1.45;
+  --app-table-cell-padding-y: 0.625rem;
+  --app-table-cell-padding-x: 0.75rem;
 }
 
 body {
   font-family: var(--primary-font);
-  font-weight: lighter !important;
+  font-size: var(--app-body-font-size);
+  font-weight: var(--app-body-font-weight);
+  color: var(--app-text-color);
+  line-height: var(--app-body-line-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 p, span, div, a, button,
@@ -40,6 +66,20 @@ input, textarea, select,
 h1, h2, h3, h4, h5, h6,
 label, td, th, li {
   font-family: var(--primary-font);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--app-heading-color);
+  letter-spacing: -0.01em;
+  line-height: var(--app-heading-line-height);
+}
+
+h1, h2 {
+  font-weight: var(--app-heading-strong-font-weight);
+}
+
+h3, h4, h5, h6 {
+  font-weight: var(--app-heading-font-weight);
 }
 
 i {
@@ -54,13 +94,148 @@ i {
 .p-inputtext,
 .p-dropdown-label {
   font-family: var(--primary-font);
-  font-weight: lighter !important;
+  font-size: var(--app-body-font-size);
+  font-weight: var(--app-body-font-weight);
+  color: var(--app-text-color);
+}
+
+.p-inputchips {
+  height: calc(2.5rem + 1px);
+  min-height: calc(2.5rem + 1px);
+}
+
+.p-inputchips .p-inputchips-input {
+  height: calc(2.5rem - 1px);
+  min-height: calc(2.5rem - 1px);
+  align-items: center;
+  padding: 0 0.75rem;
+}
+
+.p-inputchips .p-inputchips-input-item {
+  display: flex;
+  align-items: center;
+  min-height: calc(2.5rem - 1px);
+}
+
+.p-inputchips .p-inputchips-input-item input {
+  height: 100%;
+  min-height: 100%;
+  font-family: var(--primary-font);
+  font-size: var(--app-body-font-size);
+  line-height: var(--app-input-line-height);
+}
+
+.p-button,
+.p-button .p-button-label,
+button,
+[type='button'],
+[type='submit'],
+[type='reset'] {
+  font-weight: var(--app-button-font-weight);
+  letter-spacing: 0.01em;
 }
 
 .ag-cell,
 .ag-header-cell-text {
   font-family: var(--primary-font);
-  font-weight: lighter !important;
+  font-size: var(--app-table-font-size);
+  color: var(--app-text-color);
+}
+
+.ag-cell {
+  font-weight: var(--app-body-font-weight);
+}
+
+.ag-header-cell-text {
+  font-weight: var(--app-table-header-font-weight);
+}
+
+label,
+.p-floatlabel label,
+.p-field label,
+.form-label,
+.col-form-label {
+  font-size: var(--app-label-font-size);
+  font-weight: var(--app-label-font-weight);
+  color: var(--app-text-muted);
+}
+
+input,
+textarea,
+select,
+.p-inputtext,
+.p-dropdown-label,
+.p-multiselect-label,
+.p-datepicker-input,
+.p-inputnumber-input {
+  color: var(--app-text-color);
+  font-weight: var(--app-body-font-weight);
+  line-height: var(--app-input-line-height);
+}
+
+input::placeholder,
+input[type='text']::placeholder,
+input[type='search']::placeholder,
+input[type='email']::placeholder,
+input[type='number']::placeholder,
+input[type='tel']::placeholder,
+input[type='url']::placeholder,
+input[type='password']::placeholder,
+textarea::placeholder,
+textarea.p-inputtextarea::placeholder,
+.p-inputtext::placeholder,
+input.p-inputtext::placeholder,
+textarea.p-inputtext::placeholder,
+.p-inputtextarea::placeholder,
+.p-filled input::placeholder,
+.p-filled .p-inputtext::placeholder,
+.p-inputtext::placeholder,
+.p-datepicker-input::placeholder,
+.p-inputnumber-input::placeholder {
+  color: var(--app-placeholder-color) !important;
+  font-weight: var(--app-placeholder-font-weight);
+  opacity: 1;
+}
+
+.p-inputwrapper .p-placeholder,
+.p-dropdown-label.p-placeholder,
+.p-multiselect-label.p-placeholder,
+.p-datepicker .p-inputtext::placeholder,
+.p-autocomplete-input::placeholder,
+.p-password-input::placeholder {
+  color: var(--app-placeholder-color) !important;
+  font-weight: var(--app-placeholder-font-weight);
+}
+
+td,
+.p-datatable-tbody > tr > td,
+.p-treetable-tbody > tr > td,
+.p-table-tbody > tr > td {
+  font-size: var(--app-table-font-size);
+  font-weight: var(--app-body-font-weight);
+  color: var(--app-text-color);
+  line-height: var(--app-table-line-height);
+}
+
+th,
+.p-datatable-thead > tr > th,
+.p-treetable-thead > tr > th,
+.p-table-thead > tr > th {
+  font-size: var(--app-table-font-size);
+  font-weight: var(--app-table-header-font-weight);
+  line-height: var(--app-table-line-height);
+  letter-spacing: 0.01em;
+}
+
+.p-datatable-thead > tr > th,
+.p-datatable-tbody > tr > td,
+.p-treetable-thead > tr > th,
+.p-treetable-tbody > tr > td,
+.p-table-thead > tr > th,
+.p-table-tbody > tr > td,
+table th,
+table td {
+  padding: var(--app-table-cell-padding-y) var(--app-table-cell-padding-x);
 }
 
 .snackbar-light {

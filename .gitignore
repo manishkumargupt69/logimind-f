@@ -4,10 +4,12 @@ package-lock.json
 .angular/cache/
 .codex
 .github
-.dist
+dist/
 .output
 .vscode
 .idea
 out-tsc/
 
-
+# Generated version files
+public/version.json
+src/app/core/version/build-version.generated.ts

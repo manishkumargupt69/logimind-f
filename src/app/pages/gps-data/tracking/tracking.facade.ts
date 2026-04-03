@@ -7,8 +7,8 @@ import {
   TrackingFilter,
   Vehicle,
   VehicleSummary
-} from '@/pages/tracking/tracking.model';
-import { TrackingService } from '@/pages/tracking/tracking.service';
+} from '@/pages/gps-data/tracking/tracking.model';
+import { TrackingService } from '@/pages/gps-data/tracking/tracking.service';
 
 @Injectable()
 export class TrackingFacade {

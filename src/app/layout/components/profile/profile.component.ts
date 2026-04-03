@@ -31,6 +31,7 @@ export class ProfileComponent implements OnInit {
   loading = false;
   error: string = '';
   loginInfo :any;
+  private hasTriedProfileImageRefresh = false;
   constructor(private fb: FormBuilder, private utilityService :UtilityService ,private authService: AuthService,private commonService:CommonFunctionService,private router: Router,) {
     this.profileForm = this.fb.group({
       name: ['', Validators.required],
@@ -57,6 +58,7 @@ export class ProfileComponent implements OnInit {
           email: user?.email
         });
         this.imagePreview =  localStorage?.getItem('ProfileImage');
+        this.hasTriedProfileImageRefresh = false;
         this.loading = false;
       },
       error: (err:any) => {
@@ -69,7 +71,15 @@ export class ProfileComponent implements OnInit {
     document.getElementById('profile-upload')?.click();
   }
   onProfileImageError() {
-    this.imagePreview = this.defaultProfileImage;
+    if (this.hasTriedProfileImageRefresh) {
+      this.imagePreview = this.defaultProfileImage;
+      return;
+    }
+
+    this.hasTriedProfileImageRefresh = true;
+    this.authService.refreshProfileImageSignedUrl().subscribe((signedUrl) => {
+      this.imagePreview = signedUrl || this.defaultProfileImage;
+    });
   }
  async docsInputChangeHandler(event:any) {
     let validation = await this.commonService.checkValidFile(event);
