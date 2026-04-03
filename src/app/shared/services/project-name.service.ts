@@ -7,9 +7,10 @@ export class ProjectNameService {
   private masterDataService = inject(MasterDataService);
   private readonly STORAGE_KEY = 'projectName';
   private readonly DEFAULT_PROJECT_NAME = 'LOGIMIND';
+  private hasAttemptedReloadFetch = false;
 
   // Signal for reactive project name
-  private projectNameSignal = signal<string>(this.getFromStorage());
+  private projectNameSignal = signal<string>(this.getFromStorage() || this.DEFAULT_PROJECT_NAME);
   public projectName: Signal<string> = this.projectNameSignal.asReadonly();
 
   // Loading state signal (optional, for UI feedback)
@@ -53,10 +54,37 @@ export class ProjectNameService {
   clearProjectName(): void {
     try {
       localStorage.removeItem(this.STORAGE_KEY);
-      this.projectNameSignal.set('');
+      this.projectNameSignal.set(this.DEFAULT_PROJECT_NAME);
     } catch (error) {
       console.error('Error clearing localStorage:', error);
     }
+  }
+
+  async ensureProjectNameLoaded(): Promise<string> {
+    const storedName = this.getFromStorage();
+
+    if (storedName) {
+      this.projectNameSignal.set(storedName);
+      return storedName;
+    }
+
+    return this.loadProjectName();
+  }
+
+  async ensureProjectNameOnReload(isReload: boolean, isAuthenticated: boolean): Promise<string> {
+    const storedName = this.getFromStorage();
+
+    if (storedName) {
+      this.projectNameSignal.set(storedName);
+      return storedName;
+    }
+
+    if (!isReload || !isAuthenticated || this.loadingSignal() || this.hasAttemptedReloadFetch) {
+      return this.projectNameSignal();
+    }
+
+    this.hasAttemptedReloadFetch = true;
+    return this.loadProjectName();
   }
 
   async loadProjectName(): Promise<string> {
@@ -75,20 +103,20 @@ export class ProjectNameService {
       );
 
       const name = response?.data?.data?.[0]?.codeValue;
-      const projectName = name && name.trim() ? name : this.DEFAULT_PROJECT_NAME;
-      
-      // Save to localStorage and update signal
-      this.setProjectName(projectName);
+      const projectName = name && name.trim() ? name.trim() : '';
+
+      if (projectName) {
+        this.setProjectName(projectName);
+      } else {
+        this.clearProjectName();
+      }
       
       this.loadingSignal.set(false);
-      return projectName;
+      return projectName || this.DEFAULT_PROJECT_NAME;
       
     } catch (error) {
       console.error('Error loading project name:', error);
-      
-      // Fallback to default
-      this.setProjectName(this.DEFAULT_PROJECT_NAME);
-      
+      this.clearProjectName();
       this.loadingSignal.set(false);
       return this.DEFAULT_PROJECT_NAME;
     }
