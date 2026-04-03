@@ -5,7 +5,6 @@ import { MessageService } from 'primeng/api';
 interface SidebarNavigationRetryOptions {
     label?: string;
     maxAttempts?: number;
-    recoveryUrl?: string | null;
 }
 
 @Injectable({
@@ -32,7 +31,7 @@ export class SidebarNavigationRetryService {
     async navigate(commands: readonly unknown[], extras: NavigationExtras = {}, options: SidebarNavigationRetryOptions = {}): Promise<boolean> {
         const requestId = ++this.latestRequestId;
         const maxAttempts = options.maxAttempts ?? this.defaultMaxAttempts;
-        const targetUrl = this.getTargetUrl(commands, extras, options.recoveryUrl ?? null);
+        const targetUrl = this.getTargetUrl(commands, extras);
         let lastError: unknown = null;
 
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -186,17 +185,7 @@ export class SidebarNavigationRetryService {
         return notFoundIndicators.some((indicator) => message.includes(indicator));
     }
 
-    private getTargetUrl(commands: readonly unknown[], extras: NavigationExtras, recoveryUrl: string | null): string {
-        const normalizedRecoveryUrl = this.normalizeTargetUrl(recoveryUrl ?? '');
-        if (normalizedRecoveryUrl !== '/') {
-            return normalizedRecoveryUrl;
-        }
-
-        const commandPath = this.extractPathFromCommands(commands);
-        if (commandPath) {
-            return this.applyNavigationExtras(commandPath, extras);
-        }
-
+    private getTargetUrl(commands: readonly unknown[], extras: NavigationExtras): string {
         const urlTree = this.router.createUrlTree([...commands], {
             fragment: extras.fragment,
             queryParams: extras.queryParams,
@@ -205,65 +194,6 @@ export class SidebarNavigationRetryService {
         });
 
         return this.normalizeTargetUrl(this.router.serializeUrl(urlTree));
-    }
-
-    private extractPathFromCommands(commands: readonly unknown[]): string | null {
-        for (const command of commands) {
-            if (typeof command === 'string') {
-                const trimmedCommand = command.trim();
-                if (!trimmedCommand) {
-                    continue;
-                }
-
-                if (/^https?:\/\//i.test(trimmedCommand)) {
-                    return trimmedCommand;
-                }
-
-                return this.normalizeTargetUrl(trimmedCommand);
-            }
-
-            if (typeof command === 'number') {
-                return this.normalizeTargetUrl(String(command));
-            }
-        }
-
-        return null;
-    }
-
-    private applyNavigationExtras(path: string, extras: NavigationExtras): string {
-        const normalizedPath = this.normalizeTargetUrl(path);
-        const queryString = this.toQueryString(extras.queryParams);
-        const fragment = extras.fragment ? `#${encodeURIComponent(extras.fragment)}` : '';
-
-        return `${normalizedPath}${queryString}${fragment}`;
-    }
-
-    private toQueryString(queryParams: NavigationExtras['queryParams']): string {
-        if (!queryParams) {
-            return '';
-        }
-
-        const searchParams = new URLSearchParams();
-
-        Object.entries(queryParams).forEach(([key, value]) => {
-            if (value === null || value === undefined) {
-                return;
-            }
-
-            if (Array.isArray(value)) {
-                value.forEach((item) => {
-                    if (item !== null && item !== undefined) {
-                        searchParams.append(key, String(item));
-                    }
-                });
-                return;
-            }
-
-            searchParams.set(key, String(value));
-        });
-
-        const serialized = searchParams.toString();
-        return serialized ? `?${serialized}` : '';
     }
 
     private async waitForOnline(requestId: number): Promise<boolean> {
