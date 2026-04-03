@@ -30,6 +30,8 @@ export const UTILITIES_ENDPOINTS = {
     IMAGE_TO_LICENSE_PLATE: `vehicle/recognize-license-plate`,
     AI_API_LOGS: `aiApiLog/search-aiApiLog`,
     AI_API_LOGS_DETAILS: `aiApiLog/details-aiApiLog`,
+    API_DOCS: `public/api-docs/elogistics`,
+    API_DOCS_DOWNLOAD: `public/api-docs/elogistics/download`,
     EXTRACT_TYRE_NUMBER: `ai/extract-tyre-number`,
     DETECT_PERSON_WITH_LOGO: `ai/detect-person-with-logo`,
     EXTRACT_CONTAINER_NUMBER: `ai/extract-container-number`,
