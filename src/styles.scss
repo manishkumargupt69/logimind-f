@@ -30,7 +30,7 @@
   --primary-font: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
   --app-text-color: #334155;
   --app-text-muted: #475569;
-  --app-placeholder-color: #94a3b8;
+  --app-placeholder-color: #c7d2df;
   --app-heading-color: #0f172a;
   --app-body-font-size: 0.875rem;
   --app-label-font-size: 0.875rem;
@@ -148,14 +148,37 @@ select,
 }
 
 input::placeholder,
+input[type='text']::placeholder,
+input[type='search']::placeholder,
+input[type='email']::placeholder,
+input[type='number']::placeholder,
+input[type='tel']::placeholder,
+input[type='url']::placeholder,
+input[type='password']::placeholder,
 textarea::placeholder,
+textarea.p-inputtextarea::placeholder,
 .p-inputtext::placeholder,
+input.p-inputtext::placeholder,
+textarea.p-inputtext::placeholder,
 .p-inputtextarea::placeholder,
+.p-filled input::placeholder,
+.p-filled .p-inputtext::placeholder,
+.p-inputtext::placeholder,
 .p-datepicker-input::placeholder,
 .p-inputnumber-input::placeholder {
-  color: var(--app-placeholder-color);
+  color: var(--app-placeholder-color) !important;
   font-weight: var(--app-placeholder-font-weight);
   opacity: 1;
+}
+
+.p-inputwrapper .p-placeholder,
+.p-dropdown-label.p-placeholder,
+.p-multiselect-label.p-placeholder,
+.p-datepicker .p-inputtext::placeholder,
+.p-autocomplete-input::placeholder,
+.p-password-input::placeholder {
+  color: var(--app-placeholder-color) !important;
+  font-weight: var(--app-placeholder-font-weight);
 }
 
 td,
