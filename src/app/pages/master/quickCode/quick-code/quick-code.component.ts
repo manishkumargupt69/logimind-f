@@ -239,8 +239,8 @@ export class QuickCodeComponent implements OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform('dialog.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
-      header: this.uiLabelPipe.transform('dialog.deleteConfirmation', 'Delete Confirmation'),
+      message: this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
+      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.quickService.deleteQuickCode(idArray).subscribe({

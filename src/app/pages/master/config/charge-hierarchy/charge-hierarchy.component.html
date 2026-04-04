@@ -44,7 +44,7 @@
                   [text]="true"
                   size="small"
                   (onClick)="deleteRow(rowIndex)"
-                  pTooltip="'tooltip.delete' | uiLabel: 'Delete'">
+                  pTooltip="'tooltips.delete' | uiLabel: 'Delete'">
                 </p-button>
               </td>
             </ng-container>
@@ -56,7 +56,7 @@
 
   <!-- Loading State -->
   <div class="loading-state" *ngIf="isLoading">
-    <p>{{ 'messages.loadingHierarchy' | uiLabel: 'Loading hierarchy...' }}</p>
+    <p>{{ 'errorMessages.loadingHierarchy' | uiLabel: 'Loading hierarchy...' }}</p>
   </div>
 
   <!-- No Data Message -->

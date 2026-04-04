@@ -9,10 +9,11 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from 'src/environment/environment';
 import { AuthFacade } from '../auth.facade';
 import { hardNavigateTo } from '@/core/version/version-sync';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor],
+  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor, UiLabelPipe],
   providers: [ConfirmationService, MessageService],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
@@ -23,6 +24,7 @@ export class Login implements OnDestroy {
   commonService = inject(CommonFunctionService);
   fb = inject(FormBuilder);
   authFacade = inject(AuthFacade);
+  uiLabel = inject(UiLabelPipe);
 
   constructor(private confirmationService: ConfirmationService,
     private messageService: MessageService
@@ -402,7 +404,7 @@ export class Login implements OnDestroy {
           this.isLoading = false;
           this.messageService.add({
           severity: 'warn',
-          summary: 'Failed to login',
+          summary: this.uiLabel.transform('errorMessages.loginFailed', 'Failed to login'),
           detail: err?.error?.message,
           life: 3000,
         });
@@ -435,7 +437,7 @@ export class Login implements OnDestroy {
           this.isLoading = false;
           this.messageService.add({
             severity: 'warn',
-            summary: 'Failed',
+            summary: this.uiLabel.transform('errorMessages.operationFailed', 'Failed'),
             detail: err?.error?.message,
             life: 3000,
           });
@@ -473,7 +475,7 @@ export class Login implements OnDestroy {
         this.isLoading = false;
         this.messageService.add({
           severity: 'warn',
-          summary: 'Failed',
+          summary: this.uiLabel.transform('errorMessages.operationFailed', 'Failed'),
           detail: err?.error?.message,
           life: 3000,
         });
