@@ -53,7 +53,7 @@ export class SidebarNavigationRetryService {
             }
 
             try {
-                const didNavigate = await this.navigateOnce(commands, extras);
+                const didNavigate = await this.navigateOnce(targetUrl);
                 if (didNavigate || this.isCurrentUrl(targetUrl)) {
                     return true;
                 }
@@ -131,9 +131,9 @@ export class SidebarNavigationRetryService {
         };
     }
 
-    private navigateOnce(commands: readonly unknown[], extras: NavigationExtras): Promise<boolean> {
+    private navigateOnce(targetUrl: string): Promise<boolean> {
         return Promise.race([
-            this.router.navigate([...commands], extras),
+            this.router.navigateByUrl(targetUrl),
             new Promise<boolean>((_, reject) => {
                 setTimeout(() => reject(new Error(`Navigation timed out after ${this.attemptTimeoutMs}ms.`)), this.attemptTimeoutMs);
             })
