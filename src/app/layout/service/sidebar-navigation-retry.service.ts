@@ -25,6 +25,7 @@ export class SidebarNavigationRetryService {
     private readonly recoveryWindowMs = 60_000;
     private readonly maxAutoReloadsPerRoute = 1;
     private readonly earlyRecoveryAttempt = 2;
+    private readonly cacheBustQueryParam = 'lazyRetry';
 
     private latestRequestId = 0;
 
@@ -317,7 +318,7 @@ export class SidebarNavigationRetryService {
         }
 
         setTimeout(() => {
-            window.location.assign(this.toAbsoluteBrowserUrl(targetUrl));
+            window.location.assign(this.toAbsoluteBrowserUrl(this.withCacheBust(targetUrl)));
         }, 150);
     }
 
@@ -480,6 +481,16 @@ export class SidebarNavigationRetryService {
     private toAbsoluteBrowserUrl(targetUrl: string): string {
         const normalizedTargetUrl = this.normalizeTargetUrl(targetUrl);
         return new URL(normalizedTargetUrl, window.location.origin).toString();
+    }
+
+    private withCacheBust(targetUrl: string): string {
+        const absoluteUrl = new URL(this.toAbsoluteBrowserUrl(targetUrl));
+
+        if (!absoluteUrl.searchParams.has(this.cacheBustQueryParam)) {
+            absoluteUrl.searchParams.set(this.cacheBustQueryParam, Date.now().toString());
+        }
+
+        return `${absoluteUrl.pathname}${absoluteUrl.search}${absoluteUrl.hash}`;
     }
 
     private logRetryAttempt(targetUrl: string, attempt: number, maxAttempts: number, lastError: unknown): void {

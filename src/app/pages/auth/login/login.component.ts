@@ -324,9 +324,9 @@ export class Login implements OnDestroy {
     await this.authService.saveLoginInfo(res?.data);
     // Check if vendor
     if (this.authService.isVendor()) {
-      this.router.navigate(['/dashboards/vendor-dashboard']);
+      this.authService.navigateAfterLogin('/dashboards/vendor-dashboard');
     } else {
-      this.router.navigate(['/dashboards']);
+      this.authService.navigateAfterLogin('/dashboards');
     }
   }
 
