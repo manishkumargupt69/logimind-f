@@ -19,9 +19,12 @@ export class SidebarNavigationRetryService {
     private readonly attemptTimeoutMs = 2000;
     private readonly retryDelayMs = 500;
     private readonly offlineRetryDelayMs = 2000;
+    private readonly routeSettleTimeoutMs = 1500;
+    private readonly routeSettlePollMs = 100;
     private readonly recoveryStorageKey = 'sidebar-lazy-route-recovery';
     private readonly recoveryWindowMs = 60_000;
     private readonly maxAutoReloadsPerRoute = 1;
+    private readonly earlyRecoveryAttempt = 2;
 
     private latestRequestId = 0;
 
@@ -45,6 +48,10 @@ export class SidebarNavigationRetryService {
                 return false;
             }
 
+            if (this.isCurrentUrl(targetUrl)) {
+                return true;
+            }
+
             try {
                 const didNavigate = await this.navigateOnce(commands, extras);
                 if (didNavigate || this.isCurrentUrl(targetUrl)) {
@@ -55,14 +62,26 @@ export class SidebarNavigationRetryService {
             } catch (error) {
                 lastError = error;
 
-                if (this.isCurrentUrl(targetUrl)) {
+                if (this.isCurrentUrl(targetUrl) || (await this.waitForRouteActivation(targetUrl, requestId))) {
                     return true;
                 }
             }
 
-            if (attempt < maxAttempts) {
-                await this.waitBeforeRetry(lastError, requestId);
+            if (
+                attempt >= this.earlyRecoveryAttempt &&
+                this.tryRecoverWithReload(targetUrl, options.label || 'the selected page', this.getErrorText(lastError))
+            ) {
+                return false;
             }
+
+            if (attempt < maxAttempts) {
+                this.logRetryAttempt(targetUrl, attempt, maxAttempts, lastError);
+                await this.waitBeforeRetry(lastError, requestId, targetUrl);
+            }
+        }
+
+        if (this.isCurrentUrl(targetUrl)) {
+            return true;
         }
 
         const pageLabel = options.label || 'the selected page';
@@ -127,7 +146,7 @@ export class SidebarNavigationRetryService {
         });
     }
 
-    private async waitBeforeRetry(lastError: unknown, requestId: number): Promise<void> {
+    private async waitBeforeRetry(lastError: unknown, requestId: number, targetUrl: string): Promise<void> {
         const errorText = this.getErrorText(lastError);
 
         if (this.isNetworkError(errorText) && typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -140,6 +159,10 @@ export class SidebarNavigationRetryService {
                 await this.delay(this.retryDelayMs);
                 return;
             }
+        }
+
+        if (errorText.includes('timed out') && await this.waitForRouteActivation(targetUrl, requestId)) {
+            return;
         }
 
         await this.delay(this.retryDelayMs);
@@ -164,7 +187,6 @@ export class SidebarNavigationRetryService {
             'fetch',
             'networkerror',
             'network error',
-            'timeout',
             'err_internet_disconnected',
             'err_network_changed',
             'err_connection_reset',
@@ -179,7 +201,7 @@ export class SidebarNavigationRetryService {
             'loading chunk',
             'failed to fetch dynamically imported module',
             'chunkloaderror',
-            'timeout'
+            'timed out'
         ];
 
         return recoveryIndicators.some((indicator) => message.includes(indicator));
@@ -221,6 +243,28 @@ export class SidebarNavigationRetryService {
                 resolve(false);
             }
         });
+    }
+
+    private async waitForRouteActivation(targetUrl: string, requestId: number): Promise<boolean> {
+        if (typeof window === 'undefined') {
+            return false;
+        }
+
+        const startedAt = Date.now();
+
+        while (Date.now() - startedAt < this.routeSettleTimeoutMs) {
+            if (requestId !== this.latestRequestId) {
+                return false;
+            }
+
+            if (this.isCurrentUrl(targetUrl)) {
+                return true;
+            }
+
+            await this.delay(this.routeSettlePollMs);
+        }
+
+        return this.isCurrentUrl(targetUrl);
     }
 
     private tryRecoverWithReload(targetUrl: string, pageLabel: string, errorText: string): boolean {
@@ -436,5 +480,14 @@ export class SidebarNavigationRetryService {
     private toAbsoluteBrowserUrl(targetUrl: string): string {
         const normalizedTargetUrl = this.normalizeTargetUrl(targetUrl);
         return new URL(normalizedTargetUrl, window.location.origin).toString();
+    }
+
+    private logRetryAttempt(targetUrl: string, attempt: number, maxAttempts: number, lastError: unknown): void {
+        console.info('Sidebar navigation retry attempt:', {
+            targetUrl,
+            nextAttempt: attempt + 1,
+            maxAttempts,
+            lastError: this.getErrorText(lastError)
+        });
     }
 }
