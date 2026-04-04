@@ -29,6 +29,7 @@ export class NewPassword {
     resetType: 'password' | 'mpin' = 'password';
     resetLabel: string = 'Choose your new password!';
     placeholderText: string = 'Password';
+    private uiLabel = new UiLabelPipe();
     
     get passwordMismatch(): boolean {
         return !!this.password1 && !!this.password2 && this.password1 !== this.password2;
@@ -56,12 +57,12 @@ export class NewPassword {
         const nav = history.state;
         if (nav && nav.source === 'mpin') {
             this.resetType = 'mpin';
-            this.resetLabel = 'Choose your new MPIN!';
-            this.placeholderText = 'MPIN (4 digits)';
+            this.resetLabel = this.uiLabel.transform('newPassword.createNewMpin', 'Choose your new MPIN!');
+            this.placeholderText = this.uiLabel.transform('label.mpin4Digits', 'MPIN (4 digits)');
         } else {
             this.resetType = 'password';
-            this.resetLabel = 'Choose your new password!';
-            this.placeholderText = 'Password';
+            this.resetLabel = this.uiLabel.transform('newPassword.createNewPassword', 'Choose your new password!');
+            this.placeholderText = this.uiLabel.transform('newPassword.newPassword', 'Password');
         }
     }
 
@@ -72,7 +73,7 @@ export class NewPassword {
 
         if (this.resetType === 'mpin') {
             if (this.password1.length !== 4 || !/^\d{4}$/.test(this.password1)) {
-                alert('MPIN must be exactly 4 digits');
+                alert(this.uiLabel.transform('errorMessages.mpinMustBe4Digits', 'MPIN must be exactly 4 digits'));
                 return;
             }
         }
@@ -111,7 +112,7 @@ export class NewPassword {
                     this.router.navigate(['auth/login']);
                 },
                 error: (err) => {
-                    alert('Failed to reset MPIN: ' + (err?.error?.message || err.message));
+                    alert(this.uiLabel.transform('errorMessages.failedToResetMpin', 'Failed to reset MPIN') + ': ' + (err?.error?.message || err.message));
                 }
             });
         } else {
@@ -129,7 +130,7 @@ export class NewPassword {
                     this.router.navigate(['auth/login']);
                 },
                 error: (err) => {
-                    alert('Failed to reset password: ' + (err?.error?.message || err.message));
+                    alert(this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') + ': ' + (err?.error?.message || err.message));
                 }
             });
         }

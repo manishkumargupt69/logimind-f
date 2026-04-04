@@ -87,7 +87,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                             <div class="flex flex-wrap">
                                 <div class="w-4/12 flex flex-col items-center p-4">
                                     <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
-                                    <span>Products</span>
+                                    <span>{{ 'common.products' | uiLabel: 'Products' }}</span>
                                 </div>
                             </div>
                         </div>
@@ -217,7 +217,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
                                         <i class="pi pi-user mr-2"></i>
                                         <span>{{'label.role' | uiLabel}}</span>
-                                        <span class="ml-auto">{{ currentRole || 'Select Role' }}</span>
+                                        <span class="ml-auto">{{ currentRole || ('common.selectRole' | uiLabel: 'Select Role') }}</span>
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
 
@@ -225,8 +225,8 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                         <div class="w-56 max-h-60 overflow-y-auto py-2">
                                             <!-- Header -->
                                             <div class="px-2 font-semibold text-base mb-2 flex">
-                                                <div class="flex-1">Switch role</div>
-                                                <div class="w-[90px] text-center">Set default</div>
+                                                <div class="flex-1">{{ 'common.switchRole' | uiLabel: 'Switch role' }}</div>
+                                                <div class="w-[90px] text-center">{{ 'common.setDefault' | uiLabel: 'Set default' }}</div>
                                             </div>
 
                                             <!-- Role List -->
@@ -239,7 +239,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                                     'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
                                                 }"
                                                 (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
-                                                [title]="currentRole === role.roleName ? 'Currently active role' : 'Click to switch role'"
+                                                [title]="currentRole === role.roleName ? ('common.currentlyActiveRole' | uiLabel: 'Currently active role') : ('common.clickToSwitchRole' | uiLabel: 'Click to switch role')"
                                             >
                                                 <!-- Role Name & Status (highlight only this) -->
                                                 <div
@@ -257,7 +257,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                                     <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
 
                                                     <!-- Exchange icon for switchable roles -->
-                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" title="Click to switch to this role"></i>
+                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="'common.clickToSwitchThisRole' | uiLabel: 'Click to switch to this role'"></i>
                                                 </div>
 
                                                 <!-- Default Role Checkbox (no highlight) -->

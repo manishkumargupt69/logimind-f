@@ -85,12 +85,12 @@
 							</ng-template>
 						</div>
 						<!-- Delete Confirmation Dialog -->
-						<p-dialog [header]="'dialog.confirmDelete' | uiLabel: 'Confirm Delete'" [(visible)]="showDeleteDialog" [modal]="true"
+						<p-dialog [header]="'dialogs.confirmDelete' | uiLabel: 'Confirm Delete'" [(visible)]="showDeleteDialog" [modal]="true"
 							[closable]="false" [style]="{width: '350px'}">
 							<div style="text-align:center; padding:1rem;">
 								<span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
 								<div style="margin-top:1rem; font-weight:600;">
-									{{ 'dialog.deleteConfirmMessage' | uiLabel: 'Are you sure you want to delete this subprocess?' }}
+									{{ 'dialogs.deleteConfirmMessage' | uiLabel: 'Are you sure you want to delete this subprocess?' }}
 								</div>
 								<div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem;">
 									<button pButton type="button" [label]="'buttons.yesDelete' | uiLabel: 'Yes, Delete'" icon="pi pi-check"
@@ -106,7 +106,7 @@
 		</p-table>
 	</div>
 
-	<p-dialog [header]="'dialog.addProcess' | uiLabel: 'Add Process'" [(visible)]="showAddProcessDialog" [modal]="true" [closable]="false"
+	<p-dialog [header]="'dialogs.addProcess' | uiLabel: 'Add Process'" [(visible)]="showAddProcessDialog" [modal]="true" [closable]="false"
 		[style]="{width: '600px', maxWidth: '90vw', height: '500px', maxHeight: '90vh'}">
 		<div *ngIf="errorMessage" class="error-text"
 			style="margin-bottom:1rem; color:#F25C05; text-align:center; font-weight:600;">

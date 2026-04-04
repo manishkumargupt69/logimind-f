@@ -18028,7 +18028,7 @@ export class MasterFieldConfigService {
           fields: [
             {
               name: 'category',
-              label: 'labels.category',
+              label: 'label.category',
               colClass: 'col-span-3',
               config: {
                 type: 'text',
@@ -18041,7 +18041,7 @@ export class MasterFieldConfigService {
                 }
               },
               transformType: 'capitalizeWithNumbers',
-              placeholder: 'placeholders.category',
+              placeholder: 'placeholder.selectCategory',
               specialCase: '- /.:\|#$%"&'
             },
             {
