@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
@@ -137,10 +137,17 @@ export class AppMenu implements OnInit {
             result.componentName || ''
         );
         if (result.routerLink) {
+            const recoveryUrl = this.router.serializeUrl(
+                this.router.createUrlTree(result.routerLink, {
+                    queryParams: result.queryParams || {}
+                })
+            );
+
             await this.sidebarNavigationRetryService.navigate(result.routerLink, {
                 queryParams: result.queryParams || {}
             }, {
-                label: result.componentName || result.labelPath
+                label: result.componentName || result.labelPath,
+                recoveryUrl
             });
         }
         this.searchTerm = '';
@@ -212,6 +219,7 @@ export class AppMenu implements OnInit {
         private roleManagementService: RoleManagementService,
         private contextService: ContextService,
         public layoutService: LayoutService,
+        private router: Router,
         private readonly sidebarNavigationRetryService: SidebarNavigationRetryService
     ) { }
 
