@@ -127,7 +127,8 @@ export interface ArticleExcelRow {
     ProgressBarModule,
     TableModule,
     DialogModule,
-    primeNgModules
+    primeNgModules,
+    UiLabelPipe
   ],
   providers: [
     ConfirmationService,
@@ -453,15 +454,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Steps configuration
   steps: StepItem[] = [
-    { label: 'Basic Info', command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-    { label: 'Article List', command: () => this.goToStep(2), tabKey: 'tab_article_list' },
-    { label: 'Goods Info', command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
-    { label: 'Charges', command: () => this.goToStep(4), tabKey: 'tab_charges' },
-    { label: 'Instructions', command: () => this.goToStep(5), tabKey: 'tab_instructions' },
-    { label: 'Invoice', command: () => this.goToStep(6), tabKey: 'tab_invoice' },
-    { label: 'Documents', command: () => this.goToStep(7), tabKey: 'tab_documents' },
-    { label: 'Booking Execution Plan', command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
-    { label: 'Review', command: () => this.goToStep(9), tabKey: 'tab_review' }
+    { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+    { label: this.uiLabel.transform('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+    { label: this.uiLabel.transform('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+    { label: this.uiLabel.transform('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
+    { label: this.uiLabel.transform('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
+    { label: this.uiLabel.transform('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
+    { label: this.uiLabel.transform('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' },
+    { label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
+    { label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(9), tabKey: 'tab_review' }
   ];
 
   // Dropdown options
