@@ -42,12 +42,13 @@ export class UserFormComponent implements OnInit {
   private geoService = inject(GeoServiceService);
   private networkService = inject(NetworkService);
   private utilityService = inject(UtilityService);
+  private uiLabelPipe = inject(UiLabelPipe);
 
   readonly userTypeOptions: SelectOption[] = [
-    { label: 'Vendor', value: 'VENDOR' },
-    { label: 'Customer', value: 'CUSTOMER' },
-    { label: 'Employee', value: 'EMPLOYEE' },
-    { label: 'Driver', value: 'DRIVER' }
+    { label: this.uiLabelPipe.transform('label.vendor', 'Vendor'), value: 'VENDOR' },
+    { label: this.uiLabelPipe.transform('label.customer', 'Customer'), value: 'CUSTOMER' },
+    { label: this.uiLabelPipe.transform('label.employee', 'Employee'), value: 'EMPLOYEE' },
+    { label: this.uiLabelPipe.transform('label.driver', 'Driver'), value: 'DRIVER' }
   ];
 
   userForm!: FormGroup;
@@ -832,12 +833,25 @@ export class UserFormComponent implements OnInit {
     request$.subscribe({
       next: (res: any) => {
         this.loading = false;
-        this.utilityService.showSuccess(res?.data?.message || res?.message || `User ${this.userId ? 'updated' : 'created'} successfully`);
+        this.utilityService.showSuccess(
+          res?.data?.message ||
+          res?.message ||
+          this.uiLabelPipe.transform(
+            this.userId ? 'common.userUpdatedSuccessfully' : 'common.userCreatedSuccessfully',
+            this.userId ? 'User updated successfully' : 'User created successfully'
+          )
+        );
         this.onCancel();
       },
       error: (err: any) => {
         this.loading = false;
-        this.utilityService.showError(err?.error?.message || `Failed to ${this.userId ? 'update' : 'create'} user.`);
+        this.utilityService.showError(
+          err?.error?.message ||
+          this.uiLabelPipe.transform(
+            this.userId ? 'common.userUpdateFailed' : 'common.userCreateFailed',
+            this.userId ? 'Failed to update user.' : 'Failed to create user.'
+          )
+        );
       }
     });
   }

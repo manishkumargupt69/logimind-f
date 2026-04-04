@@ -187,7 +187,7 @@
     </div>
   </div>
   <div *ngIf="serialDialogVisible" class="modal-backdrop">
-    <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'dialog.addSerialNumbers' | uiLabel: 'Add Serial Numbers'" [serialQty]="serialQty"
+    <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'dialogs.addSerialNumbers' | uiLabel: 'Add Serial Numbers'" [serialQty]="serialQty"
       [initialSerials]="initialSerials" [readonly]="isReadOnly" (onClose)="closeSerialDialog()"
       (onSave)="saveSerials($event)">
     </app-serial-no-dialog>
@@ -224,9 +224,9 @@
     </button>
   </div>
 
-  <p-dialog [header]="'dialog.confirmation' | uiLabel: 'Confirmation'" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+  <p-dialog [header]="'dialogs.confirmation' | uiLabel: 'Confirmation'" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
     [style]="{width: '400px'}">
-    <div class="pi pi-exclamation-triangle">{{ 'messages.submitFormConfirmation' | uiLabel: 'Are you sure you want to submit this form ?' }}</div>
+    <div class="pi pi-exclamation-triangle">{{ 'dialogs.submitFormConfirmation' | uiLabel: 'Are you sure you want to submit this form ?' }}</div>
     <div class="flex justify-end gap-4 mt-6">
       <button pButton type="button" [label]="'buttons.no' | uiLabel: 'No'" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
       <button pButton type="button" [label]="'buttons.yes' | uiLabel: 'Yes'" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
