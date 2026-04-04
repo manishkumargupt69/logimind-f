@@ -234,10 +234,10 @@ export class StatusManagementComponent {
 
     this.confirmationService.confirm({
       message: this.uiLabelPipe.transform(
-        'dialog.deleteConfirmMessage',
+        'dialogs.deleteConfirmMessage',
         `Are you sure you want to delete ${idArray.length} status(es)?`
       ),
-      header: this.uiLabelPipe.transform('dialog.deleteConfirmation', 'Delete Confirmation'),
+      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteStatus(idArray).subscribe({

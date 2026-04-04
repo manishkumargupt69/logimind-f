@@ -26,7 +26,7 @@
   [button1Show]="facilityType"
   [button1Label]="'buttons.facilityType' | uiLabel: 'Facility Type'"
   [button1Icon]="'pi pi-building'"
-  [button1Tooltip]="'tooltip.updateFacilityType' | uiLabel: 'Update Facility Type'"
+  [button1Tooltip]="'tooltips.updateFacilityType' | uiLabel: 'Update Facility Type'"
   (button1Function)="openDialog($event)">
 </app-master-list>
 
@@ -40,7 +40,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '600px'}"
-  [header]="'dialog.updateFacilityType' | uiLabel: 'Update Facility Type'">
+  [header]="'dialogs.updateFacilityType' | uiLabel: 'Update Facility Type'">
   
   <form [formGroup]="facilityForm">
     <div class="grid grid-cols-6 gap-4 p-4">
