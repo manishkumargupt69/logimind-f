@@ -10,10 +10,11 @@ import { InputGroup } from 'primeng/inputgroup';
 import { InputGroupAddon } from 'primeng/inputgroupaddon';
 import { RippleModule } from 'primeng/ripple';
 import { AuthService } from '@/pages/auth/auth.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, NgIf, ButtonModule, RippleModule, RouterModule, InputNumber, InputGroup, InputGroupAddon],
+  imports: [ReactiveFormsModule, NgIf, ButtonModule, RippleModule, RouterModule, InputNumber, InputGroup, InputGroupAddon, UiLabelPipe],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss'
 })
@@ -22,6 +23,7 @@ export class ForgotPasswordComponent implements OnInit {
   submitted = false;
   forgotType: 'password' | 'mpin' = 'password';
   forgotLabel: string = 'Forgot Password';
+  private uiLabel = new UiLabelPipe();
 
   constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.forgotForm = this.fb.group({
@@ -34,10 +36,10 @@ export class ForgotPasswordComponent implements OnInit {
     const nav = history.state;
     if (nav && nav.source === 'mpin') {
       this.forgotType = 'mpin';
-      this.forgotLabel = 'Forgot MPIN';
+      this.forgotLabel = this.uiLabel.transform('forgotPassword.forgotMpinTitle', 'Forgot MPIN');
     } else {
       this.forgotType = 'password';
-      this.forgotLabel = 'Forgot Password';
+      this.forgotLabel = this.uiLabel.transform('forgotPassword.title', 'Forgot Password');
     }
   }
 
@@ -60,7 +62,7 @@ export class ForgotPasswordComponent implements OnInit {
         });
       },
       error: (err) => {
-        alert('Failed to send OTP: ' + (err?.error?.message || err.message));
+        alert(this.uiLabel.transform('errorMessages.failedToSendOtp', 'Failed to send OTP') + ': ' + (err?.error?.message || err.message));
       }
     });
   }

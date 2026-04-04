@@ -26,7 +26,7 @@
   [showAddCodeType]="showAddCodeType"
   (addCodeType)="addCodeType()"
   [button1Show]="updateRole"
-  [button1Label]="'buttons.alias' | uiLabel: 'Alias'"
+  [button1Label]="'buttons.btnAlias' | uiLabel: 'Alias'"
   [button1Icon]="'pi pi-user'"
   [button1Tooltip]="'tooltips.aliasName' | uiLabel: 'Alias Name'"
   (button1Function)="openAliasDialog($event)">
@@ -49,14 +49,14 @@
       <!-- Role Dropdown -->
       <div class="form-field col-span-3">
         <label for="roleIds" class="form-label">
-          {{ 'labels.roleName' | uiLabel: 'Role' }} <span style="color: rgb(5, 4, 4)">*</span>
+          {{ 'label.roleName' | uiLabel: 'Role' }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <p-multiSelect 
           formControlName="roleIds" 
           [options]="roleOptions" 
           optionLabel="label"
           optionValue="value" 
-          [placeholder]="'placeholders.selectRoles' | uiLabel: 'Select Roles'" 
+          [placeholder]="'placeholder.selectRoles' | uiLabel: 'Select Roles'" 
           class="w-full border rounded-md"
           filter="true"
           (onFilter)="onRoleDropdownTypeahead($event)">
@@ -66,13 +66,13 @@
       <!-- Alias Field -->
       <div class="form-field col-span-3">
         <label for="aliasName" class="form-label">
-          {{ 'labels.alias' | uiLabel: 'Alias' }} <span style="color: rgb(5, 4, 4)">*</span>
+          {{ 'label.alias' | uiLabel: 'Alias' }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <input
           pInputText
           type="text" 
           formControlName="aliasName" 
-          [placeholder]="'placeholders.enterAlias' | uiLabel: 'Enter alias'"
+          [placeholder]="'placeholder.enterAlias' | uiLabel: 'Enter alias'"
           class="w-full border rounded-md" />
         <small class="text-red-500" *ngIf="aliasForm.get('aliasName')?.invalid && aliasForm.get('aliasName')?.touched">
           {{ 'errorMessages.aliasRequired' | uiLabel: 'Alias is required' }}

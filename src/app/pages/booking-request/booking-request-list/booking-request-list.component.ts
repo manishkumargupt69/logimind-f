@@ -310,8 +310,8 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabel.transform('messages.deleteConfirmationMessage', `Are you sure you want to delete ${idArray.length} Br(s)?`),
-      header: this.uiLabel.transform('headers.deleteConfirmation', 'Delete Confirmation'),
+      message: this.uiLabel.transform('dialogs.deleteConfirmationMessage', `Are you sure you want to delete ${idArray.length} Br(s)?`),
+      header: this.uiLabel.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.bookingService.deleteBooking(idArray).subscribe({

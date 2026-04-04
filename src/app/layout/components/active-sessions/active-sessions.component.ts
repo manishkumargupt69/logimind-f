@@ -36,6 +36,7 @@ export class ActiveSessionsComponent {
     private readonly auth = inject(AuthService);
     private readonly router = inject(Router);
     private readonly utilityService = inject(UtilityService);
+    private readonly uiLabelPipe = inject(UiLabelPipe);
 
     @Output() closePanel = new EventEmitter<void>();
 
@@ -100,7 +101,9 @@ export class ActiveSessionsComponent {
         this.loggingOutSessionId = session.id;
         this.auth.logoutSession(session.id).subscribe({
             next: (response: ActiveSessionApiResponse) => {
-                this.utilityService.showSuccess(response?.message || 'Session logged out successfully.');
+                this.utilityService.showSuccess(
+                    response?.message || this.uiLabelPipe.transform('common.sessionLoggedOut', 'Session logged out successfully.')
+                );
 
                 if (session.current) {
                     this.auth.removeToken();
@@ -113,19 +116,21 @@ export class ActiveSessionsComponent {
                 this.fetchSessions();
             },
             error: (error) => {
-                this.utilityService.showError(error?.error?.message || error?.message || 'Failed to logout session.');
+                this.utilityService.showError(
+                    error?.error?.message || error?.message || this.uiLabelPipe.transform('common.logoutSessionFailed', 'Failed to logout session.')
+                );
             }
         });
     }
 
     logoutAllSessions(): void {
         if (!this.sessions.length) {
-            this.utilityService.showWarn('No active sessions found.');
+            this.utilityService.showWarn(this.uiLabelPipe.transform('navbar.noActiveSessions', 'No active sessions found.'));
             return;
         }
 
         if (!this.areAllSessionsSelected()) {
-            this.utilityService.showWarn('Select all active sessions to logout all.');
+            this.utilityService.showWarn(this.uiLabelPipe.transform('common.selectAllSessionsLogout', 'Select all active sessions to logout all.'));
             return;
         }
 
@@ -136,14 +141,18 @@ export class ActiveSessionsComponent {
             })
         ).subscribe({
             next: (response: ActiveSessionApiResponse) => {
-                this.utilityService.showSuccess(response?.message || 'All sessions logged out successfully.');
+                this.utilityService.showSuccess(
+                    response?.message || this.uiLabelPipe.transform('common.allSessionsLoggedOut', 'All sessions logged out successfully.')
+                );
                 this.selectedSessionIds.clear();
                 this.closePanel.emit();
                 this.auth.removeToken();
                 this.router.navigate(['auth/login']);
             },
             error: (error) => {
-                this.utilityService.showError(error?.error?.message || error?.message || 'Failed to logout all sessions.');
+                this.utilityService.showError(
+                    error?.error?.message || error?.message || this.uiLabelPipe.transform('common.logoutAllSessionsFailed', 'Failed to logout all sessions.')
+                );
             }
         });
     }
@@ -167,7 +176,9 @@ export class ActiveSessionsComponent {
             error: (error) => {
                 this.sessions = [];
                 this.selectedSessionIds.clear();
-                this.utilityService.showError(error?.error?.message || error?.message || 'Failed to load active sessions.');
+                this.utilityService.showError(
+                    error?.error?.message || error?.message || this.uiLabelPipe.transform('common.loadActiveSessionsFailed', 'Failed to load active sessions.')
+                );
             }
         });
     }

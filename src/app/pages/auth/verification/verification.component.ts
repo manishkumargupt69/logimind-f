@@ -4,11 +4,12 @@ import {Ripple} from 'primeng/ripple';
 import {RouterModule, Router} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 import { AuthService } from '../auth.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: 'app-verification',
     standalone: true,
-    imports: [ButtonModule, Ripple, RouterModule, FormsModule],
+    imports: [ButtonModule, Ripple, RouterModule, FormsModule, UiLabelPipe],
     templateUrl: './verification.component.html',
     styleUrls: ['./verification.component.scss']
 })
@@ -19,6 +20,7 @@ export class Verification {
     timerInterval: any;
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
+    private uiLabel = new UiLabelPipe();
     
     constructor(private authService: AuthService, private router: Router) {}
 
@@ -101,7 +103,7 @@ export class Verification {
                 });
             },
             error: (err) => {
-                alert('OTP verification failed: ' + (err?.error?.message || err.message));
+                alert(this.uiLabel.transform('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
             }
         });
     }
