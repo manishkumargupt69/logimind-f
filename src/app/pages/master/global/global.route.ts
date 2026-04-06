@@ -1,16 +1,14 @@
 import { Routes } from "@angular/router";
-import { UomFormComponent } from "./uom/uom-form/uom-form.component";
-import { UomComponent } from "./uom/uom.component";
 
 export const GLOBAL_ROUTES: Routes = [
     {
         path: 'uom',
         data: { breadcrumb: 'UOM' },
-        component: UomComponent
+        loadComponent: () => import('./uom/uom.component').then((m) => m.UomComponent)
     },
     {
         path: 'uom/uom-form',
         data: { breadcrumb: 'UOM Form' },
-        component: UomFormComponent
+        loadComponent: () => import('./uom/uom-form/uom-form.component').then((m) => m.UomFormComponent)
     }
-]
+];

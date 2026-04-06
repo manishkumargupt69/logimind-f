@@ -1,15 +1,13 @@
 import { Routes } from "@angular/router";
-import { MobileAppComponent } from "./mobileApp.component";
-import { ApkComponent } from "./apk/apk.component";
 
 export const MOBILE_APP_ROUTES: Routes = [
     {
         path: '',
-        component: MobileAppComponent,
+        loadComponent: () => import('./mobileApp.component').then((m) => m.MobileAppComponent),
         children: [
             {
                 path: 'apk',
-                component: ApkComponent,
+                loadComponent: () => import('./apk/apk.component').then((m) => m.ApkComponent),
                 data: { breadcrumb: 'APK' }
             }
         ]

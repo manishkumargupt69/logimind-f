@@ -1,4 +1,4 @@
-import { NgIf, NgClass, NgStyle } from '@angular/common';
+import { NgIf } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
@@ -7,10 +7,10 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
 @Component({
   selector: 'app-action-toolbar',
   standalone: true,
-  imports: [ButtonModule, TooltipModule,UiLabelPipe, NgIf, NgClass, NgStyle],
+  imports: [ButtonModule, TooltipModule,UiLabelPipe, NgIf],
   template: `
-  <div class="action-toolbar flex items-center w-full" [ngClass]="{'custom-gap-large': !isMobile}" [ngStyle]="!isMobile ? {gap: '.5rem'} : {gap: '0.5rem'}">
-      <div class="flex gap-2">
+  <div class="action-toolbar">
+      <div class="toolbar-group toolbar-group-start">
         <button *ngIf="showAdd" pButton class="icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-plus" [pTooltip]="showAddLabel" tooltipPosition="top" [disabled]="!enableAdd" (click)="add.emit()"></button>
         <button *ngIf="showView" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-eye" [pTooltip]="showViewLabel" tooltipPosition="top" (click)="view.emit()"></button>
         <button *ngIf="showEdit" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-pencil" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
@@ -69,7 +69,7 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
         <button *ngIf="showConfirmCn" pButton class="p-button-sm icon-only-button bg-primary rounded-lg px-5 py-2 transition-all" icon="pi pi-check-circle" label="Confirm CN" [pTooltip]="'Confirm selected CN request'" tooltipPosition="top" [disabled]="!enableConfirmCn" (click)="confirmCn.emit()"></button>
       </div>
 
-  <div class="flex" [ngClass]="{'gap-2': !isMobile}" [ngStyle]="isMobile ? {'gap': '0.5rem'} : {}">
+  <div class="toolbar-group toolbar-group-end">
         <ng-container *ngIf="!isMobile; else mobileBtns">
           <button *ngIf="showDispatch" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Dispatch" tooltipPosition="top" [disabled]="!enableDispatch" (click)="dispatch.emit()">
             <i class="pi pi-send" style="margin-right: 8px;"></i> Dispatch
@@ -86,6 +86,27 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+    :host ::ng-deep .action-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    :host ::ng-deep .action-toolbar .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
     :host ::ng-deep .action-toolbar button{
     text: var(--topbar-menu-button-text-color);
     background: var(--topbar-menu-button-bg);
@@ -98,14 +119,14 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
     :host ::ng-deep .action-toolbar .p-button,
     :host ::ng-deep .action-toolbar .p-component {
       font-size: 13px !important;
-      min-width: 54px !important;
-      height: 26px !important;
+      min-width: 2rem !important;
+      height: 2rem !important;
       border-radius: 6px !important;
     }
     :host ::ng-deep .action-toolbar .icon-only-button {
       padding: 1px 5px !important;
-      min-width: 22px !important;
-      height: 26px !important;
+      min-width: 2rem !important;
+      height: 2rem !important;
     }
     :host ::ng-deep .action-toolbar i.pi {
       font-size: 13px !important;
@@ -113,6 +134,17 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
     }
     :host ::ng-deep .action-toolbar .font-bold {
       font-weight: 500 !important;
+    }
+    @media (max-width: 768px) {
+      :host ::ng-deep .action-toolbar {
+        align-items: flex-start;
+      }
+      :host ::ng-deep .action-toolbar .toolbar-group {
+        width: 100%;
+      }
+      :host ::ng-deep .action-toolbar .toolbar-group-end {
+        justify-content: flex-start;
+      }
     }
   `]
 })

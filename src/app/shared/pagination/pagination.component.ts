@@ -57,16 +57,12 @@ import { CommonModule } from '@angular/common';
       display: flex;
       justify-content: center;
       align-items: center;
-      // gap: 4px;
-      // margin-top: 12px;
-    padding: 5px 12px;
-    font-size: 14px;
-    cursor: pointer;
-    border: none;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+      padding: 2px 0;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      gap: 4px;
 
   button.p-button-text[disabled] {
   opacity: 0.7;
@@ -79,6 +75,8 @@ import { CommonModule } from '@angular/common';
       color: var(--topbar-menu-button-text-color);
       background: var(--topbar-menu-button-bg);
       border: 1px solid var(--topbar-menu-button-bg);
+      min-width: 2rem;
+      height: 2rem;
     }
   `]
 })
