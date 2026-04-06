@@ -17,8 +17,6 @@ export class ImageToTextComponent {
   imagePreview: string | null = null;
   isLoading: boolean = false;
   ocrResponse: any = null;
-  imageToBankDetailsUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.IMAGE_TO_BANKDETAILS;
-  imageToVehicleLicenseUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.IMAGE_TO_LICENSE_PLATE;
   extractTyreNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_TYRE_NUMBER;
   extractContainerNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTAINER_NUMBER;
   detectPersonWithLogoUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.DETECT_PERSON_WITH_LOGO;
@@ -26,8 +24,6 @@ export class ImageToTextComponent {
   recognizeLicensePlateUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.RECOGNIZE_LICENSE_PLATE;
 
   docTypeOptions: { label: string, value: string }[] = [
-    { label: 'Bank Details', value: 'Bank' },
-    { label: 'Vehicle License', value: 'Vehicle' },
     { label: 'Tyre Number', value: 'Tyre' },
     { label: 'Container Number', value: 'Container' },
     { label: 'Person with Logo', value: 'PersonWithLogo' },
@@ -41,7 +37,7 @@ export class ImageToTextComponent {
   constructor(
     private http: HttpClient,
     private utilityService: UtilityService
-  ) {}
+  ) { }
 
   onFileSelect(event: any): void {
     const file = event.files[0];
@@ -76,14 +72,7 @@ export class ImageToTextComponent {
 
     const formData = new FormData();
     let url = '';
-    
-    if (this.selectedDocType === 'Vehicle') {
-      url = this.imageToVehicleLicenseUrl;
-      formData.append('image', this.selectedFile);
-    } else if (this.selectedDocType === 'Bank') {
-      url = this.imageToBankDetailsUrl;
-      formData.append('file', this.selectedFile);
-    } else if (this.selectedDocType === 'Tyre') {
+    if (this.selectedDocType === 'Tyre') {
       url = this.extractTyreNumberUrl;
       formData.append('image', this.selectedFile);
     } else if (this.selectedDocType === 'Container') {
@@ -92,7 +81,7 @@ export class ImageToTextComponent {
     } else if (this.selectedDocType === 'PersonWithLogo') {
       url = this.detectPersonWithLogoUrl;
       formData.append('file', this.selectedFile);
-    } else if (this.selectedDocType === 'ClassifyDocument') { 
+    } else if (this.selectedDocType === 'ClassifyDocument') {
       url = this.classifyDocumentUrl;
       formData.append('file', this.selectedFile);
     } else if (this.selectedDocType === 'RecognizeLicensePlate') {
