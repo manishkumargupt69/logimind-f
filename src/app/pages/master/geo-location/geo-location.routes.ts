@@ -1,103 +1,93 @@
 import { Routes } from '@angular/router';
-import { GeoLocationComponent } from './geo-location.component';
-import { StateListComponent } from './state/state.component';
-import { RegionListComponent } from './region/region.component';
-import { CountryComponent } from './country/country.component';
-import { CityComponent } from './city/city.component';
-import { ZoneComponent } from './zone/zone.component';
-import { SubZoneComponent } from './sub-zone/sub-zone.component';
-import { PostalCodeComponent } from './postal-code/postal-code.component';
-import { SuburbComponent } from './suburb/suburb.component';
-import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const GEO_LOCATION_ROUTES: Routes = [
-  { 
-    path: 'state', 
-    data: { breadcrumb: 'State' }, 
-    component: StateListComponent
+  {
+    path: 'state',
+    data: { breadcrumb: 'State' },
+    loadComponent: () => import('./state/state.component').then((m) => m.StateListComponent)
   },
-  { 
-    path: 'state/state-form', 
-    data: { breadcrumb: 'State Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'state/state-form',
+    data: { breadcrumb: 'State Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'region', 
-    data: { breadcrumb: 'Region' }, 
-    component: RegionListComponent
+  {
+    path: 'region',
+    data: { breadcrumb: 'Region' },
+    loadComponent: () => import('./region/region.component').then((m) => m.RegionListComponent)
   },
-  { 
-    path: 'region/region-form', 
-    data: { breadcrumb: 'Region Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'region/region-form',
+    data: { breadcrumb: 'Region Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'country', 
-    data: { breadcrumb: 'Country' }, 
-    component: CountryComponent
+  {
+    path: 'country',
+    data: { breadcrumb: 'Country' },
+    loadComponent: () => import('./country/country.component').then((m) => m.CountryComponent)
   },
-  { 
-    path: 'country/country-form', 
-    data: { breadcrumb: 'Country Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'country/country-form',
+    data: { breadcrumb: 'Country Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'city', 
-    data: { breadcrumb: 'City' }, 
-    component: CityComponent
+  {
+    path: 'city',
+    data: { breadcrumb: 'City' },
+    loadComponent: () => import('./city/city.component').then((m) => m.CityComponent)
   },
-  { 
-    path: 'city/city-form', 
-    data: { breadcrumb: 'City Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'city/city-form',
+    data: { breadcrumb: 'City Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'zone', 
-    data: { breadcrumb: 'Zone' }, 
-    component: ZoneComponent
+  {
+    path: 'zone',
+    data: { breadcrumb: 'Zone' },
+    loadComponent: () => import('./zone/zone.component').then((m) => m.ZoneComponent)
   },
-  { 
-    path: 'zone/zone-form', 
-    data: { breadcrumb: 'Zone Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'zone/zone-form',
+    data: { breadcrumb: 'Zone Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'sub-zone', 
-    data: { breadcrumb: 'Sub-Zone' }, 
-    component: SubZoneComponent
+  {
+    path: 'sub-zone',
+    data: { breadcrumb: 'Sub-Zone' },
+    loadComponent: () => import('./sub-zone/sub-zone.component').then((m) => m.SubZoneComponent)
   },
-  { 
-    path: 'sub-zone/sub-zone-form', 
-    data: { breadcrumb: 'Sub-Zone Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'sub-zone/sub-zone-form',
+    data: { breadcrumb: 'Sub-Zone Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'postal-code', 
-    data: { breadcrumb: 'Postal-Code' }, 
-    component: PostalCodeComponent
+  {
+    path: 'postal-code',
+    data: { breadcrumb: 'Postal-Code' },
+    loadComponent: () => import('./postal-code/postal-code.component').then((m) => m.PostalCodeComponent)
   },
-  { 
-    path: 'postal-code/postal-code-form', 
-    data: { breadcrumb: 'Postal-Code Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'postal-code/postal-code-form',
+    data: { breadcrumb: 'Postal-Code Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-  { 
-    path: 'Suburb', 
-    data: { breadcrumb: 'Suburb' }, 
-    component: SuburbComponent
+  {
+    path: 'Suburb',
+    data: { breadcrumb: 'Suburb' },
+    loadComponent: () => import('./suburb/suburb.component').then((m) => m.SuburbComponent)
   },
-  { 
-    path: 'Suburb/suburb-form', 
-    data: { breadcrumb: 'Suburb Form' }, 
-    component: MasterFormComponent,
+  {
+    path: 'Suburb/suburb-form',
+    data: { breadcrumb: 'Suburb Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
   {
@@ -110,4 +100,4 @@ export const GEO_LOCATION_ROUTES: Routes = [
     redirectTo: '/gps-data/point-of-interest',
     pathMatch: 'full'
   }
-]; 
+];

@@ -1,218 +1,188 @@
-import { Component } from "@angular/core";
 import { Routes } from "@angular/router";
-import { OrgComponent } from "./org.component";
-import { UserComponent } from "./user/user.component";
-import { CompanyComponent } from "./company/company.component";
-import { RoleComponent } from "./role/role.component";
-import { UserRoleComponent } from "./user-role/user-role.component";
-import { RoleComponentComponent } from "./role-component/role-component.component";
-import { ComponentComponent } from "./component/component.component";
-import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
-import { DefaultComponentComponent } from "./default-component/default-component/default-component.component";
-import { UserBranchComponent } from "./user-branch/user-branch/user-branch.component";
-import { InstructionComponent } from "./instruction/instruction.component";
-import { ItemGroupComponent } from "./item-group/item-group.component";
-import { ItemSubGroupComponent } from "./item-sub-group/item-sub-group.component";
-import { DepartmentComponent } from "./department/department.component";
-import { WorkEngineComponent } from "./work-engine/work-engine.component";
-import { WorkEngineFormComponent } from "./work-engine/work-engine-form/work-engine-form.component";
-import { BayTransferListComponent } from "@/pages/operations/hub-management/baytransfer/baytransfer.component";
-import { BayTransferFormComponent } from "@/pages/operations/hub-management/baytransfer/bay-transfer-form.component";
-import { TripComponent } from "./trip/trip.component";
-import { WorkEngineLogComponent } from "./work-engine-log/work-engine-log.component";
-import { TripsheetComponent } from "./tripsheet/tripsheet.component";
-import { TripsheetFormComponent } from "./tripsheet/tripsheet-form/tripsheet-form.component";
-import {TripExecutionComponent} from "./trip-execution/trip-execution.component";
-import { UserFormComponent } from "./user/user-form/user-form.component";
-
-
 
 export const ORG_ROUTES: Routes = [
     {
         path: 'user',
         data: { breadcrumb: 'User Master' },
-        component: UserComponent
+        loadComponent: () => import('./user/user.component').then((m) => m.UserComponent)
     },
     {
         path: 'user/user-form',
         data: { breadcrumb: 'User Master Form' },
-        component: UserFormComponent,
+        loadComponent: () => import('./user/user-form/user-form.component').then((m) => m.UserFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'company',
         data: { breadcrumb: 'Company Master' },
-        component: CompanyComponent
+        loadComponent: () => import('./company/company.component').then((m) => m.CompanyComponent)
     },
     {
         path: 'company/company-form',
         data: { breadcrumb: 'Company Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'role',
         data: { breadcrumb: 'Role' },
-        component: RoleComponent
+        loadComponent: () => import('./role/role.component').then((m) => m.RoleComponent)
     },
-
     {
         path: 'role/role-form',
         data: { breadcrumb: 'Role Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'tripExecution',
         data: { breadcrumb: 'Trip Execution' },
-        component: TripExecutionComponent
+        loadComponent: () => import('./trip-execution/trip-execution.component').then((m) => m.TripExecutionComponent)
     },
     {
         path: 'trip',
         data: { breadcrumb: 'Trip' },
-        component: TripComponent
+        loadComponent: () => import('./trip/trip.component').then((m) => m.TripComponent)
     },
     {
         path: 'trip/trip-form',
         data: { breadcrumb: 'trip Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'user-role',
         data: { breadcrumb: 'User Role' },
-        component: UserRoleComponent
+        loadComponent: () => import('./user-role/user-role.component').then((m) => m.UserRoleComponent)
     },
     {
         path: 'user-role/user-role-form',
         data: { breadcrumb: 'User Role Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'role-component',
         data: { breadcrumb: 'Role Component' },
-        component: RoleComponentComponent
+        loadComponent: () => import('./role-component/role-component.component').then((m) => m.RoleComponentComponent)
     },
     {
         path: 'role-component/role-component-form',
         data: { breadcrumb: 'Role Component Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'component',
         data: { breadcrumb: 'Menu Master' },
-        component: ComponentComponent
+        loadComponent: () => import('./component/component.component').then((m) => m.ComponentComponent)
     },
     {
         path: 'component/component-form',
         data: { breadcrumb: 'Menu Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'default-component',
         data: { breadcrumb: 'Default Component' },
-        component: DefaultComponentComponent
+        loadComponent: () => import('./default-component/default-component/default-component.component').then((m) => m.DefaultComponentComponent)
     },
     {
         path: 'default-component/default-component-form',
         data: { breadcrumb: 'menu permission Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'user-branch',
         data: { breadcrumb: 'User Branch' },
-        component: UserBranchComponent
+        loadComponent: () => import('./user-branch/user-branch/user-branch.component').then((m) => m.UserBranchComponent)
     },
     {
         path: 'user-branch/user-branch-form',
         data: { breadcrumb: 'User Branch Map Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'instruction',
         data: { breadcrumb: 'Instruction' },
-        component: InstructionComponent
+        loadComponent: () => import('./instruction/instruction.component').then((m) => m.InstructionComponent)
     },
     {
         path: 'instruction/instruction-form',
         data: { breadcrumb: 'Instruction Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'item-group',
         data: { breadcrumb: 'Item Group' },
-        component: ItemGroupComponent
+        loadComponent: () => import('./item-group/item-group.component').then((m) => m.ItemGroupComponent)
     },
     {
         path: 'item-group/item-group-form',
         data: { breadcrumb: 'Item Group Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'item-sub-group',
         data: { breadcrumb: 'Item Sub Group' },
-        component: ItemSubGroupComponent
+        loadComponent: () => import('./item-sub-group/item-sub-group.component').then((m) => m.ItemSubGroupComponent)
     },
     {
         path: 'item-sub-group/item-sub-group-form',
         data: { breadcrumb: 'Item Sub Group Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'department',
         data: { breadcrumb: 'Department Master' },
-        component: DepartmentComponent
+        loadComponent: () => import('./department/department.component').then((m) => m.DepartmentComponent)
     },
     {
         path: 'department/department-form',
         data: { breadcrumb: 'Department Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'work-engine',
         data: { breadcrumb: 'WorkFlow' },
-        component: WorkEngineComponent
+        loadComponent: () => import('./work-engine/work-engine.component').then((m) => m.WorkEngineComponent)
     },
     {
         path: 'work-engine/work-engine-form',
         data: { breadcrumb: 'WorkFlow Form' },
-        component: WorkEngineFormComponent,
-        // canActivate: [FormAccessGuard]
+        loadComponent: () => import('./work-engine/work-engine-form/work-engine-form.component').then((m) => m.WorkEngineFormComponent)
     },
     {
         path: 'baytransfer',
         data: { breadcrumb: 'Bay Transfer' },
-        component: BayTransferListComponent
+        loadComponent: () => import('@/pages/operations/hub-management/baytransfer/baytransfer.component').then((m) => m.BayTransferListComponent)
     },
     {
         path: 'baytransfer/baytransfer-form',
         data: { breadcrumb: 'Bay Transfer Form' },
-        component: BayTransferFormComponent,
-
+        loadComponent: () => import('@/pages/operations/hub-management/baytransfer/bay-transfer-form.component').then((m) => m.BayTransferFormComponent)
     },
     {
         path: 'work-engine-log',
         data: { breadcrumb: 'WorkFlow Log' },
-        component: WorkEngineLogComponent
+        loadComponent: () => import('./work-engine-log/work-engine-log.component').then((m) => m.WorkEngineLogComponent)
     },
     {
         path: 'tripsheet',
         data: { breadcrumb: 'TripSheet' },
-        component: TripsheetComponent
+        loadComponent: () => import('./tripsheet/tripsheet.component').then((m) => m.TripsheetComponent)
     },
     {
         path: 'tripsheet/tripsheet-form',
         data: { breadcrumb: 'TripSheet Form' },
-        component: TripsheetFormComponent
+        loadComponent: () => import('./tripsheet/tripsheet-form/tripsheet-form.component').then((m) => m.TripsheetFormComponent)
     }
-]
+];

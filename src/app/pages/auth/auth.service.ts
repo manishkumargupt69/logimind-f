@@ -19,8 +19,6 @@ export class AuthService {
   private apiClient = inject(ApiClientService);
   private sessionFacade = inject(SessionFacade);
   private commonFunctionService = inject(CommonFunctionService);
-  private readonly loginRefreshMarkerKey = 'login-cache-bust-target';
-  private readonly loginRefreshQueryParam = 'loginRefresh';
 
   constructor(
     private router: Router,
@@ -70,7 +68,7 @@ export class AuthService {
     this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
-    await this.projectNameService.loadProjectName();
+    this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
     if (userData?.profile) {
       this.commonFunctionService.updateProfileImage(userData.profile);
@@ -152,31 +150,13 @@ export class AuthService {
 
   removeToken() {
     this.sessionFacade.clear();
-    sessionStorage.removeItem(this.loginRefreshMarkerKey);
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
   }
 
   navigateAfterLogin(targetUrl: string): void {
     const normalizedTargetUrl = targetUrl.startsWith('/') ? targetUrl : `/${targetUrl}`;
-
-    if (typeof window === 'undefined') {
-      this.router.navigateByUrl(normalizedTargetUrl);
-      return;
-    }
-
-    const refreshedTarget = sessionStorage.getItem(this.loginRefreshMarkerKey);
-    if (refreshedTarget === normalizedTargetUrl) {
-      sessionStorage.removeItem(this.loginRefreshMarkerKey);
-      this.router.navigateByUrl(normalizedTargetUrl);
-      return;
-    }
-
-    sessionStorage.setItem(this.loginRefreshMarkerKey, normalizedTargetUrl);
-
-    const absoluteUrl = new URL(normalizedTargetUrl, window.location.origin);
-    absoluteUrl.searchParams.set(this.loginRefreshQueryParam, Date.now().toString());
-    window.location.replace(absoluteUrl.toString());
+    this.router.navigateByUrl(normalizedTargetUrl);
   }
 
   logoutFunction() {

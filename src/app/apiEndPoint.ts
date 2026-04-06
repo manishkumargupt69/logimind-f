@@ -29,14 +29,12 @@ export const REGION_ENDPOINTS = {
 };
 
 export const UTILITIES_ENDPOINTS = {
-    IMAGE_TO_BANKDETAILS: `bank/extract-bank-details`,
-    IMAGE_TO_LICENSE_PLATE: `vehicle/recognize-license-plate`,
     AI_API_LOGS: `aiApiLog/search-aiApiLog`,
     AI_API_LOGS_DETAILS: `aiApiLog/details-aiApiLog`,
     API_DOCS: `public/api-docs/elogistics`,
-    API_DOCS_DOWNLOAD: `public/api-docs/elogistics/download`,
+    // API_DOCS_DOWNLOAD: `public/api-docs/elogistics/download`,
     EXTRACT_TYRE_NUMBER: `ai/extract-tyre-number`,
-    DETECT_PERSON_WITH_LOGO: `ai/detect-person-with-logo`,
+    DETECT_PERSON_WITH_LOGO: `ai/detect-person-with-logo-and-uniform`,
     EXTRACT_CONTAINER_NUMBER: `ai/extract-container-number`,
     RECOGNIZE_LICENSE_PLATE: `ai/recognize-license-plate`,
     CLASSIFY_DOCUMENT: `ai/classify-document`

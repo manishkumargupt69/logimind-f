@@ -1,9 +1,8 @@
 import { Routes } from '@angular/router';
-import { Empty } from './empty/empty';
 
 
 export default [
    
-    { path: 'empty', data: { breadcrumb: 'Empty' }, component: Empty },
+    { path: 'empty', data: { breadcrumb: 'Empty' }, loadComponent: () => import('./empty/empty').then((m) => m.Empty) },
     { path: '**', redirectTo: '/notfound' }
 ] as Routes;
