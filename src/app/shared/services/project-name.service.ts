@@ -1,10 +1,12 @@
 import { Injectable, inject, signal, Signal } from '@angular/core';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
+import { SessionFacade } from '@/core/session/session.facade';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectNameService {
   private masterDataService = inject(MasterDataService);
+  private sessionFacade = inject(SessionFacade);
   private readonly STORAGE_KEY = 'projectName';
   private readonly DEFAULT_PROJECT_NAME = 'LOGIMIND';
   private hasAttemptedReloadFetch = false;
@@ -68,6 +70,12 @@ export class ProjectNameService {
       return storedName;
     }
 
+    const loginResponseName = this.getProjectNameFromLoginInfo();
+    if (loginResponseName) {
+      this.setProjectName(loginResponseName);
+      return loginResponseName;
+    }
+
     return this.loadProjectName();
   }
 
@@ -79,6 +87,12 @@ export class ProjectNameService {
       return storedName;
     }
 
+    const loginResponseName = this.getProjectNameFromLoginInfo();
+    if (loginResponseName) {
+      this.setProjectName(loginResponseName);
+      return loginResponseName;
+    }
+
     if (!isReload || !isAuthenticated || this.loadingSignal() || this.hasAttemptedReloadFetch) {
       return this.projectNameSignal();
     }
@@ -88,6 +102,12 @@ export class ProjectNameService {
   }
 
   async loadProjectName(): Promise<string> {
+    const loginResponseName = this.getProjectNameFromLoginInfo();
+    if (loginResponseName) {
+      this.setProjectName(loginResponseName);
+      return loginResponseName;
+    }
+
     this.loadingSignal.set(true);
     
     const payload = { 
@@ -124,5 +144,32 @@ export class ProjectNameService {
 
   hasProjectName(): boolean {
     return !!this.getFromStorage();
+  }
+
+  updateProjectNameFromLoginInfo(loginInfo: unknown): string {
+    const websiteName = this.extractProjectName(loginInfo);
+
+    if (websiteName) {
+      this.setProjectName(websiteName);
+      return websiteName;
+    }
+
+    return this.getCurrentProjectName();
+  }
+
+  private getProjectNameFromLoginInfo(): string {
+    return this.extractProjectName(this.sessionFacade.getLoginInfo()) || '';
+  }
+
+  private extractProjectName(loginInfo: unknown): string {
+    const typedLoginInfo = loginInfo as {
+      websiteName?: string | null;
+      userData?: {
+        websiteName?: string | null;
+      } | null;
+    } | null;
+
+    const websiteName = typedLoginInfo?.websiteName || typedLoginInfo?.userData?.websiteName || '';
+    return websiteName.trim();
   }
 }
