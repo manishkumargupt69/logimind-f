@@ -1,21 +1,16 @@
 import { Routes } from "@angular/router";
-import { DocTypeComponent } from "../document/doc-type/doc-type.component";
-import { DocTypeFormComponent } from "../document/doc-type/doc-type-form/doc-type-form.component";
-import { VehicleMappingComponent } from "./vehicle-mapping/vehicle-mapping.component";
-import { MasterFormComponent } from "@/shared/master-form.component";
 import { FormAccessGuard } from "@/shared/guards/form-access.guard";
-
 
 export const ADMIN_ROUTES: Routes = [
     {
         path: 'vehicle-mapping',
         data: { breadcrumb: 'Customer-Vendor Vehicle Type' },
-        component: VehicleMappingComponent
+        loadComponent: () => import('./vehicle-mapping/vehicle-mapping.component').then((m) => m.VehicleMappingComponent)
     },
     {
         path: 'vehicle-mapping/vehicle-mapping-form',
         data: { breadcrumb: 'Customer-Vendor Vehicle Type Form' },
         canActivate: [FormAccessGuard],
-        component: MasterFormComponent
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent)
     }
-]
+];

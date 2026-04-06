@@ -1,301 +1,262 @@
-import { Component } from "@angular/core";
 import { Routes } from "@angular/router";
-import { ConfigComponent } from "./config.component";
-import { LanguageComponent } from "./language/language.component";
-import { FinancialYearComponent } from "./financial-year/financial-year.component";
-import { ProcessLevelComponent } from "./process-level/process-level.component";
-import { SystemLevelComponent } from "./system-level/system-level.component";
-import { JobComponent } from "./job/job.component";
-import { AccessManagementComponent } from "./acess-management/access-management.component";
-import { AccessManagementTableComponent } from "./acess-management/access-management-table/access-management-table.component";
-import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
-import { NotificationComponent } from "./notification/notification.component";
-import { AuditChangeLogComponent } from "./audit-change-log/audit-change-log.component";
-import { StationaryComponent } from "./stationary/stationary.component";
-import { ConsignorConsigneeComponent } from "./consignorConsignee/consignor-consignee/consignor-consignee.component";
-import { MaterialComponent } from "./material/material.component";
-import { ServiceMasterComponent } from "./service-master/service-master.component";
-import { ServiceJobMappingComponent } from "./service-job-mapping/service-job-mapping.component";
-import { ServiceMasterFormComponent } from "./service-master/service-master-form/service-master-form.component";
-import { JobMasterFormComponent } from "./job/job-master-form/job-master-form.component";
-import { ServiceEditComponent } from './service-master/service-edit.component';
-import { JobMasterEditComponent } from './job/job-master-edit/job-master-edit.component';
-import { EmployeeComponent } from "./employee/employee.component";
-import { ChangeLogConfigurationComponent } from "./change-log-configuration/change-log-configuration.component";
-import { CarrierComponent } from "./carrier/carrier.component";
-import { ScheduleComponent } from "./schedule/schedule.component";
-import { ActivityComponent } from "./activity/activity.component";
-import { ChargeHierarchyComponent } from "./charge-hierarchy/charge-hierarchy.component";
-import { RoleBasedDataSecurityComponent } from "./role-based-data-security/role-based-data-security.component";
-import { TransactionComponent } from "./transaction/transaction.component";
-import { MasterConfigsComponent } from "./master-configs/master-configs.component";
-import { FaceLogComponent } from "./face-log/face-log.component";
-import { FaceLogFormComponent } from "./face-log/face-log-form/face-log-form.component";
-import { ProcessLevelFormComponent } from "./process-level/process-level-form/process-level-form.component";
 
 export const CONFIG_ROUTES: Routes = [
     {
         path: 'master-configs',
         data: { breadcrumb: 'Master Configs' },
-        component: MasterConfigsComponent,
+        loadComponent: () => import('./master-configs/master-configs.component').then((m) => m.MasterConfigsComponent)
     },
     {
         path: 'service-job-map',
         data: { breadcrumb: 'Service Job Mapping' },
-        component: ServiceJobMappingComponent
+        loadComponent: () => import('./service-job-mapping/service-job-mapping.component').then((m) => m.ServiceJobMappingComponent)
     },
     {
         path: 'service-job-map/form',
         data: { breadcrumb: 'Service Job Mapping Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'language',
         data: { breadcrumb: 'Language' },
-        component: LanguageComponent,
+        loadComponent: () => import('./language/language.component').then((m) => m.LanguageComponent)
     },
     {
         path: 'language/language-form',
         data: { breadcrumb: 'Language Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'financial-year',
         data: { breadcrumb: 'Financial-Year' },
-        component: FinancialYearComponent
+        loadComponent: () => import('./financial-year/financial-year.component').then((m) => m.FinancialYearComponent)
     },
     {
         path: 'financial-year/financial-year-form',
         data: { breadcrumb: 'Financial-Year Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'process-level',
         data: { breadcrumb: 'Process Parameters' },
-        component: ProcessLevelComponent
+        loadComponent: () => import('./process-level/process-level.component').then((m) => m.ProcessLevelComponent)
     },
     {
         path: 'master-configs/process-level-form',
         data: { breadcrumb: 'Process Parameters Form' },
-        component: ProcessLevelFormComponent,
-     },
+        loadComponent: () => import('./process-level/process-level-form/process-level-form.component').then((m) => m.ProcessLevelFormComponent)
+    },
     {
         path: 'role-based-data-security',
         data: { breadcrumb: 'Role Base Data Security' },
-        component: RoleBasedDataSecurityComponent
+        loadComponent: () => import('./role-based-data-security/role-based-data-security.component').then((m) => m.RoleBasedDataSecurityComponent)
     },
     {
         path: 'role-based-data-security/role-based-data-security-form',
         data: { breadcrumb: 'Role Base Data Security Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'activity',
         data: { breadcrumb: 'Activity Master' },
-        component: ActivityComponent
+        loadComponent: () => import('./activity/activity.component').then((m) => m.ActivityComponent)
     },
     {
         path: 'activity/activity-form',
         data: { breadcrumb: 'Activity Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'system-level',
         data: { breadcrumb: 'System Parameters' },
-        component: SystemLevelComponent
+        loadComponent: () => import('./system-level/system-level.component').then((m) => m.SystemLevelComponent)
     },
     {
         path: 'system-level/system-level-form',
         data: { breadcrumb: 'System Parameters Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'job',
         data: { breadcrumb: 'Job' },
-        component: JobComponent
+        loadComponent: () => import('./job/job.component').then((m) => m.JobComponent)
     },
     {
         path: 'job/job-form',
         data: { breadcrumb: 'Job Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'job/job-master-edit',
         data: { breadcrumb: 'Job/Activity Master Form' },
-        component: JobMasterEditComponent
+        loadComponent: () => import('./job/job-master-edit/job-master-edit.component').then((m) => m.JobMasterEditComponent)
     },
     {
         path: 'access-management',
         data: { breadcrumb: 'Access-Management' },
-        component: AccessManagementComponent
+        loadComponent: () => import('./acess-management/access-management.component').then((m) => m.AccessManagementComponent)
     },
     {
         path: 'access-management/access-management-form',
         data: { breadcrumb: 'Access-Management Form' },
-        component: AccessManagementComponent,
+        loadComponent: () => import('./acess-management/access-management.component').then((m) => m.AccessManagementComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'access-management-table',
         data: { breadcrumb: 'Access-Management-Table' },
-        component: AccessManagementTableComponent
+        loadComponent: () => import('./acess-management/access-management-table/access-management-table.component').then((m) => m.AccessManagementTableComponent)
     },
     {
         path: 'access-management-table/access-management-table-form',
         data: { breadcrumb: 'Access-Management-Table Form' },
-        component: AccessManagementComponent,
+        loadComponent: () => import('./acess-management/access-management.component').then((m) => m.AccessManagementComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'audit-change-log',
         data: { breadcrumb: 'Audit Change Log' },
-        component: AuditChangeLogComponent
+        loadComponent: () => import('./audit-change-log/audit-change-log.component').then((m) => m.AuditChangeLogComponent)
     },
     {
         path: 'notification',
         data: { breadcrumb: 'Notification' },
-        component: NotificationComponent
+        loadComponent: () => import('./notification/notification.component').then((m) => m.NotificationComponent)
     },
     {
         path: 'stationary',
         data: { breadcrumb: 'Stationary' },
-        component: StationaryComponent
+        loadComponent: () => import('./stationary/stationary.component').then((m) => m.StationaryComponent)
     },
     {
         path: 'stationary/stationary-form',
         data: { breadcrumb: 'stationary Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'consignor-consignee',
         data: { breadcrumb: 'Consignor-Consignee' },
-        component: ConsignorConsigneeComponent
+        loadComponent: () => import('./consignorConsignee/consignor-consignee/consignor-consignee.component').then((m) => m.ConsignorConsigneeComponent)
     },
     {
         path: 'consignor-consignee/consignor-consignee-form',
         data: { breadcrumb: 'consignor-consignee Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'material',
         data: { breadcrumb: 'Customer Material' },
-        component: MaterialComponent
+        loadComponent: () => import('./material/material.component').then((m) => m.MaterialComponent)
     },
     {
         path: 'material/material-form',
         data: { breadcrumb: 'Customer Material Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'service',
         data: { breadcrumb: 'Service' },
-        component: ServiceMasterComponent
+        loadComponent: () => import('./service-master/service-master.component').then((m) => m.ServiceMasterComponent)
     },
-    // {
-    //     path: 'service/service-form',
-    //     data: { breadcrumb: 'service Form' },
-    //     component: MasterFormComponent,
-    //     canActivate: [FormAccessGuard]
-    // },
     {
         path: 'servicejobmap',
         data: { breadcrumb: 'Service-Job-Map' },
-        component: ServiceJobMappingComponent
+        loadComponent: () => import('./service-job-mapping/service-job-mapping.component').then((m) => m.ServiceJobMappingComponent)
     },
     {
         path: 'servicejobmap/servicejobmapservice-form',
         data: { breadcrumb: 'service Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'service/service-master-form',
         data: { breadcrumb: 'Service/Sub Service Master Form' },
-        component: ServiceMasterFormComponent
+        loadComponent: () => import('./service-master/service-master-form/service-master-form.component').then((m) => m.ServiceMasterFormComponent)
     },
     {
         path: 'job/job-master-form',
         data: { breadcrumb: 'Job/Activity Master Form' },
-        component: JobMasterFormComponent
+        loadComponent: () => import('./job/job-master-form/job-master-form.component').then((m) => m.JobMasterFormComponent)
     },
     {
         path: 'service/service-edit',
         data: { breadcrumb: 'Service/Sub Service Master Form' },
-        component: ServiceEditComponent
+        loadComponent: () => import('./service-master/service-edit.component').then((m) => m.ServiceEditComponent)
     },
     {
         path: 'employee',
         data: { breadcrumb: 'Employee Master' },
-        component: EmployeeComponent,
+        loadComponent: () => import('./employee/employee.component').then((m) => m.EmployeeComponent)
     },
     {
         path: 'employee/employee-form',
         data: { breadcrumb: 'Employee Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'change-log-configuration',
         data: { breadcrumb: 'Change Log Configuration' },
-        component: ChangeLogConfigurationComponent
+        loadComponent: () => import('./change-log-configuration/change-log-configuration.component').then((m) => m.ChangeLogConfigurationComponent)
     },
     {
         path: 'carrier',
         data: { breadcrumb: 'Carrier Master' },
-        component: CarrierComponent
+        loadComponent: () => import('./carrier/carrier.component').then((m) => m.CarrierComponent)
     },
     {
         path: 'carrier/carrier-form',
         data: { breadcrumb: 'Carrier Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'schedule',
         data: { breadcrumb: 'Schedule Master' },
-        component: ScheduleComponent
+        loadComponent: () => import('./schedule/schedule.component').then((m) => m.ScheduleComponent)
     },
     {
         path: 'schedule/schedule-form',
         data: { breadcrumb: 'Schedule Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'charge-hierarchy',
         data: { breadcrumb: 'Charge Hierarchy' },
-        component: ChargeHierarchyComponent
+        loadComponent: () => import('./charge-hierarchy/charge-hierarchy.component').then((m) => m.ChargeHierarchyComponent)
     },
     {
         path: 'transaction',
         data: { breadcrumb: 'Transaction Configuration' },
-        component: TransactionComponent
+        loadComponent: () => import('./transaction/transaction.component').then((m) => m.TransactionComponent)
     },
     {
         path: 'transaction/transaction-form',
         data: { breadcrumb: 'Transaction Configuration Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'face-log',
         data: { breadcrumb: 'Face Registration Log' },
-        component: FaceLogComponent
+        loadComponent: () => import('./face-log/face-log.component').then((m) => m.FaceLogComponent)
     },
     {
         path: 'face-log-form/:id',
         data: { breadcrumb: 'Face Registration Log Form' },
-        component: FaceLogFormComponent
+        loadComponent: () => import('./face-log/face-log-form/face-log-form.component').then((m) => m.FaceLogFormComponent)
     }
-]
+];

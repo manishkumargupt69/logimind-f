@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from '@/layout/components/app.layout';
 import { AuthGuard } from './app/guards/auth.guard';
+import { Landing } from '@/pages/landing/landing';
+import { Notfound } from '@/pages/notfound/notfound';
 
 export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -97,11 +99,11 @@ export const appRoutes: Routes = [
     },
     {
         path: 'landing',
-        loadComponent: () => import('@/pages/landing/landing').then((c) => c.Landing)
+        component: Landing
     },
     {
         path: 'notfound',
-        loadComponent: () => import('@/pages/notfound/notfound').then((c) => c.Notfound)
+        component: Notfound
     },
     { path: '**', redirectTo: '/notfound' }
 ];

@@ -1,25 +1,21 @@
-import { Component } from "@angular/core";
 import { Routes } from "@angular/router";
-import { ClientComponent } from "./client/client.component";
-import { MasterFormComponent } from '@/shared/master-form.component';
-import { FormAccessGuard } from '@/shared/guards/form-access.guard';
-import { RoleComponentMapComponent } from "./role-component-map/role-component-map.component";
+import { FormAccessGuard } from "@/shared/guards/form-access.guard";
 
 export const CLIENT_ROUTES: Routes = [
     {
         path: 'client',
         data: { breadcrumb: 'Client Master' },
-        component: ClientComponent
+        loadComponent: () => import('./client/client.component').then((m) => m.ClientComponent)
     },
     {
         path: 'roleComponentMap',
         data: { breadcrumb: 'Role menu Mapping Form' },
-        component: RoleComponentMapComponent
+        loadComponent: () => import('./role-component-map/role-component-map.component').then((m) => m.RoleComponentMapComponent)
     },
     {
         path: 'client/client-form',
         data: { breadcrumb: 'Client Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     }
-]
+];
