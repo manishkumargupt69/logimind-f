@@ -34,12 +34,28 @@ import { ChatbotComponent } from './chatbot/chatbot.component';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0rem 1rem;
+        padding: 0 0.6rem;
         color: var(--topbar-item-text-color);
         border: 1px solid #2563eb22;
-        font-size: 0.875rem;
-        height: 1.5rem;
+        font-size: 0.8rem;
+        min-height: 1.5rem;
+        line-height: 1;
         background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
+      }
+
+      :host > div {
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+
+      :host ::ng-deep .p-button {
+        width: 1.45rem !important;
+        min-width: 1.45rem !important;
+        height: 1.45rem !important;
+        padding: 0.12rem !important;
+        border-radius: 999px !important;
+        align-self: center;
       }
     `],
 })
