@@ -1,34 +1,29 @@
 import { Routes } from '@angular/router';
-import { OrderVisibilityComponent } from './order-visibility/order-visibility.component';
-import { VehicleVisibilityComponent } from './vehicle-visibility/vehicle-visibility.component';
-import { TripVisibilityComponent } from './trip-visibility/trip-visibility.component';
-import { CustomerGoodsTrackingComponent } from './customer-goods-tracking/customer-goods-tracking.component';
-import { CnTrackingComponent } from './cn-tracking/cn-tracking.component';
 
 export const VISIBILITY_ROUTES: Routes = [
   {
     path: 'cn-tracking',
     data: { breadcrumb: 'CN Tracking' },
-    component: CnTrackingComponent
+    loadComponent: () => import('./cn-tracking/cn-tracking.component').then((m) => m.CnTrackingComponent)
   },
   {
     path: 'order',
     data: { breadcrumb: 'Order Visibility' },
-    component: OrderVisibilityComponent
+    loadComponent: () => import('./order-visibility/order-visibility.component').then((m) => m.OrderVisibilityComponent)
   },
   {
     path: 'vehicle-visibility',
     data: { breadcrumb: 'Vehicle Visibility' },
-    component: VehicleVisibilityComponent
+    loadComponent: () => import('./vehicle-visibility/vehicle-visibility.component').then((m) => m.VehicleVisibilityComponent)
   },
   {
     path: 'trip-visibility',
     data: { breadcrumb: 'Trip Visibility' },
-    component: TripVisibilityComponent
+    loadComponent: () => import('./trip-visibility/trip-visibility.component').then((m) => m.TripVisibilityComponent)
   },
   {
     path: 'customer-goods-tracking',
     data: { breadcrumb: 'Customer Goods Tracking' },
-    component: CustomerGoodsTrackingComponent
+    loadComponent: () => import('./customer-goods-tracking/customer-goods-tracking.component').then((m) => m.CustomerGoodsTrackingComponent)
   }
 ];

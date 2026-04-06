@@ -1,10 +1,9 @@
 import { Routes } from '@angular/router';
-import { MasterComponent } from './master.component';
 
 export const MASTER_ROUTES: Routes = [
   {
     path: '',
-    component: MasterComponent,
+    loadComponent: () => import('./master.component').then((m) => m.MasterComponent),
     children: [
       {
         path: 'geo-location',

@@ -9,18 +9,51 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   standalone: true,
   imports: [FormsModule, InputTextModule],
   template: `
-    <div style="position: relative; width: 200px;">
+    <div class="global-search">
       <input
         pInputText
         type="text"
         [placeholder]="placeholder || 'Search...'"
         [(ngModel)]="searchString"
         (ngModelChange)="onInputChange($event)"
-        style="width: 100%; height: 26px; font-size: 13px; border-radius: 6px; padding-right: 28px;"
+        class="global-search-input"
       />
-      <i class="pi pi-search" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 13px;"></i>
+      <i class="pi pi-search global-search-icon"></i>
     </div>
-  `
+  `,
+  styles: [`
+    :host {
+      display: block;
+      min-width: 0;
+    }
+    .global-search {
+      position: relative;
+      width: clamp(11rem, 24vw, 14rem);
+      min-width: 9rem;
+      max-width: 100%;
+    }
+    .global-search-input {
+      width: 100%;
+      height: 2rem;
+      font-size: 13px;
+      border-radius: 6px;
+      padding-right: 2rem;
+    }
+    .global-search-icon {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    @media (max-width: 768px) {
+      .global-search {
+        width: 100%;
+      }
+    }
+  `]
 })
 export class GlobalSearchComponent implements OnInit, OnDestroy {
   @Input() placeholder: string = 'Search...';
