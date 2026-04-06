@@ -70,7 +70,7 @@ export class AuthService {
     this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
-    await this.projectNameService.loadProjectName();
+    this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
     if (userData?.profile) {
       this.commonFunctionService.updateProfileImage(userData.profile);
