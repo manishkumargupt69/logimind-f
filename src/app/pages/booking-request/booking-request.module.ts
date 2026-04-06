@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { MasterFormComponent } from '@/shared/master-form.component';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 // Routes
@@ -33,7 +32,7 @@ const routes: Routes = [
   },
   {
     path: 'consignor-consignee/consignor-consignee-form',
-    component: MasterFormComponent,
+    loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
   {

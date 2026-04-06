@@ -7,27 +7,17 @@ import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { RouterModule, Routes } from '@angular/router';
-import { HubManagementComponent } from './hub-management.component';
-import { HubManagementLandingComponent } from './hub-management-landing.component';
-import { HubReceiptComponent } from './hub-receipt/hub-receipt.component';
-import { HubLoadingComponent } from './hub-loading/hub-loading.component';
-import { HubInventoryComponent } from './hub-inventory/hub-inventory.component';
-import { FreightConversionComponent } from './freight-conversion/freight-conversion.component';
-import { CollectionSummaryComponent } from './collection-summary/collection-summary.component';
-import { FailedDeliveryComponent } from './failed-delivery/failed-delivery.component';
-import { FreightConsolidationComponent } from './freight-consolidation/freight-consolidation.component';
-import { BayTransferListComponent } from './baytransfer/baytransfer.component';
 
 const routes: Routes = [
-  { path: '', component: HubManagementLandingComponent },
-  { path: 'receipt', component: HubReceiptComponent },
-  { path: 'loading', component: HubLoadingComponent },
-  { path: 'inventory', component: HubInventoryComponent },
-  { path: 'freight-conversion', component: FreightConversionComponent },
-  { path: 'freight-consolidation', component: FreightConsolidationComponent },
-  { path: 'bay-transfer', component: BayTransferListComponent },
-  { path: 'collection-summary', component: CollectionSummaryComponent },
-  { path: 'failed-delivery', component: FailedDeliveryComponent }
+  { path: '', loadComponent: () => import('./hub-management-landing.component').then((m) => m.HubManagementLandingComponent) },
+  { path: 'receipt', loadComponent: () => import('./hub-receipt/hub-receipt.component').then((m) => m.HubReceiptComponent) },
+  { path: 'loading', loadComponent: () => import('./hub-loading/hub-loading.component').then((m) => m.HubLoadingComponent) },
+  { path: 'inventory', loadComponent: () => import('./hub-inventory/hub-inventory.component').then((m) => m.HubInventoryComponent) },
+  { path: 'freight-conversion', loadComponent: () => import('./freight-conversion/freight-conversion.component').then((m) => m.FreightConversionComponent) },
+  { path: 'freight-consolidation', loadComponent: () => import('./freight-consolidation/freight-consolidation.component').then((m) => m.FreightConsolidationComponent) },
+  { path: 'bay-transfer', loadComponent: () => import('./baytransfer/baytransfer.component').then((m) => m.BayTransferListComponent) },
+  { path: 'collection-summary', loadComponent: () => import('./collection-summary/collection-summary.component').then((m) => m.CollectionSummaryComponent) },
+  { path: 'failed-delivery', loadComponent: () => import('./failed-delivery/failed-delivery.component').then((m) => m.FailedDeliveryComponent) }
 ];
 
 @NgModule({
@@ -40,17 +30,7 @@ const routes: Routes = [
     CalendarModule,
     ButtonModule,
     InputTextModule,
-    RouterModule.forChild(routes),
-    HubManagementComponent,
-    HubReceiptComponent,
-    HubLoadingComponent,
-    HubInventoryComponent,
-    FreightConversionComponent,
-    BayTransferListComponent,
-    CollectionSummaryComponent,
-    FailedDeliveryComponent,
-    HubManagementLandingComponent,
-    FreightConsolidationComponent
+    RouterModule.forChild(routes)
   ]
 })
 export class HubManagementModule { }
