@@ -49,6 +49,34 @@
                 </div>
 
                 <div class="face-image-block">
+                    <p class="image-label">Registered Left Face</p>
+                    <ng-container *ngIf="detail.registeredLeftSignedUrl && !registeredImgError; else noRegImg">
+                        <img [src]="detail.registeredLeftSignedUrl" alt="Registered Face" class="face-img"
+                            (error)="onImageError('registered')" />
+                    </ng-container>
+                    <ng-template #noRegImg>
+                        <div class="no-image">
+                            <i class="pi pi-user"></i>
+                            <span>No Image</span>
+                        </div>
+                    </ng-template>
+                </div>
+
+                <div class="face-image-block">
+                    <p class="image-label">Registered Right Face</p>
+                    <ng-container *ngIf="detail.registeredRightSignedUrl && !registeredImgError; else noRegImg">
+                        <img [src]="detail.registeredRightSignedUrl" alt="Registered Right Face" class="face-img"
+                            (error)="onImageError('registered')" />
+                    </ng-container>
+                    <ng-template #noRegImg>
+                        <div class="no-image">
+                            <i class="pi pi-user"></i>
+                            <span>No Image</span>
+                        </div>
+                    </ng-template>
+                </div>
+
+                <div class="face-image-block">
                     <p class="image-label">Verification Face</p>
                     <ng-container *ngIf="detail.verifySignedUrl && !verifyImgError; else noVerImg">
                         <img [src]="detail.verifySignedUrl" alt="Verification Face" class="face-img"
