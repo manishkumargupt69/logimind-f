@@ -3,6 +3,7 @@ import { CnTrackingComponent } from '../cn-tracking/cn-tracking.component';
 
 @Component({
   selector: 'app-vehicle-visibility',
+  standalone: true,
   imports: [],
   templateUrl: './vehicle-visibility.component.html',
   styleUrl: './vehicle-visibility.component.scss'

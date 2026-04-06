@@ -3,8 +3,8 @@ import { CnTrackingComponent } from '../cn-tracking/cn-tracking.component';
 
 @Component({
   selector: 'app-order-visibility',
-  // imports: [CnTrackingComponent],
   standalone: true,
+  imports: [],
   templateUrl: './order-visibility.component.html',
   styleUrl: './order-visibility.component.scss'
 })

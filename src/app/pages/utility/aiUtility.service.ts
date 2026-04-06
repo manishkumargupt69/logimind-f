@@ -42,14 +42,14 @@ export class AiUtilityService {
     );
   }
 
-  downloadApiDocs(): Observable<HttpResponse<Blob>> {
-    return this.http.get(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS.API_DOCS_DOWNLOAD}`, {
-      headers: new HttpHeaders({
-        accept: 'text/markdown'
-      }),
-      observe: 'response',
-      responseType: 'blob'
-    });
-  }
+  // downloadApiDocs(): Observable<HttpResponse<Blob>> {
+  //   return this.http.get(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS.API_DOCS_DOWNLOAD}`, {
+  //     headers: new HttpHeaders({
+  //       accept: 'text/markdown'
+  //     }),
+  //     observe: 'response',
+  //     responseType: 'blob'
+  //   });
+  // }
 
 }

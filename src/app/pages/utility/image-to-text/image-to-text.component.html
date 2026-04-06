@@ -50,7 +50,7 @@
                 <i class="pi pi-tags mr-1 text-xs"></i>
                 Document Type <span class="text-red-500">*</span>
               </label>
-              <p-select
+              <p-dropdown
                 [(ngModel)]="selectedDocType"
                 [options]="docTypeOptions"
                 optionLabel="label"
@@ -58,7 +58,8 @@
                 placeholder="Select type"
                 styleClass="w-full"
                 [showClear]="true"
-              ></p-select>
+                [filter]="true"
+              ></p-dropdown>
             </div>
 
             <!-- Image Thumbnail Preview -->

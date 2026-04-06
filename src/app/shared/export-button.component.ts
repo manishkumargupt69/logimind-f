@@ -69,16 +69,16 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
     .export-wrapper {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       position: relative;
     }
 
     /* Export Limit Button */
     .dropdown-toggle {
       font-weight: 500;
-      padding: 3px 6px;
-      font-size: 14px;
-      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 13px;
+      border-radius: 6px;
       border: 1px solid #ccc;
       background: white;
       cursor: pointer;
@@ -95,10 +95,10 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
       background: var(--topbar-menu-button-hover-bg);
       }
       font-weight: 500;
-      padding: 3px 7px;
-      font-size: 14px;
+      padding: 2px 7px;
+      font-size: 13px;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       gap: 2px;

@@ -1,103 +1,79 @@
 import { Routes } from "@angular/router";
-import { ApplicationComponent } from "./application/application.component";
-import { MasterFormComponent } from "@/shared/master-form.component";
 import { FormAccessGuard } from "@/shared/guards/form-access.guard";
-import { SubProcessComponent } from "./sub-process/sub-process.component";
-import { SupportTicketComponent } from "./support-ticket/support-ticket.component";
-import { SupportTicketFormComponent } from "./support-ticket/support-ticket-form/support-ticket-form.component";
-import { ProcessMasterComponent } from "./process-master/process-master.component";
-import { ProcessFormComponent } from "./process-master/process-form/process-form.component";
-import { SubProcessFormComponent } from "./process-master/sub-process-form/sub-process-form.component";
-import { StatusManagementComponent } from "./status-management/status-management.component";
-import { Breadcrumb } from "primeng/breadcrumb";
-import { AssignedTicketComponent } from "./assigned-ticket/assigned-ticket.component";
-import { ProblemTypeComponent } from "./problem-type/problem-type.component";
-// import { BulkUploadComponent } from "./bulk-upload/bulk-upload.component";
-// import { BulkuploadFormComponent } from "./bulk-upload/bulkupload-form/bulkupload-form.component";
 
 export const PROCESS_ROUTES: Routes = [
     {
         path: 'application',
         data: { breadcrumb: 'Application Master' },
-        component: ApplicationComponent
+        loadComponent: () => import('./application/application.component').then((m) => m.ApplicationComponent)
     },
     {
         path: 'application/application-form',
         data: { breadcrumb: 'Application Master Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'sub-process',
         data: { breadcrumb: 'Support Ticket Setup' },
-        component: SubProcessComponent
+        loadComponent: () => import('./sub-process/sub-process.component').then((m) => m.SubProcessComponent)
     },
     {
         path: 'sub-process/sub-process-form',
         data: { breadcrumb: 'Support Ticket Setup Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'support-ticket',
         data: { breadcrumb: 'Support Ticket' },
-        component: SupportTicketComponent
+        loadComponent: () => import('./support-ticket/support-ticket.component').then((m) => m.SupportTicketComponent)
     },
     {
         path: 'support-ticket/support-ticket-form',
         data: { breadcrumb: 'Support Ticket Form' },
-        component: SupportTicketFormComponent
+        loadComponent: () => import('./support-ticket/support-ticket-form/support-ticket-form.component').then((m) => m.SupportTicketFormComponent)
     },
     {
         path: 'process',
         data: { breadcrumb: 'Process/Sub Process' },
-        component: ProcessMasterComponent
+        loadComponent: () => import('./process-master/process-master.component').then((m) => m.ProcessMasterComponent)
     },
     {
         path: 'process/process-form',
         data: { breadcrumb: 'Process/Sub Process Form' },
-        component: ProcessFormComponent,
+        loadComponent: () => import('./process-master/process-form/process-form.component').then((m) => m.ProcessFormComponent)
     },
     {
         path: 'process/sub-process-form',
         data: { breadcrumb: 'Process/Sub Process Form' },
-        component: SubProcessFormComponent
+        loadComponent: () => import('./process-master/sub-process-form/sub-process-form.component').then((m) => m.SubProcessFormComponent)
     },
-    // {
-    //     path: 'bulk-upload',
-    //     data: { breadcrumb: 'Bulk Upload' },
-    //     component: BulkUploadComponent
-    // },
-    // {
-    //     path: 'bulk-upload/bulkupload-form',
-    //     data: { breadcrumb: 'Bulk Upload Form' },
-    //     component: BulkuploadFormComponent
-    // }
     {
         path: 'status-management',
         data: { breadcrumb: 'Status Management' },
-        component: StatusManagementComponent
+        loadComponent: () => import('./status-management/status-management.component').then((m) => m.StatusManagementComponent)
     },
     {
         path: 'status-management/status-management-form',
         data: { breadcrumb: 'Status Management Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
         path: 'tickets-assigned',
-        data: { breadcrumb: 'Tickets Assigned'},
-        component: AssignedTicketComponent
+        data: { breadcrumb: 'Tickets Assigned' },
+        loadComponent: () => import('./assigned-ticket/assigned-ticket.component').then((m) => m.AssignedTicketComponent)
     },
     {
         path: 'problem-type',
         data: { breadcrumb: 'Problem Type' },
-        component: ProblemTypeComponent
+        loadComponent: () => import('./problem-type/problem-type.component').then((m) => m.ProblemTypeComponent)
     },
     {
         path: 'problem-type/problem-type-form',
         data: { breadcrumb: 'Problem Type Form' },
-        component: MasterFormComponent,
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     }
-]
+];
