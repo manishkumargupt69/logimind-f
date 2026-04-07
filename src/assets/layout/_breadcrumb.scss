@@ -3,7 +3,7 @@
     font-weight: 600!important;
     align-items: center;
     justify-content: space-between;
-    padding: 0.25rem 1rem;
+    padding: 0.18rem 0.85rem;
     background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
     box-shadow: 0px 3px 5px rgb(0 0 0 / 2%), 0px 0px 2px rgb(0 0 0 / 5%), 0px 1px 4px rgb(0 0 0 / 8%);
 
@@ -33,5 +33,11 @@
         button {
             flex-shrink: 0;
         }
+    }
+}
+
+@media (max-width: 768px) {
+    .layout-breadcrumb-container {
+        padding: 0.15rem 0.65rem;
     }
 }

@@ -16,9 +16,7 @@
 }
 
 .login-form-container {
-  // background: linear-gradient(120deg, rgba(102, 126, 234, 0.10) 0%, rgba(255, 255, 255, 0.85) 80%);
   background: transparent;
-  // box-shadow: 0 8px 32px rgba(102, 126, 234, 0.10);
   border-radius: 20px;
   padding: 2rem 1.5rem;
   width: 100%;
@@ -28,11 +26,9 @@
   animation: fadeIn 0.3s ease-out;
   display: flex;
   flex-direction: column;
-  // border: 3px solid rgba(102, 126, 234, 0.2);
   margin: 6rem 6rem 2rem 1rem;
 }
 
-// Login Tabs - More compact
 .login-tabs {
   display: flex;
   gap: 0.5rem;
@@ -68,14 +64,12 @@
   }
 
   &.active {
-    // background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     background: #2D7FC2;
     color: #ffffff;
     box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
   }
 }
 
-// Form Fields - More compact
 .form-fields {
   display: flex;
   flex-direction: column;
@@ -198,7 +192,6 @@
   }
 }
 
-// MPIN OR OTP BOXES - More compact 
 .mpin-boxes-container {
   display: flex;
   gap: 10px;
@@ -280,9 +273,7 @@
   }
 }
 
-// Login Button - More compact
 .login-btn {
-  // background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   background: #2D7FC2;
   color: white;
   font-weight: 600;
@@ -316,7 +307,6 @@
   }
 }
 
-// Footer - More compact
 .login-footer {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
