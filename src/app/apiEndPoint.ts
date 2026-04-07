@@ -1,7 +1,7 @@
 export const LOGIN_ENDPOINTS = {
     LOGIN: `auth/login`,
     GENERATE_OTP: `public/otpgenerate`,
-    OTP_LOGIN_GENERATE_OTP:`public/loginOtpGenerate`,
+    OTP_LOGIN_GENERATE_OTP: `public/loginOtpGenerate`,
     OTP_VERIFY: `public/verify-otp`,
     NEW_PASSWORD: `public/forgot-password`,
     UPDATE_USER_PROFILE: 'user/update-user',
@@ -436,8 +436,6 @@ export const CNMANAGEMENT_ENDPOINTS = {
     DELETE: 'cnManagement/delete-cnManagement',
     GET_DETAIL: 'cnManagement/details-cnManagement',
     GET_BY_ID: 'cnManagement/details-cnManagement',
-    TRACKING: "cnTracking/search-cnTracking",
-    TRACKING_PACKAGE: "packageTracking/search-packageTracking"
 };
 export const SERVICE_ENDPOINTS = {
     GET_ALL: 'service/search-service',
@@ -675,7 +673,7 @@ export const VENDOR_EQUIPMENT_ENDPOINTS = {
 export const VENDOR_PORTAL_ENDPOINTS = {
     GET_ALL: 'vendorPortal/list-rfq',
     GET_SCORED_RANKING: 'vendorPortal/scoreRating',
-    GET_LIST_SUPPLIERS:'bid/list-bids',
+    GET_LIST_SUPPLIERS: 'bid/list-bids',
     GET_DETAILS_SUPPLIERS: 'bid/details-bids',
     SHOW_INTEREST_VEHICLE_BIDDING: `bid/update-supplier-response`,
     GET_BID_SUMMARY: `bid/bid-summary`,
@@ -850,7 +848,7 @@ export const SUB_PROCESS_FORM_ENDPOINTS = {
     DELETE: `sub-Process/delete-sub-Process`,
     GET_DETAIL: `sub-Process/details-sub-Process`
 }
-export const BULK_UPLOAD_ENDPOINTS ={
+export const BULK_UPLOAD_ENDPOINTS = {
     UPLOAD: `bulkUpload/upload-excel`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
@@ -947,4 +945,18 @@ export const VENDOR_DASHBOARD_ENDPOINTS = {
 }
 export const API_LOG_EXECUTION_ENDPOINTS = {
     LOG_DATA: `apiExecutionLog/search-apiExecutionLog`,
+}
+export const VISIBILITY_ENDPOINTS = {
+    CN_TRACKING: `cnTracking/search-cnTracking`,
+    CN_TRACKING_DETAIL: `cnTracking/details-cnTracking`,
+    ORDER_TRACKING: `orderTracking/search-orderTracking`,
+    ORDER_TRACKING_DETAIL: `orderTracking/details-orderTracking`,
+    TRIP_TRACKING: `tripTracking/search-tripTracking`,
+    TRIP_TRACKING_DETAIL: `tripTracking/details-tripTracking`,
+    PACKAGE_TRACKING: `packageTracking/search-packageTracking`,
+    PACKAGE_TRACKING_DETAIL: `packageTracking/details-packageTracking`
+}
+export const ACCOUNT_VOUCHER_ENDPOINTS = {
+    GET: `accountVoucher/search-account-voucher`,
+    GET_DETAIL: `accountVoucher/details-account-voucher`
 }
