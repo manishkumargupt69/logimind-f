@@ -32,6 +32,12 @@ const routes: Routes = [
   },
 
   {
+    path: 'voucher',
+    data: {breadcrumb: 'Operations'},
+    loadComponent: () => import('./voucher/voucher.component').then(m => m.VoucherComponent)
+  },
+
+  {
     path: 'app-non-transport-job-planning',
     loadComponent: () => import('./app-non-transport-job-planning/non-transport-job-planning.component').then(m => m.NonTransportJobPlanningComponent)
   },

@@ -12,11 +12,6 @@ export const VISIBILITY_ROUTES: Routes = [
     loadComponent: () => import('./order-visibility/order-visibility.component').then((m) => m.OrderVisibilityComponent)
   },
   {
-    path: 'vehicle-visibility',
-    data: { breadcrumb: 'Vehicle Visibility' },
-    loadComponent: () => import('./vehicle-visibility/vehicle-visibility.component').then((m) => m.VehicleVisibilityComponent)
-  },
-  {
     path: 'trip-visibility',
     data: { breadcrumb: 'Trip Visibility' },
     loadComponent: () => import('./trip-visibility/trip-visibility.component').then((m) => m.TripVisibilityComponent)
