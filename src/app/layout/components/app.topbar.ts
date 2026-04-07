@@ -26,12 +26,12 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
     selector: '[app-topbar]',
     standalone: true,
     imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, UiLabelPipe, TooltipModule, ActiveSessionsComponent],
-    template: ` <div class="layout-topbar-start" style="padding-left:0.5rem;">
-            <a class="layout-topbar-logo" [routerLink]="['/dashboards/analytics']" style="cursor:pointer;">
-                <span style="display:inline-block; width:34px; height:34px; border-radius:50%; overflow:hidden; vertical-align:middle; margin-right:8px; background:#fff;">
-                    <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" style="width:100%; height:100%; object-fit:cover; display:block;" />
+    template: ` <div class="layout-topbar-start topbar-start-shell">
+            <a class="layout-topbar-logo topbar-logo-link" [routerLink]="['/dashboards/analytics']">
+                <span class="topbar-logo-badge">
+                    <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" class="topbar-logo-image" />
                 </span>
-                <p style="display:inline; vertical-align:middle;">{{ projectName() }}</p>
+                <p class="topbar-project-name">{{ projectName() }}</p>
                 <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
             </a>
             <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
@@ -47,10 +47,11 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
             </a>
         </div>
 
-        <div class="layout-topbar-center" style="display: flex; flex-direction: column; align-items: center;">
-            <div app-breadcrumb></div>
-            <span class="p-input-icon-left w-full" style="max-width:150px; text-align: left; margin-left:2.5rem; margin-top:0.1rem; letter-spacing: 0.8px;font-size: 1rem; font-weight: bold">{{ currentDate }}</span>
-            <span class="p-input-icon-left w-full" style="max-width:150px; text-align: left; margin-left:2.5rem; margin-top:0.1rem; letter-spacing: 0.8px;font-size: 1rem; font-weight: bold">{{ currentTime }}</span>
+        <div class="layout-topbar-center topbar-center-shell">
+            <div class="topbar-datetime" aria-label="Current date and time">
+                <span class="topbar-datetime__date">{{ currentDate }}</span>
+                <span class="topbar-datetime__time">{{ currentTime }}</span>
+            </div>
         </div>
 
         <div class="layout-topbar-end">
@@ -311,6 +312,66 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
         :host ::ng-deep .p-overlaybadge .p-badge {
             outline-width: 0px;
         }
+        .topbar-start-shell {
+            padding-left: 0.5rem;
+        }
+        .topbar-logo-link {
+            cursor: pointer;
+            min-width: 0;
+            gap: 0.5rem;
+        }
+        .topbar-logo-badge {
+            display: inline-block;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            vertical-align: middle;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .topbar-logo-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .topbar-project-name {
+            display: inline;
+            vertical-align: middle;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .topbar-center-shell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            padding: 0 0.75rem 0 2rem;
+        }
+        .topbar-datetime {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 0.05rem;
+            min-width: 0;
+            color: var(--topbar-item-text-color);
+            line-height: 1.1;
+        }
+        .topbar-datetime__date,
+        .topbar-datetime__time {
+            display: block;
+            white-space: nowrap;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .topbar-datetime__date {
+            font-size: 0.85rem;
+        }
+        .topbar-datetime__time {
+            font-size: 0.78rem;
+        }
         .logo-hover img:hover {
             transform: scale(1.1);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -378,6 +439,36 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
             position: absolute;
             top: 3px;
             left: 3px;
+        }
+        @media (max-width: 991px) {
+            .topbar-start-shell {
+                padding-left: 0.75rem;
+            }
+            .topbar-center-shell {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 0 0.85rem 0.45rem;
+            }
+            .topbar-datetime__date {
+                font-size: 0.8rem;
+            }
+            .topbar-datetime__time {
+                font-size: 0.74rem;
+            }
+        }
+        @media (max-width: 640px) {
+            .topbar-project-name {
+                max-width: 7rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .topbar-center-shell {
+                padding-inline: 0.75rem;
+            }
+            .topbar-datetime__date,
+            .topbar-datetime__time {
+                letter-spacing: 0.01em;
+            }
         }
     `
 })

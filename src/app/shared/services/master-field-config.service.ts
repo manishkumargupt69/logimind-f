@@ -394,8 +394,8 @@ export class MasterFieldConfigService {
                         payload: {
                           sortBy: 'nameCode',
                           sortOrder: 'asc',
-                          filters: { InstructionType: { codeValue: 'Delivery' } },
-                          select: { id: true, nameCode: true, description: true, name: true }
+                          // filters: { InstructionType: { codeValue: 'Delivery' } },
+                          // select: { id: true, nameCode: true, description: true, name: true }
                         },
                         optionValue: 'id'
                       }
@@ -11835,25 +11835,6 @@ export class MasterFieldConfigService {
           group: 'group.assignment',
           fields: [
             {
-              name: 'statusId',
-              label: 'label.status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Status is required' }
-              },
-              placeholder: 'Select Status',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              }
-            },
-            {
               name: 'assignedVehicleId',
               label: 'label.assignedVehicle',
               colClass: 'col-span-3',
@@ -11900,25 +11881,6 @@ export class MasterFieldConfigService {
               transformType: 'uppercaseWithNumbers',
               placeholder: 'e.g. DL01AB1234',
               specialCase: '-'
-            },
-            {
-              name: 'vehicleStatusId',
-              label: 'label.status',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Vehicle status is required' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Vehicle Status'
             },
             {
               name: 'registrationDate',
