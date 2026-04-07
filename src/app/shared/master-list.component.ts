@@ -242,7 +242,7 @@ ModuleRegistry.registerModules([]);
     flex-shrink: 0;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.45rem;
     min-width: 0;
   }
@@ -258,10 +258,17 @@ ModuleRegistry.registerModules([]);
     padding-bottom: 0;
     min-height: 0;
     line-height: 1;
+    gap: 0.25rem;
   }
 
   .master-list-footer > * {
-    align-self: flex-start;
+    align-self: center;
+  }
+
+  .master-list-footer app-export-buttons,
+  .master-list-footer app-pagination {
+    margin-top: 0;
+    margin-bottom: 0;
   }
 
   .master-list-search {

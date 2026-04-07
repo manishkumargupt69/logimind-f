@@ -49,6 +49,36 @@
   --app-table-line-height: 1.45;
   --app-table-cell-padding-y: 0.625rem;
   --app-table-cell-padding-x: 0.75rem;
+  --app-breakpoint-mobile: 576px;
+  --app-breakpoint-tablet: 768px;
+  --app-breakpoint-desktop: 1200px;
+  --app-page-max-width: 1440px;
+  --app-page-padding-x: clamp(0.35rem, 0.45vw + 0.2rem, 0.75rem);
+  --app-page-padding-y: clamp(0.2rem, 0.35vw + 0.12rem, 0.45rem);
+  --app-section-gap: clamp(0.3rem, 0.45vw + 0.15rem, 0.55rem);
+  --app-form-grid-gap: 0.9rem;
+  --app-form-grid-min: 15rem;
+  --app-form-grid-min-compact: 12rem;
+  --app-sticky-actions-offset: 0;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --app-page-padding-x: 0.35rem;
+    --app-page-padding-y: 0.2rem;
+    --app-form-grid-gap: 0.8rem;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --app-page-padding-x: 0.25rem;
+    --app-page-padding-y: 0.15rem;
+    --app-section-gap: 0.25rem;
+    --app-form-grid-gap: 0.75rem;
+    --app-form-grid-min: 100%;
+    --app-form-grid-min-compact: 100%;
+  }
 }
 
 body {
@@ -60,6 +90,240 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+.app-page-shell,
+.booking-request-create-container,
+.layout-content-wrapper .layout-content > * {
+  min-width: 0;
+}
+
+.layout-content-wrapper .layout-content {
+  padding:
+    clamp(0.08rem, 0.15vw + 0.04rem, 0.18rem)
+    var(--app-page-padding-x)
+    0.08rem;
+  gap: var(--app-section-gap);
+}
+
+.app-page-shell,
+.booking-request-create-container {
+  width: 100%;
+}
+
+.app-form-card,
+.booking-request-create-container .form-card .p-card,
+.dynamic-form-host .card,
+.card.w-full {
+  width: 100%;
+  max-width: 100%;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--app-form-grid-min)), 1fr));
+  gap: var(--app-form-grid-gap);
+  align-items: start;
+}
+
+.form-grid--compact {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--app-form-grid-min-compact)), 1fr));
+}
+
+.form-field,
+.form-section,
+.input-group {
+  min-width: 0;
+}
+
+.form-field > label,
+.input-label,
+.form-label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: var(--app-label-font-size);
+  font-weight: var(--app-label-font-weight);
+  color: var(--app-text-muted);
+}
+
+.required,
+.required-mark {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.error-message,
+.error-text {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #dc2626;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dynamic-form-sticky-actions {
+  bottom: var(--app-sticky-actions-offset);
+}
+
+.dynamic-form-sticky-actions,
+.booking-request-create-container .dynamic-form-sticky-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.dynamic-form-sticky-actions .p-button,
+.dynamic-form-sticky-actions button,
+.form-actions .p-button,
+.form-actions button {
+  flex-shrink: 0;
+}
+
+.tabular-table-container,
+.table-responsive-shell {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabular-table-container .p-datatable,
+.table-responsive-shell table,
+.table-responsive-shell .ag-root-wrapper {
+  min-width: 40rem;
+}
+
+.stepper-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stepper {
+  min-width: max-content;
+}
+
+.dynamic-form-host .card,
+.booking-request-create-container .form-card .p-card {
+  padding: clamp(0.6rem, 1vw, 0.9rem);
+}
+
+.dynamic-form-host .grid.grid-cols-12,
+.booking-request-create-container .form-grid {
+  row-gap: var(--app-form-grid-gap);
+}
+
+.dynamic-form-host .tabular-input-form .grid.grid-cols-12 {
+  row-gap: 0.75rem;
+}
+
+.dynamic-form-host .p-datepicker,
+.dynamic-form-host .p-dropdown,
+.dynamic-form-host .p-select,
+.dynamic-form-host .p-multiselect,
+.dynamic-form-host .p-inputtext,
+.dynamic-form-host .p-inputtextarea,
+.booking-request-create-container .p-datepicker,
+.booking-request-create-container .p-dropdown,
+.booking-request-create-container .p-select,
+.booking-request-create-container .p-multiselect,
+.booking-request-create-container .p-inputtext,
+.booking-request-create-container .p-inputtextarea {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+.dynamic-form-host .tabular-input-form,
+.booking-request-create-container .step-panel,
+.booking-request-create-container .invoice-item,
+.booking-request-create-container .charge-item {
+  border-radius: var(--app-radius-lg);
+}
+
+[app-footer] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.15rem 0.55rem;
+  color: var(--topbar-item-text-color);
+  border: 1px solid color-mix(in srgb, var(--topbar-menu-button-bg) 18%, transparent);
+  font-size: 0.74rem;
+  min-height: 1.55rem;
+  line-height: 1;
+  background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+
+.app-footer__text {
+  display: flex;
+  align-items: center;
+  min-height: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.app-footer__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+  height: 100%;
+}
+
+.app-footer__icon-btn {
+  width: 1.35rem !important;
+  min-width: 1.35rem !important;
+  height: 1.35rem !important;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--primary-color);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.app-footer__icon-btn:hover,
+.app-footer__icon-btn:focus,
+.app-footer__icon-btn:focus-visible {
+  background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  outline: none;
+  color: color-mix(in srgb, var(--primary-color) 85%, black 15%);
+  transform: translateY(-1px);
+}
+
+.app-footer__icon-btn:active {
+  background: color-mix(in srgb, var(--primary-color) 22%, transparent);
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  outline: none;
+  color: color-mix(in srgb, var(--primary-color) 82%, black 18%);
+  transform: translateY(0) scale(0.92);
 }
 
 p, span, div, a, button,
@@ -347,6 +611,19 @@ table td {
     max-width: 250px;
 }
 
+@media (max-width: 1024px) {
+  .booking-request-create-container .header-content {
+    padding-inline: var(--app-page-padding-x);
+    gap: 1rem;
+  }
+
+  .tabular-table-container .p-datatable,
+  .table-responsive-shell table,
+  .table-responsive-shell .ag-root-wrapper {
+    min-width: 34rem;
+  }
+}
+
 .p-button {
     height: 2rem;
     border-radius: 6px;
@@ -498,6 +775,37 @@ table {
 }
 
 @media (max-width: 768px) {
+  .dynamic-form-sticky-actions,
+  .booking-request-create-container .dynamic-form-sticky-actions,
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .dynamic-form-sticky-actions .p-button,
+  .dynamic-form-sticky-actions button,
+  .form-actions .p-button,
+  .form-actions button {
+    width: 100%;
+  }
+
+  .booking-request-create-container .step-content,
+  .booking-request-create-container .step-panel,
+  .card,
+  .p-card {
+    min-width: 0;
+  }
+
+  .layout-content-wrapper .layout-content {
+    padding: 0.08rem 0.25rem 0.05rem;
+    gap: 0.2rem;
+  }
+
+  .tabular-table-container .p-datatable,
+  .table-responsive-shell table,
+  .table-responsive-shell .ag-root-wrapper {
+    min-width: 30rem;
+  }
+
   ::ng-deep {
     .p-datatable-responsive .p-datatable-thead > tr > th {
       background-color: var(--topbar-bg) !important;
@@ -511,6 +819,23 @@ table {
       background-color: var(--topbar-bg) !important;
       color: var(--topbar-item-text-color)!important;
     }
+  }
+
+  [app-footer] {
+    justify-content: space-between;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .app-footer__text {
+    flex-basis: auto;
+    justify-content: flex-start;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 0.68rem;
+  }
+
+  .app-footer__actions {
+    gap: 0.35rem;
   }
 }
 

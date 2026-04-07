@@ -1,5 +1,15 @@
 .api-docs-page {
-  padding: 0.75rem;
+  padding: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.api-docs-card {
+  flex: 1;
+  min-height: 0;
+  display: block;
 }
 
 .api-docs-header {
@@ -7,7 +17,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1rem 0.75rem;
+  padding: 0.65rem 0.75rem 0.5rem;
 }
 
 .api-docs-header-text h2 {
@@ -23,26 +33,33 @@
 }
 
 .api-docs-content {
-  padding: 0 1rem 1rem;
+  padding: 0 0.75rem 0.75rem;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 .api-docs-body {
   display: block;
+  min-height: 0;
+  flex: 1;
 }
 
 .api-docs-viewer {
-  max-height: calc(100vh - 180px);
+  height: 100%;
+  min-height: 0;
   overflow: auto;
   border: 1px solid var(--surface-border);
   border-radius: 1rem;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--surface-ground) 65%, transparent), transparent 22px),
     var(--surface-card);
-  padding: 1.25rem;
+  padding: 1rem;
 }
 
 .state-block {
-  min-height: 360px;
+  min-height: 240px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,6 +75,27 @@
 :host ::ng-deep .api-docs-card .p-card-body,
 :host ::ng-deep .api-docs-card .p-card-content {
   padding: 0;
+}
+
+:host ::ng-deep .api-docs-card > .p-card {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:host ::ng-deep .api-docs-card .p-card-body {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:host ::ng-deep .api-docs-card .p-card-content {
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 :host ::ng-deep .markdown-body {
@@ -231,6 +269,7 @@
   .api-docs-header {
     align-items: flex-start;
     flex-direction: column;
+    padding: 0.55rem 0.6rem 0.45rem;
   }
 
   .api-docs-actions {
@@ -238,12 +277,11 @@
     justify-content: flex-end;
   }
 
-  .meta-chip {
-    min-width: 100%;
+  .api-docs-content {
+    padding: 0 0.6rem 0.6rem;
   }
 
   .api-docs-viewer {
-    max-height: calc(100vh - 220px);
-    padding: 1rem;
+    padding: 0.85rem;
   }
 }
