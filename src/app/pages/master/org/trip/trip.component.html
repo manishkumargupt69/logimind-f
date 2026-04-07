@@ -1264,7 +1264,7 @@
             <th style="min-width:140px; max-width:160px;">To</th>
           </ng-container>
           <ng-container *ngIf="type === 'equipment'">
-            <th class="brd-th--sticky" style="min-width:150px; max-width:180px;">Equipment</th>
+            <th class="brd-th--sticky brd-th--equipment" style="min-width:220px;">Equipment</th>
             <th style="min-width:80px;  max-width:100px;">Code</th>
             <th style="min-width:55px;  max-width:70px;">Qty</th>
             <th style="min-width:110px; max-width:130px;">Asking Price</th>
@@ -1301,7 +1301,7 @@
 
           <!-- Equipment columns -->
           <ng-container *ngIf="type === 'equipment'">
-            <td class="brd-td--sticky">
+            <td class="brd-td--sticky brd-td--equipment">
               <div class="brd-equip-name">{{ detail.equipmentName }}</div>
               <span *ngIf="detail.selectedBidSupplierId" class="brd-row-confirmed-chip">
                 <i class="pi pi-lock"></i> {{ detail.selectedVendorName }}

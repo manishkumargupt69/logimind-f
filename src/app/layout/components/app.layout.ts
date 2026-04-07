@@ -36,7 +36,8 @@ import { AppBreadcrumb } from './app.breadcrumb';
     .layout-container {
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     .layout-content-wrapper {
@@ -44,14 +45,21 @@ import { AppBreadcrumb } from './app.breadcrumb';
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: 3.4rem 0 0 0;
+      min-height: 0;
+      padding: 3.2rem 0 0 0;
     }
 
     .layout-content {
       flex: 1;
       overflow: auto;
-    //   padding: 1.5rem;
-    //   margin-bottom: 1.5rem; 
+      min-height: 0;
+      overscroll-behavior: contain;
+    }
+
+    @media (max-width: 991px) {
+      .layout-content-wrapper {
+        padding-top: 4rem;
+      }
     }
   `],
     providers: [MessageService]

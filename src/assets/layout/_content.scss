@@ -1,10 +1,10 @@
 .layout-content-wrapper {
-    padding-top: 4rem;
+    padding-top: 3.2rem;
+    min-height: 0;
 
     .layout-content {
-        min-height: calc(100vh - 11.28rem);
-        // padding: 2rem;
-        padding-top: 0rem;
+        min-height: 0;
+        padding-top: 0;
     }
 }
 @media screen and (min-width: 1729px) {
