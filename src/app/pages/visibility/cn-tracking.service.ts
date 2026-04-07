@@ -1,23 +1,30 @@
-import { CNMANAGEMENT_ENDPOINTS, GN, HUB_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
+import { CNMANAGEMENT_ENDPOINTS, GN, HUB_INVENTORY_ENDPOINTS, VISIBILITY_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
+
 export class VisibilityService {
-    constructor(private http: HttpClient) { }
-        //   {"page":1,"limit":10,"filters":{cnNumber:"GC002345"}}
+  constructor(private http: HttpClient) { }
 
-       getCnTrackingInfo(payload: any): Observable<any> {
-        return this.http.post(`${environment.baseUrls.api}${CNMANAGEMENT_ENDPOINTS['TRACKING']}`, payload);
-      }
-       //   {"page":1,"limit":10,"filters":{packageNumber:"GC002345"}}
-       getPackageTrackingInfo(payload: any): Observable<any> {
-        return this.http.post(`${environment.baseUrls.api}${CNMANAGEMENT_ENDPOINTS['TRACKING_PACKAGE']}`, payload);
-      }
-   
+  getCnTrackingInfo(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${VISIBILITY_ENDPOINTS['CN_TRACKING']}`, payload);
+  }
 
-    
-    
+  getPackageTrackingInfo(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${VISIBILITY_ENDPOINTS['PACKAGE_TRACKING']}`, payload);
+  }
+
+  getTripTrackingInfo(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${VISIBILITY_ENDPOINTS['TRIP_TRACKING']}`, payload);
+  }
+
+  getOrderTrackingInfo(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${VISIBILITY_ENDPOINTS['ORDER_TRACKING']}`, payload);
+  }
+
 }
