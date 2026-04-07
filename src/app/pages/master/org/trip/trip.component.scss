@@ -863,10 +863,16 @@
   font-weight: 600;
   color: #1e293b;
   font-size: 0.74rem;
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
   white-space: nowrap;
+}
+
+.brd-th--equipment,
+.brd-td--equipment {
+  min-width: 220px;
+  max-width: none !important;
 }
 
 /* Confirmed banner */
