@@ -977,23 +977,27 @@ export class MasterFieldConfigService {
           group: 'Basic Information',
           fields: [
             {
-              name: 'type',
+              name: 'typeId',
               label: 'label.zoneType',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{1,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Zone name is required',
-                  pattern: 'Zone name cannot contain numbers'
+                  required: 'Zone type is required'
                 }
               },
-              transformType: 'capitalize',
-              placeholder: 'Name'
+              placeholder: 'Select a Zone Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
             },
             {
               name: 'code',
