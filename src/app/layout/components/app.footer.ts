@@ -59,7 +59,7 @@ import { ChatbotComponent } from './chatbot/chatbot.component';
       .app-footer__actions {
         display: flex;
         align-items: center;
-        gap: 0.22rem;
+        gap: 0.55rem;
         flex-shrink: 0;
         height: 100%;
       }
@@ -83,17 +83,29 @@ import { ChatbotComponent } from './chatbot/chatbot.component';
         -webkit-appearance: none;
         color: var(--primary-color);
         cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
       }
 
       .app-footer__icon-btn:hover,
       .app-footer__icon-btn:focus,
-      .app-footer__icon-btn:focus-visible,
-      .app-footer__icon-btn:active {
-        background: transparent;
+      .app-footer__icon-btn:focus-visible {
+        background: color-mix(in srgb, var(--primary-color) 14%, transparent);
         border: none;
-        border-radius: 0;
+        border-radius: 999px;
         box-shadow: none;
         outline: none;
+        color: color-mix(in srgb, var(--primary-color) 85%, black 15%);
+        transform: translateY(-1px);
+      }
+
+      .app-footer__icon-btn:active {
+        background: color-mix(in srgb, var(--primary-color) 22%, transparent);
+        border: none;
+        border-radius: 999px;
+        box-shadow: none;
+        outline: none;
+        color: color-mix(in srgb, var(--primary-color) 82%, black 18%);
+        transform: translateY(0) scale(0.92);
       }
     `],
 })
