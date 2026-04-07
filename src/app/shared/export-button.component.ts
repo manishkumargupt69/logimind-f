@@ -69,21 +69,27 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
     .export-wrapper {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       position: relative;
     }
 
     /* Export Limit Button */
     .dropdown-toggle {
       font-weight: 500;
-      padding: 2px 6px;
-      font-size: 13px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      background: white;
+      padding: 0.2rem 0.5rem;
+      font-size: 12px;
+      border-radius: 0.5rem;
+      border: 1px solid var(--topbar-menu-button-bg);
+      background: var(--topbar-menu-button-bg);
+      color: var(--topbar-menu-button-text-color);
       cursor: pointer;
       z-index: 1000;
       user-select: none;
+      min-height: 1.95rem;
+      height: 1.95rem;
+      min-width: 1.95rem;
+      display: inline-flex;
+      align-items: center;
     }
 
     /* Download Button with Icon */
@@ -95,14 +101,17 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
       background: var(--topbar-menu-button-hover-bg);
       }
       font-weight: 500;
-      padding: 2px 7px;
-      font-size: 13px;
+      padding: 0.2rem 0.5rem;
+      font-size: 12px;
       cursor: pointer;
-      border-radius: 6px;
+      border-radius: 0.5rem;
       display: flex;
       align-items: center;
       gap: 2px;
       user-select: none;
+      min-height: 1.95rem;
+      height: 1.95rem;
+      min-width: 1.95rem;
     }
 
     .icon {

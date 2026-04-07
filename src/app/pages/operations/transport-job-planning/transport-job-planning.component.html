@@ -363,7 +363,7 @@
       <div class="flex gap-2">
         <button pButton type="button" label="Plan" icon="pi pi-arrow-right" class="p-button-success p-button-sm w-32"
           (click)="onScanSelected(selectedJobs)" [disabled]="!selectedJobs.length"></button>
-        <button pButton type="button" label="Undo" icon="pi pi-undo" class="p-button-danger p-button-outlined p-button-sm w-32"
+        <button pButton type="button" label="Undo" icon="pi pi-undo" class="p-button-outlined p-button-secondary p-button-sm w-32"
           (click)="onUndoScanSelected(selectedPlannedJobs)" [disabled]="!selectedPlannedJobs.length"></button>
       </div>
     </div>
