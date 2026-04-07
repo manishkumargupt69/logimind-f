@@ -39,26 +39,9 @@ ModuleRegistry.registerModules([]);
     // ...existing code...
   ],
   template: `
-<div
-  style="
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 14vh); /* 48px toolbar + 48px footer */
-    padding: 1px;
-    box-sizing: border-box;
-  "
->
+<div class="master-list-shell">
   <!-- Toolbar -->
-  <div
-    style="
-      height: 2rem;
-      flex-shrink: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0px;
-    "
-  >
+  <div class="master-list-toolbar">
 
     <app-action-toolbar
       *ngIf="showActionToolbar"
@@ -164,7 +147,7 @@ ModuleRegistry.registerModules([]);
     ></app-action-toolbar>
 
 
-    <app-global-search *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
+    <app-global-search class="master-list-search" *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
   </div>
 
   <!-- Column settings modal -->
@@ -178,10 +161,10 @@ ModuleRegistry.registerModules([]);
   </app-column-settings>
 
   <!-- Grid container -->
-  <div style="flex-grow: 1; min-height: 0; overflow-y: auto;">
+  <div class="master-list-grid">
     <ag-grid-angular
       *ngIf="isSettingsLoaded"
-      style="width: 100%; height: 100%;"
+      class="master-list-grid-table"
       [ngClass]="theme.className"
       [ngStyle]="theme.style"
       [rowData]="rowData"
@@ -213,15 +196,7 @@ ModuleRegistry.registerModules([]);
   </div>
 
   <!-- Footer -->
-  <div
-    style="
-      flex-shrink: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0px;
-    "
-  >
+  <div class="master-list-footer">
     <app-export-buttons
       *ngIf="showExportButtons"
       [exportFn]="exportFn"
@@ -245,6 +220,75 @@ ModuleRegistry.registerModules([]);
 
 `,
   styles: [`
+  :host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .master-list-shell {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 8.2rem);
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    gap: 0;
+  }
+
+  .master-list-toolbar,
+  .master-list-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .master-list-toolbar {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .master-list-footer {
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    min-height: 0;
+    line-height: 1;
+    gap: 0.25rem;
+  }
+
+  .master-list-footer > * {
+    align-self: center;
+  }
+
+  .master-list-footer app-export-buttons,
+  .master-list-footer app-pagination {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .master-list-search {
+    flex-shrink: 0;
+  }
+
+  .master-list-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .master-list-grid-table {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
   ::ng-deep .ag-center-header .ag-header-cell-label {
     justify-content: center;
     text-align: center;
@@ -287,6 +331,23 @@ ModuleRegistry.registerModules([]);
   /* ✅ Ensure nested dialog tooltips work too */
   ::ng-deep .p-dialog .ag-tooltip {
     max-width: 400px;
+  }
+
+  @media (max-width: 768px) {
+    .master-list-shell {
+      height: calc(100dvh - 7.4rem);
+      gap: 0;
+    }
+
+    .master-list-toolbar,
+    .master-list-footer {
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .master-list-search {
+      width: 100%;
+    }
   }
   `]
 
