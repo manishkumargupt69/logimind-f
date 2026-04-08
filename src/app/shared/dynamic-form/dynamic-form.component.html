@@ -29,10 +29,10 @@
     <ng-template #fieldTemplate let-field>
       <div *ngIf="!field.hidden || !(!isAddMode && field.config?.type === 'password' && field.config?.hideInEditMode)"
         class="dynamic-form-field"
-        [ngClass]="[getResponsiveColClass(field), field.config?.type === 'checkbox' ? 'dynamic-form-checkbox-field' : '']">
+        [ngClass]="[field._responsiveColClass || field.colClass || 'col-span-12', field.config?.type === 'checkbox' ? 'dynamic-form-checkbox-field' : '']">
         <label *ngIf="field.label && !isTabularField(field)" [for]="field.name"
           class="dynamic-form-label block text-gray-700 font-medium mb-2">
-          {{ field.label ? (field.label | uiLabel) : field.label }} <span *ngIf="isRequired(field)">*</span>
+          {{ field.label ? (field.label | uiLabel) : field.label }} <span *ngIf="field._isRequired">*</span>
         </label>
 
         <ng-container [ngSwitch]="field.config?.type">
@@ -106,13 +106,13 @@
 
     <ng-template #selectField let-field>
       <ng-container *ngIf="!viewOnly; else selectViewOnly">
-        <p-dropdown [id]="field?.name" [formControlName]="field?.name" [options]="getFieldOptions(field?.name)"
-          [optionLabel]="resolveOptionLabel(field)" [optionValue]="resolveOptionValue(field)"
+        <p-dropdown [id]="field?.name" [formControlName]="field?.name" [options]="fieldOptions[field?.name] || []"
+          [optionLabel]="field._resolvedOptionLabel || 'label'" [optionValue]="field._resolvedOptionValue || 'id'"
           placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}" [filter]="field?.filter ?? true"
           (onFilter)="onDropdownTypeahead($event, field)" [appendTo]="'body'" [showClear]="field.config?.editable === true"
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
-          [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
+          [loading]="field?.options?.type === 'dependent' && !((fieldOptions[field.name] || []).length)"
           styleClass="dynamic-form-control w-full"
          >
         </p-dropdown>
@@ -128,8 +128,8 @@
 
     <ng-template #multiSelectField let-field>
       <ng-container *ngIf="!viewOnly; else multiSelectViewOnly">
-        <p-multiSelect [id]="field?.name" [formControlName]="field?.name" [options]="getFieldOptions(field?.name)"
-          [optionLabel]="resolveOptionLabel(field)" [optionValue]="resolveOptionValue(field)"
+        <p-multiSelect [id]="field?.name" [formControlName]="field?.name" [options]="fieldOptions[field?.name] || []"
+          [optionLabel]="field._resolvedOptionLabel || 'label'" [optionValue]="field._resolvedOptionValue || 'id'"
           placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}" [display]="'chip'" [filter]="true"
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
           [disabled]="viewOnly || field.config?.editable === false"
@@ -243,10 +243,10 @@
               <div class="dynamic-form-grid grid grid-cols-12 gap-4">
                 <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
                   <div *ngIf="isTabularColumnVisible(column)" class="form-field dynamic-form-field"
-                    [ngClass]="[getResponsiveColClass(column), column.type === 'checkbox' ? 'dynamic-form-checkbox-field' : '']">
+                    [ngClass]="[column._responsiveColClass || column.colClass || 'col-span-12', column.type === 'checkbox' ? 'dynamic-form-checkbox-field' : '']">
                     <label [for]="column?.name" class="form-label">
                       {{ column?.label ? (column?.label | uiLabel) : column.label }}
-                      <span *ngIf="isRequired(column)" class="required-mark">*</span>
+                      <span *ngIf="column._isRequired" class="required-mark">*</span>
                     </label>
 
                     <ng-container [ngSwitch]="column.type">
