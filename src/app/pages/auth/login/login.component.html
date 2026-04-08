@@ -8,7 +8,70 @@
     <div class="login-card__visual">
       <div class="visual-orbit"></div>
       <div class="visual-frame">
-        <div class="hero-image"></div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-art__halo"></div>
+          <div class="hero-art__globe">
+            <span class="globe-ring globe-ring-one"></span>
+            <span class="globe-ring globe-ring-two"></span>
+            <span class="globe-dot globe-dot-one"></span>
+            <span class="globe-dot globe-dot-two"></span>
+            <span class="globe-dot globe-dot-three"></span>
+            <span class="globe-arc globe-arc-one"></span>
+            <span class="globe-arc globe-arc-two"></span>
+          </div>
+
+          <div class="hero-art__shield">
+            <span class="shield-core"></span>
+            <span class="shield-lock"></span>
+          </div>
+
+          <div class="hero-art__user">
+            <span class="user-head"></span>
+            <span class="user-body"></span>
+            <span class="user-arm"></span>
+          </div>
+
+          <div class="hero-art__device">
+            <span class="device-screen"></span>
+            <span class="device-base"></span>
+            <span class="device-chip"></span>
+          </div>
+
+          <div class="hero-art__truck">
+            <span class="truck-cargo"></span>
+            <span class="truck-cabin"></span>
+            <span class="truck-window"></span>
+            <span class="truck-wheel truck-wheel-left"></span>
+            <span class="truck-wheel truck-wheel-right"></span>
+          </div>
+
+          <div class="hero-art__package hero-art__package-main">
+            <span class="package-lid"></span>
+            <span class="package-label"></span>
+          </div>
+
+          <div class="hero-art__package hero-art__package-small">
+            <span class="package-lid"></span>
+            <span class="package-label"></span>
+          </div>
+
+          <div class="hero-art__route route-primary">
+            <span class="route-node route-node-start"></span>
+            <span class="route-node route-node-end"></span>
+          </div>
+
+          <div class="hero-art__route route-secondary">
+            <span class="route-node route-node-start"></span>
+            <span class="route-node route-node-end"></span>
+          </div>
+
+          <span class="hero-accent accent-card"></span>
+          <span class="hero-accent accent-badge"></span>
+          <span class="hero-accent accent-tag"></span>
+          <span class="hero-accent accent-pill"></span>
+          <span class="hero-accent accent-square accent-square-one"></span>
+          <span class="hero-accent accent-square accent-square-two"></span>
+        </div>
       </div>
     </div>
 
@@ -19,16 +82,17 @@
 
         <div class="login-form-container">
           <div class="brand-block">
-            <div class="brand-mark">
-              <i class="pi pi-globe"></i>
-            </div>
-            <div>
-              <p class="brand-kicker">{{ 'label.welcomeBack' | uiLabel: 'Welcome back' }}</p>
-              <h2>LogiNetra</h2>
+            <div class="brand-copy">
+              <p class="brand-kicker">
+                {{ authView === 'forgot'
+                  ? ('forgotPassword.title' | uiLabel: 'Forgot Password')
+                  : ('label.welcomeBack' | uiLabel: 'Welcome back') }}
+              </p>
+              <h2 [class.forgot-mode-title]="authView === 'forgot'">{{ authView === 'forgot' ? forgotTitle : 'LogiNetra' }}</h2>
             </div>
           </div>
 
-          <div class="login-tabs">
+          <div class="login-tabs" *ngIf="authView === 'login'">
             <button
               type="button"
               class="tab-btn"
@@ -55,7 +119,7 @@
             </button>
           </div>
 
-          <form *ngIf="loginMethod === 'password'" [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          <form *ngIf="authView === 'login' && loginMethod === 'password'" [formGroup]="loginForm" (ngSubmit)="onLogin()">
             <div class="form-fields">
               <div class="input-group">
                 <label class="input-label">{{ 'label.userId' | uiLabel: 'User ID' }}</label>
@@ -105,7 +169,7 @@
               </div>
 
               <div class="form-actions">
-                <a routerLink="/auth/forgotpassword" class="forgot-link">{{ 'forgotPassword.title' | uiLabel: 'Forgot Password?' }}</a>
+                <a (click)="openForgotView('password')" class="forgot-link">{{ 'forgotPassword.title' | uiLabel: 'Forgot Password?' }}</a>
               </div>
 
               <button class="login-btn" type="submit">
@@ -115,7 +179,7 @@
             </div>
           </form>
 
-          <form *ngIf="loginMethod === 'otp'" [formGroup]="otpForm" (ngSubmit)="onOtpLogin()">
+          <form *ngIf="authView === 'login' && loginMethod === 'otp'" [formGroup]="otpForm" (ngSubmit)="onOtpLogin()">
             <div class="form-fields">
               <div class="input-group">
                 <label class="input-label">{{ 'label.mobileNumber' | uiLabel: 'Mobile Number' }}</label>
@@ -183,7 +247,7 @@
             </div>
           </form>
 
-          <form *ngIf="loginMethod === 'mpin'" [formGroup]="mpinForm" (ngSubmit)="onMpinLogin()">
+          <form *ngIf="authView === 'login' && loginMethod === 'mpin'" [formGroup]="mpinForm" (ngSubmit)="onMpinLogin()">
             <div class="form-fields">
               <div class="input-group">
                 <label class="input-label">{{ 'label.userId' | uiLabel: 'User ID' }}</label>
@@ -241,13 +305,63 @@
               </div>
 
               <div class="form-actions">
-                <a routerLink="/auth/forgotpassword" [state]="{ source: 'mpin', userType: 'login' }" class="forgot-link">{{ 'forgotPassword.forgotMpinTitle' | uiLabel: 'Forgot MPIN?' }}</a>
+                <a (click)="openForgotView('mpin')" class="forgot-link">{{ 'forgotPassword.forgotMpinTitle' | uiLabel: 'Forgot MPIN?' }}</a>
               </div>
 
               <button class="login-btn" type="submit">
                 <span *ngIf="!isLoading">{{ 'buttons.signIn' | uiLabel: 'Sign In' }}</span>
                 <i *ngIf="isLoading" class="pi pi-spinner pi-spin"></i>
               </button>
+            </div>
+          </form>
+
+          <form *ngIf="authView === 'forgot'" [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()">
+            <div class="form-fields">
+              <p class="forgot-helper">
+                {{ 'forgotPassword.enterRegisteredMobile' | uiLabel: 'Please enter your registered mobile number' }}
+              </p>
+
+              <div class="input-group">
+                <label class="input-label">{{ 'label.mobileNumber' | uiLabel: 'Mobile Number' }}</label>
+                <div class="phone-row">
+                  <div class="select-wrapper phone-code">
+                    <select class="select-input" formControlName="countryCode">
+                      <option value="91">+91</option>
+                      <option value="1">+1</option>
+                      <option value="44">+44</option>
+                    </select>
+                  </div>
+
+                  <div class="input-wrapper phone-number">
+                    <i class="pi pi-mobile input-icon"></i>
+                    <input
+                      pInputText
+                      class="input"
+                      [ngClass]="{'input-error': (forgotSubmitted || forgotFormControl['mobileNumber'].touched) && forgotFormControl['mobileNumber'].invalid}"
+                      type="tel"
+                      formControlName="mobileNumber"
+                      maxlength="10"
+                      [placeholder]="'placeholder.enterMobile' | uiLabel: 'Enter your mobile number'"
+                    />
+                  </div>
+                </div>
+                <span class="error-message" *ngIf="(forgotSubmitted || forgotFormControl['mobileNumber'].touched) && forgotFormControl['mobileNumber'].invalid">
+                  <span *ngIf="forgotFormControl['mobileNumber'].errors?.['required']">{{ 'errorMessages.mobileRequired' | uiLabel: 'Mobile number is required' }}</span>
+                  <span *ngIf="forgotFormControl['mobileNumber'].errors?.['pattern']">{{ 'errorMessages.mobileInvalidFormat' | uiLabel: 'Enter a valid 10-digit mobile number' }}</span>
+                </span>
+              </div>
+
+              <button class="login-btn" type="submit">
+                <span *ngIf="!isLoading">{{ 'forgotPassword.sendCode' | uiLabel: 'Generate OTP' }}</span>
+                <i *ngIf="isLoading" class="pi pi-spinner pi-spin"></i>
+              </button>
+
+              <div class="form-actions form-actions-center">
+                <a (click)="backToLogin()" class="forgot-link">
+                  <i class="pi pi-arrow-left"></i>
+                  <span>{{ 'dialogs.goToLogin' | uiLabel: 'Back to Login' }}</span>
+                </a>
+              </div>
             </div>
           </form>
 
