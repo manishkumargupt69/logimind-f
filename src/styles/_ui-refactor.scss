@@ -52,9 +52,9 @@ body {
 
 .layout-topbar {
   height: 3.1rem;
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--app-shadow-sm);
+  box-shadow: none;
 }
 
 .layout-topbar .layout-topbar-start {
@@ -164,10 +164,7 @@ label,
   min-height: var(--app-control-height);
   border: 1px solid var(--app-border-soft);
   background: var(--app-surface-elevated);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+  transition: border-color 0.12s ease;
   box-shadow: none;
 }
 
@@ -325,7 +322,7 @@ body .p-button.p-button-outlined:hover {
 }
 
 .p-dialog-mask {
-  backdrop-filter: blur(3px);
+  backdrop-filter: none;
 }
 
 .p-dialog,
@@ -478,15 +475,10 @@ body .p-button.p-button-outlined:hover {
   padding: 0.18rem 0 0;
   margin-top: 0.2rem;
   margin-bottom: 0 !important;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--topbar-bg) 16%, transparent) 0%,
-    color-mix(in srgb, var(--topbar-bg) 88%, #ffffff 12%) 20%,
-    color-mix(in srgb, var(--topbar-bg) 94%, #ffffff 6%) 100%
-  );
+  background: color-mix(in srgb, var(--topbar-bg) 92%, #ffffff 8%);
   border-top: 1px solid color-mix(in srgb, var(--topbar-bg) 78%, #ffffff 22%);
-  box-shadow: 0 -3px 10px rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(4px);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .dynamic-form-sticky-actions > div,

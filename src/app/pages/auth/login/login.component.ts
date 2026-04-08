@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
@@ -17,7 +17,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class Login implements OnDestroy {
+export class Login implements OnInit, OnDestroy {
   authService = inject(AuthService);
   router = inject(Router);
   commonService = inject(CommonFunctionService);
@@ -37,12 +37,15 @@ export class Login implements OnDestroy {
   mpinForm!: FormGroup;
 
   // UI States
+  authView: 'login' | 'forgot' = 'login';
   loginMethod: 'password' | 'otp' | 'mpin' = 'password';
+  forgotType: 'password' | 'mpin' = 'password';
   show = false;
   showMpin = false;
   submitted = false;
   otpSubmitted = false;
   mpinSubmitted = false;
+  forgotSubmitted = false;
   isLoading = false;
   year = new Date().getFullYear();
 
@@ -60,6 +63,10 @@ export class Login implements OnDestroy {
   mpinBoxes = Array(4).fill('');
   mpinValue: string[] = ['', '', '', ''];
   @ViewChildren('mpinInput') mpinInputs!: QueryList<ElementRef>;
+
+  ngOnInit(): void {
+    this.syncViewFromRoute();
+  }
 
   initializeForms() {
     // Password login form
@@ -79,7 +86,14 @@ export class Login implements OnDestroy {
       userId: ['', [Validators.required]],
       mpin: ['']
     });
+
+    this.forgotForm = this.fb.group({
+      countryCode: ['91', Validators.required],
+      mobileNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]]
+    });
   }
+
+  forgotForm!: FormGroup;
 
   get loginFormControl() {
     return this.loginForm.controls;
@@ -93,7 +107,18 @@ export class Login implements OnDestroy {
     return this.mpinForm.controls;
   }
 
+  get forgotFormControl() {
+    return this.forgotForm.controls;
+  }
+
+  get forgotTitle() {
+    return this.forgotType === 'mpin'
+      ? this.uiLabel.transform('forgotPassword.forgotMpinTitle', 'Forgot MPIN')
+      : this.uiLabel.transform('forgotPassword.title', 'Forgot Password');
+  }
+
   switchLoginMethod(method: 'password' | 'otp' | 'mpin') {
+    this.authView = 'login';
     this.loginMethod = method;
     this.resetForms();
   }
@@ -102,15 +127,33 @@ export class Login implements OnDestroy {
     this.submitted = false;
     this.otpSubmitted = false;
     this.mpinSubmitted = false;
+    this.forgotSubmitted = false;
     this.isLoading = false;
     this.otpSent = false;
     this.otpTimer = 0;
     this.loginForm.reset();
     this.otpForm.reset();
     this.mpinForm.reset();
+    this.forgotForm.reset({ countryCode: '91', mobileNumber: '' });
     this.clearOtpTimer();
     this.resetOtpBoxes();
     this.resetMpinBoxes();
+  }
+
+  openForgotView(type: 'password' | 'mpin' = 'password') {
+    this.authView = 'forgot';
+    this.forgotType = type;
+    this.resetForms();
+  }
+
+  backToLogin() {
+    this.authView = 'login';
+    this.forgotType = 'password';
+    this.resetForms();
+
+    if (this.router.url.includes('/auth/forgotpassword')) {
+      this.router.navigate(['/auth/login']);
+    }
   }
 
   onFocusEvent(inputFieldId: string) {
@@ -364,6 +407,49 @@ export class Login implements OnDestroy {
         console.error('HTTP Error', err);
       }
     });
+  }
+
+  onForgotSubmit() {
+    this.forgotSubmitted = true;
+
+    if (this.forgotForm.invalid) {
+      return;
+    }
+
+    this.isLoading = true;
+
+    const countryCode = this.forgotForm.value.countryCode;
+    const mobile = String(this.forgotForm.value.mobileNumber);
+    const payload = { countryCode, mobile };
+
+    this.authService.setMobileNumber(mobile);
+    this.authService.sendOtp(payload).subscribe({
+      next: (res: any) => {
+        this.isLoading = false;
+        const expiryTimestamp = res?.otpExpiry ? new Date(res.otpExpiry).getTime() : 0;
+        this.authService.setOtpExpiry(expiryTimestamp);
+        this.router.navigate(['/auth/verification'], {
+          state: { source: this.forgotType === 'mpin' ? 'mpin' : 'password' }
+        });
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.messageService.add({
+          severity: 'warn',
+          summary: this.uiLabel.transform('errorMessages.failedToSendOtp', 'Failed to send OTP'),
+          detail: err?.error?.message || err?.message,
+          life: 3000,
+        });
+      }
+    });
+  }
+
+  private syncViewFromRoute() {
+    if (this.router.url.includes('/auth/forgotpassword')) {
+      const nav = history.state;
+      this.authView = 'forgot';
+      this.forgotType = nav?.source === 'mpin' ? 'mpin' : 'password';
+    }
   }
 
   // OTP Login - Send OTP

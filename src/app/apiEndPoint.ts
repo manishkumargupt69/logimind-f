@@ -960,3 +960,7 @@ export const ACCOUNT_VOUCHER_ENDPOINTS = {
     GET: `accountVoucher/search-account-voucher`,
     GET_DETAIL: `accountVoucher/details-account-voucher`
 }
+export const FIXED_ASSET_ENDPOINTS = {
+    GET: `fixedAssetRegister/search-fixed-asset-register`,
+    GET_DETAIL: `fixedAssetRegister/details-fixed-asset-register`
+}
