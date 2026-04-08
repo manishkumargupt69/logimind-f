@@ -68,6 +68,7 @@ export class TripExecutionComponent implements OnInit {
   tripEventForm: FormGroup;
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
+  private uiLabelPipe = new UiLabelPipe();
 
   exportFn = (payload: any) => {
     return this.orgService.getTrip(this.buildPayload(payload));
@@ -80,7 +81,6 @@ export class TripExecutionComponent implements OnInit {
     private utilityService: UtilityService,
     private commonFunctionService: CommonFunctionService,
     private fb: FormBuilder,
-    private uiLabelPipe: UiLabelPipe,
   ) {
     this.tripEventForm = this.fb.group({
       eventName: ['', Validators.required],

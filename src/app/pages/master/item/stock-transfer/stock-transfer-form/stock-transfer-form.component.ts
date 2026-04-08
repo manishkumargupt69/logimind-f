@@ -73,6 +73,7 @@ export class StockTransferFormComponent implements OnInit {
         lines: false,
     };
     locationError: string | null = null;
+    private uiLabelPipe = new UiLabelPipe();
 
     constructor(
         private fb: FormBuilder,
@@ -83,8 +84,7 @@ export class StockTransferFormComponent implements OnInit {
         private itemService: ItemService,
         private quickService: QuickCodeService,
         private router: Router,
-        private utilityService: UtilityService,
-        private uiLabelPipe: UiLabelPipe
+        private utilityService: UtilityService
     ) { }
 
     ngOnInit(): void {

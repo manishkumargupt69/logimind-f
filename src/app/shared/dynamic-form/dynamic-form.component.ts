@@ -546,6 +546,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
    */
   resolveOptionLabel(field: any): string {
+    if (field?._resolvedOptionLabel) {
+      return field._resolvedOptionLabel;
+    }
     // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
     if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
       const config = field.options.dynamicEndpoints[field.parentFieldValue];
@@ -560,10 +563,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if ('name' in opts[0]) return 'name';
       if ('label' in opts[0]) return 'label';
     }
-    return '';
+    return 'label';
   }
 
   resolveOptionValue(field: any): string {
+    if (field?._resolvedOptionValue) {
+      return field._resolvedOptionValue;
+    }
     // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
     if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
       const config = field.options.dynamicEndpoints[field.parentFieldValue];
@@ -578,7 +584,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if ('code' in opts[0]) return 'code';
       if ('value' in opts[0]) return 'value';
     }
-    return '';
+    return 'id';
   }
   // TrackBy function for tabular rows to force re-render on _rowId change
   trackByRowId(index: number, item: any) {
@@ -723,6 +729,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private visibilityDependencyFields: string[] = [];
   private hasShowWhenRules = false;
   private lastVisibilitySignature = '';
+  private readonly defaultResponsiveClass = 'col-span-12';
 
   constructor(
     private fb: FormBuilder,
@@ -1932,6 +1939,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       ? this.flattenGroupedFields(this.fields, true)
       : this.fields;
 
+    this.prepareRenderMetadata(flattened);
     this.flattenedFieldsCache = flattened;
 
     if (this.fields[0]?.group) {
@@ -1943,6 +1951,79 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.visibleFlatFields = this.computeVisibleFields(this.fields);
+  }
+
+  private prepareRenderMetadata(fields: any[]): void {
+    if (!Array.isArray(fields)) {
+      return;
+    }
+
+    fields.forEach((field: any) => this.prepareFieldRenderMetadata(field));
+  }
+
+  private prepareFieldRenderMetadata(field: any, optionsKey?: string): void {
+    if (!field || typeof field !== 'object') {
+      return;
+    }
+
+    if (!field._responsiveColClass) {
+      field._responsiveColClass = this.getResponsiveColClass(field);
+    }
+
+    if (!('_isRequired' in field)) {
+      field._isRequired = field.config?.validations?.required === true || field?.validations?.required === true;
+    }
+
+    if (field.config?.type === 'select' || field.config?.type === 'multi-select' || field.type === 'select' || field.type === 'multi-select') {
+      field._resolvedOptionLabel = this.computeResolvedOptionLabel(field, optionsKey);
+      field._resolvedOptionValue = this.computeResolvedOptionValue(field, optionsKey);
+    }
+  }
+
+  private computeResolvedOptionLabel(field: any, optionsKey?: string): string {
+    if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
+      const config = field.options.dynamicEndpoints[field.parentFieldValue];
+      if (config?.optionLabel) {
+        return config.optionLabel;
+      }
+    }
+
+    if (typeof field?.options?.optionLabel === 'string' && field.options.optionLabel) {
+      return field.options.optionLabel;
+    }
+
+    const key = optionsKey || field?.name;
+    const opts = this.fieldOptions[key] || [];
+    if (opts.length > 0) {
+      if ('code' in opts[0]) return 'code';
+      if ('name' in opts[0]) return 'name';
+      if ('label' in opts[0]) return 'label';
+    }
+
+    return 'label';
+  }
+
+  private computeResolvedOptionValue(field: any, optionsKey?: string): string {
+    if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
+      const config = field.options.dynamicEndpoints[field.parentFieldValue];
+      if (config?.optionValue) {
+        return config.optionValue;
+      }
+    }
+
+    if (typeof field?.options?.optionValue === 'string' && field.options.optionValue) {
+      return field.options.optionValue;
+    }
+
+    const key = optionsKey || field?.name;
+    const opts = this.fieldOptions[key] || [];
+    if (opts.length > 0) {
+      if ('id' in opts[0]) return 'id';
+      if ('code' in opts[0]) return 'code';
+      if ('value' in opts[0]) return 'value';
+    }
+
+    return 'id';
   }
 
   private initializeVisibilityTracking(): void {
@@ -4527,7 +4608,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return true;
     });
 
-
+    validColumns.forEach((column: any) => {
+      const optionsKey = field?.name ? `tabular_${field.name}_${column.name}` : column.name;
+      this.prepareFieldRenderMetadata(column, optionsKey);
+      if (!column._responsiveColClass) {
+        column._responsiveColClass = this.defaultResponsiveClass;
+      }
+    });
 
     return validColumns;
   }
