@@ -720,6 +720,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   cityOptions: any;
   visibleFlatFields: any[] = [];
   private flattenedFieldsCache: any[] = [];
+  private visibilityDependencyFields: string[] = [];
+  private hasShowWhenRules = false;
+  private lastVisibilitySignature = '';
 
   constructor(
     private fb: FormBuilder,
@@ -908,6 +911,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     //   }
     // }
     this.buildForm();
+    this.initializeVisibilityTracking();
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
@@ -934,7 +938,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         this.setupCityAutoFill();
       });
     }
-    this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(25)).subscribe(() => {
+    this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(120)).subscribe((formValue) => {
+      if (!this.shouldRecalculateVisibility(formValue)) {
+        return;
+      }
       this.updateDynamicValidators();
       this.refreshRenderedFieldState();
     }));
@@ -973,6 +980,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupFieldSync();
     this.updateDynamicValidators();
     this.refreshRenderedFieldState();
+    this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
@@ -1033,6 +1041,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if ((changes['fields'] || changes['initialValue']) && this.master) {
       this.initializeTabularFields();
       this.buildForm();
+      this.initializeVisibilityTracking();
       setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
@@ -1040,14 +1049,17 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.setupSyncFields();
       this.updateDynamicValidators();
       this.refreshRenderedFieldState();
+      this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
       // If master or fields change, re-setup ship-point name auto-fill
       if (this.master === 'ship-point' && this.form) {
         setTimeout(() => this.setupShipPointNameAutoFill(), 0);
       }
     } else if (changes['master'] && this.master) {
+      this.initializeVisibilityTracking();
       this.setupFieldSync();
       this.updateDynamicValidators();
       this.refreshRenderedFieldState();
+      this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
     }
   }
 
@@ -1931,6 +1943,60 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.visibleFlatFields = this.computeVisibleFields(this.fields);
+  }
+
+  private initializeVisibilityTracking(): void {
+    const fieldsToInspect = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : (this.fields || []);
+
+    const dependencies = new Set<string>();
+    fieldsToInspect.forEach((field: any) => this.collectShowWhenDependencies(field?.showWhen, dependencies));
+
+    this.visibilityDependencyFields = Array.from(dependencies);
+    this.hasShowWhenRules = this.visibilityDependencyFields.length > 0;
+    this.lastVisibilitySignature = this.createVisibilitySignature(this.form?.getRawValue?.() || {});
+  }
+
+  private collectShowWhenDependencies(condition: any, dependencies: Set<string>): void {
+    if (!condition || typeof condition !== 'object') {
+      return;
+    }
+
+    if (typeof condition.field === 'string') {
+      dependencies.add(condition.field);
+    }
+
+    ['anyOf', 'allOf', 'noneOf'].forEach((key) => {
+      const nestedConditions = condition[key];
+      if (Array.isArray(nestedConditions)) {
+        nestedConditions.forEach((nested) => this.collectShowWhenDependencies(nested, dependencies));
+      }
+    });
+  }
+
+  private createVisibilitySignature(formValue: any): string {
+    if (!this.hasShowWhenRules) {
+      return '';
+    }
+
+    return this.visibilityDependencyFields
+      .map((fieldName) => `${fieldName}:${JSON.stringify(formValue?.[fieldName] ?? null)}`)
+      .join('|');
+  }
+
+  private shouldRecalculateVisibility(formValue: any): boolean {
+    if (!this.hasShowWhenRules) {
+      return false;
+    }
+
+    const signature = this.createVisibilitySignature(formValue);
+    if (signature === this.lastVisibilitySignature) {
+      return false;
+    }
+
+    this.lastVisibilitySignature = signature;
+    return true;
   }
 
   private computeVisibleFields(fields: any[]) {
