@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -68,7 +68,7 @@ export class TripExecutionComponent implements OnInit {
   tripEventForm: FormGroup;
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
-  private uiLabelPipe = new UiLabelPipe();
+  private uiLabelPipe = inject(UiLabelPipe);
 
   exportFn = (payload: any) => {
     return this.orgService.getTrip(this.buildPayload(payload));

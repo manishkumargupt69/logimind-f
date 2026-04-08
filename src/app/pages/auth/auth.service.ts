@@ -8,6 +8,7 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { SessionFacade } from '@/core/session/session.facade';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { Observable, of } from 'rxjs';
 import { map, tap, catchError } from 'rxjs/operators';
 
@@ -19,6 +20,7 @@ export class AuthService {
   private apiClient = inject(ApiClientService);
   private sessionFacade = inject(SessionFacade);
   private commonFunctionService = inject(CommonFunctionService);
+  private uiLabelStore = inject(UiLabelStoreService);
 
   constructor(
     private router: Router,
@@ -68,6 +70,7 @@ export class AuthService {
     this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
+    this.syncUiLabelsFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
     if (userData?.profile) {
@@ -106,6 +109,13 @@ export class AuthService {
         console.error('HTTP Error', err);
       }
     });
+  }
+
+  private syncUiLabelsFromLoginInfo(loginInfo: any): void {
+    const uiLabels = loginInfo?.uiLabels;
+    this.uiLabelStore.setLoginUiLabels(
+      uiLabels && typeof uiLabels === 'object' ? uiLabels : null
+    );
   }
 
   private applyFontFamily(fontFamily: string) {
@@ -150,6 +160,7 @@ export class AuthService {
 
   removeToken() {
     this.sessionFacade.clear();
+    this.uiLabelStore.clear();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
   }

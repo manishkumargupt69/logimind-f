@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
@@ -73,7 +73,7 @@ export class StockTransferFormComponent implements OnInit {
         lines: false,
     };
     locationError: string | null = null;
-    private uiLabelPipe = new UiLabelPipe();
+    private uiLabelPipe = inject(UiLabelPipe);
 
     constructor(
         private fb: FormBuilder,
