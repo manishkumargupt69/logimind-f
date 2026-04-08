@@ -6863,6 +6863,47 @@ export class MasterFieldConfigService {
               placeholder: 'Name'
             },
             {
+              name: 'mobile',
+              label: 'label.mobile',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[6-9]\\d{9}$',
+                  minlength: 10,
+                  maxlength: 10
+                },
+                errorMessages: {
+                  required: 'Mobile number is required',
+                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
+                  minlength: 'Mobile number must be exactly 10 digits',
+                  maxlength: 'Mobile number must be exactly 10 digits'
+                }
+              },
+              placeholder: 'e.g. 9876543210',
+              transformType: 'numbers-only'
+            },
+            {
+              name: 'email',
+              label: 'label.email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                }
+              },
+              placeholder: 'e.g. example@email.com',
+            },
+            {
               name: 'companyTypeId',
               label: 'label.companyType',
               colClass: 'col-span-3',
@@ -8797,16 +8838,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'name',
                 optionValue: 'id'
               }
-            },
-            {
-              name: 'isErpIdCreated',
-              label: 'label.isErpIdCreated',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true
-              }
-            },
+            }
           ]
         },
         {
@@ -11070,6 +11102,24 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Mobile Number',
               transformType: 'numbers-only'
+            },
+            {
+              name: 'email',
+              label: 'label.email',
+              colClass: 'col-span-3',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true,
+                },
+                errorMessages: {
+                  required: 'Email address is required',
+                  email: 'Please enter a valid email address',
+                }
+              },
+              placeholder: 'e.g. example@email.com',
             },
             {
               name: 'alternateContact1',
