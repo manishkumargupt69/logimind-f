@@ -6876,7 +6876,7 @@ export class MasterFieldConfigService {
             {
               name: 'name',
               label: 'label.name',
-              colClass: 'col-span-3',
+              colClass: 'col-span-4',
               config: {
                 type: 'text',
                 editable: true,
