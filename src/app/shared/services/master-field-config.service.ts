@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
+import { UiLabelPipe } from '../pipe/ui-label.pipe';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -5058,6 +5059,32 @@ export class MasterFieldConfigService {
           group: 'group.assetInformation',
           fields: [
             {
+              name: 'isFixedAsset',
+              label: 'label.isFixedAsset',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true
+              }
+            },
+            {
+              name: 'assetCodePrefix',
+              label: 'label.assetCodePrefix',
+              placeholder: 'e.g., AST',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                },
+                errorMessages: {
+                  required: 'Asset code prefix is required'
+                }
+              },
+              showWhen: { field: 'isFixedAsset', value: true }
+            },
+            {
               name: 'assetTypeId',
               label: 'label.assetType',
               colClass: 'col-span-3',
@@ -5069,6 +5096,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g., Capital Asset',
+              showWhen: { field: 'isFixedAsset', value: true },
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
@@ -5086,6 +5114,7 @@ export class MasterFieldConfigService {
               label: 'label.asset',
               colClass: 'col-span-3',
               placeholder: 'e.g., AST-1001',
+              showWhen: { field: 'isFixedAsset', value: true },
               config: {
                 type: 'text',
                 editable: true,
@@ -5104,6 +5133,7 @@ export class MasterFieldConfigService {
               name: 'depreciationMethodId',
               label: 'label.depreciationMethod',
               placeholder: 'Select Depreciation Method',
+              showWhen: { field: 'isFixedAsset', value: true },
               colClass: 'col-span-3',
               config: {
                 type: 'select',
@@ -6846,7 +6876,7 @@ export class MasterFieldConfigService {
             {
               name: 'name',
               label: 'label.name',
-              colClass: 'col-span-3',
+              colClass: 'col-span-4',
               config: {
                 type: 'text',
                 editable: true,
