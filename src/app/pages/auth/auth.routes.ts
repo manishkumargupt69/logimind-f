@@ -21,7 +21,7 @@ export default [
     },
     { 
         path: 'forgotpassword', 
-        loadComponent: () => import('./forgot-password/forgot-password/forgot-password.component').then((c) => c.ForgotPasswordComponent),
+        loadComponent: () => import('./login/login.component').then((c) => c.Login),
         canActivate: [LoginGuard]
     },
     { 

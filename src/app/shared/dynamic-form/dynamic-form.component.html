@@ -1,5 +1,5 @@
-<form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="card w-full mt-1.5 p-8">
+<form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()" class="dynamic-form-host">
+  <div class="card app-form-card w-full mt-1.5">
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">
