@@ -124,5 +124,10 @@ export const ITEM_ROUTES: Routes = [
         path: 'onHandInventoryDayWise',
         data: { breadcrumb: 'OnHand Inventory Day Wise' },
         loadComponent: () => import('./on-hand-inventory-day-wise/on-hand-inventory-day-wise.component').then((m) => m.OnHandInventoryDayWiseComponent)
+    },
+    {
+        path: 'fixed-asset',
+        data: { breadcrumb: 'Fixed Asset' },
+        loadComponent: () => import('./fixed-asset/fixed-asset.component').then((m) => m.FixedAssetComponent)
     }
 ];
