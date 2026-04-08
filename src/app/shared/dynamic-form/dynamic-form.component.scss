@@ -3,15 +3,10 @@
   position: sticky;
   bottom: 0;
   z-index: 100;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--topbar-bg) 18%, transparent) 0%,
-    color-mix(in srgb, var(--topbar-bg) 88%, #ffffff 12%) 22%,
-    color-mix(in srgb, var(--topbar-bg) 94%, #ffffff 6%) 100%
-  );
+  background: color-mix(in srgb, var(--topbar-bg) 92%, #ffffff 8%);
   border-top: 1px solid color-mix(in srgb, var(--topbar-bg) 78%, #ffffff 22%);
-  box-shadow: 0 -3px 10px rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(4px);
+  box-shadow: none;
+  backdrop-filter: none;
   padding: 0.22rem 0.4rem 0.14rem;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
@@ -55,6 +50,55 @@
   }
 }
 
+.dynamic-form-grid {
+  row-gap: 0.85rem !important;
+  column-gap: 1rem !important;
+  align-items: start;
+}
+
+.dynamic-form-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.dynamic-form-label {
+  display: flex;
+  align-items: flex-end;
+  min-height: 1.65rem;
+  margin-bottom: 0.28rem !important;
+  line-height: 1.25;
+}
+
+.dynamic-form-control {
+  width: 100%;
+  max-width: 100%;
+}
+
+.dynamic-form-checkbox-field {
+  justify-content: flex-start;
+}
+
+.dynamic-form-checkbox-field .dynamic-form-label,
+.tabular-field-container .dynamic-form-checkbox-field .form-label {
+  min-height: 2.65rem;
+  margin-bottom: 0.18rem !important;
+}
+
+.dynamic-checkbox-control {
+  min-height: var(--app-control-height, 2.05rem);
+  display: flex;
+  align-items: center;
+  padding-top: 0.05rem;
+}
+
+.dynamic-checkbox-control :host ::ng-deep .p-checkbox,
+.dynamic-checkbox-control ::ng-deep .p-checkbox {
+  display: inline-flex;
+  align-items: center;
+}
+
 :host ::ng-deep .tabular-field-container .p-dropdown .p-select-label {
   overflow: visible !important;
   text-overflow: ellipsis !important;
@@ -96,11 +140,10 @@
   }
 
   .tabular-input-form {
-    animation: fadeSlideDown 0.3s ease-out;
     background-color: rgba(255, 255, 255, 0.92);
     border: 1px solid #dbe4ef;
     border-radius: 1rem;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--app-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.06));
     padding: 0.85rem;
     margin-bottom: 1rem;
 
@@ -141,7 +184,7 @@
     background: rgba(255, 255, 255, 0.94);
     border: 1px solid #dbe4ef;
     border-radius: 1rem;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    box-shadow: var(--app-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.05));
     overflow: hidden;
 
     ::ng-deep {
@@ -185,28 +228,28 @@
 
 // Responsive adjustments
 @media (max-width: 768px) {
+  .dynamic-form-grid {
+    row-gap: 0.65rem !important;
+    column-gap: 0.65rem !important;
+  }
+
+  .dynamic-form-label {
+    min-height: auto;
+  }
+
+  .dynamic-form-checkbox-field .dynamic-form-label,
+  .tabular-field-container .dynamic-form-checkbox-field .form-label {
+    min-height: auto;
+  }
+
   .tabular-field-container {
     .tabular-input-form {
-      animation: fadeSlideDown 0.3s ease-out;
-      
       .form-actions {
         padding-top: 1rem;
         justify-content: flex-start;
       }
     }
   }
-}
-
-/* Simple animation for smoother opening */
-@keyframes fadeSlideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 // Fix for PrimeNG dropdown width issue in tabular forms
@@ -240,6 +283,15 @@
     position: relative !important;
     display: flex !important;
     align-items: center !important;
+  }
+
+  .dynamic-form-control.p-dropdown,
+  .dynamic-form-control.p-select,
+  .dynamic-form-control.p-multiselect,
+  .dynamic-form-control.p-datepicker,
+  .dynamic-form-control.p-password {
+    width: 100% !important;
+    min-width: 0 !important;
   }
 
   .p-inputtext{
