@@ -6054,6 +6054,35 @@ export class MasterFieldConfigService {
                 optionLabel: 'nameCode',
                 optionValue: 'id'
               }
+            },
+            {
+              name: 'offeredService',
+              label: 'label.offeredService',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'serviceId',
+                editable: true,
+                validations: {
+                  required: false
+                },
+                errorMessages: {
+                  required: ''
+                }
+              },
+              placeholder: 'Select Offered Service',
+              options: {
+                type: 'dynamic',
+                endpoint: 'item/search-item',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  filters: { goodsService: { codeValue: 'Services' } },
+                  include: { goodsService: { select: { codeValue: true } } }
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
             }
           ]
         },
@@ -6227,7 +6256,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true
+                  required: false
                 },
                 errorMessages: {
                   required: 'Zone is required',
