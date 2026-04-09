@@ -20,6 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
 
 @Component({
@@ -476,6 +477,7 @@ export class AppTopbar {
     readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
+    uiLabelStore = inject(UiLabelStoreService);
     masterDataService = inject(MasterDataService);
     quickCode: any[] = [];
     errorMessage: string = '';
@@ -856,10 +858,15 @@ export class AppTopbar {
             next: (res: any) => {
                 if (res?.data?.uiLabels) {
                     localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
+                    this.uiLabelStore.setCurrentUiLabels(res.data.uiLabels);
                     const loginInfo = this.auth.getLoginInfo();
-                    if (loginInfo?.userData && res?.data?.menu) {
-                        loginInfo.userData.defaultRole.roleComponent = res.data.menu;
+                    if (loginInfo) {
+                        loginInfo.uiLabels = res.data.uiLabels;
+                        if (loginInfo?.userData && res?.data?.menu) {
+                            loginInfo.userData.defaultRole.roleComponent = res.data.menu;
+                        }
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                        this.uiLabelStore.setLoginUiLabels(loginInfo.uiLabels);
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
                     localStorage.removeItem('tableSettings');

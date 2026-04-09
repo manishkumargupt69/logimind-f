@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
@@ -73,6 +73,7 @@ export class StockTransferFormComponent implements OnInit {
         lines: false,
     };
     locationError: string | null = null;
+    private uiLabelPipe = inject(UiLabelPipe);
 
     constructor(
         private fb: FormBuilder,
@@ -83,8 +84,7 @@ export class StockTransferFormComponent implements OnInit {
         private itemService: ItemService,
         private quickService: QuickCodeService,
         private router: Router,
-        private utilityService: UtilityService,
-        private uiLabelPipe: UiLabelPipe
+        private utilityService: UtilityService
     ) { }
 
     ngOnInit(): void {
