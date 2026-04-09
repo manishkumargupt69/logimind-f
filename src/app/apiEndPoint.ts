@@ -964,5 +964,6 @@ export const ACCOUNT_VOUCHER_ENDPOINTS = {
 }
 export const FIXED_ASSET_ENDPOINTS = {
     GET: `fixedAssetRegister/search-fixed-asset-register`,
-    GET_DETAIL: `fixedAssetRegister/details-fixed-asset-register`
+    GET_DETAIL: `fixedAssetRegister/details-fixed-asset-register`,
+    ASSIGN_FAR: `fixedAssetRegister/assign-fixed-asset`
 }
