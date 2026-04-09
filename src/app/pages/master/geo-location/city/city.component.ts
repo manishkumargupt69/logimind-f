@@ -349,11 +349,6 @@ export class CityComponent implements OnDestroy {
     const payload = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: {
-        branchType: {
-          codeValue: 'Hub'
-        }
-      }
     };
 
     this.networkService.getLocation(payload).subscribe((res: any) => {
@@ -433,11 +428,6 @@ export class CityComponent implements OnDestroy {
     const payload = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: {
-        branchType: {
-          codeValue: 'Hub'
-        }
-      },
       ...(searchTerm && { search: { nameCode: searchTerm } })
     };
 

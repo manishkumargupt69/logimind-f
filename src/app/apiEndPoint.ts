@@ -94,7 +94,8 @@ export const SUBURB_ENDPOINTS = {
     GET_ALL: `suburb/search-suburb`,
     UPDATE: `suburb/update-suburb`,
     DELETE: `suburb/delete-suburb`,
-    GET_DETAIL: `suburb/details-suburb`
+    GET_DETAIL: `suburb/details-suburb`,
+    FACILITY: `suburb/upsert-suburb-control`
 };
 
 export const POSTALCODE_ENDPOINTS = {
@@ -102,7 +103,8 @@ export const POSTALCODE_ENDPOINTS = {
     GET_ALL: `postalCode/search-postalCode`,
     UPDATE: `postalCode/update-postalCode`,
     DELETE: `postalCode/delete-postalCode`,
-    GET_DETAIL: `postalCode/details-postalCode`
+    GET_DETAIL: `postalCode/details-postalCode`,
+    FACILITY: `postalCode/upsert-postalCode-control`
 };
 
 export const ROLE_ENDPOINTS = {
