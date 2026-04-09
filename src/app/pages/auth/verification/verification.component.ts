@@ -1,4 +1,4 @@
- import {Component} from '@angular/core';
+ import {Component, inject} from '@angular/core';
 import {ButtonModule} from 'primeng/button';
 import {Ripple} from 'primeng/ripple';
 import {RouterModule, Router} from '@angular/router';
@@ -20,7 +20,7 @@ export class Verification {
     timerInterval: any;
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
-    private uiLabel = new UiLabelPipe();
+    private uiLabel = inject(UiLabelPipe);
     
     constructor(private authService: AuthService, private router: Router) {}
 

@@ -244,7 +244,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
   private setupgstDetailGSTAutoFill() {
     // Only for company master with gstDetail tabular field
-    if (!this.form || !this.tabularFieldData['gstDetail']) {
+    if (!this.form) {
       return;
     }
     const mainPanControl = this.form.get('panNo');
@@ -278,60 +278,60 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     };
+    this._gstDetailAutoFillUpdateFn = updateAllRowsGST;
 
     // Listen for PAN changes in main form
     if (mainPanControl) mainPanControl.valueChanges.subscribe(() => {
       updateAllRowsGST();
     });
 
-    // Listen for PAN changes in each row and stateId/gstStateId changes (using polling for new rows)
-    let lastRowCount = 0;
-    setInterval(() => {
+    // Attach listeners for current/new rows.
+    const attachRowListeners = () => {
       const rows = this.tabularFieldData['gstDetail'] || [];
-      if (rows.length !== lastRowCount) {
-        // New row(s) added, set up listeners
-        rows.forEach((row: any, idx: number) => {
-          if (!row._gstStateListener) {
-            Object.defineProperty(row, '_gstStateListener', {
-              value: true,
-              enumerable: false
-            });
-            // Use a getter/setter for stateId, gstStateId, and panNo to react to changes
-            let _stateId = row.stateId;
-            let _gstStateId = row.gstStateId;
-            let _panNo = row.panNo;
-            Object.defineProperty(row, 'stateId', {
-              get() { return _stateId; },
-              set(val) {
-                _stateId = val;
-                updateAllRowsGST();
-              },
-              configurable: true,
-              enumerable: true
-            });
-            Object.defineProperty(row, 'gstStateId', {
-              get() { return _gstStateId; },
-              set(val) {
-                _gstStateId = val;
-                updateAllRowsGST();
-              },
-              configurable: true,
-              enumerable: true
-            });
-            Object.defineProperty(row, 'panNo', {
-              get() { return _panNo; },
-              set(val) {
-                _panNo = val;
-                updateAllRowsGST();
-              },
-              configurable: true,
-              enumerable: true
-            });
-          }
+      rows.forEach((row: any) => {
+        if (!row || row._gstStateListener) {
+          return;
+        }
+        Object.defineProperty(row, '_gstStateListener', {
+          value: true,
+          enumerable: false
         });
-        lastRowCount = rows.length;
-      }
-    }, 500);
+        // Use getter/setter for row-level reactive updates.
+        let _stateId = row.stateId;
+        let _gstStateId = row.gstStateId;
+        let _panNo = row.panNo;
+        Object.defineProperty(row, 'stateId', {
+          get() { return _stateId; },
+          set(val) {
+            _stateId = val;
+            updateAllRowsGST();
+          },
+          configurable: true,
+          enumerable: true
+        });
+        Object.defineProperty(row, 'gstStateId', {
+          get() { return _gstStateId; },
+          set(val) {
+            _gstStateId = val;
+            updateAllRowsGST();
+          },
+          configurable: true,
+          enumerable: true
+        });
+        Object.defineProperty(row, 'panNo', {
+          get() { return _panNo; },
+          set(val) {
+            _panNo = val;
+            updateAllRowsGST();
+          },
+          configurable: true,
+          enumerable: true
+        });
+      });
+    };
+    this._gstDetailAttachListenersFn = attachRowListeners;
+    attachRowListeners();
+    updateAllRowsGST();
   }
   // Helper to attach tabular field name to column for typeahead
   addTabularFieldName(column: any, fieldName: string) {
@@ -546,6 +546,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
    */
   resolveOptionLabel(field: any): string {
+    if (field?._resolvedOptionLabel) {
+      return field._resolvedOptionLabel;
+    }
     // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
     if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
       const config = field.options.dynamicEndpoints[field.parentFieldValue];
@@ -560,10 +563,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if ('name' in opts[0]) return 'name';
       if ('label' in opts[0]) return 'label';
     }
-    return '';
+    return 'label';
   }
 
   resolveOptionValue(field: any): string {
+    if (field?._resolvedOptionValue) {
+      return field._resolvedOptionValue;
+    }
     // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
     if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
       const config = field.options.dynamicEndpoints[field.parentFieldValue];
@@ -578,7 +584,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if ('code' in opts[0]) return 'code';
       if ('value' in opts[0]) return 'value';
     }
-    return '';
+    return 'id';
   }
   // TrackBy function for tabular rows to force re-render on _rowId change
   trackByRowId(index: number, item: any) {
@@ -720,6 +726,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   cityOptions: any;
   visibleFlatFields: any[] = [];
   private flattenedFieldsCache: any[] = [];
+  private visibilityDependencyFields: string[] = [];
+  private hasShowWhenRules = false;
+  private lastVisibilitySignature = '';
+  private readonly defaultResponsiveClass = 'col-span-12';
 
   constructor(
     private fb: FormBuilder,
@@ -738,6 +748,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _branchStateId: string | null = null;   // Cached branch stateId
   private _companyStateId: string | null = null;  // Cached company stateId
   private _lastCompanyId: string | null = null;   // Track last selected company for change detection
+  private _gstDetailAutoFillUpdateFn: (() => void) | null = null;
+  private _gstDetailAttachListenersFn: (() => void) | null = null;
+  private _isCompanyStorageListenerAttached = false;
+  private _storageChangeHandler?: (event: StorageEvent) => void;
 
   private setupPODetailsGSTCalculation() {
     const poDetailsField = this.tabularFields?.find(f => f.name === 'PODetails');
@@ -800,24 +814,29 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         this.tabularEdit.emit = (event: any) => { origEdit(event); setTimeout(recalcPoAmount, 0); };
         const origDelete = this.tabularDelete.emit.bind(this.tabularDelete);
         this.tabularDelete.emit = (event: any) => { origDelete(event); setTimeout(recalcPoAmount, 0); };
-
-        // Also recalc on direct array mutation (polling fallback)
-        setInterval(recalcPoAmount, 1000);
+        recalcPoAmount();
       }
     }
   }
 
   private detectCompanyChangeAndRecalculate() {
     this._lastCompanyId = localStorage.getItem('selectCompanyId');
-
-    setInterval(async () => {
-      const currentCompanyId = localStorage.getItem('selectCompanyId');
+    if (this._isCompanyStorageListenerAttached) {
+      return;
+    }
+    this._isCompanyStorageListenerAttached = true;
+    this._storageChangeHandler = async (event: StorageEvent) => {
+      if (event.key !== 'selectCompanyId') {
+        return;
+      }
+      const currentCompanyId = event.newValue;
       if (currentCompanyId && currentCompanyId !== this._lastCompanyId) {
         this._lastCompanyId = currentCompanyId;
         this._companyStateId = await this.fetchCompanyStateId(currentCompanyId);
         this.handlePODetailsGSTCalculation();
       }
-    }, 2000); // Check every 2 seconds
+    };
+    window.addEventListener('storage', this._storageChangeHandler);
   }
 
   private async fetchBranchStateId(branchId: string): Promise<string | null> {
@@ -908,6 +927,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     //   }
     // }
     this.buildForm();
+    this.initializeVisibilityTracking();
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
@@ -934,7 +954,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         this.setupCityAutoFill();
       });
     }
-    this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(25)).subscribe(() => {
+    this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(120)).subscribe((formValue) => {
+      if (!this.shouldRecalculateVisibility(formValue)) {
+        return;
+      }
       this.updateDynamicValidators();
       this.refreshRenderedFieldState();
     }));
@@ -973,6 +996,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupFieldSync();
     this.updateDynamicValidators();
     this.refreshRenderedFieldState();
+    this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
@@ -1033,6 +1057,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if ((changes['fields'] || changes['initialValue']) && this.master) {
       this.initializeTabularFields();
       this.buildForm();
+      this.initializeVisibilityTracking();
       setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
@@ -1040,20 +1065,26 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.setupSyncFields();
       this.updateDynamicValidators();
       this.refreshRenderedFieldState();
+      this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
       // If master or fields change, re-setup ship-point name auto-fill
       if (this.master === 'ship-point' && this.form) {
         setTimeout(() => this.setupShipPointNameAutoFill(), 0);
       }
     } else if (changes['master'] && this.master) {
+      this.initializeVisibilityTracking();
       this.setupFieldSync();
       this.updateDynamicValidators();
       this.refreshRenderedFieldState();
+      this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
     }
   }
 
   ngOnDestroy(): void {
     this._shipPointNameAutoFillSub?.unsubscribe?.();
     this._shipPointNameManualEditSub?.unsubscribe?.();
+    if (this._storageChangeHandler) {
+      window.removeEventListener('storage', this._storageChangeHandler);
+    }
     this.subscriptions.forEach(sub => sub?.unsubscribe?.());
     this.tabularFormSubscriptions.forEach(sub => sub?.unsubscribe?.());
   }
@@ -1920,6 +1951,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       ? this.flattenGroupedFields(this.fields, true)
       : this.fields;
 
+    this.prepareRenderMetadata(flattened);
     this.flattenedFieldsCache = flattened;
 
     if (this.fields[0]?.group) {
@@ -1931,6 +1963,133 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.visibleFlatFields = this.computeVisibleFields(this.fields);
+  }
+
+  private prepareRenderMetadata(fields: any[]): void {
+    if (!Array.isArray(fields)) {
+      return;
+    }
+
+    fields.forEach((field: any) => this.prepareFieldRenderMetadata(field));
+  }
+
+  private prepareFieldRenderMetadata(field: any, optionsKey?: string): void {
+    if (!field || typeof field !== 'object') {
+      return;
+    }
+
+    if (!field._responsiveColClass) {
+      field._responsiveColClass = this.getResponsiveColClass(field);
+    }
+
+    if (!('_isRequired' in field)) {
+      field._isRequired = field.config?.validations?.required === true || field?.validations?.required === true;
+    }
+
+    if (field.config?.type === 'select' || field.config?.type === 'multi-select' || field.type === 'select' || field.type === 'multi-select') {
+      field._resolvedOptionLabel = this.computeResolvedOptionLabel(field, optionsKey);
+      field._resolvedOptionValue = this.computeResolvedOptionValue(field, optionsKey);
+    }
+  }
+
+  private computeResolvedOptionLabel(field: any, optionsKey?: string): string {
+    if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
+      const config = field.options.dynamicEndpoints[field.parentFieldValue];
+      if (config?.optionLabel) {
+        return config.optionLabel;
+      }
+    }
+
+    if (typeof field?.options?.optionLabel === 'string' && field.options.optionLabel) {
+      return field.options.optionLabel;
+    }
+
+    const key = optionsKey || field?.name;
+    const opts = this.fieldOptions[key] || [];
+    if (opts.length > 0) {
+      if ('code' in opts[0]) return 'code';
+      if ('name' in opts[0]) return 'name';
+      if ('label' in opts[0]) return 'label';
+    }
+
+    return 'label';
+  }
+
+  private computeResolvedOptionValue(field: any, optionsKey?: string): string {
+    if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
+      const config = field.options.dynamicEndpoints[field.parentFieldValue];
+      if (config?.optionValue) {
+        return config.optionValue;
+      }
+    }
+
+    if (typeof field?.options?.optionValue === 'string' && field.options.optionValue) {
+      return field.options.optionValue;
+    }
+
+    const key = optionsKey || field?.name;
+    const opts = this.fieldOptions[key] || [];
+    if (opts.length > 0) {
+      if ('id' in opts[0]) return 'id';
+      if ('code' in opts[0]) return 'code';
+      if ('value' in opts[0]) return 'value';
+    }
+
+    return 'id';
+  }
+
+  private initializeVisibilityTracking(): void {
+    const fieldsToInspect = this.fields?.[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : (this.fields || []);
+
+    const dependencies = new Set<string>();
+    fieldsToInspect.forEach((field: any) => this.collectShowWhenDependencies(field?.showWhen, dependencies));
+
+    this.visibilityDependencyFields = Array.from(dependencies);
+    this.hasShowWhenRules = this.visibilityDependencyFields.length > 0;
+    this.lastVisibilitySignature = this.createVisibilitySignature(this.form?.getRawValue?.() || {});
+  }
+
+  private collectShowWhenDependencies(condition: any, dependencies: Set<string>): void {
+    if (!condition || typeof condition !== 'object') {
+      return;
+    }
+
+    if (typeof condition.field === 'string') {
+      dependencies.add(condition.field);
+    }
+
+    ['anyOf', 'allOf', 'noneOf'].forEach((key) => {
+      const nestedConditions = condition[key];
+      if (Array.isArray(nestedConditions)) {
+        nestedConditions.forEach((nested) => this.collectShowWhenDependencies(nested, dependencies));
+      }
+    });
+  }
+
+  private createVisibilitySignature(formValue: any): string {
+    if (!this.hasShowWhenRules) {
+      return '';
+    }
+
+    return this.visibilityDependencyFields
+      .map((fieldName) => `${fieldName}:${JSON.stringify(formValue?.[fieldName] ?? null)}`)
+      .join('|');
+  }
+
+  private shouldRecalculateVisibility(formValue: any): boolean {
+    if (!this.hasShowWhenRules) {
+      return false;
+    }
+
+    const signature = this.createVisibilitySignature(formValue);
+    if (signature === this.lastVisibilitySignature) {
+      return false;
+    }
+
+    this.lastVisibilitySignature = signature;
+    return true;
   }
 
   private computeVisibleFields(fields: any[]) {
@@ -3978,6 +4137,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       // Auto-generate srNumber for PO Details
       if (fieldName === 'PODetails') {
         this.updateSrNumbersForPODetails();
+        this.handlePODetailsGSTCalculation();
       }
 
       // Synchronize FormArray with tabular data
@@ -3992,6 +4152,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       // Optionally reset editingFieldName if you are tracking it
       if (this.editingFieldName === fieldName) {
         this.editingFieldName = '';
+      }
+
+      if (fieldName === 'gstDetail') {
+        this._gstDetailAttachListenersFn?.();
+        this._gstDetailAutoFillUpdateFn?.();
       }
     } else {
       // Mark controls as touched if form invalid
@@ -4093,9 +4258,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           // Auto-generate srNumber for PO Details
           if (fieldName === 'PODetails') {
             this.updateSrNumbersForPODetails();
+            this.handlePODetailsGSTCalculation();
           }
           if (fieldName === 'prDetails') {
             this.updateTotalAmountFromPRDetails();
+          }
+          if (fieldName === 'gstDetail') {
+            this._gstDetailAttachListenersFn?.();
+            this._gstDetailAutoFillUpdateFn?.();
           }
         }
 
@@ -4461,7 +4631,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return true;
     });
 
-
+    validColumns.forEach((column: any) => {
+      const optionsKey = field?.name ? `tabular_${field.name}_${column.name}` : column.name;
+      this.prepareFieldRenderMetadata(column, optionsKey);
+      if (!column._responsiveColClass) {
+        column._responsiveColClass = this.defaultResponsiveClass;
+      }
+    });
 
     return validColumns;
   }
