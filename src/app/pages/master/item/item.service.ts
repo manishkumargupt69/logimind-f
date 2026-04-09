@@ -262,6 +262,10 @@ export class ItemService {
   detailFixedAsset(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${FIXED_ASSET_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
+
+  assignFAR(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${FIXED_ASSET_ENDPOINTS['ASSIGN_FAR']}/${id}`, payload);
+  }
 }
 
 
