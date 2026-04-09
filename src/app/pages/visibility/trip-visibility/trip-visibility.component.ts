@@ -55,20 +55,14 @@ export class TripVisibilityComponent {
     this.trackingTimeline = [];
     this.loading = true;
     this.selectedStep = null;
-    const statusPayload = { filters: { codeType: 'CNStatus' }, sortBy: 'moduleName', sortOrder: 'asc' };
+    const statusPayload = { filters: { codeType: 'TripStatus' }, sortBy: 'moduleName', sortOrder: 'asc' };
     this.quickService.getQuickCode(statusPayload).subscribe({
       next: (statusRes: any) => {
         this.allStatuses = Array.isArray(statusRes?.data?.data)
           ? statusRes.data.data.sort((a: any, b: any) => Number(a.moduleName) - Number(b.moduleName))
           : [];
         const gcPayload = {
-          page: 1, limit: 25, filters: { cnNumber: this.gcNumber }, include: {
-            fromBranch: true, toLocation: true, gc: {
-              include: {
-                bookingBranch: true, servingBranch: true
-              }
-            }
-          }
+          page: 1, limit: 25, include: { trip : true}
         };
         this.trackingService.getTripTrackingInfo(gcPayload).subscribe({
           next: (res: any) => {
