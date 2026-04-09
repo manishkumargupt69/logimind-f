@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -39,7 +39,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 })
 export class DocTypeFormComponent {
   private utilityService = new UtilityService();
-  private uiLabelPipe: UiLabelPipe;
+  private uiLabelPipe = inject(UiLabelPipe);
   
   editForm!: FormGroup;
   docOptions: any[] = [];
@@ -61,9 +61,7 @@ export class DocTypeFormComponent {
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
-  ) {
-    this.uiLabelPipe = new UiLabelPipe();
-  }
+  ) {}
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
