@@ -54,24 +54,22 @@ export class OrderVisibilityComponent {
     this.trackingTimeline = [];
     this.loading = true;
     this.selectedStep = null;
-    const statusPayload = { filters: { codeType: 'CNStatus' }, sortBy: 'moduleName', sortOrder: 'asc' };
+    const statusPayload = { filters: { codeType: 'BookingStatus' }, sortBy: 'moduleName', sortOrder: 'asc' };
     this.quickService.getQuickCode(statusPayload).subscribe({
       next: (statusRes: any) => {
         this.allStatuses = Array.isArray(statusRes?.data?.data)
           ? statusRes.data.data.sort((a: any, b: any) => Number(a.moduleName) - Number(b.moduleName))
           : [];
         const gcPayload = {
-          page: 1, limit: 25, filters: { cnNumber: this.gcNumber }, include: {
-            fromBranch: true, toLocation: true, gc: {
-              include: {
-                bookingBranch: true, servingBranch: true
-              }
-            }
+          page: 1, limit: 25, include: { booking : 
+            { select: {deliveryBranch: true}}
           }
         };
         this.trackingService.getOrderTrackingInfo(gcPayload).subscribe({
           next: (res: any) => {
-            this.trackingTimeline = Array.isArray(res?.data?.data) ? res.data.data : [];
+            this.trackingTimeline = Array.isArray(res?.data?.data)
+              ? [...res.data.data].sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+              : [];
             this.loading = false;
             this.searched = true;
             this.showInfo = !!(this.trackingTimeline?.length);
@@ -95,6 +93,31 @@ export class OrderVisibilityComponent {
 
   getTrackingForStatus(statusValue: string) {
     return (this.trackingTimeline || []).find((t: any) => t.status?.toLowerCase() === statusValue?.toLowerCase());
+  }
+
+  getLatestTracking() {
+    return this.trackingTimeline?.[0] ?? null;
+  }
+
+  getFirstTracking() {
+    return this.trackingTimeline?.length ? this.trackingTimeline[this.trackingTimeline.length - 1] : null;
+  }
+
+  // getStatusTime(statusValue: string) {
+  //   return this.getTrackingForStatus(statusValue)?.createdAt ?? null;
+  // }
+
+  getDisplayValue(value: unknown, fallback: string = 'N/A'): string {
+    if (value === null || value === undefined) {
+      return fallback;
+    }
+
+    const normalizedValue = String(value).trim();
+    if (!normalizedValue || normalizedValue.toLowerCase() === 'null') {
+      return fallback;
+    }
+
+    return normalizedValue;
   }
 
   getLastCompletedStatusIndex(): number {
