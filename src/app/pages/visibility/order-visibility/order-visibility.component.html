@@ -10,7 +10,7 @@
     <div class="search-group">
       <i class="pi pi-search"></i>
       <input pInputText id="gcNumberInput" [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()"
-        [placeholder]="'placeholder.enterGcNumber' | uiLabel: 'Enter GC Number'" [ngModelOptions]="{standalone: true}" class="search-input" />
+        [placeholder]="'placeholder.enterBookingNumber' | uiLabel: 'Enter Booking Number'" [ngModelOptions]="{standalone: true}" class="search-input" />
       <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()"
         [disabled]="!gcNumber || loading">
         <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
@@ -26,39 +26,48 @@
         <i class="pi pi-tag"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">{{ 'label.gcNumber' | uiLabel: 'GC Number' }}</span>
-        <span class="card-value">{{ trackingTimeline[0]?.cnNumber }}</span>
+        <span class="card-label">{{ 'label.bookingNumber' | uiLabel: 'Booking Number' }}</span>
+        <span class="card-value">{{ getDisplayValue(getLatestTracking()?.bookingNo) }}</span>
       </div>
     </div>
 
     <div class="info-card">
       <div class="card-icon">
-        <i class="pi pi-send"></i>
+        <i class="pi pi-sync"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
-        <span class="card-value">{{ trackingTimeline[0]?.gc?.consignorName }}</span>
+        <span class="card-label">{{ 'label.currentStatus' | uiLabel: 'Current Status' }}</span>
+        <span class="card-value">{{ getDisplayValue(getLatestTracking()?.status) }}</span>
+      </div>
+    </div>
+
+    <!-- <div class="info-card">
+      <div class="card-icon">
+        <i class="pi pi-map-marker"></i>
+      </div>
+      <div class="card-content">
+        <span class="card-label">{{ 'label.currentLocation' | uiLabel: 'Current Location' }}</span>
+        <span class="card-value">{{ getDisplayValue(getLatestTracking()?.currentLocation) }}</span>
+      </div>
+    </div> -->
+
+    <div class="info-card">
+      <div class="card-icon">
+        <i class="pi pi-clock"></i>
+      </div>
+      <div class="card-content">
+        <span class="card-label">{{ 'label.lastUpdated' | uiLabel: 'Last Updated' }}</span>
+        <span class="card-value">{{ getLatestTracking()?.createdAt | date:'short' }}</span>
       </div>
     </div>
 
     <div class="info-card">
       <div class="card-icon">
-        <i class="pi pi-inbox"></i>
+        <i class="pi pi-list"></i>
       </div>
       <div class="card-content">
-        <span class="card-label">{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
-        <span class="card-value">{{ trackingTimeline[0]?.gc?.consigneeName }}</span>
-      </div>
-    </div>
-
-    <div class="info-card">
-      <div class="card-icon">
-        <i class="pi pi-user"></i>
-      </div>
-      <div class="card-content">
-        <span class="card-label">{{ 'label.customer' | uiLabel: 'Customer' }}</span>
-        <span class="card-value">{{ trackingTimeline[0]?.gc?.customerName }} ({{ trackingTimeline[0]?.gc?.customerCode
-          }})</span>
+        <span class="card-label">{{ 'label.totalUpdates' | uiLabel: 'Total Updates' }}</span>
+        <span class="card-value">{{ trackingTimeline.length }}</span>
       </div>
     </div>
   </div>
@@ -69,9 +78,9 @@
       <!-- Origin -->
       <div class="timeline-point origin">
         <div class="point-icon">
-          <i class="pi pi-map-marker"></i>
+          <i class="pi pi-file"></i>
         </div>
-        <span class="point-label">{{ trackingTimeline[0]?.gc?.bookingBranch?.nameCode }}</span>
+        <span class="point-label">{{ 'label.orderCreated' | uiLabel: 'Order Created' }}</span>
       </div>
 
       <!-- Status Steps -->
@@ -88,21 +97,20 @@
             <i class="pi pi-check"></i>
           </div>
           <span class="point-label">{{ status.codeValue }}</span>
+          <!-- <span *ngIf="getStatusTime(status.codeValue) as statusTime" class="point-time">
+            {{ statusTime | date:'shortTime' }}
+          </span> -->
 
           <!-- Tooltip -->
           <div *ngIf="selectedStep === i && !showAllDetails && getTrackingForStatus(status.codeValue)" class="tooltip">
             <div class="tooltip-title">{{ status.codeValue }}</div>
             <div class="tooltip-item">
-              <i class="pi pi-arrow-right"></i>
-              <strong>From:</strong> {{ getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }}
-            </div>
-            <div class="tooltip-item">
-              <i class="pi pi-arrow-left"></i>
-              <strong>To:</strong> {{ getTrackingForStatus(status.codeValue)?.toLocation?.branchName }}
+              <i class="pi pi-map-marker"></i>
+              <strong>{{ 'label.location' | uiLabel: 'Location:' }}</strong> {{ getDisplayValue(getTrackingForStatus(status.codeValue)?.currentLocation) }}
             </div>
             <div class="tooltip-item">
               <i class="pi pi-clock"></i>
-              <strong>Date:</strong> {{ getTrackingForStatus(status.codeValue)?.timeStamp | date:'short' }}
+              <strong>{{ 'label.date' | uiLabel: 'Date:' }}</strong> {{ getTrackingForStatus(status.codeValue)?.createdAt | date:'short' }}
             </div>
           </div>
         </div>
@@ -114,9 +122,9 @@
       <!-- Destination -->
       <div class="timeline-point destination">
         <div class="point-icon">
-          <i class="pi pi-check-circle"></i>
+          <i class="pi pi-flag"></i>
         </div>
-        <span class="point-label">{{ trackingTimeline[0]?.gc?.servingBranch?.nameCode }}</span>
+        <span class="point-label">{{ getDisplayValue(getLatestTracking()?.status) }}</span>
       </div>
     </div>
   </div>
@@ -136,28 +144,14 @@
         <div class="timeline-card">
           <div class="card-status">
             <div class="status-badge">{{ track.status }}</div>
-            <span class="card-date">{{ track.timeStamp | date:'short' }}</span>
+            <span class="card-date">{{ track.createdAt | date:'short' }}</span>
           </div>
           <div class="card-details">
             <div class="detail-row">
-              <i class="pi pi-arrow-right"></i>
+              <i class="pi pi-map-marker"></i>
               <div>
-                <span class="detail-label">{{ 'label.from' | uiLabel: 'From:' }}</span>
-                <span class="detail-value">{{ track.fromBranch?.branchName }}</span>
-              </div>
-            </div>
-            <div class="detail-row">
-              <i class="pi pi-arrow-left"></i>
-              <div>
-                <span class="detail-label">{{ 'label.to' | uiLabel: 'To:' }}</span>
-                <span class="detail-value">{{ track.toLocation?.branchName }}</span>
-              </div>
-            </div>
-            <div class="detail-row">
-              <i class="pi pi-tag"></i>
-              <div>
-                <span class="detail-label">{{ 'label.gcNumber' | uiLabel: 'CN:' }}</span>
-                <span class="detail-value">{{ track.cnNumber }}</span>
+                <span class="detail-label">{{ 'label.currentLocation' | uiLabel: 'Current Location:' }}</span>
+                <span class="detail-value">{{ getDisplayValue(track.currentLocation) }}</span>
               </div>
             </div>
           </div>
