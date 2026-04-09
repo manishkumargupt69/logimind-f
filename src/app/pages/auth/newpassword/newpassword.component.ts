@@ -1,4 +1,4 @@
- import {Component} from '@angular/core';
+ import {Component, inject} from '@angular/core';
 import {ButtonModule} from 'primeng/button';
 import {RouterModule, Router, ActivatedRoute} from '@angular/router';
 import {FormsModule} from '@angular/forms';
@@ -29,7 +29,7 @@ export class NewPassword {
     resetType: 'password' | 'mpin' = 'password';
     resetLabel: string = 'Choose your new password!';
     placeholderText: string = 'Password';
-    private uiLabel = new UiLabelPipe();
+    private uiLabel = inject(UiLabelPipe);
     
     get passwordMismatch(): boolean {
         return !!this.password1 && !!this.password2 && this.password1 !== this.password2;
