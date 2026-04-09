@@ -247,6 +247,10 @@ export class GeoServiceService {
     );
   }
 
+  facilitySuburb(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${SUBURB_ENDPOINTS['FACILITY']}`, payload);
+  }
+
   // postal code api
   getPostalCode(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${POSTALCODE_ENDPOINTS['GET_ALL']}`, payload);
@@ -275,7 +279,9 @@ export class GeoServiceService {
     );
   }
 
-
+  facilityPostalCode(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${POSTALCODE_ENDPOINTS['FACILITY']}`, payload);
+  }
 
   searchTableSettings(payload: any) {
     return this.http.post<any>(`${environment.baseUrls.api}tableSetting/search-tableSetting`, payload);
@@ -328,7 +334,7 @@ export class GeoServiceService {
   getGPS(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${GPS_ENDPOINTS['GPS_DATA']}`, payload);
   }
-  
+
   getGpsPov(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${GPS_ENDPOINTS['GPS_POV']}`, payload);
   }
