@@ -18311,10 +18311,7 @@ export class MasterFieldConfigService {
                         type: 'static',
                         data: [
                           { label: 'Inbound', value: 'INBOUND' },
-                          { label: 'Outbound', value: 'OUTBOUND' },
-                          { label: 'Sync', value: 'SYNC' },
-                          { label: 'AI', value: 'AI' },
-                          { label: 'Webhook', value: 'WEBHOOK' }
+                          { label: 'Outbound', value: 'OUTBOUND' }
                         ],
                         optionLabel: 'label',
                         optionValue: 'value'
