@@ -88,7 +88,7 @@ ModuleRegistry.registerModules([]);
       [upsertButtonIcon]="upsertButtonIcon"
       (upsert)="upsert.emit(selectedRow)"
 
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE'
+      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
