@@ -99,7 +99,6 @@ export class SuburbComponent implements OnDestroy {
   constructor(private route: ActivatedRoute) {
     this.facilityForm = this.fb.group({
       salesOfficeId: [null, Validators.required],
-      serviceOfficeId: [null],
       pickupBranchId: [null, Validators.required],
       deliveryBranchId: [null, Validators.required],
       hubId: [null, Validators.required]
@@ -294,7 +293,6 @@ export class SuburbComponent implements OnDestroy {
     this.selectedSuburb = selected;
 
     this.loadSalesOfficeOptions();
-    this.loadServiceOfficeOptions();
     this.loadPickupBranchOptions();
     this.loadDeliveryBranchOptions();
     this.loadHubOptions();
@@ -303,7 +301,6 @@ export class SuburbComponent implements OnDestroy {
 
     this.facilityForm.patchValue({
       salesOfficeId: clientWiseSuburb.salesOfficeId || this.selectedSuburb.salesOfficeId || null,
-      serviceOfficeId: clientWiseSuburb.serviceOfficeId || this.selectedSuburb.serviceOfficeId || null,
       pickupBranchId: clientWiseSuburb.pickupBranchId || this.selectedSuburb.pickupBranchId || null,
       deliveryBranchId: clientWiseSuburb.deliveryBranchId || this.selectedSuburb.deliveryBranchId || null,
       hubId: clientWiseSuburb.hubId || this.selectedSuburb.hubId || null
@@ -316,16 +313,6 @@ export class SuburbComponent implements OnDestroy {
     const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
     this.networkService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
-        label: location.nameCode,
-        value: location.id
-      }));
-    });
-  }
-
-  loadServiceOfficeOptions(): void {
-    const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
-      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
       }));
@@ -370,14 +357,6 @@ export class SuburbComponent implements OnDestroy {
     });
   }
 
-  onServiceOfficeTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
-      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({ value: location.id, label: location.nameCode }));
-    });
-  }
-
   onPickupBranchTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
@@ -416,7 +395,6 @@ export class SuburbComponent implements OnDestroy {
     const updatePayload = {
       suburbId: suburbId,
       salesOfficeId: formValue.salesOfficeId,
-      serviceOfficeId: formValue.serviceOfficeId,
       pickupBranchId: formValue.pickupBranchId,
       deliveryBranchId: formValue.deliveryBranchId,
       hubId: formValue.hubId
