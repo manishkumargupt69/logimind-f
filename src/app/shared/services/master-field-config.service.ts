@@ -596,28 +596,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'salesOfficeId',
-              label: 'label.salesOffice',
-              colClass: 'col-span-3',
-              linkedField: 'salesOfficeId',
-              linkedTo: 'city',
-              hide: true,
-              config: {
-                type: 'text'
-              }
-            },
-            {
-              name: 'serviceOfficeId',
-              label: 'label.serviceOffice',
-              colClass: 'col-span-3',
-              linkedTo: 'city',
-              linkedField: 'serviceOfficeId',
-              hide: true,
-              config: {
-                type: 'text'
-              }
-            },
-            {
               name: 'area',
               label: 'label.postalCodeArea',
               colClass: 'col-span-12',

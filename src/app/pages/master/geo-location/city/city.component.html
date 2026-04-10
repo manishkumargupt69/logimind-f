@@ -68,24 +68,6 @@
         </small>
       </div>
 
-      <!-- 2. Service Office -->
-      <div class="form-field col-span-3">
-        <label for="serviceOfficeId" class="form-label">
-          {{ 'label.serviceOffice' | uiLabel: 'Service Office' }}
-        </label>
-        <p-dropdown 
-          formControlName="serviceOfficeId" 
-          [options]="serviceOfficeOptions" 
-          optionLabel="label"
-          optionValue="value" 
-          [placeholder]="'placeholder.selectServiceOffice' | uiLabel: 'Select Service Office'" 
-          class="w-full"
-          [filter]="true"
-          (onFilter)="onServiceOfficeTypeahead($event)"
-          [appendTo]="'body'">
-        </p-dropdown>
-      </div>
-
       <!-- 3. Pickup Branch -->
       <div class="form-field col-span-3">
         <label for="pickupBranchId" class="form-label">
