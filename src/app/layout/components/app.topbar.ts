@@ -446,15 +446,12 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
             top: 3px;
             left: 3px;
         }
-        @media (max-width: 991px) {
+        @media (max-width: 768px) {
             .topbar-start-shell {
                 padding-left: 0.75rem;
             }
             .topbar-center-shell {
-                width: auto;
-                justify-content: flex-start;
-                padding: 0 0.4rem 0 0.55rem;
-                flex: 0 0 auto;
+                display: none !important;
             }
             .topbar-datetime {
                 flex-direction: row;
