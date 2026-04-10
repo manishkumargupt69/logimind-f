@@ -858,6 +858,15 @@ table {
     text-align: left;
     white-space: nowrap;
     font-size: 0.68rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-overflow: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .app-footer__text::-webkit-scrollbar {
+    display: none;
   }
 
   .app-footer__actions {
