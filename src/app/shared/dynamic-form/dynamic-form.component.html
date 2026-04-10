@@ -496,8 +496,8 @@
   </p-dialog>
 
 </form>
-<div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
-    <div class="flex gap-2">
+<div *ngIf="!viewOnly" class="dynamic-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+    <div class="sticky-actions-left flex gap-2">
       <button pButton *ngIf="showCancel" type="button" (click)="onCancel()" label="{{'buttons.cancel' | uiLabel}}" icon="pi pi-times"
         class="p-button"></button>
 
@@ -505,7 +505,7 @@
         class="p-button"></button>
     </div>
 
-    <div class="flex gap-2">
+    <div class="sticky-actions-right flex gap-2">
       <button pButton *ngIf="!hideUpdateRfqButton" type="button" (click)="onSubmit()" label="{{'buttons.save' | uiLabel}}" [disabled]="!isFormValidForSave()"
         icon="pi pi-save" class="p-button"></button>
 
