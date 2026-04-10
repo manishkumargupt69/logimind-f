@@ -167,12 +167,17 @@
 
     .layout-topbar {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        height: 3.2rem;
+        min-height: 3.2rem;
 
         .layout-topbar-start {
-            padding: 0 1rem;
-            width: 100%;
-            height: 4rem;
+            padding: 0 0.45rem;
+            width: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 3.2rem;
             justify-content: start;
 
             .layout-menu-button {
@@ -195,8 +200,43 @@
             }
         }
 
+        .layout-topbar-center {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex: 0 0 auto;
+            min-width: 0;
+        }
+
         .layout-topbar-end {
             display: none;
+        }
+    }
+
+    .layout-container.layout-topbar-menu-active {
+        .layout-topbar {
+            .layout-topbar-end {
+                .layout-topbar-items {
+                    height: auto;
+                    min-height: 3rem;
+                    padding-top: 0.3rem;
+                    padding-bottom: 0.3rem;
+
+                    > li:first-child {
+                        flex: 1 1 auto;
+                        min-width: 0;
+                        overflow-x: auto;
+                        overflow-y: hidden;
+                        white-space: nowrap;
+                        scrollbar-width: none;
+                        -ms-overflow-style: none;
+                    }
+
+                    > li:first-child::-webkit-scrollbar {
+                        display: none;
+                    }
+                }
+            }
         }
     }
 }
