@@ -10,11 +10,12 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-employee',
   standalone: true,
-  providers: [ConfirmationService],
+  providers: [ConfirmationService, UiLabelPipe],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './employee.component.html',
   styleUrl: './employee.component.scss',
@@ -30,6 +31,7 @@ export class EmployeeComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
+  private uiLabelPipe = inject(UiLabelPipe);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -138,13 +140,13 @@ export class EmployeeComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/master/config/employee/employee-form'], {
@@ -178,22 +180,22 @@ export class EmployeeComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one employee to delete.');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} employee(s)?`,
-      header: 'Delete Confirmation',
+      message: `${this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this data?')} (${idArray.length})`,
+      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteEmployee(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Employee(s) deleted successfully.');
+            this.utilityService.showSuccess(this.uiLabelPipe.transform('label.employee', 'Employee') + '(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting employee(s).');
+            this.utilityService.showError(this.uiLabelPipe.transform('errorMessages.operationFailed', 'Failed'));
           }
         });
       },

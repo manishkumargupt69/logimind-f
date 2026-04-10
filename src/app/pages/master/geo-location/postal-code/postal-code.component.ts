@@ -101,7 +101,6 @@ export class PostalCodeComponent implements OnDestroy {
     this.facilityForm = this.fb.group({
       postalCodeId: [null, Validators.required],
       salesOfficeId: [null, Validators.required],
-      serviceOfficeId: [null],
       pickupBranchId: [null, Validators.required],
       deliveryBranchId: [null, Validators.required],
       hubId: [null, Validators.required]
@@ -274,7 +273,6 @@ export class PostalCodeComponent implements OnDestroy {
     }));
 
     this.loadSalesOfficeOptions();
-    this.loadServiceOfficeOptions();
     this.loadPickupBranchOptions();
     this.loadDeliveryBranchOptions();
     this.loadHubOptions();
@@ -300,7 +298,6 @@ export class PostalCodeComponent implements OnDestroy {
     this.facilityForm.patchValue({
       postalCodeId: selectedArea?.id || null,
       salesOfficeId: clientWiseArea.salesOfficeId || this.selectedPostalCode?.salesOfficeId || null,
-      serviceOfficeId: clientWiseArea.serviceOfficeId || this.selectedPostalCode?.serviceOfficeId || null,
       pickupBranchId: clientWiseArea.pickupBranchId || this.selectedPostalCode?.pickupBranchId || null,
       deliveryBranchId: clientWiseArea.deliveryBranchId || this.selectedPostalCode?.deliveryBranchId || null,
       hubId: clientWiseArea.hubId || this.selectedPostalCode?.hubId || null
@@ -311,16 +308,6 @@ export class PostalCodeComponent implements OnDestroy {
     const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
     this.networkService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
-        label: location.nameCode,
-        value: location.id
-      }));
-    });
-  }
-
-  loadServiceOfficeOptions(): void {
-    const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
-      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
       }));
@@ -365,14 +352,6 @@ export class PostalCodeComponent implements OnDestroy {
     });
   }
 
-  onServiceOfficeTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
-      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({ value: location.id, label: location.nameCode }));
-    });
-  }
-
   onPickupBranchTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
@@ -410,7 +389,6 @@ export class PostalCodeComponent implements OnDestroy {
     const updatePayload = {
       postalCodeId: formValue.postalCodeId,
       salesOfficeId: formValue.salesOfficeId,
-      serviceOfficeId: formValue.serviceOfficeId,
       pickupBranchId: formValue.pickupBranchId,
       deliveryBranchId: formValue.deliveryBranchId,
       hubId: formValue.hubId

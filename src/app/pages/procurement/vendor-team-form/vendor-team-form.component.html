@@ -173,14 +173,14 @@
 </form>
 
 <!-- Action Buttons -->
-<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
-  <div class="flex gap-2">
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2">
     <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
       class="p-button-primary"></button>
     <button pButton type="reset" (click)="onReset()" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh"
       class="p-button-primary"></button>
   </div>
-  <div class="flex gap-2">
+  <div class="sticky-actions-right flex gap-2">
     <button pButton type="button" (click)="onSubmit()" [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')" icon="pi pi-save" 
       class="p-button-primary" [disabled]="!editForm.valid"></button>
   </div>
