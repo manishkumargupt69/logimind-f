@@ -94,15 +94,15 @@
             <div class="tooltip-title">{{ status.codeValue }}</div>
             <div class="tooltip-item">
               <i class="pi pi-arrow-right"></i>
-              <strong>From:</strong> {{ getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }}
+              <strong>{{ 'label.from' | uiLabel: 'From' }}:</strong> {{ getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }}
             </div>
             <div class="tooltip-item">
               <i class="pi pi-arrow-left"></i>
-              <strong>To:</strong> {{ getTrackingForStatus(status.codeValue)?.toLocation?.branchName }}
+              <strong>{{ 'label.to' | uiLabel: 'To' }}:</strong> {{ getTrackingForStatus(status.codeValue)?.toLocation?.branchName }}
             </div>
             <div class="tooltip-item">
               <i class="pi pi-clock"></i>
-              <strong>Date:</strong> {{ getTrackingForStatus(status.codeValue)?.timeStamp | date:'short' }}
+              <strong>{{ 'label.date' | uiLabel: 'Date' }}:</strong> {{ getTrackingForStatus(status.codeValue)?.timeStamp | date:'short' }}
             </div>
           </div>
         </div>

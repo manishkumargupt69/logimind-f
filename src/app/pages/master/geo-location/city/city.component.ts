@@ -98,7 +98,6 @@ export class CityComponent implements OnDestroy {
     // Initialize Facility Form with 5 dropdowns
     this.facilityForm = this.fb.group({
       salesOfficeId: [null, Validators.required],
-      serviceOfficeId: [null],
       pickupBranchId: [null, Validators.required],
       deliveryBranchId: [null, Validators.required],
       hubId: [null, Validators.required]
@@ -271,7 +270,6 @@ export class CityComponent implements OnDestroy {
 
     // Load all location options
     this.loadSalesOfficeOptions();
-    this.loadServiceOfficeOptions();
     this.loadPickupBranchOptions();
     this.loadDeliveryBranchOptions();
     this.loadHubOptions();
@@ -280,7 +278,6 @@ export class CityComponent implements OnDestroy {
 
     this.facilityForm.patchValue({
       salesOfficeId: clientWiseCity.salesOfficeId || this.selectedCity.salesOfficeId || null,
-      serviceOfficeId: clientWiseCity.serviceOfficeId || this.selectedCity.serviceOfficeId || null,
       pickupBranchId: clientWiseCity.pickupBranchId || this.selectedCity.pickupBranchId || null,
       deliveryBranchId: clientWiseCity.deliveryBranchId || this.selectedCity.deliveryBranchId || null,
       hubId: clientWiseCity.hubId || this.selectedCity.hubId || null
@@ -297,20 +294,6 @@ export class CityComponent implements OnDestroy {
 
     this.networkService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
-        label: location.nameCode,
-        value: location.id
-      }));
-    });
-  }
-
-  loadServiceOfficeOptions(): void {
-    const payload = {
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    };
-
-    this.networkService.getLocation(payload).subscribe((res: any) => {
-      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
       }));
@@ -369,22 +352,6 @@ export class CityComponent implements OnDestroy {
 
     this.networkService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
-        value: location.id,
-        label: location.nameCode
-      }));
-    });
-  }
-
-  onServiceOfficeTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const payload = {
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      ...(searchTerm && { search: { nameCode: searchTerm } })
-    };
-
-    this.networkService.getLocation(payload).subscribe((res: any) => {
-      this.serviceOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         value: location.id,
         label: location.nameCode
       }));
@@ -453,7 +420,6 @@ export class CityComponent implements OnDestroy {
     const updatePayload = {
       cityId: cityId,
       salesOfficeId: formValue.salesOfficeId,
-      serviceOfficeId: formValue.serviceOfficeId,
       pickupBranchId: formValue.pickupBranchId,
       deliveryBranchId: formValue.deliveryBranchId,
       hubId: formValue.hubId

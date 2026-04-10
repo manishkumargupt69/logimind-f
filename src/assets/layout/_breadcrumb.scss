@@ -39,5 +39,22 @@
 @media (max-width: 768px) {
     .layout-breadcrumb-container {
         padding: 0.15rem 0.65rem;
+
+        .layout-breadcrumb {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            ol {
+                flex-wrap: nowrap;
+                min-width: max-content;
+            }
+        }
     }
 }
