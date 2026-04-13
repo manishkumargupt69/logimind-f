@@ -4,10 +4,23 @@ import { HttpClient } from '@angular/common/http';
 import { UtilityService } from '@/layout/service/utility.service';
 import { UTILITIES_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from '../../../../environment/environment';
+import { CommonModule } from '@angular/common';
+
+const AI_FOLDER_NAMES = Object.freeze({
+  SAATHI_APP: 'SaathiApp',
+  CHALLAN_GENERATION: 'ChallanGeneration',
+  CHALLAN_OWNER_BROKER_DOC: 'ChallanOwnerBrokerDoc',
+  CONVEYANCE_EXPENSE: 'ConveyanceExpense',
+  FM_DOCUMENTS: 'FMDocuments',
+  FOB_DOCUMENTS: 'FOBDocuments',
+  VENDOR_MASTER: 'VendorMaster',
+  HUB_APP: 'HUBApp',
+  FOD_DOCUMENTS: 'FODDocuments',
+});
 
 @Component({
   selector: 'app-image-to-text',
-  imports: [primeNgModules],
+  imports: [primeNgModules, CommonModule],
   templateUrl: './image-to-text.component.html',
   styleUrl: './image-to-text.component.scss'
 })
@@ -23,6 +36,7 @@ export class ImageToTextComponent {
   classifyDocumentUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CLASSIFY_DOCUMENT;
   recognizeLicensePlateUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.RECOGNIZE_LICENSE_PLATE;
   validateNumberPlateWithHumanDetectUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT;
+  checkDuplicateImageUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CHECK_DUPLICATE_IMAGE;
 
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Tyre Number', value: 'Tyre' },
@@ -30,11 +44,17 @@ export class ImageToTextComponent {
     { label: 'Person with Logo', value: 'PersonWithLogo' },
     { label: 'Classify Document', value: 'ClassifyDocument' },
     { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' },
-    { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' }
+    { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' },
+    { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' }
   ];
   selectedDocType: string = '';
+  selectedDuplicateFolder: string = '';
   showImageDialog: boolean = false;
   isDragging: boolean = false;
+  duplicateFolderOptions: { label: string; value: string }[] = Object.values(AI_FOLDER_NAMES).map((folderName) => ({
+    label: folderName,
+    value: folderName
+  }));
 
   constructor(
     private http: HttpClient,
@@ -54,8 +74,23 @@ export class ImageToTextComponent {
     this.ocrResponse = null;
   }
 
+  get isDuplicateImageCheck(): boolean {
+    return this.selectedDocType === 'CheckDuplicateImage';
+  }
+
   isProcessButtonEnabled(): boolean {
-    return !!(this.selectedFile && this.selectedDocType && !this.isLoading);
+    return !!(
+      this.selectedFile &&
+      this.selectedDocType &&
+      (!this.isDuplicateImageCheck || this.selectedDuplicateFolder) &&
+      !this.isLoading
+    );
+  }
+
+  onDocTypeChange(): void {
+    if (!this.isDuplicateImageCheck) {
+      this.selectedDuplicateFolder = '';
+    }
   }
 
   processImage(): void {
@@ -66,6 +101,11 @@ export class ImageToTextComponent {
 
     if (!this.selectedDocType) {
       this.utilityService.showWarn('Please select document type');
+      return;
+    }
+
+    if (this.isDuplicateImageCheck && !this.selectedDuplicateFolder) {
+      this.utilityService.showWarn('Please select folder name');
       return;
     }
 
@@ -92,6 +132,11 @@ export class ImageToTextComponent {
     } else if (this.selectedDocType === 'ValidateNumberPlateWithHumanDetect') {
       url = this.validateNumberPlateWithHumanDetectUrl;
       formData.append('image', this.selectedFile);
+    } else if (this.selectedDocType === 'CheckDuplicateImage') {
+      url = this.checkDuplicateImageUrl;
+      formData.append('image', this.selectedFile);
+      formData.append('folderName', this.selectedDuplicateFolder);
+      formData.append('bucketName', 'backup_ap');
     } else {
       this.isLoading = false;
       return this.utilityService.showWarn('Invalid processing type selected');
@@ -120,6 +165,7 @@ export class ImageToTextComponent {
     this.imagePreview = null;
     this.ocrResponse = null;
     this.selectedDocType = '';
+    this.selectedDuplicateFolder = '';
   }
 
   objectKeys(obj: any): string[] {
