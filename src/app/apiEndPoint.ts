@@ -37,7 +37,8 @@ export const UTILITIES_ENDPOINTS = {
     DETECT_PERSON_WITH_LOGO: `ai/detect-person-with-logo-and-uniform`,
     EXTRACT_CONTAINER_NUMBER: `ai/extract-container-number`,
     RECOGNIZE_LICENSE_PLATE: `ai/recognize-license-plate`,
-    CLASSIFY_DOCUMENT: `ai/classify-document`
+    CLASSIFY_DOCUMENT: `ai/classify-document`,
+    VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT: `ai/validate-number-plate-with-human-detect`
 };
 
 export const COUNTRY_ENDPOINTS = {
@@ -966,4 +967,9 @@ export const FIXED_ASSET_ENDPOINTS = {
     GET: `fixedAssetRegister/search-fixed-asset-register`,
     GET_DETAIL: `fixedAssetRegister/details-fixed-asset-register`,
     ASSIGN_FAR: `fixedAssetRegister/assign-fixed-asset`
+}
+export const HUB_RECEIPT_ENDPOINTS = {
+    ADD: `hubReceipt/receipt`,
+    GET_DETAIL: `hubReceipt/details-receipt`,
+    GET: `hubReceipt/search-receipt`
 }
