@@ -38,7 +38,8 @@ export const UTILITIES_ENDPOINTS = {
     EXTRACT_CONTAINER_NUMBER: `ai/extract-container-number`,
     RECOGNIZE_LICENSE_PLATE: `ai/recognize-license-plate`,
     CLASSIFY_DOCUMENT: `ai/classify-document`,
-    VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT: `ai/validate-number-plate-with-human-detect`
+    VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT: `ai/validate-number-plate-with-human-detect`,
+    CHECK_DUPLICATE_IMAGE: `ai/check-duplicate-image`
 };
 
 export const COUNTRY_ENDPOINTS = {
@@ -971,5 +972,7 @@ export const FIXED_ASSET_ENDPOINTS = {
 export const HUB_RECEIPT_ENDPOINTS = {
     ADD: `hubReceipt/receipt`,
     GET_DETAIL: `hubReceipt/details-receipt`,
-    GET: `hubReceipt/search-receipt`
+    GET: `hubReceipt/search-receipt`,
+    SCAN_QR: `scan/qr`,
+    MARK_DAMAGE: `markDamage`
 }
