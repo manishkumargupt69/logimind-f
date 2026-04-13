@@ -22,13 +22,15 @@ export class ImageToTextComponent {
   detectPersonWithLogoUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.DETECT_PERSON_WITH_LOGO;
   classifyDocumentUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CLASSIFY_DOCUMENT;
   recognizeLicensePlateUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.RECOGNIZE_LICENSE_PLATE;
+  validateNumberPlateWithHumanDetectUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT;
 
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Tyre Number', value: 'Tyre' },
     { label: 'Container Number', value: 'Container' },
     { label: 'Person with Logo', value: 'PersonWithLogo' },
     { label: 'Classify Document', value: 'ClassifyDocument' },
-    { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' }
+    { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' },
+    { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' }
   ];
   selectedDocType: string = '';
   showImageDialog: boolean = false;
@@ -86,6 +88,9 @@ export class ImageToTextComponent {
       formData.append('file', this.selectedFile);
     } else if (this.selectedDocType === 'RecognizeLicensePlate') {
       url = this.recognizeLicensePlateUrl;
+      formData.append('image', this.selectedFile);
+    } else if (this.selectedDocType === 'ValidateNumberPlateWithHumanDetect') {
+      url = this.validateNumberPlateWithHumanDetectUrl;
       formData.append('image', this.selectedFile);
     } else {
       this.isLoading = false;
