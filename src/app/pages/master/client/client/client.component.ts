@@ -1,8 +1,10 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import { ConfirmationService } from 'primeng/api';
 import { ClientService } from '../client.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
@@ -11,12 +13,14 @@ import { MasterService } from '../../master.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { RoleComponentMapComponent } from '../role-component-map/role-component-map.component';
+import { OrgService } from '../../org/org.service';
 
 @Component({
   selector: 'app-client',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, RoleComponentMapComponent],
   templateUrl: './client.component.html',
   styleUrl: './client.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -26,6 +30,7 @@ export class ClientComponent implements OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private clientService = inject(ClientService);
+  private orgService = inject(OrgService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -40,6 +45,11 @@ export class ClientComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showMenuAccess = false;
+  showMenuAccessDialog = false;
+  isUpdatingMenuAccess = false;
+  selectedClientForMenuAccess: any = null;
+  selectedClientRow: any = null;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -91,12 +101,18 @@ export class ClientComponent implements OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
+  onSelectionChange(selection: any): void {
+    this.selectedClientRow = selection;
+  }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showMenuAccess = permissions.includes('write');
   }
   buildPayload(extra = {}) {
     return {
@@ -183,9 +199,9 @@ export class ClientComponent implements OnDestroy {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.clientService.deleteClient(idArray).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Client(s) deleted successfully.');
+            this.utilityService.showSuccess(res?.message || 'Client(s) deleted successfully.');
           },
           error: (err) => {
             this.utilityService.showError(err?.error?.message || 'Error deleting client(s).');
@@ -193,6 +209,60 @@ export class ClientComponent implements OnDestroy {
         });
       },
     });
+  }
+
+  openMenuAccessDialog(row: any): void {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to manage menu access.');
+      return;
+    }
+
+    if (Array.isArray(row) && row.length !== 1) {
+      this.utilityService.showWarn('Please select a single client for menu access.');
+      return;
+    }
+
+    this.selectedClientForMenuAccess = Array.isArray(row) ? row[0] : row;
+    this.showMenuAccessDialog = true;
+  }
+
+  onMenuAccessConfirm(payload: any): void {
+    if (!this.selectedClientForMenuAccess?.id || this.isUpdatingMenuAccess) {
+      return;
+    }
+
+    this.isUpdatingMenuAccess = true;
+
+    this.orgService.saveRoleComponentMap(payload).subscribe({
+      next: (res:any) => {
+        this.utilityService.showSuccess(res?.message || 'Menu access updated successfully.');
+        this.isUpdatingMenuAccess = false;
+        this.showMenuAccessDialog = false;
+        this.selectedClientForMenuAccess = null;
+        this.getData(this.lastPayload);
+      },
+      error: (err) => {
+        this.isUpdatingMenuAccess = false;
+        this.utilityService.showError(err?.error?.message || 'Error updating menu access.');
+      }
+    });
+  }
+
+  onMenuAccessCancel(): void {
+    if (this.isUpdatingMenuAccess) {
+      return;
+    }
+
+    this.showMenuAccessDialog = false;
+    this.selectedClientForMenuAccess = null;
+  }
+
+  get enableMenuAccess(): boolean {
+    if (Array.isArray(this.selectedClientRow)) {
+      return this.selectedClientRow.length === 1;
+    }
+
+    return !!this.selectedClientRow;
   }
 
 
