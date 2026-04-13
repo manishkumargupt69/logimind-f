@@ -182,6 +182,23 @@ body {
   gap: 0.65rem;
 }
 
+.dynamic-form-sticky-actions.split-actions,
+.booking-request-create-container .dynamic-form-sticky-actions.split-actions {
+  justify-content: space-between;
+}
+
+.dynamic-form-sticky-actions .sticky-actions-left,
+.dynamic-form-sticky-actions .sticky-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.dynamic-form-sticky-actions.split-actions .sticky-actions-right {
+  margin-left: auto;
+}
+
 .dynamic-form-sticky-actions .p-button,
 .dynamic-form-sticky-actions button,
 .form-actions .p-button,
@@ -781,6 +798,15 @@ table {
     justify-content: stretch;
   }
 
+  .dynamic-form-sticky-actions.split-actions {
+    justify-content: stretch;
+  }
+
+  .dynamic-form-sticky-actions .sticky-actions-left,
+  .dynamic-form-sticky-actions .sticky-actions-right {
+    width: 100%;
+  }
+
   .dynamic-form-sticky-actions .p-button,
   .dynamic-form-sticky-actions button,
   .form-actions .p-button,
@@ -832,6 +858,15 @@ table {
     text-align: left;
     white-space: nowrap;
     font-size: 0.68rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-overflow: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .app-footer__text::-webkit-scrollbar {
+    display: none;
   }
 
   .app-footer__actions {

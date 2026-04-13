@@ -373,6 +373,11 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
         .topbar-datetime__time {
             font-size: 0.78rem;
         }
+        .layout-topbar-actions-end .selected-company {
+            display: block;
+            min-width: 0;
+            white-space: nowrap;
+        }
         .logo-hover img:hover {
             transform: scale(1.1);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -441,20 +446,44 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
             top: 3px;
             left: 3px;
         }
-        @media (max-width: 991px) {
+        @media (max-width: 768px) {
             .topbar-start-shell {
                 padding-left: 0.75rem;
             }
             .topbar-center-shell {
-                width: 100%;
-                justify-content: flex-start;
-                padding: 0 0.85rem 0.45rem;
+                display: none !important;
+            }
+            .topbar-datetime {
+                flex-direction: row;
+                align-items: center;
+                gap: 0.35rem;
+                line-height: 1;
             }
             .topbar-datetime__date {
-                font-size: 0.8rem;
+                font-size: 0.72rem;
             }
             .topbar-datetime__time {
-                font-size: 0.74rem;
+                font-size: 0.72rem;
+            }
+            .layout-topbar-actions-end {
+                width: 100%;
+            }
+            .layout-topbar-actions-end .layout-topbar-items > li:first-child {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                max-width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            .layout-topbar-actions-end .layout-topbar-items > li:first-child::-webkit-scrollbar {
+                display: none;
+            }
+            .layout-topbar-actions-end .selected-company {
+                flex: 0 0 auto;
+                max-width: none;
             }
         }
         @media (max-width: 640px) {

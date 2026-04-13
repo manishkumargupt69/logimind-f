@@ -193,8 +193,8 @@
     </app-serial-no-dialog>
   </div>
 </form>
-<div class="dynamic-form-sticky-actions mt-8 flex justify-end gap-2">
-  <div class="flex gap-2 flex-grow justify-start">
+<div class="dynamic-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
+  <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
       <i class="pi pi-times mr-1"></i> {{ 'buttons.cancel' | uiLabel: 'Cancel' }}
     </button>
@@ -203,7 +203,7 @@
     </button>
   </div>
 
-  <div class="flex gap-2">
+  <div class="sticky-actions-right flex gap-2">
     <!-- Save/Update/Submit for normal mode -->
     <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
       [disabled]="isSaveDisabled || isDispatch || isReceive" (click)="onSubmitStockTransfer()">

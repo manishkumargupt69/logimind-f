@@ -201,3 +201,70 @@
     }
 }
 
+@media screen and (max-width: 768px) {
+    .layout-topbar {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        height: 3.2rem;
+        min-height: 3.2rem;
+
+        .layout-topbar-start {
+            padding: 0 0.45rem;
+            width: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 3.2rem;
+            justify-content: space-between;
+            gap: 0.35rem;
+
+            .layout-topbar-logo {
+                min-width: 0;
+                max-width: calc(100% - 6rem);
+                overflow: hidden;
+            }
+
+            .layout-menu-button,
+            .app-config-mobile-button,
+            .layout-topbar-mobile-button {
+                flex-shrink: 0;
+            }
+
+            .layout-menu-button {
+                margin-left: 0.25rem;
+            }
+
+            .layout-topbar-mobile-button {
+                margin-left: 0.25rem;
+            }
+        }
+    }
+
+    .layout-container.layout-topbar-menu-active {
+        .layout-topbar {
+            .layout-topbar-end {
+                .layout-topbar-items {
+                    height: auto;
+                    min-height: 3rem;
+                    padding-top: 0.3rem;
+                    padding-bottom: 0.3rem;
+
+                    > li:first-child {
+                        flex: 1 1 auto;
+                        min-width: 0;
+                        overflow-x: auto;
+                        overflow-y: hidden;
+                        white-space: nowrap;
+                        scrollbar-width: none;
+                        -ms-overflow-style: none;
+                    }
+
+                    > li:first-child::-webkit-scrollbar {
+                        display: none;
+                    }
+                }
+            }
+        }
+    }
+}
+
