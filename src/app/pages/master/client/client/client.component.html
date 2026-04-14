@@ -30,10 +30,16 @@
   [button1Icon]="'pi pi-sitemap'"
   [button1Tooltip]="'Manage Menu Access'"
   (button1Function)="openMenuAccessDialog($event)"
+  [button2Show]="showApiAssignment"
+  [button2Label]="'API Assignments'"
+  [button2Icon]="'pi pi-link'"
+  [button2Tooltip]="'View API Assignments'"
+  (button2Function)="openApiAssignmentDialog($event)"
   [moduleName]="moduleName"
   [componentName]="componentName">
 </app-master-list>
 
+<!-- Menu Access Dialog -->
 <p-dialog
   [(visible)]="showMenuAccessDialog"
   [modal]="true"
@@ -50,4 +56,80 @@
     (payloadSelected)="onMenuAccessConfirm($event)"
     (cancel)="onMenuAccessCancel()">
   </app-role-component-map>
+</p-dialog>
+
+<!-- API Assignments Dialog -->
+<p-dialog
+  [(visible)]="showApiAssignmentDialog"
+  [modal]="true"
+  [closable]="true"
+  [dismissableMask]="true"
+  styleClass="api-assignment-fullscreen-dialog"
+  [header]="'API Assignments'"
+  (onHide)="closeApiAssignmentDialog()">
+
+  <div class="api-assignment-dialog-body">
+    <div class="api-assignment-card">
+
+      <div class="api-assignment-card__header">
+        <div>
+          <div class="api-assignment-card__title">{{ selectedClientForAssignment?.displayName || selectedClientForAssignment?.name }}</div>
+          <div class="api-assignment-card__subtitle">
+            Client ID: {{ selectedClientForAssignment?.clientId }} &nbsp;|&nbsp;
+            Code: {{ selectedClientForAssignment?.clientCode }}
+          </div>
+        </div>
+        <span class="api-assignment-card__count">
+          {{ (selectedClientForAssignment?.apiAssignments?.length || 0) }} assignment{{ (selectedClientForAssignment?.apiAssignments?.length || 0) === 1 ? '' : 's' }}
+        </span>
+      </div>
+
+      <div class="api-assignment-table-wrapper" *ngIf="selectedClientForAssignment?.apiAssignments?.length; else emptyApiAssignments">
+        <table class="api-assignment-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>API Name</th>
+              <th>Status</th>
+              <th>Custom Config</th>
+              <th>Granted By</th>
+              <th>Granted Role</th>
+              <th>Granted At</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let assignment of selectedClientForAssignment?.apiAssignments; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td class="api-id-cell">{{ assignment.api.apiName }}</td>
+              <td>
+                <span class="api-status-badge" [class.api-status-badge--inactive]="assignment.status !== 'ACTIVE'">
+                  {{ assignment.status }}
+                </span>
+              </td>
+              <td>
+                <span class="api-config-badge" [class.api-config-badge--allowed]="assignment.isCustomConfigAllowed">
+                  {{ assignment.isCustomConfigAllowed ? 'Allowed' : 'Not Allowed' }}
+                </span>
+              </td>
+              <td>{{ assignment.grantedBy || '—' }}</td>
+              <td>
+                <span class="api-role-badge">{{ assignment.grantedByRole || '—' }}</span>
+              </td>
+              <td>{{ assignment.grantedAt || '—' }}</td>
+              <td>{{ assignment.remarks || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #emptyApiAssignments>
+        <div class="api-assignment-empty">
+          <i class="pi pi-inbox" style="font-size: 2rem; color: #94a3b8;"></i>
+          <p>No API assignments found for this client.</p>
+        </div>
+      </ng-template>
+
+    </div>
+  </div>
 </p-dialog>
