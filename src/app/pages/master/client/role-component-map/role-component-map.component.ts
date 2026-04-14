@@ -1,7 +1,7 @@
 import { environment } from 'src/environment/environment';
 
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit, OnDestroy, ElementRef, Renderer2 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
@@ -38,7 +38,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   styleUrls: ['./role-component-map.component.scss']
 })
 
-export class RoleComponentMapComponent implements OnInit {
+export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() embedMode: boolean = false;
   @Input() selectedRoleId: number | string | null = null;
   @Output() payloadSelected = new EventEmitter<any>();
@@ -56,6 +56,8 @@ export class RoleComponentMapComponent implements OnInit {
   private nodeLookup = new Map<string | number, TreeNode>();
   private actionOptionsCache = new Map<string, { label: string; value: string }[]>();
   private parentSelectedCache = new Map<string | number, boolean>();
+  private layoutContentEl: HTMLElement | null = null;
+  private previousLayoutOverflow: string | null = null;
   form!: FormGroup;
 
 
@@ -68,6 +70,8 @@ export class RoleComponentMapComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private utilityService: UtilityService,
+    private hostElementRef: ElementRef<HTMLElement>,
+    private renderer: Renderer2,
   ) { }
 
   ngOnInit(): void {
@@ -96,6 +100,25 @@ export class RoleComponentMapComponent implements OnInit {
         this.getRoleComponentMap(selectedRoleId);
       }
     });
+  }
+
+  ngAfterViewInit(): void {
+    const layoutContent = this.hostElementRef.nativeElement.closest('.layout-content') as HTMLElement | null;
+    if (!layoutContent) return;
+
+    this.layoutContentEl = layoutContent;
+    this.previousLayoutOverflow = layoutContent.style.overflow || null;
+    this.renderer.setStyle(layoutContent, 'overflow', 'hidden');
+  }
+
+  ngOnDestroy(): void {
+    if (!this.layoutContentEl) return;
+
+    if (this.previousLayoutOverflow) {
+      this.renderer.setStyle(this.layoutContentEl, 'overflow', this.previousLayoutOverflow);
+    } else {
+      this.renderer.removeStyle(this.layoutContentEl, 'overflow');
+    }
   }
 
   getRoles() {
@@ -247,6 +270,7 @@ export class RoleComponentMapComponent implements OnInit {
       }
     };
     collectSelected(nodes);
+    this.normalizeSelectedParentBranches(nodes);
     this.syncSelectedNodesFromSet();
   }
 
@@ -488,6 +512,21 @@ export class RoleComponentMapComponent implements OnInit {
     }
 
     return components;
+  }
+
+  private normalizeSelectedParentBranches(nodes: TreeNode[]): void {
+    const traverse = (tree: TreeNode[]) => {
+      for (const node of tree) {
+        if (this.isNodeSelected(node) && node.children?.length) {
+          this.syncDescendantActionsToNode(node);
+        }
+        if (node.children?.length) {
+          traverse(node.children);
+        }
+      }
+    };
+
+    traverse(nodes);
   }
 
   private collectSelectedDescendants(nodes: TreeNode[]): { componentId: string | number; actions: string[] }[] {
