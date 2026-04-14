@@ -50,6 +50,9 @@ export class ClientComponent implements OnDestroy {
   isUpdatingMenuAccess = false;
   selectedClientForMenuAccess: any = null;
   selectedClientRow: any = null;
+  showApiAssignmentDialog = false;
+  selectedClientForAssignment: any = null;
+  showApiAssignment = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -71,7 +74,7 @@ export class ClientComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-   exportFn = (payload: any) => {
+  exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.clientService.getClient(finalPayload);
   };
@@ -113,6 +116,8 @@ export class ClientComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showMenuAccess = permissions.includes('write');
+    this.showApiAssignment = permissions.includes('write');
+
   }
   buildPayload(extra = {}) {
     return {
@@ -124,7 +129,10 @@ export class ClientComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         state: { select: { name: true } },
-        city: { select: { name: true } }
+        city: { select: { name: true } },
+        apiAssignments: {
+          include: { api : true }
+        }
       },
       ...extra
     };
@@ -169,10 +177,10 @@ export class ClientComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-    this.clientService.getClient(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
+      this.clientService.getClient(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -234,7 +242,7 @@ export class ClientComponent implements OnDestroy {
     this.isUpdatingMenuAccess = true;
 
     this.orgService.saveRoleComponentMap(payload).subscribe({
-      next: (res:any) => {
+      next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Menu access updated successfully.');
         this.isUpdatingMenuAccess = false;
         this.showMenuAccessDialog = false;
@@ -266,10 +274,23 @@ export class ClientComponent implements OnDestroy {
   }
 
 
+  openApiAssignmentDialog(row: any): void {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to view API assignments.');
+      return;
+    }
+    if (Array.isArray(row) && row.length !== 1) {
+      this.utilityService.showWarn('Please select a single client to view API assignments.');
+      return;
+    }
+    this.selectedClientForAssignment = Array.isArray(row) ? row[0] : row;
+    this.showApiAssignmentDialog = true;
+  }
 
-
-
-
+  closeApiAssignmentDialog(): void {
+    this.showApiAssignmentDialog = false;
+    this.selectedClientForAssignment = null;
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
