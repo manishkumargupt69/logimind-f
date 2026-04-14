@@ -55,9 +55,71 @@
   [modal]="true"
   [closable]="true"
   [dismissableMask]="true"
-  [style]="{ width: '42rem', maxWidth: '95vw' }"
-  header="Assign API - ({{ selectedAssignmentRow?.category || selectedAssignmentRow?.moduleCode || 'Selected API Module' }})"
+  styleClass="assign-api-fullscreen-dialog"
+  header="Assign API"
   (onHide)="closeAssignDialog()">
+  <div class="assignment-dialog-layout">
+    <div class="assignment-table-card assignment-table-card--side">
+      <div class="assignment-table-card__header">
+        <div>
+          <div class="assignment-table-card__title">Assigned Clients</div>
+          <div class="assignment-table-card__subtitle">
+            Existing assignment data from this API module
+          </div>
+        </div>
+        <div class="assignment-table-card__actions">
+          <span class="assignment-table-card__count">{{ assignmentRows.length }} record{{ assignmentRows.length === 1 ? '' : 's' }}</span>
+          <button type="button" pButton label="Add Assignment" icon="pi pi-plus" (click)="openAssignFormDialog()"></button>
+        </div>
+      </div>
+
+      <div class="assignment-table-wrapper" *ngIf="assignmentRows.length; else emptyAssignments">
+        <table class="assignment-table">
+          <thead>
+            <tr>
+              <th>API Name</th>
+              <th>API Code</th>
+              <th>Client ID</th>
+              <th>Status</th>
+              <th>Custom Config</th>
+              <th>Granted By</th>
+              <th>Granted At</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of assignmentRows">
+              <td>{{ row.apiName }}</td>
+              <td>{{ row.apiCode }}</td>
+              <td>{{ row.clientId }}</td>
+              <td>
+                <span class="assignment-status-badge" [class.assignment-status-badge--inactive]="row.status !== 'ACTIVE'">
+                  {{ row.status }}
+                </span>
+              </td>
+              <td>{{ row.isCustomConfigAllowed ? 'Allowed' : 'Not Allowed' }}</td>
+              <td>{{ row.grantedBy }}</td>
+              <td>{{ row.grantedAt }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #emptyAssignments>
+        <div class="assignment-empty-state">No assignment data available for this API module.</div>
+      </ng-template>
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showAssignFormDialog"
+  [modal]="true"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '42rem', maxWidth: '95vw' }"
+  header="Add Assignment"
+  appendTo="body"
+  (onHide)="closeAssignFormDialog()">
   <form [formGroup]="assignForm" (ngSubmit)="submitAssignment()" class="grid grid-cols-12 gap-4 pt-2">
     <div class="col-span-12 md:col-span-6">
       <label for="assignApiId" class="block mb-2 font-medium">API List *</label>
@@ -135,7 +197,7 @@
     </div>
 
     <div class="col-span-12 flex justify-end gap-2 pt-2">
-      <button type="button" pButton label="Cancel" severity="secondary" (click)="closeAssignDialog()"></button>
+      <button type="button" pButton label="Cancel" severity="secondary" (click)="closeAssignFormDialog()"></button>
       <button type="submit" pButton label="Save" [loading]="assignSubmitting"></button>
     </div>
   </form>

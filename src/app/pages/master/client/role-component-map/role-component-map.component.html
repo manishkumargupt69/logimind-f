@@ -42,7 +42,6 @@
                   <span [class.text-gray-400]="isCheckboxDisabled(node)" [class.cursor-not-allowed]="isCheckboxDisabled(node)">
                     {{ node.label }}
                   </span>
-                  <span *ngIf="isCheckboxDisabled(node)" class="text-xs text-gray-500 ml-2">{{ 'label.parentSelect' | uiLabel: '(Parent Selected)'}}</span>
                 </div>
                 <div
                   *ngIf="node?.data?.availableActions?.length && node.data.hasAccess"
@@ -54,6 +53,7 @@
                     [options]="getActionOptions(node.data.availableActions)"
                     [(ngModel)]="node.data.assignedActions"
                     [ngModelOptions]="{ standalone: true }"
+                    (onChange)="onActionsChange(node)"
                     display="chip"
                     placeholder="{{ 'placeholder.actions' | uiLabel: 'Actions'}}"
                     class="w-full"
