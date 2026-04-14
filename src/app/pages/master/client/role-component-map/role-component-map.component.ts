@@ -1,7 +1,7 @@
 import { environment } from 'src/environment/environment';
 
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit, OnDestroy, ElementRef, Renderer2 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
@@ -38,7 +38,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   styleUrls: ['./role-component-map.component.scss']
 })
 
-export class RoleComponentMapComponent implements OnInit {
+export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() embedMode: boolean = false;
   @Input() selectedRoleId: number | string | null = null;
   @Output() payloadSelected = new EventEmitter<any>();
@@ -53,10 +53,11 @@ export class RoleComponentMapComponent implements OnInit {
   treeStructure: TreeNode[] = [];  // Avoid undefined error
   selectedNodes: any[] = [];
   private selectedNodeKeySet = new Set<string | number>();
-  private disabledNodeKeySet = new Set<string | number>();
   private nodeLookup = new Map<string | number, TreeNode>();
   private actionOptionsCache = new Map<string, { label: string; value: string }[]>();
   private parentSelectedCache = new Map<string | number, boolean>();
+  private layoutContentEl: HTMLElement | null = null;
+  private previousLayoutOverflow: string | null = null;
   form!: FormGroup;
 
 
@@ -69,6 +70,8 @@ export class RoleComponentMapComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private utilityService: UtilityService,
+    private hostElementRef: ElementRef<HTMLElement>,
+    private renderer: Renderer2,
   ) { }
 
   ngOnInit(): void {
@@ -97,6 +100,25 @@ export class RoleComponentMapComponent implements OnInit {
         this.getRoleComponentMap(selectedRoleId);
       }
     });
+  }
+
+  ngAfterViewInit(): void {
+    const layoutContent = this.hostElementRef.nativeElement.closest('.layout-content') as HTMLElement | null;
+    if (!layoutContent) return;
+
+    this.layoutContentEl = layoutContent;
+    this.previousLayoutOverflow = layoutContent.style.overflow || null;
+    this.renderer.setStyle(layoutContent, 'overflow', 'hidden');
+  }
+
+  ngOnDestroy(): void {
+    if (!this.layoutContentEl) return;
+
+    if (this.previousLayoutOverflow) {
+      this.renderer.setStyle(this.layoutContentEl, 'overflow', this.previousLayoutOverflow);
+    } else {
+      this.renderer.removeStyle(this.layoutContentEl, 'overflow');
+    }
   }
 
   getRoles() {
@@ -164,7 +186,7 @@ export class RoleComponentMapComponent implements OnInit {
   }
 
   isCheckboxDisabled(node: TreeNode): boolean {
-    return node?.key !== undefined && this.disabledNodeKeySet.has(node.key);
+    return false;
   }
   getRoleComponentMap(selectedRoleId: number) {
     this.orgService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
@@ -172,7 +194,6 @@ export class RoleComponentMapComponent implements OnInit {
       this.nodeLookup.clear();
       this.actionOptionsCache.clear();
       this.parentSelectedCache.clear();
-      this.disabledNodeKeySet.clear();
       this.treeStructure = this.transformToTreeNodes(rawData);
       this.selectedNodes = [];
       this.selectedNodeKeySet.clear();
@@ -188,11 +209,6 @@ export class RoleComponentMapComponent implements OnInit {
   onCheckboxChange(node: TreeNode, checked: boolean, originalEvent?: Event): void {
     originalEvent?.preventDefault();
     originalEvent?.stopPropagation();
-
-    if (this.isCheckboxDisabled(node)) {
-      return;
-    }
-
     this.handleCheckboxSelection(node, checked);
   }
 
@@ -203,107 +219,14 @@ export class RoleComponentMapComponent implements OnInit {
   // Handle checkbox selection with manual parent-child propagation
   handleCheckboxSelection(node: TreeNode, isSelected: boolean) {
     if (isSelected) {
-      // Add the node to selection
-      this.selectNode(node);
-      // Set hasAccess true for selected node
-      if (node.data) {
-        node.data.hasAccess = true;
-      }
-      // If parent is selected, remove children from selection
-      if (node.children?.length) {
-        this.removeChildrenFromSelection(node);
-        // Clear assignedActions and hasAccess for all children so their actions are not visible
-        const clearChildActions = (n: TreeNode) => {
-          if (n.data) {
-            n.data.assignedActions = [];
-            n.data.hasAccess = false;
-          }
-          if (n.children?.length) {
-            n.children.forEach(clearChildActions);
-          }
-        };
-        node.children.forEach(clearChildActions);
-      }
-      // If child is selected, remove parent from selection
-      this.removeParentFromSelection(node);
-
-      // --- NEW LOGIC: If all siblings are selected, select parent and unselect all siblings ---
-      if (node.parent && node.parent.children) {
-        const parent = node.parent;
-        const siblings = parent.children ?? [];
-        const allSiblingsSelected = siblings.length > 0 && siblings.every(child => this.isNodeSelected(child));
-        if (allSiblingsSelected && parent && parent.key !== undefined) {
-          // Select parent
-          this.selectNode(parent);
-          if (parent.data) parent.data.hasAccess = true;
-          // Unselect all siblings (children)
-          siblings.forEach(child => {
-            this.deselectNode(child);
-            if (child.data) {
-              child.data.hasAccess = false;
-              child.data.assignedActions = [];
-            }
-          });
-        }
-      }
+      this.applySelection(node, true, true);
+      this.updateAncestorsFrom(node);
     } else {
-      // Remove the node from selection
-      this.deselectNode(node);
-      // Set hasAccess false for unselected node
-      if (node.data) {
-        node.data.hasAccess = false;
-        node.data.assignedActions = [];
-      }
-      // If parent is unselected, add children back to selection if they had access
-      if (node.children?.length) {
-        this.addChildrenBackToSelection(node);
-      }
+      this.applySelection(node, false, false);
+      this.updateAncestorsFrom(node);
     }
 
     this.syncSelectedNodesFromSet();
-  }
-
-  // Remove children from selection when parent is selected
-  private removeChildrenFromSelection(parentNode: TreeNode) {
-    const removeChildren = (node: TreeNode) => {
-      this.deselectNode(node);
-      // Clear child actions when parent is selected
-      if (node.data) {
-        node.data.assignedActions = [];
-      }
-      if (node.children?.length) {
-        node.children.forEach(removeChildren);
-      }
-    };
-
-    if (parentNode.children?.length) {
-      parentNode.children.forEach(removeChildren);
-    }
-  }
-
-  // Remove parent from selection when child is selected
-  private removeParentFromSelection(childNode: TreeNode) {
-    let current = childNode.parent;
-    while (current) {
-      this.deselectNode(current);
-      current = current.parent;
-    }
-  }
-
-  // Add children back to selection when parent is unselected
-  private addChildrenBackToSelection(parentNode: TreeNode) {
-    const addChildren = (node: TreeNode) => {
-      if (node.data?.hasAccess && !this.isNodeSelected(node)) {
-        this.selectNode(node);
-      }
-      if (node.children?.length) {
-        node.children.forEach(addChildren);
-      }
-    };
-
-    if (parentNode.children?.length) {
-      parentNode.children.forEach(addChildren);
-    }
   }
 
   transformToTreeNodes(data: any[]): TreeNode[] {
@@ -329,35 +252,25 @@ export class RoleComponentMapComponent implements OnInit {
     this.selectedNodes = [];
     this.selectedNodeKeySet.clear();
     this.parentSelectedCache.clear();
-    const collectSelected = (tree: TreeNode[], parentSelected = false) => {
+    const collectSelected = (tree: TreeNode[]) => {
       for (let node of tree) {
-        if (parentSelected) {
-          // If parent is selected, do not select this node
-          continue;
-        }
         const currentHasAccess = node?.data?.hasAccess;
         if (currentHasAccess) {
           this.selectNode(node);
-          // Ensure hasAccess is true for selected node
           node.data.hasAccess = true;
-          if (node.data?.availableActions) {
-            node.data.assignedActions = Array.isArray(node.data.assignedActions)
-              ? [...node.data.assignedActions]
-              : [];
-          }
-          // Do not recurse into children if this node is selected
-          continue;
-        } else {
-          // Ensure hasAccess is false for unselected node
+          node.data.assignedActions = Array.isArray(node.data.assignedActions) ? [...node.data.assignedActions] : [];
+        } else if (node?.data) {
           node.data.hasAccess = false;
+          node.data.assignedActions = Array.isArray(node.data.assignedActions) ? [...node.data.assignedActions] : [];
+          this.deselectNode(node);
+        } else {
+          this.deselectNode(node);
         }
-        // Only recurse into children if this node is not selected
-        if (node.children?.length) {
-          collectSelected(node.children, false);
-        }
+        if (node.children?.length) collectSelected(node.children);
       }
     };
-    collectSelected(nodes, false);
+    collectSelected(nodes);
+    this.normalizeSelectedParentBranches(nodes);
     this.syncSelectedNodesFromSet();
   }
 
@@ -390,35 +303,13 @@ export class RoleComponentMapComponent implements OnInit {
     this.treeStructure = [];                      // Clear tree
     this.selectedNodes = [];                      // Clear selection
     this.selectedNodeKeySet.clear();
-    this.disabledNodeKeySet.clear();
     this.nodeLookup.clear();
     this.actionOptionsCache.clear();
     this.parentSelectedCache.clear();
     this.cdr.markForCheck();
   }
   submitForm() {
-    const selectedComponentIds = new Set(this.selectedNodes?.map(n => n.key));
-    const components: any[] = [];
-
-    const processNode = (nodes: TreeNode[]) => {
-      for (let node of nodes) {
-        const isSelected = selectedComponentIds.has(node.key);
-        const hasChildren = !!node.children?.length;
-
-        if (isSelected) {
-          // If parent is selected, skip its children to avoid duplicates
-          components.push({
-            componentId: node.key,
-            actions: node.data?.assignedActions || []
-          });
-        } else if (hasChildren) {
-          // If parent is not selected, check children
-          processNode(node.children!);
-        }
-      }
-    };
-
-    processNode(this.treeStructure);
+    const components = this.buildPayloadComponents(this.treeStructure);
 
     const payload = {
       roleId: this.form.get('mapcontrole')?.value,
@@ -481,24 +372,252 @@ export class RoleComponentMapComponent implements OnInit {
 
   private syncSelectedNodesFromSet(): void {
     this.parentSelectedCache.clear();
-    this.disabledNodeKeySet.clear();
     this.selectedNodes = Array.from(this.selectedNodeKeySet)
       .map((key) => this.nodeLookup.get(key))
       .filter((node): node is TreeNode => !!node);
-    for (const node of this.selectedNodes) {
-      this.markDescendantsDisabled(node);
-    }
     this.cdr.markForCheck();
   }
 
-  private markDescendantsDisabled(node: TreeNode): void {
-    if (!node.children?.length) return;
-    for (const child of node.children) {
-      if (child.key !== undefined) {
-        this.disabledNodeKeySet.add(child.key);
+  private applySelection(node: TreeNode, selected: boolean, prefillFromAvailable: boolean): void {
+    if (selected) {
+      this.selectNode(node);
+      if (node.data) {
+        node.data.hasAccess = true;
+        this.ensureAssignedActions(node, prefillFromAvailable);
       }
-      this.markDescendantsDisabled(child);
+    } else {
+      this.deselectNode(node);
+      if (node.data) {
+        node.data.hasAccess = false;
+        node.data.assignedActions = [];
+      }
     }
+
+    if (node.children?.length) {
+      for (const child of node.children) {
+        this.applySelection(child, selected, prefillFromAvailable);
+      }
+    }
+  }
+
+  private ensureAssignedActions(node: TreeNode, prefillFromAvailable: boolean): void {
+    if (!node.data) return;
+    const currentActions = Array.isArray(node.data.assignedActions) ? [...node.data.assignedActions] : [];
+    if (currentActions.length > 0 || !prefillFromAvailable) {
+      node.data.assignedActions = currentActions;
+      return;
+    }
+
+    const availableActions = Array.isArray(node.data.availableActions) ? [...node.data.availableActions] : [];
+    node.data.assignedActions = availableActions;
+  }
+
+  onActionsChange(node: TreeNode): void {
+    if (!node?.data) return;
+    const available = new Set<string>(Array.isArray(node.data.availableActions) ? node.data.availableActions : []);
+    const selectedActions = Array.isArray(node.data.assignedActions) ? node.data.assignedActions : [];
+    node.data.assignedActions = selectedActions.filter((action: string) => available.has(action));
+
+    if (this.isNodeSelected(node) && node.children?.length) {
+      this.syncDescendantActionsToNode(node);
+    }
+
+    this.updateAncestorsFrom(node);
+    this.syncSelectedNodesFromSet();
+  }
+
+  private updateAncestorsFrom(node: TreeNode): void {
+    let current = node.parent;
+    while (current) {
+      const shouldBeSelected = this.areAllDescendantsFullySelected(current);
+      if (shouldBeSelected) {
+        this.selectNode(current);
+        if (current.data) {
+          current.data.hasAccess = true;
+          this.ensureAssignedActions(current, true);
+        }
+      } else {
+        this.deselectNode(current);
+        if (current.data) {
+          current.data.hasAccess = false;
+          current.data.assignedActions = [];
+        }
+      }
+      current = current.parent;
+    }
+  }
+
+  private areAllDescendantsFullySelected(node: TreeNode): boolean {
+    if (!node.children?.length) {
+      return true;
+    }
+
+    return node.children.every((child) => this.isNodeFullySelected(child) && this.areAllDescendantsFullySelected(child));
+  }
+
+  private isNodeFullySelected(node: TreeNode): boolean {
+    if (!this.isNodeSelected(node)) {
+      return false;
+    }
+
+    const available = Array.isArray(node.data?.availableActions) ? node.data.availableActions : [];
+    const assigned = Array.isArray(node.data?.assignedActions) ? node.data.assignedActions : [];
+    if (!available.length) {
+      return true;
+    }
+
+    const availableSet = new Set(available);
+    const assignedSet = new Set(assigned);
+    if (assignedSet.size !== availableSet.size) {
+      return false;
+    }
+
+    for (const action of availableSet) {
+      if (!assignedSet.has(action)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private buildPayloadComponents(nodes: TreeNode[]): { componentId: string | number; actions: string[] }[] {
+    const components: { componentId: string | number; actions: string[] }[] = [];
+
+    for (const node of nodes) {
+      if (!this.isNodeSelected(node)) {
+        if (node.children?.length) {
+          components.push(...this.buildPayloadComponents(node.children));
+        }
+        continue;
+      }
+
+      if (node.children?.length && this.isSubtreeFullyMappedToParent(node)) {
+        components.push({
+          componentId: node.key as string | number,
+          actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
+        });
+        continue;
+      }
+
+      if (node.children?.length) {
+        components.push(...this.collectSelectedDescendants(node.children));
+        continue;
+      }
+
+      components.push({
+        componentId: node.key as string | number,
+        actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
+      });
+    }
+
+    return components;
+  }
+
+  private normalizeSelectedParentBranches(nodes: TreeNode[]): void {
+    const traverse = (tree: TreeNode[]) => {
+      for (const node of tree) {
+        if (this.isNodeSelected(node) && node.children?.length) {
+          this.syncDescendantActionsToNode(node);
+        }
+        if (node.children?.length) {
+          traverse(node.children);
+        }
+      }
+    };
+
+    traverse(nodes);
+  }
+
+  private collectSelectedDescendants(nodes: TreeNode[]): { componentId: string | number; actions: string[] }[] {
+    const components: { componentId: string | number; actions: string[] }[] = [];
+    for (const node of nodes) {
+      if (this.isNodeSelected(node)) {
+        components.push({
+          componentId: node.key as string | number,
+          actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
+        });
+      }
+      if (node.children?.length) {
+        components.push(...this.collectSelectedDescendants(node.children));
+      }
+    }
+    return components;
+  }
+
+  private isSubtreeFullyMappedToParent(node: TreeNode): boolean {
+    if (!node.children?.length || !this.isNodeSelected(node)) {
+      return false;
+    }
+
+    const descendants = this.getDescendants(node);
+    if (!descendants.length) {
+      return true;
+    }
+
+    const parentActions = Array.isArray(node.data?.assignedActions) ? node.data.assignedActions : [];
+    return descendants.every((descendant) => {
+      if (!this.isNodeSelected(descendant)) {
+        return false;
+      }
+
+      const expectedActions = this.projectActionsToNode(parentActions, descendant);
+      const assignedActions = Array.isArray(descendant.data?.assignedActions) ? descendant.data.assignedActions : [];
+      return this.areActionsEqual(expectedActions, assignedActions);
+    });
+  }
+
+  private syncDescendantActionsToNode(node: TreeNode): void {
+    const parentActions = Array.isArray(node.data?.assignedActions) ? node.data.assignedActions : [];
+    const applyToChildren = (children: TreeNode[]) => {
+      for (const child of children) {
+        this.selectNode(child);
+        if (child.data) {
+          child.data.hasAccess = true;
+          child.data.assignedActions = this.projectActionsToNode(parentActions, child);
+        }
+        if (child.children?.length) {
+          applyToChildren(child.children);
+        }
+      }
+    };
+
+    if (node.children?.length) {
+      applyToChildren(node.children);
+    }
+  }
+
+  private getDescendants(node: TreeNode): TreeNode[] {
+    const descendants: TreeNode[] = [];
+    const collect = (current: TreeNode) => {
+      if (!current.children?.length) return;
+      for (const child of current.children) {
+        descendants.push(child);
+        collect(child);
+      }
+    };
+    collect(node);
+    return descendants;
+  }
+
+  private projectActionsToNode(sourceActions: string[], targetNode: TreeNode): string[] {
+    const allowed = new Set<string>(Array.isArray(targetNode.data?.availableActions) ? targetNode.data.availableActions : []);
+    return sourceActions.filter((action) => allowed.has(action));
+  }
+
+  private areActionsEqual(left: string[], right: string[]): boolean {
+    const leftSet = new Set(left);
+    const rightSet = new Set(right);
+    if (leftSet.size !== rightSet.size) {
+      return false;
+    }
+
+    for (const value of leftSet) {
+      if (!rightSet.has(value)) {
+        return false;
+      }
+    }
+    return true;
   }
 
 }
