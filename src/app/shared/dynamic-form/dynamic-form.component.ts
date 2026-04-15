@@ -909,23 +909,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit() {
     this.isInitialPageLoad = false;
     this.initializeTabularFields();
-    // Set default status to 'Created' in add mode before building the form
-    // if (this.isAddMode && this.fields) {
-    //   // Support grouped fields
-    //   const fieldsToProcess = this.fields[0]?.group
-    //     ? this.flattenGroupedFields(this.fields, true)
-    //     : this.fields;
-    //   const statusField = fieldsToProcess.find(f => f.name === 'statusId');
-    //   const statusOptions = statusField?.options?.options || [];
-    //   const poStatusField = fieldsToProcess.find(f => f.name === 'poStatusId');
-    //   const poStatusOptions = poStatusField?.options?.options || [];
-    //   if (statusField && statusOptions.length > 0) {
-    //     this.dynamicOptionsService.setDefaultStatusOnAdd(statusField, statusOptions, this.isAddMode);
-    //   }
-    //   if (poStatusField && poStatusOptions.length > 0) {
-    //     this.dynamicOptionsService.setDefaultStatusOnAdd(poStatusField, poStatusOptions, this.isAddMode);
-    //   }
-    // }
     this.buildForm();
     this.initializeVisibilityTracking();
     if (this.master === 'api') {
@@ -933,9 +916,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
     setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
-    // Setup GST autofill for gstDetail tabular form (add/edit row form)
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
-    // Setup GST autofill for gstDetail tabular rows (company master)
     setTimeout(() => this.setupgstDetailGSTAutoFill(), 500);
     setTimeout(() => {
       this.setupPRDetailsTotalAmountSync();
@@ -948,12 +929,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupGeoAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
-    if (this.master === 'branch') {
-      this.dynamicOptionsService.getCities().subscribe((res: any[]) => {
-        this.cityOptions = res;
-        this.setupCityAutoFill();
-      });
-    }
     this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(120)).subscribe((formValue) => {
       if (!this.shouldRecalculateVisibility(formValue)) {
         return;
@@ -968,7 +943,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.form.setValidators(this.dateRangeValidator.bind(this));
       this.form.updateValueAndValidity();
     }
-    // this.setupTabularLinkFieldHandlers();
     // Unified GST update logic
     const updateGstFromStateAndPan = () => {
       const stateId = this.form.get('stateId')?.value;
@@ -3287,90 +3261,46 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-  private setupCityAutoFill() {
-    const cityControl = this.form.get('cityId');
-    const latControl = this.form.get('latitude');
-    const lngControl = this.form.get('longitude');
 
-    if (!cityControl || !latControl || !lngControl) {
-      return;
-    }
-
-    // helper function to safely set values
-    const safeSet = (key: string, val: any) => {
-      const ctrl = this.form.get(key);
-      if (ctrl) {
-        ctrl.setValue(val ?? '', { emitEvent: false });
-      }
-    };
-
-    // subscribe to city changes
-    const sub = cityControl.valueChanges.subscribe((cityId: string) => {
-      if (!cityId) {
-        safeSet('latitude', '');
-        safeSet('longitude', '');
-        return;
-      }
-
-      // find the full city object from cityOptions (similar to your first function)
-      const cityObj = this.cityOptions?.find((c: any) => c.id === cityId);
-      if (!cityObj) {
-        return;
-      }
-      // autofill latitude and longitude from cityObj if present
-      if (cityObj.latitude && cityObj.longitude) {
-        safeSet('latitude', cityObj.latitude);
-        safeSet('longitude', cityObj.longitude);
-      } else {
-        // fallback: call API if cityObj doesn't have lat/lng
-        this.dynamicOptionsService.getGeoFromLocationName(cityObj.name).subscribe((res: any) => {
-          const lat =
-            res?.location?.lat ??
-            res?.lat ??
-            res?.data?.location?.lat ??
-            res?.data?.lat ??
-            '';
-          const lng =
-            res?.location?.lng ??
-            res?.lng ??
-            res?.data?.location?.lng ??
-            res?.data?.lng ??
-            '';
-
-          safeSet('latitude', lat);
-          safeSet('longitude', lng);
+  /**
+   * Call this on address field blur to fetch lat/lng from address
+   */
+  public async onAddressBlur() {
+    const addressControl = this.form?.get('branchAddress1');
+    if (!addressControl) return;
+    const address = addressControl.value;
+    if (!address || typeof address !== 'string' || !address.trim()) return;
+    try {
+      const locationData = await this.dynamicOptionsService.getGeoFromLocationName(address).toPromise();
+      if (locationData) {
+        this.fillLatLng({
+          location: {
+            lat: locationData?.location?.lat ?? locationData?.lat ?? locationData?.data?.location?.lat ?? locationData?.data?.lat ?? '',
+            lng: locationData?.location?.lng ?? locationData?.lng ?? locationData?.data?.location?.lng ?? locationData?.data?.lng ?? ''
+          },
+          latCtrlPath: 'latitude',
+          lngCtrlPath: 'longitude'
         });
       }
-    });
-
-    this.subscriptions.push(sub);
-
-    // trigger initial autofill if value already exists
-    if (cityControl.value) {
-      cityControl.setValue(cityControl.value, { emitEvent: true });
+    } catch (err) {
+      // Optionally handle error (e.g., show toast)
     }
   }
 
   fillLatLng(locationData: any) {
-    const { geoType, geoValue, name, latCtrlPath, lngCtrlPath } = locationData;
-    // Try to get latitude control
-    const latControl = this.getControlByPath(latCtrlPath);
-    // Try to get longitude control
-    const lngControl = this.getControlByPath(lngCtrlPath);
+    const { latCtrlPath, lngCtrlPath } = locationData;
+    // Use this.form for main form controls
+    const latControl = this.form?.get(latCtrlPath);
+    const lngControl = this.form?.get(lngCtrlPath);
     if (!latControl || !lngControl) {
       return;
     }
-
-    // Assuming locationData contains a location object with lat/lng
     if (locationData.location) {
       const { lat, lng } = locationData.location;
-
       if (lat && lng) {
         latControl.setValue(lat);
         lngControl.setValue(lng);
-      } else {
       }
-    } else {
     }
   }
 

@@ -884,7 +884,11 @@ export const API_MODULE_ENDPOINTS = {
     GET_DETAIL: `apiModule/details-apiModule`
 }
 export const CLIENT_API_ASSIGNMENT_ENDPOINTS = {
-    ADD: `clientApiAssignment/add-clientApiAssignment`
+    ADD: `clientApiAssignment/add-clientApiAssignment`,
+    GET_ALL: `clientApiAssignment/search-clientApiAssignment`,
+    UPDATE: `clientApiAssignment/update-clientApiAssignment`,
+    DELETE: `clientApiAssignment/delete-clientApiAssignment`,
+    GET_DETAIL: `clientApiAssignment/details-clientApiAssignment`
 }
 export const CLIENT_API_CONFIG_ENDPOINTS = {
     ADD: `clientApiConfig/add-clientApiConfig`,
