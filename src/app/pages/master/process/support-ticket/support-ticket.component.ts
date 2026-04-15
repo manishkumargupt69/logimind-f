@@ -198,7 +198,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-      const innerData = response?.data?.data;
+      const innerData = response?.data;
       this.rowData = innerData?.data || [];
       this.totalItems = innerData?.totalRecords || 0;
 
