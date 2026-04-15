@@ -82,6 +82,8 @@ export class ApiListFormComponent implements OnDestroy {
   apiOptions: Array<{ label: string; value: string; allowClientOverride: boolean }> = [];
   configApiOptions: Array<{ label: string; value: string; assignmentId: string }> = [];
   scheduleApiOptions: Array<{ label: string; value: string; assignmentId: string }> = [];
+  editingAssignmentId: string | null = null;
+  assignmentRows: any[] = [];
   assignForm = this.fb.group({
     clientId: [null as number | null, Validators.required],
     apiId: [null as string | null, Validators.required],
@@ -181,7 +183,7 @@ export class ApiListFormComponent implements OnDestroy {
       this.prefillScheduleForm(apiId);
     });
 
-    if(this.commonfunctionservice.getCurrentUserClientId() === 1000){
+    if (this.commonfunctionservice.getCurrentUserClientId() === 1000) {
       this.showAssign = true;
     }
 
@@ -297,10 +299,12 @@ export class ApiListFormComponent implements OnDestroy {
       isCustomConfigAllowed: false,
       remarks: ''
     });
+    this.prepareAssignmentRows();
     this.showAssignDialog = true;
   }
 
   openAssignFormDialog() {
+    this.editingAssignmentId = null;
     this.assignForm.reset({
       clientId: null,
       apiId: null,
@@ -334,6 +338,7 @@ export class ApiListFormComponent implements OnDestroy {
       if (this.selectedAssignmentRow?.id) {
         this.selectedAssignmentRow = this.rowData.find((row: any) => row?.id === this.selectedAssignmentRow?.id) || this.selectedAssignmentRow;
       }
+      this.prepareAssignmentRows();
     });
   }
 
@@ -377,6 +382,7 @@ export class ApiListFormComponent implements OnDestroy {
   closeAssignFormDialog() {
     this.showAssignFormDialog = false;
     this.assignSubmitting = false;
+    this.editingAssignmentId = null;
     this.assignForm.reset({
       clientId: null,
       apiId: null,
@@ -540,6 +546,27 @@ export class ApiListFormComponent implements OnDestroy {
     });
   }
 
+  prepareAssignmentRows() {
+    const apis = Array.isArray(this.selectedAssignmentRow?.apis)
+      ? this.selectedAssignmentRow.apis
+      : [];
+
+    this.assignmentRows = apis.flatMap((api: any) =>
+      (Array.isArray(api?.assignments) ? api.assignments : []).map((assignment: any) => ({
+        assignmentId: assignment?.id,
+        apiId: api?.id,
+        apiName: api?.apiName || api?.apiCode || api?.id || '-',
+        apiCode: api?.apiCode || '-',
+        clientId: assignment?.clientId ?? '-',
+        status: assignment?.status || '-',
+        isCustomConfigAllowed: !!assignment?.isCustomConfigAllowed,
+        grantedBy: assignment?.grantedBy || '-',
+        grantedAt: assignment?.grantedAt || '-',
+        remarks: assignment?.remarks || ''
+      }))
+    );
+  }
+
   submitAssignment() {
     if (this.assignForm.invalid) {
       this.assignForm.markAllAsTouched();
@@ -556,41 +583,78 @@ export class ApiListFormComponent implements OnDestroy {
     };
 
     this.assignSubmitting = true;
-    this.api_service.addClientApiAssignment(payload).subscribe({
-      next: () => {
-        this.utilityService.showSuccess('API assigned successfully.');
+
+    const request$ = this.editingAssignmentId
+      ? this.api_service.updateClientApiAssignment(this.editingAssignmentId, payload)
+      : this.api_service.addClientApiAssignment(payload);
+
+    request$.subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Assignment saved successfully.');
         this.getData(this.lastPayload);
+        if (this.selectedAssignmentRow?.id) {
+          setTimeout(() => {
+            this.selectedAssignmentRow = this.rowData.find(
+              (row: any) => row?.id === this.selectedAssignmentRow?.id
+            ) || null;
+          }, 300);
+        }
         this.closeAssignFormDialog();
       },
       error: (err) => {
         this.assignSubmitting = false;
-        this.utilityService.showError(err?.error?.message || 'Error assigning API.');
+        this.utilityService.showError(err?.error?.message || 'Error saving assignment.');
       }
     });
   }
 
-  get assignmentRows(): Array<{ 
-    apiName: string;
-    apiCode: string;
-    clientId: number | string;
-    status: string;
-    isCustomConfigAllowed: boolean;
-    grantedBy: string;
-    grantedAt: string;
-  }> {
-    const apis = Array.isArray(this.selectedAssignmentRow?.apis) ? this.selectedAssignmentRow.apis : [];
+  editAssignment(row: any) {
+    this.editingAssignmentId = row.assignmentId;
 
-    return apis.flatMap((api: any) =>
-      (Array.isArray(api?.assignments) ? api.assignments : []).map((assignment: any) => ({
-        apiName: api?.apiName || api?.apiCode || api?.id || '-',
-        apiCode: api?.apiCode || '-',
-        clientId: assignment?.clientId ?? '-',
-        status: assignment?.status || '-',
-        isCustomConfigAllowed: !!assignment?.isCustomConfigAllowed,
-        grantedBy: assignment?.grantedBy || '-',
-        grantedAt: assignment?.grantedAt || '-'
-      }))
-    );
+    this.api_service.getClientApiAssignmentDetail(row.assignmentId).subscribe({
+      next: (response) => {
+        const data = response?.data;
+        this.assignForm.patchValue({
+          clientId: data?.clientId ?? row.clientId,
+          apiId: data?.apiId ?? row.apiId,
+          status: data?.status ?? row.status,
+          isCustomConfigAllowed: data?.isCustomConfigAllowed ?? row.isCustomConfigAllowed,
+          remarks: data?.remarks ?? row.remarks
+        });
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.message || 'Error fetching assignment details.');
+      }
+    });
+
+    this.showAssignFormDialog = true;
+  }
+
+  confirmDeleteAssignment(assignmentId: string) {
+    console.log('CLICK WORKING', assignmentId);
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this assignment?',
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.api_service.deleteClientApiAssignment([assignmentId]).subscribe({
+          next: (res: any) => {
+            this.utilityService.showSuccess(res?.message || 'Assignment deleted successfully.');
+            this.getData(this.lastPayload);
+            if (this.selectedAssignmentRow?.id) {
+              setTimeout(() => {
+                this.selectedAssignmentRow = this.rowData.find(
+                  (row: any) => row?.id === this.selectedAssignmentRow?.id
+                ) || null;
+              }, 300);
+            }
+          },
+          error: (err) => {
+            this.utilityService.showError(err?.error?.message || 'Error deleting assignment.');
+          }
+        });
+      }
+    });
   }
 
   async addData() {
