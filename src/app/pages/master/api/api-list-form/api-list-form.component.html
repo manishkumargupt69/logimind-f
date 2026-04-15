@@ -75,33 +75,58 @@
 
       <div class="assignment-table-wrapper" *ngIf="assignmentRows.length; else emptyAssignments">
         <table class="assignment-table">
-          <thead>
-            <tr>
-              <th>API Name</th>
-              <th>API Code</th>
-              <th>Client ID</th>
-              <th>Status</th>
-              <th>Custom Config</th>
-              <th>Granted By</th>
-              <th>Granted At</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of assignmentRows">
-              <td>{{ row.apiName }}</td>
-              <td>{{ row.apiCode }}</td>
-              <td>{{ row.clientId }}</td>
-              <td>
-                <span class="assignment-status-badge" [class.assignment-status-badge--inactive]="row.status !== 'ACTIVE'">
-                  {{ row.status }}
-                </span>
-              </td>
-              <td>{{ row.isCustomConfigAllowed ? 'Allowed' : 'Not Allowed' }}</td>
-              <td>{{ row.grantedBy }}</td>
-              <td>{{ row.grantedAt }}</td>
-            </tr>
-          </tbody>
-        </table>
+  <thead>
+    <tr>
+      <th>API Name</th>
+      <th>API Code</th>
+      <th>Client ID</th>
+      <th>Status</th>
+      <th>Custom Config</th>
+      <th>Remarks</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of assignmentRows">
+      <td>{{ row.apiName }}</td>
+      <td>{{ row.apiCode }}</td>
+      <td>{{ row.clientId }}</td>
+      <td>
+        <span class="assignment-status-badge" [class.assignment-status-badge--inactive]="row.status !== 'ACTIVE'">
+          {{ row.status }}
+        </span>
+      </td>
+      <td>{{ row.isCustomConfigAllowed ? 'Allowed' : 'Not Allowed' }}</td>
+      <td>{{ row.remarks }}</td>
+      <td>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button
+            type="button"
+            pButton
+            icon="pi pi-pencil"
+            severity="secondary"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="Edit Assignment"
+            tooltipPosition="top"
+            (click)="editAssignment(row)">
+          </button>
+          <button
+            type="button"
+            pButton
+            icon="pi pi-trash"
+            severity="danger"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="Delete Assignment"
+            tooltipPosition="top"
+            (click)="confirmDeleteAssignment(row.assignmentId)">
+          </button>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
       </div>
 
       <ng-template #emptyAssignments>
