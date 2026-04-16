@@ -84,11 +84,15 @@
           <div class="brand-block">
             <div class="brand-copy">
               <p class="brand-kicker">
-                {{ authView === 'forgot'
+                {{ authView === 'reset'
+                  ? ('newPassword.resetPassword' | uiLabel: 'Reset Password')
+                  : authView === 'forgot'
                   ? ('forgotPassword.title' | uiLabel: 'Forgot Password')
                   : ('label.welcomeBack' | uiLabel: 'Welcome back') }}
               </p>
-              <h2 [class.forgot-mode-title]="authView === 'forgot'">{{ authView === 'forgot' ? forgotTitle : 'LOGINETRA' }}</h2>
+              <h2 [class.forgot-mode-title]="authView !== 'login'">
+                {{ authView === 'forgot' ? forgotTitle : authView === 'reset' ? resetTitle : 'LOGINETRA' }}
+              </h2>
             </div>
           </div>
 
@@ -360,6 +364,96 @@
                 <a (click)="backToLogin()" class="forgot-link">
                   <i class="pi pi-arrow-left"></i>
                   <span>{{ 'dialogs.goToLogin' | uiLabel: 'Back to Login' }}</span>
+                </a>
+              </div>
+            </div>
+          </form>
+
+          <form *ngIf="authView === 'reset'" (ngSubmit)="onResetSubmit()">
+            <div class="form-fields">
+              <p class="forgot-helper">
+                {{ resetType === 'mpin'
+                  ? ('newPassword.createNewMpin' | uiLabel: 'Choose your new MPIN!')
+                  : ('newPassword.createNewPassword' | uiLabel: 'Choose your new password!') }}
+              </p>
+
+              <div class="input-group">
+                <label class="input-label">{{ resetPlaceholderText }}</label>
+                <div class="input-wrapper input-wrapper-dark-icon">
+                  <i class="pi pi-key input-icon"></i>
+                  <input
+                    pInputText
+                    [type]="!showResetPassword ? 'password' : 'text'"
+                    class="input"
+                    [ngClass]="{'input-error': resetSubmitted && !resetPassword1}"
+                    [placeholder]="resetPlaceholderText"
+                    [(ngModel)]="resetPassword1"
+                    [ngModelOptions]="{standalone: true}"
+                    [maxlength]="resetType === 'mpin' ? 4 : 100"
+                    [pattern]="resetType === 'mpin' ? '[0-9]*' : ''"
+                    [attr.inputmode]="resetType === 'mpin' ? 'numeric' : 'text'"
+                  />
+                  <button
+                    type="button"
+                    class="toggle-password"
+                    (click)="showResetPassword = !showResetPassword"
+                    tabindex="-1">
+                    <i [class]="showResetPassword ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label">
+                  {{ resetType === 'mpin'
+                    ? ('newPassword.confirmMpin' | uiLabel: 'Confirm M-PIN')
+                    : ('newPassword.confirmPassword' | uiLabel: 'Confirm Password') }}
+                </label>
+                <div class="input-wrapper input-wrapper-dark-icon">
+                  <i class="pi pi-key input-icon"></i>
+                  <input
+                    pInputText
+                    [type]="!showResetConfirmPassword ? 'password' : 'text'"
+                    class="input"
+                    [ngClass]="{'input-error': (resetSubmitted && !resetPassword2) || resetPasswordMismatch}"
+                    [placeholder]="resetType === 'mpin' ? ('newPassword.confirmMpin' | uiLabel: 'Confirm M-PIN') : ('newPassword.confirmPassword' | uiLabel: 'Confirm Password')"
+                    [(ngModel)]="resetPassword2"
+                    [ngModelOptions]="{standalone: true}"
+                    [maxlength]="resetType === 'mpin' ? 4 : 100"
+                    [pattern]="resetType === 'mpin' ? '[0-9]*' : ''"
+                    [attr.inputmode]="resetType === 'mpin' ? 'numeric' : 'text'"
+                  />
+                  <button
+                    type="button"
+                    class="toggle-password"
+                    (click)="showResetConfirmPassword = !showResetConfirmPassword"
+                    tabindex="-1">
+                    <i [class]="showResetConfirmPassword ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
+                  </button>
+                </div>
+                <span class="error-message" *ngIf="resetPasswordMismatch">
+                  {{ resetType === 'mpin'
+                    ? ('newPassword.mpinsDoNotMatch' | uiLabel: 'MPINs do not match')
+                    : ('newPassword.passwordsDoNotMatch' | uiLabel: 'Passwords do not match') }}
+                </span>
+              </div>
+
+              <button
+                class="login-btn"
+                type="submit"
+                [disabled]="!resetPassword1 || !resetPassword2 || resetPasswordMismatch">
+                <span *ngIf="!isLoading">
+                  {{ resetType === 'mpin'
+                    ? ('newPassword.resetMpin' | uiLabel: 'Reset M-PIN')
+                    : ('newPassword.resetPassword' | uiLabel: 'Reset Password') }}
+                </span>
+                <i *ngIf="isLoading" class="pi pi-spinner pi-spin"></i>
+              </button>
+
+              <div class="form-actions form-actions-center">
+                <a (click)="backFromResetView()" class="forgot-link">
+                  <i class="pi pi-arrow-left"></i>
+                  <span>{{ resetBackText }}</span>
                 </a>
               </div>
             </div>
