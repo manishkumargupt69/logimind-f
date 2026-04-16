@@ -3,7 +3,7 @@
     <div class="grid grid-cols-12 gap-4">
       <div class="form-field col-span-12 md:col-span-3">
         <label for="userType" class="form-label">
-          {{ 'label.userType' | uiLabel: 'User Type' }} <span class="text-red-500">*</span>
+          {{ 'label.userType' | uiLabel: 'User Type' }}
         </label>
         <p-dropdown id="userType" formControlName="userType" [options]="userTypeOptions" optionLabel="label"
           optionValue="value" [appendTo]="'body'"
