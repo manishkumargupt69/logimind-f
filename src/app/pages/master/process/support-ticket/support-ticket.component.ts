@@ -217,6 +217,12 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     });
   }
 
+  openDashboard(): void {
+    this.router.navigate(['/master/process/support-ticket/dashboard'], {
+      queryParams: { moduleName: this.moduleName, componentName: this.componentName }
+    });
+  }
+
   editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');

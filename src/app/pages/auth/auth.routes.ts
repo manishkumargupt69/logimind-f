@@ -42,12 +42,12 @@ export default [
     },
     { 
         path: 'newpassword', 
-        loadComponent: () => import('./newpassword/newpassword.component').then((c) => c.NewPassword), 
+        loadComponent: () => import('./login/login.component').then((c) => c.Login), 
         canActivate: [OtpFlowGuard] 
     },
     { 
         path: 'reset-password', 
-        loadComponent: () => import('./newpassword/newpassword.component').then((c) => c.NewPassword), 
+        loadComponent: () => import('./login/login.component').then((c) => c.Login), 
         canActivate: [AuthGuard] 
     },
     { 
