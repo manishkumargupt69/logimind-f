@@ -1536,487 +1536,6 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'user') {
-      return [
-        {
-          group: 'group.basicInformation',
-          fields: [
-            {
-              name: 'userType',
-              label: 'label.userType',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a user type'
-                }
-              },
-              placeholder: 'Select a User Type',
-              options: [
-                { label: 'Vendor', value: 'VENDOR' },
-                { label: 'Customer', value: 'CUSTOMER' },
-                { label: 'Employee', value: 'EMPLOYEE' },
-                { label: 'Driver', value: 'DRIVER' }
-              ],
-            },
-            {
-              name: 'employeeId',
-              label: 'label.employee',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                }
-              },
-              placeholder: 'Select Employee',
-              showWhen: { field: 'userType', value: 'EMPLOYEE' },
-              options: {
-                type: 'dynamic',
-                endpoint: 'employee/search-employee',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'vendorId',
-              label: 'label.vendor',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                }
-              },
-              placeholder: 'Select Vendor',
-              showWhen: { field: 'userType', value: 'VENDOR' },
-              options: {
-                type: 'dynamic',
-                endpoint: 'vendor/search-vendor',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'driverId',
-              label: 'label.driver',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                }
-              },
-              placeholder: 'Select Driver',
-              showWhen: { field: 'userType', value: 'DRIVER' },
-              options: {
-                type: 'dynamic',
-                endpoint: 'driverMaster/search-driverMaster',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'customerId',
-              label: 'label.customer',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                }
-              },
-              placeholder: 'Select Customer',
-              showWhen: { field: 'userType', value: 'CUSTOMER' },
-              options: {
-                type: 'dynamic',
-                endpoint: 'customer/search-customer',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              }
-            },
-            {
-              name: 'name',
-              label: 'label.name',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  required: 'User name is required',
-                  pattern: 'Name can only contain letters and spaces'
-                }
-              },
-              transformType: 'capitalize',
-              placeholder: 'Name'
-            },
-            {
-              name: 'mobile',
-              label: 'label.mobile',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
-                },
-                errorMessages: {
-                  required: 'Mobile number is required',
-                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                  minlength: 'Mobile number must be exactly 10 digits',
-                  maxlength: 'Mobile number must be exactly 10 digits'
-                }
-              },
-              placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
-            },
-            {
-              name: 'email',
-              label: 'label.email',
-              colClass: 'col-span-3',
-              config: {
-                type: 'email',
-                editable: true,
-                validations: {
-                  required: true,
-                  email: true,
-                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
-
-                },
-                errorMessages: {
-                  required: 'Email address is required',
-                  email: 'Please enter a valid email address',
-                  pattern: 'Please enter a valid email address format'
-                }
-              },
-              placeholder: 'e.g. user@example.com',
-            },
-            {
-              name: 'userId',
-              label: 'label.user',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                hideInAddMode: true,
-                editable: false,
-                validations: {
-                  required: false,
-                }
-              },
-              transformType: 'alphanumeric',
-              specialCase: '- ',
-              placeholder: 'e.g. user123',
-            },
-            {
-              name: 'dob',
-              label: 'label.dob',
-              colClass: 'col-span-3',
-              config: {
-                type: 'date',
-                editable: true,
-                minDate: new Date('1900-01-01'),
-                maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18)),
-                validations: {
-                  maxDate: new Date(new Date().setFullYear(new Date().getFullYear() - 18))
-                },
-                errorMessages: {
-                  maxDate: 'You must be at least 18 years old'
-                }
-              },
-              placeholder: 'Age must be at least 18 years',
-            },
-            {
-              name: 'pwdHash',
-              label: 'label.password',
-              colClass: 'col-span-3',
-              config: {
-                type: 'password',
-                editable: true,
-                hideInEditMode: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Password is required'
-                }
-              },
-              placeholder: 'Password',
-            },
-            {
-              name: 'departmentId',
-              label: 'label.department',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Please select a department' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'department/search-department',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-              },
-              placeholder: 'Select Department'
-            },
-            {
-              name: 'stateId',
-              label: 'label.stateName',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a state'
-                }
-              },
-              placeholder: 'Select a State',
-              options: {
-                type: 'dynamic',
-                endpoint: 'state/search-state',
-                optionLabel: 'nameCode',
-                optionValue: 'id',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
-              name: 'cityId',
-              label: 'label.cityName',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select a city'
-                }
-              },
-              placeholder: 'Select a city',
-              options: {
-                type: 'dependent',
-                endpoint: 'city/search-city',
-                params: {},
-                optionLabel: 'name',
-                optionValue: 'id',
-                parentField: 'stateId',
-                payload: {
-                  sortBy: 'name',
-                  sortOrder: 'asc'
-                }
-              }
-            },
-            {
-              name: 'postalCodeId',
-              label: 'label.postalCode',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Please select postal code'
-                }
-              },
-              placeholder: 'Select postal Code',
-              options: {
-                type: 'dependent',
-                endpoint: 'postalCode/search-postalCode',
-                parentField: 'cityId',
-                payload: {
-                  include: { area: { orderBy: { code: 'asc' } } }
-                },
-                optionLabel: 'code',
-                optionValue: 'id',
-                responseTransform: (response: any) => {
-                  const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                  return areas
-                }
-              }
-            },
-
-
-            {
-              name: 'userVendor',
-              label: 'label.vendor',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                mappingIdKey: 'vendorId',
-                editable: true,
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'vendor/search-vendor',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Vendor'
-            },
-
-            {
-              name: 'userCustomer',
-              label: 'label.customer',
-              colClass: 'col-span-3',
-              config: {
-                type: 'multi-select',
-                mappingIdKey: 'customerId',
-                editable: true,
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'customer/search-customer',
-                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Customers'
-            },
-
-
-            {
-              name: 'userCompany',
-              label: 'label.companyDetails',
-              colClass: 'col-span-12',
-              config: {
-                type: 'tabular',
-                editable: true,
-                validations: {
-                  required: false
-                },
-                errorMessages: {
-                  required: 'At least one packing material is required'
-                },
-                tabular: {
-                  columns: [
-                    {
-                      name: 'companyId',
-                      label: 'label.company',
-                      colClass: 'col-span-3',
-                      type: 'select',
-                      config: {
-                        editable: true,
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Company is required'
-                        }
-                      },
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'company/search-company',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                        optionLabel: 'nameCode',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'Select company'
-                    },
-                    {
-                      name: 'userBranch',
-                      label: 'label.branches',
-                      colClass: 'col-span-3',
-                      type: 'multi-select',
-                      config: {
-                        mappingIdKey: 'branchId',
-                        editable: true,
-                        validations: {
-                          required: false
-                        }
-                      },
-                      options: {
-                        type: 'dependent',
-                        parentField: 'companyId',
-                        endpoint: 'location/search-location',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                        optionLabel: 'nameCode',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'Select branches'
-                    },
-                    {
-                      name: 'userRole',
-                      label: 'label.roles',
-                      colClass: 'col-span-3',
-                      type: 'multi-select',
-                      config: {
-                        mappingIdKey: 'roleId',
-                        editable: true,
-                        validations: {
-                          required: false
-                        }
-                      },
-                      options: {
-                        type: 'dependent',
-                        parentField: 'companyId',
-                        endpoint: 'role/search-role',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                        optionLabel: 'nameCode',
-                        optionValue: 'id'
-                      },
-                      placeholder: 'Select roles'
-                    },
-                  ],
-                  defaultData: [],
-                  allowAdd: true,
-                  allowEdit: true,
-                  allowDelete: true,
-                  allowView: true,
-                  maxRows: 20,
-                  minRows: 0
-                }
-              }
-            },
-          ]
-        }
-      ]
-    }
     if (master === 'company') {
       return [
         {
@@ -5922,6 +5441,18 @@ export class MasterFieldConfigService {
         {
           group: 'group.basicInformation',
           fields: [
+            {
+              name: 'branchCode',
+              label: 'label.code',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+              },
+              transformType: 'uppercase',
+              placeholder: 'e.g. TRACKING_API',
+              specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+            },
             {
               name: 'branchName',
               label: 'label.name',
@@ -17649,6 +17180,58 @@ export class MasterFieldConfigService {
               specialCase: ':/.-'
             },
             {
+              name: 'supportHeadId',
+              label: 'label.supportHead',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a Support Head'
+                }
+              },
+              placeholder: 'Select a Support Head',
+              options: {
+                type: 'dynamic',
+                endpoint: 'employee/search-employee',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
+              name: 'developmentHeadId',
+              label: 'label.developmentHead',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Please select a HOD'
+                }
+              },
+              placeholder: 'Select a HOD',
+              options: {
+                type: 'dynamic',
+                endpoint: 'employee/search-employee',
+                optionLabel: 'nameCode',
+                optionValue: 'id',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                }
+              }
+            },
+            {
               name: 'technologyFrontEnd',
               label: 'label.frontendTechnology',
               colClass: 'col-span-3',
@@ -18512,10 +18095,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Sub process is required',
+                  required: false,
                 }
               },
               options: {

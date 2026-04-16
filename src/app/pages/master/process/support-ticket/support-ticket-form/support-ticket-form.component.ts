@@ -188,7 +188,7 @@ export class SupportTicketFormComponent implements OnInit {
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
       remarks: [''],
-      problemTypeId: ['']
+      problemTypeId: ['', Validators.required]
     });
   }
 
@@ -305,7 +305,7 @@ export class SupportTicketFormComponent implements OnInit {
 
     // Use detailSupportTicket API from service
     this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
-      const ticketData = res?.data?.data;
+      const ticketData = res?.data;
       this.ticketDetails = ticketData;
 
       // Extract view-only information
@@ -493,29 +493,40 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
-  parseHistoryChanges(changes: string): any {
+  parseHistoryChanges(changes: any): any {
     try {
-      return JSON.parse(changes);
+      if (typeof changes === 'string') {
+        return JSON.parse(changes);
+      }
+      return changes || {};
     } catch (e) {
       return { action: changes };
     }
   }
 
-  openHistoryDialog(changes: string): void {
+  openHistoryDialog(changes: any): void {
     const parsedChanges = this.parseHistoryChanges(changes);
     this.selectedHistoryChanges = [];
 
-    // Convert changes object to array format for table display
     Object.keys(parsedChanges).forEach(key => {
-      if (key !== 'action' && key !== 'ticketNumber') {
-        const change = parsedChanges[key];
-        if (typeof change === 'object' && change.from !== undefined && change.to !== undefined) {
+      if (key === 'action' || key === 'ticketNumber') return;
+
+      const change = parsedChanges[key];
+
+      if (typeof change === 'object' && change !== null) {
+        if (change.from !== undefined || change.to !== undefined) {
           this.selectedHistoryChanges.push({
             field: this.formatFieldName(key),
-            from: change.from || 'N/A',
-            to: change.to || 'N/A'
+            from: change.from ?? 'N/A',
+            to: change.to ?? 'N/A'
           });
         }
+      } else {
+        this.selectedHistoryChanges.push({
+          field: this.formatFieldName(key),
+          from: 'N/A',
+          to: change ?? 'N/A'
+        });
       }
     });
 
@@ -536,17 +547,37 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   loadProblemTypeOptions(): void {
+    const processId = this.editForm.get('processId')?.value;
+    const subProcessId = this.editForm.get('subProcessId')?.value;
+    const departmentId = this.editForm.get('departmentId')?.value;
+
     this.processService.getProblemType({
       filters: {
-        processId: this.editForm.get('processId')?.value,
-        subProcessId: this.editForm.get('subProcessId')?.value,
-        departmentId: this.editForm.get('departmentId')?.value
+        processId,
+        subProcessId,
+        departmentId
       }
     }).subscribe((res: any) => {
-      this.problemOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.name,
-        value: item.id
-      }));
+      const data = res?.data?.data || [];
+      if (data.length > 0) {
+        this.problemOptions = data.map((item: any) => ({
+          label: item.name,
+          value: item.id
+        }));
+      } else {
+        this.processService.getProblemType({
+          filters: {
+            processId,
+            departmentId
+          }
+        }).subscribe((fallbackRes: any) => {
+          const fallbackData = fallbackRes?.data?.data || [];
+          this.problemOptions = fallbackData.map((item: any) => ({
+            label: item.name,
+            value: item.id
+          }));
+        });
+      }
     });
   }
 
