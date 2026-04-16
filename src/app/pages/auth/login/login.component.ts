@@ -37,17 +37,23 @@ export class Login implements OnInit, OnDestroy {
   mpinForm!: FormGroup;
 
   // UI States
-  authView: 'login' | 'forgot' = 'login';
+  authView: 'login' | 'forgot' | 'reset' = 'login';
   loginMethod: 'password' | 'otp' | 'mpin' = 'password';
   forgotType: 'password' | 'mpin' = 'password';
+  resetType: 'password' | 'mpin' = 'password';
   show = false;
   showMpin = false;
+  showResetPassword = false;
+  showResetConfirmPassword = false;
   submitted = false;
   otpSubmitted = false;
   mpinSubmitted = false;
   forgotSubmitted = false;
+  resetSubmitted = false;
   isLoading = false;
   year = new Date().getFullYear();
+  resetPassword1 = '';
+  resetPassword2 = '';
 
   // OTP specific
   otpSent = false;
@@ -117,6 +123,32 @@ export class Login implements OnInit, OnDestroy {
       : this.uiLabel.transform('forgotPassword.title', 'Forgot Password');
   }
 
+  get resetTitle() {
+    return this.resetType === 'mpin'
+      ? this.uiLabel.transform('newPassword.createNewMpin', 'Choose your new MPIN!')
+      : this.uiLabel.transform('newPassword.createNewPassword', 'Choose your new password!');
+  }
+
+  get resetPlaceholderText() {
+    return this.resetType === 'mpin'
+      ? this.uiLabel.transform('label.mpin4Digits', 'MPIN (4 digits)')
+      : this.uiLabel.transform('newPassword.newPassword', 'Password');
+  }
+
+  get resetPasswordMismatch(): boolean {
+    return !!this.resetPassword1 && !!this.resetPassword2 && this.resetPassword1 !== this.resetPassword2;
+  }
+
+  get resetBackLink() {
+    return this.router.url.includes('/auth/reset-password') ? '/dashboards' : '/auth/login';
+  }
+
+  get resetBackText() {
+    return this.router.url.includes('/auth/reset-password')
+      ? this.uiLabel.transform('dialogs.backToDashboard', 'Back to Dashboard')
+      : this.uiLabel.transform('dialogs.goToLogin', 'Back to Login');
+  }
+
   switchLoginMethod(method: 'password' | 'otp' | 'mpin') {
     this.authView = 'login';
     this.loginMethod = method;
@@ -128,9 +160,14 @@ export class Login implements OnInit, OnDestroy {
     this.otpSubmitted = false;
     this.mpinSubmitted = false;
     this.forgotSubmitted = false;
+    this.resetSubmitted = false;
     this.isLoading = false;
     this.otpSent = false;
     this.otpTimer = 0;
+    this.showResetPassword = false;
+    this.showResetConfirmPassword = false;
+    this.resetPassword1 = '';
+    this.resetPassword2 = '';
     this.loginForm.reset();
     this.otpForm.reset();
     this.mpinForm.reset();
@@ -149,11 +186,21 @@ export class Login implements OnInit, OnDestroy {
   backToLogin() {
     this.authView = 'login';
     this.forgotType = 'password';
+    this.resetType = 'password';
     this.resetForms();
 
-    if (this.router.url.includes('/auth/forgotpassword')) {
+    if (this.router.url.includes('/auth/forgotpassword') || this.router.url.includes('/auth/newpassword')) {
       this.router.navigate(['/auth/login']);
     }
+  }
+
+  backFromResetView() {
+    if (this.router.url.includes('/auth/reset-password')) {
+      this.router.navigate(['/dashboards']);
+      return;
+    }
+
+    this.backToLogin();
   }
 
   onFocusEvent(inputFieldId: string) {
@@ -449,6 +496,82 @@ export class Login implements OnInit, OnDestroy {
       const nav = history.state;
       this.authView = 'forgot';
       this.forgotType = nav?.source === 'mpin' ? 'mpin' : 'password';
+      return;
+    }
+
+    if (this.router.url.includes('/auth/newpassword') || this.router.url.includes('/auth/reset-password')) {
+      const nav = history.state;
+      this.authView = 'reset';
+      this.resetType = nav?.source === 'mpin' ? 'mpin' : 'password';
+    }
+  }
+
+  onResetSubmit() {
+    this.resetSubmitted = true;
+
+    if (!this.resetPassword1 || !this.resetPassword2 || this.resetPasswordMismatch) {
+      return;
+    }
+
+    if (this.resetType === 'mpin' && (this.resetPassword1.length !== 4 || !/^\d{4}$/.test(this.resetPassword1))) {
+      alert(this.uiLabel.transform('errorMessages.mpinMustBe4Digits', 'MPIN must be exactly 4 digits'));
+      return;
+    }
+
+    let mobile = this.authService.getMobileNumber();
+
+    if (!mobile) {
+      const loginData: any = JSON.parse(localStorage.getItem('loginInfo')!);
+      if (loginData) {
+        try {
+          mobile = loginData?.userData?.mobile;
+        } catch (e) {
+        }
+      }
+    }
+
+    if (!mobile) {
+      return;
+    }
+
+    this.isLoading = true;
+
+    if (this.resetType === 'mpin') {
+      const payload = {
+        mobile,
+        mpin: this.resetPassword1
+      };
+
+      this.authService.resetMpin(payload).subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.authService.removeToken();
+          this.router.navigate(['auth/login']);
+        },
+        error: (err) => {
+          this.isLoading = false;
+          alert(this.uiLabel.transform('errorMessages.failedToResetMpin', 'Failed to reset MPIN') + ': ' + (err?.error?.message || err.message));
+        }
+      });
+    } else {
+      const ciphertext = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
+      const payload = {
+        mobile,
+        password: ciphertext?.password,
+        iv: ciphertext.ivBase64
+      };
+
+      this.authService.resetPassword(payload).subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.authService.removeToken();
+          this.router.navigate(['auth/login']);
+        },
+        error: (err) => {
+          this.isLoading = false;
+          alert(this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') + ': ' + (err?.error?.message || err.message));
+        }
+      });
     }
   }
 

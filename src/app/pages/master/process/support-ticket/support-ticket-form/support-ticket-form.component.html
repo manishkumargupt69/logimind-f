@@ -102,7 +102,7 @@
 
       <!-- Problem Type (NEW - for auto-fill only, not sent in payload) -->
       <div class="form-field col-span-3">
-        <label for="problemTypeId" class="form-label">Problem Type</label>
+        <label for="problemTypeId" class="form-label">Problem Type <span style="color: black">*</span></label>
         <p-dropdown formControlName="problemTypeId" [options]="problemOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Problem Type" class="form-dropdown col-span-3"
           (onFilter)="onProblemTypeDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>

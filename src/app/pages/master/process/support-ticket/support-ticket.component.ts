@@ -169,6 +169,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         status: { select: { codeValue: true } },
         appEnvironment: { select: { codeValue: true } },
         department: { select: { nameCode: true } },
+        problemType: { select: { name: true } },
         history: {
           include: {
             changedByUser: { select: { nameCode: true } }
@@ -214,6 +215,12 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   addData() {
     this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
       queryParams: { mode: 'add', returnUrl: this.router.url }
+    });
+  }
+
+  openDashboard(): void {
+    this.router.navigate(['/master/process/support-ticket/dashboard'], {
+      queryParams: { moduleName: this.moduleName, componentName: this.componentName }
     });
   }
 
