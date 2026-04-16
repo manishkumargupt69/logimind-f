@@ -493,29 +493,40 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
-  parseHistoryChanges(changes: string): any {
+  parseHistoryChanges(changes: any): any {
     try {
-      return JSON.parse(changes);
+      if (typeof changes === 'string') {
+        return JSON.parse(changes);
+      }
+      return changes || {};
     } catch (e) {
       return { action: changes };
     }
   }
 
-  openHistoryDialog(changes: string): void {
+  openHistoryDialog(changes: any): void {
     const parsedChanges = this.parseHistoryChanges(changes);
     this.selectedHistoryChanges = [];
 
-    // Convert changes object to array format for table display
     Object.keys(parsedChanges).forEach(key => {
-      if (key !== 'action' && key !== 'ticketNumber') {
-        const change = parsedChanges[key];
-        if (typeof change === 'object' && change.from !== undefined && change.to !== undefined) {
+      if (key === 'action' || key === 'ticketNumber') return;
+
+      const change = parsedChanges[key];
+
+      if (typeof change === 'object' && change !== null) {
+        if (change.from !== undefined || change.to !== undefined) {
           this.selectedHistoryChanges.push({
             field: this.formatFieldName(key),
-            from: change.from || 'N/A',
-            to: change.to || 'N/A'
+            from: change.from ?? 'N/A',
+            to: change.to ?? 'N/A'
           });
         }
+      } else {
+        this.selectedHistoryChanges.push({
+          field: this.formatFieldName(key),
+          from: 'N/A',
+          to: change ?? 'N/A'
+        });
       }
     });
 
