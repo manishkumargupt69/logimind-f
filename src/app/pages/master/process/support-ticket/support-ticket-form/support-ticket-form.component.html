@@ -204,7 +204,6 @@
           <th class="px-4 py-3 text-left text-sm border-b">Updated By</th>
           <th class="px-4 py-3 text-left text-sm border-b">Updated At</th>
           <th class="px-4 py-3 text-left text-sm border-b">Changes</th>
-          <th class="px-4 py-3 text-left text-sm border-b">Remarks</th>
           <th class="px-4 py-3 text-left text-sm border-b">Status</th>
           <th class="px-4 py-3 text-left text-sm border-b">Assigned To</th>
         </tr>
@@ -222,9 +221,6 @@
             <button pButton type="button" label="View Changes" icon="pi pi-eye" class="p-button-"
               (click)="openHistoryDialog(historyItem.changes)">
             </button>
-          </td>
-          <td class="px-4 py-3 text-sm text-gray-900 border-b">
-            {{ historyItem.remarks }}
           </td>
           <td class="px-4 py-3 text-sm text-gray-900 border-b">
             {{ historyItem.status }}
