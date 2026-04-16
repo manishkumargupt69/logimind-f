@@ -188,7 +188,7 @@ export class SupportTicketFormComponent implements OnInit {
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
       remarks: [''],
-      problemTypeId: ['']
+      problemTypeId: ['', Validators.required]
     });
   }
 
@@ -536,17 +536,37 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   loadProblemTypeOptions(): void {
+    const processId = this.editForm.get('processId')?.value;
+    const subProcessId = this.editForm.get('subProcessId')?.value;
+    const departmentId = this.editForm.get('departmentId')?.value;
+
     this.processService.getProblemType({
       filters: {
-        processId: this.editForm.get('processId')?.value,
-        subProcessId: this.editForm.get('subProcessId')?.value,
-        departmentId: this.editForm.get('departmentId')?.value
+        processId,
+        subProcessId,
+        departmentId
       }
     }).subscribe((res: any) => {
-      this.problemOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.name,
-        value: item.id
-      }));
+      const data = res?.data?.data || [];
+      if (data.length > 0) {
+        this.problemOptions = data.map((item: any) => ({
+          label: item.name,
+          value: item.id
+        }));
+      } else {
+        this.processService.getProblemType({
+          filters: {
+            processId,
+            departmentId
+          }
+        }).subscribe((fallbackRes: any) => {
+          const fallbackData = fallbackRes?.data?.data || [];
+          this.problemOptions = fallbackData.map((item: any) => ({
+            label: item.name,
+            value: item.id
+          }));
+        });
+      }
     });
   }
 
