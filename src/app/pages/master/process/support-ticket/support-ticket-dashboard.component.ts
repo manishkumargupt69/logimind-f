@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -46,6 +46,7 @@ interface SelectOption {
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     CardModule,
     ButtonModule,
@@ -84,8 +85,8 @@ export class SupportTicketDashboardComponent implements OnInit {
   };
 
   readonly scopeOptions = [
-    { label: 'Self', value: 'SELF' },
-    { label: 'Team', value: 'TEAM' }
+    { label: 'Self', value: 'SELF', icon: 'pi pi-user' },
+    { label: 'Team', value: 'TEAM', icon: 'pi pi-users' }
   ];
 
   readonly filterForm = this.fb.group({

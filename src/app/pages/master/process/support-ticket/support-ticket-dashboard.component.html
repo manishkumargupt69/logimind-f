@@ -1,12 +1,14 @@
 <div class="support-ticket-dashboard">
-  <form [formGroup]="filterForm" class="filter-card card">
+  <form [formGroup]="filterForm" class="filter-card">
     <div class="filter-topline">
       <div class="filter-topline-left">
         <p-selectButton
+          class="scope-toggle"
           formControlName="scope"
           [options]="scopeOptions"
           optionLabel="label"
           optionValue="value"
+          dataKey="value"
           (onChange)="onScopeChange()">
         </p-selectButton>
 
