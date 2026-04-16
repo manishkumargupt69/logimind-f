@@ -1,4 +1,84 @@
 <div class="support-ticket-dashboard">
+  <form [formGroup]="filterForm" class="filter-card">
+    <div class="filter-topline">
+      <div class="filter-topline-left">
+        <p-selectButton
+          class="scope-toggle"
+          formControlName="scope"
+          [options]="scopeOptions"
+          optionLabel="label"
+          optionValue="value"
+          dataKey="value"
+          (onChange)="onScopeChange()">
+        </p-selectButton>
+
+        <button
+          pButton
+          type="button"
+          class="p-button-sm p-button-text p-button-rounded filter-toggle"
+          [icon]="showFilters ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+          [text]="true"
+          [pTooltip]="showFilters ? 'Hide filters' : 'Show filters'"
+          tooltipPosition="top"
+          (click)="toggleFilters()">
+        </button>
+      </div>
+
+      <div class="filter-actions">
+        <button pButton type="button" icon="pi pi-filter" label="Apply" class="p-button-sm" (click)="applyFilters()"></button>
+        <button pButton type="button" icon="pi pi-refresh" label="Reset" class="p-button-sm p-button-outlined" (click)="resetFilters()"></button>
+        <button pButton type="button" icon="pi pi-list" class="p-button-sm p-button-text" pTooltip="Return to ticket list" (click)="openTicketList()"></button>
+      </div>
+    </div>
+
+    <div class="filter-grid" *ngIf="showFilters">
+      <div class="filter-field">
+        <label>Application</label>
+        <p-dropdown formControlName="applicationId" [options]="applicationOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onApplicationDropdownTypeahead($event)"></p-dropdown>
+      </div>
+
+      <div class="filter-field">
+        <label>Department</label>
+        <p-dropdown formControlName="departmentId" [options]="departmentOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onDepartmentDropdownTypeahead($event)"></p-dropdown>
+      </div>
+
+      <div class="filter-field">
+        <label>Process</label>
+        <p-dropdown formControlName="processId" [options]="processOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onProcessDropdownTypeahead($event)"></p-dropdown>
+      </div>
+
+      <div class="filter-field">
+        <label>Sub Process</label>
+        <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onSubProcessDropdownTypeahead($event)"></p-dropdown>
+      </div>
+
+      <div class="filter-field">
+        <label>Assigned To</label>
+        <p-dropdown formControlName="assignedToId" [options]="userOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onUserDropdownTypeahead($event)"></p-dropdown>
+      </div>
+
+      <div class="filter-field">
+        <label>Status</label>
+        <p-multiSelect formControlName="statusIds" [options]="statusOptions" optionLabel="label" optionValue="value" placeholder="Select" display="chip" [filter]="true" appendTo="body" (onFilter)="onStatusDropdownTypeahead($event)"></p-multiSelect>
+      </div>
+
+      <div class="filter-field">
+        <label>Priority</label>
+        <p-multiSelect formControlName="priorityIds" [options]="priorityOptions" optionLabel="label" optionValue="value" placeholder="Select" display="chip" [filter]="true" appendTo="body" (onFilter)="onPriorityDropdownTypeahead($event)"></p-multiSelect>
+      </div>
+
+      <div class="filter-field">
+        <label>Date From</label>
+        <p-datePicker formControlName="dateFrom" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="DD/MM/YYYY"></p-datePicker>
+      </div>
+
+      <div class="filter-field">
+        <label>Date To</label>
+        <p-datePicker formControlName="dateTo" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="DD/MM/YYYY"></p-datePicker>
+      </div>
+    </div>
+  </form>
+
   <ng-container *ngIf="isLoading; else dashboardContent">
     <div class="metric-grid">
       <div class="metric-card card" *ngFor="let item of [1, 2, 3, 4]">
@@ -27,14 +107,12 @@
     </div>
 
     <div class="content-grid" *ngIf="dashboardData as data">
-
-      <!-- Row 1: Overview | Priority Mix | Aging Buckets -->
       <div class="card panel-card overview-panel">
         <div class="panel-header">
           <div>
             <h3>Status Overview</h3>
           </div>
-          <span class="panel-caption">{{ data.generatedAt | date: 'dd MMM yyyy, hh:mm a' }}</span>
+          <span class="panel-caption">{{ data.generatedAt }}</span>
         </div>
 
         <div class="overview-layout">
@@ -48,7 +126,7 @@
                 <span class="status-name">{{ item.label }}</span>
                 <strong>{{ item.count }}</strong>
               </div>
-              <span class="status-share">{{ ((item.count / data.summary.total) * 100) | number: '1.0-0' }}%</span>
+              <span class="status-share">{{ ((item.count / (data.summary.total || 1)) * 100) | number: '1.0-0' }}%</span>
             </div>
 
             <div class="sla-strip">
@@ -94,7 +172,7 @@
               <span>{{ bucket.label }}</span>
               <strong>{{ bucket.count }}</strong>
             </div>
-            <p-progressBar [value]="(bucket.count / data.summary.total) * 100" [showValue]="false"></p-progressBar>
+            <p-progressBar [value]="(bucket.count / (data.summary.total || 1)) * 100" [showValue]="false"></p-progressBar>
           </div>
         </div>
       </div>
@@ -159,6 +237,7 @@
             <tr>
               <th>Ticket</th>
               <th>Summary</th>
+              <th>Module</th>
               <th>Priority</th>
               <th>Status</th>
               <th>Assignee</th>
@@ -169,6 +248,7 @@
             <tr>
               <td class="ticket-code">{{ ticket.ticketNumber }}</td>
               <td class="ticket-summary">{{ ticket.summary }}</td>
+              <td>{{ ticket.module }}</td>
               <td><p-tag [value]="ticket.priority" [severity]="getPrioritySeverity(ticket.priority)"></p-tag></td>
               <td><p-tag [value]="ticket.status" [severity]="getStatusSeverity(ticket.status)"></p-tag></td>
               <td>{{ ticket.assignee }}</td>
@@ -177,7 +257,6 @@
           </ng-template>
         </p-table>
       </div>
-
     </div>
   </ng-template>
 </div>
