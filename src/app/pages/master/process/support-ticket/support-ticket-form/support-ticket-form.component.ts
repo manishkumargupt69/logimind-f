@@ -305,7 +305,7 @@ export class SupportTicketFormComponent implements OnInit {
 
     // Use detailSupportTicket API from service
     this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
-      const ticketData = res?.data?.data;
+      const ticketData = res?.data;
       this.ticketDetails = ticketData;
 
       // Extract view-only information
