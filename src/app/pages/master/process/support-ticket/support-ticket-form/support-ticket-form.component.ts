@@ -289,7 +289,7 @@ export class SupportTicketFormComponent implements OnInit {
         attachments: true,
         priority: { select: { codeValue: true } },
         severity: { select: { codeValue: true } },
-        statusQuick: { select: { codeValue: true } },
+        // statusQuick: { select: { codeValue: true } },
         assignedTo: { select: { nameCode: true } },
         process: { select: { nameCode: true } },
         subProcess: { select: { nameCode: true } },
@@ -305,13 +305,13 @@ export class SupportTicketFormComponent implements OnInit {
 
     // Use detailSupportTicket API from service
     this.processService.detailSupportTicket(id, apiPayload).subscribe((res: any) => {
-      const ticketData = res?.data;
+      const ticketData = res?.data?.data;
       this.ticketDetails = ticketData;
 
       // Extract view-only information
       this.ticketNumber = ticketData?.ticketNumber || '';
-      this.assignedToName = ticketData?.assignedTo?.nameCode || 'Not Assigned';
-      this.statusName = ticketData?.statusQuick?.codeValue || 'No Status';
+      this.assignedToName = ticketData?.assignedTo?.nameCode || '';
+      this.statusName = ticketData?.status?.codeValue || '';
       this.ticketHistory = ticketData?.history?.sort((a: any, b: any) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime()) || [];
 
       this.patchFormWithInitialValue(ticketData);
