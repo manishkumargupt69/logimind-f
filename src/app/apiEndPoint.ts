@@ -834,6 +834,7 @@ export const ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS = {
 export const SUPPORT_TICKET_ENDPOINTS = {
     ADD: `ticket/add-ticket`,
     GET_ALL: `ticket/search-ticket`,
+    DASHBOARD: `ticket/dashboard-ticket`,
     UPDATE: `ticket/update-ticket`,
     DELETE: `ticket/delete-ticket`,
     GET_DETAIL: `ticket/details-ticket`
