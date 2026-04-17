@@ -119,23 +119,24 @@ export class ApiLogsDashboardComponent implements OnInit {
     }
 
     private resolveUserMode(): void {
-        const userData = this.authService.getUserData();
-        const clientId = Number(
-            userData?.clientId ??
-                userData?.tenantId ??
-                userData?.vendorId ??
-                userData?.companyId ??
-                localStorage.getItem('selectCompanyId') ??
-                1000
-        );
+    const userData = this.authService.getUserData();
 
-        this.currentClientId = Number.isNaN(clientId) ? 1000 : clientId;
-        this.isSuperAdmin = this.currentClientId === 1000;
+    // ✅ FIX: use role instead of hardcoded clientId
+    const role = userData?.role || userData?.userRole;
 
-        if (!this.isSuperAdmin) {
-            this.filterForm.patchValue({ clientId: this.currentClientId });
-        }
+    this.isSuperAdmin = role === 'SUPERADMIN';
+
+    const clientId = Number(
+        userData?.clientId ??
+        localStorage.getItem('selectCompanyId')
+    );
+
+    this.currentClientId = Number.isNaN(clientId) ? null : clientId;
+
+    if (!this.isSuperAdmin && this.currentClientId) {
+        this.filterForm.patchValue({ clientId: this.currentClientId });
     }
+}
 
     private loadFilterOptions(): void {
         forkJoin({
@@ -156,14 +157,16 @@ export class ApiLogsDashboardComponent implements OnInit {
 
     private buildPayload(): ApiLogFilterPayload {
         const raw = this.filterForm.getRawValue();
+        const clientId = raw.clientId ?? (!this.isSuperAdmin ? this.currentClientId : null);
         const payload: ApiLogFilterPayload = {
-            fromDate: this.formatDate(raw.fromDate ?? this.getDefaultFromDate()),
-            toDate: this.formatDate(raw.toDate ?? new Date())
+            mode: this.isSuperAdmin ? 'GLOBAL' : 'CLIENT',
+            fromDate: this.formatDate(raw.fromDate ?? this.getDefaultFromDate(), false),
+            toDate: this.formatDate(raw.toDate ?? new Date(), true)
         };
 
         if (raw.apiId) payload.apiId = raw.apiId;
         if (raw.statusCode) payload.statusCode = raw.statusCode;
-        if (raw.clientId) payload.clientId = raw.clientId;
+        if (clientId) payload.clientId = clientId;
 
         return payload;
     }
@@ -221,10 +224,13 @@ export class ApiLogsDashboardComponent implements OnInit {
         return date;
     }
 
-    private formatDate(date: Date): string {
-        const y = date.getFullYear();
-        const m = `${date.getMonth() + 1}`.padStart(2, '0');
-        const d = `${date.getDate()}`.padStart(2, '0');
-        return `${y}-${m}-${d}`;
+    private formatDate(date: Date, endOfDay: boolean): string {
+        const d = new Date(date);
+        if (endOfDay) {
+            d.setHours(23, 59, 59, 999);
+        } else {
+            d.setHours(0, 0, 0, 0);
+        }
+        return d.toISOString();
     }
 }
