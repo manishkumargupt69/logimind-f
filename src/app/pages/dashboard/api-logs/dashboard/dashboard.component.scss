@@ -1,0 +1,265 @@
+.api-log-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.filter-card {
+    padding: 0.35rem 0 0.2rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.filter-topline,
+.filter-topline-left,
+.filter-actions,
+.metric-header,
+.panel-header {
+    display: flex;
+    align-items: center;
+}
+
+.filter-topline {
+    justify-content: flex-start;
+    gap: 0.65rem;
+    margin-bottom: 0.55rem;
+}
+
+.filter-topline-left {
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.scope-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.global-chip {
+    background: linear-gradient(135deg, #0f766e 0%, #2563eb 55%, #7c3aed 100%);
+}
+
+.client-chip {
+    background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%);
+}
+
+.filter-toggle {
+    width: 2.15rem;
+    height: 2.15rem;
+    color: #fff !important;
+    border: 0 !important;
+    background: linear-gradient(135deg, #0f766e 0%, #2563eb 55%, #7c3aed 100%) !important;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.45rem 0.6rem;
+    align-items: start;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.26rem;
+    min-width: 0;
+}
+
+.filter-field label {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #42526b;
+}
+
+.filter-actions-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.35rem;
+}
+
+.filter-actions {
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    height: 2.4rem;
+}
+
+.filter-card ::ng-deep .p-dropdown,
+.filter-card ::ng-deep .p-datepicker {
+    width: 100%;
+}
+
+.filter-card ::ng-deep .p-inputtext,
+.filter-card ::ng-deep .p-dropdown,
+.filter-card ::ng-deep .p-datepicker .p-inputtext {
+    min-height: 2.4rem;
+    border-radius: 0.68rem;
+}
+
+.filter-card ::ng-deep .filter-actions .p-button:not(.filter-reset-btn):not(.filter-toggle):not(.p-button-text) {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    border-color: transparent;
+}
+
+.filter-card ::ng-deep .filter-actions .filter-reset-btn {
+    color: #7c2d12 !important;
+    border-color: rgba(251, 146, 60, 0.45) !important;
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+}
+
+.metric-grid,
+.content-grid {
+    display: grid;
+    gap: 0.3rem;
+    width: 100%;
+}
+
+.metric-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.content-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.metric-card,
+.panel-card {
+    border: 0;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+}
+
+.metric-card {
+    padding: 0.65rem 0.75rem;
+    min-height: 5.5rem;
+    height: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.metric-header {
+    justify-content: space-between;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.metric-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.metric-helper {
+    font-size: 0.62rem;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.accent-total {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.accent-error {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.accent-response {
+    background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+}
+
+.accent-data {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+}
+
+.panel-card {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    justify-content: space-between;
+    margin-bottom: 0.45rem;
+}
+
+.panel-header h3 {
+    margin: 0;
+    font-size: 0.82rem;
+}
+
+.trend-panel {
+    grid-column: 1 / 7;
+}
+
+.status-panel {
+    grid-column: 7 / 10;
+}
+
+.endpoint-panel {
+    grid-column: 10 / 13;
+}
+
+.top-client-panel,
+.table-panel {
+    grid-column: 1 / 13;
+}
+
+.chart-shell {
+    position: relative;
+    min-height: 14rem;
+}
+
+.donut-shell {
+    min-height: 16rem;
+}
+
+.client-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+}
+
+.table-panel ::ng-deep .p-tag {
+    min-width: 3.5rem;
+    justify-content: center;
+}
+
+@media (max-width: 1200px) {
+    .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trend-panel,
+    .status-panel,
+    .endpoint-panel {
+        grid-column: 1 / 13;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .metric-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metric-card {
+        height: auto;
+        min-height: 5.5rem;
+    }
+}
