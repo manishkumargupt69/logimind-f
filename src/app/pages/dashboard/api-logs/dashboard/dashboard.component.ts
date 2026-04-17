@@ -8,15 +8,28 @@ import { ChartModule } from 'primeng/chart';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DropdownModule } from 'primeng/dropdown';
 import { SkeletonModule } from 'primeng/skeleton';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
 import { AuthService } from '@/pages/auth/auth.service';
-import { ApiLogApiOption, ApiLogClientOption, ApiLogDashboardData, ApiLogFilterPayload, ApiLogService } from '../api-log.service';
+import {
+    ApiLogApiOption,
+    ApiLogClientOption,
+    ApiLogDashboardData,
+    ApiLogFilterPayload,
+    ApiLogService
+} from '../api-log.service';
 
 @Component({
     selector: 'app-api-logs-dashboard',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, CardModule, ButtonModule, ChartModule, TableModule, TagModule, SkeletonModule, DropdownModule, DatePickerModule],
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        CardModule,
+        ButtonModule,
+        ChartModule,
+        SkeletonModule,
+        DropdownModule,
+        DatePickerModule
+    ],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.scss',
     encapsulation: ViewEncapsulation.None
@@ -39,7 +52,6 @@ export class ApiLogsDashboardComponent implements OnInit {
     showFilters = false;
     isSuperAdmin = false;
     currentClientId: number | null = null;
-    currentClientName = 'All Clients';
 
     clientOptions: ApiLogClientOption[] = [];
     apiOptions: ApiLogApiOption[] = [];
@@ -67,7 +79,6 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.apiLogService.getDashboardData(this.buildPayload()).subscribe({
             next: (response) => {
                 this.dashboardData = response;
-                this.currentClientName = response.scopeLabel;
                 this.initializeCharts(response);
                 this.isLoading = false;
             },
@@ -98,29 +109,13 @@ export class ApiLogsDashboardComponent implements OnInit {
     }
 
     onTopClientSelect(item: { label: string }): void {
-        if (!this.isSuperAdmin) {
-            return;
-        }
+        if (!this.isSuperAdmin) return;
 
-        const client = this.clientOptions.find((option) => option.clientName === item.label);
-        if (!client) {
-            return;
-        }
+        const client = this.clientOptions.find((c) => c.clientName === item.label);
+        if (!client) return;
 
         this.filterForm.patchValue({ clientId: client.clientId });
         this.loadDashboard();
-    }
-
-    getStatusSeverity(status: number): 'success' | 'warn' | 'danger' | 'info' {
-        if (status < 300) {
-            return 'success';
-        }
-
-        if (status < 500) {
-            return 'warn';
-        }
-
-        return 'danger';
     }
 
     private resolveUserMode(): void {
@@ -166,74 +161,20 @@ export class ApiLogsDashboardComponent implements OnInit {
             toDate: this.formatDate(raw.toDate ?? new Date())
         };
 
-        if (raw.apiId) {
-            payload.apiId = raw.apiId;
-        }
-
-        if (raw.statusCode) {
-            payload.statusCode = raw.statusCode;
-        }
-
-        if (raw.clientId) {
-            payload.clientId = raw.clientId;
-        }
+        if (raw.apiId) payload.apiId = raw.apiId;
+        if (raw.statusCode) payload.statusCode = raw.statusCode;
+        if (raw.clientId) payload.clientId = raw.clientId;
 
         return payload;
     }
 
     private initializeCharts(data: ApiLogDashboardData): void {
-        const documentStyle = getComputedStyle(document.documentElement);
-        const textColor = documentStyle.getPropertyValue('--text-color');
-        const textColorSecondary = documentStyle.getPropertyValue('--text-color-secondary');
-        const surfaceBorder = documentStyle.getPropertyValue('--surface-border');
+        const style = getComputedStyle(document.documentElement);
+        const textColor = style.getPropertyValue('--text-color');
+        const textColorSecondary = style.getPropertyValue('--text-color-secondary');
+        const surfaceBorder = style.getPropertyValue('--surface-border');
 
-        this.hitsTrendData = {
-            labels: data.hitsTrend.map((item) => item.label),
-            datasets: [
-                {
-                    label: 'Hits',
-                    data: data.hitsTrend.map((item) => item.value),
-                    backgroundColor: '#2563eb',
-                    borderRadius: 8
-                }
-            ]
-        };
-
-        this.statusChartData = {
-            labels: data.statusChart.map((item) => item.label),
-            datasets: [
-                {
-                    data: data.statusChart.map((item) => item.value),
-                    backgroundColor: ['#16a34a', '#f59e0b', '#dc2626', '#7c3aed']
-                }
-            ]
-        };
-
-        this.endpointChartData = {
-            labels: data.endpointChart.map((item) => item.label),
-            datasets: [
-                {
-                    label: 'Hits',
-                    data: data.endpointChart.map((item) => item.value),
-                    backgroundColor: '#0f766e',
-                    borderRadius: 8
-                }
-            ]
-        };
-
-        this.topClientChartData = {
-            labels: data.topClients.map((item) => item.label),
-            datasets: [
-                {
-                    label: 'Hits',
-                    data: data.topClients.map((item) => item.value),
-                    backgroundColor: '#7c3aed',
-                    borderRadius: 8
-                }
-            ]
-        };
-
-        this.hitsTrendOptions = {
+        const sharedAxisOptions = {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
@@ -243,15 +184,33 @@ export class ApiLogsDashboardComponent implements OnInit {
             }
         };
 
-        this.endpointChartOptions = this.hitsTrendOptions;
-        this.topClientChartOptions = this.hitsTrendOptions;
+        this.hitsTrendData = {
+            labels: data.hitsTrend.map((d) => d.label),
+            datasets: [{ label: 'Hits', data: data.hitsTrend.map((d) => d.value), backgroundColor: '#2563eb', borderRadius: 8 }]
+        };
+
+        this.statusChartData = {
+            labels: data.statusChart.map((d) => d.label),
+            datasets: [{ data: data.statusChart.map((d) => d.value), backgroundColor: ['#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#f97316'] }]
+        };
+
+        this.endpointChartData = {
+            labels: data.endpointChart.map((d) => d.label),
+            datasets: [{ label: 'Hits', data: data.endpointChart.map((d) => d.value), backgroundColor: '#0f766e', borderRadius: 8 }]
+        };
+
+        this.topClientChartData = {
+            labels: data.topClients.map((d) => d.label),
+            datasets: [{ label: 'Hits', data: data.topClients.map((d) => d.value), backgroundColor: '#7c3aed', borderRadius: 8 }]
+        };
+
+        this.hitsTrendOptions = sharedAxisOptions;
+        this.endpointChartOptions = sharedAxisOptions;
+        this.topClientChartOptions = sharedAxisOptions;
         this.statusChartOptions = {
             cutout: '65%',
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { color: textColor, usePointStyle: true }
-                }
+                legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true } }
             }
         };
     }
@@ -263,10 +222,9 @@ export class ApiLogsDashboardComponent implements OnInit {
     }
 
     private formatDate(date: Date): string {
-        const year = date.getFullYear();
-        const month = `${date.getMonth() + 1}`.padStart(2, '0');
-        const day = `${date.getDate()}`.padStart(2, '0');
-
-        return `${year}-${month}-${day}`;
+        const y = date.getFullYear();
+        const m = `${date.getMonth() + 1}`.padStart(2, '0');
+        const d = `${date.getDate()}`.padStart(2, '0');
+        return `${y}-${m}-${d}`;
     }
 }

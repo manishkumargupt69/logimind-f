@@ -211,8 +211,7 @@
     grid-column: 10 / 13;
 }
 
-.top-client-panel,
-.table-panel {
+.top-client-panel {
     grid-column: 1 / 13;
 }
 
@@ -230,11 +229,6 @@
     flex-wrap: wrap;
     gap: 0.35rem;
     margin-top: 0.6rem;
-}
-
-.table-panel ::ng-deep .p-tag {
-    min-width: 3.5rem;
-    justify-content: center;
 }
 
 @media (max-width: 1200px) {
