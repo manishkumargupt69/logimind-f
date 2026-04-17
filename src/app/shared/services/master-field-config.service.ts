@@ -88,6 +88,26 @@ export class MasterFieldConfigService {
               specialCase: '+'
             },
             {
+
+              name: 'maxMobileLength',
+              label: 'label.maxMobileLength',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: false,
+                  pattern: '^(?:[7-9]|1[0-5])$'
+                },
+                errorMessages: {
+                  pattern: 'Enter a number between 7 and 15'
+                }
+              },
+              placeholder: 'Enter max mobile length',
+              transformType: 'number-only'
+
+            },
+            {
               name: 'continent',
               label: 'label.continent',
               colClass: 'col-span-3',
