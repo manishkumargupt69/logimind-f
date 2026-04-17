@@ -9,27 +9,12 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { DropdownModule } from 'primeng/dropdown';
 import { SkeletonModule } from 'primeng/skeleton';
 import { AuthService } from '@/pages/auth/auth.service';
-import {
-    ApiLogApiOption,
-    ApiLogClientOption,
-    ApiLogDashboardData,
-    ApiLogFilterPayload,
-    ApiLogService
-} from '../api-log.service';
+import { ApiLogApiOption, ApiLogClientOption, ApiLogDashboardData, ApiLogFilterPayload, ApiLogService } from '../api-log.service';
 
 @Component({
     selector: 'app-api-logs-dashboard',
     standalone: true,
-    imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        CardModule,
-        ButtonModule,
-        ChartModule,
-        SkeletonModule,
-        DropdownModule,
-        DatePickerModule
-    ],
+    imports: [CommonModule, ReactiveFormsModule, CardModule, ButtonModule, ChartModule, SkeletonModule, DropdownModule, DatePickerModule],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.scss',
     encapsulation: ViewEncapsulation.None
@@ -119,24 +104,21 @@ export class ApiLogsDashboardComponent implements OnInit {
     }
 
     private resolveUserMode(): void {
-    const userData = this.authService.getUserData();
+        const userData = this.authService.getUserData();
 
-    // ✅ FIX: use role instead of hardcoded clientId
-    const role = userData?.role || userData?.userRole;
+        // ✅ FIX: use role instead of hardcoded clientId
+        const role = userData?.role || userData?.userRole;
 
-    this.isSuperAdmin = role === 'SUPERADMIN';
+        this.isSuperAdmin = role === 'SUPERADMIN';
 
-    const clientId = Number(
-        userData?.clientId ??
-        localStorage.getItem('selectCompanyId')
-    );
+        const clientId = Number(userData?.clientId ?? localStorage.getItem('selectCompanyId'));
 
-    this.currentClientId = Number.isNaN(clientId) ? null : clientId;
+        this.currentClientId = Number.isNaN(clientId) ? null : clientId;
 
-    if (!this.isSuperAdmin && this.currentClientId) {
-        this.filterForm.patchValue({ clientId: this.currentClientId });
+        if (!this.isSuperAdmin && this.currentClientId) {
+            this.filterForm.patchValue({ clientId: this.currentClientId });
+        }
     }
-}
 
     private loadFilterOptions(): void {
         forkJoin({
@@ -211,6 +193,8 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.endpointChartOptions = sharedAxisOptions;
         this.topClientChartOptions = sharedAxisOptions;
         this.statusChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
             cutout: '65%',
             plugins: {
                 legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true } }
