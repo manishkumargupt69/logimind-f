@@ -1,5 +1,7 @@
 <div class="support-ticket-dashboard">
   <form [formGroup]="filterForm" class="filter-card">
+
+    <!-- Row 1: Scope toggle + filter toggle chevron (no Apply/Reset here) -->
     <div class="filter-topline">
       <div class="filter-topline-left">
         <p-selectButton
@@ -23,14 +25,11 @@
           (click)="toggleFilters()">
         </button>
       </div>
-
-      <div class="filter-actions">
-        <button pButton type="button" icon="pi pi-filter" label="Apply" class="p-button-sm" (click)="applyFilters()"></button>
-        <button pButton type="button" icon="pi pi-refresh" label="Reset" class="p-button-sm p-button-outlined" (click)="resetFilters()"></button>
-      </div>
     </div>
 
+    <!-- Filter grid (shown/hidden) -->
     <div class="filter-grid" *ngIf="showFilters">
+      <!-- Row 1 of filters: Application, Department, Process, Sub Process, Assigned To -->
       <div class="filter-field">
         <label>Application</label>
         <p-dropdown formControlName="applicationId" [options]="applicationOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onApplicationDropdownTypeahead($event)"></p-dropdown>
@@ -56,6 +55,7 @@
         <p-dropdown formControlName="assignedToId" [options]="userOptions" optionLabel="label" optionValue="value" placeholder="Select" [filter]="true" [showClear]="true" appendTo="body" (onFilter)="onUserDropdownTypeahead($event)"></p-dropdown>
       </div>
 
+      <!-- Row 2 of filters: Status, Priority, Date From, Date To + Apply/Reset at end -->
       <div class="filter-field">
         <label>Status</label>
         <p-multiSelect formControlName="statusIds" [options]="statusOptions" optionLabel="label" optionValue="value" placeholder="Select" display="chip" [filter]="true" appendTo="body" (onFilter)="onStatusDropdownTypeahead($event)"></p-multiSelect>
@@ -75,7 +75,17 @@
         <label>Date To</label>
         <p-datePicker formControlName="dateTo" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="DD/MM/YYYY"></p-datePicker>
       </div>
+
+      <!-- Apply / Reset inline at end of second filter row -->
+      <div class="filter-field filter-actions-inline">
+        <label>&nbsp;</label>
+        <div class="filter-actions">
+          <button pButton type="button" icon="pi pi-filter" label="Apply" class="p-button-sm" (click)="applyFilters()"></button>
+          <button pButton type="button" icon="pi pi-refresh" class="p-button-sm p-button-outlined filter-reset-btn" (click)="resetFilters()">Reset</button>
+        </div>
+      </div>
     </div>
+
   </form>
 
   <ng-container *ngIf="isLoading; else dashboardContent">
