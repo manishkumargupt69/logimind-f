@@ -9,7 +9,28 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { DropdownModule } from 'primeng/dropdown';
 import { SkeletonModule } from 'primeng/skeleton';
 import { AuthService } from '@/pages/auth/auth.service';
-import { ApiLogApiOption, ApiLogClientOption, ApiLogDashboardData, ApiLogFilterPayload, ApiLogService } from '../api-log.service';
+import {
+    ApiExecutionLogRow,
+    ApiExecutionLogSearchPayload,
+    ApiLogApiOption,
+    ApiLogClientOption,
+    ApiLogDashboardData,
+    ApiLogFilterPayload,
+    ApiLogService,
+    ApiLogSummaryCard
+} from '../api-log.service';
+
+// Flat row for the API table list
+export interface ApiTableRow {
+    id: string;
+    category: string;
+    moduleCode: string;
+    apiName: string;
+    path: string;
+    method: string;
+    apiType: string;
+    isActive: boolean;
+}
 
 @Component({
     selector: 'app-api-logs-dashboard',
@@ -42,6 +63,17 @@ export class ApiLogsDashboardComponent implements OnInit {
     apiOptions: ApiLogApiOption[] = [];
     statusOptions: { label: string; value: number }[] = [];
 
+    // API list (flat rows for the table)
+    flatApiList: ApiTableRow[] = [];
+    totalApiCount = 0;
+    showApiList = true; // shown by default
+
+    // Execution log list (for Total Hits / Total Errors clicks)
+    executionLogs: ApiExecutionLogRow[] = [];
+    showExecutionLogList = false;
+    executionLogMode: 'ALL' | 'FAILED' = 'ALL';
+    isExecutionLogLoading = false;
+
     hitsTrendData: any;
     hitsTrendOptions: any;
     statusChartData: any;
@@ -66,6 +98,9 @@ export class ApiLogsDashboardComponent implements OnInit {
                 this.dashboardData = response;
                 this.initializeCharts(response);
                 this.isLoading = false;
+                if (this.showExecutionLogList) {
+                    this.loadExecutionLogs();
+                }
             },
             error: () => {
                 this.dashboardData = null;
@@ -93,6 +128,29 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.showFilters = !this.showFilters;
     }
 
+    toggleApiList(): void {
+        this.showApiList = !this.showApiList;
+    }
+
+    onSummaryCardClick(metric: ApiLogSummaryCard): void {
+        if (metric.key === 'TOTAL_HITS') {
+            this.toggleExecutionLogList('ALL');
+        } else if (metric.key === 'TOTAL_ERRORS') {
+            this.toggleExecutionLogList('FAILED');
+        }
+    }
+
+    isExecutionLogCard(metric: ApiLogSummaryCard): boolean {
+        return metric.key === 'TOTAL_HITS' || metric.key === 'TOTAL_ERRORS';
+    }
+
+    isExecutionLogCardActive(metric: ApiLogSummaryCard): boolean {
+        if (!this.showExecutionLogList) return false;
+        if (metric.key === 'TOTAL_HITS') return this.executionLogMode === 'ALL';
+        if (metric.key === 'TOTAL_ERRORS') return this.executionLogMode === 'FAILED';
+        return false;
+    }
+
     onTopClientSelect(item: { label: string }): void {
         if (!this.isSuperAdmin) return;
 
@@ -106,13 +164,10 @@ export class ApiLogsDashboardComponent implements OnInit {
     private resolveUserMode(): void {
         const userData = this.authService.getUserData();
 
-        // ✅ FIX: use role instead of hardcoded clientId
         const role = userData?.role || userData?.userRole;
-
         this.isSuperAdmin = role === 'SUPERADMIN';
 
         const clientId = Number(userData?.clientId ?? localStorage.getItem('selectCompanyId'));
-
         this.currentClientId = Number.isNaN(clientId) ? null : clientId;
 
         if (!this.isSuperAdmin && this.currentClientId) {
@@ -127,6 +182,45 @@ export class ApiLogsDashboardComponent implements OnInit {
         }).subscribe(({ clients, apis }) => {
             this.clientOptions = clients;
             this.apiOptions = apis;
+
+            // Build flat API list from the raw modules returned by getApiModules()
+            this.loadApiList();
+        });
+    }
+
+    /**
+     * Load the full module list (same endpoint as dropdown) and flatten all
+     * nested apis into table rows.
+     */
+    private loadApiList(): void {
+        this.apiLogService.getApiModules().subscribe({
+            next: (modules) => {
+                const rows: ApiTableRow[] = [];
+
+                modules.forEach((mod) => {
+                    const category = mod.category || mod.moduleCode || '';
+                    (mod.apis ?? []).forEach((api: any) => {
+                        if (!api?.id) return;
+                        rows.push({
+                            id:         api.id,
+                            category,
+                            moduleCode: mod.moduleCode || '',
+                            apiName:    api.apiName || api.apiCode || api.id,
+                            path:       api.path || api.fullUrl || '',
+                            method:     api.method || 'POST',
+                            apiType:    api.apiType || '',
+                            isActive:   api.isActive ?? true
+                        });
+                    });
+                });
+
+                this.flatApiList = rows;
+                this.totalApiCount = rows.length;
+            },
+            error: () => {
+                this.flatApiList = [];
+                this.totalApiCount = this.apiOptions.length; // fallback to dropdown count
+            }
         });
     }
 
@@ -192,12 +286,28 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.hitsTrendOptions = sharedAxisOptions;
         this.endpointChartOptions = sharedAxisOptions;
         this.topClientChartOptions = sharedAxisOptions;
+
+        // Donut: aspectRatio keeps the chart from overflowing its container
         this.statusChartOptions = {
             responsive: true,
-            maintainAspectRatio: false,
-            cutout: '65%',
+            maintainAspectRatio: true,
+            aspectRatio: 1.4,
+            cutout: '68%',
+            layout: {
+                padding: { top: 2, bottom: 2, left: 2, right: 2 }
+            },
             plugins: {
-                legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true } }
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: textColor,
+                        usePointStyle: true,
+                        pointStyleWidth: 6,
+                        boxWidth: 6,
+                        padding: 5,
+                        font: { size: 9 }
+                    }
+                }
             }
         };
     }
@@ -216,5 +326,42 @@ export class ApiLogsDashboardComponent implements OnInit {
             d.setHours(0, 0, 0, 0);
         }
         return d.toISOString();
+    }
+
+    private toggleExecutionLogList(mode: 'ALL' | 'FAILED'): void {
+        const isSame = this.showExecutionLogList && this.executionLogMode === mode;
+        if (isSame) {
+            this.showExecutionLogList = false;
+            return;
+        }
+
+        this.executionLogMode = mode;
+        this.showExecutionLogList = true;
+        this.loadExecutionLogs();
+    }
+
+    private loadExecutionLogs(): void {
+        this.isExecutionLogLoading = true;
+
+        const payload = this.buildExecutionLogPayload();
+        if (this.executionLogMode === 'FAILED') {
+            payload.filters = payload.filters || {};
+            payload.filters.status = 'FAILED';
+        }
+
+        this.apiLogService.searchApiExecutionLogs(payload).subscribe({
+            next: (rows) => {
+                this.executionLogs = rows;
+                this.isExecutionLogLoading = false;
+            },
+            error: () => {
+                this.executionLogs = [];
+                this.isExecutionLogLoading = false;
+            }
+        });
+    }
+
+    private buildExecutionLogPayload(): ApiExecutionLogSearchPayload {
+        return {};
     }
 }

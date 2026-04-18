@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { API_MODULE_ENDPOINTS, CLIENT_ENDPOINTS } from '@/apiEndPoint';
+import { API_LOG_EXECUTION_ENDPOINTS, API_MODULE_ENDPOINTS, CLIENT_ENDPOINTS } from '@/apiEndPoint';
 
 // ─── Filter ──────────────────────────────────────────────────────────────────
 
@@ -72,12 +72,15 @@ export interface ApiLogApiOption {
 // ─── Dashboard Response ───────────────────────────────────────────────────────
 
 export interface ApiLogSummaryCard {
+    key?: ApiLogSummaryKey;
     label: string;
     value: number | string;
     helper: string;
     icon: string;
     accentClass: string;
 }
+
+export type ApiLogSummaryKey = 'TOTAL_HITS' | 'TOTAL_ERRORS' | 'AVG_RESPONSE';
 
 export interface ApiLogChartItem {
     label: string;
@@ -128,7 +131,7 @@ export class ApiLogService {
             );
     }
 
-    // ── API options ──────────────────────────────────────────────────────────
+    // ── API options (for dropdown) ────────────────────────────────────────────
 
     getApiOptions(): Observable<ApiLogApiOption[]> {
         return this.apiClient
@@ -163,10 +166,27 @@ export class ApiLogService {
             );
     }
 
+    // ── Full API module list (for the API list table) ─────────────────────────
+    //  Returns raw module objects so the component can flatten them into rows.
+
+    getApiModules(): Observable<ApiModuleSearchItem[]> {
+        return this.apiClient
+            .post<unknown>(API_MODULE_ENDPOINTS.GET_ALL, {
+                sortBy: 'displayOrder',
+                sortOrder: 'asc',
+                include: {
+                    apis: {
+                        include: { assignments: { include: { configs: true, schedules: true } } }
+                    }
+                }
+            })
+            .pipe(
+                map((response) => this.extractItems<ApiModuleSearchItem>(response)),
+                catchError(() => of([]))
+            );
+    }
+
     // ── Dashboard ────────────────────────────────────────────────────────────
-    //  Real API:
-    //    POST apiModule/dashboard-apiModule
-    //    body: { mode, clientId?, filters: { dateFrom, dateTo, apiId?, statusCode? } }
 
     getDashboardData(payload: ApiLogFilterPayload): Observable<ApiLogDashboardData> {
         if (new Date(payload.fromDate).getTime() > new Date(payload.toDate).getTime()) {
@@ -195,6 +215,15 @@ export class ApiLogService {
         return [200, 201, 400, 401, 404, 429, 500, 503];
     }
 
+    searchApiExecutionLogs(payload: ApiExecutionLogSearchPayload): Observable<ApiExecutionLogRow[]> {
+        return this.apiClient.post<unknown>(API_LOG_EXECUTION_ENDPOINTS.LOG_DATA, payload).pipe(
+            map((response) =>
+                this.extractItems<ApiExecutionLogItem>(response).map((item) => this.mapExecutionLogItem(item))
+            ),
+            catchError(() => of([]))
+        );
+    }
+
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
     private mapDashboardResponse(response: ApiLogDashboardApiResponse): ApiLogDashboardData {
@@ -219,13 +248,14 @@ export class ApiLogService {
         const totalErrors = this.toNumber(summary.totalErrors);
         const errorRate = summary.errorRate;
         const avgResponseMs = this.toNumber(summary.avgResponseMs);
-        const dataTransferredMb = summary.dataTransferredMb;
 
         const errorHelper =
             typeof errorRate === 'number' ? `${errorRate.toFixed(1)}% error rate` : 'Total error responses';
 
+        // Data Usage card removed — only 3 summary cards now
         const summaryCards: ApiLogSummaryCard[] = [
             {
+                key: 'TOTAL_HITS',
                 label: data.mode === 'GLOBAL' ? 'Total API Hits' : 'Total Hits',
                 value: totalHits,
                 helper: data.mode === 'GLOBAL' ? 'All clients combined' : 'Client total',
@@ -233,6 +263,7 @@ export class ApiLogService {
                 accentClass: 'accent-total'
             },
             {
+                key: 'TOTAL_ERRORS',
                 label: 'Total Errors',
                 value: totalErrors,
                 helper: errorHelper,
@@ -240,18 +271,12 @@ export class ApiLogService {
                 accentClass: 'accent-error'
             },
             {
+                key: 'AVG_RESPONSE',
                 label: 'Avg Response',
                 value: `${avgResponseMs} ms`,
                 helper: data.mode === 'GLOBAL' ? 'Across all clients' : 'Client average',
                 icon: 'pi pi-bolt',
                 accentClass: 'accent-response'
-            },
-            {
-                label: 'Data Usage',
-                value: `${this.formatMb(dataTransferredMb)} MB`,
-                helper: 'Transferred payload',
-                icon: 'pi pi-database',
-                accentClass: 'accent-data'
             }
         ];
 
@@ -323,16 +348,40 @@ export class ApiLogService {
 
     private formatTrendLabel(date: unknown): string {
         if (typeof date !== 'string') return '';
-        // API gives YYYY-MM-DD; UI previously used MM-DD.
         if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date.slice(5);
         return date;
     }
 
     private formatMb(value: unknown): string {
         const n = this.toNumber(value);
-        // Keep simple formatting; backend already returns MB.
         if (n === 0) return '0';
         return n.toFixed(2);
+    }
+
+    private mapExecutionLogItem(item: ApiExecutionLogItem): ApiExecutionLogRow {
+        const clientName =
+            item.client?.displayName?.trim() ||
+            item.client?.name?.trim() ||
+            (typeof item.clientId === 'number' ? `Client ${item.clientId}` : '');
+
+        const apiName = item.api?.apiName?.trim() || item.api?.apiCode?.trim() || item.handlerKey?.trim() || '';
+
+        const scheduleName = item.requestMeta?.scheduleName?.trim() || item.schedule?.scheduleName?.trim() || '';
+
+        const handlerKey = item.handlerKey?.trim() || item.api?.handlerKey?.trim() || '';
+
+        return {
+            id: item.id,
+            clientName,
+            apiName,
+            scheduleName,
+            handlerKey,
+            status: item.status ?? '',
+            startedAt: item.startedAt ?? '',
+            endedAt: item.endedAt ?? '',
+            durationMs: this.toNumber(item.durationMs),
+            errorMessage: item.errorMessage ?? ''
+        };
     }
 }
 
@@ -345,13 +394,83 @@ interface ApiLogClientSearchItem {
 }
 
 interface ApiModuleSearchItem {
-    apis?: ApiModuleApiItem[] | null;
+    category?:   string | null;
+    moduleCode?: string | null;
+    apis?:       ApiModuleApiItem[] | null;
 }
 
 interface ApiModuleApiItem {
-    id:       string;
-    apiCode?: string | null;
-    apiName?: string | null;
-    path?:    string | null;
-    fullUrl?: string | null;
+    id:        string;
+    apiCode?:  string | null;
+    apiName?:  string | null;
+    path?:     string | null;
+    fullUrl?:  string | null;
+    method?:   string | null;
+    apiType?:  string | null;
+    isActive?: boolean | null;
+}
+
+export interface ApiExecutionLogSearchPayload {
+    status?: string;
+    apiId?: string;
+    clientId?: number;
+    filters?: any;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
+    limit?: number;
+    page?: number;
+    include?: Record<string, unknown>;
+}
+
+export interface ApiExecutionLogRow {
+    id: string;
+    clientName: string;
+    apiName: string;
+    scheduleName: string;
+    handlerKey: string;
+    status: string;
+    startedAt: string;
+    endedAt: string;
+    durationMs: number;
+    errorMessage: string | null;
+}
+
+interface ApiExecutionLogItem {
+    id: string;
+    clientId?: number;
+    apiId?: string;
+    assignmentId?: string;
+    scheduleId?: string;
+    handlerKey?: string;
+    requestMeta?: {
+        timezone?: string;
+        scheduleName?: string;
+        cronExpression?: string;
+        intervalMinutes?: number;
+    } | null;
+    responseMeta?: Record<string, unknown> | null;
+    status?: string;
+    errorMessage?: string | null;
+    startedAt?: string;
+    endedAt?: string;
+    durationMs?: number;
+    createdAt?: string;
+    client?: {
+        clientId?: number;
+        name?: string | null;
+        displayName?: string | null;
+    } | null;
+    api?: {
+        id?: string;
+        apiCode?: string | null;
+        apiName?: string | null;
+        handlerKey?: string | null;
+        providerType?: string | null;
+    } | null;
+    schedule?: {
+        id?: string;
+        scheduleName?: string | null;
+        cronExpression?: string | null;
+        intervalMinutes?: number | null;
+    } | null;
 }
