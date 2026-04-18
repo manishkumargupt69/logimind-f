@@ -880,6 +880,7 @@ export const CHARGE_HIERARCHY_ENDPOINTS = {
 export const API_MODULE_ENDPOINTS = {
     ADD: `apiModule/add-apiModule`,
     GET_ALL: `apiModule/search-apiModule`,
+    DASHBOARD: `apiModule/dashboard-apiModule`,
     UPDATE: `apiModule/update-apiModule`,
     DELETE: `apiModule/delete-apiModule`,
     GET_DETAIL: `apiModule/details-apiModule`
@@ -978,6 +979,6 @@ export const HUB_RECEIPT_ENDPOINTS = {
     ADD: `hubReceipt/receipt`,
     GET_DETAIL: `hubReceipt/details-receipt`,
     GET: `hubReceipt/search-receipt`,
-    SCAN_QR: `scan/qr`,
-    MARK_DAMAGE: `markDamage`
+    SCAN: `hubCNInv/scan`,
+    DAMAGE: `hubCNInv/Damage`
 }
