@@ -94,7 +94,7 @@ export class AuthService {
       );
     }
 
-    if(!loginInfo?.userData?.profilePic){
+    if (!loginInfo?.userData?.profilePic) {
       return;
     }
 
@@ -172,7 +172,7 @@ export class AuthService {
 
   logoutFunction() {
     const loginInfo = this.getLoginInfo();
-    this.apiClient.post(LOGOUT_ENDPOINTS.LOGOUT,{}, 'api', {
+    this.apiClient.post(LOGOUT_ENDPOINTS.LOGOUT, {}, 'api', {
       headers: { Authorization: `Bearer ${loginInfo?.token}` }
     }).subscribe({
       next: () => {
@@ -260,7 +260,7 @@ export class AuthService {
   //   return this.http.get(`${environment.baseUrl}/bid/status-count?vendorId=${vendorId}`);
   // }
 
-    getVendorBidStatus(data: any) {
+  getVendorBidStatus(data: any) {
     return this.apiClient.post(`${VENDOR_DASHBOARD_ENDPOINTS['GET_DASHBOARD_DATA']}`, data);
   }
 
@@ -279,6 +279,14 @@ export class AuthService {
   getUserData(): any {
     const loginInfo = this.getLoginInfo();
     return loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
+  }
+
+  setResetToken(token: string): void {
+    sessionStorage.setItem('resetToken', token);
+  }
+
+  getResetToken(): string | null {
+    return sessionStorage.getItem('resetToken');
   }
 }
 
