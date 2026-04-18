@@ -203,6 +203,10 @@ export class AuthService {
     return this.apiClient.post(LOGIN_ENDPOINTS['NEW_PASSWORD'], data);
   }
 
+  changePassword(data: any) {
+    return this.apiClient.post(LOGIN_ENDPOINTS['CHANGE_PASSWORD'], data);
+  }
+
   resetMpin(data: any) {
     return this.apiClient.post(LOGIN_ENDPOINTS['NEW_MPIN'], data);
   }
