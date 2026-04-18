@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { API_MODULE_ENDPOINTS, CLIENT_ENDPOINTS } from '@/apiEndPoint';
+import { API_LOG_EXECUTION_ENDPOINTS, API_MODULE_ENDPOINTS, CLIENT_ENDPOINTS } from '@/apiEndPoint';
 
 // ─── Filter ──────────────────────────────────────────────────────────────────
 
@@ -72,12 +72,15 @@ export interface ApiLogApiOption {
 // ─── Dashboard Response ───────────────────────────────────────────────────────
 
 export interface ApiLogSummaryCard {
+    key?: ApiLogSummaryKey;
     label: string;
     value: number | string;
     helper: string;
     icon: string;
     accentClass: string;
 }
+
+export type ApiLogSummaryKey = 'TOTAL_HITS' | 'TOTAL_ERRORS' | 'AVG_RESPONSE';
 
 export interface ApiLogChartItem {
     label: string;
@@ -212,6 +215,15 @@ export class ApiLogService {
         return [200, 201, 400, 401, 404, 429, 500, 503];
     }
 
+    searchApiExecutionLogs(payload: ApiExecutionLogSearchPayload): Observable<ApiExecutionLogRow[]> {
+        return this.apiClient.post<unknown>(API_LOG_EXECUTION_ENDPOINTS.LOG_DATA, payload).pipe(
+            map((response) =>
+                this.extractItems<ApiExecutionLogItem>(response).map((item) => this.mapExecutionLogItem(item))
+            ),
+            catchError(() => of([]))
+        );
+    }
+
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
     private mapDashboardResponse(response: ApiLogDashboardApiResponse): ApiLogDashboardData {
@@ -243,6 +255,7 @@ export class ApiLogService {
         // Data Usage card removed — only 3 summary cards now
         const summaryCards: ApiLogSummaryCard[] = [
             {
+                key: 'TOTAL_HITS',
                 label: data.mode === 'GLOBAL' ? 'Total API Hits' : 'Total Hits',
                 value: totalHits,
                 helper: data.mode === 'GLOBAL' ? 'All clients combined' : 'Client total',
@@ -250,6 +263,7 @@ export class ApiLogService {
                 accentClass: 'accent-total'
             },
             {
+                key: 'TOTAL_ERRORS',
                 label: 'Total Errors',
                 value: totalErrors,
                 helper: errorHelper,
@@ -257,6 +271,7 @@ export class ApiLogService {
                 accentClass: 'accent-error'
             },
             {
+                key: 'AVG_RESPONSE',
                 label: 'Avg Response',
                 value: `${avgResponseMs} ms`,
                 helper: data.mode === 'GLOBAL' ? 'Across all clients' : 'Client average',
@@ -342,6 +357,32 @@ export class ApiLogService {
         if (n === 0) return '0';
         return n.toFixed(2);
     }
+
+    private mapExecutionLogItem(item: ApiExecutionLogItem): ApiExecutionLogRow {
+        const clientName =
+            item.client?.displayName?.trim() ||
+            item.client?.name?.trim() ||
+            (typeof item.clientId === 'number' ? `Client ${item.clientId}` : '');
+
+        const apiName = item.api?.apiName?.trim() || item.api?.apiCode?.trim() || item.handlerKey?.trim() || '';
+
+        const scheduleName = item.requestMeta?.scheduleName?.trim() || item.schedule?.scheduleName?.trim() || '';
+
+        const handlerKey = item.handlerKey?.trim() || item.api?.handlerKey?.trim() || '';
+
+        return {
+            id: item.id,
+            clientName,
+            apiName,
+            scheduleName,
+            handlerKey,
+            status: item.status ?? '',
+            startedAt: item.startedAt ?? '',
+            endedAt: item.endedAt ?? '',
+            durationMs: this.toNumber(item.durationMs),
+            errorMessage: item.errorMessage ?? ''
+        };
+    }
 }
 
 // ─── Internal search item shapes ─────────────────────────────────────────────
@@ -367,4 +408,68 @@ interface ApiModuleApiItem {
     method?:   string | null;
     apiType?:  string | null;
     isActive?: boolean | null;
+}
+
+export interface ApiExecutionLogSearchPayload {
+    status?: string;
+    apiId?: string;
+    clientId?: number;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
+    limit?: number;
+    page?: number;
+    include?: Record<string, unknown>;
+}
+
+export interface ApiExecutionLogRow {
+    id: string;
+    clientName: string;
+    apiName: string;
+    scheduleName: string;
+    handlerKey: string;
+    status: string;
+    startedAt: string;
+    endedAt: string;
+    durationMs: number;
+    errorMessage: string | null;
+}
+
+interface ApiExecutionLogItem {
+    id: string;
+    clientId?: number;
+    apiId?: string;
+    assignmentId?: string;
+    scheduleId?: string;
+    handlerKey?: string;
+    requestMeta?: {
+        timezone?: string;
+        scheduleName?: string;
+        cronExpression?: string;
+        intervalMinutes?: number;
+    } | null;
+    responseMeta?: Record<string, unknown> | null;
+    status?: string;
+    errorMessage?: string | null;
+    startedAt?: string;
+    endedAt?: string;
+    durationMs?: number;
+    createdAt?: string;
+    client?: {
+        clientId?: number;
+        name?: string | null;
+        displayName?: string | null;
+    } | null;
+    api?: {
+        id?: string;
+        apiCode?: string | null;
+        apiName?: string | null;
+        handlerKey?: string | null;
+        providerType?: string | null;
+    } | null;
+    schedule?: {
+        id?: string;
+        scheduleName?: string | null;
+        cronExpression?: string | null;
+        intervalMinutes?: number | null;
+    } | null;
 }

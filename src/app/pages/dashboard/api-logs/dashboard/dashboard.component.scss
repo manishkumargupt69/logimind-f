@@ -451,6 +451,71 @@
     font-style: italic;
 }
 
+/* ─── Execution Log table ───────────────────────────────────────────────────────────── */
+
+.log-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.log-filter-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.log-filter-all {
+    background: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+}
+
+.log-filter-fail {
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+}
+
+.execution-log-table .nowrap {
+    white-space: nowrap;
+}
+
+.execution-log-table .api-log-name {
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.execution-log-table .api-log-sub {
+    font-size: 0.68rem;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.log-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.log-success { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.log-fail    { background: rgba(239, 68, 68, 0.12);  color: #b91c1c; }
+.log-other   { background: rgba(100, 116, 139, 0.14); color: #334155; }
+
+.execution-log-table .error-cell {
+    max-width: 26rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* ─── Client chip list ────────────────────────────────────────────────────── */
 
 .client-chip-list {

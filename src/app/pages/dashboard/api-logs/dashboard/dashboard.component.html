@@ -89,7 +89,23 @@
             </div>
 
             <!-- Dynamic summary cards (Data Usage card removed) -->
-            <div class="metric-card card" *ngFor="let metric of dashboardData.summaryCards" [ngClass]="metric.accentClass">
+            <div
+                class="metric-card card"
+                *ngFor="let metric of dashboardData.summaryCards"
+                [ngClass]="[
+                    metric.accentClass,
+                    isExecutionLogCard(metric) ? 'clickable-card' : '',
+                    isExecutionLogCardActive(metric) ? 'active-card' : ''
+                ]"
+                (click)="onSummaryCardClick(metric)"
+                [attr.title]="
+                    metric.key === 'TOTAL_HITS'
+                        ? 'Click to view hits list'
+                        : metric.key === 'TOTAL_ERRORS'
+                          ? 'Click to view error list (FAIL)'
+                          : null
+                "
+            >
                 <div class="metric-header">
                     <span>{{ metric.label }}</span>
                     <i [class]="metric.icon"></i>
@@ -139,6 +155,72 @@
                         {{ client.label }}
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Execution Logs Table (shown when Total Hits / Total Errors is clicked) -->
+        <div class="card api-execution-log-panel" *ngIf="showExecutionLogList">
+            <div class="panel-header">
+                <h3>
+                    <i class="pi pi-history" style="margin-right:0.4rem;"></i>
+                    API Execution Logs
+                </h3>
+                <div class="log-header-right">
+                    <span class="log-filter-badge" [ngClass]="executionLogMode === 'FAIL' ? 'log-filter-fail' : 'log-filter-all'">
+                        {{ executionLogMode === 'FAIL' ? 'Status: FAIL' : 'Status: All' }}
+                    </span>
+                    <span class="api-count-badge">{{ executionLogs.length }} Records</span>
+                </div>
+            </div>
+
+            <div class="api-table-scroll">
+                <table class="api-table execution-log-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Client</th>
+                            <th>API</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Started At</th>
+                            <th>Ended At</th>
+                            <th>Duration (ms)</th>
+                            <th>Error</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let log of executionLogs; let i = index">
+                            <td class="row-num">{{ i + 1 }}</td>
+                            <td class="nowrap">{{ log.clientName }}</td>
+                            <td class="api-name-cell">
+                                <div class="api-log-name">{{ log.apiName }}</div>
+                                <div class="api-log-sub">{{ log.handlerKey }}</div>
+                            </td>
+                            <td class="nowrap">{{ log.scheduleName || '-' }}</td>
+                            <td>
+                                <span
+                                    class="log-status-badge"
+                                    [ngClass]="log.status === 'SUCCESS' ? 'log-success' : log.status === 'FAIL' ? 'log-fail' : 'log-other'"
+                                >
+                                    {{ log.status || '-' }}
+                                </span>
+                            </td>
+                            <td class="nowrap">{{ log.startedAt || '-' }}</td>
+                            <td class="nowrap">{{ log.endedAt || '-' }}</td>
+                            <td class="nowrap">{{ log.durationMs }}</td>
+                            <td class="error-cell">
+                                <span *ngIf="log.errorMessage; else noError">{{ log.errorMessage }}</span>
+                                <ng-template #noError>-</ng-template>
+                            </td>
+                        </tr>
+                        <tr *ngIf="isExecutionLogLoading">
+                            <td colspan="9" class="empty-row">Loading...</td>
+                        </tr>
+                        <tr *ngIf="!isExecutionLogLoading && executionLogs.length === 0">
+                            <td colspan="9" class="empty-row">No logs found.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
 

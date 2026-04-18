@@ -9,7 +9,16 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { DropdownModule } from 'primeng/dropdown';
 import { SkeletonModule } from 'primeng/skeleton';
 import { AuthService } from '@/pages/auth/auth.service';
-import { ApiLogApiOption, ApiLogClientOption, ApiLogDashboardData, ApiLogFilterPayload, ApiLogService } from '../api-log.service';
+import {
+    ApiExecutionLogRow,
+    ApiExecutionLogSearchPayload,
+    ApiLogApiOption,
+    ApiLogClientOption,
+    ApiLogDashboardData,
+    ApiLogFilterPayload,
+    ApiLogService,
+    ApiLogSummaryCard
+} from '../api-log.service';
 
 // Flat row for the API table list
 export interface ApiTableRow {
@@ -59,6 +68,12 @@ export class ApiLogsDashboardComponent implements OnInit {
     totalApiCount = 0;
     showApiList = true; // shown by default
 
+    // Execution log list (for Total Hits / Total Errors clicks)
+    executionLogs: ApiExecutionLogRow[] = [];
+    showExecutionLogList = false;
+    executionLogMode: 'ALL' | 'FAIL' = 'ALL';
+    isExecutionLogLoading = false;
+
     hitsTrendData: any;
     hitsTrendOptions: any;
     statusChartData: any;
@@ -83,6 +98,9 @@ export class ApiLogsDashboardComponent implements OnInit {
                 this.dashboardData = response;
                 this.initializeCharts(response);
                 this.isLoading = false;
+                if (this.showExecutionLogList) {
+                    this.loadExecutionLogs();
+                }
             },
             error: () => {
                 this.dashboardData = null;
@@ -112,6 +130,25 @@ export class ApiLogsDashboardComponent implements OnInit {
 
     toggleApiList(): void {
         this.showApiList = !this.showApiList;
+    }
+
+    onSummaryCardClick(metric: ApiLogSummaryCard): void {
+        if (metric.key === 'TOTAL_HITS') {
+            this.toggleExecutionLogList('ALL');
+        } else if (metric.key === 'TOTAL_ERRORS') {
+            this.toggleExecutionLogList('FAIL');
+        }
+    }
+
+    isExecutionLogCard(metric: ApiLogSummaryCard): boolean {
+        return metric.key === 'TOTAL_HITS' || metric.key === 'TOTAL_ERRORS';
+    }
+
+    isExecutionLogCardActive(metric: ApiLogSummaryCard): boolean {
+        if (!this.showExecutionLogList) return false;
+        if (metric.key === 'TOTAL_HITS') return this.executionLogMode === 'ALL';
+        if (metric.key === 'TOTAL_ERRORS') return this.executionLogMode === 'FAIL';
+        return false;
     }
 
     onTopClientSelect(item: { label: string }): void {
@@ -289,5 +326,41 @@ export class ApiLogsDashboardComponent implements OnInit {
             d.setHours(0, 0, 0, 0);
         }
         return d.toISOString();
+    }
+
+    private toggleExecutionLogList(mode: 'ALL' | 'FAIL'): void {
+        const isSame = this.showExecutionLogList && this.executionLogMode === mode;
+        if (isSame) {
+            this.showExecutionLogList = false;
+            return;
+        }
+
+        this.executionLogMode = mode;
+        this.showExecutionLogList = true;
+        this.loadExecutionLogs();
+    }
+
+    private loadExecutionLogs(): void {
+        this.isExecutionLogLoading = true;
+
+        const payload = this.buildExecutionLogPayload();
+        if (this.executionLogMode === 'FAIL') {
+            payload.status = 'FAIL';
+        }
+
+        this.apiLogService.searchApiExecutionLogs(payload).subscribe({
+            next: (rows) => {
+                this.executionLogs = rows;
+                this.isExecutionLogLoading = false;
+            },
+            error: () => {
+                this.executionLogs = [];
+                this.isExecutionLogLoading = false;
+            }
+        });
+    }
+
+    private buildExecutionLogPayload(): ApiExecutionLogSearchPayload {
+        return {};
     }
 }
