@@ -70,7 +70,42 @@
 
     <ng-template #dashboardContent>
         <div class="metric-grid" *ngIf="dashboardData">
-            <div class="metric-card card" *ngFor="let metric of dashboardData.summaryCards" [ngClass]="metric.accentClass">
+            <!-- Total APIs Card (first, clickable) -->
+            <div
+                class="metric-card card accent-api clickable-card"
+                [class.active-card]="showApiList"
+                (click)="toggleApiList()"
+                title="Click to toggle API list"
+            >
+                <div class="metric-header">
+                    <span>Total APIs</span>
+                    <i class="pi pi-list"></i>
+                </div>
+                <div class="metric-value">{{ totalApiCount }}</div>
+                <div class="metric-helper">
+                    <span>{{ showApiList ? 'Click to hide list' : 'Click to view list' }}</span>
+                    <i class="pi" [ngClass]="showApiList ? 'pi-chevron-up' : 'pi-chevron-down'" style="font-size:0.6rem; margin-left:0.25rem;"></i>
+                </div>
+            </div>
+
+            <!-- Dynamic summary cards (Data Usage card removed) -->
+            <div
+                class="metric-card card"
+                *ngFor="let metric of dashboardData.summaryCards"
+                [ngClass]="[
+                    metric.accentClass,
+                    isExecutionLogCard(metric) ? 'clickable-card' : '',
+                    isExecutionLogCardActive(metric) ? 'active-card' : ''
+                ]"
+                (click)="onSummaryCardClick(metric)"
+                [attr.title]="
+                    metric.key === 'TOTAL_HITS'
+                        ? 'Click to view hits list'
+                        : metric.key === 'TOTAL_ERRORS'
+                          ? 'Click to view error list (FAILED)'
+                          : null
+                "
+            >
                 <div class="metric-header">
                     <span>{{ metric.label }}</span>
                     <i [class]="metric.icon"></i>
@@ -120,6 +155,116 @@
                         {{ client.label }}
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Execution Logs Table (shown when Total Hits / Total Errors is clicked) -->
+        <div class="card api-execution-log-panel" *ngIf="showExecutionLogList">
+            <div class="panel-header">
+                <h3>
+                    <i class="pi pi-history" style="margin-right:0.4rem;"></i>
+                    API Execution Logs
+                </h3>
+                <div class="log-header-right">
+                    <span class="log-filter-badge" [ngClass]="executionLogMode === 'FAILED' ? 'log-filter-fail' : 'log-filter-all'">
+                        {{ executionLogMode === 'FAILED' ? 'Status: FAILED' : 'Status: All' }}
+                    </span>
+                    <span class="api-count-badge">{{ executionLogs.length }} Records</span>
+                </div>
+            </div>
+
+            <div class="api-table-scroll">
+                <table class="api-table execution-log-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Client</th>
+                            <th>API</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Started At</th>
+                            <th>Ended At</th>
+                            <th>Duration (ms)</th>
+                            <th>Error</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let log of executionLogs; let i = index">
+                            <td class="row-num">{{ i + 1 }}</td>
+                            <td class="nowrap">{{ log.clientName }}</td>
+                            <td class="api-name-cell">
+                                <div class="api-log-name">{{ log.apiName }}</div>
+                                <div class="api-log-sub">{{ log.handlerKey }}</div>
+                            </td>
+                            <td class="nowrap">{{ log.scheduleName || '-' }}</td>
+                            <td>
+                                <span
+                                    class="log-status-badge"
+                                    [ngClass]="log.status === 'SUCCESS' ? 'log-success' : log.status === 'FAILED' ? 'log-fail' : 'log-other'"
+                                >
+                                    {{ log.status || '-' }}
+                                </span>
+                            </td>
+                            <td class="nowrap">{{ log.startedAt || '-' }}</td>
+                            <td class="nowrap">{{ log.endedAt || '-' }}</td>
+                            <td class="nowrap">{{ log.durationMs }}</td>
+                            <td class="error-cell">
+                                <span *ngIf="log.errorMessage; else noError">{{ log.errorMessage }}</span>
+                                <ng-template #noError>-</ng-template>
+                            </td>
+                        </tr>
+                        <tr *ngIf="isExecutionLogLoading">
+                            <td colspan="9" class="empty-row">Loading...</td>
+                        </tr>
+                        <tr *ngIf="!isExecutionLogLoading && executionLogs.length === 0">
+                            <td colspan="9" class="empty-row">No logs found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- API List Table — full width, at the bottom -->
+        <div class="card api-list-panel" *ngIf="showApiList">
+            <div class="panel-header">
+                <h3><i class="pi pi-list" style="margin-right:0.4rem;"></i>All APIs</h3>
+                <span class="api-count-badge">{{ flatApiList.length }} APIs</span>
+            </div>
+            <div class="api-table-scroll">
+                <table class="api-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>API Name</th>
+                            <th>Path</th>
+                            <th>Method</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let api of flatApiList; let i = index">
+                            <td class="row-num">{{ i + 1 }}</td>
+                            <td>
+                                <span class="category-badge">{{ api.category }}</span>
+                            </td>
+                            <td class="api-name-cell">{{ api.apiName }}</td>
+                            <td class="path-cell"><code>{{ api.path }}</code></td>
+                            <td>
+                                <span class="method-badge" [ngClass]="'method-' + api.method.toLowerCase()">{{ api.method }}</span>
+                            </td>
+                            <td>{{ api.apiType }}</td>
+                            <td>
+                                <span class="status-dot" [ngClass]="api.isActive ? 'dot-active' : 'dot-inactive'"></span>
+                                {{ api.isActive ? 'Active' : 'Inactive' }}
+                            </td>
+                        </tr>
+                        <tr *ngIf="flatApiList.length === 0">
+                            <td colspan="7" class="empty-row">No APIs found.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </ng-template>
