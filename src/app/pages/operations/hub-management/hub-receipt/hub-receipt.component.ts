@@ -7,23 +7,34 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DatePickerModule } from 'primeng/datepicker';
+import { DialogModule } from 'primeng/dialog';
+import { TextareaModule } from 'primeng/textarea';
 import { primeNgModules } from '@/importPrimeNg';
 import { HubManagementService } from '../hub.service';
 import { cnManagementService } from '../../cn-management/services/cn-managementService';
 import { OrgService } from '@/pages/master/org/org.service';
 import { NetworkService } from '@/pages/master/network/network.service';
+import { UtilityService } from '@/layout/service/utility.service';
 
 interface ConsignmentRow {
   id: string;
   gcId: string;
   docType: string;
   docNumber: string;
+  packageNumber: string;
   branchName: string;
   nextLocationName: string;
   weight: number;
   volume: number;
   status: string;
   damaged: boolean;
+  gcNumber: string;
+}
+
+interface DamageDialogData {
+  damageRemark: string;
+  damageType: string;
+  damageSeverity: string;
 }
 
 @Component({
@@ -38,6 +49,8 @@ interface ConsignmentRow {
     ButtonModule,
     InputTextModule,
     DatePickerModule,
+    DialogModule,
+    TextareaModule,
     primeNgModules
   ],
   templateUrl: './hub-receipt.component.html',
@@ -52,11 +65,28 @@ export class HubReceiptComponent implements OnInit {
 
   expectedConsignments: ConsignmentRow[] = [];
   filteredExpectedConsignments: ConsignmentRow[] = [];
-  selectedConsignments: ConsignmentRow[] = [];
+  selectedExpectedConsignments: ConsignmentRow[] = [];
   scannedConsignments: ConsignmentRow[] = [];
   selectedScannedConsignment: ConsignmentRow | null = null;
+
   isScanning = false;
   isMarkingDamage = false;
+  showDamageDialog = false;
+  damageDialogData: DamageDialogData = {
+    damageRemark: '',
+    damageType: '',
+    damageSeverity: ''
+  };
+
+  damageTypeOptions = [
+    { label: 'Package', value: 'Package' },
+    { label: 'CN', value: 'CN' }
+  ];
+
+  damageSeverityOptions = [
+    { label: 'Minor', value: 'Minor' },
+    { label: 'Major', value: 'Major' }
+  ];
 
   get totalWeight(): number {
     return this.scannedConsignments.reduce((sum, c) => sum + (c.weight || 0), 0);
@@ -66,12 +96,21 @@ export class HubReceiptComponent implements OnInit {
     return this.scannedConsignments.reduce((sum, c) => sum + (c.volume || 0), 0);
   }
 
+  get canScan(): boolean {
+    return this.selectedExpectedConsignments.length > 0 && !this.isScanning;
+  }
+
+  get canMarkDamage(): boolean {
+    return !!this.selectedScannedConsignment && !this.isMarkingDamage;
+  }
+
   constructor(
     private fb: FormBuilder,
     private hubManagementService: HubManagementService,
     private cnManagementService: cnManagementService,
     private orgService: OrgService,
-    private networkService: NetworkService
+    private networkService: NetworkService,
+    private utilityService: UtilityService
   ) { }
 
   ngOnInit(): void {
@@ -79,6 +118,7 @@ export class HubReceiptComponent implements OnInit {
     this.loadTrips();
     this.loadLocations();
     this.loadExpectedConsignments();
+    this.loadScannedConsignments();
   }
 
   initForm(): void {
@@ -113,7 +153,10 @@ export class HubReceiptComponent implements OnInit {
       next: (res: any) => {
         this.tripOptions = res?.data?.data;
       },
-      error: (err: any) => console.error('Trip load error:', err)
+      error: (err: any) => {
+        console.error('Trip load error:', err);
+        this.utilityService.showError(err?.error?.message || 'Failed to load trips.');
+      }
     });
   }
 
@@ -122,34 +165,85 @@ export class HubReceiptComponent implements OnInit {
       next: (res: any) => {
         this.locationOptions = res?.data?.data;
       },
-      error: (err: any) => console.error('Location load error:', err)
+      error: (err: any) => {
+        console.error('Location load error:', err);
+        this.utilityService.showError(err?.error?.message || 'Failed to load locations.');
+      }
     });
   }
 
   loadExpectedConsignments(): void {
-    this.cnManagementService.getAllBookings({}).subscribe({
+    const payload: any = {
+      include: {
+        bookingBranch: { select: { nameCode: true } },
+        deliveryBranch: { select: { nameCode: true } },
+        gcStatus: { select: { codeValue: true } }
+      },
+      filters: {
+        gcStatus: { codeValue: 'CONFIRMED' }
+      }
+    };
+
+    this.cnManagementService.getAllBookings(payload).subscribe({
       next: (res: any) => {
         const list = res?.data?.data || [];
         this.expectedConsignments = list.map((item: any) => ({
-          id: item.id,
-          gcId: item.id,
-          docType: item.docType || '-',
-          docNumber: item.docNumber || item.gcNumber || '-',
-          branchName: item.branchName || '-',
-          nextLocationName: item.nextLocationName || '-',
+          id: item.id || '',
+          gcId: item.id || '',
+          docType: item.docType || '',
+          docNumber: item.gcNumber || '',
+          gcNumber: item.gcNumber || '',
+          packageNumber: item.packageNumber || '',
+          branchName: item.bookingBranch?.nameCode || '-',
+          nextLocationName: item.deliveryBranch?.nameCode || '-',
+          gcDate: item.gcDate || '-',
+          deliveryBranch: item.deliveryBranch?.nameCode || '-',
           weight: item.weight || 0,
           volume: item.volume || 0,
-          status: item.status || 'ok',
-          damaged: false
+          status: item.gcStatus?.codeValue || '',
         }));
         this.filteredExpectedConsignments = [...this.expectedConsignments];
       },
-      error: (err: any) => console.error('Bookings load error:', err)
+      error: (err: any) => {
+        console.error('Bookings load error:', err);
+        this.utilityService.showError(err?.error?.message || 'Failed to load expected consignments.');
+      }
     });
   }
 
-  getRowClass(row: ConsignmentRow): string {
-    return row.damaged ? 'selected-row' : '';
+  loadScannedConsignments(): void {
+    const payload: any = {
+      include: {
+        bookingBranch: { select: { nameCode: true } },
+        deliveryBranch: { select: { nameCode: true } },
+        gcStatus: { select: { codeValue: true } }
+      },
+      filters: {
+        gcStatus: { codeValue: 'Scanned' }
+      }
+    };
+
+    this.cnManagementService.getAllBookings(payload).subscribe({
+      next: (res: any) => {
+        const list = res?.data?.data || [];
+        this.scannedConsignments = list.map((item: any) => ({
+          id: item.id || '',
+          gcId: item.id || '',
+          docType: item.docType || '',
+          docNumber: item.gcNumber || '',
+          gcNumber: item.gcNumber || '',
+          packageNumber: item.packageNumber || '',
+          branchName: item.bookingBranch?.nameCode || '-',
+          nextLocationName: item.deliveryBranch?.nameCode || '-',
+          weight: item.weight || 0,
+          volume: item.volume || 0,
+          status: item.gcStatus?.codeValue || '',
+        }));
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Failed to load scanned consignments.');
+      }
+    });
   }
 
   filterExpectedConsignments(searchValue: string): void {
@@ -157,60 +251,69 @@ export class HubReceiptComponent implements OnInit {
 
     if (!searchText) {
       this.filteredExpectedConsignments = [...this.expectedConsignments];
-      this.selectedConsignments = this.selectedConsignments.filter(selected =>
-        this.expectedConsignments.some(row => row.id === selected.id)
-      );
       return;
     }
 
     this.filteredExpectedConsignments = this.expectedConsignments.filter(row =>
       (row.docNumber || '').toLowerCase().includes(searchText)
     );
-    this.selectedConsignments = this.selectedConsignments.filter(selected =>
-      this.filteredExpectedConsignments.some(row => row.id === selected.id)
-    );
   }
 
   onScan(): void {
-    const scanValue = (this.hubReceiptForm.get('scanInput')?.value || '').trim().toLowerCase();
-    const selectedRows = [...this.selectedConsignments];
+    let scanTargets: ConsignmentRow[] = [];
 
-    let scanTargets: ConsignmentRow[] = selectedRows;
-
-    if (!scanTargets.length && scanValue) {
-      const matchedConsignment = this.expectedConsignments.find(row =>
-        (row.docNumber || '').toLowerCase() === scanValue
-      );
-
-      if (matchedConsignment) {
-        scanTargets = [matchedConsignment];
+    if (this.selectedExpectedConsignments.length > 0) {
+      scanTargets = [...this.selectedExpectedConsignments];
+    } else {
+      const scanValue = (this.hubReceiptForm.get('scanInput')?.value || '').trim().toLowerCase();
+      if (scanValue) {
+        const match = this.expectedConsignments.find(row =>
+          (row.docNumber || '').toLowerCase() === scanValue
+        );
+        if (match) scanTargets = [match];
       }
     }
 
-    if (!scanTargets.length || this.isScanning) {
+    if (scanTargets.length === 0 || this.isScanning) {
       return;
     }
-
     this.isScanning = true;
-
     const payload = {
-      consignments: scanTargets.map(row => ({
-        id: row.id,
-        gcId: row.gcId,
-        docNumber: row.docNumber
+      items: scanTargets.map(row => ({
+        docNumber: row.gcNumber,
+        ...(row.packageNumber ? { packageNumber: row.packageNumber } : {})
       }))
     };
 
-    this.hubManagementService.scanHubReceiptQr(payload).subscribe({
-      next: () => {
-        const scannedIds = new Set(scanTargets.map(row => row.id));
+    this.hubManagementService.scanHubReceipt(payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Consignment(s) scanned successfully.');
 
+        const responseItems: any[] = res?.data || [];
+        const newScanned: ConsignmentRow[] = responseItems.map((item: any) => {
+          const d = item?.data;
+          const originalRow = scanTargets.find(r => r.docNumber === item.docNumber)
+            || this.expectedConsignments.find(r => r.docNumber === item.docNumber);
+          return {
+            id: d?.id || originalRow?.id || '',
+            gcId: d?.gcId || originalRow?.gcId || '',
+            docType: d?.docType || originalRow?.docType || '',
+            docNumber: d?.docNumber || item?.docNumber || '',
+            gcNumber: d?.docNumber || item?.docNumber || '',
+            packageNumber: originalRow?.packageNumber || '',
+            branchName: originalRow?.branchName || '-',
+            nextLocationName: originalRow?.nextLocationName || '-',
+            weight: originalRow?.weight || 0,
+            volume: originalRow?.volume || 0,
+            status: d?.status || '',
+            damaged: d?.damage ?? false
+          };
+        });
+
+        const scannedIds = new Set(scanTargets.map(r => r.id));
         this.expectedConsignments = this.expectedConsignments.filter(row => !scannedIds.has(row.id));
-        this.scannedConsignments = [
-          ...this.scannedConsignments,
-          ...scanTargets.map(row => ({ ...row, damaged: row.damaged || false, status: 'scanned' }))
-        ];
-        this.selectedConsignments = [];
+        this.scannedConsignments = [...this.scannedConsignments, ...newScanned];
+        this.selectedExpectedConsignments = [];
         this.selectedScannedConsignment = null;
         this.hubReceiptForm.get('scanInput')?.setValue('');
         this.filterExpectedConsignments('');
@@ -219,70 +322,67 @@ export class HubReceiptComponent implements OnInit {
       error: (err: any) => {
         this.isScanning = false;
         console.error('Scan error:', err);
+        this.utilityService.showError(err?.error?.message || 'Failed to scan consignment(s).');
       }
     });
   }
 
   onMarkDamage(): void {
-    if (!this.selectedScannedConsignment || this.isMarkingDamage) {
+    if (this.isMarkingDamage || !this.selectedScannedConsignment) return;
+    this.damageDialogData = { damageRemark: '', damageType: '', damageSeverity: '' };
+    this.showDamageDialog = true;
+  }
+
+  onConfirmDamage(): void {
+    const row = this.selectedScannedConsignment;
+    if (!row) return;
+
+    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
       return;
     }
 
     this.isMarkingDamage = true;
 
-    const payload = {
-      id: this.selectedScannedConsignment.id,
-      gcId: this.selectedScannedConsignment.gcId,
-      docNumber: this.selectedScannedConsignment.docNumber,
-      status: 'damage'
+    const payload: any = {
+      docNumber: row.gcNumber,
+      damageRemark: this.damageDialogData.damageRemark,
+      damageType: this.damageDialogData.damageType,
+      damageSeverity: this.damageDialogData.damageSeverity
     };
 
-    this.hubManagementService.markHubReceiptDamage(payload).subscribe({
-      next: () => {
-        this.scannedConsignments = this.scannedConsignments.map(row =>
-          row.id === this.selectedScannedConsignment?.id
-            ? { ...row, damaged: true, status: 'damage' }
-            : row
-        );
+    if (row.packageNumber) {
+      payload.packageNumber = row.packageNumber;
+    }
 
-        this.selectedScannedConsignment = this.scannedConsignments.find(
-          row => row.id === payload.id
-        ) || null;
+    this.hubManagementService.hubReceiptDamage(payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Damage marked successfully.');
+
+        this.scannedConsignments = this.scannedConsignments.map(r =>
+          r.id === row.id ? { ...r, damaged: true } : r
+        );
+        this.selectedScannedConsignment = this.scannedConsignments.find(r => r.id === row.id) || null;
+
         this.isMarkingDamage = false;
+        this.showDamageDialog = false;
       },
       error: (err: any) => {
         this.isMarkingDamage = false;
         console.error('Mark damage error:', err);
+        this.utilityService.showError(err?.error?.message || 'Failed to mark damage.');
       }
     });
   }
 
-  onSelectAll(): void {
-    this.selectedConsignments = [...this.filteredExpectedConsignments];
-  }
-
-  onMarkMissing(): void {
-    this.selectedConsignments.forEach(c => {
-      this.expectedConsignments = this.expectedConsignments.filter(e => e.id !== c.id);
-      this.scannedConsignments.push({ ...c, damaged: false, status: 'missing' });
-    });
-    this.selectedConsignments = [];
-    this.filterExpectedConsignments(this.hubReceiptForm.get('scanInput')?.value || '');
-  }
-
-  onMarkAllMissing(): void {
-    this.expectedConsignments.forEach(c => {
-      this.scannedConsignments.push({ ...c, damaged: false, status: 'missing' });
-    });
-    this.expectedConsignments = [];
-    this.selectedConsignments = [];
-    this.filteredExpectedConsignments = [];
+  onCancelDamage(): void {
+    this.showDamageDialog = false;
+    this.damageDialogData = { damageRemark: '', damageType: '', damageSeverity: '' };
   }
 
   onSubmit(): void {
     if (this.hubReceiptForm.invalid) return;
 
-    const formVal = this.hubReceiptForm.value;
+    const formVal = this.hubReceiptForm.getRawValue();
 
     const payload = {
       tripId: formVal.tripId,
@@ -300,6 +400,7 @@ export class HubReceiptComponent implements OnInit {
         gcId: c.gcId,
         docType: c.docType,
         docNumber: c.docNumber,
+        gcNumber: c.gcNumber,
         weight: c.weight,
         volume: c.volume,
         damaged: c.damaged,
@@ -309,10 +410,12 @@ export class HubReceiptComponent implements OnInit {
 
     this.hubManagementService.addHubReceipt(payload).subscribe({
       next: (res: any) => {
-        console.log('Hub Receipt saved:', res);
+        this.utilityService.showSuccess(res?.message || 'Hub receipt saved successfully.');
         this.resetForm();
       },
-      error: (err: any) => console.error('Save error:', err)
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Failed to save hub receipt.');
+      }
     });
   }
 
@@ -321,9 +424,10 @@ export class HubReceiptComponent implements OnInit {
     this.expectedConsignments = [];
     this.filteredExpectedConsignments = [];
     this.scannedConsignments = [];
-    this.selectedConsignments = [];
+    this.selectedExpectedConsignments = [];
     this.selectedScannedConsignment = null;
     this.isScanning = false;
     this.loadExpectedConsignments();
+    this.loadScannedConsignments();
   }
 }
