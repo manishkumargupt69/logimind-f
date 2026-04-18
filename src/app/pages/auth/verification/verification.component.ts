@@ -1,8 +1,8 @@
- import {Component, inject} from '@angular/core';
-import {ButtonModule} from 'primeng/button';
-import {Ripple} from 'primeng/ripple';
-import {RouterModule, Router} from '@angular/router';
-import {FormsModule} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
+import { Ripple } from 'primeng/ripple';
+import { RouterModule, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../auth.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
@@ -21,15 +21,15 @@ export class Verification {
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
     private uiLabel = inject(UiLabelPipe);
-    
-    constructor(private authService: AuthService, private router: Router) {}
+
+    constructor(private authService: AuthService, private router: Router) { }
 
     ngOnInit() {
         const nav = history.state;
         if (nav && nav.source === 'mpin') {
             this.resetType = 'mpin';
         }
-        
+
         const expiry = this.authService.getOtpExpiry();
         if (expiry) {
             this.startResendTimerFromExpiry(expiry);
@@ -94,11 +94,13 @@ export class Verification {
         if (otp.length !== 6) return;
         const payload = {
             mobile: this.authService.getMobileNumber(),
-            otp
+            otp,
+            purpose: this.resetType === 'mpin' ? 'FORGOT_MPIN' : 'FORGOT_PASSWORD'
         }
         this.authService.verifyOtp(payload).subscribe({
-            next: () => {
-                this.router.navigate(['/auth/newpassword'], { 
+            next: (res: any) => {
+                this.authService.setResetToken(res?.resetToken || res?.data?.resetToken);
+                this.router.navigate(['/auth/newpassword'], {
                     state: { source: this.resetType === 'mpin' ? 'mpin' : 'password' }
                 });
             },
