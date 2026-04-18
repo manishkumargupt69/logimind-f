@@ -128,7 +128,7 @@ export class ApiLogService {
             );
     }
 
-    // ── API options ──────────────────────────────────────────────────────────
+    // ── API options (for dropdown) ────────────────────────────────────────────
 
     getApiOptions(): Observable<ApiLogApiOption[]> {
         return this.apiClient
@@ -163,10 +163,27 @@ export class ApiLogService {
             );
     }
 
+    // ── Full API module list (for the API list table) ─────────────────────────
+    //  Returns raw module objects so the component can flatten them into rows.
+
+    getApiModules(): Observable<ApiModuleSearchItem[]> {
+        return this.apiClient
+            .post<unknown>(API_MODULE_ENDPOINTS.GET_ALL, {
+                sortBy: 'displayOrder',
+                sortOrder: 'asc',
+                include: {
+                    apis: {
+                        include: { assignments: { include: { configs: true, schedules: true } } }
+                    }
+                }
+            })
+            .pipe(
+                map((response) => this.extractItems<ApiModuleSearchItem>(response)),
+                catchError(() => of([]))
+            );
+    }
+
     // ── Dashboard ────────────────────────────────────────────────────────────
-    //  Real API:
-    //    POST apiModule/dashboard-apiModule
-    //    body: { mode, clientId?, filters: { dateFrom, dateTo, apiId?, statusCode? } }
 
     getDashboardData(payload: ApiLogFilterPayload): Observable<ApiLogDashboardData> {
         if (new Date(payload.fromDate).getTime() > new Date(payload.toDate).getTime()) {
@@ -219,11 +236,11 @@ export class ApiLogService {
         const totalErrors = this.toNumber(summary.totalErrors);
         const errorRate = summary.errorRate;
         const avgResponseMs = this.toNumber(summary.avgResponseMs);
-        const dataTransferredMb = summary.dataTransferredMb;
 
         const errorHelper =
             typeof errorRate === 'number' ? `${errorRate.toFixed(1)}% error rate` : 'Total error responses';
 
+        // Data Usage card removed — only 3 summary cards now
         const summaryCards: ApiLogSummaryCard[] = [
             {
                 label: data.mode === 'GLOBAL' ? 'Total API Hits' : 'Total Hits',
@@ -245,13 +262,6 @@ export class ApiLogService {
                 helper: data.mode === 'GLOBAL' ? 'Across all clients' : 'Client average',
                 icon: 'pi pi-bolt',
                 accentClass: 'accent-response'
-            },
-            {
-                label: 'Data Usage',
-                value: `${this.formatMb(dataTransferredMb)} MB`,
-                helper: 'Transferred payload',
-                icon: 'pi pi-database',
-                accentClass: 'accent-data'
             }
         ];
 
@@ -323,14 +333,12 @@ export class ApiLogService {
 
     private formatTrendLabel(date: unknown): string {
         if (typeof date !== 'string') return '';
-        // API gives YYYY-MM-DD; UI previously used MM-DD.
         if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date.slice(5);
         return date;
     }
 
     private formatMb(value: unknown): string {
         const n = this.toNumber(value);
-        // Keep simple formatting; backend already returns MB.
         if (n === 0) return '0';
         return n.toFixed(2);
     }
@@ -345,13 +353,18 @@ interface ApiLogClientSearchItem {
 }
 
 interface ApiModuleSearchItem {
-    apis?: ApiModuleApiItem[] | null;
+    category?:   string | null;
+    moduleCode?: string | null;
+    apis?:       ApiModuleApiItem[] | null;
 }
 
 interface ApiModuleApiItem {
-    id:       string;
-    apiCode?: string | null;
-    apiName?: string | null;
-    path?:    string | null;
-    fullUrl?: string | null;
+    id:        string;
+    apiCode?:  string | null;
+    apiName?:  string | null;
+    path?:     string | null;
+    fullUrl?:  string | null;
+    method?:   string | null;
+    apiType?:  string | null;
+    isActive?: boolean | null;
 }

@@ -70,6 +70,25 @@
 
     <ng-template #dashboardContent>
         <div class="metric-grid" *ngIf="dashboardData">
+            <!-- Total APIs Card (first, clickable) -->
+            <div
+                class="metric-card card accent-api clickable-card"
+                [class.active-card]="showApiList"
+                (click)="toggleApiList()"
+                title="Click to toggle API list"
+            >
+                <div class="metric-header">
+                    <span>Total APIs</span>
+                    <i class="pi pi-list"></i>
+                </div>
+                <div class="metric-value">{{ totalApiCount }}</div>
+                <div class="metric-helper">
+                    <span>{{ showApiList ? 'Click to hide list' : 'Click to view list' }}</span>
+                    <i class="pi" [ngClass]="showApiList ? 'pi-chevron-up' : 'pi-chevron-down'" style="font-size:0.6rem; margin-left:0.25rem;"></i>
+                </div>
+            </div>
+
+            <!-- Dynamic summary cards (Data Usage card removed) -->
             <div class="metric-card card" *ngFor="let metric of dashboardData.summaryCards" [ngClass]="metric.accentClass">
                 <div class="metric-header">
                     <span>{{ metric.label }}</span>
@@ -120,6 +139,50 @@
                         {{ client.label }}
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- API List Table — full width, at the bottom -->
+        <div class="card api-list-panel" *ngIf="showApiList">
+            <div class="panel-header">
+                <h3><i class="pi pi-list" style="margin-right:0.4rem;"></i>All APIs</h3>
+                <span class="api-count-badge">{{ flatApiList.length }} APIs</span>
+            </div>
+            <div class="api-table-scroll">
+                <table class="api-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>API Name</th>
+                            <th>Path</th>
+                            <th>Method</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let api of flatApiList; let i = index">
+                            <td class="row-num">{{ i + 1 }}</td>
+                            <td>
+                                <span class="category-badge">{{ api.category }}</span>
+                            </td>
+                            <td class="api-name-cell">{{ api.apiName }}</td>
+                            <td class="path-cell"><code>{{ api.path }}</code></td>
+                            <td>
+                                <span class="method-badge" [ngClass]="'method-' + api.method.toLowerCase()">{{ api.method }}</span>
+                            </td>
+                            <td>{{ api.apiType }}</td>
+                            <td>
+                                <span class="status-dot" [ngClass]="api.isActive ? 'dot-active' : 'dot-inactive'"></span>
+                                {{ api.isActive ? 'Active' : 'Inactive' }}
+                            </td>
+                        </tr>
+                        <tr *ngIf="flatApiList.length === 0">
+                            <td colspan="7" class="empty-row">No APIs found.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </ng-template>

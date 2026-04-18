@@ -11,6 +11,18 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { AuthService } from '@/pages/auth/auth.service';
 import { ApiLogApiOption, ApiLogClientOption, ApiLogDashboardData, ApiLogFilterPayload, ApiLogService } from '../api-log.service';
 
+// Flat row for the API table list
+export interface ApiTableRow {
+    id: string;
+    category: string;
+    moduleCode: string;
+    apiName: string;
+    path: string;
+    method: string;
+    apiType: string;
+    isActive: boolean;
+}
+
 @Component({
     selector: 'app-api-logs-dashboard',
     standalone: true,
@@ -41,6 +53,11 @@ export class ApiLogsDashboardComponent implements OnInit {
     clientOptions: ApiLogClientOption[] = [];
     apiOptions: ApiLogApiOption[] = [];
     statusOptions: { label: string; value: number }[] = [];
+
+    // API list (flat rows for the table)
+    flatApiList: ApiTableRow[] = [];
+    totalApiCount = 0;
+    showApiList = true; // shown by default
 
     hitsTrendData: any;
     hitsTrendOptions: any;
@@ -93,6 +110,10 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.showFilters = !this.showFilters;
     }
 
+    toggleApiList(): void {
+        this.showApiList = !this.showApiList;
+    }
+
     onTopClientSelect(item: { label: string }): void {
         if (!this.isSuperAdmin) return;
 
@@ -106,13 +127,10 @@ export class ApiLogsDashboardComponent implements OnInit {
     private resolveUserMode(): void {
         const userData = this.authService.getUserData();
 
-        // ✅ FIX: use role instead of hardcoded clientId
         const role = userData?.role || userData?.userRole;
-
         this.isSuperAdmin = role === 'SUPERADMIN';
 
         const clientId = Number(userData?.clientId ?? localStorage.getItem('selectCompanyId'));
-
         this.currentClientId = Number.isNaN(clientId) ? null : clientId;
 
         if (!this.isSuperAdmin && this.currentClientId) {
@@ -127,6 +145,45 @@ export class ApiLogsDashboardComponent implements OnInit {
         }).subscribe(({ clients, apis }) => {
             this.clientOptions = clients;
             this.apiOptions = apis;
+
+            // Build flat API list from the raw modules returned by getApiModules()
+            this.loadApiList();
+        });
+    }
+
+    /**
+     * Load the full module list (same endpoint as dropdown) and flatten all
+     * nested apis into table rows.
+     */
+    private loadApiList(): void {
+        this.apiLogService.getApiModules().subscribe({
+            next: (modules) => {
+                const rows: ApiTableRow[] = [];
+
+                modules.forEach((mod) => {
+                    const category = mod.category || mod.moduleCode || '';
+                    (mod.apis ?? []).forEach((api: any) => {
+                        if (!api?.id) return;
+                        rows.push({
+                            id:         api.id,
+                            category,
+                            moduleCode: mod.moduleCode || '',
+                            apiName:    api.apiName || api.apiCode || api.id,
+                            path:       api.path || api.fullUrl || '',
+                            method:     api.method || 'POST',
+                            apiType:    api.apiType || '',
+                            isActive:   api.isActive ?? true
+                        });
+                    });
+                });
+
+                this.flatApiList = rows;
+                this.totalApiCount = rows.length;
+            },
+            error: () => {
+                this.flatApiList = [];
+                this.totalApiCount = this.apiOptions.length; // fallback to dropdown count
+            }
         });
     }
 
@@ -192,12 +249,28 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.hitsTrendOptions = sharedAxisOptions;
         this.endpointChartOptions = sharedAxisOptions;
         this.topClientChartOptions = sharedAxisOptions;
+
+        // Donut: aspectRatio keeps the chart from overflowing its container
         this.statusChartOptions = {
             responsive: true,
-            maintainAspectRatio: false,
-            cutout: '65%',
+            maintainAspectRatio: true,
+            aspectRatio: 1.4,
+            cutout: '68%',
+            layout: {
+                padding: { top: 2, bottom: 2, left: 2, right: 2 }
+            },
             plugins: {
-                legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true } }
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: textColor,
+                        usePointStyle: true,
+                        pointStyleWidth: 6,
+                        boxWidth: 6,
+                        padding: 5,
+                        font: { size: 9 }
+                    }
+                }
             }
         };
     }
