@@ -414,6 +414,7 @@ export interface ApiExecutionLogSearchPayload {
     status?: string;
     apiId?: string;
     clientId?: number;
+    filters?: any;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
     limit?: number;

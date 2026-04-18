@@ -102,7 +102,7 @@
                     metric.key === 'TOTAL_HITS'
                         ? 'Click to view hits list'
                         : metric.key === 'TOTAL_ERRORS'
-                          ? 'Click to view error list (FAIL)'
+                          ? 'Click to view error list (FAILED)'
                           : null
                 "
             >
@@ -166,8 +166,8 @@
                     API Execution Logs
                 </h3>
                 <div class="log-header-right">
-                    <span class="log-filter-badge" [ngClass]="executionLogMode === 'FAIL' ? 'log-filter-fail' : 'log-filter-all'">
-                        {{ executionLogMode === 'FAIL' ? 'Status: FAIL' : 'Status: All' }}
+                    <span class="log-filter-badge" [ngClass]="executionLogMode === 'FAILED' ? 'log-filter-fail' : 'log-filter-all'">
+                        {{ executionLogMode === 'FAILED' ? 'Status: FAILED' : 'Status: All' }}
                     </span>
                     <span class="api-count-badge">{{ executionLogs.length }} Records</span>
                 </div>
@@ -200,7 +200,7 @@
                             <td>
                                 <span
                                     class="log-status-badge"
-                                    [ngClass]="log.status === 'SUCCESS' ? 'log-success' : log.status === 'FAIL' ? 'log-fail' : 'log-other'"
+                                    [ngClass]="log.status === 'SUCCESS' ? 'log-success' : log.status === 'FAILED' ? 'log-fail' : 'log-other'"
                                 >
                                     {{ log.status || '-' }}
                                 </span>

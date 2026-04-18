@@ -71,7 +71,7 @@ export class ApiLogsDashboardComponent implements OnInit {
     // Execution log list (for Total Hits / Total Errors clicks)
     executionLogs: ApiExecutionLogRow[] = [];
     showExecutionLogList = false;
-    executionLogMode: 'ALL' | 'FAIL' = 'ALL';
+    executionLogMode: 'ALL' | 'FAILED' = 'ALL';
     isExecutionLogLoading = false;
 
     hitsTrendData: any;
@@ -136,7 +136,7 @@ export class ApiLogsDashboardComponent implements OnInit {
         if (metric.key === 'TOTAL_HITS') {
             this.toggleExecutionLogList('ALL');
         } else if (metric.key === 'TOTAL_ERRORS') {
-            this.toggleExecutionLogList('FAIL');
+            this.toggleExecutionLogList('FAILED');
         }
     }
 
@@ -147,7 +147,7 @@ export class ApiLogsDashboardComponent implements OnInit {
     isExecutionLogCardActive(metric: ApiLogSummaryCard): boolean {
         if (!this.showExecutionLogList) return false;
         if (metric.key === 'TOTAL_HITS') return this.executionLogMode === 'ALL';
-        if (metric.key === 'TOTAL_ERRORS') return this.executionLogMode === 'FAIL';
+        if (metric.key === 'TOTAL_ERRORS') return this.executionLogMode === 'FAILED';
         return false;
     }
 
@@ -328,7 +328,7 @@ export class ApiLogsDashboardComponent implements OnInit {
         return d.toISOString();
     }
 
-    private toggleExecutionLogList(mode: 'ALL' | 'FAIL'): void {
+    private toggleExecutionLogList(mode: 'ALL' | 'FAILED'): void {
         const isSame = this.showExecutionLogList && this.executionLogMode === mode;
         if (isSame) {
             this.showExecutionLogList = false;
@@ -344,8 +344,9 @@ export class ApiLogsDashboardComponent implements OnInit {
         this.isExecutionLogLoading = true;
 
         const payload = this.buildExecutionLogPayload();
-        if (this.executionLogMode === 'FAIL') {
-            payload.status = 'FAIL';
+        if (this.executionLogMode === 'FAILED') {
+            payload.filters = payload.filters || {};
+            payload.filters.status = 'FAILED';
         }
 
         this.apiLogService.searchApiExecutionLogs(payload).subscribe({
