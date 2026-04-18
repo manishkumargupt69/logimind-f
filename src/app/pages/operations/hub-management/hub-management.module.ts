@@ -17,7 +17,8 @@ const routes: Routes = [
   { path: 'freight-consolidation', loadComponent: () => import('./freight-consolidation/freight-consolidation.component').then((m) => m.FreightConsolidationComponent) },
   { path: 'bay-transfer', loadComponent: () => import('./baytransfer/baytransfer.component').then((m) => m.BayTransferListComponent) },
   { path: 'collection-summary', loadComponent: () => import('./collection-summary/collection-summary.component').then((m) => m.CollectionSummaryComponent) },
-  { path: 'failed-delivery', loadComponent: () => import('./failed-delivery/failed-delivery.component').then((m) => m.FailedDeliveryComponent) }
+  { path: 'failed-delivery', loadComponent: () => import('./failed-delivery/failed-delivery.component').then((m) => m.FailedDeliveryComponent) },
+  { path: 'consolidation', loadComponent: () => import('./consolidation/consolidation.component').then((m) => m.ConsolidationComponent) }
 ];
 
 @NgModule({

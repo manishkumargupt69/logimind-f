@@ -94,7 +94,7 @@
 
       <!-- Sub Process -->
       <div class="form-field col-span-3">
-        <label for="subProcessId" class="form-label">Sub Process <span style="color: black">*</span></label>
+        <label for="subProcessId" class="form-label">Sub Process</label>
         <p-dropdown formControlName="subProcessId" [options]="subProcessOptions" [readonly]="isReadOnly"
           optionLabel="label" optionValue="value" placeholder="Select Sub Process" class="form-dropdown col-span-3"
           (onFilter)="onSubProcessDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
