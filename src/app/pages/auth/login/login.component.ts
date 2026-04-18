@@ -465,9 +465,12 @@ export class Login implements OnInit, OnDestroy {
 
     this.isLoading = true;
 
-    const countryCode = this.forgotForm.value.countryCode;
+    // const countryCode = this.forgotForm.value.countryCode;
     const mobile = String(this.forgotForm.value.mobileNumber);
-    const payload = { countryCode, mobile };
+    const payload = {
+      mobile,
+      purpose: this.forgotType === 'mpin' ? 'FORGOT_MPIN' : 'FORGOT_PASSWORD'
+    };
 
     this.authService.setMobileNumber(mobile);
     this.authService.sendOtp(payload).subscribe({
@@ -539,7 +542,8 @@ export class Login implements OnInit, OnDestroy {
     if (this.resetType === 'mpin') {
       const payload = {
         mobile,
-        mpin: this.resetPassword1
+        mpin: this.resetPassword1,
+        resetToken: this.authService.getResetToken() 
       };
 
       this.authService.resetMpin(payload).subscribe({
@@ -558,7 +562,8 @@ export class Login implements OnInit, OnDestroy {
       const payload = {
         mobile,
         password: ciphertext?.password,
-        iv: ciphertext.ivBase64
+        iv: ciphertext.ivBase64,
+        resetToken: this.authService.getResetToken()
       };
 
       this.authService.resetPassword(payload).subscribe({
@@ -611,11 +616,11 @@ export class Login implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading = false;
           this.messageService.add({
-          severity: 'warn',
-          summary: this.uiLabel.transform('errorMessages.loginFailed', 'Failed to login'),
-          detail: err?.error?.message,
-          life: 3000,
-        });
+            severity: 'warn',
+            summary: this.uiLabel.transform('errorMessages.loginFailed', 'Failed to login'),
+            detail: err?.error?.message,
+            life: 3000,
+          });
         }
       });
     } else {
@@ -630,7 +635,8 @@ export class Login implements OnInit, OnDestroy {
 
       const verifyData = {
         userId: this.otpFormControl['mobile'].value + "",
-        loginOtp: this.getOtpValue()
+        loginOtp: this.getOtpValue(),
+        detail: true
       };
 
       this.authFacade.login(verifyData).subscribe({
@@ -667,7 +673,8 @@ export class Login implements OnInit, OnDestroy {
 
     const mpinData = {
       userId: this.mpinFormControl['userId'].value,
-      mpin: this.getMpinValue()
+      mpin: this.getMpinValue(),
+      detail: true
     };
 
     this.authFacade.login(mpinData).subscribe({
@@ -677,6 +684,7 @@ export class Login implements OnInit, OnDestroy {
           this.authService.removeToken();
         } else {
           await this.handleLoginSuccess(res);
+          this.router.navigate(['/dashboards/analytics']);
         }
       },
       error: (err) => {
