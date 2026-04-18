@@ -4,16 +4,8 @@
     <div class="form-grid">
       <div class="form-field">
         <label for="tripId">Trip #</label>
-        <p-dropdown
-          id="tripId"
-          formControlName="tripId"
-          [options]="tripOptions"
-          optionLabel="tripNumber"
-          optionValue="id"
-          placeholder="Select Trip"
-          [filter]="true"
-          filterBy="tripNumber"
-          appendTo="body">
+        <p-dropdown id="tripId" formControlName="tripId" [options]="tripOptions" optionLabel="tripNumber"
+          optionValue="id" placeholder="Select Trip" [filter]="true" filterBy="tripNumber" appendTo="body">
         </p-dropdown>
       </div>
 
@@ -29,44 +21,30 @@
 
       <div class="form-field">
         <label for="receivingDate">Date & Time</label>
-        <p-datepicker id="receivingDate" appendTo="body" formControlName="receivingDate"
-          [dateFormat]="'dd-M-yy'" [showTime]="true" [showIcon]="true" placeholder="Select date & time">
+        <p-datepicker id="receivingDate" appendTo="body" formControlName="receivingDate" [dateFormat]="'dd-M-yy'"
+          [showTime]="true" [showIcon]="true" placeholder="Select date & time">
         </p-datepicker>
       </div>
 
       <div class="form-field">
         <label for="branchId">Location (Branch)</label>
-        <p-dropdown
-          id="branchId"
-          formControlName="branchId"
-          [options]="locationOptions"
-          optionLabel="branchCode"
-          optionValue="id"
-          placeholder="Select Location"
-          [filter]="true"
-          filterBy="branchCode"
-          appendTo="body">
+        <p-dropdown id="branchId" formControlName="branchId" [options]="locationOptions" optionLabel="nameCode"
+          optionValue="id" placeholder="Select Location" [filter]="true" filterBy="nameCode" appendTo="body">
         </p-dropdown>
       </div>
 
       <div class="form-field">
         <label for="nextLocationId">Next Location</label>
-        <p-dropdown
-          id="nextLocationId"
-          formControlName="nextLocationId"
-          [options]="locationOptions"
-          optionLabel="branchCode"
-          optionValue="id"
-          placeholder="Select Next Location"
-          [filter]="true"
-          filterBy="branchCode"
-          appendTo="body">
+        <p-dropdown id="nextLocationId" formControlName="nextLocationId" [options]="locationOptions"
+          optionLabel="nameCode" optionValue="id" placeholder="Select Next Location" [filter]="true"
+          filterBy="nameCode" appendTo="body">
         </p-dropdown>
       </div>
 
       <div class="form-field">
         <label for="hubReceivingNumber">Hub Receiving #</label>
-        <input pInputText id="hubReceivingNumber" formControlName="hubReceivingNumber" placeholder="Enter receiving number" />
+        <input pInputText id="hubReceivingNumber" formControlName="hubReceivingNumber"
+          placeholder="Enter receiving number" />
       </div>
 
       <div class="form-field">
@@ -80,59 +58,77 @@
       </div>
     </div>
 
+    <!-- Action bar: scan input + Scan button + Mark Damage button -->
     <div class="eligible-action-bar">
       <div class="modern-scan-input-group">
         <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-        <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan or search by doc number..." (keydown.enter)="onScan()" />
-        <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()" [disabled]="isScanning"></button>
+        <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan or search by doc number..."
+          (keydown.enter)="onScan()" />
+        <!-- ✅ CHANGED: Scan disabled unless checkbox rows selected OR scan input has value -->
+        <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()"
+          [disabled]="isScanning || (selectedExpectedConsignments.length === 0 && !hubReceiptForm.get('scanInput')?.value)">
+        </button>
       </div>
-      <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger" style="min-width: 140px;" (click)="onMarkDamage()" [disabled]="!selectedScannedConsignment || isMarkingDamage"></button>
-      <button pButton type="button" label="Select All" icon="pi pi-check" class="p-button-success" style="min-width: 120px;" (click)="onSelectAll()"></button>
-      <button pButton type="button" label="Mark Missing" icon="pi pi-times" class="p-button-warning" style="min-width: 130px;" (click)="onMarkMissing()"></button>
+
+      <!-- ✅ CHANGED: Mark Damage — only enabled when a Scanned row is selected -->
+      <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger"
+        style="min-width: 140px;" (click)="onMarkDamage()" [disabled]="!canMarkDamage">
+      </button>
     </div>
 
     <div class="consignment-flex-row">
+
+      <!-- Expected Consignments -->
       <div class="consignment-list eligible">
-        <h3>Expected Consignments</h3>
+        <h3>
+          Expected Consignments
+          <!-- Show selected count badge -->
+          <span *ngIf="selectedExpectedConsignments.length > 0" class="selection-badge">
+            {{ selectedExpectedConsignments.length }} selected
+          </span>
+        </h3>
         <p-table
           [value]="filteredExpectedConsignments"
           selectionMode="multiple"
-          [(selection)]="selectedConsignments"
+          [(selection)]="selectedExpectedConsignments"
           dataKey="id"
           styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
           <ng-template pTemplate="header">
             <tr>
-              <th><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-              <th>Doc Type</th>
+              <th style="width: 3rem">
+                <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+              </th>
               <th>Doc Number</th>
-              <th>Branch</th>
-              <th>Next Location</th>
+              <th>GC Date</th>
+              <th>Delivery Location</th>
               <th>Wt</th>
               <th>Vol</th>
               <th>Status</th>
             </tr>
           </ng-template>
           <ng-template pTemplate="body" let-row>
-            <tr [ngClass]="getRowClass(row)">
-              <td><p-tableCheckbox [value]="row"></p-tableCheckbox></td>
-              <td>{{row.docType}}</td>
-              <td>{{row.docNumber}}</td>
-              <td>{{row.branchName}}</td>
-              <td>{{row.nextLocationName}}</td>
-              <td>{{row.weight}}</td>
-              <td>{{row.volume}}</td>
-              <td>{{row.status}}</td>
+            <tr [pSelectableRow]="row"
+              [ngClass]="{ 'selected-row': row.damaged }">
+              <td>
+                <p-tableCheckbox [value]="row"></p-tableCheckbox>
+              </td>
+              <td>{{ row.docNumber }}</td>
+              <td>{{ row.gcDate }}</td>
+              <td>{{ row.deliveryBranch }}</td>
+              <td>{{ row.weight }}</td>
+              <td>{{ row.volume }}</td>
+              <td>{{ row.status }}</td>
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
-            <tr><td colspan="8" class="text-center text-gray-500">No expected consignments</td></tr>
+            <tr>
+              <td colspan="8" class="text-center text-gray-500">No expected consignments</td>
+            </tr>
           </ng-template>
         </p-table>
-        <div style="margin-top: 0.5rem;">
-          <button pButton type="button" label="Mark All Missing" icon="pi pi-times" class="p-button-warning" (click)="onMarkAllMissing()"></button>
-        </div>
       </div>
 
+      <!-- Scanned Consignments — single select (Mark Damage) — unchanged -->
       <div class="consignment-list scanned">
         <h3>Scanned Consignments</h3>
         <p-table
@@ -149,31 +145,90 @@
               <th>Next Location</th>
               <th>Wt</th>
               <th>Vol</th>
-              <th>Damaged</th>
               <th>Status</th>
             </tr>
           </ng-template>
           <ng-template pTemplate="body" let-row>
-            <tr [pSelectableRow]="row" [ngClass]="{ 'selected-scanned-row': selectedScannedConsignment?.id === row.id }">
-              <td>{{row.docType}}</td>
-              <td>{{row.docNumber}}</td>
-              <td>{{row.branchName}}</td>
-              <td>{{row.nextLocationName}}</td>
-              <td>{{row.weight}}</td>
-              <td>{{row.volume}}</td>
-              <td>{{row.damaged ? 'Yes' : 'No'}}</td>
-              <td>{{row.status}}</td>
+            <tr [pSelectableRow]="row"
+              [ngClass]="{
+                'selected-scanned-row': selectedScannedConsignment?.id === row.id,
+                'damaged-row': row.damaged
+              }">
+              <td>{{ row.docType }}</td>
+              <td>{{ row.docNumber }}</td>
+              <td>{{ row.branchName }}</td>
+              <td>{{ row.nextLocationName }}</td>
+              <td>{{ row.weight }}</td>
+              <td>{{ row.volume }}</td>
+              <td>
+                {{ row.status }}
+              </td>
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
-            <tr><td colspan="8" class="text-center text-gray-500">No scanned consignments</td></tr>
+            <tr>
+              <td colspan="8" class="text-center text-gray-500">No scanned consignments</td>
+            </tr>
           </ng-template>
         </p-table>
       </div>
     </div>
 
+    <!-- Damage Dialog — only triggered from Scanned table -->
+    <p-dialog header="Mark Damage" [(visible)]="showDamageDialog" [modal]="true" [closable]="true"
+      [draggable]="false" [resizable]="false" [style]="{ width: '420px' }" (onHide)="onCancelDamage()">
+
+      <div class="damage-dialog-body">
+
+        <div class="form-field">
+          <label>Doc Number</label>
+          <input pInputText [value]="selectedScannedConsignment?.docNumber || ''" [disabled]="true" />
+        </div>
+
+        <div class="form-field" *ngIf="selectedScannedConsignment?.packageNumber">
+          <label>Package Number</label>
+          <input pInputText [value]="selectedScannedConsignment?.packageNumber || ''" [disabled]="true" />
+        </div>
+
+        <div class="form-field">
+          <label>Damage Type</label>
+          <p-dropdown [(ngModel)]="damageDialogData.damageType" [ngModelOptions]="{ standalone: true }"
+            [options]="damageTypeOptions" optionLabel="label" optionValue="value" placeholder="Select Damage Type"
+            appendTo="body">
+          </p-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label>Damage Severity</label>
+          <p-dropdown [(ngModel)]="damageDialogData.damageSeverity" [ngModelOptions]="{ standalone: true }"
+            [options]="damageSeverityOptions" optionLabel="label" optionValue="value" placeholder="Select Severity"
+            appendTo="body">
+          </p-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label>Damage Remark</label>
+          <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" [ngModelOptions]="{ standalone: true }"
+            rows="3" placeholder="Enter damage remark...">
+          </textarea>
+        </div>
+      </div>
+
+      <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text"
+          (click)="onCancelDamage()">
+        </button>
+        <button pButton type="button" label="Confirm" icon="pi pi-check" class="p-button-danger"
+          [disabled]="!damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage"
+          (click)="onConfirmDamage()">
+        </button>
+      </ng-template>
+    </p-dialog>
+
     <div class="p-mt-3">
-      <button pButton type="submit" label="Save" icon="pi pi-save" class="p-button-primary" [disabled]="hubReceiptForm.invalid"></button>
+      <button pButton type="submit" label="Save" icon="pi pi-save" class="p-button-primary"
+        [disabled]="hubReceiptForm.invalid">
+      </button>
     </div>
   </form>
 </div>
