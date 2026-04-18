@@ -54,6 +54,7 @@ export class Login implements OnInit, OnDestroy {
   year = new Date().getFullYear();
   resetPassword1 = '';
   resetPassword2 = '';
+  resetOldPassword: string = '';
 
   // OTP specific
   otpSent = false;
@@ -175,6 +176,7 @@ export class Login implements OnInit, OnDestroy {
     this.clearOtpTimer();
     this.resetOtpBoxes();
     this.resetMpinBoxes();
+    this.resetOldPassword = '';
   }
 
   openForgotView(type: 'password' | 'mpin' = 'password') {
@@ -521,31 +523,52 @@ export class Login implements OnInit, OnDestroy {
       return;
     }
 
-    let mobile = this.authService.getMobileNumber();
+    this.isLoading = true;
 
-    if (!mobile) {
-      const loginData: any = JSON.parse(localStorage.getItem('loginInfo')!);
-      if (loginData) {
-        try {
-          mobile = loginData?.userData?.mobile;
-        } catch (e) {
+    // Logged-in user reset password (from topbar)
+    if (this.router.url.includes('/auth/reset-password')) {
+      const cipherOld = this.commonService.getSecretKey(environment?.secretKey, this.resetOldPassword);
+      const cipherNew = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
+
+      const payload = {
+        oldPassword: cipherOld.password,
+        oldPasswordIv: cipherOld.ivBase64,
+        newPassword: cipherNew.password,
+        newPasswordIv: cipherNew.ivBase64,
+      };
+
+      this.authService.changePassword(payload).subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.router.navigate(['/dashboards']);
+        },
+        error: (err) => {
+          this.isLoading = false;
+          alert(this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') + ': ' + (err?.error?.message || err.message));
         }
-      }
-    }
-
-    if (!mobile) {
+      });
       return;
     }
 
-    this.isLoading = true;
+    // Forgot password/mpin flow (mobile + resetToken based)
+    let mobile = this.authService.getMobileNumber();
+    if (!mobile) {
+      const loginData: any = JSON.parse(localStorage.getItem('loginInfo')!);
+      if (loginData) {
+        try { mobile = loginData?.userData?.mobile; } catch (e) { }
+      }
+    }
+    if (!mobile) { this.isLoading = false; return; }
 
     if (this.resetType === 'mpin') {
+      const ciphertext = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
+      
       const payload = {
         mobile,
-        mpin: this.resetPassword1,
-        resetToken: this.authService.getResetToken() 
+        mpin: ciphertext.password,
+        resetToken: this.authService.getResetToken(),
+        iv: ciphertext.ivBase64,
       };
-
       this.authService.resetMpin(payload).subscribe({
         next: () => {
           this.isLoading = false;
@@ -565,7 +588,6 @@ export class Login implements OnInit, OnDestroy {
         iv: ciphertext.ivBase64,
         resetToken: this.authService.getResetToken()
       };
-
       this.authService.resetPassword(payload).subscribe({
         next: () => {
           this.isLoading = false;
