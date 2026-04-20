@@ -283,7 +283,7 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
                                 <li *ngIf="isCurrentUserInSwitchList">
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="switchUserOverlay.toggle($event)">
                                         <i class="pi pi-sync mr-2"></i>
-                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch User' }}</span>
+                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch Client' }}</span>
                                         <span class="ml-auto text-xs opacity-60">{{ loggedInUserId | truncate: 18 : '...' }}</span>
                                         <i *ngIf="isSwitchingUser" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
@@ -292,7 +292,7 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
                                         <div class="w-full py-2">
                                             <!-- Panel header -->
                                             <div class="px-3 font-semibold text-base mb-2 border-b pb-2">
-                                                {{ 'common.switchUser' | uiLabel: 'Switch User' }}
+                                                {{ 'common.switchUser' | uiLabel: 'Switch Client' }}
                                             </div>
 
                                             <!-- One row per user in the list -->

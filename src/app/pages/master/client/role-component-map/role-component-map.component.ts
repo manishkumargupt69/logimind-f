@@ -41,6 +41,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() embedMode: boolean = false;
   @Input() selectedRoleId: number | string | null = null;
+  @Input() selectedClientId: any = null;
   @Output() payloadSelected = new EventEmitter<any>();
   @Output() cancel = new EventEmitter<void>();
   endpoints = {
@@ -59,6 +60,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   private layoutContentEl: HTMLElement | null = null;
   private previousLayoutOverflow: string | null = null;
   form!: FormGroup;
+  clientId: any = null;
 
 
 
@@ -89,6 +91,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
       this.getRoles();
+      this.clientId = this.commonFunctionService.getCurrentUserClientId();
     });
 
     this.form = this.fb.group({
@@ -122,7 +125,17 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   getRoles() {
-    const payload = { sortBy: 'roleName', sortOrder: 'asc', include: { company: { select: { name: true } } } };
+    let payload:any = { sortBy: 'roleName', sortOrder: 'asc', filters:  {
+      }, include: { company: { select: { name: true } } } };
+
+    if(this.selectedRoleId){
+        payload.filters.id= this.selectedRoleId;
+    } else{
+        payload.filters.clientId= 1000;
+        payload.filters.roleName = "Client Admin";
+    }
+
+
     this.orgService.getRole(payload).subscribe((res: any) => {
       this.roleOptions = (res?.data?.data || []).map((r: any) => ({
         ...r,
