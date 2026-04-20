@@ -19,6 +19,7 @@ import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ApiService } from '../api.service';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 @Component({
   selector: 'app-api-list-form',
@@ -35,7 +36,8 @@ import { ApiService } from '../api.service';
     ToggleSwitchModule,
     ButtonModule,
     InputTextModule,
-    InputTextarea
+    InputTextarea,
+    MultiSelectModule
   ],
   templateUrl: './api-list-form.component.html',
   styleUrl: './api-list-form.component.scss',
@@ -86,7 +88,7 @@ export class ApiListFormComponent implements OnDestroy {
   assignmentRows: any[] = [];
   assignForm = this.fb.group({
     clientId: [null as number | null, Validators.required],
-    apiId: [null as string | null, Validators.required],
+    apiIds: [[] as string[], Validators.required],
     status: ['ACTIVE', Validators.required],
     isCustomConfigAllowed: [false],
     remarks: ['']
@@ -168,7 +170,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
     this.assignForm.get('apiId')?.valueChanges.subscribe((apiId) => {
-      const selectedApi = this.apiOptions.find((option) => option.value === apiId);
+      const selectedApi = this.apiOptions.find((option: any) => option.value === apiId);
       if (selectedApi) {
         this.assignForm.patchValue(
           { isCustomConfigAllowed: false },
@@ -294,7 +296,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.loadClientOptions();
     this.assignForm.reset({
       clientId: null,
-      apiId: null,
+      apiIds: null,
       status: null,
       isCustomConfigAllowed: false,
       remarks: ''
@@ -307,7 +309,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.editingAssignmentId = null;
     this.assignForm.reset({
       clientId: null,
-      apiId: null,
+      apiIds: null,
       status: 'ACTIVE',
       isCustomConfigAllowed: false,
       remarks: ''
@@ -372,7 +374,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.apiOptions = [];
     this.assignForm.reset({
       clientId: null,
-      apiId: null,
+      apiIds: null,
       status: null,
       isCustomConfigAllowed: false,
       remarks: ''
@@ -385,7 +387,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.editingAssignmentId = null;
     this.assignForm.reset({
       clientId: null,
-      apiId: null,
+      apiIds: null,
       status: 'ACTIVE',
       isCustomConfigAllowed: false,
       remarks: ''
@@ -576,10 +578,12 @@ export class ApiListFormComponent implements OnDestroy {
     const formValue = this.assignForm.getRawValue();
     const payload = {
       clientId: Number(formValue.clientId),
-      apiId: formValue.apiId,
       status: formValue.status,
       isCustomConfigAllowed: !!formValue.isCustomConfigAllowed,
-      remarks: formValue.remarks || ''
+      remarks: formValue.remarks || '',
+      ...(this.editingAssignmentId
+        ? { apiId: (formValue.apiIds ?? [])[0] }
+        : { apiIds: formValue.apiIds })
     };
 
     this.assignSubmitting = true;
@@ -592,13 +596,6 @@ export class ApiListFormComponent implements OnDestroy {
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Assignment saved successfully.');
         this.getData(this.lastPayload);
-        if (this.selectedAssignmentRow?.id) {
-          setTimeout(() => {
-            this.selectedAssignmentRow = this.rowData.find(
-              (row: any) => row?.id === this.selectedAssignmentRow?.id
-            ) || null;
-          }, 300);
-        }
         this.closeAssignFormDialog();
       },
       error: (err) => {
@@ -616,7 +613,7 @@ export class ApiListFormComponent implements OnDestroy {
         const data = response?.data;
         this.assignForm.patchValue({
           clientId: data?.clientId ?? row.clientId,
-          apiId: data?.apiId ?? row.apiId,
+          apiIds: data?.apiId ? [data.apiId] : [row.apiId],
           status: data?.status ?? row.status,
           isCustomConfigAllowed: data?.isCustomConfigAllowed ?? row.isCustomConfigAllowed,
           remarks: data?.remarks ?? row.remarks
