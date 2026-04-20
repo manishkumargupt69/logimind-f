@@ -106,7 +106,7 @@ export class UserFormComponent implements OnInit {
 
   private buildForm(): void {
     this.userForm = this.fb.group({
-      userType: [null],
+      userType: [null, Validators.required],
       employeeId: [null],
       vendorId: [null],
       driverId: [null],
