@@ -72,18 +72,15 @@ export class HubManagementService {
     );
   }
 
-  scanHubReceiptQr(payload: {
-    consignments: Array<{ id: string; gcId?: string; docNumber: string }>;
-  }): Observable<any> {
-    return this.http.post(
-      `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['SCAN_QR']}`,
-      payload
+  scanHubReceipt(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['SCAN']}`, data
     );
   }
 
-  markHubReceiptDamage(payload: { id: string; gcId?: string; docNumber?: string; status: string }): Observable<any> {
+  hubReceiptDamage(payload: { id: string; gcId?: string; docNumber?: string; status: string }): Observable<any> {
     return this.http.post(
-      `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['MARK_DAMAGE']}`,
+      `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['DAMAGE']}`,
       payload
     );
   }

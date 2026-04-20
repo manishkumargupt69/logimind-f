@@ -54,6 +54,7 @@ export class Login implements OnInit, OnDestroy {
   year = new Date().getFullYear();
   resetPassword1 = '';
   resetPassword2 = '';
+  resetOldPassword: string = '';
 
   // OTP specific
   otpSent = false;
@@ -175,6 +176,7 @@ export class Login implements OnInit, OnDestroy {
     this.clearOtpTimer();
     this.resetOtpBoxes();
     this.resetMpinBoxes();
+    this.resetOldPassword = '';
   }
 
   openForgotView(type: 'password' | 'mpin' = 'password') {
@@ -465,9 +467,12 @@ export class Login implements OnInit, OnDestroy {
 
     this.isLoading = true;
 
-    const countryCode = this.forgotForm.value.countryCode;
+    // const countryCode = this.forgotForm.value.countryCode;
     const mobile = String(this.forgotForm.value.mobileNumber);
-    const payload = { countryCode, mobile };
+    const payload = {
+      mobile,
+      purpose: this.forgotType === 'mpin' ? 'FORGOT_MPIN' : 'FORGOT_PASSWORD'
+    };
 
     this.authService.setMobileNumber(mobile);
     this.authService.sendOtp(payload).subscribe({
@@ -518,30 +523,52 @@ export class Login implements OnInit, OnDestroy {
       return;
     }
 
-    let mobile = this.authService.getMobileNumber();
+    this.isLoading = true;
 
-    if (!mobile) {
-      const loginData: any = JSON.parse(localStorage.getItem('loginInfo')!);
-      if (loginData) {
-        try {
-          mobile = loginData?.userData?.mobile;
-        } catch (e) {
+    // Logged-in user reset password (from topbar)
+    if (this.router.url.includes('/auth/reset-password')) {
+      const cipherOld = this.commonService.getSecretKey(environment?.secretKey, this.resetOldPassword);
+      const cipherNew = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
+
+      const payload = {
+        oldPassword: cipherOld.password,
+        oldPasswordIv: cipherOld.ivBase64,
+        newPassword: cipherNew.password,
+        newPasswordIv: cipherNew.ivBase64,
+      };
+
+      this.authService.changePassword(payload).subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.router.navigate(['/dashboards']);
+        },
+        error: (err) => {
+          this.isLoading = false;
+          alert(this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') + ': ' + (err?.error?.message || err.message));
         }
-      }
-    }
-
-    if (!mobile) {
+      });
       return;
     }
 
-    this.isLoading = true;
+    // Forgot password/mpin flow (mobile + resetToken based)
+    let mobile = this.authService.getMobileNumber();
+    if (!mobile) {
+      const loginData: any = JSON.parse(localStorage.getItem('loginInfo')!);
+      if (loginData) {
+        try { mobile = loginData?.userData?.mobile; } catch (e) { }
+      }
+    }
+    if (!mobile) { this.isLoading = false; return; }
 
     if (this.resetType === 'mpin') {
+      const ciphertext = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
+      
       const payload = {
         mobile,
-        mpin: this.resetPassword1
+        mpin: ciphertext.password,
+        resetToken: this.authService.getResetToken(),
+        iv: ciphertext.ivBase64,
       };
-
       this.authService.resetMpin(payload).subscribe({
         next: () => {
           this.isLoading = false;
@@ -558,9 +585,9 @@ export class Login implements OnInit, OnDestroy {
       const payload = {
         mobile,
         password: ciphertext?.password,
-        iv: ciphertext.ivBase64
+        iv: ciphertext.ivBase64,
+        resetToken: this.authService.getResetToken()
       };
-
       this.authService.resetPassword(payload).subscribe({
         next: () => {
           this.isLoading = false;
@@ -611,11 +638,11 @@ export class Login implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading = false;
           this.messageService.add({
-          severity: 'warn',
-          summary: this.uiLabel.transform('errorMessages.loginFailed', 'Failed to login'),
-          detail: err?.error?.message,
-          life: 3000,
-        });
+            severity: 'warn',
+            summary: this.uiLabel.transform('errorMessages.loginFailed', 'Failed to login'),
+            detail: err?.error?.message,
+            life: 3000,
+          });
         }
       });
     } else {
@@ -630,7 +657,8 @@ export class Login implements OnInit, OnDestroy {
 
       const verifyData = {
         userId: this.otpFormControl['mobile'].value + "",
-        loginOtp: this.getOtpValue()
+        loginOtp: this.getOtpValue(),
+        detail: true
       };
 
       this.authFacade.login(verifyData).subscribe({
@@ -667,7 +695,8 @@ export class Login implements OnInit, OnDestroy {
 
     const mpinData = {
       userId: this.mpinFormControl['userId'].value,
-      mpin: this.getMpinValue()
+      mpin: this.getMpinValue(),
+      detail: true
     };
 
     this.authFacade.login(mpinData).subscribe({
@@ -677,6 +706,7 @@ export class Login implements OnInit, OnDestroy {
           this.authService.removeToken();
         } else {
           await this.handleLoginSuccess(res);
+          this.router.navigate(['/dashboards/analytics']);
         }
       },
       error: (err) => {

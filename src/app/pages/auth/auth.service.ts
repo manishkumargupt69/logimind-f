@@ -203,6 +203,10 @@ export class AuthService {
     return this.apiClient.post(LOGIN_ENDPOINTS['NEW_PASSWORD'], data);
   }
 
+  changePassword(data: any) {
+    return this.apiClient.post(LOGIN_ENDPOINTS['CHANGE_PASSWORD'], data);
+  }
+
   resetMpin(data: any) {
     return this.apiClient.post(LOGIN_ENDPOINTS['NEW_MPIN'], data);
   }
@@ -300,4 +304,13 @@ export class AuthService {
     const loginInfo = this.getLoginInfo();
     return loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
   }
+
+  setResetToken(token: string): void {
+    sessionStorage.setItem('resetToken', token);
+  }
+
+  getResetToken(): string | null {
+    return sessionStorage.getItem('resetToken');
+  }
 }
+

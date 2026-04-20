@@ -147,14 +147,20 @@ export class SupportTicketFormComponent implements OnInit {
       }
     });
     combineLatest([
-      this.editForm.get('processId')!.valueChanges,
-      this.editForm.get('subProcessId')!.valueChanges,
       this.editForm.get('departmentId')!.valueChanges,
-    ]).subscribe(([processId, subProcessId, departmentId,]) => {
+      this.editForm.get('processId')!.valueChanges,
+    ]).subscribe(([departmentId, processId]) => {
+      if (departmentId && processId) {
+        this.loadProblemTypeOptions();
+      }
+    });
 
-      if (!processId || !subProcessId || !departmentId) return;
-
-      this.loadProblemTypeOptions();
+    this.editForm.get('subProcessId')?.valueChanges.subscribe((subProcessId) => {
+      const processId = this.editForm.get('processId')?.value;
+      const departmentId = this.editForm.get('departmentId')?.value;
+      if (processId && departmentId) {
+        this.loadProblemTypeOptions();
+      }
     });
 
     this.setupAppUrlAutoPopulation();
@@ -183,7 +189,7 @@ export class SupportTicketFormComponent implements OnInit {
       typeSummary: ['', Validators.required],
       typeDetails: ['', Validators.required],
       processId: ['', Validators.required],
-      subProcessId: ['', Validators.required],
+      subProcessId: [''],
       departmentId: ['', Validators.required],
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
@@ -550,6 +556,18 @@ export class SupportTicketFormComponent implements OnInit {
     const processId = this.editForm.get('processId')?.value;
     const subProcessId = this.editForm.get('subProcessId')?.value;
     const departmentId = this.editForm.get('departmentId')?.value;
+
+    if (!subProcessId) {
+      this.processService.getProblemType({
+        filters: { processId, departmentId }
+      }).subscribe((res: any) => {
+        this.problemOptions = (res?.data?.data || []).map((item: any) => ({
+          label: item.name,
+          value: item.id
+        }));
+      });
+      return;
+    }
 
     this.processService.getProblemType({
       filters: {
