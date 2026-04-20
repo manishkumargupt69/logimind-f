@@ -1572,6 +1572,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.showRoleDialog = true;
       return;
     }
+
+    if (this.master === 'client' && this.clientRolePayload && (this.commonFunctionService.getCurrentUserClientId() === 1000)) {
+      this.isSubmitting = false;
+      this.showRoleDialog = true;
+    }
+
     this.isSubmitting = true;
 
 
