@@ -22,6 +22,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
+import { environment } from 'src/environment/environment'; // ← NEW: needed for AES password encryption
 
 @Component({
     selector: '[app-topbar]',
@@ -72,9 +73,6 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                         <span class="selected-company" pTooltip="User Name" style="font-size: 0.8rem">
                             <i class="pi pi-users" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ userName }}
                         </span>
-                        <!-- <span *ngIf="selectedCompany || selectedBranch" class="selected-company" pTooltip="Company" style="font-size: 0.8rem">
-                            <i class="pi pi-building-columns" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ selectedBranch ? selectedCompany + ' - ' + selectedBranch : selectedCompany }}
-                        </span> -->
                     </li>
                     <li>
                         <button class="app-config-button" (click)="toggleConfigSidebar()">
@@ -158,7 +156,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                     </p-overlayPanel>
                                 </li>
 
-                                <!-- Companey Dropdown -->
+                                <!-- Company Dropdown -->
                                 <li *ngIf="company.length">
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="companyOverlay.toggle($event)">
                                         <i class="pi pi-briefcase mr-2"></i>
@@ -243,7 +241,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                                 (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
                                                 [title]="currentRole === role.roleName ? ('common.currentlyActiveRole' | uiLabel: 'Currently active role') : ('common.clickToSwitchRole' | uiLabel: 'Click to switch role')"
                                             >
-                                                <!-- Role Name & Status (highlight only this) -->
+                                                <!-- Role Name & Status -->
                                                 <div
                                                     class="flex-1 flex items-center rounded px-2 py-1"
                                                     [ngClass]="{
@@ -251,18 +249,12 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                                     }"
                                                 >
                                                     <span>{{ role.roleName }}</span>
-
-                                                    <!-- Check icon for current role -->
                                                     <i *ngIf="currentRole === role.roleName && !isRoleSwitching" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
-
-                                                    <!-- Spinner while switching -->
                                                     <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-
-                                                    <!-- Exchange icon for switchable roles -->
                                                     <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="'common.clickToSwitchThisRole' | uiLabel: 'Click to switch to this role'"></i>
                                                 </div>
 
-                                                <!-- Default Role Checkbox (no highlight) -->
+                                                <!-- Default Role Checkbox -->
                                                 <div class="w-[90px] flex justify-center items-center">
                                                     <input type="checkbox" class="round-checkbox" [checked]="isRoleDefault(role.roleName)" [disabled]="isDefaultRoleUpdating" (click)="$event.stopPropagation()" (change)="onDefaultRoleChange(role)" />
                                                     <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
@@ -284,6 +276,58 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                         <app-active-sessions #activeSessionsComponent (closePanel)="sessionsOverlay.hide()"></app-active-sessions>
                                     </p-overlayPanel>
                                 </li>
+
+                                <!-- ═══════════════════════════════════════════════════════════════
+                                     Switch User  —  only shown when logged-in user is in the list
+                                     ═══════════════════════════════════════════════════════════════ -->
+                                <li *ngIf="isCurrentUserInSwitchList">
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="switchUserOverlay.toggle($event)">
+                                        <i class="pi pi-sync mr-2"></i>
+                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch User' }}</span>
+                                        <span class="ml-auto text-xs opacity-60">{{ loggedInUserId | truncate: 18 : '...' }}</span>
+                                        <i *ngIf="isSwitchingUser" class="pi pi-spinner pi-spin ml-2"></i>
+                                    </button>
+
+                                    <p-overlayPanel #switchUserOverlay appendTo="body" [style]="{ minWidth: '300px', maxWidth: '360px' }">
+                                        <div class="w-full py-2">
+                                            <!-- Panel header -->
+                                            <div class="px-3 font-semibold text-base mb-2 border-b pb-2">
+                                                {{ 'common.switchUser' | uiLabel: 'Switch User' }}
+                                            </div>
+
+                                            <!-- One row per user in the list -->
+                                            <div
+                                                *ngFor="let u of switchUserList"
+                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                [ngClass]="{
+                                                    'bg-gray-100 text-primary font-semibold': loggedInUserId === u.id,
+                                                    'hover:bg-gray-50 cursor-pointer': loggedInUserId !== u.id,
+                                                    'opacity-50 cursor-not-allowed': isSwitchingUser
+                                                }"
+                                                (click)="!isSwitchingUser && loggedInUserId !== u.id && switchUser(u); switchUserOverlay.hide()"
+                                                [title]="loggedInUserId === u.id
+                                                    ? ('common.currentlyLoggedIn' | uiLabel: 'Currently logged in')
+                                                    : ('common.clickToSwitchUser' | uiLabel: 'Click to switch to this user')"
+                                            >
+                                                <i class="pi pi-user text-gray-500 text-sm flex-shrink-0"></i>
+                                                <span class="flex-1 text-sm truncate">{{ u.id }}</span>
+
+                                                <!-- Currently active user -->
+                                                <i *ngIf="loggedInUserId === u.id && !isSwitchingUser"
+                                                   class="pi pi-check-circle text-green-500 flex-shrink-0 text-lg"></i>
+
+                                                <!-- Spinner while switching (shown beside active row) -->
+                                                <i *ngIf="loggedInUserId === u.id && isSwitchingUser"
+                                                   class="pi pi-spinner pi-spin flex-shrink-0 text-lg"></i>
+
+                                                <!-- Switchable user -->
+                                                <i *ngIf="loggedInUserId !== u.id"
+                                                   class="pi pi-exchange text-gray-400 flex-shrink-0 text-sm"></i>
+                                            </div>
+                                        </div>
+                                    </p-overlayPanel>
+                                </li>
+                                <!-- ════════════════════════════════════════════════════════════ -->
 
                                 <!-- Logout Button -->
                                 <li>
@@ -524,7 +568,7 @@ export class AppTopbar {
     selectBranchId: string = '';
     availableRoles: { roleId: string; roleName: string }[] = [];
     currentRole: string = '';
-    isRoleSwitching: boolean = false; // Add loading state for role switching
+    isRoleSwitching: boolean = false;
     isDefaultRoleUpdating: boolean = false;
     defaultRoleName: string = '';
     model: MegaMenuItem[] = [];
@@ -535,6 +579,30 @@ export class AppTopbar {
     currentDate: string = '';
     private timerId!: number;
     private hasTriedProfileImageRefresh = false;
+
+    // ─── Switch User Feature ───────────────────────────────────────────────────
+    /**
+     * Hardcoded allowlist. Only users whose login id (email) appears here will
+     * see the "Switch User" menu item. Passwords are stored plain-text here and
+     * encrypted at call-time before being sent to the server.
+     */
+    readonly switchUserList: { id: string; password: string }[] = [
+        { id: 'uat@jivonex.com',                  password: 'admin@123'  },
+        { id: 'manish@jivonex.com',               password: 'admin@123'  },
+        { id: 'manish@loginetra.com',             password: 'admin@123'  },
+        { id: 'manish.gupta@dgfc.in',             password: 'admin@123'  },
+        { id: 'manish.gupta@agarwalpackers.com',  password: 'admin@123'  }
+    ];
+
+    /** Resolved once in ngOnInit — the email/userId of the currently logged-in user. */
+    loggedInUserId: string = '';
+
+    /** Controls *ngIf on the Switch User menu item. */
+    isCurrentUserInSwitchList: boolean = false;
+
+    /** Loading guard while login API is in-flight during a user switch. */
+    isSwitchingUser: boolean = false;
+    // ──────────────────────────────────────────────────────────────────────────
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -557,34 +625,27 @@ export class AppTopbar {
         this.setProfileImage();
         this.setRolesForSelectedCompany();
         this.initializeRoleManagement();
+        this.initializeSwitchUser(); // ← NEW
     }
+
     ngOnDestroy(): void {
         clearInterval(this.timerId);
     }
 
     private updateTime(): void {
         const now = new Date();
-
-        // Format date as dd-MMM-yyyy
-        const day = String(now.getDate()).padStart(2, '0');           // 01-31
-        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const day = String(now.getDate()).padStart(2, '0');
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const month = monthNames[now.getMonth()];
         const year = now.getFullYear();
-
-        const formattedDate = `${day}-${month}-${year}`;
-
-        // Format time as hh:mm:ss AM/PM
-        const formattedTime = now.toLocaleTimeString('en-US', {
+        this.currentDate = `${day}-${month}-${year}`;
+        this.currentTime = now.toLocaleTimeString('en-US', {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
             hour12: true
         });
-
-        this.currentTime = formattedTime;
-        this.currentDate = formattedDate;
     }
-
 
     constructor(
         public router: Router,
@@ -597,6 +658,95 @@ export class AppTopbar {
             this.hasTriedProfileImageRefresh = false;
         });
     }
+
+    // ─── Switch User Methods ───────────────────────────────────────────────────
+
+    /**
+     * Resolves the logged-in user's id from loginInfo and sets
+     * isCurrentUserInSwitchList. Called once in ngOnInit.
+     */
+    private initializeSwitchUser(): void {
+        const loginInfo = this.auth.getLoginInfo();
+        // Try common field names — adjust to match your actual loginInfo shape
+        this.loggedInUserId =
+            loginInfo?.userData?.email    ||
+            loginInfo?.userData?.userId   ||
+            loginInfo?.userData?.username ||
+            loginInfo?.userData?.id       ||
+            '';
+
+        this.isCurrentUserInSwitchList = this.switchUserList.some(
+            (u) => u.id === this.loggedInUserId
+        );
+    }
+
+    /**
+     * Switches to a different user account.
+     *
+     * The password is AES-encrypted via CommonFunctionService.getSecretKey —
+     * exactly the same way LoginComponent.onLogin() does it — so the payload
+     * sent to the server is identical to a normal password login:
+     *   { userId, password (AES-encrypted), iv, detail: true }
+     *
+     * On success:
+     *  1. All per-session localStorage keys are cleared.
+     *  2. saveLoginInfo() is called (same path as a normal login).
+     *  3. The page navigates to the dashboard and hard-reloads.
+     */
+    switchUser(user: { id: string; password: string }): void {
+        if (this.isSwitchingUser || this.loggedInUserId === user.id) {
+            return;
+        }
+
+        this.isSwitchingUser = true;
+
+        // Encrypt exactly like LoginComponent.onLogin()
+        const ciphertext = this.commonService.getSecretKey(environment?.secretKey, user.password);
+
+        const loginPayload = {
+            userId:   user.id,
+            password: ciphertext.password,   // AES-encrypted
+            iv:       ciphertext.ivBase64,   // IV for server-side decryption
+            detail:   true                   // same flag the login page sends
+        };
+
+        this.auth.loginWithCredentials(loginPayload).subscribe({
+            next: async (response: any) => {
+                this.isSwitchingUser = false;
+
+                if (response?.status === 'success' || response?.data) {
+                    const loginData = response.data || response;
+
+                    // Clear all per-session selections so the new user starts fresh
+                    [
+                        'selectCompanyId', 'selectedCompany',
+                        'selectBranchId',  'selectedBranch',
+                        'selectedRole',    'selectedYear',
+                        'selectedLanguageCode', 'selectedLanguage',
+                        'ProfileImage',    'tableSettings',
+                        'currentUiLabels'
+                    ].forEach((k) => localStorage.removeItem(k));
+
+                    // saveLoginInfo() is the exact same async method the normal
+                    // login page calls — persists token, roles, themes, UI labels,
+                    // profile image, etc.
+                    await this.auth.saveLoginInfo(loginData);
+
+                    // Redirect + hard-reload (same as role/branch switch)
+                    this.router.navigate(['/dashboards/analytics']).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    console.error('Switch user login failed:', response);
+                }
+            },
+            error: (error:any) => {
+                this.isSwitchingUser = false;
+                console.error('Switch user login error:', error);
+            }
+        });
+    }
+    // ──────────────────────────────────────────────────────────────────────────
 
     private persistLanguageSelection(language: { code?: string; name?: string } | null) {
         if (!language) return;
@@ -622,17 +772,17 @@ export class AppTopbar {
         localStorage.setItem('selectedRole', JSON.stringify({ roleId: roleId || '', role: roleName || '' }));
     }
 
-    // Helper to set roles for selected company only (all roles for dropdown)
     setRolesForSelectedCompany() {
         this.availableRoles = [];
         const selectedCompanyId = this.selectCompany;
         const companyObj = this.company.find((c: any) => c.companyId === selectedCompanyId);
         if (companyObj && Array.isArray(companyObj.userRole) && companyObj.userRole.length) {
-            this.availableRoles = companyObj.userRole.filter((ur: any) => ur.roleId && ur.role && ur.role.roleName).map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
+            this.availableRoles = companyObj.userRole
+                .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
+                .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
         }
     }
 
-    // Helper to check if currentRole is the default role for the selected company
     isCurrentRoleDefaultForCompany(): boolean {
         const defaultRoleId = this.loginInfo?.userData?.defaultRole?.roleId;
         return this.availableRoles.some((r) => r.roleId === defaultRoleId && r.roleName === this.currentRole);
@@ -646,29 +796,26 @@ export class AppTopbar {
         return `${fyStartYear}-${fyEndYear}`;
     }
 
-    // fetchProjectName removed: now handled by ProjectNameService
-    // Handle company selection: update, refresh, and redirect
     onCompanySelect(c: any) {
         this.selectedCompany = c.company?.name;
         this.selectCompany = c.companyId;
         this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
         this.setRolesForSelectedCompany();
-        // Delay reload to ensure localStorage is updated
         setTimeout(() => {
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();
             });
-        }, 100); // 100ms is enough
+        }, 100);
     }
+
     initializeRoleManagement() {
         const loginInfo = this.auth.getLoginInfo();
         if (!loginInfo?.userData) return;
-        // Set roles for selected company only
         this.setRolesForSelectedCompany();
-        // Set roles in RoleManagementService (optional, if needed elsewhere)
-        const roleName = localStorage.getItem('selectedRole') ? JSON.parse(localStorage.getItem('selectedRole') || '{}').role : loginInfo.userData.defaultRoleName;
+        const roleName = localStorage.getItem('selectedRole')
+            ? JSON.parse(localStorage.getItem('selectedRole') || '{}').role
+            : loginInfo.userData.defaultRoleName;
         this.roleManagementService.setUserRoles(this.availableRoles, roleName, loginInfo.userData.defaultRole);
-        // Subscribe to observables for binding (if needed)
         this.roleManagementService.userRoles$.subscribe((roles) => {
             this.availableRoles = roles;
         });
@@ -681,10 +828,8 @@ export class AppTopbar {
         if (this.isRoleSwitching) {
             return;
         }
-        let roleId = '';
-        // Find the roleId for the selected role from availableRoles (which is already filtered)
         const matchedRole = this.availableRoles.find((r: any) => r.roleName === roleName);
-        roleId = matchedRole?.roleId || '';
+        const roleId = matchedRole?.roleId || '';
 
         if (!roleId) {
             console.error('RoleId not found for role:', roleName);
@@ -692,70 +837,49 @@ export class AppTopbar {
         }
 
         this.persistRoleSelection(roleId, roleName);
-
-        // Set loading state
         this.isRoleSwitching = true;
 
-        // Call the API to switch role
         this.auth.switchRole(roleId).subscribe({
             next: (response: any) => {
                 this.isRoleSwitching = false;
-                // Expected response format: { status: 'success', data: { roleId, roleName, roleComponent } }
                 if (response?.status === 'success' && response?.data) {
                     const newRoleData = response.data;
 
-                    // Validate the response data structure
                     if (!newRoleData.roleId || !newRoleData.roleName || !newRoleData.roleComponent) {
                         console.error('Invalid role data structure:', newRoleData);
                         return;
                     }
 
-                    // Update the current role
                     this.currentRole = roleName;
-
-                    // Update RoleManagementService with new role data
                     this.roleManagementService.switchRole(roleName, newRoleData);
 
-                    // Update localStorage for selectedRole only (do NOT update defaultRoleName)
-                    localStorage.setItem(
-                        'selectedRole',
-                        JSON.stringify({
-                            role: roleName,
-                            roleId: newRoleData.roleId
-                        })
-                    );
-
-                    // Update selected role in AuthService
-                    this.auth.getSelectedRole({
+                    localStorage.setItem('selectedRole', JSON.stringify({
                         role: roleName,
                         roleId: newRoleData.roleId
-                    });
+                    }));
 
-                    // Update defaultRole object in localStorage (do NOT update defaultRoleName)
+                    this.auth.getSelectedRole({ role: roleName, roleId: newRoleData.roleId });
+
                     const loginInfo = this.auth.getLoginInfo();
                     if (loginInfo?.userData) {
                         loginInfo.userData.defaultRole = newRoleData;
-
-
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
-                    // Refresh and redirect to landing page after role switch
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });
                 } else {
                     console.error('Failed to switch role:', response);
-                    // You might want to show a toast/notification here for error
                 }
             },
             error: (error) => {
                 this.isRoleSwitching = false;
                 console.error('Error switching role:', error);
-                // You might want to show a toast/notification here for error
             }
         });
     }
+
     onRoleChange(event: any) {
         const selectedRole = event.value;
         this.roleManagementService.switchRole(selectedRole);
@@ -779,20 +903,16 @@ export class AppTopbar {
                 this.isDefaultRoleUpdating = false;
                 if (res?.status === 'success') {
                     this.defaultRoleName = role.roleName;
-                    // Update localStorage (update loginInfo.userData.defaultRoleName)
                     const loginInfo = this.auth.getLoginInfo();
                     if (loginInfo?.userData) {
                         loginInfo.userData.defaultRoleName = role.roleName;
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
-                } else {
-                    // Optionally show error
                 }
             },
             error: () => {
                 this.isDefaultRoleUpdating = false;
-                // Optionally show error
             }
         });
     }
@@ -804,15 +924,16 @@ export class AppTopbar {
     openImageOptions() {
         this.fileInput.nativeElement.click();
     }
+
     getProfileImage(): string {
         return this.commonService.getProfileImage();
     }
+
     onProfileImageError() {
         if (this.hasTriedProfileImageRefresh) {
             this.profileImageUrl = this.defaultProfileImage;
             return;
         }
-
         this.hasTriedProfileImageRefresh = true;
         this.auth.refreshProfileImageSignedUrl().subscribe((signedUrl) => {
             if (!signedUrl) {
@@ -820,9 +941,9 @@ export class AppTopbar {
             }
         });
     }
+
     toggleConfigSidebar() {
         let layoutState = this.layoutService.layoutState();
-
         if (this.layoutService.isSidebarActive()) {
             layoutState.overlayMenuActive = false;
             layoutState.overlaySubmenuActive = false;
@@ -841,18 +962,18 @@ export class AppTopbar {
     logout() {
         this.auth.logoutFunction();
     }
+
     fetchLanguage() {
         this.quickCode = this.loginInfo?.languageData?.map((lang: any) => ({
             ...lang,
             flag: this.mapLanguageToFlag(lang.code)
         }));
 
-        // Restore from localStorage if available
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         const userDefaultLangCode = userData?.defaultLanguage;
         const savedLangCodeCode = localStorage.getItem('selectedLanguageCode');
         const storedLangCode = savedLangCodeCode || userDefaultLangCode;
-        const storedLangName = localStorage.getItem('selectedLanguage'); // backward compatibility
+        const storedLangName = localStorage.getItem('selectedLanguage');
 
         if (storedLangCode) {
             this.selectedLanguage = this.quickCode.find((l: any) => l.code === storedLangCode) || null;
@@ -863,7 +984,6 @@ export class AppTopbar {
         if (!this.selectedLanguage) {
             this.selectedLanguage = this.quickCode.find((l: any) => l.code === 'en') || this.quickCode[0] || null;
         }
-
         if (this.selectedLanguage) {
             this.persistLanguageSelection(this.selectedLanguage);
         }
@@ -912,7 +1032,6 @@ export class AppTopbar {
 
     financialYear() {
         this.year = this.loginInfo?.financialYear;
-        // Try restore from localStorage first
         const storedYear = localStorage.getItem('selectedYear');
         const exists = this.year?.some((y: any) => y.code === storedYear);
         if (storedYear && exists) {
@@ -929,6 +1048,7 @@ export class AppTopbar {
         }
         this.persistFinancialYear(this.selectedYear);
     }
+
     selectYear(year: any) {
         this.selectedYear = year.code;
         this.persistFinancialYear(this.selectedYear);
@@ -941,7 +1061,9 @@ export class AppTopbar {
         const storedCompanyId = localStorage.getItem('selectCompanyId');
         const storedCompanyName = localStorage.getItem('selectedCompany');
 
-        const companyExists = this.company.some((c: any) => c.companyId === storedCompanyId || c.company?.name === storedCompanyName);
+        const companyExists = this.company.some(
+            (c: any) => c.companyId === storedCompanyId || c.company?.name === storedCompanyName
+        );
         if (storedCompanyId && storedCompanyName && companyExists) {
             this.selectCompany = storedCompanyId as string;
             this.selectedCompany = storedCompanyName as string;
@@ -969,7 +1091,9 @@ export class AppTopbar {
         const storedBranchName = localStorage.getItem('selectedBranch');
         let foundBranch = null;
         if (storedBranchId && storedBranchName) {
-            foundBranch = this.branch.find((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranchName);
+            foundBranch = this.branch.find(
+                (b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranchName
+            );
         }
         if (foundBranch) {
             this.selectBranchId = foundBranch.branchId;
@@ -986,10 +1110,11 @@ export class AppTopbar {
         const allBranches = this.loginInfo?.userData?.userBranch || [];
         this.branch = allBranches.filter((b: any) => b.companyId === companyId);
 
-        // Restore branch from localStorage if it belongs to this company
         const storedBranchId = localStorage.getItem('selectBranchId');
         const storedBranch = localStorage.getItem('selectedBranch');
-        const branchExists = this.branch.some((b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranch);
+        const branchExists = this.branch.some(
+            (b: any) => b.branchId === storedBranchId || b.branch?.branchCode === storedBranch
+        );
 
         if (storedBranchId && storedBranch && branchExists) {
             this.selectBranchId = storedBranchId as string;
@@ -1024,13 +1149,11 @@ export class AppTopbar {
     }
 
     setProfileImage() {
-        // 1. Check for uploaded profile image
         const uploaded = localStorage.getItem('ProfileImage');
         if (uploaded) {
             this.profileImageUrl = uploaded;
             return;
         }
-        // 2. Check for login profile image
         const loginDataInfo = localStorage.getItem('loginDataInfo');
         if (loginDataInfo) {
             try {
@@ -1051,7 +1174,6 @@ export class AppTopbar {
                 }
             } catch (e) { }
         }
-        // 3. Fallback to default avatar
         this.profileImageUrl = this.defaultProfileImage;
     }
 }

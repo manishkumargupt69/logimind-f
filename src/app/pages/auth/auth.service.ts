@@ -232,37 +232,57 @@ export class AuthService {
   }
 
   /**
-   * Switch user role by calling the API
+   * Switch user role by calling the API.
    * @param roleId The roleId to switch to
    * @returns Observable with the new role data
    */
   switchRole(roleId: string) {
-    return this.apiClient.post(`${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId },
-    );
+    return this.apiClient.post(`${LOGIN_ENDPOINTS['SWITCH_ROLE']}`, { roleId });
   }
 
   /**
-   * Update the default role for the user
-   * @param userId The user's ID
-   * @param defaultRoleId The roleId to set as default
+   * Update the default role for the user.
+   * @param userId          The user's ID
+   * @param defaultRoleId   The roleId to set as default
    * @param defaultRoleName The roleName to set as default
    */
   updateDefaultRole(userId: string, defaultRoleId: string, defaultRoleName: string) {
-    const payload = {
-      defaultRoleId,
-      defaultRoleName
-    };
-    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload,);
+    const payload = { defaultRoleId, defaultRoleName };
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
   }
 
   /**
-   * Get vendor bid status summary
-   * @param vendorId The vendor's ID
-   * @returns Observable with bid status data
+   * ─── Switch User Feature ───────────────────────────────────────────────────
+   *
+   * Logs in with a fully-prepared, AES-encrypted payload — used exclusively by
+   * the Switch User feature in AppTopbar.
+   *
+   * The caller (AppTopbar.switchUser) is responsible for encrypting the password
+   * via CommonFunctionService.getSecretKey before calling this method, so the
+   * payload shape sent to the server is IDENTICAL to a normal password login:
+   *
+   *   {
+   *     userId:   string,   ← email / login id
+   *     password: string,   ← AES-encrypted password
+   *     iv:       string,   ← base64 IV for server-side AES decryption
+   *     detail:   true      ← same flag the login page always sends
+   *   }
+   *
+   * NOTE: Verify that LOGIN_ENDPOINTS['LOGIN'] is the correct key for your
+   * main login endpoint in apiEndPoint.ts. Change it if needed.
+   *
+   * @param payload  Fully-formed, encrypted login request body
+   * @returns Observable of the raw API login response
    */
-  // getVendorBidStatus(vendorId: string) {
-  //   return this.http.get(`${environment.baseUrl}/bid/status-count?vendorId=${vendorId}`);
-  // }
+  loginWithCredentials(payload: {
+    userId:   string;
+    password: string;
+    iv:       string;
+    detail:   boolean;
+  }): Observable<any> {
+    return this.apiClient.post(LOGIN_ENDPOINTS['LOGIN'], payload);
+  }
+  // ──────────────────────────────────────────────────────────────────────────
 
   getVendorBidStatus(data: any) {
     return this.apiClient.post(`${VENDOR_DASHBOARD_ENDPOINTS['GET_DASHBOARD_DATA']}`, data);
