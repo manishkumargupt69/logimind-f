@@ -11,7 +11,9 @@ export const LOGIN_ENDPOINTS = {
     SWITCH_ROLE: 'auth/switch-role',
     NEW_MPIN: 'public/forgot-mpin',
     CHANGE_LANGUAGE: 'auth/change-language',
-    UI_LABEL: 'auth/ui-labels'
+    UI_LABEL: 'auth/ui-labels',
+    CHANGE_MPIN: 'user/change-mpin',
+    SET_MPIN: 'user/set-mpin'
 }
 
 export const LOGOUT_ENDPOINTS = {

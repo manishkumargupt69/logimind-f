@@ -83,7 +83,7 @@ export class SupportTicketFormComponent implements OnInit {
   };
 
   fileUploadConfig: FileUploadConfig = {
-    maxFileSize: 10,
+    maxFileSize: 25, // in MB
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
     multipleFiles: true,
     showPreview: true,
