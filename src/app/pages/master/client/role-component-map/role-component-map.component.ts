@@ -232,10 +232,11 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   // Handle checkbox selection with manual parent-child propagation
   handleCheckboxSelection(node: TreeNode, isSelected: boolean) {
     if (isSelected) {
-      this.applySelection(node, true, true);
+      const forceAllActions = !!node.children?.length;
+      this.applySelection(node, true, true, forceAllActions);
       this.updateAncestorsFrom(node);
     } else {
-      this.applySelection(node, false, false);
+      this.applySelection(node, false, false, false);
       this.updateAncestorsFrom(node);
     }
 
@@ -391,12 +392,16 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     this.cdr.markForCheck();
   }
 
-  private applySelection(node: TreeNode, selected: boolean, prefillFromAvailable: boolean): void {
+  private applySelection(node: TreeNode, selected: boolean, prefillFromAvailable: boolean, forceAllActions: boolean): void {
     if (selected) {
       this.selectNode(node);
       if (node.data) {
         node.data.hasAccess = true;
-        this.ensureAssignedActions(node, prefillFromAvailable);
+        if (forceAllActions) {
+          this.setAllAvailableActions(node);
+        } else {
+          this.ensureAssignedActions(node, prefillFromAvailable);
+        }
       }
     } else {
       this.deselectNode(node);
@@ -408,9 +413,15 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
 
     if (node.children?.length) {
       for (const child of node.children) {
-        this.applySelection(child, selected, prefillFromAvailable);
+        this.applySelection(child, selected, prefillFromAvailable, forceAllActions);
       }
     }
+  }
+
+  private setAllAvailableActions(node: TreeNode): void {
+    if (!node.data) return;
+    const availableActions = Array.isArray(node.data.availableActions) ? [...node.data.availableActions] : [];
+    node.data.assignedActions = availableActions;
   }
 
   private ensureAssignedActions(node: TreeNode, prefillFromAvailable: boolean): void {
@@ -497,32 +508,26 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   private buildPayloadComponents(nodes: TreeNode[]): { componentId: string | number; actions: string[] }[] {
     const components: { componentId: string | number; actions: string[] }[] = [];
 
-    for (const node of nodes) {
-      if (!this.isNodeSelected(node)) {
-        if (node.children?.length) {
-          components.push(...this.buildPayloadComponents(node.children));
+    const walk = (tree: TreeNode[], hasSelectedAncestor: boolean) => {
+      for (const node of tree) {
+        const nodeSelected = this.isNodeSelected(node);
+        const shouldEmitNode = nodeSelected && !hasSelectedAncestor && node.key !== undefined;
+
+        if (shouldEmitNode) {
+          components.push({
+            componentId: node.key as string | number,
+            actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
+          });
+          continue;
         }
-        continue;
-      }
 
-      if (node.children?.length && this.isSubtreeFullyMappedToParent(node)) {
-        components.push({
-          componentId: node.key as string | number,
-          actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
-        });
-        continue;
+        if (node.children?.length) {
+          walk(node.children, hasSelectedAncestor || nodeSelected);
+        }
       }
+    };
 
-      if (node.children?.length) {
-        components.push(...this.collectSelectedDescendants(node.children));
-        continue;
-      }
-
-      components.push({
-        componentId: node.key as string | number,
-        actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
-      });
-    }
+    walk(nodes, false);
 
     return components;
   }
@@ -531,7 +536,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     const traverse = (tree: TreeNode[]) => {
       for (const node of tree) {
         if (this.isNodeSelected(node) && node.children?.length) {
-          this.syncDescendantActionsToNode(node);
+          this.enforceFullAccessSubtree(node);
         }
         if (node.children?.length) {
           traverse(node.children);
@@ -542,42 +547,18 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     traverse(nodes);
   }
 
-  private collectSelectedDescendants(nodes: TreeNode[]): { componentId: string | number; actions: string[] }[] {
-    const components: { componentId: string | number; actions: string[] }[] = [];
-    for (const node of nodes) {
-      if (this.isNodeSelected(node)) {
-        components.push({
-          componentId: node.key as string | number,
-          actions: Array.isArray(node.data?.assignedActions) ? [...node.data.assignedActions] : []
-        });
-      }
-      if (node.children?.length) {
-        components.push(...this.collectSelectedDescendants(node.children));
-      }
-    }
-    return components;
-  }
-
-  private isSubtreeFullyMappedToParent(node: TreeNode): boolean {
-    if (!node.children?.length || !this.isNodeSelected(node)) {
-      return false;
+  private enforceFullAccessSubtree(node: TreeNode): void {
+    this.selectNode(node);
+    if (node.data) {
+      node.data.hasAccess = true;
+      this.setAllAvailableActions(node);
     }
 
-    const descendants = this.getDescendants(node);
-    if (!descendants.length) {
-      return true;
-    }
-
-    const parentActions = Array.isArray(node.data?.assignedActions) ? node.data.assignedActions : [];
-    return descendants.every((descendant) => {
-      if (!this.isNodeSelected(descendant)) {
-        return false;
+    if (node.children?.length) {
+      for (const child of node.children) {
+        this.enforceFullAccessSubtree(child);
       }
-
-      const expectedActions = this.projectActionsToNode(parentActions, descendant);
-      const assignedActions = Array.isArray(descendant.data?.assignedActions) ? descendant.data.assignedActions : [];
-      return this.areActionsEqual(expectedActions, assignedActions);
-    });
+    }
   }
 
   private syncDescendantActionsToNode(node: TreeNode): void {
@@ -600,37 +581,9 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     }
   }
 
-  private getDescendants(node: TreeNode): TreeNode[] {
-    const descendants: TreeNode[] = [];
-    const collect = (current: TreeNode) => {
-      if (!current.children?.length) return;
-      for (const child of current.children) {
-        descendants.push(child);
-        collect(child);
-      }
-    };
-    collect(node);
-    return descendants;
-  }
-
   private projectActionsToNode(sourceActions: string[], targetNode: TreeNode): string[] {
     const allowed = new Set<string>(Array.isArray(targetNode.data?.availableActions) ? targetNode.data.availableActions : []);
     return sourceActions.filter((action) => allowed.has(action));
-  }
-
-  private areActionsEqual(left: string[], right: string[]): boolean {
-    const leftSet = new Set(left);
-    const rightSet = new Set(right);
-    if (leftSet.size !== rightSet.size) {
-      return false;
-    }
-
-    for (const value of leftSet) {
-      if (!rightSet.has(value)) {
-        return false;
-      }
-    }
-    return true;
   }
 
 }
