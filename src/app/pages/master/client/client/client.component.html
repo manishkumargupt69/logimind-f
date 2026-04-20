@@ -52,6 +52,7 @@
   <app-role-component-map
     *ngIf="showMenuAccessDialog"
     [embedMode]="true"
+    [selectedClientId]="selectedClientRow?.clientId"
     [selectedRoleId]="selectedClientForMenuAccess?.clientAdminRoleId ?? null"
     (payloadSelected)="onMenuAccessConfirm($event)"
     (cancel)="onMenuAccessCancel()">
