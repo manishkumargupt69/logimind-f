@@ -22,7 +22,7 @@ import { ProjectNameService } from '../../shared/services/project-name.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
-import { environment } from 'src/environment/environment'; // ← NEW: needed for AES password encryption
+import { environment } from 'src/environment/environment';
 
 @Component({
     selector: '[app-topbar]',
@@ -59,8 +59,6 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
         <div class="layout-topbar-end">
             <div class="layout-topbar-actions-start">
                 <ul class="layout-topbar-items">
-                    <!-- <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 2rem; cursor: pointer; margin-right: 2rem;"></span>
-    <span class="pi pi-arrow-right" pTooltip="Forward" onclick="window.history.forward()" style="font-size: 2rem; cursor: pointer;"></span> -->
                 </ul>
             </div>
 
@@ -102,8 +100,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                 <!-- Language Dropdown -->
                                 <li>
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2">
-                                        <i class="pi pi-globe mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item">
+                                        <span class="menu-icon-badge icon-lang mr-2">
+                                            <i class="pi pi-globe"></i>
+                                        </span>
                                         <span>{{'languageTheme.language' | uiLabel}}</span>
                                         <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
                                             <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
@@ -132,8 +132,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                 <!-- Financial Year Dropdown -->
                                 <li>
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="fyOverlay.toggle($event)">
-                                        <i class="pi pi-calendar mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="fyOverlay.toggle($event)">
+                                        <span class="menu-icon-badge icon-fy mr-2">
+                                            <i class="pi pi-calendar"></i>
+                                        </span>
                                         <span>{{'navbar.financialYear' | uiLabel}}</span>
                                         <span class="ml-auto">{{ selectedYear }}</span>
                                     </button>
@@ -158,8 +160,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                 <!-- Company Dropdown -->
                                 <li *ngIf="company.length">
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="companyOverlay.toggle($event)">
-                                        <i class="pi pi-briefcase mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="companyOverlay.toggle($event)">
+                                        <span class="menu-icon-badge icon-company mr-2">
+                                            <i class="pi pi-briefcase"></i>
+                                        </span>
                                         <span>{{'navbar.company' | uiLabel}}</span>
                                         <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip">
                                             {{ selectedCompany | truncate: 15 : '...' }}
@@ -186,8 +190,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                 <!-- Branch Dropdown -->
                                 <li *ngIf="branch.length">
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="branchOverlay.toggle($event)">
-                                        <i class="pi pi-map-marker mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="branchOverlay.toggle($event)">
+                                        <span class="menu-icon-badge icon-branch mr-2">
+                                            <i class="pi pi-map-marker"></i>
+                                        </span>
                                         <span>{{'navbar.branch' | uiLabel}}</span>
                                         <span class="ml-auto" [pTooltip]="selectedBranch" tooltipPosition="top" tooltipStyleClass="branch-tooltip">
                                             {{ selectedBranch | truncate: 15 : '...' }}
@@ -214,8 +220,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                 <!-- Custom Role Dropdown -->
                                 <li>
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="roleDropdown.toggle($event)">
-                                        <i class="pi pi-user mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="roleDropdown.toggle($event)">
+                                        <span class="menu-icon-badge icon-role mr-2">
+                                            <i class="pi pi-user"></i>
+                                        </span>
                                         <span>{{'label.role' | uiLabel}}</span>
                                         <span class="ml-auto">{{ currentRole || ('common.selectRole' | uiLabel: 'Select Role') }}</span>
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
@@ -223,13 +231,11 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                     <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
                                         <div class="w-56 max-h-60 overflow-y-auto py-2">
-                                            <!-- Header -->
                                             <div class="px-2 font-semibold text-base mb-2 flex">
                                                 <div class="flex-1">{{ 'common.switchRole' | uiLabel: 'Switch role' }}</div>
                                                 <div class="w-[90px] text-center">{{ 'common.setDefault' | uiLabel: 'Set default' }}</div>
                                             </div>
 
-                                            <!-- Role List -->
                                             <div
                                                 *ngFor="let role of availableRoles"
                                                 class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
@@ -241,7 +247,6 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
                                                 (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
                                                 [title]="currentRole === role.roleName ? ('common.currentlyActiveRole' | uiLabel: 'Currently active role') : ('common.clickToSwitchRole' | uiLabel: 'Click to switch role')"
                                             >
-                                                <!-- Role Name & Status -->
                                                 <div
                                                     class="flex-1 flex items-center rounded px-2 py-1"
                                                     [ngClass]="{
@@ -254,7 +259,6 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
                                                     <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="'common.clickToSwitchThisRole' | uiLabel: 'Click to switch to this role'"></i>
                                                 </div>
 
-                                                <!-- Default Role Checkbox -->
                                                 <div class="w-[90px] flex justify-center items-center">
                                                     <input type="checkbox" class="round-checkbox" [checked]="isRoleDefault(role.roleName)" [disabled]="isDefaultRoleUpdating" (click)="$event.stopPropagation()" (change)="onDefaultRoleChange(role)" />
                                                     <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
@@ -266,8 +270,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                 <!-- Active Sessions -->
                                 <li>
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="sessionsOverlay.toggle($event)">
-                                        <i class="pi pi-desktop mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="sessionsOverlay.toggle($event)">
+                                        <span class="menu-icon-badge icon-session mr-2">
+                                            <i class="pi pi-desktop"></i>
+                                        </span>
                                         <span>{{ 'navbar.activeSessions' | uiLabel: 'Active Sessions' }}</span>
                                         <span class="ml-auto">{{ 'common.manage' | uiLabel: 'Manage' }}</span>
                                     </button>
@@ -277,12 +283,12 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
                                     </p-overlayPanel>
                                 </li>
 
-                                <!-- ═══════════════════════════════════════════════════════════════
-                                     Switch User  —  only shown when logged-in user is in the list
-                                     ═══════════════════════════════════════════════════════════════ -->
+                                <!-- Switch User -->
                                 <li *ngIf="isCurrentUserInSwitchList">
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="switchUserOverlay.toggle($event)">
-                                        <i class="pi pi-sync mr-2"></i>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="switchUserOverlay.toggle($event)">
+                                        <span class="menu-icon-badge icon-switch mr-2">
+                                            <i class="pi pi-sync"></i>
+                                        </span>
                                         <span>{{ 'navbar.switchUser' | uiLabel: 'Switch User' }}</span>
                                         <span class="ml-auto text-xs opacity-60">{{ loggedInUserId | truncate: 18 : '...' }}</span>
                                         <i *ngIf="isSwitchingUser" class="pi pi-spinner pi-spin ml-2"></i>
@@ -290,12 +296,10 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
 
                                     <p-overlayPanel #switchUserOverlay appendTo="body" [style]="{ minWidth: '300px', maxWidth: '360px' }">
                                         <div class="w-full py-2">
-                                            <!-- Panel header -->
                                             <div class="px-3 font-semibold text-base mb-2 border-b pb-2">
                                                 {{ 'common.switchUser' | uiLabel: 'Switch User' }}
                                             </div>
 
-                                            <!-- One row per user in the list -->
                                             <div
                                                 *ngFor="let u of switchUserList"
                                                 class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
@@ -311,50 +315,53 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
                                             >
                                                 <i class="pi pi-user text-gray-500 text-sm flex-shrink-0"></i>
                                                 <span class="flex-1 text-sm truncate">{{ u.id }}</span>
-
-                                                <!-- Currently active user -->
-                                                <i *ngIf="loggedInUserId === u.id && !isSwitchingUser"
-                                                   class="pi pi-check-circle text-green-500 flex-shrink-0 text-lg"></i>
-
-                                                <!-- Spinner while switching (shown beside active row) -->
-                                                <i *ngIf="loggedInUserId === u.id && isSwitchingUser"
-                                                   class="pi pi-spinner pi-spin flex-shrink-0 text-lg"></i>
-
-                                                <!-- Switchable user -->
-                                                <i *ngIf="loggedInUserId !== u.id"
-                                                   class="pi pi-exchange text-gray-400 flex-shrink-0 text-sm"></i>
+                                                <i *ngIf="loggedInUserId === u.id && !isSwitchingUser" class="pi pi-check-circle text-green-500 flex-shrink-0 text-lg"></i>
+                                                <i *ngIf="loggedInUserId === u.id && isSwitchingUser" class="pi pi-spinner pi-spin flex-shrink-0 text-lg"></i>
+                                                <i *ngIf="loggedInUserId !== u.id" class="pi pi-exchange text-gray-400 flex-shrink-0 text-sm"></i>
                                             </div>
                                         </div>
                                     </p-overlayPanel>
                                 </li>
-                                <!-- ════════════════════════════════════════════════════════════ -->
 
-                                <!-- Logout Button -->
-                                <li>
-                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" (click)="logout()" pRipple>
-                                        <i class="pi pi-power-off mr-2"></i>
-                                        <span>{{'dialogs.logout' | uiLabel}}</span>
-                                    </button>
-                                </li>
+                                <!-- Divider before destructive actions -->
+                                <li class="dropdown-divider"></li>
 
                                 <!-- Reset Password Button -->
                                 <li>
-                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" pRipple (click)="router.navigate(['/auth/reset-password'])">
-                                        <i class="pi pi-key mr-2"></i>
+                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" pRipple (click)="router.navigate(['/auth/reset-password'])">
+                                        <span class="menu-icon-badge icon-reset mr-2">
+                                            <i class="pi pi-key"></i>
+                                        </span>
                                         <span>{{'newPassword.resetPassword' | uiLabel}}</span>
                                     </button>
                                 </li>
 
                                 <!-- Reset MPIN Button -->
-<li>
-    <button 
-        class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" 
-        pRipple 
-        (click)="navigateToResetMpin()">
-        <i class="pi pi-shield mr-2"></i>
-        <span>{{'newPassword.resetMpin' | uiLabel: 'Reset MPIN'}}</span>
-    </button>
-</li>
+                                <li>
+                                    <button
+                                        class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item"
+                                        pRipple
+                                        (click)="navigateToResetMpin()">
+                                        <span class="menu-icon-badge icon-mpin mr-2">
+                                            <i class="pi pi-shield"></i>
+                                        </span>
+                                        <span>{{'newPassword.resetMpin' | uiLabel: 'Reset MPIN'}}</span>
+                                    </button>
+                                </li>
+
+                                <!-- Divider before logout -->
+                                <li class="dropdown-divider" style="margin: 2px 5px;"></li>
+
+                                <!-- Logout Button - LAST item -->
+                                <li>
+                                    <button class="w-full text-left p-link cursor-pointer flex items-center px-4 py-2 logout-btn" (click)="logout()" pRipple>
+                                        <span class="menu-icon-badge icon-logout mr-2">
+                                            <i class="pi pi-power-off"></i>
+                                        </span>
+                                        <span>{{'dialogs.logout' | uiLabel}}</span>
+                                    </button>
+                                </li>
+
                             </ul>
                         </div>
                     </li>
@@ -368,6 +375,57 @@ import { environment } from 'src/environment/environment'; // ← NEW: needed fo
         :host ::ng-deep .p-overlaybadge .p-badge {
             outline-width: 0px;
         }
+
+        /* ── Icon badges for dropdown items ── */
+        .menu-icon-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 13px;
+            transition: transform 0.15s ease;
+        }
+        .dropdown-menu-item:hover .menu-icon-badge {
+            transform: scale(1.1);
+        }
+
+        .icon-lang    { background: #E6F1FB; color: #185FA5; }
+        .icon-fy      { background: #EAF3DE; color: #3B6D11; }
+        .icon-company { background: #FAEEDA; color: #854F0B; }
+        .icon-branch  { background: #EEEDFE; color: #534AB7; }
+        .icon-role    { background: #E1F5EE; color: #0F6E56; }
+        .icon-session { background: #FBEAF0; color: #993556; }
+        .icon-switch  { background: #FAECE7; color: #993C1D; }
+        .icon-reset   { background: #FAEEDA; color: #854F0B; }
+        .icon-mpin    { background: #EAF3DE; color: #3B6D11; }
+        .icon-logout  { background: #8B1A1A; color: #ffffff; }
+
+        /* Divider */
+        .dropdown-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 2px 5px;
+        }
+
+        /* Logout button row - light maroon bg + text, no hover change */
+        .logout-btn {
+            color: #aa2727 !important;
+            font-weight: 500;
+            background: #FFF0F0 !important;
+            border-radius: 8px !important;
+            margin: 3px 5px !important;
+            width: calc(100% - 10px) !important;
+            padding: 5px 8px !important;
+            justify-content: center !important;
+        }
+        .logout-btn:hover {
+            background: #FFF0F0 !important;
+        }
+
+        /* ── rest of original styles below ── */
         .topbar-start-shell {
             padding-left: 0.5rem;
         }
@@ -592,11 +650,6 @@ export class AppTopbar {
     private hasTriedProfileImageRefresh = false;
 
     // ─── Switch User Feature ───────────────────────────────────────────────────
-    /**
-     * Hardcoded allowlist. Only users whose login id (email) appears here will
-     * see the "Switch User" menu item. Passwords are stored plain-text here and
-     * encrypted at call-time before being sent to the server.
-     */
     readonly switchUserList: { id: string; password: string }[] = [
         { id: 'uat@jivonex.com',                  password: 'admin@123'  },
         { id: 'manish@jivonex.com',               password: 'admin@123'  },
@@ -605,13 +658,8 @@ export class AppTopbar {
         { id: 'manish.gupta@agarwalpackers.com',  password: 'admin@123'  }
     ];
 
-    /** Resolved once in ngOnInit — the email/userId of the currently logged-in user. */
     loggedInUserId: string = '';
-
-    /** Controls *ngIf on the Switch User menu item. */
     isCurrentUserInSwitchList: boolean = false;
-
-    /** Loading guard while login API is in-flight during a user switch. */
     isSwitchingUser: boolean = false;
     // ──────────────────────────────────────────────────────────────────────────
 
@@ -636,7 +684,7 @@ export class AppTopbar {
         this.setProfileImage();
         this.setRolesForSelectedCompany();
         this.initializeRoleManagement();
-        this.initializeSwitchUser(); // ← NEW
+        this.initializeSwitchUser();
     }
 
     ngOnDestroy(): void {
@@ -671,14 +719,8 @@ export class AppTopbar {
     }
 
     // ─── Switch User Methods ───────────────────────────────────────────────────
-
-    /**
-     * Resolves the logged-in user's id from loginInfo and sets
-     * isCurrentUserInSwitchList. Called once in ngOnInit.
-     */
     private initializeSwitchUser(): void {
         const loginInfo = this.auth.getLoginInfo();
-        // Try common field names — adjust to match your actual loginInfo shape
         this.loggedInUserId =
             loginInfo?.userData?.email    ||
             loginInfo?.userData?.userId   ||
@@ -691,19 +733,6 @@ export class AppTopbar {
         );
     }
 
-    /**
-     * Switches to a different user account.
-     *
-     * The password is AES-encrypted via CommonFunctionService.getSecretKey —
-     * exactly the same way LoginComponent.onLogin() does it — so the payload
-     * sent to the server is identical to a normal password login:
-     *   { userId, password (AES-encrypted), iv, detail: true }
-     *
-     * On success:
-     *  1. All per-session localStorage keys are cleared.
-     *  2. saveLoginInfo() is called (same path as a normal login).
-     *  3. The page navigates to the dashboard and hard-reloads.
-     */
     switchUser(user: { id: string; password: string }): void {
         if (this.isSwitchingUser || this.loggedInUserId === user.id) {
             return;
@@ -711,14 +740,13 @@ export class AppTopbar {
 
         this.isSwitchingUser = true;
 
-        // Encrypt exactly like LoginComponent.onLogin()
         const ciphertext = this.commonService.getSecretKey(environment?.secretKey, user.password);
 
         const loginPayload = {
             userId:   user.id,
-            password: ciphertext.password,   // AES-encrypted
-            iv:       ciphertext.ivBase64,   // IV for server-side decryption
-            detail:   true                   // same flag the login page sends
+            password: ciphertext.password,
+            iv:       ciphertext.ivBase64,
+            detail:   true
         };
 
         this.auth.loginWithCredentials(loginPayload).subscribe({
@@ -728,7 +756,6 @@ export class AppTopbar {
                 if (response?.status === 'success' || response?.data) {
                     const loginData = response.data || response;
 
-                    // Clear all per-session selections so the new user starts fresh
                     [
                         'selectCompanyId', 'selectedCompany',
                         'selectBranchId',  'selectedBranch',
@@ -738,12 +765,8 @@ export class AppTopbar {
                         'currentUiLabels'
                     ].forEach((k) => localStorage.removeItem(k));
 
-                    // saveLoginInfo() is the exact same async method the normal
-                    // login page calls — persists token, roles, themes, UI labels,
-                    // profile image, etc.
                     await this.auth.saveLoginInfo(loginData);
 
-                    // Redirect + hard-reload (same as role/branch switch)
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });
