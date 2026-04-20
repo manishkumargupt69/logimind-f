@@ -478,6 +478,7 @@
   <app-role-component-map
     [embedMode]="true"
     [selectedRoleId]="getSelectedClientAdminRoleId()"
+    [selectedClientId]="initialValue?.clientId"
     (payloadSelected)="onRoleDialogConfirm($event)"
     (cancel)="onRoleDialogCancel()">
   </app-role-component-map>

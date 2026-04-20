@@ -297,7 +297,7 @@ import { environment } from 'src/environment/environment';
                                     <p-overlayPanel #switchUserOverlay appendTo="body" [style]="{ minWidth: '300px', maxWidth: '360px' }">
                                         <div class="w-full py-2">
                                             <div class="px-3 font-semibold text-base mb-2 border-b pb-2">
-                                                {{ 'common.switchUser' | uiLabel: 'Switch User' }}
+                                                {{ 'common.switchUser' | uiLabel: 'Switch Client' }}
                                             </div>
 
                                             <div
