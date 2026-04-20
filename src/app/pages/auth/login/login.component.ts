@@ -41,6 +41,7 @@ export class Login implements OnInit, OnDestroy {
   loginMethod: 'password' | 'otp' | 'mpin' = 'password';
   forgotType: 'password' | 'mpin' = 'password';
   resetType: 'password' | 'mpin' = 'password';
+  hasMpin: boolean = false;
   show = false;
   showMpin = false;
   showResetPassword = false;
@@ -141,11 +142,15 @@ export class Login implements OnInit, OnDestroy {
   }
 
   get resetBackLink() {
-    return this.router.url.includes('/auth/reset-password') ? '/dashboards' : '/auth/login';
+    return (this.router.url.includes('/auth/reset-password') ||
+      this.router.url.includes('/auth/reset-mpin'))
+      ? '/dashboards'
+      : '/auth/login';
   }
 
   get resetBackText() {
-    return this.router.url.includes('/auth/reset-password')
+    return (this.router.url.includes('/auth/reset-password') ||
+      this.router.url.includes('/auth/reset-mpin'))
       ? this.uiLabel.transform('dialogs.backToDashboard', 'Back to Dashboard')
       : this.uiLabel.transform('dialogs.goToLogin', 'Back to Login');
   }
@@ -504,10 +509,12 @@ export class Login implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.router.url.includes('/auth/newpassword') || this.router.url.includes('/auth/reset-password')) {
+    if (this.router.url.includes('/auth/newpassword') ||
+      this.router.url.includes('/auth/reset-password')) {
       const nav = history.state;
       this.authView = 'reset';
       this.resetType = nav?.source === 'mpin' ? 'mpin' : 'password';
+      this.hasMpin = nav?.hasMpin ?? false;
     }
   }
 
@@ -518,15 +525,16 @@ export class Login implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.resetType === 'mpin' && (this.resetPassword1.length !== 4 || !/^\d{4}$/.test(this.resetPassword1))) {
+    if (this.resetType === 'mpin' &&
+      (this.resetPassword1.length !== 4 || !/^\d{4}$/.test(this.resetPassword1))) {
       alert(this.uiLabel.transform('errorMessages.mpinMustBe4Digits', 'MPIN must be exactly 4 digits'));
       return;
     }
 
     this.isLoading = true;
 
-    // Logged-in user reset password (from topbar)
-    if (this.router.url.includes('/auth/reset-password')) {
+    // ── CASE 1: Logged-in Change Password ──
+    if (this.router.url.includes('/auth/reset-password') && this.resetType === 'password') {
       const cipherOld = this.commonService.getSecretKey(environment?.secretKey, this.resetOldPassword);
       const cipherNew = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
 
@@ -544,25 +552,103 @@ export class Login implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
-          alert(this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') + ': ' + (err?.error?.message || err.message));
+          alert(
+            this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') +
+            ': ' + (err?.error?.message || err.message)
+          );
         }
       });
       return;
     }
 
-    // Forgot password/mpin flow (mobile + resetToken based)
+    // ── CASE 2: Logged-in Reset MPIN ──
+    if (this.router.url.includes('/auth/reset-password') && this.resetType === 'mpin') {
+      const cipherNew = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
+
+      if (this.hasMpin) {
+        // hasMpin = true → change-mpin API
+        const cipherOld = this.commonService.getSecretKey(environment?.secretKey, this.resetOldPassword);
+
+        const payload = {
+          oldMpin: cipherOld.password,
+          oldMpinIv: cipherOld.ivBase64,
+          newMpin: cipherNew.password,
+          newMpinIv: cipherNew.ivBase64,
+          iv: cipherNew.ivBase64,
+        };
+
+        this.authService.changeMPIN(payload).subscribe({
+          next: () => {
+            this.isLoading = false;
+            // Update hasMpin in localStorage
+            const loginInfo = this.authService.getLoginInfo();
+            if (loginInfo?.userData) {
+              loginInfo.userData.hasMpin = true;
+              localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+            }
+            this.router.navigate(['/dashboards']);
+          },
+          error: (err) => {
+            this.isLoading = false;
+            alert(
+              this.uiLabel.transform('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
+              ': ' + (err?.error?.message || err.message)
+            );
+          }
+        });
+
+      } else {
+        // hasMpin = false → set-mpin API
+        let mobile = this.authService.getMobileNumber();
+        if (!mobile) {
+          try {
+            const loginData = JSON.parse(localStorage.getItem('loginInfo') || '{}');
+            mobile = loginData?.userData?.mobile;
+          } catch (e) { }
+        }
+        if (!mobile) { this.isLoading = false; return; }
+
+        const payload = {
+          mobile,
+          mpin: cipherNew.password,
+          iv: cipherNew.ivBase64,
+        };
+
+        this.authService.setMpin(payload).subscribe({
+          next: () => {
+            this.isLoading = false;
+            // hasMpin = true
+            const loginInfo = this.authService.getLoginInfo();
+            if (loginInfo?.userData) {
+              loginInfo.userData.hasMpin = true;
+              localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+            }
+            this.router.navigate(['/dashboards']);
+          },
+          error: (err) => {
+            this.isLoading = false;
+            alert(
+              this.uiLabel.transform('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
+              ': ' + (err?.error?.message || err.message)
+            );
+          }
+        });
+      }
+      return;
+    }
+
+    // ── CASE 3: Forgot Password / MPIN flow (OTP based) ──
     let mobile = this.authService.getMobileNumber();
     if (!mobile) {
-      const loginData: any = JSON.parse(localStorage.getItem('loginInfo')!);
-      if (loginData) {
-        try { mobile = loginData?.userData?.mobile; } catch (e) { }
-      }
+      try {
+        const loginData = JSON.parse(localStorage.getItem('loginInfo')!);
+        mobile = loginData?.userData?.mobile;
+      } catch (e) { }
     }
     if (!mobile) { this.isLoading = false; return; }
 
     if (this.resetType === 'mpin') {
       const ciphertext = this.commonService.getSecretKey(environment?.secretKey, this.resetPassword1);
-      
       const payload = {
         mobile,
         mpin: ciphertext.password,
@@ -577,7 +663,10 @@ export class Login implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
-          alert(this.uiLabel.transform('errorMessages.failedToResetMpin', 'Failed to reset MPIN') + ': ' + (err?.error?.message || err.message));
+          alert(
+            this.uiLabel.transform('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
+            ': ' + (err?.error?.message || err.message)
+          );
         }
       });
     } else {
@@ -596,7 +685,10 @@ export class Login implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
-          alert(this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') + ': ' + (err?.error?.message || err.message));
+          alert(
+            this.uiLabel.transform('errorMessages.failedToResetPassword', 'Failed to reset password') +
+            ': ' + (err?.error?.message || err.message)
+          );
         }
       });
     }

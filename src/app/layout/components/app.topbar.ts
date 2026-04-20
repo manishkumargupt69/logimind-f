@@ -300,6 +300,17 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
                                         <span>{{'newPassword.resetPassword' | uiLabel}}</span>
                                     </button>
                                 </li>
+
+                                <!-- Reset MPIN Button -->
+<li>
+    <button 
+        class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2" 
+        pRipple 
+        (click)="navigateToResetMpin()">
+        <i class="pi pi-shield mr-2"></i>
+        <span>{{'newPassword.resetMpin' | uiLabel: 'Reset MPIN'}}</span>
+    </button>
+</li>
                             </ul>
                         </div>
                     </li>
@@ -1053,5 +1064,13 @@ export class AppTopbar {
         }
         // 3. Fallback to default avatar
         this.profileImageUrl = this.defaultProfileImage;
+    }
+
+    navigateToResetMpin() {
+        const loginInfo = this.auth.getLoginInfo();
+        const hasMpin = loginInfo?.userData?.hasMpin ?? false;
+        this.router.navigate(['/auth/reset-password'], {
+            state: { source: 'mpin', hasMpin }
+        });
     }
 }

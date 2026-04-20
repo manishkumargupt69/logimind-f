@@ -292,5 +292,13 @@ export class AuthService {
   getResetToken(): string | null {
     return sessionStorage.getItem('resetToken');
   }
+
+  changeMPIN(data: any) {
+    return this.apiClient.post(LOGIN_ENDPOINTS['CHANGE_MPIN'], data);
+  }
+
+  setMpin(data: any) {
+    return this.apiClient.post(LOGIN_ENDPOINTS['SET_MPIN'], data);
+  }
 }
 
