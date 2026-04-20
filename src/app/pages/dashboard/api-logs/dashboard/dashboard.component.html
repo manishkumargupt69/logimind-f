@@ -115,48 +115,50 @@
             </div>
         </div>
 
-        <div class="content-grid" *ngIf="dashboardData as data">
-            <div class="card panel-card trend-panel">
-                <div class="panel-header">
-                    <h3>{{ isSuperAdmin && !filterForm.controls.clientId.value ? 'API Hits Over Time' : 'Client API Hits Trend' }}</h3>
+        <ng-container *ngIf="!showExecutionLogList">
+            <div class="content-grid" *ngIf="dashboardData as data">
+                <div class="card panel-card trend-panel">
+                    <div class="panel-header">
+                        <h3>{{ isSuperAdmin && !filterForm.controls.clientId.value ? 'API Hits Over Time' : 'Client API Hits Trend' }}</h3>
+                    </div>
+                    <div class="chart-shell bar-shell">
+                        <p-chart type="bar" [data]="hitsTrendData" [options]="hitsTrendOptions"></p-chart>
+                    </div>
                 </div>
-                <div class="chart-shell bar-shell">
-                    <p-chart type="bar" [data]="hitsTrendData" [options]="hitsTrendOptions"></p-chart>
-                </div>
-            </div>
 
-            <div class="card panel-card status-panel">
-                <div class="panel-header">
-                    <h3>Status Distribution</h3>
+                <div class="card panel-card status-panel">
+                    <div class="panel-header">
+                        <h3>Status Distribution</h3>
+                    </div>
+                    <div class="chart-shell donut-shell">
+                        <p-chart type="doughnut" [data]="statusChartData" [options]="statusChartOptions"></p-chart>
+                    </div>
                 </div>
-                <div class="chart-shell donut-shell">
-                    <p-chart type="doughnut" [data]="statusChartData" [options]="statusChartOptions"></p-chart>
-                </div>
-            </div>
 
-            <div class="card panel-card endpoint-panel">
-                <div class="panel-header">
-                    <h3>Top Endpoints</h3>
+                <div class="card panel-card endpoint-panel">
+                    <div class="panel-header">
+                        <h3>Top Endpoints</h3>
+                    </div>
+                    <div class="chart-shell bar-shell">
+                        <p-chart type="bar" [data]="endpointChartData" [options]="endpointChartOptions"></p-chart>
+                    </div>
                 </div>
-                <div class="chart-shell bar-shell">
-                    <p-chart type="bar" [data]="endpointChartData" [options]="endpointChartOptions"></p-chart>
-                </div>
-            </div>
 
-            <div class="card panel-card top-client-panel" *ngIf="isSuperAdmin && !filterForm.controls.clientId.value">
-                <div class="panel-header">
-                    <h3>Top Clients</h3>
-                </div>
-                <div class="chart-shell bar-shell">
-                    <p-chart type="bar" [data]="topClientChartData" [options]="topClientChartOptions"></p-chart>
-                </div>
-                <div class="client-chip-list">
-                    <button pButton type="button" text *ngFor="let client of data.topClients" (click)="onTopClientSelect(client)">
-                        {{ client.label }}
-                    </button>
+                <div class="card panel-card top-client-panel" *ngIf="isSuperAdmin && !filterForm.controls.clientId.value">
+                    <div class="panel-header">
+                        <h3>Top Clients</h3>
+                    </div>
+                    <div class="chart-shell bar-shell">
+                        <p-chart type="bar" [data]="topClientChartData" [options]="topClientChartOptions"></p-chart>
+                    </div>
+                    <div class="client-chip-list">
+                        <button pButton type="button" text *ngFor="let client of data.topClients" (click)="onTopClientSelect(client)">
+                            {{ client.label }}
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </ng-container>        
 
         <!-- Execution Logs Table (shown when Total Hits / Total Errors is clicked) -->
         <div class="card api-execution-log-panel" *ngIf="showExecutionLogList">
