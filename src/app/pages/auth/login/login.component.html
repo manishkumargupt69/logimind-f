@@ -377,25 +377,35 @@
         : ('newPassword.createNewPassword' | uiLabel: 'Choose your new password!') }}
     </p>
 
-    <!-- Old Password (only for reset-password route) -->
-    <div class="input-group" *ngIf="router.url.includes('/auth/reset-password')">
-      <label class="input-label">{{ 'newPassword.oldPassword' | uiLabel: 'Old Password' }}</label>
-      <div class="input-wrapper input-wrapper-dark-icon">
+<!-- Old Password / Old MPIN - sirf logged-in flows mein dikhega -->
+<div class="input-group" 
+     *ngIf="router.url.includes('/auth/reset-password') && 
+            (resetType === 'password' || (resetType === 'mpin' && hasMpin))">
+    <label class="input-label">
+        {{ resetType === 'mpin' 
+            ? ('newPassword.oldMpin' | uiLabel: 'Old MPIN') 
+            : ('newPassword.oldPassword' | uiLabel: 'Old Password') }}
+    </label>
+    <div class="input-wrapper input-wrapper-dark-icon">
         <i class="pi pi-key input-icon"></i>
         <input
-          pInputText
-          type="password"
-          class="input"
-          [ngClass]="{'input-error': resetSubmitted && !resetOldPassword}"
-          [placeholder]="'newPassword.oldPassword' | uiLabel: 'Old Password'"
-          [(ngModel)]="resetOldPassword"
-          [ngModelOptions]="{standalone: true}"
+            pInputText
+            [type]="'password'"
+            class="input"
+            [ngClass]="{'input-error': resetSubmitted && !resetOldPassword}"
+            [placeholder]="resetType === 'mpin' 
+                ? ('newPassword.oldMpin' | uiLabel: 'Old MPIN') 
+                : ('newPassword.oldPassword' | uiLabel: 'Old Password')"
+            [(ngModel)]="resetOldPassword"
+            [ngModelOptions]="{standalone: true}"
+            [maxlength]="resetType === 'mpin' ? 4 : 100"
+            [attr.inputmode]="resetType === 'mpin' ? 'numeric' : 'text'"
         />
-      </div>
-      <span class="error-message" *ngIf="resetSubmitted && !resetOldPassword">
-        {{ 'errorMessages.thisFieldRequired' | uiLabel: 'This field is required' }}
-      </span>
     </div>
+    <span class="error-message" *ngIf="resetSubmitted && !resetOldPassword">
+        {{ 'errorMessages.thisFieldRequired' | uiLabel: 'This field is required' }}
+    </span>
+</div>
 
     <!-- New Password -->
     <div class="input-group">
@@ -451,10 +461,12 @@
       </span>
     </div>
 
-    <button
-      class="login-btn"
-      type="submit"
-      [disabled]="!resetPassword1 || !resetPassword2 || resetPasswordMismatch || (router.url.includes('/auth/reset-password') && !resetOldPassword)">
+<button
+    class="login-btn"
+    type="submit"
+    [disabled]="!resetPassword1 || !resetPassword2 || resetPasswordMismatch || 
+                (router.url.includes('/auth/reset-password') && resetType === 'password' && !resetOldPassword) ||
+                (router.url.includes('/auth/reset-password') && resetType === 'mpin' && hasMpin && !resetOldPassword)">
       <span *ngIf="!isLoading">
         {{ resetType === 'mpin'
           ? ('newPassword.resetMpin' | uiLabel: 'Reset M-PIN')
