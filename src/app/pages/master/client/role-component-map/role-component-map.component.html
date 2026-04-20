@@ -1,5 +1,5 @@
 <div class="card w-full mt-1.5 p-6">
-  <form [formGroup]="form" (ngSubmit)="submitForm()">
+  <form [formGroup]="form">
     <div class="scroll-body">
       <div class="grid grid-cols-12 gap-4">
         <!-- Role Dropdown -->
@@ -11,6 +11,8 @@
             [options]="roleOptions"
             optionLabel="displayLabel"
             optionValue="id"
+            [disabled]="selectedClientId && clientId===1000"
+            [readonly]="selectedClientId && clientId===1000"
             placeholder="{{'placeholder.selectRole' |uiLabel:'Select Role'}}"
             [filter]="true"
             (onFilter)="onRoleDropdownTypeahead($event)"
@@ -88,11 +90,12 @@
           (click)="onCancel()"
         ></p-button>
         <p-button
-          type="submit"
+          type="button"
           label="{{'buttons.submit' | uiLabel:'Submit'}}"
           [disabled]="form.invalid"
           icon="pi pi-check"
           class="p-button-primary"
+          (click)="submitForm()"
         ></p-button>
       </div>
     </div>
