@@ -289,7 +289,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-switch mr-2">
                                             <i class="pi pi-sync"></i>
                                         </span>
-                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch User' }}</span>
+                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch Client' }}</span>
                                         <span class="ml-auto text-xs opacity-60">{{ loggedInUserId | truncate: 18 : '...' }}</span>
                                         <i *ngIf="isSwitchingUser" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
