@@ -1,4 +1,4 @@
-  import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -78,9 +78,9 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   tabularVisibility: { [key: string]: boolean } = {
     documentDetails: false
   };
-  
+
   private safeUrlCache = new Map<string, SafeResourceUrl>();
-  
+
   toggleTabularVisibility(fieldName: string): void {
     this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
   }
@@ -89,7 +89,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
     if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
       this.selectedFiles = (this.existingFiles || []).map((file: any) => {
         if (file.objectURL || file.originalFile) return file;
-        
+
         let inferredType = file.type || '';
         if (!inferredType && (file.attachmentUrl || file.signedUrl)) {
           const url = file.attachmentUrl || file.signedUrl;
@@ -100,10 +100,10 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
             inferredType = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : 'image/' + ext;
           }
         }
-        
+
         const fileSize = file.size && file.size > 0 ? file.size : 1;
         let objectURL = file.signedUrl || file.attachmentUrl || file.url || 'https://via.placeholder.com/150?text=No+Image';
-        
+
         return {
           id: file.id || this.generateId(),
           name: file.name || file.documentName || 'Document',
@@ -122,7 +122,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   }
 
   @Input() config: FileUploadConfig = {
-    maxFileSize: 10,
+    maxFileSize: 25, // in MB
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
     multipleFiles: true,
     showPreview: true,
@@ -157,12 +157,12 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
     private fb: FormBuilder,
     private sanitizer: DomSanitizer,
     private http: HttpClient
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.selectedFiles = (this.existingFiles || []).map((file: any) => {
       if (file.objectURL || file.originalFile) return file;
-      
+
       let inferredType = file.type || '';
       if (!inferredType && (file.attachmentUrl || file.signedUrl)) {
         const url = file.attachmentUrl || file.signedUrl;
@@ -173,7 +173,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
           inferredType = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : 'image/' + ext;
         }
       }
-      
+
       const fileSize = file.size && file.size > 0 ? file.size : 1;
       return {
         id: file.id || this.generateId(),
@@ -222,12 +222,18 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
 
   validateFile(file: File): boolean {
     if (this.config.maxFileSize && file.size > this.config.maxFileSize * 1024 * 1024) {
+      this.utilityService.showError(
+        `"${file.name}" is too large. Max allowed size is ${this.config.maxFileSize}MB.`
+      );
       return false;
     }
 
     if (this.config.allowedFileTypes && this.config.allowedFileTypes.length > 0) {
       const fileExtension = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
       if (!this.config.allowedFileTypes.includes(fileExtension)) {
+        this.utilityService.showError(
+          `"${file.name}" file type is not allowed.`
+        );
         return false;
       }
     }
@@ -244,18 +250,18 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
       const file = this.selectedFiles[fileIndex];
       URL.revokeObjectURL(file.objectURL);
 
-      if(!(file.originalFile)) {
+      if (!(file.originalFile)) {
         const apiEndpoint = environment.baseUrls.api + this.endpoints.DELETE_IMAGE;
-        this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
-          if(res && res.status && res.status.toLowerCase() === 'error'){
+        this.commonFunctionService.putApi(apiEndpoint, { id: fileId }).subscribe((res: any) => {
+          if (res && res.status && res.status.toLowerCase() === 'error') {
             this.utilityService.showError(res.message || "Error deleting file", res.status || 'Close');
             return;
-          }else{
+          } else {
             this.selectedFiles.splice(fileIndex, 1);
             this.utilityService.showSuccess(res.message || "File deleted successfully", res.status || 'Close');
           }
         });
-      }else{
+      } else {
         this.selectedFiles.splice(fileIndex, 1);
       }
       this.emitFilesChange();
@@ -351,20 +357,20 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
 
   previewFile(file: UploadedFile) {
     let previewUrl = file.signedUrl || file.objectURL || file.attachmentUrl || '';
-    
+
     if (!file.type && file.name) {
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext === 'pdf') file.type = 'application/pdf';
       if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext || '')) file.type = 'image/' + ext;
     }
-    
+
     this.currentPreviewFile = { ...file, objectURL: previewUrl };
-    
+
     if (previewUrl && !this.safeUrlCache.has(previewUrl)) {
       this.safeUrlCache.set(previewUrl, this.sanitizer.bypassSecurityTrustResourceUrl(previewUrl));
     }
     this.currentPreviewSafeUrl = this.safeUrlCache.get(previewUrl) || null;
-    
+
     this.filePreviewVisible = true;
     this.filePreview.emit(this.currentPreviewFile);
   }
@@ -416,11 +422,11 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
     if (!url) {
       return this.sanitizer.bypassSecurityTrustResourceUrl('');
     }
-    
+
     if (!this.safeUrlCache.has(url)) {
       this.safeUrlCache.set(url, this.sanitizer.bypassSecurityTrustResourceUrl(url));
     }
-    
+
     return this.safeUrlCache.get(url)!;
   }
 
