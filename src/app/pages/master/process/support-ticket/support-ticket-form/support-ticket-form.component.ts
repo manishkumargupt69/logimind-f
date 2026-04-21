@@ -20,6 +20,7 @@ import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/compon
 import { combineLatest } from 'rxjs';
 import { distinctUntilChanged, debounceTime } from 'rxjs/operators';
 import { TextareaModule } from 'primeng/textarea';
+import { EditorModule } from 'primeng/editor';
 
 @Component({
   selector: 'app-support-ticket-form',
@@ -32,7 +33,8 @@ import { TextareaModule } from 'primeng/textarea';
     ButtonModule,
     DropdownModule,
     CheckboxModule,
-    TextareaModule
+    TextareaModule,
+    EditorModule
   ],
   templateUrl: './support-ticket-form.component.html',
   styleUrl: './support-ticket-form.component.scss',
