@@ -17386,10 +17386,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Sub Process is required',
+                  required: false,
                 }
               },
               options: {
