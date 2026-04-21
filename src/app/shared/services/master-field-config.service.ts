@@ -26,7 +26,7 @@ export class MasterFieldConfigService {
                   pattern: 'Country code must be exactly 2 uppercase letters'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'placeholder.name'
             },
             {
@@ -45,7 +45,7 @@ export class MasterFieldConfigService {
                   pattern: 'Country name must be 2-50 letters and spaces only'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             }
           ]
@@ -67,7 +67,7 @@ export class MasterFieldConfigService {
                   pattern: 'Currency must be exactly 3 uppercase letters'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g. USD'
             },
             {
@@ -104,7 +104,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter max mobile length',
-              transformType: 'number-only'
+              specialCase: 'numbers-only'
 
             },
             {
@@ -121,7 +121,7 @@ export class MasterFieldConfigService {
                   pattern: 'Continent must contain only letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Continent',
               specialCase: '/'
             },
@@ -167,7 +167,7 @@ export class MasterFieldConfigService {
                   pattern: 'State code must be exactly 2 uppercase letters (e.g., DL)'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g., DL for Delhi'
             },
             {
@@ -186,7 +186,7 @@ export class MasterFieldConfigService {
                   pattern: 'State code must be exactly 2 digits (e.g., 07)'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g., 07 for Delhi'
             },
             {
@@ -205,7 +205,7 @@ export class MasterFieldConfigService {
                   pattern: 'State name cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter State Name'
             },
             {
@@ -259,7 +259,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Name'
             },
             {
@@ -521,7 +521,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         }
@@ -649,7 +649,7 @@ export class MasterFieldConfigService {
                       validations: { required: true, pattern: '^[A-Za-z\\s]+$' },
                       errorMessages: { required: 'City area is required', pattern: 'City area can only contain letters and spaces' },
                       placeholder: 'Enter city area',
-                      transformType: 'uppercase',
+                      transformType: 'allUppercase',
                     }
                   ],
                   defaultData: [],
@@ -801,7 +801,7 @@ export class MasterFieldConfigService {
                   pattern: 'Suburb code must be exactly 2 uppercase letters (e.g., DL)'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g., DL for Delhi'
             },
             {
@@ -820,7 +820,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Suburb Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
           ]
         }
@@ -847,7 +847,7 @@ export class MasterFieldConfigService {
                   pattern: 'Region code must be exactly 2 uppercase letters (e.g., DL)'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g., DL for Delhi'
             },
             {
@@ -866,7 +866,7 @@ export class MasterFieldConfigService {
                   pattern: 'Region name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -1014,7 +1014,7 @@ export class MasterFieldConfigService {
                   pattern: 'Zone code must be exactly 2 uppercase letters (e.g., DL)'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g., DL for Delhi'
             },
             {
@@ -1033,7 +1033,7 @@ export class MasterFieldConfigService {
                   pattern: 'Zone name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -1158,7 +1158,7 @@ export class MasterFieldConfigService {
                   pattern: 'Sub Zone name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -1177,7 +1177,7 @@ export class MasterFieldConfigService {
                   pattern: 'Sub Zone code must be exactly 2 uppercase letters (e.g., DL)'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g., DL for Delhi'
             },
             {
@@ -1196,7 +1196,7 @@ export class MasterFieldConfigService {
                   pattern: 'Sub Zone name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -1320,7 +1320,7 @@ export class MasterFieldConfigService {
                 }
               },
               specialCase: '.,:;<>{}[]\|`~!@#$%^&*()_-+=\/',
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name',
             },
             {
@@ -1336,7 +1336,7 @@ export class MasterFieldConfigService {
                 errorMessages: {
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Display Name',
               specialCase: '.,:;<>{}[]\|`~!@#$%^&*()_-+=\/'
             },
@@ -1361,7 +1361,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'email',
@@ -1510,7 +1510,8 @@ export class MasterFieldConfigService {
                   pattern: 'PAN number must be in format: ABCDE1234F'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               placeholder: 'e.g. ABCDE1234F',
             },
             {
@@ -1529,7 +1530,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'
@@ -1549,7 +1551,8 @@ export class MasterFieldConfigService {
                   pattern: 'TAN number must be in format: ABCD12345E'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               placeholder: 'e.g. ABCD12345E',
             }
           ]
@@ -1577,7 +1580,7 @@ export class MasterFieldConfigService {
                   pattern: 'Company name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -1596,7 +1599,7 @@ export class MasterFieldConfigService {
                   pattern: 'Legal name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name',
               specialCase: '.'
             },
@@ -1620,7 +1623,7 @@ export class MasterFieldConfigService {
                   maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 9876543210',
             },
             {
@@ -1792,7 +1795,8 @@ export class MasterFieldConfigService {
                   pattern: 'PAN number must be in format: ABCDE1234F'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               placeholder: 'e.g. ABCDE1234F',
             },
             // {
@@ -1831,7 +1835,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. ABCD12345E',
-              transformType: 'uppercase'
+              transformType: 'allUppercase'
             },
             {
               name: 'CIN',
@@ -1848,7 +1852,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. L12345MH2020PLC123456',
-              transformType: 'uppercase'
+              transformType: 'allUppercase'
             },
             {
               name: 'gstDetail',
@@ -1946,7 +1950,8 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'e.g. 22AAAAA0000A1Z5',
-                      transformType: 'uppercaseWithNumbers',
+                      transformType: 'allUppercase',
+                      specialCase: 'alpha-numeric',
                       syncConfig: {
                         sourceFields: ['stateId', 'panNo'],
                         prefixBuilder: 'gstPrefix'
@@ -2176,7 +2181,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. HINDI',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'code',
@@ -2320,7 +2325,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Parameter Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'parameterValue',
@@ -2359,7 +2364,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Impact',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'remark',
@@ -2378,7 +2383,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Remark',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         },
@@ -2515,7 +2520,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Level',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'parameterName',
@@ -2534,7 +2539,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Parameter Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'parameterValue',
@@ -2573,7 +2578,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Impact',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'remark',
@@ -2592,7 +2597,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Remark',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         },
@@ -2642,7 +2647,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select a Module',
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               options: {
                 type: 'dependent',
                 parentField: 'componentType',
@@ -2760,7 +2765,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Order Number',
-              transformType: 'number-only'
+              specialCase: 'numbers-only'
 
             },
             {
@@ -3095,7 +3100,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. Microwave Oven',
               specialCase: "-./#&, ()'",
-              transformType: 'capitalWithNumber'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'articleLocationId',
@@ -3256,8 +3261,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 40',
-              transformType: 'number-only',
-              specialcase: '.'
+              specialCase: 'regex:[0-9.]'
             },
             {
               name: 'dimensionHeight',
@@ -3768,7 +3772,7 @@ export class MasterFieldConfigService {
                   pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               specialCase: '- '
             },
             {
@@ -3895,7 +3899,7 @@ export class MasterFieldConfigService {
                   required: false,
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               specialCase: '- '
             },
             {
@@ -4176,7 +4180,7 @@ export class MasterFieldConfigService {
                   pattern: 'Only letters and spaces are allowed'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'e.g., Front Left'
             },
             {
@@ -4195,7 +4199,7 @@ export class MasterFieldConfigService {
                   pattern: 'After use can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'expectedLife',
@@ -4422,7 +4426,7 @@ export class MasterFieldConfigService {
                   pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'firstLetterUpper',
               specialCase: '-'
             },
             {
@@ -4775,7 +4779,7 @@ export class MasterFieldConfigService {
               label: 'label.description',
               placeholder: "e.g., Plastic Container - Large",
               colClass: 'col-span-3',
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               config: {
                 type: 'text',
                 editable: true,
@@ -5210,7 +5214,7 @@ export class MasterFieldConfigService {
               pattern: 'Customer GHU code must contain only uppercase letters and numbers'
             }
           },
-          transformType: 'capitalize'
+          transformType: 'firstLetterUpper'
         },
         {
           name: 'customerGHUDescription',
@@ -5229,7 +5233,7 @@ export class MasterFieldConfigService {
               pattern: 'It only contain letters, spaces, dots, commas, and hyphens'
             }
           },
-          transformType: 'capitalize'
+          transformType: 'firstLetterUpper'
         },
         {
           name: 'status',
@@ -5347,7 +5351,7 @@ export class MasterFieldConfigService {
               pattern: 'Remark can only contain letters, spaces, dots, commas, and hyphens'
             }
           },
-          transformType: 'capitalize',
+          transformType: 'firstLetterUpper',
         }
       ]
     }
@@ -5373,7 +5377,7 @@ export class MasterFieldConfigService {
                 pattern: 'OEM name can only contain letters and spaces'
               }
             },
-            transformType: 'capitalize',
+            transformType: 'firstLetterUpper',
           },
           {
             name: 'productId',
@@ -5469,7 +5473,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g. TRACKING_API',
               specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
             },
@@ -5824,7 +5828,7 @@ export class MasterFieldConfigService {
                   pattern: 'Contact person name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Contact Person Name'
             },
             {
@@ -5848,7 +5852,7 @@ export class MasterFieldConfigService {
                   maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 9876543210',
             },
             {
@@ -5892,7 +5896,7 @@ export class MasterFieldConfigService {
         //           pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
         //         }
         //       },
-        //       transformType: 'uppercase',
+        //       transformType: 'allUppercase',
         //       placeholder: 'Enter Bill Series'
         //     },
         //     {
@@ -5934,7 +5938,7 @@ export class MasterFieldConfigService {
         //           pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
         //         }
         //       },
-        //       transformType: 'uppercase',
+        //       transformType: 'allUppercase',
         //       placeholder: 'Enter Credit Note Series',
         //       specialCase: '-'
         //     },
@@ -5954,7 +5958,7 @@ export class MasterFieldConfigService {
         //           pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
         //         }
         //       },
-        //       transformType: 'uppercase',
+        //       transformType: 'allUppercase',
         //       placeholder: 'Enter Debit Note Series',
         //       specialCase: '-'
         //     },
@@ -6007,7 +6011,7 @@ export class MasterFieldConfigService {
                 }
               },
               readOnly: true,
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Name'
             },
             {
@@ -6174,7 +6178,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -6345,7 +6349,7 @@ export class MasterFieldConfigService {
                   pattern: 'Contact person name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Contact Person Name'
             },
             {
@@ -6369,7 +6373,7 @@ export class MasterFieldConfigService {
                   maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 9876543210',
             },
             {
@@ -6426,7 +6430,7 @@ export class MasterFieldConfigService {
                   required: 'Code is required',
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'firstLetterUpper',
               placeholder: 'e.g. CODE-101',
               specialCase: '-',
               showWhen: { field: 'autoCodeGenerated', value: false }
@@ -6447,7 +6451,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -6471,7 +6475,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'email',
@@ -6581,7 +6585,8 @@ export class MasterFieldConfigService {
                   pattern: 'PAN number must be in format: ABCDE1234F'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               placeholder: 'e.g. ABCDE1234F',
             },
             {
@@ -6605,7 +6610,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. AAAA99999A',
-              transformType: 'uppercase'
+              transformType: 'allUppercase'
             },
             {
               name: 'LOBId',
@@ -6915,7 +6920,7 @@ export class MasterFieldConfigService {
                           maxlength: 'Phone number must be exactly 10 digits'
                         }
                       },
-                      transformType: 'numbers-only',
+                      specialCase: 'numbers-only',
                       placeholder: 'e.g. 9876543210',
                     },
                     {
@@ -7188,7 +7193,7 @@ export class MasterFieldConfigService {
             //     }
             //   },
             //   placeholder: 'e.g. AAAA99999A',
-            //   transformType: 'uppercase'
+            //   transformType: 'allUppercase'
             // },
             {
               name: 'cin',
@@ -7208,7 +7213,8 @@ export class MasterFieldConfigService {
               },
               // showWhen: { field: 'gstRegistered', value: true },
               placeholder: 'e.g. L12345MH2020PLC123456',
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric'
             },
             {
               name: 'gstDetail',
@@ -7307,7 +7313,8 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'e.g. 22AAAAA0000A1Z5',
-                      transformType: 'uppercaseWithNumbers',
+                      transformType: 'allUppercase',
+                      specialCase: 'alpha-numeric',
                       syncConfig: {
                         sourceFields: ['stateId', 'panNo'],
                         prefixBuilder: 'gstPrefix'
@@ -7607,7 +7614,7 @@ export class MasterFieldConfigService {
                   required: 'RFP number is required'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               specialCase: `!@#$%^&*()_+-={}[]|:;"'<>,.?/~\` `,
               placeholder: 'RFP Number'
             },
@@ -8272,7 +8279,7 @@ export class MasterFieldConfigService {
                   required: 'Code is required',
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               placeholder: 'e.g. CODE-101',
               specialCase: '-',
               showWhen: { field: 'autoCodeGenerated', value: false }
@@ -8294,7 +8301,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. XYZ Logistics',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'vendorTypes',
@@ -8332,7 +8339,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -8356,7 +8363,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'email',
@@ -8604,7 +8611,7 @@ export class MasterFieldConfigService {
                 editable: true
               },
               placeholder: 'e.g. Ravi Kumar',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'panNo',
@@ -8623,7 +8630,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. ABCDE1234F',
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric'
             },
             {
               name: 'tanNo',
@@ -8642,7 +8650,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. DELH12345F',
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric'
             },
             {
               name: 'aadharPanLinked',
@@ -8894,7 +8903,8 @@ export class MasterFieldConfigService {
                         }
                       },
                       placeholder: 'e.g. 22AAAAA0000A1Z5',
-                      transformType: 'uppercaseWithNumbers',
+                      transformType: 'allUppercase',
+                      specialCase: 'alpha-numeric',
                       syncConfig: {
                         sourceFields: ['stateId', 'panNo'],
                         prefixBuilder: 'gstPrefix'
@@ -8941,7 +8951,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -8961,7 +8971,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Description',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         },
@@ -8989,7 +8999,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -9031,7 +9041,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -9216,7 +9226,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -9239,7 +9249,7 @@ export class MasterFieldConfigService {
                   maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 9876543210',
             },
             {
@@ -9289,7 +9299,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Payment Term Name',
-              transformType: 'capitalWithNumber',
+              transformType: 'firstLetterUpper',
               specialCase: "-./#&, ()'"
             },
             {
@@ -9329,7 +9339,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Description',
-              transformType: 'capitalWithNumber',
+              transformType: 'firstLetterUpper',
               specialCase: "-./#&, %()'"
             },
           ]
@@ -9358,7 +9368,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. Gold Sheet',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'Instruction',
@@ -9424,7 +9434,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. Lightweight Gold sheet',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         }
@@ -9449,7 +9459,6 @@ export class MasterFieldConfigService {
                   required: 'Book Name is required',
                 }
               },
-              transformType: 'alphanumeric',
               placeholder: 'e.g. Customer Bill Book - Branch 101',
               specialCase: '-=_+[]|\}{;:\'",.<>?/~`'
             },
@@ -9668,7 +9677,7 @@ export class MasterFieldConfigService {
                   required: 'Prefix is required',
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g. BR101',
               specialCase: '-./?,.<,>_";:\|]'
             },
@@ -9680,7 +9689,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g. CB',
               specialCase: '-./?,.<,>_";:\|]'
             },
@@ -9698,7 +9707,7 @@ export class MasterFieldConfigService {
                   required: 'Start Number is required',
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 1'
             },
             {
@@ -9715,7 +9724,7 @@ export class MasterFieldConfigService {
                   required: 'End Number is required',
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 100'
             }
           ]
@@ -9782,7 +9791,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. Ashish Logistics Pvt Ltd',
               specialCase: "-./#&, ()'",
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
             },
             {
               name: 'customerCategory',
@@ -9847,7 +9856,7 @@ export class MasterFieldConfigService {
                   pattern: 'Customer must be between 2 and 50 characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               linkedTo: 'customer',     // Reference the linkKey from itemGroupId field
               linkedField: 'id', // The field from selected object to fill this field
               hidden: true,
@@ -9859,7 +9868,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'e.g. Ledger-ASHISH-001',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'billingBranchId',
@@ -9911,7 +9920,7 @@ export class MasterFieldConfigService {
                 },
               },
               placeholder: 'e.g. Rahul Sharma',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'role',
@@ -9925,7 +9934,7 @@ export class MasterFieldConfigService {
                 },
               },
               placeholder: 'e.g. Manager',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'contactEmail',
@@ -9963,7 +9972,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
             }
           ]
         },
@@ -10143,7 +10152,8 @@ export class MasterFieldConfigService {
                 }
               },
               showWhen: { field: 'gstRegistered', value: true },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               placeholder: 'e.g. ABCDE1234F',
             },
             {
@@ -10161,7 +10171,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 22AAAAA0000A1Z5',
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
               syncConfig: {
                 sourceFields: ['stateId', 'panNo'],
                 prefixBuilder: 'gstPrefix'
@@ -10187,7 +10198,7 @@ export class MasterFieldConfigService {
               },
               showWhen: { field: 'gstRegistered', value: true },
               placeholder: 'e.g. 98765432190',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             }
           ]
         },
@@ -10210,7 +10221,7 @@ export class MasterFieldConfigService {
                   pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'Enter Bill Series'
             },
             {
@@ -10252,7 +10263,7 @@ export class MasterFieldConfigService {
                   pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'Enter Credit Note Series',
               specialCase: '-'
             },
@@ -10272,7 +10283,7 @@ export class MasterFieldConfigService {
                   pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'Enter Debit Note Series',
               specialCase: '-'
             },
@@ -10348,7 +10359,7 @@ export class MasterFieldConfigService {
                 },
               },
               placeholder: 'Name',
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
             },
             {
               name: 'padding',
@@ -10380,7 +10391,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Suffix',
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
             },
             {
               name: 'day',
@@ -10593,7 +10604,7 @@ export class MasterFieldConfigService {
                   pattern: 'Description cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Description'
             },
           ]
@@ -10630,7 +10641,7 @@ export class MasterFieldConfigService {
                   required: 'Code is required',
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               placeholder: 'e.g. CODE-101',
               specialCase: '-',
               showWhen: { field: 'autoCodeGenerated', value: false }
@@ -10651,7 +10662,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name must contain only letters (e.g. Ravi Kumar)'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Name'
             },
             {
@@ -10689,7 +10700,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Mobile Number',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'email',
@@ -10724,7 +10735,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Alternate Contact Number',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'alternateContact2',
@@ -10741,7 +10752,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Alternate Contact Number',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             }
           ]
         },
@@ -10765,7 +10776,8 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter License Number',
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'allUppercase',
+              specialCase: '-'
             },
             {
               name: 'licenseVerified',
@@ -10838,7 +10850,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter License Authority',
               specialCase: ',-.;:"/_\|',
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               showWhen: { field: 'licenseVerified', value: true }
             },
             {
@@ -11157,7 +11169,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: "e.g. 9876543210",
-              transformType: "numbers-only"
+              specialCase: "numbers-only"
             },
             {
               name: "reference1Address",
@@ -11246,7 +11258,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: "e.g. 9876543210",
-              transformType: "numbers-only"
+              specialCase: "numbers-only"
             },
             {
               name: "reference2Address",
@@ -11310,7 +11322,7 @@ export class MasterFieldConfigService {
                   required: false,
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Address Proof'
             },
 
@@ -11333,7 +11345,7 @@ export class MasterFieldConfigService {
                   pattern: 'Previous company name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -11350,7 +11362,7 @@ export class MasterFieldConfigService {
                   pattern: 'Previous company contact name cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name',
               specialCase: '.'
             },
@@ -11372,7 +11384,7 @@ export class MasterFieldConfigService {
                   maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 9876543210',
             },
             {
@@ -11430,7 +11442,7 @@ export class MasterFieldConfigService {
                   pattern: 'Gurantor name cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Gurantor Name'
             },
             {
@@ -11452,7 +11464,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'guarantorAddress',
@@ -11520,9 +11532,9 @@ export class MasterFieldConfigService {
                   // pattern: 'e.g. DL01AB1234'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               placeholder: 'e.g. DL01AB1234',
-              specialCase: '-'
+              specialCase: 'alpha-numeric'
             },
             {
               name: 'registrationDate',
@@ -11661,7 +11673,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'e.g. John Doe'
             },
             {
@@ -11760,7 +11772,7 @@ export class MasterFieldConfigService {
                 errorMessages: { pattern: 'Name can only contain letters and spaces' }
               },
               placeholder: 'e.g. John Doe',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'capacityRcTon',
@@ -11889,7 +11901,7 @@ export class MasterFieldConfigService {
                 validations: { pattern: '^[A-Za-z0-9\\s]+$' },
                 errorMessages: { pattern: 'Ledger account must be alphanumeric' }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 123456789'
             },
             {
@@ -11898,7 +11910,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'e.g. Toyota',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'modelNumber',
@@ -11906,7 +11918,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'e.g. Camry',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'yearOfManufacturing',
@@ -11919,7 +11931,7 @@ export class MasterFieldConfigService {
                 errorMessages: { pattern: 'Year must be valid (e.g. 2022)' }
               },
               placeholder: 'e.g. 2022',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'chassisNumber',
@@ -11932,7 +11944,8 @@ export class MasterFieldConfigService {
                 errorMessages: { required: 'Chassis number is required' }
               },
               placeholder: 'Enter Chassis Number',
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric'
             },
             {
               name: 'engineNumber',
@@ -11940,7 +11953,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'Enter Engine Number',
-              transformType: 'uppercaseWithNumbers'
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric'
             },
             {
               name: 'emissionStandard',
@@ -11955,7 +11969,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'Enter Dealer Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'dealerType',
@@ -11963,7 +11977,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: { type: 'text', editable: true },
               placeholder: 'Enter Dealer Type',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'purchaseDate',
@@ -12096,7 +12110,7 @@ export class MasterFieldConfigService {
                         pattern: 'Company name can only contain letters and basic symbols'
                       },
                       placeholder: 'Enter insurance company',
-                      transformType: 'capitalize'
+                      transformType: 'firstLetterUpper'
                     },
                     {
                       name: 'policyNumber',
@@ -12108,7 +12122,8 @@ export class MasterFieldConfigService {
                         pattern: 'Policy number must be 5–30 characters (letters, numbers, - allowed)'
                       },
                       placeholder: 'e.g. POL12345',
-                      transformType: 'uppercaseWithNumbers'
+                      transformType: 'allUppercase',
+                      specialCase: '-'
                     },
                     {
                       name: 'validFrom',
@@ -12133,7 +12148,8 @@ export class MasterFieldConfigService {
                       validations: { pattern: '^[A-Za-z0-9-]{3,20}$' },
                       errorMessages: { pattern: 'Agent code must be 3–20 alphanumeric characters' },
                       placeholder: 'Enter agent code (if any)',
-                      transformType: 'uppercaseWithNumbers'
+                      transformType: 'allUppercase',
+                      specialCase: 'alpha-numeric'
                     },
                     {
                       name: 'agentName',
@@ -12142,7 +12158,7 @@ export class MasterFieldConfigService {
                       validations: { pattern: '^[A-Za-z\\s]{2,50}$' },
                       errorMessages: { pattern: 'Agent name can only contain letters and spaces' },
                       placeholder: 'Enter agent name (if any)',
-                      transformType: 'capitalize'
+                      transformType: 'firstLetterUpper'
                     },
                     {
                       name: 'claimStatusId',
@@ -12287,8 +12303,7 @@ export class MasterFieldConfigService {
                   required: 'Instruction name is required',
                 }
               },
-              transformType: 'capitalize',
-              specialCase: "-./#&, ()'",
+              transformType: 'firstLetterUpper',
               placeholder: 'Instruction Name'
             },
             {
@@ -12333,7 +12348,7 @@ export class MasterFieldConfigService {
                   pattern: 'Item Group name must be between 2 and 100 characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Item Group Name'
             },
             {
@@ -12351,7 +12366,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Description of the Item Group',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         },
@@ -12410,7 +12425,7 @@ export class MasterFieldConfigService {
                   pattern: 'Item Sub Group name must be between 2 and 100 characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Item Sub Group Name'
             },
             {
@@ -12457,7 +12472,7 @@ export class MasterFieldConfigService {
                   pattern: 'Department must be between 2 and 50 characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
               linkedField: 'department.name', // The field from selected object to fill this field
               hidden: false,
@@ -12556,7 +12571,7 @@ export class MasterFieldConfigService {
                   pattern: 'Department name must contain only letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Department Name'
             },
             {
@@ -12575,7 +12590,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Department Description',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         }
@@ -13128,7 +13143,7 @@ export class MasterFieldConfigService {
                         editable: true
                       },
                       placeholder: 'Enter description',
-                      transFormType: 'capitalize'
+                      transFormType: 'firstLetterUpper'
                     },
                     {
                       name: 'quantity',
@@ -13287,7 +13302,7 @@ export class MasterFieldConfigService {
                           maxlength: 'Phone number must be exactly 10 digits'
                         }
                       },
-                      transformType: 'numbers-only',
+                      specialCase: 'numbers-only',
                       placeholder: 'e.g. 9876543210',
                     },
                     {
@@ -13337,7 +13352,7 @@ export class MasterFieldConfigService {
                   pattern: 'Name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Name'
             },
             {
@@ -13382,7 +13397,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             }
           ]
         }
@@ -13769,7 +13784,7 @@ export class MasterFieldConfigService {
                   pattern: 'Head name cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Head Name'
             },
             {
@@ -13788,7 +13803,7 @@ export class MasterFieldConfigService {
                   pattern: 'Prefix cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Prefix'
             }
           ]
@@ -13839,7 +13854,7 @@ export class MasterFieldConfigService {
                   pattern: 'Group code must be exactly 3 uppercase letters, a hyphen, and 3 digits (e.g., AST-001)'
                 }
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'code',
               specialCase: '-'
             },
@@ -13860,7 +13875,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Group Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         }
@@ -13934,7 +13949,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter Sub Group Name',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             }
           ]
         }
@@ -14054,7 +14069,7 @@ export class MasterFieldConfigService {
                   pattern: 'Tally account name cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Tally Account Name'
             },
 
@@ -14074,7 +14089,7 @@ export class MasterFieldConfigService {
                   pattern: 'Account name cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Account Name'
             },
             {
@@ -14093,7 +14108,7 @@ export class MasterFieldConfigService {
                   pattern: 'Account ledger name can only contain letters, spaces, and hyphens'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Account Ledger Name',
               specialCase: '-'
 
@@ -14216,7 +14231,6 @@ export class MasterFieldConfigService {
                   pattern: 'Account ledger must be an alphabetic value'
                 }
               },
-              transformType: 'alphanumeric',
               placeholder: 'Enter Account Ledger',
               specialCase: '-'
             }
@@ -14310,7 +14324,7 @@ export class MasterFieldConfigService {
                   pattern: 'Purpose cannot contain numbers or special characters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Purpose'
             }
           ]
@@ -14555,7 +14569,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: false
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               linkedTo: 'vendor',     // Reference the linkKey from vendorId field
               linkedField: 'name', // The field from selected object to fill this field
               hidden: false,
@@ -14800,7 +14814,7 @@ export class MasterFieldConfigService {
                 maxLength: 'Remarks cannot exceed 500 characters'
               },
               placeholder: 'Enter Remarks',
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'PODetails',
@@ -15024,7 +15038,7 @@ export class MasterFieldConfigService {
     //             required: 'Hub Name is required',
     //             pattern: 'Hub Name can only contain letters and spaces'
     //           },
-    //           transformType: 'capitalize'
+    //           transformType: 'firstLetterUpper'
     //         },
     //         {
     //           name: 'branchId',
@@ -15064,7 +15078,7 @@ export class MasterFieldConfigService {
     //               required: 'Location Name is required',
     //             }
     //           },
-    //           transformType: 'capitalize',
+    //           transformType: 'firstLetterUpper',
     //           linkedTo: 'branchId',     // Reference the linkKey from branchId field
     //           linkedField: 'branchName', // The field from selected object to fill this field
     //           hidden: false,
@@ -15294,7 +15308,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter trip number',
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               specialCase: '-'
             },
             {
@@ -15672,7 +15686,7 @@ export class MasterFieldConfigService {
                   pattern: 'Type must be exactly 2 uppercase letters'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Type'
             },
             {
@@ -15690,7 +15704,7 @@ export class MasterFieldConfigService {
                   pattern: 'Description cannot contain numbers'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter Description'
             }
 
@@ -15746,7 +15760,7 @@ export class MasterFieldConfigService {
                   pattern: 'Fleet traffic name can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter fleet traffic name'
             },
             {
@@ -15765,7 +15779,7 @@ export class MasterFieldConfigService {
                   pattern: 'Fleet supervisor can only contain letters and spaces'
                 }
               },
-              transformType: 'capitalize',
+              transformType: 'firstLetterUpper',
               placeholder: 'Enter fleet supervisor'
             },
             {
@@ -15879,7 +15893,7 @@ export class MasterFieldConfigService {
                   required: 'Code is required',
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               placeholder: 'e.g. CODE-101',
               specialCase: '-',
               showWhen: { field: 'autoCodeGenerated', value: false }
@@ -15902,7 +15916,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter First Name',
               specialCase: './-_',
-              transformType: 'capitalWithNumber'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'middleName',
@@ -15921,7 +15935,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Middle Name',
               specialCase: './-_',
-              transformType: 'capitalWithNumber'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'lastName',
@@ -15941,7 +15955,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Last Name',
               specialCase: './-_',
-              transformType: 'capitalWithNumber'
+              transformType: 'firstLetterUpper'
             },
             {
               name: 'fullName',
@@ -16004,7 +16018,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. 9876543210',
-              transformType: 'numbers-only'
+              specialCase: 'numbers-only'
             },
             {
               name: 'departmentId',
@@ -16312,7 +16326,7 @@ export class MasterFieldConfigService {
                   pattern: 'e.g. DL01AB1234'
                 }
               },
-              transformType: 'uppercaseWithNumbers',
+              transformType: 'allUppercase',
               placeholder: 'e.g. DL01AB1234',
               specialCase: '-',
               showWhen: { field: 'vehicleIdentifier', value: 'VEHICLE_NUMBER' }
@@ -16545,7 +16559,7 @@ export class MasterFieldConfigService {
                 }
               },
               specialCase: ".,-",
-              transformType: 'capitalize'
+              transformType: 'firstLetterUpper'
             },
           ]
         }
@@ -16646,7 +16660,7 @@ export class MasterFieldConfigService {
                   maxlength: 'Phone number must be exactly 10 digits'
                 }
               },
-              transformType: 'numbers-only',
+              specialCase: 'numbers-only',
               placeholder: 'e.g. 9876543210',
             },
             {
@@ -17386,10 +17400,7 @@ export class MasterFieldConfigService {
                 type: 'select',
                 editable: true,
                 validations: {
-                  required: true,
-                },
-                errorMessages: {
-                  required: 'Sub Process is required',
+                  required: false,
                 }
               },
               options: {
@@ -17530,8 +17541,7 @@ export class MasterFieldConfigService {
                   min: 'L1 resolution time must be at least 0',
                 }
               },
-              transformType: 'numbers-only',
-              specialCase: '.',
+              specialCase: 'regex:[0-9.]',
               placeholder: 'e.g. 2'
             },
             {
@@ -17550,8 +17560,7 @@ export class MasterFieldConfigService {
                   min: 'L2 resolution time must be at least 0',
                 }
               },
-              specialCasse: '.',
-              transformType: 'numbers-only',
+              specialCase: 'regex:[0-9.]',
               placeholder: 'e.g. 4'
             },
             {
@@ -17570,8 +17579,7 @@ export class MasterFieldConfigService {
                   min: 'L3 resolution time must be at least 0',
                 }
               },
-              specialCase: '.',
-              transformType: 'numbers-only',
+              specialCase: 'regex:[0-9.]',
               placeholder: 'e.g. 8'
             },
             {
@@ -17708,7 +17716,7 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
               },
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               placeholder: 'e.g. TRACKING_API',
               specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
             },
@@ -17817,7 +17825,7 @@ export class MasterFieldConfigService {
                           required: true
                         }
                       },
-                      transformType: 'uppercase',
+                      transformType: 'allUppercase',
                       placeholder: 'e.g. TRACKING_FETCH',
                       specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
                     },
@@ -18687,7 +18695,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Enter user uom',
-              transformType: 'uppercase',
+              transformType: 'allUppercase',
               specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
             },
             {

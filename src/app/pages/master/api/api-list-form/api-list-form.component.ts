@@ -169,15 +169,6 @@ export class ApiListFormComponent implements OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    this.assignForm.get('apiId')?.valueChanges.subscribe((apiId) => {
-      const selectedApi = this.apiOptions.find((option: any) => option.value === apiId);
-      if (selectedApi) {
-        this.assignForm.patchValue(
-          { isCustomConfigAllowed: false },
-          { emitEvent: false }
-        );
-      }
-    });
     this.configForm.get('apiId')?.valueChanges.subscribe((apiId) => {
       this.prefillConfigForm(apiId);
     });
@@ -296,7 +287,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.loadClientOptions();
     this.assignForm.reset({
       clientId: null,
-      apiIds: null,
+      apiIds: [],
       status: null,
       isCustomConfigAllowed: false,
       remarks: ''
@@ -307,14 +298,29 @@ export class ApiListFormComponent implements OnDestroy {
 
   openAssignFormDialog() {
     this.editingAssignmentId = null;
+    this.setAssignmentIdentityEditable(true);
     this.assignForm.reset({
       clientId: null,
-      apiIds: null,
+      apiIds: [],
       status: 'ACTIVE',
       isCustomConfigAllowed: false,
       remarks: ''
     });
     this.showAssignFormDialog = true;
+  }
+
+  private setAssignmentIdentityEditable(isEditable: boolean) {
+    const clientControl = this.assignForm.get('clientId');
+    const apiIdsControl = this.assignForm.get('apiIds');
+
+    if (isEditable) {
+      clientControl?.enable({ emitEvent: false });
+      apiIdsControl?.enable({ emitEvent: false });
+      return;
+    }
+
+    clientControl?.disable({ emitEvent: false });
+    apiIdsControl?.disable({ emitEvent: false });
   }
 
   onSelectionChange(event: any) {
@@ -372,9 +378,10 @@ export class ApiListFormComponent implements OnDestroy {
     this.assignSubmitting = false;
     this.selectedAssignmentRow = null;
     this.apiOptions = [];
+    this.setAssignmentIdentityEditable(true);
     this.assignForm.reset({
       clientId: null,
-      apiIds: null,
+      apiIds: [],
       status: null,
       isCustomConfigAllowed: false,
       remarks: ''
@@ -385,9 +392,10 @@ export class ApiListFormComponent implements OnDestroy {
     this.showAssignFormDialog = false;
     this.assignSubmitting = false;
     this.editingAssignmentId = null;
+    this.setAssignmentIdentityEditable(true);
     this.assignForm.reset({
       clientId: null,
-      apiIds: null,
+      apiIds: [],
       status: 'ACTIVE',
       isCustomConfigAllowed: false,
       remarks: ''
@@ -607,16 +615,20 @@ export class ApiListFormComponent implements OnDestroy {
 
   editAssignment(row: any) {
     this.editingAssignmentId = row.assignmentId;
+    this.setAssignmentIdentityEditable(false);
 
     this.api_service.getClientApiAssignmentDetail(row.assignmentId).subscribe({
       next: (response) => {
         const data = response?.data;
+        const selectedApiId = data?.apiId ?? data?.api?.id ?? row.apiId ?? null;
+        const selectedClientId = data?.clientId ?? data?.client?.clientId ?? row.clientId ?? null;
+
         this.assignForm.patchValue({
-          clientId: data?.clientId ?? row.clientId,
-          apiIds: data?.apiId ? [data.apiId] : [row.apiId],
+          clientId: selectedClientId,
+          apiIds: selectedApiId ? [selectedApiId] : [],
           status: data?.status ?? row.status,
           isCustomConfigAllowed: data?.isCustomConfigAllowed ?? row.isCustomConfigAllowed,
-          remarks: data?.remarks ?? row.remarks
+          remarks: data?.remarks ?? row.remarks ?? ''
         });
       },
       error: (err) => {
