@@ -19,6 +19,7 @@ import { ProcessService } from '../../process.service';
 import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { combineLatest } from 'rxjs';
 import { distinctUntilChanged, debounceTime } from 'rxjs/operators';
+import { TextareaModule } from 'primeng/textarea';
 
 @Component({
   selector: 'app-support-ticket-form',
@@ -30,7 +31,8 @@ import { distinctUntilChanged, debounceTime } from 'rxjs/operators';
     InputTextModule,
     ButtonModule,
     DropdownModule,
-    CheckboxModule
+    CheckboxModule,
+    TextareaModule
   ],
   templateUrl: './support-ticket-form.component.html',
   styleUrl: './support-ticket-form.component.scss',
