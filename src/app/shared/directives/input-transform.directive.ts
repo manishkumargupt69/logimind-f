@@ -9,26 +9,31 @@ import {
 import { NgControl } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
+type InputTransformType =
+  | 'firstLetterUpper'
+  | 'allUppercase'
+  | 'firstLetterUpperEachWord'
+  | 'none';
+
+type InputSpecialCase =
+  | 'letters-only'
+  | 'numbers-only'
+  | 'alpha-numeric'
+  | RegExp
+  | string
+  | null
+  | undefined;
+
 @Directive({
   selector: '[appInputTransform]',
   standalone: true
 })
 export class InputTransformDirective implements OnInit, OnDestroy {
   @Input() field: any;
-  @Input() specialCase: string = '';
+  @Input() specialCase: InputSpecialCase = null;
 
   @Input()
-  transformType:
-    | 'capitalize'
-    | 'uppercase'
-    | 'capitalizeWithSlash'
-    | 'numbers-only'
-    | 'letters-only'
-    | 'alphanumeric'
-    | 'uppercaseWithNumbers'
-    | 'capitalWithHyphenAndNumber'
-    | 'capitalWithNumber'
-    | 'none' = 'none';
+  transformType: InputTransformType = 'none';
 
   /**
    * Number of characters at the start that are readonly (fixed prefix).
@@ -40,11 +45,20 @@ export class InputTransformDirective implements OnInit, OnDestroy {
   constructor(private el: ElementRef, private ngControl: NgControl) { }
 
   ngOnInit() {
+    this.transformType = this.normalizeTransformType(this.transformType);
+
     if (this.transformType === 'none' && this.field) {
-      this.transformType =
-        this.field.transformType || this.getTransformTypeFromField();
+      this.transformType = this.normalizeTransformType(
+        this.field.transformType ?? this.getTransformTypeFromField()
+      );
     }
-    if (!this.specialCase && this.field?.specialCase) {
+
+    if (
+      (this.specialCase === null ||
+        this.specialCase === undefined ||
+        this.specialCase === '') &&
+      this.field?.specialCase
+    ) {
       this.specialCase = this.field.specialCase;
     }
 
@@ -64,8 +78,6 @@ export class InputTransformDirective implements OnInit, OnDestroy {
   }
   @HostListener('input', ['$event'])
   onInput(event: any) {
-    if (!this.transformType || this.transformType === 'none') return;
-
     const input: HTMLInputElement = event.target;
     let value = input.value;
 
@@ -151,136 +163,44 @@ export class InputTransformDirective implements OnInit, OnDestroy {
   }
 
   private applyTransform(
-    value: any,
+    value: unknown,
     opts: {
-      type:
-      | 'capitalize'
-      | 'uppercase'
-      | 'capitalizeWithSlash'
-      | 'numbers-only'
-      | 'letters-only'
-      | 'alphanumeric'
-      | 'uppercaseWithNumbers'
-      | 'capitalWithHyphenAndNumber'
-      | 'capitalWithNumber'
-      | 'number-with-commas'
-      | 'none';
-      specialCase?: string;
+      type: InputTransformType;
+      specialCase?: InputSpecialCase;
     }
   ): string {
+    const type = this.normalizeTransformType(opts.type);
 
-    // Ensure value is a string
-    if (typeof value !== 'string') {
-      value = value == null ? '' : String(value);
-    }
+    const stringValue =
+      typeof value === 'string' ? value : value == null ? '' : String(value);
 
-    let allowedExtras = '';
-    if (opts.specialCase) {
-      allowedExtras = opts.specialCase
-        .split('')
-        .map((c) => '\\' + c)
-        .join('');
-    }
+    let nextValue = this.applySpecialCase(stringValue, opts.specialCase);
 
-
-    let basePattern = '';
-    switch (opts.type) {
-      case 'capitalWithNumber':
-        // Capitalize first letter, allow user to control rest, allow specialCase chars and numbers
-        const allowed = allowedExtras ? `A-Za-z0-9${allowedExtras}` : 'A-Za-z0-9';
-        let filtered = value.replace(new RegExp(`[^${allowed}]`, 'g'), '');
-        if (filtered.length > 0) {
-          filtered = filtered.charAt(0).toUpperCase() + filtered.slice(1);
+    switch (type) {
+      case 'allUppercase':
+        nextValue = nextValue.toUpperCase();
+        break;
+      case 'firstLetterUpper':
+        if (/^[A-Za-z]/.test(nextValue)) {
+          nextValue = nextValue.charAt(0).toUpperCase() + nextValue.slice(1);
         }
-        value = filtered;
         break;
-      case 'numbers-only':
-      case 'number-with-commas':
-        basePattern = `[^0-9${allowedExtras}]`;
-        break;
-      case 'letters-only':
-        basePattern = `[^A-Za-z${allowedExtras}]`;
-        break;
-      case 'alphanumeric':
-        basePattern = `[^A-Za-z0-9${allowedExtras}]`;
-        break;
-      case 'uppercaseWithNumbers':
-        basePattern = `[^A-Za-z0-9${allowedExtras}]`;
-        break;
-      case 'capitalWithHyphenAndNumber':
-        basePattern = `[^A-Za-z0-9\\-]+`;
-        break;
-      case 'capitalize':
-        basePattern = `[^A-Za-z\\s\-${allowedExtras}]`;
+      case 'firstLetterUpperEachWord':
+        nextValue = nextValue.replace(
+          /(^|\s)([A-Za-z])/g,
+          (_match: string, prefix: string, char: string) =>
+            `${prefix}${char.toUpperCase()}`
+        );
         break;
       case 'none':
-        break;
       default:
-        basePattern = `[^A-Za-z0-9\\s${allowedExtras}]`;
         break;
     }
 
-    value = value.replace(new RegExp(basePattern, 'g'), '');
-
-    switch (opts.type) {
-      case 'uppercase':
-        value = value.replace(/[a-z]/g, (char: any) => char.toUpperCase());
-        break;
-      case 'uppercaseWithNumbers':
-        value = value.toUpperCase();
-        break;
-      case 'capitalize':
-        value = value
-          .split(' ')
-          .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' ');
-        break;
-      case 'capitalizeWithSlash':
-        value = value
-          .split(' ')
-          .map((word: string) =>
-            word
-              .split('/')
-              .map(
-                (part: string) =>
-                  part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
-              )
-              .join('/')
-          )
-          .join(' ');
-        break;
-      case 'capitalWithHyphenAndNumber':
-        const parts = value.split('-');
-        if (parts.length === 2) {
-          const firstPart = parts[0].replace(/[^A-Z]/g, '').toUpperCase().substring(0, 3);
-          const secondPart = parts[1].replace(/[^0-9]/g, '');
-          value = firstPart + '-' + secondPart;
-        } else {
-          value = value.replace(/[^A-Z0-9]/g, '').toUpperCase();
-        }
-        break;
-
-      case 'number-with-commas':
-        const numericValue = value.replace(/,/g, '');
-        if (numericValue && !isNaN(Number(numericValue))) {
-          value = Number(numericValue).toLocaleString('en-US');
-        }
-        break;
-    }
-
-    return value;
+    return nextValue;
   }
 
-  private getTransformTypeFromField():
-    | 'capitalize'
-    | 'uppercase'
-    | 'numbers-only'
-    | 'letters-only'
-    | 'alphanumeric'
-    | 'capitalizeWithSlash'
-    | 'capitalWithHyphenAndNumber'
-    | 'capitalWithNumber'
-    | 'none' {
+  private getTransformTypeFromField(): InputTransformType {
     if (!this.field?.config?.validations?.pattern) {
       return 'none';
     }
@@ -288,34 +208,110 @@ export class InputTransformDirective implements OnInit, OnDestroy {
     const pattern = this.field.config.validations.pattern;
 
     if (pattern.includes('[A-Z]') && pattern.includes('[0-9]')) {
-      return 'uppercase';
+      return 'allUppercase';
     }
 
     if (pattern === '^[A-Za-z\\s]+$') {
-      return 'capitalize';
-    }
-
-    if (pattern === '^[0-9]+$' || pattern === '^\\d+$') {
-      return 'numbers-only';
-    }
-
-    if (pattern === '^[A-Za-z]+$') {
-      return 'letters-only';
-    }
-
-    if (pattern.includes('[A-Za-z0-9]')) {
-      return 'alphanumeric';
-    }
-
-    if (pattern === '^[A-Za-z\\s\\/]+$') {
-      return 'capitalizeWithSlash';
-    }
-
-    if (pattern === '^[A-Z]{3}-[0-9]+$') {
-      return 'capitalWithHyphenAndNumber';
+      return 'firstLetterUpperEachWord';
     }
 
     return 'none';
+  }
+
+  private normalizeTransformType(value: unknown): InputTransformType {
+    switch (value) {
+      case 'firstLetterUpper':
+      case 'allUppercase':
+      case 'firstLetterUpperEachWord':
+      case 'none':
+        return value;
+      // Backward-compatible aliases (directive now only exposes 3 types + none)
+      case 'uppercase':
+      case 'uppercaseWithNumbers':
+        return 'allUppercase';
+      case 'capitalize':
+      case 'capitalizeWithNumbers':
+      case 'capitalizeWithSlash':
+        return 'firstLetterUpperEachWord';
+      case 'capitalWithNumber':
+      case 'capitalWithNumbers':
+        return 'firstLetterUpper';
+      default:
+        return 'none';
+    }
+  }
+
+  private applySpecialCase(value: string, specialCase: InputSpecialCase): string {
+    if (specialCase === null || specialCase === undefined || specialCase === '') {
+      // No restriction => allow all characters (including special characters)
+      return value;
+    }
+
+    if (specialCase === 'letters-only') {
+      return value.replace(/[^A-Za-z\s]/g, '');
+    }
+
+    if (specialCase === 'numbers-only') {
+      return value.replace(/[^0-9]/g, '');
+    }
+
+    if (specialCase === 'alpha-numeric') {
+      return value.replace(/[^a-zA-Z0-9]/g, '');
+    }
+
+    const customRegex = this.tryParseCustomRegex(specialCase);
+    if (customRegex) {
+      const globalRegex = customRegex.global
+        ? customRegex
+        : new RegExp(customRegex.source, `${customRegex.flags}g`);
+      const matches = value.match(globalRegex);
+      return matches ? matches.join('') : '';
+    }
+
+    // Default behavior for string specialCase: allow A–Z, a–z, 0–9, whitespace,
+    // and only the provided special characters (all other special chars removed).
+    const allowedSpecials = String(specialCase);
+    const escaped = allowedSpecials.replace(/[\\\]\-\^]/g, '\\$&');
+    const baseAllowed = `A-Za-z0-9\\s${escaped}`;
+    return value.replace(new RegExp(`[^${baseAllowed}]`, 'g'), '');
+  }
+
+  private tryParseCustomRegex(value: InputSpecialCase): RegExp | null {
+    if (value instanceof RegExp) {
+      return value;
+    }
+
+    if (typeof value !== 'string') {
+      return null;
+    }
+
+    const raw = value.trim();
+    if (!raw) {
+      return null;
+    }
+
+    // Support "/pattern/flags"
+    const literalMatch = raw.match(/^\/(.+)\/([a-z]*)$/i);
+    if (literalMatch) {
+      try {
+        return new RegExp(literalMatch[1], literalMatch[2]);
+      } catch {
+        return null;
+      }
+    }
+
+    // Support "regex:<pattern>"
+    if (raw.toLowerCase().startsWith('regex:')) {
+      const pattern = raw.slice('regex:'.length).trim();
+      if (!pattern) return null;
+      try {
+        return new RegExp(pattern);
+      } catch {
+        return null;
+      }
+    }
+
+    return null;
   }
   @HostListener('keydown', ['$event'])
   onKeyDown(event: KeyboardEvent) {
