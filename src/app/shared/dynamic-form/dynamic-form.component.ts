@@ -1599,7 +1599,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
       const isEmpty = value === null || value === undefined || value === '';
       const isNumericTextWithCommas =
-        field?.transformType === 'number-with-commas' ||
         field?.config?.validations?.pattern === '^[0-9,]*$';
 
       // ✅ Skip values that are null, undefined, 0, empty string, or empty array
