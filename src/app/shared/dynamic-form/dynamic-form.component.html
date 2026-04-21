@@ -93,7 +93,7 @@
       <input pInputText [id]="field.name" [formControlName]="field.name" placeholder="{{field.placeholder ? (field.placeholder | uiLabel) : field.placeholder}}"
         [maxlength]="field.config?.validations?.maxlength" [disabled]="viewOnly ||field.config?.editable === false"
         [readonly]="viewOnly ||field.config?.editable === false" appInputTransform [transformType]="field.transformType"
-        [specialCase]="field.specialCase"
+        [specialCase]="field.specialCase ?? null"
         class="dynamic-form-control w-full"
         (blur)="field.name === 'branchAddress1' ? onAddressBlur() : null"
       />
@@ -256,7 +256,7 @@
                       <ng-container *ngSwitchCase="'text'">
                         <input pInputText [id]="column.name" [formControlName]="column.name"
                           placeholder="{{column.placeholder ? (column.placeholder | uiLabel) : (column.label | uiLabel)}}"
-                          [specialCase]="column.specialCase"
+                          [specialCase]="column.specialCase ?? null"
                           [disabled]="column.config?.editable === false" [readonly]="column.config?.editable === false"
                           appInputTransform [transformType]="column.transformType"
                           class="dynamic-form-control w-full" />
