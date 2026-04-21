@@ -171,15 +171,15 @@
       <!-- Type Summary -->
       <div class="form-field col-span-6">
         <label for="typeSummary" class="form-label">Summary <span class="text-black-500">*</span></label>
-        <input pInputText id="typeSummary" type="text" formControlName="typeSummary" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter type summary" />
+        <textarea pInputTextarea id="typeSummary" formControlName="typeSummary" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type summary" rows="4"></textarea>
       </div>      
 
       <!-- Type Details -->
-      <div class="form-field col-span-12">
+      <div class="form-field col-span-6">
         <label for="typeDetails" class="form-label">Details <span class="text-black-500">*</span></label>
-        <input pInputText id="typeDetails" type="text" formControlName="typeDetails" class="w-full border rounded-md"
-          [readonly]="isReadOnly" placeholder="Enter type details" />
+        <textarea pInputTextarea id="typeDetails" formControlName="typeDetails" class="w-full border rounded-md"
+          [readonly]="isReadOnly" placeholder="Enter type details" rows="4"></textarea>
       </div>
 
     </div>

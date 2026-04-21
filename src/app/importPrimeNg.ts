@@ -99,7 +99,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { DropdownModule } from 'primeng/dropdown';
 import {CalendarModule } from 'primeng/calendar';
-// import { TabViewModule } from 'primeng/tabview';
+import { PhoneInputComponent } from './shared/components/phone-input.component';
     
 
 @NgModule({
@@ -211,7 +211,8 @@ import {CalendarModule } from 'primeng/calendar';
     InputIconModule,
     AutoFocusModule,
     OverlayBadgeModule,
-    DropdownModule
+    DropdownModule,
+    PhoneInputComponent
     ],
 exports: [
     TabsModule,
@@ -316,7 +317,8 @@ exports: [
     InputIconModule,
     AutoFocusModule,
     OverlayBadgeModule,
-    DropdownModule
+    DropdownModule,
+    PhoneInputComponent
           ],
       providers: []
     })
