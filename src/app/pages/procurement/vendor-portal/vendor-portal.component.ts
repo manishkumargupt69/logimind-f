@@ -510,6 +510,51 @@ export class VendorPortalComponent {
     return this.tempEquipments.length < (row?.quantity ?? 999);
   }
 
+
+  cleanPayload<T>(input: T): T {
+    if (Array.isArray(input)) {
+        const cleanedArray = input
+            .map(item => this.cleanPayload(item))
+            .filter(item =>
+                item !== undefined &&
+                item !== null &&
+                !(Array.isArray(item) && item.length === 0) &&
+                !(typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length === 0)
+            );
+        return cleanedArray as unknown as T;
+    }
+
+    if (typeof input === 'object' && input !== null) {
+        const cleanedObject: any = {};
+
+        Object.keys(input).forEach((key) => {
+            const value = this.cleanPayload((input as any)[key]);
+
+            const isEmptyObject =
+                typeof value === 'object' &&
+                !Array.isArray(value) &&
+                value !== null &&
+                Object.keys(value).length === 0;
+
+            const isEmptyArray = Array.isArray(value) && value.length === 0;
+
+            if (
+                value !== undefined &&
+                value !== null &&
+                value !== '' &&
+                !isEmptyObject &&
+                !isEmptyArray
+            ) {
+                cleanedObject[key] = value;
+            }
+        });
+
+        return cleanedObject;
+    }
+
+    return input;
+}
+
   // ─── Unified bid submit (all types: VEHICLE | HANDLER | EQUIPMENT | GOODS_AND_SERVICES) ─
   onSubmitBid() {
     // For GOODS_AND_SERVICES, bidSupplierId is at data root; for others it's in data.supplier
@@ -580,7 +625,7 @@ export class VendorPortalComponent {
           });
       }
     }
-
+    payload = this.cleanPayload(payload);
     (this.process_Service['vendorVehicleBiddingShowInterest'] as CallableFunction)(
       bidSupplierId,
       payload
