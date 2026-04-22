@@ -388,7 +388,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
         const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}) } };
         this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
-          this.fieldOptions[field.name] = options;
+          const key = `tabular_${field?._tabularFieldName}_${field.name}`;
+          if(field?._tabularFieldName){
+            this.fieldOptions[key] = options;
+          }else{
+            this.fieldOptions[field.name] = options;
+          }
         });
       } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
         // Support object or string for parentField
@@ -419,7 +424,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           const optionsConfig = { ...field.options, payload };
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
-              this.fieldOptions[field.name] = options;
+              const key = `tabular_${field?._tabularFieldName}_${field.name}`;
+              if(field?._tabularFieldName){
+                this.fieldOptions[key] = options;
+              }else{
+                this.fieldOptions[field.name] = options;
+              }
             });
         }
       } else if (field?.name) {
@@ -452,7 +462,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
-        this.fieldOptions[field.name] = options;
+        const key = `tabular_${field?._tabularFieldName}_${field.name}`;
+        if(field?._tabularFieldName){
+          this.fieldOptions[key] = options;
+        }else{
+          this.fieldOptions[field.name] = options;
+        }
       });
     } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
       // Support object or string for parentField
@@ -517,7 +532,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           };
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
-              this.fieldOptions[field.name] = options;
+              const key = `tabular_${field?._tabularFieldName}_${field.name}`;
+              if(field?._tabularFieldName){
+                this.fieldOptions[key] = options;
+              }else{
+                this.fieldOptions[field.name] = options;
+              }
             });
         } else {
           // ...existing code for other dependent fields...
@@ -535,7 +555,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           const optionsConfig = { ...field.options, payload };
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
-              this.fieldOptions[field.name] = options;
+              const key = `tabular_${field?._tabularFieldName}_${field.name}`;
+              if(field?._tabularFieldName){
+                this.fieldOptions[key] = options;
+              }else{
+                this.fieldOptions[field.name] = options;
+              }
             });
         }
       }
