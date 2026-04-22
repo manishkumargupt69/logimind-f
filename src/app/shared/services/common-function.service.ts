@@ -72,8 +72,6 @@ export class CommonFunctionService {
 
 
   typeaheadDropdown(endpoint: string, searchTerm: string, optionLabel: string = '', extraPayload: any = {}): any {
-    // Always allow API call if search is empty (to show all options)
-    // Otherwise, only allow API call for 2+ characters
     if (searchTerm && searchTerm.length > 0 && searchTerm.length < 2) {
       return of([]); // Don't call API for single letter
     }
