@@ -478,6 +478,7 @@ body .p-button.p-button-outlined:hover {
   border-top: 1px solid color-mix(in srgb, var(--topbar-bg) 78%, #ffffff 22%);
   box-shadow: none;
   backdrop-filter: none;
+  border-radius: var(--app-radius-lg);
 }
 
 .dynamic-form-sticky-actions > div,
