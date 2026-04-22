@@ -584,6 +584,8 @@ table td {
 
 .p-dropdown-panel {
 	z-index: 9999 !important;
+  max-width: calc(100vw - 1rem);
+  overflow-x: hidden;
 }
 
 .p-paginator .p-dropdown .p-dropdown-panel {
@@ -934,16 +936,10 @@ th,
     z-index: 400 !important;
 }
 
-// Ensure PrimeNG overlays always appear above the map
-.p-overlay,
-.p-dropdown-panel,
-.p-select-overlay,
-.p-menu,
-.p-tooltip,
-.p-datepicker,
-.p-calendar-panel {
-    z-index: 10000 !important;
-}
+// PrimeNG overlays should naturally appear above the map because Leaflet panes/controls
+// are forced below typical overlay z-index levels above. Avoid global z-index overrides
+// here because they can break stacking across forms (dropdowns/datepicker overlapping
+// other inputs and sticky action bars).
 
 // ── Tracking page full height inside app layout ───────────────────────────
 // The app-tracking component uses height:100% which needs a parent with

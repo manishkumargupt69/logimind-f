@@ -13,9 +13,9 @@
 
     <div class="form-field col-span-3">
       <label for="fromLocationId" class="form-label">{{ 'label.fromLocation' | uiLabel: 'From Location' }} <span style="color: black">*</span></label>
-      <p-dropdown formControlName="fromLocationId" [options]="branchOptions" optionLabel="label" optionValue="value"
+      <p-dropdown formControlName="fromLocationId" [options]="fromBranchOptions" optionLabel="label" optionValue="value"
         [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select From Location'" class="form-dropdown col-span-3"
-        [readonly]="isReadOnly || isDispatch || isReceive" (onFilter)=" onBranchDropdownTypeahead($event)" filter="true"
+        [readonly]="isReadOnly || isDispatch || isReceive" (onFilter)=" onBranchDropdownTypeahead($event,'from')" filter="true"
         [showClear]="true"></p-dropdown>
     </div>
 
@@ -29,9 +29,9 @@
 
     <div class="form-field col-span-3">
       <label for="toLocationId" class="form-label">{{ 'label.toLocation' | uiLabel: 'To Location' }} <span style="color: black">*</span></label>
-      <p-dropdown formControlName="toLocationId" [options]="branchOptions" optionLabel="label" optionValue="value"
+      <p-dropdown formControlName="toLocationId" [options]="toBranchOptions" optionLabel="label" optionValue="value"
         [readonly]="isReadOnly || isDispatch || isReceive" [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select To Location'"
-        class="form-dropdown col-span-3" (onFilter)="onBranchDropdownTypeahead($event)" filter="true"
+        class="form-dropdown col-span-3" (onFilter)="onBranchDropdownTypeahead($event,'to')" filter="true"
         [showClear]="true"></p-dropdown>
     </div>
 

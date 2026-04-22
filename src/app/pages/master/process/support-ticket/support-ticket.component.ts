@@ -153,7 +153,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       filters: {
-        createdById: userId,
+        // createdById: userId,
         ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {}),
       },
       include: {
