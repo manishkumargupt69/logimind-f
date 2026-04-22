@@ -244,7 +244,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
   private setupgstDetailGSTAutoFill() {
     // Only for company master with gstDetail tabular field
-    if (!this.form) {
+    if (!this.form || !this.tabularFieldData['gstDetail']) {
       return;
     }
     const mainPanControl = this.form.get('panNo');
@@ -546,9 +546,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
    */
   resolveOptionLabel(field: any): string {
-    if (field?._resolvedOptionLabel) {
-      return field._resolvedOptionLabel;
-    }
     // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
     if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
       const config = field.options.dynamicEndpoints[field.parentFieldValue];
@@ -563,13 +560,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if ('name' in opts[0]) return 'name';
       if ('label' in opts[0]) return 'label';
     }
-    return 'label';
+    return '';
   }
 
   resolveOptionValue(field: any): string {
-    if (field?._resolvedOptionValue) {
-      return field._resolvedOptionValue;
-    }
     // Handle dynamicEndpoints (for dependent fields like geo in zone/subzone)
     if (field?.options?.dynamicEndpoints && field?.parentFieldValue) {
       const config = field.options.dynamicEndpoints[field.parentFieldValue];
@@ -584,7 +578,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if ('code' in opts[0]) return 'code';
       if ('value' in opts[0]) return 'value';
     }
-    return 'id';
+    return '';
   }
   // TrackBy function for tabular rows to force re-render on _rowId change
   trackByRowId(index: number, item: any) {
@@ -814,29 +808,24 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         this.tabularEdit.emit = (event: any) => { origEdit(event); setTimeout(recalcPoAmount, 0); };
         const origDelete = this.tabularDelete.emit.bind(this.tabularDelete);
         this.tabularDelete.emit = (event: any) => { origDelete(event); setTimeout(recalcPoAmount, 0); };
-        recalcPoAmount();
+
+        // Also recalc on direct array mutation (polling fallback)
+        setInterval(recalcPoAmount, 1000);
       }
     }
   }
 
   private detectCompanyChangeAndRecalculate() {
     this._lastCompanyId = localStorage.getItem('selectCompanyId');
-    if (this._isCompanyStorageListenerAttached) {
-      return;
-    }
-    this._isCompanyStorageListenerAttached = true;
-    this._storageChangeHandler = async (event: StorageEvent) => {
-      if (event.key !== 'selectCompanyId') {
-        return;
-      }
-      const currentCompanyId = event.newValue;
+
+    setInterval(async () => {
+      const currentCompanyId = localStorage.getItem('selectCompanyId');
       if (currentCompanyId && currentCompanyId !== this._lastCompanyId) {
         this._lastCompanyId = currentCompanyId;
         this._companyStateId = await this.fetchCompanyStateId(currentCompanyId);
         this.handlePODetailsGSTCalculation();
       }
-    };
-    window.addEventListener('storage', this._storageChangeHandler);
+    }, 2000); // Check every 2 seconds
   }
 
   private async fetchBranchStateId(branchId: string): Promise<string | null> {
@@ -910,7 +899,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.isInitialPageLoad = false;
     this.initializeTabularFields();
     this.buildForm();
-    this.initializeVisibilityTracking();
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
@@ -929,13 +917,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupGeoAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
-    this.subscriptions.push(this.form.valueChanges.pipe(debounceTime(120)).subscribe((formValue) => {
-      if (!this.shouldRecalculateVisibility(formValue)) {
-        return;
-      }
+    this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
-      this.refreshRenderedFieldState();
-    }));
+    });
     if (
       (this.form.get('fromDate') && this.form.get('toDate')) ||
       (this.form.get('startDate') && this.form.get('endDate'))
@@ -967,10 +951,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     };
     this.form.get('stateId')?.valueChanges.subscribe(updateGstFromStateAndPan);
     this.form.get('panNo')?.valueChanges.subscribe(updateGstFromStateAndPan);
+    this.setupSyncFields();
+    this.setupLinkedFieldHandlers();
+    this.setupSyncFields();
     this.setupFieldSync();
+    this.setupTemplateAutoFill();
     this.updateDynamicValidators();
-    this.refreshRenderedFieldState();
-    this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
@@ -1599,6 +1585,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
       const isEmpty = value === null || value === undefined || value === '';
       const isNumericTextWithCommas =
+        field?.transformType === 'number-with-commas' ||
         field?.config?.validations?.pattern === '^[0-9,]*$';
 
       // ✅ Skip values that are null, undefined, 0, empty string, or empty array
@@ -2100,6 +2087,37 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return isVisible;
     });
   }
+
+  getVisibleFields(fields: any[]) {
+    if (!this.form) return fields;
+    const formValue = this.form.getRawValue();
+    // Only hide from UI, not from form group
+    return fields.filter(field => {
+      // Hide the fields on the basis of mode (add/edit/view)
+      if (field?.config?.hideInAddMode && this.isAddMode) return false;
+      if (field?.config?.hideInEditMode && this.isEditMode) return false;
+      if (field?.config?.hideInViewMode && this.isViewMode) return false;
+      if (field.hide === true) return false; // Hide from UI only
+      if (!field.showWhen) return true;
+      const isVisible = this.evaluateShowWhen(field.showWhen, formValue);
+      // If field is a dropdown and just became visible, trigger dynamic options load
+      if (isVisible && field.config?.type === 'select' && field.options?.type === 'dynamic') {
+        const key = field._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+        // Only load if not already loaded or loading
+        if ((!this.fieldOptions[key] || this.fieldOptions[key].length === 0) && !this.fieldOptionsLoading[key]) {
+          this.fieldOptionsLoading[key] = true;
+          this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
+            this.fieldOptions[key] = options;
+            this.fieldOptionsLoading[key] = false;
+          }, () => {
+            this.fieldOptionsLoading[key] = false;
+          });
+        }
+      }
+      return isVisible;
+    });
+  }
+
   updateDynamicValidators() {
     if (!this.form) return;
 
@@ -2151,18 +2169,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   onReset() { this.form.reset(); }
 
   isRequired(field: any) {
-    if (field && typeof field === 'object' && '_isRequired' in field) {
-      return field._isRequired;
-    }
-
     // Handle both regular fields and tabular field columns
-    const required = field.config?.validations?.required === true || field?.validations?.required === true;
-
-    if (field && typeof field === 'object') {
-      field._isRequired = required;
+    if (field.config?.validations?.required === true) {
+      return true;
     }
-
-    return required;
+    // For tabular field columns, check if they have validations
+    if (field?.validations?.required === true) {
+      return true;
+    }
+    return false;
   }
 
   buildValidators(field: any): any[] {
@@ -2916,17 +2931,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
  * }
  */
   getResponsiveColClass(field: any): string {
-    if (field && typeof field === 'object' && field._responsiveColClass) {
-      return field._responsiveColClass;
-    }
-
     const base = field?.colClass || 'col-span-12';
 
     // If field already has custom responsive classes, return as-is
     if (/sm:|md:|lg:|xl:/.test(base)) {
-      if (field && typeof field === 'object') {
-        field._responsiveColClass = base;
-      }
       return base;
     }
 
@@ -2940,21 +2948,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (config.lg) classes.push(`lg:col-span-${config.lg}`);
       if (config.xl) classes.push(`xl:col-span-${config.xl}`);
 
-      const responsiveClasses = classes.join(' ');
-      if (field && typeof field === 'object') {
-        field._responsiveColClass = responsiveClasses;
-      }
-      return responsiveClasses;
+      return classes.join(' ');
     }
 
     // Extract base column number
     const colMatch = base.match(/col-span-(\d+)/);
     if (!colMatch) {
-      const fallbackClasses = 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
-      if (field && typeof field === 'object') {
-        field._responsiveColClass = fallbackClasses;
-      }
-      return fallbackClasses;
+      return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
     }
 
     const colNum = parseInt(colMatch[1], 10);
@@ -2995,11 +2995,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 xl:col-span-2';
     };
 
-    const responsiveClasses = getResponsiveBreakpoints(colNum);
-    if (field && typeof field === 'object') {
-      field._responsiveColClass = responsiveClasses;
-    }
-    return responsiveClasses;
+    return getResponsiveBreakpoints(colNum);
   }
 
 
@@ -4638,11 +4634,21 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   // Get flattened fields for template rendering (including tabular fields)
   get flattenedFields(): any[] {
-    return this.flattenedFieldsCache;
-  }
+    if (!this.fields || this.fields.length === 0) {
+      return [];
+    }
 
-  trackByField(index: number, field: any): string {
-    return field?.name || index.toString();
+    // If fields are already flat, return as is
+    if (!this.fields[0]?.group) {
+      return this.fields;
+    }
+
+    // Flatten grouped fields for template rendering
+    const flattened = this.flattenGroupedFields(this.fields, true);
+    // Check for tabular fields in flattened result
+    const tabularFields = flattened?.filter(field => field.config?.type === 'tabular');
+
+    return flattened;
   }
 
   // Get field configuration by name
@@ -5151,7 +5157,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRoleDialogConfirm(payload: any): void {
-    this.roleDialogClosingByAction = true;
     this.clientRolePayload = payload;
     this.showRoleDialog = false;
     this.isSubmitting = false;
@@ -5159,7 +5164,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRoleDialogCancel(): void {
-    this.roleDialogClosingByAction = true;
     this.showRoleDialog = false;
     this.isSubmitting = false;
     this.form?.enable();
