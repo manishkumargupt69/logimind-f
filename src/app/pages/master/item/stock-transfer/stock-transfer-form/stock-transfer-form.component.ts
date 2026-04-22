@@ -41,7 +41,8 @@ export class StockTransferFormComponent implements OnInit {
     @Input() mode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
     stockTransferForm!: FormGroup;
     stockTransferDetailsForm!: FormGroup;
-    branchOptions: any[] = [];
+    fromBranchOptions: any[] = [];
+    toBranchOptions: any[] = [];
     fromStoreOptions: any[] = [];
     toStoreOptions: any[] = [];
     isReadOnly: boolean = false;
@@ -349,7 +350,7 @@ export class StockTransferFormComponent implements OnInit {
         this.networkService.getLocation({
             sortBy: 'nameCode', sortOrder: 'asc'
         }).subscribe((res: any) => {
-            this.branchOptions = (res?.data?.data || []).map((item: any) => ({
+            this.toBranchOptions = this.fromBranchOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.nameCode,
                 value: item.id
             }));
@@ -434,7 +435,7 @@ export class StockTransferFormComponent implements OnInit {
         });
     }
 
-    onBranchDropdownTypeahead(event: any) {
+   onBranchDropdownTypeahead(event: any, type: 'from' | 'to') {
         const searchTerm = event?.filter ?? '';
         const endpoint = `${environment.baseUrls.api}${this.endpoints.branch}`;
         this.commonFunctionService.typeaheadDropdown(
@@ -444,10 +445,17 @@ export class StockTransferFormComponent implements OnInit {
             { sortBy: 'nameCode', sortOrder: 'asc' }
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
-            this.branchOptions = arr.map((s: any) => ({
-                value: s.id,
-                label: s.nameCode,
-            }));
+            if (arr?.length && type === 'from') {
+                this.fromBranchOptions = arr.map((s: any) => ({
+                    value: s.id,
+                    label: s.nameCode,
+                }));
+            } else if (arr?.length && type === 'to') {
+                this.toBranchOptions = arr.map((s: any) => ({
+                    value: s.id,
+                    label: s.nameCode,
+                }));
+            }
         });
     }
 
@@ -749,7 +757,7 @@ export class StockTransferFormComponent implements OnInit {
             : this.itemService.addStockTransfer(payload);
         action$.subscribe({
             next: (res: any) => {
-                this.utilityService.showError(res?.message);
+                this.utilityService.showSuccess(res?.message);
                 this.router.navigate(['/master/item/stock-transfer']);
             },
             error: (err: any) => {

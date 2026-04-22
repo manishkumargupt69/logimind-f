@@ -584,6 +584,8 @@ table td {
 
 .p-dropdown-panel {
 	z-index: 9999 !important;
+  max-width: calc(100vw - 1rem);
+  overflow-x: hidden;
 }
 
 .p-paginator .p-dropdown .p-dropdown-panel {
