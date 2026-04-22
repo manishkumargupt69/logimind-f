@@ -307,19 +307,8 @@ body .p-button.p-button-primary.p-disabled {
   opacity: 0.7;
 }
 
-.p-button.p-button-outlined,
-body .p-button.p-button-outlined {
-  border-color: var(--topbar-menu-button-bg) !important;
-  color: var(--topbar-menu-button-bg) !important;
-  background: color-mix(in srgb, var(--topbar-menu-button-bg) 8%, #ffffff 92%) !important;
-}
-
-.p-button.p-button-outlined:hover,
-body .p-button.p-button-outlined:hover {
-  border-color: var(--topbar-menu-button-hover-bg) !important;
-  color: var(--topbar-menu-button-hover-bg) !important;
-  background: color-mix(in srgb, var(--topbar-menu-button-bg) 14%, #ffffff 86%) !important;
-}
+// Do not globally override outlined button colors; let PrimeNG theme handle variants
+// (e.g. outlined success/danger). Sticky action bars have their own scoped styling.
 
 .p-dialog-mask {
   backdrop-filter: none;

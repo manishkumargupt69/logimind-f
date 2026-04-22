@@ -604,11 +604,8 @@ table td {
   margin: 0.1rem !important;
 }
 
-.p-button-secondary {
-    background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color) !important;
-    border: none !important;
-}
+// Avoid overriding PrimeNG semantic button variants globally (secondary/success/etc).
+// Theme/Ultima layer controls these; feature-specific styling should be scoped.
 
 .tabular-table-container {
     overflow-x: auto;
