@@ -379,6 +379,39 @@ body .p-button.p-button-outlined:hover {
   border-radius: var(--app-radius-md);
   box-shadow: var(--app-shadow-md);
   background: var(--app-surface-elevated);
+  max-width: calc(100vw - 1rem);
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+// Prevent dropdown/select overlays from causing horizontal page scroll on long labels/items,
+// especially when opened near the right edge of the viewport.
+.p-dropdown-panel .p-dropdown-item,
+.p-select-overlay .p-select-option,
+.p-multiselect-overlay .p-multiselect-item,
+.p-autocomplete-panel .p-autocomplete-item {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.p-dropdown-panel .p-dropdown-items-wrapper,
+.p-select-overlay .p-select-list-container,
+.p-multiselect-overlay .p-multiselect-items-wrapper,
+.p-autocomplete-panel .p-autocomplete-items-wrapper {
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+// Keep selected label text from expanding the page width.
+.p-dropdown .p-dropdown-label,
+.p-dropdown .p-select-label,
+.p-select .p-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .p-datatable,
