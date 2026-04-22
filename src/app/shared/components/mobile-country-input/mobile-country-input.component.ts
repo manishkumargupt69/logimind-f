@@ -1,0 +1,246 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import { primeNgModules } from '@/importPrimeNg';
+import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+
+interface CountryOption {
+  id: string | null;
+  name: string;
+  code: string;
+  callingCode: string;
+  maxMobileLength: number | null;
+  label: string;
+  searchText: string;
+  flagCode: string;
+}
+
+@Component({
+  selector: 'app-mobile-country-input',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, primeNgModules, UiLabelPipe],
+  templateUrl: './mobile-country-input.component.html',
+  styleUrl: './mobile-country-input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class MobileCountryInputComponent implements OnInit {
+  @Input({ required: true }) formGroup!: FormGroup;
+  @Input() mobileControlName = 'mobile';
+  @Input() countryControlName = 'countryCode';
+  @Input() labelKey = 'label.mobile';
+  @Input() labelFallback = 'Mobile';
+  @Input() countryPlaceholderKey = 'placeholder.selectCountry';
+  @Input() countryPlaceholderFallback = 'Select country';
+  @Input() mobilePlaceholderKey = 'placeholder.enterMobile';
+  @Input() mobilePlaceholderFallback = 'Enter mobile number';
+  @Input() required = true;
+
+  countries: CountryOption[] = [];
+  loadingCountries = false;
+  selectedCountry: CountryOption | null = null;
+
+  private readonly geoService = inject(GeoServiceService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly mobileRequiredValidator = Validators.required;
+  private readonly countryRequiredValidator = Validators.required;
+  private mobileLengthValidators: ValidatorFn[] = [];
+
+  ngOnInit(): void {
+    this.bindCountrySelection();
+    this.applyRequiredValidators();
+    this.loadCountries();
+  }
+
+  get mobileControl(): FormControl<string | null> {
+    return this.getControl(this.mobileControlName);
+  }
+
+  get countryControl(): FormControl<string | null> {
+    return this.getControl(this.countryControlName);
+  }
+
+  get maxMobileLength(): number | null {
+    return this.selectedCountry?.maxMobileLength ?? null;
+  }
+
+  get inputId(): string {
+    return `${this.mobileControlName}-input`;
+  }
+
+  get surfaceClass(): string {
+    const hasCountryError = this.hasCountryError();
+    const hasMobileError = this.hasMobileError();
+    return hasCountryError || hasMobileError
+      ? 'mobile-country-field__surface mobile-country-field__surface--invalid'
+      : 'mobile-country-field__surface';
+  }
+
+  onMobileInput(event: Event): void {
+    const control = this.mobileControl;
+    const input = event.target as HTMLInputElement | null;
+
+    if (!input) {
+      return;
+    }
+
+    const digitsOnly = input.value.replace(/\D/g, '');
+    const nextValue = this.maxMobileLength
+      ? digitsOnly.slice(0, this.maxMobileLength)
+      : digitsOnly;
+
+    if (control.value !== nextValue) {
+      control.setValue(nextValue);
+    }
+
+    if (input.value !== nextValue) {
+      input.value = nextValue;
+    }
+  }
+
+  hasCountryError(errorKey?: string): boolean {
+    return this.controlHasError(this.countryControl, errorKey);
+  }
+
+  hasMobileError(errorKey?: string): boolean {
+    return this.controlHasError(this.mobileControl, errorKey);
+  }
+
+  getMobileErrorMessage(): string {
+    if (this.hasMobileError('required')) {
+      return 'Please enter mobile number.';
+    }
+
+    if (this.hasMobileError('minlength') || this.hasMobileError('maxlength')) {
+      return this.maxMobileLength
+        ? `Enter a valid ${this.maxMobileLength}-digit mobile number.`
+        : 'Enter a valid mobile number.';
+    }
+
+    return 'Enter a valid mobile number.';
+  }
+
+  trackByCountryCode(_: number, country: CountryOption): string {
+    return country.code;
+  }
+
+  private bindCountrySelection(): void {
+    this.countryControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((countryCode: string | null) => {
+        this.updateSelectedCountry(countryCode);
+      });
+  }
+
+  private loadCountries(): void {
+    this.loadingCountries = true;
+
+    this.geoService.getCountry({
+      page: 1,
+      limit: 500,
+      sortBy: 'name',
+      sortOrder: 'asc'
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.loadingCountries = false;
+          this.countries = (response?.data?.data || [])
+            .map((item: any) => this.normalizeCountry(item))
+            .filter((country: CountryOption) => !!country.code);
+          this.updateSelectedCountry(this.countryControl.value ?? null);
+        },
+        error: () => {
+          this.loadingCountries = false;
+          this.countries = [];
+          this.updateSelectedCountry(this.countryControl.value ?? null);
+        }
+      });
+  }
+
+  private normalizeCountry(item: any): CountryOption {
+    const code = `${item?.code || ''}`.trim().toUpperCase();
+    const name = `${item?.name || ''}`.replace(/\s+/g, ' ').trim();
+    const callingCode = `${item?.callingCode || ''}`.trim();
+    const parsedMaxMobileLength = Number(item?.maxMobileLength);
+    const maxMobileLength = Number.isFinite(parsedMaxMobileLength) && parsedMaxMobileLength > 0
+      ? parsedMaxMobileLength
+      : null;
+
+    return {
+      id: item?.id || null,
+      name,
+      code,
+      callingCode,
+      maxMobileLength,
+      label: `${name} (${code})`,
+      searchText: `${name} ${code} ${callingCode}`.trim(),
+      flagCode: code.toLowerCase()
+    };
+  }
+
+  private updateSelectedCountry(countryCode: string | null): void {
+    this.selectedCountry = this.countries.find((country) => country.code === countryCode) || null;
+    this.applyRequiredValidators();
+    this.applyMobileLengthValidators();
+  }
+
+  private applyRequiredValidators(): void {
+    if (this.required) {
+      this.countryControl.addValidators(this.countryRequiredValidator);
+    } else {
+      this.countryControl.removeValidators(this.countryRequiredValidator);
+    }
+    this.countryControl.updateValueAndValidity({ emitEvent: false });
+
+    if (this.required) {
+      this.mobileControl.addValidators(this.mobileRequiredValidator);
+    } else {
+      this.mobileControl.removeValidators(this.mobileRequiredValidator);
+    }
+    this.mobileControl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private applyMobileLengthValidators(): void {
+    const control = this.mobileControl;
+
+    if (this.mobileLengthValidators.length) {
+      control.removeValidators(this.mobileLengthValidators);
+    }
+
+    this.mobileLengthValidators = [];
+
+    if (this.maxMobileLength) {
+      this.mobileLengthValidators = [
+        Validators.minLength(this.maxMobileLength),
+        Validators.maxLength(this.maxMobileLength)
+      ];
+      control.addValidators(this.mobileLengthValidators);
+    }
+
+    const normalizedValue = `${control.value ?? ''}`.replace(/\D/g, '');
+    const trimmedValue = this.maxMobileLength
+      ? normalizedValue.slice(0, this.maxMobileLength)
+      : normalizedValue;
+
+    if (`${control.value ?? ''}` !== trimmedValue) {
+      control.setValue(trimmedValue, { emitEvent: false });
+    }
+
+    control.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private getControl(controlName: string): FormControl<string | null> {
+    return this.formGroup.get(controlName) as FormControl<string | null>;
+  }
+
+  private controlHasError(control: AbstractControl | null, errorKey?: string): boolean {
+    if (!control || !(control.touched || control.dirty)) {
+      return false;
+    }
+
+    return errorKey ? !!control.errors?.[errorKey] : control.invalid;
+  }
+}
