@@ -1447,7 +1447,8 @@ export class TripComponent implements OnInit, OnDestroy {
       this.equipments.push(this.fb.group({
         equipmentId: ['', Validators.required],
         equipmentCode: ['', Validators.required],
-        quantity: [1, [Validators.required, Validators.min(1)]],
+        // For Dedicated, avoid pre-filling quantity before vendor/equipment selection to prevent premature warnings.
+        quantity: [this.equipmentOwnershipType === 'Dedicated' ? null : 1, [Validators.required, Validators.min(1)]],
         askingPrice: [null],
         timeFrom: [null, Validators.required],
         timeTo: [null, Validators.required],
