@@ -48,6 +48,8 @@ export class StockTransferFormComponent implements OnInit {
     isReadOnly: boolean = false;
     isDispatch: boolean = false;
     isReceive: boolean = false;
+    dispatchDate: Date | null = null;
+    receiveDate: Date | null = null;
     itemGroupOptions: any[] = [];
     itemSubGroupOptions: any[] = [];
     itemOptions: any[] = [];
@@ -75,6 +77,10 @@ export class StockTransferFormComponent implements OnInit {
     };
     locationError: string | null = null;
     private uiLabelPipe = inject(UiLabelPipe);
+
+    get headerReadOnly(): boolean {
+        return this.isReadOnly || this.isDispatch || this.isReceive;
+    }
 
     constructor(
         private fb: FormBuilder,
@@ -120,6 +126,12 @@ export class StockTransferFormComponent implements OnInit {
         }
         if (info?.mode === 'dispatch') { this.isDispatch = true; }
         if (info?.mode === 'receive') { this.isReceive = true; }
+        if (this.isDispatch) {
+            this.dispatchDate = this.dispatchDate ?? new Date();
+        }
+        if (this.isReceive) {
+            this.receiveDate = this.receiveDate ?? new Date();
+        }
         this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe((locationId) => {
             this.stockTransferForm.get('fromStoreId')?.reset('');
             if (locationId) {
@@ -313,6 +325,18 @@ export class StockTransferFormComponent implements OnInit {
                 if (dateValue && typeof dateValue === 'string') {
                     dateValue = dateValue.includes('T') ? new Date(dateValue) : new Date(dateValue.replace(' ', 'T'));
                 }
+                let dispatchDateValue = data.dispatchDate ?? null;
+                if (dispatchDateValue && typeof dispatchDateValue === 'string') {
+                    dispatchDateValue = dispatchDateValue.includes('T')
+                        ? new Date(dispatchDateValue)
+                        : new Date(dispatchDateValue.replace(' ', 'T'));
+                }
+                let receiveDateValue = data.receiveDate ?? null;
+                if (receiveDateValue && typeof receiveDateValue === 'string') {
+                    receiveDateValue = receiveDateValue.includes('T')
+                        ? new Date(receiveDateValue)
+                        : new Date(receiveDateValue.replace(' ', 'T'));
+                }
                 this.stockTransferForm.patchValue({
                     stockTransferDate: dateValue,
                     fromLocationId: data.fromLocationId ?? '',
@@ -323,6 +347,8 @@ export class StockTransferFormComponent implements OnInit {
                     reason: data.reason ?? '',
                     remarks: data.remarks ?? ''
                 });
+                if (dispatchDateValue) this.dispatchDate = dispatchDateValue as Date;
+                if (receiveDateValue) this.receiveDate = receiveDateValue as Date;
                 // Patch lines (details) directly using createStockTransferDetailFormGroup
                 this.lines.clear();
                 (data.lines || []).forEach((row: any, idx: number) => {
@@ -806,6 +832,7 @@ export class StockTransferFormComponent implements OnInit {
             return rest;
         });
         const payload: any = {
+            dispatchDate: this.formatDateToISO(this.dispatchDate ?? new Date()),
             lines: cleanedLines
         };
         const id = info?.initialValue?.id;
@@ -842,6 +869,7 @@ export class StockTransferFormComponent implements OnInit {
             return match ? { ...rest, receivedQty: match.receivedQty, serialNo: Array.isArray(match.serialNo) ? match.serialNo : [] } : rest;
         });
         const payload: any = {
+            receiveDate: this.formatDateToISO(this.receiveDate ?? new Date()),
             lines: cleanedLines
         };
         const id = info?.initialValue?.id;
