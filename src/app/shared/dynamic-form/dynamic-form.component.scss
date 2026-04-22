@@ -5,6 +5,7 @@
   z-index: 100;
   background: color-mix(in srgb, var(--topbar-bg) 92%, #ffffff 8%);
   border-top: 1px solid color-mix(in srgb, var(--topbar-bg) 78%, #ffffff 22%);
+  border-radius: var(--app-radius-lg);
   box-shadow: none;
   backdrop-filter: none;
   padding: 0.22rem 0.4rem 0.14rem;
