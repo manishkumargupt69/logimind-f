@@ -32,6 +32,7 @@ import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
 import { UiLabelPipe } from '../pipe/ui-label.pipe';
 import { RoleComponentMapComponent } from '@/pages/master/client/role-component-map/role-component-map.component';
+import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -119,7 +120,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleComponentMapComponent
+    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleComponentMapComponent, MobileCountryInputComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
@@ -1406,6 +1407,17 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       const control = new FormControl({ value, disabled: false }, this.buildValidators(field));
       group[field.name] = control;
 
+      if (field.config?.type === 'mobile') {
+        const countryControlName = this.getMobileCountryPartnerFieldName(field);
+        if (countryControlName && !group[countryControlName]) {
+          const countryValue =
+            this.initialValue?.[countryControlName] ??
+            field.config?.countryDefaultValue ??
+            null;
+          group[countryControlName] = new FormControl({ value: countryValue, disabled: false });
+        }
+      }
+
       // Collect inBetweenDate configs for group-level validation
       if (field.inBetweenDate) {
         inBetweenDateConfigs.push({ ...field.inBetweenDate, fieldName: field.name });
@@ -1669,8 +1681,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const originalData = this.initialValue || {};
 
     // Get all form fields and include them in the payload
-    const formFields = this.flattenGroupedFields(this.fields)
+    const flattenedFormFields = this.flattenGroupedFields(this.fields);
+    const formFields = flattenedFormFields
       .map(field => field.name);
+    const additionalPayloadKeys = this.getAdditionalPayloadKeys(flattenedFormFields);
 
     // Process original data - handle dates and strip nested objects
     const convertedOriginalData = Object.entries(originalData).reduce((acc, [key, value]) => {
@@ -1718,9 +1732,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       ...transformedMainFormValue,  // Add form changes
     };
     // Filter: only allow fields present in form config (plus id) for all masters
-    const allowedKeys = this.fields?.[0]?.group
-      ? this.flattenGroupedFields(this.fields).map(f => f.name)
-      : this.fields.map(f => f.name);
+    const allowedKeys = Array.from(new Set(
+      (this.fields?.[0]?.group
+        ? this.flattenGroupedFields(this.fields).map(f => f.name)
+        : this.fields.map(f => f.name))
+        .concat(additionalPayloadKeys)
+    ));
     finalPayload = Object.keys(finalPayload)
       .filter(key => allowedKeys.includes(key) || key === 'id') // always allow id for update
       .reduce((acc, key) => {
@@ -2203,6 +2220,47 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return true;
     }
     return false;
+  }
+
+  getMobileCountryPartnerFieldName(field: any): string {
+    const explicitName =
+      field?.config?.countryControlName ||
+      field?.countryControlName ||
+      field?.config?.countryFieldName ||
+      field?.countryFieldName;
+
+    if (explicitName) {
+      return explicitName;
+    }
+
+    if (this.form?.get('countryId') || this.initialValue?.countryId !== undefined) {
+      return 'countryId';
+    }
+
+    if (this.form?.get('countryCode') || this.initialValue?.countryCode !== undefined) {
+      return 'countryCode';
+    }
+
+    return `${field?.name || 'mobile'}CountryId`;
+  }
+
+  getMobileFieldLabelFallback(field: any): string {
+    return field?.labelFallback || field?.mobileLabelFallback || field?.placeholder || 'Mobile';
+  }
+
+  getMobileCountryPlaceholderFallback(field: any): string {
+    return field?.countryPlaceholderFallback || field?.config?.countryPlaceholderFallback || 'Select country';
+  }
+
+  getMobileNumberPlaceholderFallback(field: any): string {
+    return field?.mobilePlaceholderFallback || field?.config?.mobilePlaceholderFallback || field?.placeholder || 'Enter mobile number';
+  }
+
+  private getAdditionalPayloadKeys(fields: any[]): string[] {
+    return fields
+      .filter((field: any) => field?.config?.type === 'mobile')
+      .map((field: any) => this.getMobileCountryPartnerFieldName(field))
+      .filter((key: string | null | undefined): key is string => !!key);
   }
 
   buildValidators(field: any): any[] {
