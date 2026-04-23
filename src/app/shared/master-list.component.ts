@@ -634,7 +634,12 @@ export class MasterListComponent implements OnInit, OnChanges {
         if (userId) {
           this.currentUserId = userId.toString();
         }
-        this.isOwner = this.currentUserId === this.settingOwnerId;
+        if(loginInfo?.userData?.clientId === 1000){ // Super Admin
+          this.isOwner=true;
+        }else{
+          this.isOwner = this.currentUserId === this.settingOwnerId;
+        }
+        
       } catch (err) {
         console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
       }
@@ -1041,7 +1046,7 @@ export class MasterListComponent implements OnInit, OnChanges {
           const currentId = this.currentUserId?.toString?.() ?? '';
 
           this.settingOwnerId = ownerId;
-          this.isOwner = currentId === ownerId;
+          // this.isOwner = currentId === ownerId;
           this.isReadOnlySettings = currentId !== ownerId;
 
           this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
