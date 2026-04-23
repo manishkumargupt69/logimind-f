@@ -28,7 +28,7 @@ interface CountryOption {
 export class MobileCountryInputComponent implements OnInit {
   @Input({ required: true }) formGroup!: FormGroup;
   @Input() mobileControlName = 'mobile';
-  @Input() countryControlName = 'countryCode';
+  @Input() countryControlName = 'countryId';
   @Input() labelKey = 'label.mobile';
   @Input() labelFallback = 'Mobile';
   @Input() countryPlaceholderKey = 'placeholder.selectCountry';
@@ -129,8 +129,8 @@ export class MobileCountryInputComponent implements OnInit {
   private bindCountrySelection(): void {
     this.countryControl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((countryCode: string | null) => {
-        this.updateSelectedCountry(countryCode);
+      .subscribe((countryValue: string | null) => {
+        this.syncSelectedCountry(countryValue);
       });
   }
 
@@ -149,18 +149,19 @@ export class MobileCountryInputComponent implements OnInit {
           this.loadingCountries = false;
           this.countries = (response?.data?.data || [])
             .map((item: any) => this.normalizeCountry(item))
-            .filter((country: CountryOption) => !!country.code);
-          this.updateSelectedCountry(this.countryControl.value ?? null);
+            .filter((country: CountryOption) => !!country.id && !!country.code);
+          this.syncSelectedCountry(this.countryControl.value ?? null);
         },
         error: () => {
           this.loadingCountries = false;
           this.countries = [];
-          this.updateSelectedCountry(this.countryControl.value ?? null);
+          this.syncSelectedCountry(this.countryControl.value ?? null);
         }
       });
   }
 
   private normalizeCountry(item: any): CountryOption {
+    const id = item?.id != null ? `${item.id}` : null;
     const code = `${item?.code || ''}`.trim().toUpperCase();
     const name = `${item?.name || ''}`.replace(/\s+/g, ' ').trim();
     const callingCode = `${item?.callingCode || ''}`.trim();
@@ -170,7 +171,7 @@ export class MobileCountryInputComponent implements OnInit {
       : null;
 
     return {
-      id: item?.id || null,
+      id,
       name,
       code,
       callingCode,
@@ -181,10 +182,36 @@ export class MobileCountryInputComponent implements OnInit {
     };
   }
 
-  private updateSelectedCountry(countryCode: string | null): void {
-    this.selectedCountry = this.countries.find((country) => country.code === countryCode) || null;
+  private syncSelectedCountry(countryValue: string | null): void {
+    const matchedCountry = this.findCountry(countryValue);
+
+    this.selectedCountry = matchedCountry;
+
+    if (matchedCountry?.id && this.countryControl.value !== matchedCountry.id) {
+      this.countryControl.setValue(matchedCountry.id, { emitEvent: false });
+    }
+
     this.applyRequiredValidators();
     this.applyMobileLengthValidators();
+  }
+
+  private findCountry(countryValue: string | null): CountryOption | null {
+    if (!countryValue) {
+      return null;
+    }
+
+    const normalizedValue = `${countryValue}`.trim();
+    const normalizedCode = normalizedValue.toUpperCase();
+    const normalizedCallingCode = normalizedValue.replace(/^\+/, '');
+
+    return this.countries.find((country) => {
+      const countryCallingCode = country.callingCode.replace(/^\+/, '');
+
+      return country.id === normalizedValue
+        || country.code === normalizedCode
+        || country.callingCode === normalizedValue
+        || countryCallingCode === normalizedCallingCode;
+    }) || null;
   }
 
   private applyRequiredValidators(): void {
