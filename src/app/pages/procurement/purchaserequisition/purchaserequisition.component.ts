@@ -175,6 +175,11 @@ export class PurchaserequisitionComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+
+    if(selected?.status?.codeValue && selected?.status?.codeValue === 'RFQ Created') {
+      this.utilityService.showWarn('RFQ Created PR cannot be edited.');
+      return;
+    }
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
