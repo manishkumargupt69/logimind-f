@@ -16,6 +16,7 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { PartyService } from '@/pages/master/party/party.service';
+import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { OrgService } from '../../org.service';
 
 interface SelectOption {
@@ -29,7 +30,7 @@ type UserType = 'VENDOR' | 'CUSTOMER' | 'EMPLOYEE' | 'DRIVER';
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, primeNgModules, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, primeNgModules, UiLabelPipe, MobileCountryInputComponent],
   templateUrl: './user-form.component.html',
   styleUrl: './user-form.component.scss'
 })
@@ -112,7 +113,8 @@ export class UserFormComponent implements OnInit {
       driverId: [null],
       customerId: [null],
       name: ['', Validators.required],
-      mobile: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/), Validators.minLength(10), Validators.maxLength(10)]],
+      countryCode: [null],
+      mobile: [''],
       email: ['', [Validators.required, Validators.email, Validators.pattern(/^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/)]],
       userId: ['', Validators.required],
       dob: [null],
@@ -280,6 +282,7 @@ export class UserFormComponent implements OnInit {
       driverId: data?.driverId || data?.driver?.id || null,
       customerId: data?.customerId || data?.customer?.id || data?.userCustomer?.[0]?.customerId || null,
       name: data?.name || '',
+      countryCode: data?.countryCode || null,
       mobile: data?.mobile || data?.phoneNumber || '',
       email: data?.email || '',
       userId: data?.userId || '',
@@ -443,6 +446,7 @@ export class UserFormComponent implements OnInit {
   private clearAutofillFields(): void {
     this.userForm.patchValue({
       name: '',
+      countryCode: null,
       mobile: '',
       email: '',
       dob: null,
@@ -505,6 +509,7 @@ export class UserFormComponent implements OnInit {
       this.ensureOption(this.vendorOptions, vendor?.id || id, vendor?.nameCode || vendor?.name);
       this.autofillBasicDetails({
         name: vendor?.name || vendor?.nameCode || '',
+        countryCode: vendor?.countryCode || null,
         mobile: vendor?.mobile || '',
         email: vendor?.email || '',
         stateId: vendor?.stateId || null,
@@ -525,6 +530,7 @@ export class UserFormComponent implements OnInit {
       const fullName = [employee?.firstName, employee?.middleName, employee?.lastName].filter(Boolean).join(' ').trim();
       this.autofillBasicDetails({
         name: fullName || employee?.fullName || employee?.nameCode || '',
+        countryCode: employee?.countryCode || null,
         mobile: employee?.phoneNumber || employee?.mobile || '',
         email: employee?.email || '',
         dob: employee?.dob || null,
@@ -542,6 +548,7 @@ export class UserFormComponent implements OnInit {
       this.ensureOption(this.driverOptions, driver?.id || id, driver?.nameCode || driver?.name);
       this.autofillBasicDetails({
         name: driver?.name || driver?.nameCode || '',
+        countryCode: driver?.countryCode || null,
         mobile: driver?.mobile || '',
         dob: driver?.dateOfBirth || null
       }, preserveExisting);
@@ -560,6 +567,7 @@ export class UserFormComponent implements OnInit {
       this.ensureOption(this.customerOptions, customer?.id || id, customer?.nameCode || customer?.name);
       this.autofillBasicDetails({
         name: customer?.name || customer?.nameCode || '',
+        countryCode: customer?.countryCode || null,
         mobile: customer?.mobile || '',
         email: customer?.email || '',
         stateId: customer?.stateId || null,
@@ -573,6 +581,9 @@ export class UserFormComponent implements OnInit {
     const currentValue = this.userForm.getRawValue();
     const patchValue: any = {
       name: preserveExisting && currentValue?.name ? currentValue.name : (value?.name || ''),
+      countryCode: preserveExisting && currentValue?.countryCode
+        ? currentValue.countryCode
+        : (value?.countryCode || currentValue?.countryCode || null),
       mobile: preserveExisting && currentValue?.mobile ? currentValue.mobile : (value?.mobile || ''),
       email: preserveExisting ? (currentValue?.email || '') : (value?.email || ''),
       dob: preserveExisting && currentValue?.dob ? currentValue.dob : this.toDateValue(value?.dob),
@@ -597,7 +608,7 @@ export class UserFormComponent implements OnInit {
   }
 
   private extractApiData(response: any, fallback: any = {}): any {
-    return response?.data?.data || response?.data || fallback || {};
+    return response?.data?.data;
   }
 
   async onUserIdFocus(): Promise<void> {
@@ -880,6 +891,7 @@ export class UserFormComponent implements OnInit {
     const payload: any = {
       userType: raw.userType,
       name: raw.name?.trim(),
+      countryCode: raw.countryCode,
       mobile: raw.mobile,
       email: raw.email?.trim(),
       userId: raw.userId?.trim(),
