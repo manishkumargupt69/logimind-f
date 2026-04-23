@@ -5,7 +5,7 @@
       <!-- Document Type Dropdown -->
       <div class="form-field col-span-3">
         <label for="documentTypeId" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.documentType' | uiLabel: 'Document Type' }} <span class="text-red-500">*</span>
+          {{ 'label.documentType' | uiLabel: 'Transaction Document' }} <span class="text-red-500">*</span>
         </label>
         <p-dropdown 
           id="documentTypeId" 
@@ -21,14 +21,14 @@
         </p-dropdown>
         <div *ngIf="editForm.get('documentTypeId')?.invalid && editForm.get('documentTypeId')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ 'errorMessages.documentTypeRequired' | uiLabel: 'Document type is required.' }}
+          {{ 'errorMessages.documentTypeRequired' | uiLabel: 'Transaction document is required.' }}
         </div>
       </div>      
 
       <!-- Category Multi-Input -->
       <div class="form-field col-span-6">
         <label for="category" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.category' | uiLabel: 'Category' }} <span class="text-red-500">*</span>
+          {{ 'label.category' | uiLabel: 'Trx Document Type' }} <span class="text-red-500">*</span>
         </label>
         <p-chips 
           id="category"
@@ -41,7 +41,7 @@
         </p-chips>
         <div *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ 'errorMessages.categoryRequired' | uiLabel: 'At least one category is required.' }}
+          {{ 'errorMessages.categoryRequired' | uiLabel: 'At least one transaction document type is required.' }}
         </div>
       </div>
 

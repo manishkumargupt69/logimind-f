@@ -85,15 +85,13 @@
         </div>
       </div>
 
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="mobile" class="form-label">
-          {{ 'label.mobile' | uiLabel: 'Mobile' }} <span class="text-red-500">*</span>
-        </label>
-        <input id="mobile" pInputText formControlName="mobile" maxlength="10" [readonly]="isReadOnly" class="w-full"
-          [placeholder]="'placeholder.enterMobile' | uiLabel: 'Enter mobile number'" />
-        <div *ngIf="hasError('mobile')" class="form-error">
-          {{ 'errorMessages.mobileRequired' | uiLabel: 'Enter a valid 10-digit mobile number.' }}
-        </div>
+      <div class="col-span-12 md:col-span-3">
+        <app-mobile-country-input
+          [formGroup]="userForm"
+          [mobileControlName]="'mobile'"
+          [countryControlName]="'countryCode'"
+          [required]="true">
+        </app-mobile-country-input>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">

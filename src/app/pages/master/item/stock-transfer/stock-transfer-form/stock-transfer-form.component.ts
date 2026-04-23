@@ -41,12 +41,15 @@ export class StockTransferFormComponent implements OnInit {
     @Input() mode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
     stockTransferForm!: FormGroup;
     stockTransferDetailsForm!: FormGroup;
-    branchOptions: any[] = [];
+    fromBranchOptions: any[] = [];
+    toBranchOptions: any[] = [];
     fromStoreOptions: any[] = [];
     toStoreOptions: any[] = [];
     isReadOnly: boolean = false;
     isDispatch: boolean = false;
     isReceive: boolean = false;
+    dispatchDate: Date | null = null;
+    receiveDate: Date | null = null;
     itemGroupOptions: any[] = [];
     itemSubGroupOptions: any[] = [];
     itemOptions: any[] = [];
@@ -74,6 +77,10 @@ export class StockTransferFormComponent implements OnInit {
     };
     locationError: string | null = null;
     private uiLabelPipe = inject(UiLabelPipe);
+
+    get headerReadOnly(): boolean {
+        return this.isReadOnly || this.isDispatch || this.isReceive;
+    }
 
     constructor(
         private fb: FormBuilder,
@@ -119,6 +126,12 @@ export class StockTransferFormComponent implements OnInit {
         }
         if (info?.mode === 'dispatch') { this.isDispatch = true; }
         if (info?.mode === 'receive') { this.isReceive = true; }
+        if (this.isDispatch) {
+            this.dispatchDate = this.dispatchDate ?? new Date();
+        }
+        if (this.isReceive) {
+            this.receiveDate = this.receiveDate ?? new Date();
+        }
         this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe((locationId) => {
             this.stockTransferForm.get('fromStoreId')?.reset('');
             if (locationId) {
@@ -312,6 +325,18 @@ export class StockTransferFormComponent implements OnInit {
                 if (dateValue && typeof dateValue === 'string') {
                     dateValue = dateValue.includes('T') ? new Date(dateValue) : new Date(dateValue.replace(' ', 'T'));
                 }
+                let dispatchDateValue = data.dispatchDate ?? null;
+                if (dispatchDateValue && typeof dispatchDateValue === 'string') {
+                    dispatchDateValue = dispatchDateValue.includes('T')
+                        ? new Date(dispatchDateValue)
+                        : new Date(dispatchDateValue.replace(' ', 'T'));
+                }
+                let receiveDateValue = data.receiveDate ?? null;
+                if (receiveDateValue && typeof receiveDateValue === 'string') {
+                    receiveDateValue = receiveDateValue.includes('T')
+                        ? new Date(receiveDateValue)
+                        : new Date(receiveDateValue.replace(' ', 'T'));
+                }
                 this.stockTransferForm.patchValue({
                     stockTransferDate: dateValue,
                     fromLocationId: data.fromLocationId ?? '',
@@ -322,6 +347,8 @@ export class StockTransferFormComponent implements OnInit {
                     reason: data.reason ?? '',
                     remarks: data.remarks ?? ''
                 });
+                if (dispatchDateValue) this.dispatchDate = dispatchDateValue as Date;
+                if (receiveDateValue) this.receiveDate = receiveDateValue as Date;
                 // Patch lines (details) directly using createStockTransferDetailFormGroup
                 this.lines.clear();
                 (data.lines || []).forEach((row: any, idx: number) => {
@@ -349,7 +376,7 @@ export class StockTransferFormComponent implements OnInit {
         this.networkService.getLocation({
             sortBy: 'nameCode', sortOrder: 'asc'
         }).subscribe((res: any) => {
-            this.branchOptions = (res?.data?.data || []).map((item: any) => ({
+            this.toBranchOptions = this.fromBranchOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.nameCode,
                 value: item.id
             }));
@@ -434,7 +461,7 @@ export class StockTransferFormComponent implements OnInit {
         });
     }
 
-    onBranchDropdownTypeahead(event: any) {
+   onBranchDropdownTypeahead(event: any, type: 'from' | 'to') {
         const searchTerm = event?.filter ?? '';
         const endpoint = `${environment.baseUrls.api}${this.endpoints.branch}`;
         this.commonFunctionService.typeaheadDropdown(
@@ -444,10 +471,17 @@ export class StockTransferFormComponent implements OnInit {
             { sortBy: 'nameCode', sortOrder: 'asc' }
         ).subscribe((res: any) => {
             const arr = res?.data?.data || [];
-            this.branchOptions = arr.map((s: any) => ({
-                value: s.id,
-                label: s.nameCode,
-            }));
+            if (arr?.length && type === 'from') {
+                this.fromBranchOptions = arr.map((s: any) => ({
+                    value: s.id,
+                    label: s.nameCode,
+                }));
+            } else if (arr?.length && type === 'to') {
+                this.toBranchOptions = arr.map((s: any) => ({
+                    value: s.id,
+                    label: s.nameCode,
+                }));
+            }
         });
     }
 
@@ -749,7 +783,7 @@ export class StockTransferFormComponent implements OnInit {
             : this.itemService.addStockTransfer(payload);
         action$.subscribe({
             next: (res: any) => {
-                this.utilityService.showError(res?.message);
+                this.utilityService.showSuccess(res?.message);
                 this.router.navigate(['/master/item/stock-transfer']);
             },
             error: (err: any) => {
@@ -798,6 +832,7 @@ export class StockTransferFormComponent implements OnInit {
             return rest;
         });
         const payload: any = {
+            dispatchDate: this.formatDateToISO(this.dispatchDate ?? new Date()),
             lines: cleanedLines
         };
         const id = info?.initialValue?.id;
@@ -834,6 +869,7 @@ export class StockTransferFormComponent implements OnInit {
             return match ? { ...rest, receivedQty: match.receivedQty, serialNo: Array.isArray(match.serialNo) ? match.serialNo : [] } : rest;
         });
         const payload: any = {
+            receiveDate: this.formatDateToISO(this.receiveDate ?? new Date()),
             lines: cleanedLines
         };
         const id = info?.initialValue?.id;

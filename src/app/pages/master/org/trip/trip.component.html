@@ -824,7 +824,10 @@
                             Required (min 1)
                           </div>
                           <div class="text-orange-600 text-xs mt-1 leading-tight"
-                            *ngIf="equipmentOwnershipType === 'Dedicated' && row.get('quantity')?.value > 0
+                            *ngIf="equipmentOwnershipType === 'Dedicated'
+                                   && resourceAllocationForm.get('equipmentVendorId')?.value
+                                   && row.get('equipmentId')?.value
+                                   && row.get('quantity')?.value > 0
                                    && (getEquipmentSerialOptionsForRow(i).length === 0
                                        || row.get('quantity')?.value > getEquipmentSerialOptionsForRow(i).length)">
                             {{ getEquipmentSerialOptionsForRow(i).length === 0

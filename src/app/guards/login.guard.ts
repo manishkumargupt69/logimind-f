@@ -18,8 +18,17 @@ export class LoginGuard implements CanActivate {
     }
   }
 
+  private isLoggedInRecoveryAccess(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+    return route.routeConfig?.path === 'forgotpassword' &&
+      route.queryParamMap.get('allowLoggedInRecovery') === 'true' &&
+      state.url.startsWith('/auth/forgotpassword');
+  }
+
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
     if (this.isLoggedIn()) {
+      if (this.isLoggedInRecoveryAccess(route, state)) {
+        return true;
+      }
       // User is already logged in, redirect to dashboard
       this.router.navigate(['/dashboards']);
       return false;
