@@ -1447,7 +1447,8 @@ export class TripComponent implements OnInit, OnDestroy {
       this.equipments.push(this.fb.group({
         equipmentId: ['', Validators.required],
         equipmentCode: ['', Validators.required],
-        quantity: [1, [Validators.required, Validators.min(1)]],
+        // For Dedicated, avoid pre-filling quantity before vendor/equipment selection to prevent premature warnings.
+        quantity: [this.equipmentOwnershipType === 'Dedicated' ? null : 1, [Validators.required, Validators.min(1)]],
         askingPrice: [null],
         timeFrom: [null, Validators.required],
         timeTo: [null, Validators.required],
@@ -2625,8 +2626,8 @@ export class TripComponent implements OnInit, OnDestroy {
     const payload: any = {
       tripId: this.selectedTrip?.id,
       lastResponseDate: this.toISOString(formValue.lastResponseDate),
-      handlers: this.buildHandlersPayload() || [],
-      equipments: this.buildEquipmentsPayload() || [],
+      handlers: this.buildHandlersPayload() || {},
+      equipments: this.buildEquipmentsPayload() || {},
     };
     if (this.vehicleOwnershipType === 'Own') payload.tripSheetId = formValue.settlementId;
     if (this.vehicleOwnershipType === 'Dedicated') {
@@ -2675,11 +2676,55 @@ export class TripComponent implements OnInit, OnDestroy {
     return payload;
   }
 
+  cleanPayload<T>(input: T): T {
+    if (Array.isArray(input)) {
+        const cleanedArray = input
+            .map(item => this.cleanPayload(item))
+            .filter(item =>
+                item !== undefined &&
+                item !== null &&
+                !(Array.isArray(item) && item.length === 0) &&
+                !(typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length === 0)
+            );
+        return cleanedArray as unknown as T;
+    }
+
+    if (typeof input === 'object' && input !== null) {
+        const cleanedObject: any = {};
+
+        Object.keys(input).forEach((key) => {
+            const value = this.cleanPayload((input as any)[key]);
+
+            const isEmptyObject =
+                typeof value === 'object' &&
+                !Array.isArray(value) &&
+                value !== null &&
+                Object.keys(value).length === 0;
+
+            const isEmptyArray = Array.isArray(value) && value.length === 0;
+
+            if (
+                value !== undefined &&
+                value !== null &&
+                value !== '' &&
+                !isEmptyObject &&
+                !isEmptyArray
+            ) {
+                cleanedObject[key] = value;
+            }
+        });
+
+        return cleanedObject;
+    }
+
+    return input;
+}
+
   // ─── Submit ───────────────────────────────────────────────────────────────────
 
   submitResourceAllocation(): void {
     if (!this.validateResourceAllocation()) return;
-    const payload = this.prepareAllocationPayload();
+    const payload = this.cleanPayload(this.prepareAllocationPayload());
     if (!payload.tripId) { this.utilityService.showWarn('Please fill all mandatory fields.'); return; }
     this.orgService.allocateResources(payload).subscribe({
       next: () => {

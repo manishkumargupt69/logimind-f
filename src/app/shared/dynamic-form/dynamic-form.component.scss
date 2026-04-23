@@ -5,6 +5,7 @@
   z-index: 100;
   background: color-mix(in srgb, var(--topbar-bg) 92%, #ffffff 8%);
   border-top: 1px solid color-mix(in srgb, var(--topbar-bg) 78%, #ffffff 22%);
+  border-radius: var(--app-radius-lg);
   box-shadow: none;
   backdrop-filter: none;
   padding: 0.22rem 0.4rem 0.14rem;
@@ -100,7 +101,7 @@
 }
 
 :host ::ng-deep .tabular-field-container .p-dropdown .p-select-label {
-  overflow: visible !important;
+  overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
   display: block !important;
@@ -257,32 +258,29 @@
 
   // Fix the width issue for all p-dropdown components
   .p-dropdown .p-select-label {
-    width: auto !important;
-    min-width: 120px !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    position: relative !important;
-    top: 0 !important;
-    left: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   // Specific fix for tabular form dropdowns
   .tabular-field-container .p-dropdown .p-select-label {
-    width: auto !important;
-    min-width: 150px !important;
-    max-width: none !important;
-    position: relative !important;
-    top: 0 !important;
-    left: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   // Ensure dropdown container has proper width and positioning
   .p-dropdown {
-    width: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
     overflow: hidden !important;
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
   }
 
   .dynamic-form-control.p-dropdown,
@@ -316,20 +314,12 @@
     position: relative !important;
 
     .p-select-label {
-      width: auto !important;
-      min-width: 120px !important;
-      overflow: visible !important;
-      text-overflow: unset !important;
-      position: relative !important;
-      top: 0 !important;
-      left: 0 !important;
-      display: block !important;
-      line-height: normal !important;
-    }
-
-    .p-dropdown-panel {
-      position: absolute !important;
-      z-index: 1000 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
     }
   }
 
