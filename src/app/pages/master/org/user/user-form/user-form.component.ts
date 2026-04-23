@@ -113,7 +113,7 @@ export class UserFormComponent implements OnInit {
       driverId: [null],
       customerId: [null],
       name: ['', Validators.required],
-      countryCode: [null],
+      countryId: [null],
       mobile: [''],
       email: ['', [Validators.required, Validators.email, Validators.pattern(/^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/)]],
       userId: ['', Validators.required],
@@ -221,6 +221,7 @@ export class UserFormComponent implements OnInit {
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         department: { select: { nameCode: true } },
+        country: true,
         employee: { select: { id: true, nameCode: true, fullName: true } },
         vendor: { select: { id: true, nameCode: true } },
         driver: { select: { id: true, nameCode: true, name: true } },
@@ -282,7 +283,7 @@ export class UserFormComponent implements OnInit {
       driverId: data?.driverId || data?.driver?.id || null,
       customerId: data?.customerId || data?.customer?.id || data?.userCustomer?.[0]?.customerId || null,
       name: data?.name || '',
-      countryCode: data?.countryCode || null,
+      countryId: data?.countryId || null,
       mobile: data?.mobile || data?.phoneNumber || '',
       email: data?.email || '',
       userId: data?.userId || '',
@@ -446,7 +447,7 @@ export class UserFormComponent implements OnInit {
   private clearAutofillFields(): void {
     this.userForm.patchValue({
       name: '',
-      countryCode: null,
+      countryId: null,
       mobile: '',
       email: '',
       dob: null,
@@ -509,7 +510,7 @@ export class UserFormComponent implements OnInit {
       this.ensureOption(this.vendorOptions, vendor?.id || id, vendor?.nameCode || vendor?.name);
       this.autofillBasicDetails({
         name: vendor?.name || vendor?.nameCode || '',
-        countryCode: vendor?.countryCode || null,
+        countryId: vendor?.countryId || null,
         mobile: vendor?.mobile || '',
         email: vendor?.email || '',
         stateId: vendor?.stateId || null,
@@ -530,7 +531,7 @@ export class UserFormComponent implements OnInit {
       const fullName = [employee?.firstName, employee?.middleName, employee?.lastName].filter(Boolean).join(' ').trim();
       this.autofillBasicDetails({
         name: fullName || employee?.fullName || employee?.nameCode || '',
-        countryCode: employee?.countryCode || null,
+        countryId: employee?.countryId || null,
         mobile: employee?.phoneNumber || employee?.mobile || '',
         email: employee?.email || '',
         dob: employee?.dob || null,
@@ -548,7 +549,7 @@ export class UserFormComponent implements OnInit {
       this.ensureOption(this.driverOptions, driver?.id || id, driver?.nameCode || driver?.name);
       this.autofillBasicDetails({
         name: driver?.name || driver?.nameCode || '',
-        countryCode: driver?.countryCode || null,
+        countryId: driver?.countryId || null,
         mobile: driver?.mobile || '',
         dob: driver?.dateOfBirth || null
       }, preserveExisting);
@@ -567,7 +568,7 @@ export class UserFormComponent implements OnInit {
       this.ensureOption(this.customerOptions, customer?.id || id, customer?.nameCode || customer?.name);
       this.autofillBasicDetails({
         name: customer?.name || customer?.nameCode || '',
-        countryCode: customer?.countryCode || null,
+        countryId: customer?.countryId || null,
         mobile: customer?.mobile || '',
         email: customer?.email || '',
         stateId: customer?.stateId || null,
@@ -581,9 +582,9 @@ export class UserFormComponent implements OnInit {
     const currentValue = this.userForm.getRawValue();
     const patchValue: any = {
       name: preserveExisting && currentValue?.name ? currentValue.name : (value?.name || ''),
-      countryCode: preserveExisting && currentValue?.countryCode
-        ? currentValue.countryCode
-        : (value?.countryCode || currentValue?.countryCode || null),
+      countryId: preserveExisting && currentValue?.countryId
+        ? currentValue.countryId
+        : (value?.countryId || currentValue?.countryId || null),
       mobile: preserveExisting && currentValue?.mobile ? currentValue.mobile : (value?.mobile || ''),
       email: preserveExisting ? (currentValue?.email || '') : (value?.email || ''),
       dob: preserveExisting && currentValue?.dob ? currentValue.dob : this.toDateValue(value?.dob),
@@ -891,7 +892,7 @@ export class UserFormComponent implements OnInit {
     const payload: any = {
       userType: raw.userType,
       name: raw.name?.trim(),
-      countryCode: raw.countryCode,
+      countryId: raw.countryId,
       mobile: raw.mobile,
       email: raw.email?.trim(),
       userId: raw.userId?.trim(),

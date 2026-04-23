@@ -29,7 +29,7 @@
     <ng-template #fieldTemplate let-field>
       <div *ngIf="!field.hidden || !(!isAddMode && field.config?.type === 'password' && field.config?.hideInEditMode)"
         [ngClass]="getResponsiveColClass(field)">
-        <label *ngIf="field.label && !isTabularField(field)" [for]="field.name"
+        <label *ngIf="field.label && !isTabularField(field) && field.config?.type !== 'mobile'" [for]="field.name"
           class="block text-gray-700 font-medium mb-2">
           {{ field.label ? (field.label | uiLabel) : field.label }} <span *ngIf="isRequired(field)">*</span>
         </label>
@@ -63,6 +63,9 @@
           <ng-container *ngSwitchCase="'email'" [ngTemplateOutlet]="emailField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
+          <ng-container *ngSwitchCase="'mobile'" [ngTemplateOutlet]="mobileField"
+            [ngTemplateOutletContext]="{ $implicit: field }">
+          </ng-container>
           <ng-container *ngSwitchCase="'password'" [ngTemplateOutlet]="passwordField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
@@ -74,7 +77,7 @@
           </ng-container>
         </ng-container>
 
-        <div *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched" class="text-red-500 text-sm mt-1">
+        <div *ngIf="field.config?.type !== 'mobile' && form.get(field.name)?.invalid && form.get(field.name)?.touched" class="text-red-500 text-sm mt-1">
           <span *ngIf="field.name === 'routeKm'">{{ getFieldErrorMessage(field, '') }}</span>
           <span *ngIf="field.name !== 'routeKm'">{{ getFormControl(field.name) | formError: field }}</span>
         </div>
@@ -195,6 +198,21 @@
         [disabled]="viewOnly || field.config?.editable === false"
         [readonly]="viewOnly || field.config?.editable === false"
         [ngClass]="getResponsiveColClass(field) + ' w-full '" />
+    </ng-template>
+
+    <ng-template #mobileField let-field>
+      <app-mobile-country-input
+        [formGroup]="form"
+        [mobileControlName]="field.name"
+        [countryControlName]="getMobileCountryPartnerFieldName(field)"
+        [labelKey]="field.label"
+        [labelFallback]="getMobileFieldLabelFallback(field)"
+        [countryPlaceholderKey]="field.countryPlaceholderKey || field.config?.countryPlaceholderKey"
+        [countryPlaceholderFallback]="getMobileCountryPlaceholderFallback(field)"
+        [mobilePlaceholderKey]="field.mobilePlaceholderKey || field.config?.mobilePlaceholderKey || field.placeholder"
+        [mobilePlaceholderFallback]="getMobileNumberPlaceholderFallback(field)"
+        [required]="isRequired(field)">
+      </app-mobile-country-input>
     </ng-template>
 
     <ng-template #passwordField let-field>
