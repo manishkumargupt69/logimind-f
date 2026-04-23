@@ -141,16 +141,22 @@ export class Login implements OnInit, OnDestroy {
     return !!this.resetPassword1 && !!this.resetPassword2 && this.resetPassword1 !== this.resetPassword2;
   }
 
+  get isLoggedInResetFlow() {
+    return this.router.url.includes('/auth/reset-password') ||
+      this.router.url.includes('/auth/reset-mpin');
+  }
+
+  get showResetForgotLink() {
+    return this.isLoggedInResetFlow &&
+      (this.resetType === 'password' || (this.resetType === 'mpin' && this.hasMpin));
+  }
+
   get resetBackLink() {
-    return (this.router.url.includes('/auth/reset-password') ||
-      this.router.url.includes('/auth/reset-mpin'))
-      ? '/dashboards'
-      : '/auth/login';
+    return this.isLoggedInResetFlow ? '/dashboards' : '/auth/login';
   }
 
   get resetBackText() {
-    return (this.router.url.includes('/auth/reset-password') ||
-      this.router.url.includes('/auth/reset-mpin'))
+    return this.isLoggedInResetFlow
       ? this.uiLabel.transform('dialogs.backToDashboard', 'Back to Dashboard')
       : this.uiLabel.transform('dialogs.goToLogin', 'Back to Login');
   }
@@ -188,6 +194,19 @@ export class Login implements OnInit, OnDestroy {
     this.authView = 'forgot';
     this.forgotType = type;
     this.resetForms();
+  }
+
+  openForgotViewFromReset() {
+    this.router.navigate(['/auth/forgotpassword'], {
+      queryParams: {
+        allowLoggedInRecovery: 'true',
+        source: this.resetType,
+      },
+      state: {
+        allowLoggedInRecovery: true,
+        source: this.resetType,
+      }
+    });
   }
 
   backToLogin() {
@@ -503,9 +522,8 @@ export class Login implements OnInit, OnDestroy {
 
   private syncViewFromRoute() {
     if (this.router.url.includes('/auth/forgotpassword')) {
-      const nav = history.state;
       this.authView = 'forgot';
-      this.forgotType = nav?.source === 'mpin' ? 'mpin' : 'password';
+      this.forgotType = this.getRouteSource();
       return;
     }
 
@@ -513,9 +531,15 @@ export class Login implements OnInit, OnDestroy {
       this.router.url.includes('/auth/reset-password')) {
       const nav = history.state;
       this.authView = 'reset';
-      this.resetType = nav?.source === 'mpin' ? 'mpin' : 'password';
-      this.hasMpin = nav?.hasMpin ?? false;
+      this.resetType = this.getRouteSource();
+      this.hasMpin = nav?.hasMpin ?? this.authService.getLoginInfo()?.userData?.hasMpin ?? false;
     }
+  }
+
+  private getRouteSource(): 'password' | 'mpin' {
+    const nav = history.state;
+    const querySource = this.router.parseUrl(this.router.url).queryParams['source'];
+    return nav?.source === 'mpin' || querySource === 'mpin' ? 'mpin' : 'password';
   }
 
   onResetSubmit() {
