@@ -4,10 +4,26 @@
     <div class="form-field col-span-3">
       <label for="stockTransferDate" class="form-label">{{ 'label.stockTransferDate' | uiLabel: 'Stock Transfer Date' }} <span style="color: black">*</span></label>
       <p-datepicker id="stockTransferDate" appendTo="body" formControlName="stockTransferDate" dateFormat="dd-M-yy"
-        [placeholder]="'placeholder.selectDate' | uiLabel: 'Select Date'" class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly || isDispatch"
-        [showOnFocus]="!isReadOnly || !isDispatch" [readonlyInput]="isReadOnly || isDispatch" [style]="{
+        [placeholder]="'placeholder.selectDate' | uiLabel: 'Select Date'" class="w-full"
+        [showOnFocus]="!headerReadOnly" [readonlyInput]="headerReadOnly" [showIcon]="!headerReadOnly" [disabled]="headerReadOnly" [style]="{
                             'width': '100%'
                             }">
+      </p-datepicker>
+    </div>
+
+    <div *ngIf="isDispatch" class="form-field col-span-3">
+      <label for="dispatchDate" class="form-label">{{ 'label.dispatchDate' | uiLabel: 'Dispatch Date' }}</label>
+      <p-datepicker id="dispatchDate" appendTo="body" [(ngModel)]="dispatchDate" [ngModelOptions]="{standalone: true}"
+        dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="false"
+        [showOnFocus]="false" [style]="{ 'width': '100%' }">
+      </p-datepicker>
+    </div>
+
+    <div *ngIf="isReceive" class="form-field col-span-3">
+      <label for="receiveDate" class="form-label">{{ 'label.receiveDate' | uiLabel: 'Receive Date' }}</label>
+      <p-datepicker id="receiveDate" appendTo="body" [(ngModel)]="receiveDate" [ngModelOptions]="{standalone: true}"
+        dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="false"
+        [showOnFocus]="false" [style]="{ 'width': '100%' }">
       </p-datepicker>
     </div>
 
@@ -15,52 +31,52 @@
       <label for="fromLocationId" class="form-label">{{ 'label.fromLocation' | uiLabel: 'From Location' }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="fromLocationId" [options]="fromBranchOptions" optionLabel="label" optionValue="value"
         [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select From Location'" class="form-dropdown col-span-3"
-        [readonly]="isReadOnly || isDispatch || isReceive" (onFilter)=" onBranchDropdownTypeahead($event,'from')" filter="true"
-        [showClear]="true"></p-dropdown>
+        [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)=" onBranchDropdownTypeahead($event,'from')" filter="true"
+        [showClear]="!headerReadOnly"></p-dropdown>
     </div>
 
     <div class="col-span-3 form-field">
       <label for="fromStoreId" class="form-label">{{ 'label.fromStore' | uiLabel: 'From Store' }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="fromStoreId" [options]="fromStoreOptions" optionLabel="label" optionValue="value"
-        [placeholder]="'placeholder.selectFromStore' | uiLabel: 'Select from store'" [showClear]="true" (onFilter)="onFromStoreDropdownTypeahead($event)"
-        filter="true" [readonly]="isReadOnly || isDispatch || isReceive" class=" form-dropdown col-span-3"></p-dropdown>
+        [placeholder]="'placeholder.selectFromStore' | uiLabel: 'Select from store'" [showClear]="!headerReadOnly" (onFilter)="onFromStoreDropdownTypeahead($event)"
+        filter="true" [readonly]="headerReadOnly" [disabled]="headerReadOnly" class=" form-dropdown col-span-3"></p-dropdown>
 
     </div>
 
     <div class="form-field col-span-3">
       <label for="toLocationId" class="form-label">{{ 'label.toLocation' | uiLabel: 'To Location' }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="toLocationId" [options]="toBranchOptions" optionLabel="label" optionValue="value"
-        [readonly]="isReadOnly || isDispatch || isReceive" [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select To Location'"
+        [readonly]="headerReadOnly" [disabled]="headerReadOnly" [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select To Location'"
         class="form-dropdown col-span-3" (onFilter)="onBranchDropdownTypeahead($event,'to')" filter="true"
-        [showClear]="true"></p-dropdown>
+        [showClear]="!headerReadOnly"></p-dropdown>
     </div>
 
     <div class="col-span-3 form-field">
       <label for="toStoreId" class="form-label">{{ 'label.toStore' | uiLabel: 'To Store' }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
-        [placeholder]="'placeholder.selectToStore' | uiLabel: 'Select to store'" [showClear]="true" class="form-dropdown col-span-3"
-        [readonly]="isReadOnly || isDispatch || isReceive" (onFilter)="onToStoreDropdownTypeahead($event)"
+        [placeholder]="'placeholder.selectToStore' | uiLabel: 'Select to store'" [showClear]="!headerReadOnly" class="form-dropdown col-span-3"
+        [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)="onToStoreDropdownTypeahead($event)"
         filter="true"></p-dropdown>
     </div>
 
     <div class="form-field col-span-3">
       <label for="itemGroupId" class="form-label">{{ 'label.itemGroup' | uiLabel: 'Item Group' }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
-        [readonly]="isReadOnly || isDispatch || isReceive" optionLabel="label" optionValue="value"
+        [readonly]="headerReadOnly" [disabled]="headerReadOnly" optionLabel="label" optionValue="value"
         [placeholder]="'placeholder.selectItemGroup' | uiLabel: 'Select Item Group'" class="form-dropdown col-span-3"
-        (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!headerReadOnly"></p-dropdown>
     </div>
 
     <div class="form-field col-span-3">
       <label for="reason" class="form-label">{{ 'label.reason' | uiLabel: 'Reason' }}</label>
       <input id="reason" pInputTextarea formControlName="reason" rows="3" cols="30" [placeholder]="'placeholder.enterReason' | uiLabel: 'Enter Reason'"
-        pInputText [readonly]="isReadOnly || isDispatch || isReceive" class="w-full" />
+        pInputText [readonly]="headerReadOnly" class="w-full" />
     </div>
 
     <div class="form-field col-span-3">
       <label for="remarks" class="form-label">{{ 'label.remarks' | uiLabel: 'Remarks' }}</label>
       <input id="remarks" pInputTextarea formControlName="remarks" rows="3" cols="30" [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'"
-        pInputText [readonly]="isReadOnly || isDispatch || isReceive" class="w-full" />
+        pInputText [readonly]="headerReadOnly" class="w-full" />
     </div>
   </div>
 

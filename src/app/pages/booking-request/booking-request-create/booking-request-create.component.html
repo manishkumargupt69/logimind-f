@@ -686,7 +686,7 @@
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.add' | uiLabel: 'Add'" icon="pi pi-check"
                         class="p-button-success" (click)="saveArticle()"></button>
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
-                        class="p-button-outlined p-button-secondary" (click)="cancelArticleEdit()"></button>
+                        class="p-button-danger" (click)="cancelArticleEdit()"></button>
                     </div>
                   </div>
                 </form>
@@ -738,7 +738,7 @@
               <div class="charges-header">
                 <h4>{{ 'label.shipmentDetails' | uiLabel: 'Shipment Details' }}</h4>
                 <button pButton *ngIf="!isReadOnly" type="button" [label]="'buttons.addShipment' | uiLabel: 'Add Shipment'" icon="pi pi-plus"
-                  class="p-button-outlined p-button-success" (click)="addShipmentDetail()"></button>
+                  class="p-button-success" (click)="addShipmentDetail()"></button>
               </div>
 
               <!-- Shipment Form for Adding/Editing -->
@@ -872,7 +872,7 @@
                       <button pButton *ngIf="!isReadOnly" type="button" [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-check"
                         class="p-button-success" (click)="saveShipmentDetail()"></button>
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
-                        class="p-button-outlined p-button-secondary" (click)="cancelShipmentEdit()"></button>
+                        class="p-button-danger" (click)="cancelShipmentEdit()"></button>
                     </div>
                   </div>
                 </form>
@@ -933,7 +933,7 @@
               <div class="charges-header">
                 <h4>{{ 'label.chargeDetails' | uiLabel: 'Charge Details' }}</h4>
                 <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.addCharge' | uiLabel: 'Add Charge'" icon="pi pi-plus"
-                  class="p-button-outlined p-button-success" (click)="addCharge()"></button>
+                  class="p-button-success" (click)="addCharge()"></button>
               </div>
 
 
@@ -1023,7 +1023,7 @@
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-check"
                         class="p-button-success" (click)="saveCharge()"></button>
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
-                        class="p-button-outlined p-button-secondary" (click)="cancelChargeEdit()"></button>
+                        class="p-button-danger" (click)="cancelChargeEdit()"></button>
                     </div>
                   </div>
                 </form>
@@ -1101,7 +1101,7 @@
               <div class="charges-header">
                 <h4>{{ 'label.specialHandlingInstructions' | uiLabel: 'Special Handling Instructions' }}</h4>
                 <button pButton type="button" [label]="'buttons.addInstruction' | uiLabel: 'Add Instruction'" *ngIf="!isReadOnly" icon="pi pi-plus"
-                  class="p-button-outlined p-button-success" (click)="addInstruction()"></button>
+                  class="p-button-success" (click)="addInstruction()"></button>
               </div>
 
               <!-- Instructions Form for Adding/Editing -->
@@ -1144,7 +1144,7 @@
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-check"
                         class="p-button-success" (click)="saveInstruction()"></button>
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
-                        class="p-button-outlined p-button-secondary" (click)="cancelInstructionEdit()"></button>
+                        class="p-button-danger" (click)="cancelInstructionEdit()"></button>
                     </div>
                   </div>
                 </form>
@@ -1188,7 +1188,7 @@
               <div class="invoice-header">
                 <h4>{{ 'label.invoiceDetails' | uiLabel: 'Invoice Details' }}</h4>
                 <button pButton type="button" [label]="'buttons.addInvoice' | uiLabel: 'Add Invoice'" *ngIf="!isReadOnly" icon="pi pi-plus"
-                  class="p-button-outlined p-button-success" (click)="addInvoice()"></button>
+                  class="p-button-success" (click)="addInvoice()"></button>
               </div>
 
               <!-- Invoice Form for Adding/Editing -->
@@ -1246,7 +1246,7 @@
                       <button pButton type="button" [label]="'buttons.save' | uiLabel: 'Save'" *ngIf="!isReadOnly" icon="pi pi-check"
                         class="p-button-success" (click)="saveInvoice()"></button>
                       <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
-                        class="p-button-outlined p-button-secondary" (click)="cancelInvoiceEdit()"></button>
+                        class="p-button-danger" (click)="cancelInvoiceEdit()"></button>
                     </div>
                   </div>
                 </form>
