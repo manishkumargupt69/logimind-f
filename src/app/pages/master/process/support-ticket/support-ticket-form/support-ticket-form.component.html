@@ -175,6 +175,14 @@
           [readonly]="isReadOnly" placeholder="Enter type summary" />
       </div>
 
+      <!-- Reported By -->
+      <div class="form-field col-span-3">
+        <label for="reportedById" class="form-label">Reported By <span style="color: black">*</span></label>
+        <p-dropdown formControlName="reportedById" [options]="userOptions" [readonly]="isReadOnly"
+          optionLabel="label" optionValue="value" placeholder="Select Reported By" class="form-dropdown col-span-3"
+          (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+      </div>
+
       <div class="form-field col-span-12">
         <label for="typeDetails" class="form-label">Details <span class="text-black-500">*</span></label>
         <p-editor formControlName="typeDetails" [readonly]="isReadOnly" [style]="{ height: '250px' }"></p-editor>
