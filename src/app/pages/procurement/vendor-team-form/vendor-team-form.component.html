@@ -102,18 +102,13 @@
       </div>
 
       <!-- Mobile -->
-      <div class="form-field col-span-3">
-        <label for="mobile" class="form-label">{{ 'label.mobile' | uiLabel: 'Mobile' }} <span style="color: red">*</span></label>
-        <input pInputText id="mobile" formControlName="mobile" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterMobile' | uiLabel: 'Enter mobile number'" class="form-input" maxlength="10" />
-        <small *ngIf="editForm.get('mobile')?.hasError('pattern') && editForm.get('mobile')?.touched" 
-          class="p-error">
-          {{ 'errorMessages.mobileInvalidFormat' | uiLabel: 'Mobile number must be 10 digits' }}
-        </small>
-        <small *ngIf="editForm.get('mobile')?.hasError('required') && editForm.get('mobile')?.touched"
-          class="p-error">
-          {{ 'errorMessages.mobileRequired' | uiLabel: 'Mobile number is required' }}
-        </small>
+      <div class="col-span-3">
+        <app-mobile-country-input
+          [formGroup]="editForm"
+          [mobileControlName]="'mobile'"
+          [countryControlName]="'countryId'"
+          [required]="true">
+        </app-mobile-country-input>
       </div>
 
       <!-- Email -->
