@@ -128,13 +128,6 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     let payload:any = { sortBy: 'roleName', sortOrder: 'asc', filters:  {
       }, include: { company: { select: { name: true } } } };
 
-    if(this.selectedRoleId){
-        payload.filters.id= this.selectedRoleId;
-    } else{
-        payload.filters.clientId= 1000;
-        payload.filters.roleName = "Client Admin";
-    }
-
 
     this.orgService.getRole(payload).subscribe((res: any) => {
       this.roleOptions = (res?.data?.data || []).map((r: any) => ({
