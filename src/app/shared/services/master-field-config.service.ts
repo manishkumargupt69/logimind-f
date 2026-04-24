@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
-import { UiLabelPipe } from '../pipe/ui-label.pipe';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
@@ -1612,7 +1611,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'mobile',
                 editable: true,
-                countryControlName: 'countryId',
+                // countryControlName: 'countryId',
                 validations: {
                   required: true
                 },
@@ -5820,21 +5819,15 @@ export class MasterFieldConfigService {
               name: 'contactPhone',
               label: 'label.phone',
               colClass: 'col-span-3',
-              type: 'text',
               config: {
-                type: 'text',
+                type: 'mobile',
+                countryControlName: 'countryId',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Phone number is required',
-                  pattern: 'Phone number must start with 6, 7, 8, or 9',
-                  minlength: 'Phone number must be exactly 10 digits',
-                  maxlength: 'Phone number must be exactly 10 digits'
+                  required: 'Phone number is required'
                 }
               },
               specialCase: 'numbers-only',
@@ -6882,17 +6875,22 @@ export class MasterFieldConfigService {
                     {
                       name: 'phone',
                       label: 'label.phone',
-                      type: 'mobile',
+                      type: 'text',
                       unique: true,
                       config: {
-                        type: 'mobile',
+                        type: 'text',
                         editable: true,
-                        countryControlName: 'countryId',
                         validations: {
-                          required: true
+                          required: true,
+                          minlength: 10,
+                          maxlength: 10,
+                          pattern: '^[6-9]\\d{9}$'
                         },
                         errorMessages: {
-                          required: 'Phone number is required'
+                          required: 'Phone number is required',
+                          minlength: 'Phone number must be exactly 10 digits',
+                          maxlength: 'Phone number must be exactly 10 digits',
+                          pattern: 'Phone number must start with 6, 7, 8, or 9'
                         }
                       },
                       specialCase: 'numbers-only',
@@ -8820,15 +8818,20 @@ export class MasterFieldConfigService {
                     {
                       name: 'mobile',
                       label: 'label.mobile',
-                      type: 'mobile',
-                      countryControlName: 'countryId',
+                      type: 'text',
                       validations: {
-                        required: true
+                        required: true,
+                        minlength: 10,
+                        maxlength: 10,
+                        pattern: '^[6-9]\\d{9}$'
                       },
                       errorMessages: {
-                        required: 'Mobile number is required'
+                        required: 'Mobile number is required',
+                        minlength: 'Phone number must be exactly 10 digits',
+                        maxlength: 'Phone number must be exactly 10 digits',
+                        pattern: 'Phone number must start with 6, 7, 8, or 9'
                       },
-                      placeholder: 'e.g. 9988776655'
+                      placeholder: 'eg-9988776655'
                     },
                     {
                       name: 'stateId',
@@ -9758,9 +9761,40 @@ export class MasterFieldConfigService {
               transformType: 'firstLetterUpper',
             },
             {
+              name: 'customerId',
+              label: 'label.customer',
+              colClass: 'col-span-3',
+              linkKey: 'customer',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Customer selection is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  page: 1, limit: 500,
+                  include: { category: { select: { codeValue: true } } }
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Customer '
+            },
+            {
               name: 'customerCategory',
               label: 'label.customerCategory',
               colClass: 'col-span-3',
+              linkedTo: 'customer',
+              linkedField: 'category.codeValue',
               config: {
                 type: 'select',
                 editable: true,
@@ -9771,60 +9805,10 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
-            },
-            {
-              name: 'customerCode',
-              label: 'label.customerCode',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Customer code selection is required'
-                }
-              },
-              linkKey: 'customer',
-              options: {
-                type: 'dynamic',
-                endpoint: 'customer/search-customer',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc',
-                  page: 1, limit: 500
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Customer Code '
-            },
-            {
-              name: 'customerId',
-              label: 'label.customerName',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: false,
-                validations: {
-                  required: true,
-                  pattern: '^.{2,50}$'
-                },
-                errorMessages: {
-                  required: 'Customer is required',
-                  pattern: 'Customer must be between 2 and 50 characters'
-                }
-              },
-              transformType: 'firstLetterUpper',
-              linkedTo: 'customer',     // Reference the linkKey from itemGroupId field
-              linkedField: 'id', // The field from selected object to fill this field
-              hidden: true,
-              placeholder: 'Auto-filled from item group',
             },
             {
               name: 'customerAccountLedger',
@@ -9924,7 +9908,8 @@ export class MasterFieldConfigService {
               label: 'label.phone',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
+                countryControlName: 'countryId',
                 editable: true,
                 validations: {
                   required: true,
@@ -10654,7 +10639,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'mobile',
                 editable: true,
-                countryControlName: 'permCountryIds',
+                countryControlName: 'permCountryId',
                 validations: {
                   required: true
                 },
@@ -13768,7 +13753,30 @@ export class MasterFieldConfigService {
               },
               transformType: 'firstLetterUpper',
               placeholder: 'Enter Prefix'
-            }
+            },
+            {
+              name: 'accountStatementId',
+              label: 'label.statement',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Statement is required'
+                }
+              },
+              placeholder: 'Select Statement',
+              options: {
+                type: 'dynamic',
+                payload: { filters: { codeType: 'Statement' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
           ]
         }
       ]
@@ -14025,11 +14033,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Tally account name is required',
-                  pattern: 'Tally account name cannot contain numbers or special characters'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -14045,11 +14051,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Account name is required',
-                  pattern: 'Account name cannot contain numbers or special characters'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -14064,17 +14068,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger name is required',
-                  pattern: 'Account ledger name can only contain letters, spaces, and hyphens'
                 }
               },
               transformType: 'firstLetterUpper',
-              placeholder: 'Enter Account Ledger Name',
-              specialCase: '-'
-
+              placeholder: 'Enter Account Ledger Name'
             },
             {
               name: 'accountLedgerGroup1Id',
@@ -14187,16 +14187,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s-]+$'
-                },
+                 },
                 errorMessages: {
                   required: 'Account ledger is required',
-                  pattern: 'Account ledger must be an alphabetic value'
-                }
+                 }
               },
               placeholder: 'Enter Account Ledger',
-              specialCase: '-'
-            }
+             }
           ]
         }
       ]
@@ -15965,19 +15962,13 @@ export class MasterFieldConfigService {
               label: 'label.phone',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Mobile number is required',
-                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                  minlength: 'Mobile number must be exactly 10 digits',
-                  maxlength: 'Mobile number must be exactly 10 digits'
+                  required: 'Mobile number is required'
                 }
               },
               placeholder: 'e.g. 9876543210',
