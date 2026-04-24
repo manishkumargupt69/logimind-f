@@ -9741,34 +9741,6 @@ export class MasterFieldConfigService {
           group: 'group.basicInformation',
           fields: [
             {
-              name: 'customerId',
-              label: 'label.customer',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Customer selection is required'
-                }
-              },
-              linkKey: 'customer',
-              options: {
-                type: 'dynamic',
-                endpoint: 'customer/search-customer',
-                payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc',
-                  page: 1, limit: 500
-                },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Customer '
-            },
-            {
               name: 'name',
               label: 'label.name',
               colClass: 'col-span-3',
@@ -9789,9 +9761,40 @@ export class MasterFieldConfigService {
               transformType: 'firstLetterUpper',
             },
             {
+              name: 'customerId',
+              label: 'label.customer',
+              colClass: 'col-span-3',
+              linkKey: 'customer',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Customer selection is required'
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'customer/search-customer',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  page: 1, limit: 500,
+                  include: { category: { select: { codeValue: true } } }
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Customer '
+            },
+            {
               name: 'customerCategory',
               label: 'label.customerCategory',
               colClass: 'col-span-3',
+              linkedTo: 'customer',
+              linkedField: 'category.codeValue',
               config: {
                 type: 'select',
                 editable: true,
@@ -9802,7 +9805,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'codeValue'
               },
@@ -13750,7 +13753,30 @@ export class MasterFieldConfigService {
               },
               transformType: 'firstLetterUpper',
               placeholder: 'Enter Prefix'
-            }
+            },
+            {
+              name: 'accountStatementId',
+              label: 'label.statement',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Statement is required'
+                }
+              },
+              placeholder: 'Select Statement',
+              options: {
+                type: 'dynamic',
+                payload: { filters: { codeType: 'Statement' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
           ]
         }
       ]
@@ -14007,11 +14033,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Tally account name is required',
-                  pattern: 'Tally account name cannot contain numbers or special characters'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -14027,11 +14051,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Account name is required',
-                  pattern: 'Account name cannot contain numbers or special characters'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -14046,17 +14068,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s-]+$'
                 },
                 errorMessages: {
                   required: 'Account ledger name is required',
-                  pattern: 'Account ledger name can only contain letters, spaces, and hyphens'
                 }
               },
               transformType: 'firstLetterUpper',
-              placeholder: 'Enter Account Ledger Name',
-              specialCase: '-'
-
+              placeholder: 'Enter Account Ledger Name'
             },
             {
               name: 'accountLedgerGroup1Id',
@@ -14169,16 +14187,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s-]+$'
-                },
+                 },
                 errorMessages: {
                   required: 'Account ledger is required',
-                  pattern: 'Account ledger must be an alphabetic value'
-                }
+                 }
               },
               placeholder: 'Enter Account Ledger',
-              specialCase: '-'
-            }
+             }
           ]
         }
       ]
