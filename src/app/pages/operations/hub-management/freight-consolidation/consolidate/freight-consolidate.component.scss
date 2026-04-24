@@ -1,4 +1,4 @@
-@import '../../hub-receipt/hub-receipt.component.scss';
+@use '../../hub-receipt/hub-receipt.component.scss' as *;
 
 .subnav {
   display: flex;
@@ -29,4 +29,3 @@
   justify-content: flex-end;
   gap: 0.4rem;
 }
-
