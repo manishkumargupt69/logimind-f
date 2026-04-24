@@ -24,6 +24,14 @@ const HTTP_STATUS = Object.freeze({
 export class AuthInterceptor implements HttpInterceptor {
   constructor(private utilityService: UtilityService, private auth: AuthService, private loader: LoaderService) { }
 
+  private getSystemTimeZone(): string {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    } catch {
+      return 'UTC';
+    }
+  }
+
   private handleHttpStatusMessage(status: number, message: string): void {
     switch (status) {
       case HTTP_STATUS.OK:
@@ -60,6 +68,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const branch = localStorage?.getItem('selectBranchId') || '';
     const role = JSON.parse(localStorage?.getItem('selectedRole')!!);
     const roleId = role?.roleId || '';
+    const timezone = this.getSystemTimeZone();
 
     const incomingHeaders: any = {};
     req.headers.keys().forEach(key => {
@@ -76,7 +85,8 @@ export class AuthInterceptor implements HttpInterceptor {
       ...(year && { 'Year': year }),
       ...(language && { 'Language': language }),
       ...(branch && { 'Branch': branch }),
-      ...(roleId && { 'Role': roleId })
+      ...(roleId && { 'Role': roleId }),
+      ...(timezone && { 'Timezone': timezone })
     };
 
     const clonedRequest = req.clone({
