@@ -653,6 +653,9 @@ export const HUB_INVENTORY_ENDPOINTS = {
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage'
 };
+export const HUB_FREIGHT_CONSOLIDATE_ENDPOINTS = {
+    BRANCH_GCS: 'hubFreightConsolidate/branch-gcs'
+};
 export const PO_ENDPOINTS = {
     GET_ALL: 'po/search-po',
     ADD: 'po/add-po',
