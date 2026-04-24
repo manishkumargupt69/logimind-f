@@ -206,6 +206,50 @@ body {
   flex-shrink: 0;
 }
 
+/* Improve contrast for PrimeNG text buttons (commonly used for Cancel actions in dialogs). */
+.p-dialog .p-dialog-footer .p-button.p-button-text,
+.p-confirm-dialog .p-dialog-footer .p-button.p-button-text,
+.p-dynamic-dialog .p-dialog-footer .p-button.p-button-text {
+  background: #dc2626 !important; /* red */
+  border: 1px solid #b91c1c !important;
+  color: #ffffff !important;
+}
+
+.p-dialog .p-dialog-footer .p-button.p-button-text:enabled:hover,
+.p-confirm-dialog .p-dialog-footer .p-button.p-button-text:enabled:hover,
+.p-dynamic-dialog .p-dialog-footer .p-button.p-button-text:enabled:hover,
+.p-dialog .p-dialog-footer .p-button.p-button-text:focus,
+.p-confirm-dialog .p-dialog-footer .p-button.p-button-text:focus,
+.p-dynamic-dialog .p-dialog-footer .p-button.p-button-text:focus {
+  background: #b91c1c !important; /* darker red */
+  border-color: #991b1b !important;
+  color: #ffffff !important;
+}
+
+.p-dialog .p-dialog-footer .p-button.p-button-text .p-button-icon,
+.p-confirm-dialog .p-dialog-footer .p-button.p-button-text .p-button-icon,
+.p-dynamic-dialog .p-dialog-footer .p-button.p-button-text .p-button-icon {
+  color: inherit !important;
+}
+
+/* Fix low-contrast secondary buttons (light background + white text) globally. */
+.p-button.p-button-secondary:not(.p-button-text):not(.p-button-outlined) {
+  background: #6b7280 !important;
+  border-color: #4b5563 !important;
+  color: #ffffff !important;
+}
+
+.p-button.p-button-secondary:not(.p-button-text):not(.p-button-outlined):enabled:hover,
+.p-button.p-button-secondary:not(.p-button-text):not(.p-button-outlined):focus {
+  background: #4b5563 !important;
+  border-color: #374151 !important;
+  color: #ffffff !important;
+}
+
+.p-button.p-button-secondary:not(.p-button-text):not(.p-button-outlined) .p-button-icon {
+  color: inherit !important;
+}
+
 .tabular-table-container,
 .table-responsive-shell {
   overflow-x: auto;

@@ -982,6 +982,7 @@ export const HUB_RECEIPT_ENDPOINTS = {
     ADD: `hubReceipt/receipt`,
     GET_DETAIL: `hubReceipt/details-receipt`,
     GET: `hubReceipt/search-receipt`,
+    GET_TRIP_GCS: `hubReceipt/trip-gcs`,
     SCAN: `hubCNInv/scan`,
     DAMAGE: `hubCNInv/Damage`
 }
