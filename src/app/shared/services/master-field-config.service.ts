@@ -2509,11 +2509,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Level is required',
-                  pattern: 'Level can only contain letters and spaces'
                 }
               },
               placeholder: 'Level',
@@ -2528,11 +2526,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Parameter name is required',
-                  pattern: 'Parameter name can only contain letters and spaces'
                 }
               },
               placeholder: 'Parameter Name',
@@ -2543,17 +2539,13 @@ export class MasterFieldConfigService {
               label: 'label.parameterValue',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d+(\\.\\d{1,2})?$',
-                  min: 1
                 },
                 errorMessages: {
-                  required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number',
-                  min: 'Parameter value must be at least 1'
+                  required: 'Parameter value is required'
                 }
               },
               placeholder: 'Enter Parameter Value'
@@ -2566,12 +2558,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Impact is required',
-                  pattern: 'Impact can only contain letters and spaces'
+                  required: 'Impact is required'
                 }
               },
               placeholder: 'Enter Impact',
@@ -2585,12 +2575,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9\\s.,\'-]*$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Remark is required',
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+                  required: 'Remark is required'
                 }
               },
               placeholder: 'Enter Remark',

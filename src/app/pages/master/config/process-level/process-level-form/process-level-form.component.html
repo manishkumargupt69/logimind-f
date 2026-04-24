@@ -57,10 +57,6 @@
                     class="text-orange-500 text-sm mt-1">
                     {{ 'errorMessages.selectSubModuleFirst' | uiLabel: 'Please select a sub-module first.' }}
                 </div>
-                <div *ngIf="editForm.get('componentId')?.invalid && editForm.get('componentId')?.touched && selectedSubModuleId"
-                    class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.componentRequired' | uiLabel: 'Component is required.' }}
-                </div>
             </div>
 
             <!-- Process Scope Dropdown -->
