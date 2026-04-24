@@ -31,11 +31,7 @@ export class CommonFunctionService {
         const userData = JSON.parse(userDataStr);
         // Try all possible locations
         return (
-          userData?.clientId ??
-          userData?.data?.clientId ??
-          userData?.data?.userData?.clientId ??
-          userData?.userData?.clientId ??
-          null
+          userData?.clientId
         );
       }
     } catch (e) {
