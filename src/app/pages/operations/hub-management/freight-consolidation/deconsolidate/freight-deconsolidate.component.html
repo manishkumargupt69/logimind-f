@@ -58,34 +58,38 @@
     <div class="eligible-action-bar" *ngIf="hasSearched">
       <div class="modern-scan-input-group">
         <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-        <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan or search in FCA items..."
+        <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan or search in eligible list..."
           (keydown.enter)="onScan()" />
         <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()"
-          [disabled]="isScanning || (selectedFcaItems.length === 0 && !deconsolidateForm.get('scanInput')?.value)">
+          [disabled]="isScanning || (selectedEligibleItems.length === 0 && !deconsolidateForm.get('scanInput')?.value)">
         </button>
       </div>
+
+      <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger"
+        style="min-width: 140px;" (click)="onMarkDamage()" [disabled]="!canMarkDamage">
+      </button>
     </div>
 
     <div class="consignment-flex-row" *ngIf="hasSearched">
       <div class="consignment-list eligible">
         <h3 class="consignment-header">
-          <span class="consignment-title">FCA Items</span>
+          <span class="consignment-title">Eligible Items</span>
           <span class="consignment-metrics">
-            <span class="metric">Count: {{ filteredFcaItems.length }}</span>
-            <span class="metric">Wt: {{ fcaTotalWeight || 0 }}</span>
-            <span class="metric">Vol: {{ fcaTotalVolume || 0 }}</span>
-            <span *ngIf="selectedFcaItems.length > 0" class="selection-badge">
-              {{ selectedFcaItems.length }} selected
+            <span class="metric">Count: {{ filteredEligibleItems.length }}</span>
+            <span class="metric">Wt: {{ eligibleTotalWeight || 0 }}</span>
+            <span class="metric">Vol: {{ eligibleTotalVolume || 0 }}</span>
+            <span *ngIf="selectedEligibleItems.length > 0" class="selection-badge">
+              {{ selectedEligibleItems.length }} selected
             </span>
           </span>
         </h3>
 
         <p-table
-          [value]="filteredFcaItems"
+          [value]="filteredEligibleItems"
           [scrollable]="true"
           scrollHeight="360px"
           selectionMode="multiple"
-          [(selection)]="selectedFcaItems"
+          [(selection)]="selectedEligibleItems"
           dataKey="id"
           styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
           <ng-template pTemplate="header">
@@ -115,38 +119,27 @@
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
-            <tr><td colspan="9" class="text-center text-gray-500">No FCA items</td></tr>
+            <tr><td colspan="9" class="text-center text-gray-500">No eligible items</td></tr>
           </ng-template>
         </p-table>
       </div>
 
       <div class="consignment-list scanned">
         <h3 class="consignment-header">
-          <span class="consignment-title">Deconsolidate List</span>
+          <span class="consignment-title">Scanned Items</span>
           <span class="consignment-metrics">
-            <span class="metric">Count: {{ deconsolidateItems.length }}</span>
-            <span class="metric">Wt: {{ deconsolidateTotalWeight || 0 }}</span>
-            <span class="metric">Vol: {{ deconsolidateTotalVolume || 0 }}</span>
+            <span class="metric">Count: {{ scannedItems.length }}</span>
+            <span class="metric">Wt: {{ scannedTotalWeight || 0 }}</span>
+            <span class="metric">Vol: {{ scannedTotalVolume || 0 }}</span>
           </span>
         </h3>
 
-        <div class="move-actions">
-          <button pButton type="button" label="Add Selected" icon="pi pi-angle-right" (click)="addSelected()"
-            [disabled]="selectedFcaItems.length === 0"></button>
-          <button pButton type="button" label="Add All" icon="pi pi-angle-double-right" class="p-button-outlined"
-            (click)="addAll()" [disabled]="filteredFcaItems.length === 0"></button>
-          <button pButton type="button" label="Remove Selected" icon="pi pi-angle-left" class="p-button-outlined"
-            (click)="removeSelected()" [disabled]="!selectedDeconsolidateItem"></button>
-          <button pButton type="button" label="Remove All" icon="pi pi-angle-double-left" class="p-button-outlined p-button-danger"
-            (click)="removeAll()" [disabled]="deconsolidateItems.length === 0"></button>
-        </div>
-
         <p-table
-          [value]="deconsolidateItems"
+          [value]="scannedItems"
           [scrollable]="true"
           scrollHeight="300px"
           selectionMode="single"
-          [(selection)]="selectedDeconsolidateItem"
+          [(selection)]="selectedScannedItem"
           dataKey="id"
           styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
           <ng-template pTemplate="header">
@@ -163,7 +156,10 @@
           </ng-template>
           <ng-template pTemplate="body" let-row>
             <tr [pSelectableRow]="row"
-              [ngClass]="{ 'selected-scanned-row': selectedDeconsolidateItem?.id === row.id }">
+              [ngClass]="{
+                'selected-scanned-row': selectedScannedItem?.id === row.id,
+                'damaged-row': row.damaged
+              }">
               <td>{{ row.gcNumber }}</td>
               <td>{{ row.ghuSrNo }}</td>
               <td><span class="cell-ellipsis" [title]="row.ghuName || ''">{{ row.ghuName }}</span></td>
@@ -183,8 +179,56 @@
 
     <div class="p-mt-3 footer-row" *ngIf="hasSearched">
       <button pButton type="button" label="Deconsolidate" icon="pi pi-check" class="p-button-primary"
-        (click)="onDeconsolidate()" [disabled]="isSaving || deconsolidateItems.length === 0">
+        (click)="onDeconsolidate()" [disabled]="isSaving || scannedItems.length === 0">
       </button>
     </div>
   </form>
+
+  <p-dialog header="Mark Damage" [(visible)]="showDamageDialog" [modal]="true" [closable]="true"
+    [draggable]="false" [resizable]="false" [style]="{ width: '420px' }" (onHide)="onCancelDamage()">
+    <div class="damage-dialog-body">
+      <div class="form-field">
+        <label>Doc Number</label>
+        <input pInputText [value]="selectedScannedItem?.docNumber || ''" [disabled]="true" />
+      </div>
+
+      <div class="form-field" *ngIf="selectedScannedItem?.packageNumber">
+        <label>Package Number</label>
+        <input pInputText [value]="selectedScannedItem?.packageNumber || ''" [disabled]="true" />
+      </div>
+
+      <div class="form-field">
+        <label>Damage Type</label>
+        <p-dropdown [(ngModel)]="damageDialogData.damageType" [ngModelOptions]="{ standalone: true }"
+          [options]="damageTypeOptions" optionLabel="label" optionValue="value" placeholder="Select Damage Type"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field">
+        <label>Damage Severity</label>
+        <p-dropdown [(ngModel)]="damageDialogData.damageSeverity" [ngModelOptions]="{ standalone: true }"
+          [options]="damageSeverityOptions" optionLabel="label" optionValue="value" placeholder="Select Severity"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field">
+        <label>Damage Remark</label>
+        <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" [ngModelOptions]="{ standalone: true }"
+          rows="3" placeholder="Enter damage remark...">
+        </textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text"
+        (click)="onCancelDamage()">
+      </button>
+      <button pButton type="button" label="Confirm" icon="pi pi-check" class="p-button-danger"
+        [disabled]="!damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage"
+        (click)="onConfirmDamage()">
+      </button>
+    </ng-template>
+  </p-dialog>
 </div>

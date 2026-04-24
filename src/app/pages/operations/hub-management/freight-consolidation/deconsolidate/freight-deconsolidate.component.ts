@@ -3,9 +3,11 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
+import { TextareaModule } from 'primeng/textarea';
 import { primeNgModules } from '@/importPrimeNg';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -29,6 +31,13 @@ interface FreightGhuRow {
   damaged: boolean;
   gcNumber: string;
   transactionId?: string;
+  isScanned?: boolean;
+}
+
+interface DamageDialogData {
+  damageRemark: string;
+  damageType: string;
+  damageSeverity: string;
 }
 
 @Component({
@@ -42,6 +51,8 @@ interface FreightGhuRow {
     DropdownModule,
     ButtonModule,
     InputTextModule,
+    DialogModule,
+    TextareaModule,
     RouterLink,
     primeNgModules
   ],
@@ -60,31 +71,53 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   isScanning = false;
   isSaving = false;
 
-  fcaItems: FreightGhuRow[] = [];
-  filteredFcaItems: FreightGhuRow[] = [];
-  selectedFcaItems: FreightGhuRow[] = [];
+  eligibleItems: FreightGhuRow[] = [];
+  filteredEligibleItems: FreightGhuRow[] = [];
+  selectedEligibleItems: FreightGhuRow[] = [];
 
-  deconsolidateItems: FreightGhuRow[] = [];
-  selectedDeconsolidateItem: FreightGhuRow | null = null;
+  scannedItems: FreightGhuRow[] = [];
+  selectedScannedItem: FreightGhuRow | null = null;
 
   private destroy$ = new Subject<void>();
   private branchTypeahead$ = new Subject<string>();
   private fcaTypeahead$ = new Subject<string>();
 
-  get fcaTotalWeight(): number {
-    return this.filteredFcaItems.reduce((sum, c) => sum + (c.totalWeight || 0), 0);
+  showDamageDialog = false;
+  isMarkingDamage = false;
+  damageDialogData: DamageDialogData = {
+    damageRemark: '',
+    damageType: '',
+    damageSeverity: ''
+  };
+
+  damageTypeOptions = [
+    { label: 'Package', value: 'Package' },
+    { label: 'CN', value: 'CN' }
+  ];
+
+  damageSeverityOptions = [
+    { label: 'Minor', value: 'Minor' },
+    { label: 'Major', value: 'Major' }
+  ];
+
+  get canMarkDamage(): boolean {
+    return Boolean(this.selectedScannedItem);
   }
 
-  get fcaTotalVolume(): number {
-    return this.filteredFcaItems.reduce((sum, c) => sum + (c.totalVolume || 0), 0);
+  get eligibleTotalWeight(): number {
+    return this.filteredEligibleItems.reduce((sum, c) => sum + (c.totalWeight || 0), 0);
   }
 
-  get deconsolidateTotalWeight(): number {
-    return this.deconsolidateItems.reduce((sum, c) => sum + (c.totalWeight || 0), 0);
+  get eligibleTotalVolume(): number {
+    return this.filteredEligibleItems.reduce((sum, c) => sum + (c.totalVolume || 0), 0);
   }
 
-  get deconsolidateTotalVolume(): number {
-    return this.deconsolidateItems.reduce((sum, c) => sum + (c.totalVolume || 0), 0);
+  get scannedTotalWeight(): number {
+    return this.scannedItems.reduce((sum, c) => sum + (c.totalWeight || 0), 0);
+  }
+
+  get scannedTotalVolume(): number {
+    return this.scannedItems.reduce((sum, c) => sum + (c.totalVolume || 0), 0);
   }
 
   constructor(
@@ -109,7 +142,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.deconsolidateForm.get('scanInput')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((value: string) => {
-        this.filterFcaItems(value || '');
+        this.filterEligible(value || '');
       });
   }
 
@@ -135,11 +168,11 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     });
 
     this.hasSearched = false;
-    this.fcaItems = [];
-    this.filteredFcaItems = [];
-    this.selectedFcaItems = [];
-    this.deconsolidateItems = [];
-    this.selectedDeconsolidateItem = null;
+    this.eligibleItems = [];
+    this.filteredEligibleItems = [];
+    this.selectedEligibleItems = [];
+    this.scannedItems = [];
+    this.selectedScannedItem = null;
   }
 
   onSearch(): void {
@@ -156,27 +189,10 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     }
 
     this.hasSearched = true;
-    this.isSearching = true;
-    this.selectedFcaItems = [];
-    this.selectedDeconsolidateItem = null;
-    this.deconsolidateItems = [];
+    this.selectedEligibleItems = [];
+    this.selectedScannedItem = null;
 
-    const payload: any = { branchId, fcaNumber };
-
-    this.hubService.getFcaDetails(payload)
-      .pipe(
-        map((res: any) => this.mapGenericResponseToRows(res)),
-        finalize(() => (this.isSearching = false)),
-        catchError((err: any) => {
-          console.error('Deconsolidate search error:', err);
-          this.utilityService.showError(err?.error?.message || 'Failed to load FCA items.');
-          return of([] as FreightGhuRow[]);
-        })
-      )
-      .subscribe((rows: FreightGhuRow[]) => {
-        this.fcaItems = rows || [];
-        this.filteredFcaItems = [...this.fcaItems];
-      });
+    this.refreshFcaItems({ mode: 'search', clearScanInput: true });
   }
 
   onScan(): void {
@@ -189,12 +205,12 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
     let scanTargets: FreightGhuRow[] = [];
 
-    if (this.selectedFcaItems.length > 0) {
-      scanTargets = [...this.selectedFcaItems];
+    if (this.selectedEligibleItems.length > 0) {
+      scanTargets = [...this.selectedEligibleItems];
     } else {
       const scanValue = (this.deconsolidateForm.get('scanInput')?.value || '').trim().toLowerCase();
       if (scanValue) {
-        const ghuMatch = this.fcaItems.find(row => {
+        const ghuMatch = this.eligibleItems.find(row => {
           const ghuSrNo = (row.ghuSrNo || row.packageNumber || '').toString().toLowerCase();
           return ghuSrNo === scanValue;
         });
@@ -202,7 +218,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         if (ghuMatch) {
           scanTargets = [ghuMatch];
         } else {
-          const gcMatches = this.fcaItems.filter(row => {
+          const gcMatches = this.eligibleItems.filter(row => {
             const gcNumber = (row.gcNumber || row.docNumber || '').toString().toLowerCase();
             return gcNumber === scanValue;
           });
@@ -226,11 +242,11 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.hubService.scanHubReceipt(payload).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'GHU(s) scanned successfully.');
-        this.selectedFcaItems = [];
+        this.selectedEligibleItems = [];
         this.deconsolidateForm.get('scanInput')?.setValue('');
-        this.filterFcaItems('');
+        this.filterEligible('');
         this.isScanning = false;
-        this.refreshFcaItems();
+        this.refreshFcaItems({ mode: 'refresh', clearScanInput: true });
       },
       error: (err: any) => {
         this.isScanning = false;
@@ -240,41 +256,51 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     });
   }
 
-  addSelected(): void {
-    if (this.selectedFcaItems.length === 0) return;
-
-    const existingIds = new Set(this.deconsolidateItems.map(i => i.id));
-    const toAdd = this.selectedFcaItems.filter(i => !existingIds.has(i.id));
-
-    this.deconsolidateItems = [...this.deconsolidateItems, ...toAdd];
-    const toAddIds = new Set(toAdd.map(i => i.id));
-    this.fcaItems = this.fcaItems.filter(i => !toAddIds.has(i.id));
-    this.filterFcaItems((this.deconsolidateForm.get('scanInput')?.value || '').toString());
-
-    this.selectedFcaItems = [];
+  onMarkDamage(): void {
+    if (this.isMarkingDamage || !this.selectedScannedItem) return;
+    this.damageDialogData = { damageRemark: '', damageType: '', damageSeverity: '' };
+    this.showDamageDialog = true;
   }
 
-  addAll(): void {
-    if (this.filteredFcaItems.length === 0) return;
-    this.selectedFcaItems = [...this.filteredFcaItems];
-    this.addSelected();
+  onCancelDamage(): void {
+    this.showDamageDialog = false;
+    this.damageDialogData = { damageRemark: '', damageType: '', damageSeverity: '' };
   }
 
-  removeSelected(): void {
-    if (!this.selectedDeconsolidateItem) return;
-    const item = this.selectedDeconsolidateItem;
-    this.deconsolidateItems = this.deconsolidateItems.filter(i => i.id !== item.id);
-    this.fcaItems = [item, ...this.fcaItems];
-    this.filterFcaItems((this.deconsolidateForm.get('scanInput')?.value || '').toString());
-    this.selectedDeconsolidateItem = null;
-  }
+  onConfirmDamage(): void {
+    const row = this.selectedScannedItem;
+    if (!row) return;
 
-  removeAll(): void {
-    if (this.deconsolidateItems.length === 0) return;
-    this.fcaItems = [...this.deconsolidateItems, ...this.fcaItems];
-    this.deconsolidateItems = [];
-    this.selectedDeconsolidateItem = null;
-    this.filterFcaItems((this.deconsolidateForm.get('scanInput')?.value || '').toString());
+    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
+      return;
+    }
+
+    this.isMarkingDamage = true;
+
+    const payload: any = {
+      docNumber: row.gcNumber,
+      damageRemark: this.damageDialogData.damageRemark,
+      damageType: this.damageDialogData.damageType,
+      damageSeverity: this.damageDialogData.damageSeverity
+    };
+
+    if (row.packageNumber) {
+      payload.packageNumber = row.packageNumber;
+    }
+
+    this.hubService.hubReceiptDamage(payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Damage marked successfully.');
+        this.isMarkingDamage = false;
+        this.showDamageDialog = false;
+        this.refreshFcaItems({ mode: 'refresh' });
+      },
+      error: (err: any) => {
+        this.isMarkingDamage = false;
+        console.error('Deconsolidate mark damage error:', err);
+        this.utilityService.showError(err?.error?.message || 'Failed to mark damage.');
+      }
+    });
   }
 
   onDeconsolidate(): void {
@@ -286,8 +312,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.deconsolidateItems.length === 0) {
-      this.utilityService.showWarn('Please select at least one GHU to deconsolidate.');
+    if (this.scannedItems.length === 0) {
+      this.utilityService.showWarn('Please scan at least one GHU to deconsolidate.');
       return;
     }
 
@@ -297,7 +323,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     const payload: any = {
       branchId,
       fcaNumber,
-      items: this.deconsolidateItems.map(i => ({
+      items: this.scannedItems.map(i => ({
         id: i.id,
         gcId: i.gcId,
         docNumber: i.docNumber,
@@ -320,33 +346,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         if (!res) return;
         this.utilityService.showSuccess('Deconsolidated successfully.');
         this.onClearFilters();
-      });
-  }
-
-  private refreshFcaItems(): void {
-    if (!this.hasSearched) return;
-    if (this.isRefreshing || this.isSearching) return;
-
-    const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
-    const fcaNumber = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
-    if (!branchId || !fcaNumber) return;
-
-    this.isRefreshing = true;
-
-    this.hubService.getFcaDetails({ branchId, fcaNumber })
-      .pipe(
-        map((res: any) => this.mapGenericResponseToRows(res)),
-        finalize(() => (this.isRefreshing = false)),
-        catchError((err: any) => {
-          console.error('Deconsolidate refresh error:', err);
-          this.utilityService.showError(err?.error?.message || 'Failed to refresh FCA items.');
-          return of([] as FreightGhuRow[]);
-        })
-      )
-      .subscribe((rows: FreightGhuRow[]) => {
-        this.fcaItems = rows || [];
-        const scanText = (this.deconsolidateForm.get('scanInput')?.value || '').toString();
-        this.filterFcaItems(scanText);
       });
   }
 
@@ -423,22 +422,22 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     return this.networkService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
   }
 
-  private filterFcaItems(term: string): void {
+  private filterEligible(term: string): void {
     const t = (term || '').toString().trim().toLowerCase();
     if (!t) {
-      this.filteredFcaItems = [...this.fcaItems];
+      this.filteredEligibleItems = [...this.eligibleItems];
       return;
     }
 
-    this.filteredFcaItems = this.fcaItems.filter((r) => {
+    this.filteredEligibleItems = this.eligibleItems.filter((r) => {
       const haystack = `${r.gcNumber} ${r.docNumber} ${r.ghuSrNo} ${r.packageNumber} ${r.ghuName} ${r.nextLocationName}`.toLowerCase();
       return haystack.includes(t);
     });
   }
 
-  private mapGenericResponseToRows(res: any): FreightGhuRow[] {
+  private mapFcaResponseToEligibleAndScanned(res: any): { eligible: FreightGhuRow[]; scanned: FreightGhuRow[] } {
     const list = (res?.data?.data || res?.data || res || []) as any[];
-    if (!Array.isArray(list)) return [];
+    if (!Array.isArray(list)) return { eligible: [], scanned: [] };
 
     const rows: FreightGhuRow[] = [];
     list.forEach((item: any) => {
@@ -450,6 +449,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       if (transactions && transactions.length > 0) {
         transactions.forEach((tx: any) => {
           const damaged = Boolean(tx?.damage ?? item?.damage ?? false);
+          const isScanned = Boolean(tx?.scan);
           rows.push({
             id: tx?.id || item?.id || `${item?.id || docNumber}-${tx?.packageNumber || ''}`,
             transactionId: tx?.id || '',
@@ -464,8 +464,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
             quantity: Number(tx?.quantity ?? item?.quantity ?? 0),
             ghuSrNo: tx?.packageNumber || item?.packageNumber || '',
             ghuName: tx?.ghuName || item?.ghuName || '',
-            status: damaged ? 'Damage' : (item?.status?.codeValue || tx?.activityType || item?.gcStatus?.codeValue || item?.status || ''),
-            damaged
+            status: isScanned ? (damaged ? 'Damage' : 'Scanned') : (damaged ? 'Damage' : 'Eligible'),
+            damaged,
+            isScanned
           });
         });
       } else {
@@ -489,6 +490,62 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       }
     });
 
-    return rows;
+    return {
+      eligible: rows.filter(r => !r.isScanned),
+      scanned: rows.filter(r => !!r.isScanned)
+    };
+  }
+
+  private refreshFcaItems(options: { mode: 'search' | 'refresh'; clearScanInput?: boolean }): void {
+    if (!this.hasSearched) return;
+    if (options.mode === 'search' && this.isSearching) return;
+    if (options.mode === 'refresh' && (this.isRefreshing || this.isSearching)) return;
+
+    const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
+    const fcaNumber = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
+    if (!branchId || !fcaNumber) return;
+
+    if (options.clearScanInput) {
+      this.deconsolidateForm.get('scanInput')?.setValue('', { emitEvent: true });
+    }
+
+    if (options.mode === 'search') {
+      this.isSearching = true;
+    } else {
+      this.isRefreshing = true;
+    }
+
+    this.hubService.getFcaDetails({ branchId, fcaNumber })
+      .pipe(
+        finalize(() => {
+          if (options.mode === 'search') {
+            this.isSearching = false;
+          } else {
+            this.isRefreshing = false;
+          }
+        }),
+        catchError((err: any) => {
+          console.error('Deconsolidate load error:', err);
+          this.utilityService.showError(err?.error?.message || 'Failed to load FCA items.');
+          return of(null);
+        })
+      )
+      .subscribe((res: any) => {
+        if (!res) {
+          this.eligibleItems = [];
+          this.filteredEligibleItems = [];
+          this.scannedItems = [];
+          this.selectedEligibleItems = [];
+          this.selectedScannedItem = null;
+          return;
+        }
+
+        const mapped = this.mapFcaResponseToEligibleAndScanned(res);
+        this.eligibleItems = mapped.eligible;
+        this.scannedItems = mapped.scanned;
+
+        const scanText = (this.deconsolidateForm.get('scanInput')?.value || '').toString();
+        this.filterEligible(scanText);
+      });
   }
 }
