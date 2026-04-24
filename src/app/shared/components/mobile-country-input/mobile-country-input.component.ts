@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
@@ -43,6 +43,7 @@ export class MobileCountryInputComponent implements OnInit {
 
   private readonly geoService = inject(GeoServiceService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   private readonly mobileRequiredValidator = Validators.required;
   private readonly countryRequiredValidator = Validators.required;
@@ -131,6 +132,7 @@ export class MobileCountryInputComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((countryValue: string | null) => {
         this.syncSelectedCountry(countryValue);
+        this.cdr.markForCheck();
       });
   }
 
@@ -151,11 +153,13 @@ export class MobileCountryInputComponent implements OnInit {
             .map((item: any) => this.normalizeCountry(item))
             .filter((country: CountryOption) => !!country.id && !!country.code);
           this.syncSelectedCountry(this.countryControl.value ?? null);
+          this.cdr.markForCheck();
         },
         error: () => {
           this.loadingCountries = false;
           this.countries = [];
           this.syncSelectedCountry(this.countryControl.value ?? null);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -193,6 +197,7 @@ export class MobileCountryInputComponent implements OnInit {
 
     this.applyRequiredValidators();
     this.applyMobileLengthValidators();
+    this.cdr.markForCheck();
   }
 
   private findCountry(countryValue: string | null): CountryOption | null {
