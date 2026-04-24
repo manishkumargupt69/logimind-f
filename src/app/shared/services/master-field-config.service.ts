@@ -6505,7 +6505,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Company' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CompanyIncorporationType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
