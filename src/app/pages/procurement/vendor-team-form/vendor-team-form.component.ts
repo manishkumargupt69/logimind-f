@@ -16,6 +16,7 @@ import { CommonFunctionService } from 'src/app/shared/services/common-function.s
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '../procurement.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 
 @Component({
   selector: 'app-vendor-team-form',
@@ -29,7 +30,8 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     DropdownModule,
     CheckboxModule,
     DatePickerModule,
-    UiLabelPipe
+    UiLabelPipe,
+    MobileCountryInputComponent
   ],
   templateUrl: './vendor-team-form.component.html',
   styleUrl: './vendor-team-form.component.scss',
@@ -115,7 +117,8 @@ export class VendorTeamFormComponent implements OnInit {
       roleId: ['', Validators.required],
       aadharNo: ['', [Validators.required, Validators.pattern(/^\d{12}$/)]],
       panNo: ['', Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/)],
-      mobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+      countryId: [null],
+      mobile: [''],
       doj: [null],
       lastWorkingDate: [null],
       email: ['', Validators.email]
@@ -161,6 +164,7 @@ export class VendorTeamFormComponent implements OnInit {
       roleId: data.roleId || '',
       aadharNo: data.aadharNo || '',
       panNo: data.panNo || '',
+      countryId: data.countryId || null,
       mobile: data.mobile || '',
       doj: data.doj ? new Date(data.doj) : null,
       lastWorkingDate: data.lastWorkingDate ? new Date(data.lastWorkingDate) : null,
