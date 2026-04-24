@@ -61,9 +61,11 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
+                  required: true,
                   pattern: '^[A-Z]{3}$'
                 },
                 errorMessages: {
+                  required: 'Currency is required',
                   pattern: 'Currency must be exactly 3 uppercase letters'
                 }
               },
@@ -78,9 +80,11 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
+                  required: true,
                   pattern: '^\\+\\d{1,3}$'
                 },
                 errorMessages: {
+                  required: 'Calling code is required',
                   pattern: 'Calling code must start with + followed by 1-3 digits'
                 }
               },
@@ -96,10 +100,11 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: false,
+                  required: true,
                   pattern: '^(?:[7-9]|1[0-5])$'
                 },
                 errorMessages: {
+                  required: 'Max mobile length is required',
                   pattern: 'Enter a number between 7 and 15'
                 }
               },
@@ -115,9 +120,11 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
+                  required: true,
                   pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
+                  required: 'Continent is required',
                   pattern: 'Continent must contain only letters and spaces'
                 }
               },
@@ -133,10 +140,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[-+:/A-Za-z0-9 ]+$'
+                  required: true
                 },
                 errorMessages: {
-                  pattern: 'Timezone can only contain letters and forward slashes'
+                  required: 'Timezone is required'
                 }
               },
               placeholder: 'e.g. Asia/Kolkata',
@@ -1345,19 +1352,14 @@ export class MasterFieldConfigService {
               label: 'label.mobile',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
                 editable: true,
+                countryControlName: 'countryId',
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
                   required: 'Mobile number is required',
-                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                  minlength: 'Mobile number must be exactly 10 digits',
-                  maxlength: 'Mobile number must be exactly 10 digits'
                 }
               },
               placeholder: 'e.g. 9876543210',
@@ -1608,19 +1610,14 @@ export class MasterFieldConfigService {
               label: 'label.phone',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
                 editable: true,
+                countryControlName: 'countryId',
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Phone number is required',
-                  pattern: 'Phone number must start with 6, 7, 8, or 9',
-                  minlength: 'Phone number must be exactly 10 digits',
-                  maxlength: 'Phone number must be exactly 10 digits'
+                  required: 'Phone number is required'
                 }
               },
               specialCase: 'numbers-only',
@@ -2512,11 +2509,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Level is required',
-                  pattern: 'Level can only contain letters and spaces'
                 }
               },
               placeholder: 'Level',
@@ -2531,11 +2526,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Parameter name is required',
-                  pattern: 'Parameter name can only contain letters and spaces'
                 }
               },
               placeholder: 'Parameter Name',
@@ -2546,17 +2539,13 @@ export class MasterFieldConfigService {
               label: 'label.parameterValue',
               colClass: 'col-span-3',
               config: {
-                type: 'number',
+                type: 'text',
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d+(\\.\\d{1,2})?$',
-                  min: 1
                 },
                 errorMessages: {
-                  required: 'Parameter value is required',
-                  pattern: 'Parameter value must be a number',
-                  min: 'Parameter value must be at least 1'
+                  required: 'Parameter value is required'
                 }
               },
               placeholder: 'Enter Parameter Value'
@@ -2569,12 +2558,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Impact is required',
-                  pattern: 'Impact can only contain letters and spaces'
+                  required: 'Impact is required'
                 }
               },
               placeholder: 'Enter Impact',
@@ -2588,12 +2575,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9\\s.,\'-]*$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Remark is required',
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
+                  required: 'Remark is required'
                 }
               },
               placeholder: 'Enter Remark',
@@ -6459,19 +6444,14 @@ export class MasterFieldConfigService {
               label: 'label.mobile',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
                 editable: true,
+                countryControlName: 'countryId',
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Mobile number is required',
-                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                  minlength: 'Mobile number must be exactly 10 digits',
-                  maxlength: 'Mobile number must be exactly 10 digits'
+                  required: 'Mobile number is required'
                 }
               },
               placeholder: 'e.g. 9876543210',
@@ -6513,7 +6493,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Company' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CompanyIncorporationType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               }
@@ -6560,7 +6540,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
@@ -6902,22 +6882,17 @@ export class MasterFieldConfigService {
                     {
                       name: 'phone',
                       label: 'label.phone',
-                      type: 'text',
+                      type: 'mobile',
                       unique: true,
                       config: {
-                        type: 'text',
+                        type: 'mobile',
                         editable: true,
+                        countryControlName: 'countryId',
                         validations: {
-                          required: true,
-                          pattern: '^[6-9]\\d{9}$',
-                          minlength: 10,
-                          maxlength: 10
+                          required: true
                         },
                         errorMessages: {
-                          required: 'Phone number is required',
-                          pattern: 'Phone number must start with 6, 7, 8, or 9',
-                          minlength: 'Phone number must be exactly 10 digits',
-                          maxlength: 'Phone number must be exactly 10 digits'
+                          required: 'Phone number is required'
                         }
                       },
                       specialCase: 'numbers-only',
@@ -8347,19 +8322,14 @@ export class MasterFieldConfigService {
               label: 'label.mobile',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
                 editable: true,
+                countryControlName: 'countryId',
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Mobile number is required',
-                  pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                  minlength: 'Mobile number must be exactly 10 digits',
-                  maxlength: 'Mobile number must be exactly 10 digits'
+                  required: 'Mobile number is required'
                 }
               },
               placeholder: 'e.g. 9876543210',
@@ -8850,14 +8820,13 @@ export class MasterFieldConfigService {
                     {
                       name: 'mobile',
                       label: 'label.mobile',
-                      type: 'text',
+                      type: 'mobile',
+                      countryControlName: 'countryId',
                       validations: {
-                        required: true,
-                        pattern: '^[6-9][0-9]{9}$'
+                        required: true
                       },
                       errorMessages: {
-                        required: 'Mobile number is required',
-                        pattern: 'Invalid mobile number (10 digits)'
+                        required: 'Mobile number is required'
                       },
                       placeholder: 'e.g. 9988776655'
                     },
@@ -9234,19 +9203,14 @@ export class MasterFieldConfigService {
               label: 'label.phone',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
+                countryControlName: 'countryId',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Phone number is required',
-                  pattern: 'Phone number must start with 6, 7, 8, or 9',
-                  minlength: 'Phone number must be exactly 10 digits',
-                  maxlength: 'Phone number must be exactly 10 digits'
+                  required: 'Phone number is required'
                 }
               },
               specialCase: 'numbers-only',
@@ -10688,15 +10652,14 @@ export class MasterFieldConfigService {
               label: 'label.mobile',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
                 editable: true,
+                countryControlName: 'permCountryIds',
                 validations: {
-                  required: true,
-                  pattern: "^[6-9][0-9]{9}$"
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Mobile number is required',
-                  pattern: 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210)'
+                  required: 'Mobile number is required'
                 }
               },
               placeholder: 'Enter Mobile Number',
@@ -16645,19 +16608,14 @@ export class MasterFieldConfigService {
               label: 'label.phone',
               colClass: 'col-span-3',
               config: {
-                type: 'text',
+                type: 'mobile',
+                countryControlName: 'countryId',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[6-9]\\d{9}$',
-                  minlength: 10,
-                  maxlength: 10
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Phone number is required',
-                  pattern: 'Phone number must start with 6, 7, 8, or 9',
-                  minlength: 'Phone number must be exactly 10 digits',
-                  maxlength: 'Phone number must be exactly 10 digits'
+                  required: 'Phone number is required'
                 }
               },
               specialCase: 'numbers-only',

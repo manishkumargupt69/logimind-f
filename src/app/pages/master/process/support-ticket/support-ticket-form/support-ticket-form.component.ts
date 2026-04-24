@@ -43,6 +43,7 @@ import { EditorModule } from 'primeng/editor';
 export class SupportTicketFormComponent implements OnInit {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
+  private readonly currentUserId: string = this.resolveCurrentUserId();
   priorityOptions: any[] = [];
   severityOptions: any[] = [];
   envOptions: any[] = [];
@@ -186,6 +187,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   initForm(): void {
     this.editForm = this.fb.group({
+      reportedById: [this.currentUserId || null, Validators.required],
       appEnvironmentId: [''],
       appUrl: [''],
       applicationId: [''],
@@ -333,6 +335,7 @@ export class SupportTicketFormComponent implements OnInit {
 
     // Patch non-dependent fields first
     this.editForm.patchValue({
+      reportedById: initialValue.reportedById || this.currentUserId || null,
       appEnvironmentId: initialValue.appEnvironmentId || '',
       appUrl: initialValue.appUrl || '',
       applicationId: initialValue.applicationId || '',
@@ -487,6 +490,9 @@ export class SupportTicketFormComponent implements OnInit {
 
   onReset(): void {
     this.editForm.reset();
+    if (!this.isEditMode && this.currentUserId) {
+      this.editForm.patchValue({ reportedById: this.currentUserId }, { emitEvent: false });
+    }
     this.uploadedFiles = [];
     this.displayDocumentArray = [];
   }
@@ -648,7 +654,26 @@ export class SupportTicketFormComponent implements OnInit {
         label: user.nameCode,
         value: user.id
       }));
+
+      if (!this.isEditMode && this.currentUserId && !this.editForm.get('reportedById')?.value) {
+        this.editForm.patchValue({ reportedById: this.currentUserId }, { emitEvent: false });
+      }
     });
+  }
+
+  private resolveCurrentUserId(): string {
+    try {
+      const loginInfoRaw = localStorage.getItem('loginInfo');
+      const loginInfo = loginInfoRaw ? JSON.parse(loginInfoRaw) : {};
+      return (
+        loginInfo?.userData?.id ||
+        loginInfo?.userData?.userId ||
+        loginInfo?.userData?.username ||
+        ''
+      );
+    } catch {
+      return '';
+    }
   }
 
   loadApplicationOptions(): void {

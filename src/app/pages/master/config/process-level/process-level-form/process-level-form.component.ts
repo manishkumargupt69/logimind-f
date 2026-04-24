@@ -93,7 +93,7 @@ export class ProcessLevelFormComponent implements OnInit, OnDestroy {
     this.editForm = this.fb.group({
       moduleId: ['', Validators.required],
       subModuleId: ['', Validators.required],
-      componentId: ['', Validators.required],
+      componentId: [''],
       processScope: ['', Validators.required],
       parameterName: ['', [Validators.required]],
       parameterValue: ['', [Validators.required]],
