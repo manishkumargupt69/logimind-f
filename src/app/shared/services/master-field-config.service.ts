@@ -6552,7 +6552,7 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                payload: { filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
                 optionLabel: 'codeValue',
                 optionValue: 'id'
               },
