@@ -66,6 +66,10 @@ export class HubManagementService {
     return this.http.post(`${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['GET']}`, payload);
   }
 
+  getTripGcs(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['GET_TRIP_GCS']}`, payload);
+  }
+
   addHubReceipt(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['ADD']}`, data
