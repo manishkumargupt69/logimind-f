@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { of } from 'rxjs';
+import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { BAY_TRANSFER_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -85,6 +87,69 @@ export class HubManagementService {
   hubReceiptDamage(payload: { id: string; gcId?: string; docNumber?: string; status: string }): Observable<any> {
     return this.http.post(
       `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['DAMAGE']}`,
+      payload
+    );
+  }
+
+  getFreightConsolidateBranchGcs(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['BRANCH_GCS']}`, payload);
+  }
+
+  // Freight Consolidation / Deconsolidation (FCA) — dummy wiring for now
+  // NOTE: Backend endpoints are not finalized yet; these methods allow UI integration without breaking builds.
+
+  createFcaConsolidation(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['CONSOLIDATE']}`,
+      payload
+    );
+  }
+
+  searchFcNumbers(payload?: { search?: string; branchId?: string }): Observable<any[]> {
+    const search = (payload?.search || '').toString().trim();
+    const branchId = (payload?.branchId || '').toString().trim();
+    const body: Record<string, string> = {
+      ...(branchId ? { branchId } : {}),
+      ...(search ? { search } : {})
+    };
+
+    return this.http
+      .post(
+        `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['SEARCH_FC']}`,
+        body
+      )
+      .pipe(
+        map((res: any) => {
+          const list = (res?.data?.data || res?.data || res || []) as any;
+          if (!Array.isArray(list)) return [];
+
+          return list
+            .map((item: any) => {
+              if (typeof item === 'string') return { fcNumber: item };
+              if (item && typeof item === 'object') return item;
+              return null;
+            })
+            .filter((i: any) => i && (i.fcNumber || i.fcaNumber || i.number))
+            .map((i: any) => ({
+              ...i,
+              id: (i.id || i._id || i.fcId || i.fcaId || '').toString() || i.id,
+              fcNumber: (i.fcNumber || i.fcaNumber || i.number || '').toString()
+            }));
+        })
+      );
+  }
+
+  getFcaDetails(fcId: string): Observable<any> {
+    const id = (fcId || '').toString().trim();
+    return this.http.post(
+      `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['DETAILS_FC']}/${id}`,
+      ''
+    );
+  }
+
+  deconsolidateFca(payload: any): Observable<any> {
+    return this.http.post(
+      `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['DECONSOLIDATE']}`,
       payload
     );
   }

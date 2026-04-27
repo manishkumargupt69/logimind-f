@@ -548,6 +548,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
     }
     this.isScanning = true;
     const payload = {
+      scanPurpose: 'receipt',
       items: scanTargets.map(row => ({
         docNumber: row.gcNumber,
         ...(row.packageNumber ? { packageNumber: row.packageNumber } : {})
@@ -591,6 +592,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
     this.isMarkingDamage = true;
 
     const payload: any = {
+      damagePurpose: 'receipt',
       docNumber: row.gcNumber,
       damageRemark: this.damageDialogData.damageRemark,
       damageType: this.damageDialogData.damageType,

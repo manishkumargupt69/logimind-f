@@ -653,6 +653,13 @@ export const HUB_INVENTORY_ENDPOINTS = {
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage'
 };
+export const HUB_FREIGHT_CONSOLIDATE_ENDPOINTS = {
+    BRANCH_GCS: 'hubFreightConsolidate/branch-gcs',
+    SEARCH_FC: 'hubFreightConsolidate/search-fc',
+    DETAILS_FC: 'hubFreightConsolidate/details-fc',
+    DECONSOLIDATE: 'hubFreightConsolidate/deconsolidate',
+    CONSOLIDATE: 'hubFreightConsolidate/consolidate'
+};
 export const PO_ENDPOINTS = {
     GET_ALL: 'po/search-po',
     ADD: 'po/add-po',

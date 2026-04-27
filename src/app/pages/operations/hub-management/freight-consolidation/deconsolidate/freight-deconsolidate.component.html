@@ -1,0 +1,234 @@
+<div class="p-card">
+  <div class="subnav">
+    <button
+      pButton
+      type="button"
+      label="Consolidate"
+      icon="pi pi-layer-group"
+      class="p-button-danger"
+      routerLink="../consolidate">
+    </button>
+    <button pButton type="button" label="Deconsolidate" icon="pi pi-share-alt" class="p-button-danger"></button>
+  </div>
+
+  <form [formGroup]="deconsolidateForm">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="branchId">Location (Branch)</label>
+        <p-dropdown
+          id="branchId"
+          formControlName="branchId"
+          [options]="branchOptions"
+          optionLabel="nameCode"
+          optionValue="id"
+          placeholder="Select Location"
+          [filter]="true"
+          filterBy="nameCode"
+          appendTo="body"
+          (onFilter)="onBranchTypeahead($event.filter)">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field">
+        <label for="fcaNumber">FC Number</label>
+        <p-dropdown
+          id="fcaNumber"
+          formControlName="fcaNumber"
+          [options]="fcOptions"
+          optionLabel="fcNumber"
+          optionValue="id"
+          placeholder="Select FC"
+          [filter]="true"
+          filterBy="fcNumber"
+          appendTo="body"
+          (onFilter)="onFcTypeahead($event.filter)">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <div class="p-mt-2 action-row">
+      <button pButton type="button" label="Clear Filter" icon="pi pi-times" class="p-button-danger"
+        (click)="onClearFilters()" [disabled]="isSearching || isSaving">
+      </button>
+      <button pButton type="button" label="Search" icon="pi pi-search" class="p-button-primary"
+        (click)="onSearch()" [disabled]="isSearching || isSaving || !deconsolidateForm.get('branchId')?.value || !deconsolidateForm.get('fcaNumber')?.value">
+      </button>
+    </div>
+
+    <div class="eligible-action-bar" *ngIf="hasSearched">
+      <div class="modern-scan-input-group">
+        <span class="scan-icon"><i class="pi pi-barcode"></i></span>
+        <input pInputText id="scanInput" formControlName="scanInput" placeholder="Scan or search in eligible list..."
+          (keydown.enter)="onScan()" />
+        <button pButton type="button" icon="pi pi-qrcode" label="Scan" (click)="onScan()"
+          [disabled]="isScanning || (selectedEligibleItems.length === 0 && !deconsolidateForm.get('scanInput')?.value)">
+        </button>
+      </div>
+
+      <button pButton type="button" label="Mark Damage" icon="pi pi-exclamation-triangle" class="p-button-danger"
+        style="min-width: 140px;" (click)="onMarkDamage()" [disabled]="!canMarkDamage">
+      </button>
+    </div>
+
+    <div class="consignment-flex-row" *ngIf="hasSearched">
+      <div class="consignment-list eligible">
+        <h3 class="consignment-header">
+          <span class="consignment-title">Eligible Items</span>
+          <span class="consignment-metrics">
+            <span class="metric">Count: {{ filteredEligibleItems.length }}</span>
+            <span class="metric">Wt: {{ eligibleTotalWeight || 0 }}</span>
+            <span class="metric">Vol: {{ eligibleTotalVolume || 0 }}</span>
+            <span *ngIf="selectedEligibleItems.length > 0" class="selection-badge">
+              {{ selectedEligibleItems.length }} selected
+            </span>
+          </span>
+        </h3>
+
+        <p-table
+          [value]="filteredEligibleItems"
+          [scrollable]="true"
+          scrollHeight="360px"
+          selectionMode="multiple"
+          [(selection)]="selectedEligibleItems"
+          dataKey="id"
+          styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 3rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+              <th>GC Number</th>
+              <th>GHU Sr No</th>
+              <th>GHU Name</th>
+              <th>Qty</th>
+              <th>Vol</th>
+              <th>Wt</th>
+              <th>Next Location</th>
+              <th>Status</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr [pSelectableRow]="row" [ngClass]="{ 'selected-row': row.damaged }">
+              <td><p-tableCheckbox [value]="row"></p-tableCheckbox></td>
+              <td>{{ row.gcNumber }}</td>
+              <td>{{ row.ghuSrNo }}</td>
+              <td><span class="cell-ellipsis" [title]="row.ghuName || ''">{{ row.ghuName }}</span></td>
+              <td>{{ row.quantity }}</td>
+              <td>{{ row.totalVolume }}</td>
+              <td>{{ row.totalWeight }}</td>
+              <td><span class="cell-ellipsis" [title]="row.nextLocationName || ''">{{ row.nextLocationName }}</span></td>
+              <td>{{ row.status }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="9" class="text-center text-gray-500">No eligible items</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <div class="consignment-list scanned">
+        <h3 class="consignment-header">
+          <span class="consignment-title">Scanned Items</span>
+          <span class="consignment-metrics">
+            <span class="metric">Count: {{ scannedItems.length }}</span>
+            <span class="metric">Wt: {{ scannedTotalWeight || 0 }}</span>
+            <span class="metric">Vol: {{ scannedTotalVolume || 0 }}</span>
+          </span>
+        </h3>
+
+        <p-table
+          [value]="scannedItems"
+          [scrollable]="true"
+          scrollHeight="300px"
+          selectionMode="single"
+          [(selection)]="selectedScannedItem"
+          dataKey="id"
+          styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>GC Number</th>
+              <th>GHU Sr No</th>
+              <th>GHU Name</th>
+              <th>Qty</th>
+              <th>Vol</th>
+              <th>Wt</th>
+              <th>Next Location</th>
+              <th>Status</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr [pSelectableRow]="row"
+              [ngClass]="{
+                'selected-scanned-row': selectedScannedItem?.id === row.id,
+                'damaged-row': row.damaged
+              }">
+              <td>{{ row.gcNumber }}</td>
+              <td>{{ row.ghuSrNo }}</td>
+              <td><span class="cell-ellipsis" [title]="row.ghuName || ''">{{ row.ghuName }}</span></td>
+              <td>{{ row.quantity }}</td>
+              <td>{{ row.totalVolume }}</td>
+              <td>{{ row.totalWeight }}</td>
+              <td><span class="cell-ellipsis" [title]="row.nextLocationName || ''">{{ row.nextLocationName }}</span></td>
+              <td>{{ row.status }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="8" class="text-center text-gray-500">No selected items</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <div class="p-mt-3 footer-row" *ngIf="hasSearched">
+      <button pButton type="button" label="Deconsolidate" icon="pi pi-check" class="p-button-primary"
+        (click)="onDeconsolidate()" [disabled]="!canDeconsolidate || isSaving">
+      </button>
+    </div>
+  </form>
+
+  <p-dialog header="Mark Damage" [(visible)]="showDamageDialog" [modal]="true" [closable]="true"
+    [draggable]="false" [resizable]="false" [style]="{ width: '420px' }" (onHide)="onCancelDamage()">
+    <div class="damage-dialog-body">
+      <div class="form-field">
+        <label>Doc Number</label>
+        <input pInputText [value]="selectedScannedItem?.docNumber || ''" [disabled]="true" />
+      </div>
+
+      <div class="form-field" *ngIf="selectedScannedItem?.packageNumber">
+        <label>Package Number</label>
+        <input pInputText [value]="selectedScannedItem?.packageNumber || ''" [disabled]="true" />
+      </div>
+
+      <div class="form-field">
+        <label>Damage Type</label>
+        <p-dropdown [(ngModel)]="damageDialogData.damageType" [ngModelOptions]="{ standalone: true }"
+          [options]="damageTypeOptions" optionLabel="label" optionValue="value" placeholder="Select Damage Type"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field">
+        <label>Damage Severity</label>
+        <p-dropdown [(ngModel)]="damageDialogData.damageSeverity" [ngModelOptions]="{ standalone: true }"
+          [options]="damageSeverityOptions" optionLabel="label" optionValue="value" placeholder="Select Severity"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field">
+        <label>Damage Remark</label>
+        <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" [ngModelOptions]="{ standalone: true }"
+          rows="3" placeholder="Enter damage remark...">
+        </textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text"
+        (click)="onCancelDamage()">
+      </button>
+      <button pButton type="button" label="Confirm" icon="pi pi-check" class="p-button-danger"
+        [disabled]="!damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage"
+        (click)="onConfirmDamage()">
+      </button>
+    </ng-template>
+  </p-dialog>
+</div>
