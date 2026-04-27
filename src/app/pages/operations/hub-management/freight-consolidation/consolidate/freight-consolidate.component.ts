@@ -282,6 +282,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
     this.isMarkingDamage = true;
 
     const payload: any = {
+      damagePurpose: 'consolidation',
       docNumber: row.gcNumber,
       damageRemark: this.damageDialogData.damageRemark,
       damageType: this.damageDialogData.damageType,
@@ -324,15 +325,50 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
     const branchId = (this.consolidateForm.get('branchId')?.value as string) || '';
     const nextLocationIds = this.getSelectedNextLocationIds();
 
+    const nextLocationKeySet = new Set<string>();
+    this.scannedItems.forEach((row) => {
+      const raw = (row.nextLocationName || '').toString().trim();
+      const key = raw && raw !== '-' ? raw : 'UNKNOWN';
+      nextLocationKeySet.add(key);
+    });
+
+    if (nextLocationKeySet.size !== 1) {
+      const values = Array.from(nextLocationKeySet).filter(v => v !== 'UNKNOWN');
+      const display = values.length ? values.join(', ') : 'Unknown';
+      this.utilityService.showWarn(`All scanned items must have the same Next Location. Found: ${display}.`);
+      return;
+    }
+
+    const onlyNextLocationName = Array.from(nextLocationKeySet)[0];
+    if (onlyNextLocationName === 'UNKNOWN') {
+      this.utilityService.showWarn('Next Location is missing for scanned items. Please re-search and try again.');
+      return;
+    }
+
+    const destinationFromOptions =
+      (this.nextLocationOptions || []).find((o: any) => (o?.nameCode || '').toString().trim().toLowerCase() === onlyNextLocationName.toLowerCase())
+      || (this.nextLocationOptions || []).find((o: any) => (o?.name || '').toString().trim().toLowerCase() === onlyNextLocationName.toLowerCase());
+
+    const destination = (destinationFromOptions?.id || nextLocationIds[0] || '').toString();
+    if (!destination) {
+      this.utilityService.showWarn('Destination is mandatory to consolidate.');
+      return;
+    }
+
     const payload: any = {
       branchId,
-      nextLocationIds,
-      items: this.scannedItems.map(i => ({
-        id: i.id,
-        gcId: i.gcId,
-        docNumber: i.docNumber,
-        packageNumber: i.packageNumber,
-        damaged: i.damaged
+      fcDate: new Date().toISOString(),
+      fcNumber: '',
+      outputGHUType: 'FC',
+      outputGHUNumber: '',
+      destination,
+      details: this.scannedItems.map(i => ({
+        docNumber: (i.packageNumber || i.ghuSrNo || i.gcNumber || i.docNumber || '').toString(),
+        inputType: i.packageNumber ? 'GHU' : 'GC',
+        weight: Number(i.totalWeight ?? 0),
+        volume: Number(i.totalVolume ?? 0),
+        origin: branchId,
+        destination
       }))
     };
 
@@ -349,8 +385,8 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       )
       .subscribe((res: any) => {
         if (!res) return;
-        const fcaNumber = res?.data?.fcaNumber || res?.fcaNumber || '';
-        this.utilityService.showSuccess(fcaNumber ? `Consolidated successfully. FCA: ${fcaNumber}` : 'Consolidated successfully.');
+        const fcNumber = res?.data?.fcNumber || res?.data?.fcaNumber || res?.fcNumber || res?.fcaNumber || '';
+        this.utilityService.showSuccess(fcNumber ? `Consolidated successfully. FC: ${fcNumber}` : 'Consolidated successfully.');
         this.onClearFilters();
       });
   }

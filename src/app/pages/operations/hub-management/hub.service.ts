@@ -99,51 +99,59 @@ export class HubManagementService {
   // NOTE: Backend endpoints are not finalized yet; these methods allow UI integration without breaking builds.
 
   createFcaConsolidation(payload: any): Observable<any> {
-    const fcaNumber = `FCA-${new Date().getFullYear()}-${Math.floor(Math.random() * 900000 + 100000)}`;
-    return of({ status: 'success', data: { ...payload, fcaNumber } }).pipe(delay(300));
-  }
-
-  searchFcaNumbers(payload?: { search?: string }): Observable<any[]> {
-    const term = (payload?.search || '').toString().trim().toLowerCase();
-    const all = [
-      { fcaNumber: 'FCA-2026-100001' },
-      { fcaNumber: 'FCA-2026-100002' },
-      { fcaNumber: 'FCA-2026-100003' }
-    ];
-    return of(all).pipe(
-      map((list) => (term ? list.filter(i => (i.fcaNumber || '').toLowerCase().includes(term)) : list)),
-      delay(200)
+    return this.http.post(
+      `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['CONSOLIDATE']}`,
+      payload
     );
   }
 
-  getFcaDetails(payload: { branchId: string; fcaNumber: string }): Observable<any> {
-    // Dummy list shaped similarly to hub receipt eligible rows mapping.
-    const items = [
-      {
-        id: `${payload.fcaNumber}-1`,
-        docNumber: 'GC-1001',
-        branchName: 'Current Branch',
-        nextLocationName: 'Next Hub A',
-        transactions: [
-          { id: `${payload.fcaNumber}-1-T1`, packageNumber: 'GHU-001', weight: 10, volume: 1.2, quantity: 1, damage: false, ghuName: 'GHU Box' }
-        ]
-      },
-      {
-        id: `${payload.fcaNumber}-2`,
-        docNumber: 'GC-1002',
-        branchName: 'Current Branch',
-        nextLocationName: 'Next Hub A',
-        transactions: [
-          { id: `${payload.fcaNumber}-2-T1`, packageNumber: 'GHU-002', weight: 8, volume: 0.8, quantity: 1, damage: false, ghuName: 'GHU Bag' }
-        ]
-      }
-    ];
+  searchFcNumbers(payload?: { search?: string; branchId?: string }): Observable<any[]> {
+    const search = (payload?.search || '').toString().trim();
+    const branchId = (payload?.branchId || '').toString().trim();
+    const body: Record<string, string> = {
+      ...(branchId ? { branchId } : {}),
+      ...(search ? { search } : {})
+    };
 
-    return of({ status: 'success', data: { data: items } }).pipe(delay(300));
+    return this.http
+      .post(
+        `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['SEARCH_FC']}`,
+        body
+      )
+      .pipe(
+        map((res: any) => {
+          const list = (res?.data?.data || res?.data || res || []) as any;
+          if (!Array.isArray(list)) return [];
+
+          return list
+            .map((item: any) => {
+              if (typeof item === 'string') return { fcNumber: item };
+              if (item && typeof item === 'object') return item;
+              return null;
+            })
+            .filter((i: any) => i && (i.fcNumber || i.fcaNumber || i.number))
+            .map((i: any) => ({
+              ...i,
+              id: (i.id || i._id || i.fcId || i.fcaId || '').toString() || i.id,
+              fcNumber: (i.fcNumber || i.fcaNumber || i.number || '').toString()
+            }));
+        })
+      );
+  }
+
+  getFcaDetails(fcId: string): Observable<any> {
+    const id = (fcId || '').toString().trim();
+    return this.http.post(
+      `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['DETAILS_FC']}/${id}`,
+      ''
+    );
   }
 
   deconsolidateFca(payload: any): Observable<any> {
-    return of({ status: 'success', data: payload }).pipe(delay(300));
+    return this.http.post(
+      `${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['DECONSOLIDATE']}`,
+      payload
+    );
   }
 
 }
