@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -93,6 +93,10 @@ export class HubManagementService {
 
   getFreightConsolidateBranchGcs(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['BRANCH_GCS']}`, payload);
+  }
+
+  hubLoading(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${HUB_LOADING_ENDPOINTS['LOADING']}`, payload);
   }
 
   // Freight Consolidation / Deconsolidation (FCA) — dummy wiring for now
