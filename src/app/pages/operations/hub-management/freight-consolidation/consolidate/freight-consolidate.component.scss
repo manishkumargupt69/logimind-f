@@ -1,0 +1,31 @@
+@use '../../hub-receipt/hub-receipt.component.scss' as *;
+
+.subnav {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.action-row {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.move-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: 0.4rem;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}

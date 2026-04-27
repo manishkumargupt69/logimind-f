@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { of } from 'rxjs';
+import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { BAY_TRANSFER_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -87,6 +89,61 @@ export class HubManagementService {
       `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['DAMAGE']}`,
       payload
     );
+  }
+
+  getFreightConsolidateBranchGcs(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${HUB_FREIGHT_CONSOLIDATE_ENDPOINTS['BRANCH_GCS']}`, payload);
+  }
+
+  // Freight Consolidation / Deconsolidation (FCA) — dummy wiring for now
+  // NOTE: Backend endpoints are not finalized yet; these methods allow UI integration without breaking builds.
+
+  createFcaConsolidation(payload: any): Observable<any> {
+    const fcaNumber = `FCA-${new Date().getFullYear()}-${Math.floor(Math.random() * 900000 + 100000)}`;
+    return of({ status: 'success', data: { ...payload, fcaNumber } }).pipe(delay(300));
+  }
+
+  searchFcaNumbers(payload?: { search?: string }): Observable<any[]> {
+    const term = (payload?.search || '').toString().trim().toLowerCase();
+    const all = [
+      { fcaNumber: 'FCA-2026-100001' },
+      { fcaNumber: 'FCA-2026-100002' },
+      { fcaNumber: 'FCA-2026-100003' }
+    ];
+    return of(all).pipe(
+      map((list) => (term ? list.filter(i => (i.fcaNumber || '').toLowerCase().includes(term)) : list)),
+      delay(200)
+    );
+  }
+
+  getFcaDetails(payload: { branchId: string; fcaNumber: string }): Observable<any> {
+    // Dummy list shaped similarly to hub receipt eligible rows mapping.
+    const items = [
+      {
+        id: `${payload.fcaNumber}-1`,
+        docNumber: 'GC-1001',
+        branchName: 'Current Branch',
+        nextLocationName: 'Next Hub A',
+        transactions: [
+          { id: `${payload.fcaNumber}-1-T1`, packageNumber: 'GHU-001', weight: 10, volume: 1.2, quantity: 1, damage: false, ghuName: 'GHU Box' }
+        ]
+      },
+      {
+        id: `${payload.fcaNumber}-2`,
+        docNumber: 'GC-1002',
+        branchName: 'Current Branch',
+        nextLocationName: 'Next Hub A',
+        transactions: [
+          { id: `${payload.fcaNumber}-2-T1`, packageNumber: 'GHU-002', weight: 8, volume: 0.8, quantity: 1, damage: false, ghuName: 'GHU Bag' }
+        ]
+      }
+    ];
+
+    return of({ status: 'success', data: { data: items } }).pipe(delay(300));
+  }
+
+  deconsolidateFca(payload: any): Observable<any> {
+    return of({ status: 'success', data: payload }).pipe(delay(300));
   }
 
 }

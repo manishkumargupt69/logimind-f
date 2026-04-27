@@ -548,6 +548,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
     }
     this.isScanning = true;
     const payload = {
+      scanPurpose: 'receipt',
       items: scanTargets.map(row => ({
         docNumber: row.gcNumber,
         ...(row.packageNumber ? { packageNumber: row.packageNumber } : {})
