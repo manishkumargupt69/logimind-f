@@ -315,21 +315,21 @@ export class TransportRouteFormComponent implements OnInit {
         lng: selected?.data?.longitude
       };
     }
-    if (fromGeoName && !this.fromShipPointLatLng?.lat && !this.fromShipPointLatLng?.lng) {
-            this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
-              const loc = res?.data?.location;
-              if (loc) {
-                this.form.patchValue({
-                  fromLatitude: loc.lat,
-                  fromLongitude: loc.lng
-                });
-              }
-            });
+    if (fromGeoName && (this.fromShipPointLatLng?.lat == null || this.fromShipPointLatLng?.lng == null)) {
+             this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
+               const loc = res?.data?.location;
+               if (loc) {
+                 this.form.patchValue({
+                   fromLatitude: loc.lat,
+                   fromLongitude: loc.lng
+                 });
+               }
+             });
     } else {
-        this.form.patchValue({ fromLatitude: this.fromShipPointLatLng?.lat||null, fromLongitude: this.fromShipPointLatLng?.lng || null });
+        this.form.patchValue({ fromLatitude: this.fromShipPointLatLng?.lat ?? null, fromLongitude: this.fromShipPointLatLng?.lng ?? null });
     }
     this.triggerKilometerApi();
-    
+     
   }
 
   onToGeonameChange(event: any) {
@@ -341,7 +341,7 @@ export class TransportRouteFormComponent implements OnInit {
         lng: selected?.data?.longitude
       };
     }
-    if (toGeoName && !this.toShipPointLatLng?.lat && !this.toShipPointLatLng?.lng) {
+    if (toGeoName && (this.toShipPointLatLng?.lat == null || this.toShipPointLatLng?.lng == null)) {
         this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: toGeoName }).subscribe((res: any) => {
           const loc = res?.data?.location;
           if (loc) {
@@ -352,7 +352,7 @@ export class TransportRouteFormComponent implements OnInit {
           }
         });
       } else {
-        this.form.patchValue({ toLatitude: this.toShipPointLatLng?.lat||null, toLongitude: this.toShipPointLatLng?.lng || null });
+        this.form.patchValue({ toLatitude: this.toShipPointLatLng?.lat ?? null, toLongitude: this.toShipPointLatLng?.lng ?? null });
       }
       this.triggerKilometerApi();
   }
@@ -402,7 +402,7 @@ export class TransportRouteFormComponent implements OnInit {
       const modeId = this.form.get('transportMode')?.value;
       const modeObj = this.transportModes.find((m: any) => m.value === modeId);
       const modeLabel = modeObj ? modeObj.label : '';
-      if (fromLat && fromLng && toLat && toLng && modeLabel) {
+      if (fromLat != null && fromLng != null && toLat != null && toLng != null && modeLabel) {
         const payload = {
           origins: `${fromLat},${fromLng}`,
           destinations: `${toLat},${toLng}`,
@@ -521,45 +521,45 @@ export class TransportRouteFormComponent implements OnInit {
       }
       this.form.patchValue({ geoType: geoTypeId });
       // Helper to patch all fields and fetch lat/lng
-      const patchAllFields = () => {
-        this.form.patchValue({
-          name: this.model.name,
-          fromGeoName: this.model.fromGeoName,
-          toGeoName: this.model.toGeoName,
-          transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode,
-          fromLatitude: this.model.fromLatitude,
-          fromLongitude: this.model.fromLongitude,
-          toLatitude: this.model.toLatitude,
-          toLongitude: this.model.toLongitude,
-          googleKm: this.model.googleKm,
-          routeKm: this.model.routeKm,
-          t_days: this.model.t_days,
-          t_hrs: this.model.t_hrs,
-          user_days: this.model.user_days,
-          user_hrs: this.model.user_hrs
-        });
-        // Manually trigger lat/lng fetch for edit values
-        if(this.model.fromGoogleLoc?.latitude && this.model.fromGoogleLoc?.longitude) {
-          this.form.patchValue({ fromLatitude: this.model.fromGoogleLoc.latitude, fromLongitude: this.model.fromGoogleLoc.longitude });
-        }else if (this.model.fromGeoName) {
-          this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
-            const loc = res?.data?.location;
-            if (loc) {
-              this.form.patchValue({ fromLatitude: loc.lat, fromLongitude: loc.lng });
-            }
-          });
-        }
-        if(this.model.toGoogleLoc?.latitude && this.model.toGoogleLoc?.longitude) {
-          this.form.patchValue({ toLatitude: this.model.toGoogleLoc.latitude, toLongitude: this.model.toGoogleLoc.longitude });
-        } else if (this.model.toGeoName) {
-          this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
-            const loc = res?.data?.location;
-            if (loc) {
-              this.form.patchValue({ toLatitude: loc.lat, toLongitude: loc.lng });
-            }
-          });
-        }
-      };
+       const patchAllFields = () => {
+         this.form.patchValue({
+           name: this.model.name,
+           fromGeoName: this.model.fromGeoName,
+           toGeoName: this.model.toGeoName,
+           transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode,
+           fromLatitude: this.model.fromLatitude,
+           fromLongitude: this.model.fromLongitude,
+           toLatitude: this.model.toLatitude,
+           toLongitude: this.model.toLongitude,
+           googleKm: this.model.googleKm,
+           routeKm: this.model.routeKm,
+           t_days: this.model.t_days,
+           t_hrs: this.model.t_hrs,
+           user_days: this.model.user_days,
+           user_hrs: this.model.user_hrs
+         });
+         // Manually trigger lat/lng fetch for edit values
+         if (this.model.fromGoogleLoc?.latitude != null && this.model.fromGoogleLoc?.longitude != null) {
+           this.form.patchValue({ fromLatitude: this.model.fromGoogleLoc.latitude, fromLongitude: this.model.fromGoogleLoc.longitude });
+         }else if (this.model.fromGeoName) {
+           this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
+             const loc = res?.data?.location;
+             if (loc) {
+               this.form.patchValue({ fromLatitude: loc.lat, fromLongitude: loc.lng });
+             }
+           });
+         }
+         if (this.model.toGoogleLoc?.latitude != null && this.model.toGoogleLoc?.longitude != null) {
+           this.form.patchValue({ toLatitude: this.model.toGoogleLoc.latitude, toLongitude: this.model.toGoogleLoc.longitude });
+         } else if (this.model.toGeoName) {
+           this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
+             const loc = res?.data?.location;
+             if (loc) {
+               this.form.patchValue({ toLatitude: loc.lat, toLongitude: loc.lng });
+             }
+           });
+         }
+       };
       // Wait for geoName options to load, then patch all fields
       const geoTypeSub = this.form.get('geoType')?.valueChanges.subscribe(() => {
         patchAllFields();
