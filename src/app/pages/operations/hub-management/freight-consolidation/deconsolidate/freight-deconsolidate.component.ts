@@ -63,7 +63,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   deconsolidateForm!: FormGroup;
 
   branchOptions: any[] = [];
-  fcaOptions: any[] = [];
+  fcOptions: any[] = [];
 
   hasSearched = false;
   isSearching = false;
@@ -80,7 +80,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private branchTypeahead$ = new Subject<string>();
-  private fcaTypeahead$ = new Subject<string>();
+  private fcTypeahead$ = new Subject<string>();
 
   showDamageDialog = false;
   isMarkingDamage = false;
@@ -102,6 +102,10 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
   get canMarkDamage(): boolean {
     return Boolean(this.selectedScannedItem);
+  }
+
+  get canDeconsolidate(): boolean {
+    return this.hasSearched && this.scannedItems.length > 0 && this.eligibleItems.length === 0;
   }
 
   get eligibleTotalWeight(): number {
@@ -138,11 +142,22 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
     this.initTypeahead();
     this.loadBranchOptions(storedBranchId);
+    this.loadFcOptions(storedBranchId || '');
 
     this.deconsolidateForm.get('scanInput')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((value: string) => {
         this.filterEligible(value || '');
+      });
+
+    this.deconsolidateForm.get('branchId')?.valueChanges
+      .pipe(
+        map((v) => (v || '').toString()),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((branchId: string) => {
+        this.onBranchChanged(branchId);
       });
   }
 
@@ -155,8 +170,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.branchTypeahead$.next(searchText || '');
   }
 
-  onFcaTypeahead(searchText: string): void {
-    this.fcaTypeahead$.next(searchText || '');
+  onFcTypeahead(searchText: string): void {
+    this.fcTypeahead$.next(searchText || '');
   }
 
   onClearFilters(): void {
@@ -179,12 +194,12 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     if (this.isSearching) return;
 
     const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
-    const fcaNumber = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
+    const fcId = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
 
-    if (!branchId || !fcaNumber) {
+    if (!branchId || !fcId) {
       this.deconsolidateForm.get('branchId')?.markAsTouched();
       this.deconsolidateForm.get('fcaNumber')?.markAsTouched();
-      this.utilityService.showWarn('Location (Branch) and FCA Number are mandatory to search.');
+      this.utilityService.showWarn('Location (Branch) and FC Number are mandatory to search.');
       return;
     }
 
@@ -197,9 +212,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
   onScan(): void {
     const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
-    const fcaNumber = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
-    if (!this.hasSearched || !branchId || !fcaNumber) {
-      this.utilityService.showWarn('Please search with Location (Branch) and FCA Number before scanning.');
+    const fcId = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
+    if (!this.hasSearched || !branchId || !fcId) {
+      this.utilityService.showWarn('Please search with Location (Branch) and FC Number before scanning.');
       return;
     }
 
@@ -278,6 +293,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.isMarkingDamage = true;
 
     const payload: any = {
+      damagePurpose: 'deconsolidation',
       docNumber: row.gcNumber,
       damageRemark: this.damageDialogData.damageRemark,
       damageType: this.damageDialogData.damageType,
@@ -312,23 +328,34 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.scannedItems.length === 0) {
-      this.utilityService.showWarn('Please scan at least one GHU to deconsolidate.');
+    const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
+    const fcNumber = this.getSelectedFcNumber();
+
+    if (!this.canDeconsolidate) {
+      if (!this.hasSearched) {
+        this.utilityService.showWarn('Please search with Location (Branch) and FC Number first.');
+        return;
+      }
+      if (!this.scannedItems.length) {
+        this.utilityService.showWarn('Please scan at least one GHU to deconsolidate.');
+        return;
+      }
+      if (this.eligibleItems.length > 0) {
+        this.utilityService.showWarn('Please scan all eligible GHUs before deconsolidate.');
+        return;
+      }
       return;
     }
 
-    const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
-    const fcaNumber = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
+    if (!branchId || !fcNumber) {
+      this.utilityService.showWarn('Location (Branch) and FC Number are mandatory to deconsolidate.');
+      return;
+    }
 
     const payload: any = {
+      // API expects fcNumber + branchId
       branchId,
-      fcaNumber,
-      items: this.scannedItems.map(i => ({
-        id: i.id,
-        gcId: i.gcId,
-        docNumber: i.docNumber,
-        packageNumber: i.packageNumber
-      }))
+      fcNumber,
     };
 
     this.isSaving = true;
@@ -366,16 +393,16 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.fcaTypeahead$
+    this.fcTypeahead$
       .pipe(
         debounceTime(300),
         map(v => (v || '').trim()),
         distinctUntilChanged(),
-        switchMap((term) => this.hubService.searchFcaNumbers({ search: term }).pipe(catchError(() => of([])))),
+        switchMap((term) => this.hubService.searchFcNumbers({ search: term, branchId: this.getSelectedBranchId() }).pipe(catchError(() => of([])))),
         takeUntil(this.destroy$)
       )
       .subscribe((options: any[]) => {
-        this.fcaOptions = options || [];
+        this.fcOptions = options || [];
       });
   }
 
@@ -407,6 +434,54 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     });
   }
 
+  private getSelectedBranchId(): string {
+    return ((this.deconsolidateForm.get('branchId')?.value as string) || '').toString();
+  }
+
+  private getSelectedFcNumber(): string {
+    const selectedId = ((this.deconsolidateForm.get('fcaNumber')?.value as string) || '').toString();
+    if (!selectedId) return '';
+    const match = (this.fcOptions || []).find((o: any) => (o?.id || '').toString() === selectedId);
+    return (match?.fcNumber || match?.fcaNumber || match?.number || '').toString();
+  }
+
+  private onBranchChanged(branchId: string): void {
+    const b = (branchId || '').toString();
+
+    // Clear FC + previous results when branch changes to avoid mismatched deconsolidation.
+    this.fcOptions = [];
+    this.deconsolidateForm.patchValue({ fcaNumber: '' }, { emitEvent: false });
+    this.hasSearched = false;
+    this.eligibleItems = [];
+    this.filteredEligibleItems = [];
+    this.selectedEligibleItems = [];
+    this.scannedItems = [];
+    this.selectedScannedItem = null;
+
+    this.loadFcOptions(b);
+  }
+
+  private loadFcOptions(branchId: string): void {
+    const b = (branchId || '').toString().trim();
+    if (!b) {
+      this.fcOptions = [];
+      return;
+    }
+
+    this.hubService.searchFcNumbers({ branchId: b })
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError((err: any) => {
+          console.error('FC list load error:', err);
+          this.utilityService.showError(err?.error?.message || 'Failed to load FC list.');
+          return of([]);
+        })
+      )
+      .subscribe((options: any[]) => {
+        this.fcOptions = options || [];
+      });
+  }
+
   private fetchBranchOptions(term: string) {
     const search = (term || '').trim();
     if (!search || search.length < 2) {
@@ -436,11 +511,44 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   }
 
   private mapFcaResponseToEligibleAndScanned(res: any): { eligible: FreightGhuRow[]; scanned: FreightGhuRow[] } {
-    const list = (res?.data?.data || res?.data || res || []) as any[];
+    const details =
+      (res?.data?.details || res?.data?.data?.details || res?.details || res?.data?.data || []) as any;
+
+    const list = Array.isArray(details) ? details : (res?.data?.data || res?.data || res || []);
     if (!Array.isArray(list)) return { eligible: [], scanned: [] };
 
     const rows: FreightGhuRow[] = [];
     list.forEach((item: any) => {
+      // New backend response (details-fc/:id) provides flat rows under `data.details` with `scan` + `damage`.
+      if (item && typeof item === 'object' && ('scan' in item || 'ghuNumber' in item || 'cnNumber' in item)) {
+        const damaged = Boolean(item?.damage ?? false);
+        const isScanned = Boolean(item?.scan ?? false);
+        const cnNumber = (item?.cnNumber || item?.docNumber || item?.gcNumber || '').toString();
+        const ghuNumber = (item?.ghuNumber || item?.packageNumber || '').toString();
+        const originName = (item?.origin || item?.originName || '-').toString();
+        const destinationName = (item?.destination || item?.destinationName || '-').toString();
+
+        rows.push({
+          id: (item?.id || `${cnNumber}-${ghuNumber}` || '').toString(),
+          transactionId: (item?.id || '').toString(),
+          gcId: (item?.gcId || item?.cnId || item?.id || '').toString(),
+          docNumber: cnNumber,
+          gcNumber: cnNumber,
+          packageNumber: ghuNumber,
+          branchName: originName || '-',
+          nextLocationName: destinationName || '-',
+          totalWeight: Number(item?.weight ?? 0),
+          totalVolume: Number(item?.volume ?? 0),
+          quantity: Number(item?.quantity ?? 1),
+          ghuSrNo: ghuNumber,
+          ghuName: (item?.ghuName || '').toString(),
+          status: isScanned ? (damaged ? 'Damage' : 'Scanned') : (damaged ? 'Damage' : 'Eligible'),
+          damaged,
+          isScanned
+        });
+        return;
+      }
+
       const docNumber = item?.docNumber || item?.gcNumber || item?.docNo || '';
       const branchName = item?.branch?.nameCode || item?.bookingBranch?.nameCode || item?.branchName || '-';
       const nextLocationName = item?.nextLocation?.nameCode || item?.deliveryBranch?.nameCode || item?.nextLocationName || '-';
@@ -502,8 +610,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     if (options.mode === 'refresh' && (this.isRefreshing || this.isSearching)) return;
 
     const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
-    const fcaNumber = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
-    if (!branchId || !fcaNumber) return;
+    const fcId = (this.deconsolidateForm.get('fcaNumber')?.value as string) || '';
+    if (!branchId || !fcId) return;
 
     if (options.clearScanInput) {
       this.deconsolidateForm.get('scanInput')?.setValue('', { emitEvent: true });
@@ -515,7 +623,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       this.isRefreshing = true;
     }
 
-    this.hubService.getFcaDetails({ branchId, fcaNumber })
+    this.hubService.getFcaDetails(fcId)
       .pipe(
         finalize(() => {
           if (options.mode === 'search') {
