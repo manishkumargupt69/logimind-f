@@ -30,18 +30,18 @@
       </div>
 
       <div class="form-field">
-        <label for="fcaNumber">FCA Number</label>
+        <label for="fcaNumber">FC Number</label>
         <p-dropdown
           id="fcaNumber"
           formControlName="fcaNumber"
-          [options]="fcaOptions"
-          optionLabel="fcaNumber"
-          optionValue="fcaNumber"
-          placeholder="Select FCA"
+          [options]="fcOptions"
+          optionLabel="fcNumber"
+          optionValue="id"
+          placeholder="Select FC"
           [filter]="true"
-          filterBy="fcaNumber"
+          filterBy="fcNumber"
           appendTo="body"
-          (onFilter)="onFcaTypeahead($event.filter)">
+          (onFilter)="onFcTypeahead($event.filter)">
         </p-dropdown>
       </div>
     </div>
@@ -179,7 +179,7 @@
 
     <div class="p-mt-3 footer-row" *ngIf="hasSearched">
       <button pButton type="button" label="Deconsolidate" icon="pi pi-check" class="p-button-primary"
-        (click)="onDeconsolidate()" [disabled]="isSaving || scannedItems.length === 0">
+        (click)="onDeconsolidate()" [disabled]="!canDeconsolidate || isSaving">
       </button>
     </div>
   </form>
