@@ -592,6 +592,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
     this.isMarkingDamage = true;
 
     const payload: any = {
+      damagePurpose: 'receipt',
       docNumber: row.gcNumber,
       damageRemark: this.damageDialogData.damageRemark,
       damageType: this.damageDialogData.damageType,
