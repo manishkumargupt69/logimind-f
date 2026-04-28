@@ -8411,6 +8411,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'multi-select',
+                mappingIdKey: 'branchId',
                 editable: true,
                 validations: {
                   required: true

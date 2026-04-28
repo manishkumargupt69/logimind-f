@@ -129,6 +129,14 @@ export class SystemLevelComponent implements OnDestroy {
   }
 
   async addData() {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const loggedInClientId = userData.clientId;
+
+    if (loggedInClientId !== 1000) {
+      this.utilityService.showWarn('You are not authorized to add data.');
+      return;
+    }
+
     this.router.navigate(['/master/config/system-level/system-level-form'], {
       info: {
         master: 'systemLevel',
