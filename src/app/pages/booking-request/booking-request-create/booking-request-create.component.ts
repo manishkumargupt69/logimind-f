@@ -556,12 +556,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Date restrictions
   today: Date = new Date();
 
-  // Dimension properties
-  dimensions = {
+  // Dimension properties (LxWxH)
+  dimensions: { length: number; width: number; height: number } = {
     length: 1,
     width: 1,
-    height: 1,
-    quantity: 1
+    height: 1
   };
 
   private subServiceCache: Map<string, SubServiceOption[]> = new Map();
@@ -2845,10 +2844,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.get(key)?.setErrors(null);
     });
     // Reset local dimensions object
-    this.dimensions = { quantity: 1, length: 1, width: 1, height: 1 };
-    // Auto-calculate totalVolume from dimensions
-    const volume = this.dimensions.quantity * this.dimensions.length * this.dimensions.width * this.dimensions.height;
-    this.tempShipmentForm.patchValue({ dimensions: '', volume });
+    this.dimensions = { length: 1, width: 1, height: 1 };
+    // Ensure default 1x1x1 is captured even if user doesn't type into L/W/H inputs
+    this.syncShipmentDimensionsToForm();
     // Show the add goods form (UI logic)
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
@@ -2880,8 +2878,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (dimensionsString) {
         this.parseDimensionsString(dimensionsString);
       } else {
-        this.dimensions = { quantity: 1, length: 1, width: 1, height: 1 };
+        this.dimensions = { length: 1, width: 1, height: 1 };
       }
+
+      // Keep derived fields consistent with parsed/default dimensions.
+      this.syncShipmentDimensionsToForm();
     }
   }
   saveShipmentDetail(): void {
@@ -3607,6 +3608,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } else {
       this.tempShipmentForm.get('totalWeight')?.setValue(null, { emitEvent: false });
     }
+
+    // Quantity is part of QxLxWxH; keep dimensions/volume in sync even if L/W/H didn't change.
+    this.syncShipmentDimensionsToForm();
   }
 
   // Helper methods for summary display
@@ -5616,33 +5620,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   parseDimensionsString(dimensionsString: string): void {
-    // Parse dimensions string like "10 × 20 × 30" into individual values
-    if (dimensionsString && dimensionsString.includes('×')) {
-      const parts = dimensionsString.split('×').map(part => part.trim());
-      if (parts.length === 3) {
-        this.dimensions.length = parseFloat(parts[0]) || 0;
-        this.dimensions.width = parseFloat(parts[1]) || 0;
-        this.dimensions.height = parseFloat(parts[2]) || 0;
-      }
-    }
+    // Supports "L × W × H" or "Q × L × W × H"
+    if (!dimensionsString) return;
+
+    const separator = '\u00d7';
+    if (!dimensionsString.includes(separator)) return;
+
+    const parts = dimensionsString
+      .split(separator)
+      .map(part => part.trim())
+      .filter(part => part.length > 0);
+
+    const lastThree = parts.length >= 3 ? parts.slice(-3) : [];
+    if (lastThree.length !== 3) return;
+
+    this.dimensions.length = Number.parseFloat(lastThree[0]) || 0;
+    this.dimensions.width = Number.parseFloat(lastThree[1]) || 0;
+    this.dimensions.height = Number.parseFloat(lastThree[2]) || 0;
   }
 
   // Dimension calculation methods
   onDimensionChange(dimension: 'length' | 'width' | 'height', event: any, lengthInput: HTMLInputElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
     const value = parseFloat(event.target.value) || 0;
     this.dimensions[dimension] = value;
-    // Calculate volume and round to 3 decimals
-    const volume = this.getCalculatedVolume();
-    const roundedVolume = this.roundToDecimals(volume, 3);
-    const dimensionsString = this.getDimensionsString();
-    // Update the temp form controls
-    this.tempShipmentForm.patchValue({
-      dimensions: dimensionsString,
-      totalVolume: roundedVolume
-    });
-    // Also update local dimensions object for debugging
-    // Update the hidden form control
-    this.updateDimensionsFormControl();
+    // Update only the temp form; persist to array on Save.
+    this.syncShipmentDimensionsToForm();
   }
 
   getCalculatedVolume(): number {
@@ -5653,26 +5655,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   getDimensionsString(): string {
-    if (this.dimensions.length > 0 || this.dimensions.width > 0 || this.dimensions.height > 0) {
-      return `${this.dimensions.quantity} × ${this.dimensions.length} × ${this.dimensions.width} × ${this.dimensions.height}`;
-    }
-    return '';
+    const qty = this.tempShipmentForm.get('quantity')?.value ?? 0;
+    const hasAnyDimension = this.dimensions.length > 0 || this.dimensions.width > 0 || this.dimensions.height > 0;
+    if (!hasAnyDimension) return '';
+
+    const separator = '\u00d7';
+    return `${qty} ${separator} ${this.dimensions.length} ${separator} ${this.dimensions.width} ${separator} ${this.dimensions.height}`;
   }
 
-  private updateDimensionsFormControl(): void {
-    // Find the current shipment form and update its dimensions and volume controls
-    const shipmentArray = this.bookingForm.get('shipmentDetails') as FormArray;
-    if (shipmentArray && shipmentArray.length > 0) {
-      const currentIndex = shipmentArray.length - 1;
-      const currentShipment = shipmentArray.at(currentIndex) as FormGroup;
-      if (currentShipment) {
-        const volume = this.getCalculatedVolume();
-        currentShipment.patchValue({
-          dimensions: this.getDimensionsString(),
-          totalVolume: volume > 0 ? volume : 0
-        });
-      }
-    }
+  private syncShipmentDimensionsToForm(): void {
+    const volume = this.getCalculatedVolume();
+    this.tempShipmentForm.patchValue(
+      {
+        dimensions: this.getDimensionsString(),
+        totalVolume: volume > 0 ? volume : 0
+      },
+      { emitEvent: false }
+    );
   }
 }
 
