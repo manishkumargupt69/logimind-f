@@ -198,7 +198,7 @@ export class BulkUploadComponent implements OnDestroy {
         this.processService.deleteSupportTicket(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-             this.utilityService.showError(res?.data?.message || res?.message);
+             this.utilityService.showSuccess(res?.data?.message || res?.message);
           },
           error: (err: any) => {
             this.utilityService.showError(err?.error?.message || err?.message);

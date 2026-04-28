@@ -3916,6 +3916,7 @@ export class MasterFieldConfigService {
               name: 'weightuom',
               label: 'label.weightUom',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -3954,6 +3955,7 @@ export class MasterFieldConfigService {
               name: 'weightKg',
               label: 'label.weight',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'number',
                 step: 'any',
@@ -3975,6 +3977,7 @@ export class MasterFieldConfigService {
               name: 'volumeUom',
               label: 'label.volumeUom',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -4013,6 +4016,7 @@ export class MasterFieldConfigService {
               name: 'volume',
               label: 'label.volume',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'number',
                 step: 'any',
@@ -8400,6 +8404,31 @@ export class MasterFieldConfigService {
                 optionLabel: 'name',
                 optionValue: 'id'
               }
+            },
+            {
+              name: 'associatedBranches',
+              label: 'label.associatedBranch',
+              colClass: 'col-span-3',
+              config: {
+                type: 'multi-select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Associated branch is required'
+                }
+              },
+              placeholder: 'Select associated branch',
+              options: {
+                payload: {
+                  sortBy: 'nameCode', sortOrder: 'asc'
+                },
+                type: 'dynamic',
+                endpoint: 'location/search-location',
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
             }
           ]
         },
@@ -8771,27 +8800,17 @@ export class MasterFieldConfigService {
                 tabular: {
                   columns: [
                     {
-                      name: 'branchId',
+                      name: 'branchName',
                       label: 'label.branch',
                       colClass: 'col-span-3',
-                      type: 'select',
+                      type: 'text',
                       config: {
                         editable: true,
                         validations: {
                           required: true
                         }
                       },
-                      placeholder: 'Select branch',
-                      options: {
-                        type: 'dynamic',
-                        endpoint: 'location/search-location',
-                        optionLabel: 'nameCode',
-                        payload: {
-                          sortBy: 'nameCode',
-                          sortOrder: 'asc',
-                        },
-                        optionValue: 'id'
-                      }
+                      placeholder: 'Select branch'
                     },
                     {
                       name: 'contactPerson',
@@ -9426,7 +9445,6 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'e.g. Customer Bill Book - Branch 101',
-              specialCase: '-=_+[]|\}{;:\'",.<>?/~`'
             },
             {
               name: 'bookTypeId',
@@ -14186,13 +14204,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                 },
+                },
                 errorMessages: {
                   required: 'Account ledger is required',
-                 }
+                }
               },
               placeholder: 'Enter Account Ledger',
-             }
+            }
           ]
         }
       ]
@@ -15962,6 +15980,7 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'mobile',
+                countryControlName: 'countryId',
                 editable: true,
                 validations: {
                   required: true
