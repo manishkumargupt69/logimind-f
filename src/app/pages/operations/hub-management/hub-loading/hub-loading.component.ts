@@ -185,6 +185,43 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  private resetToInitialState(): void {
+    const storedBranchId = localStorage.getItem('selectBranchId') || '';
+
+    this.hubLoadingForm.reset(
+      {
+        branchId: storedBranchId,
+        tripId: '',
+        vehicleNumber: '',
+        driverName: '',
+        dateTime: new Date(),
+        toLocation: '',
+        transportMode: '',
+        scanInput: ''
+      },
+      { emitEvent: false }
+    );
+
+    this.tripOptions = [];
+    this.hasSearched = false;
+    this.eligibleConsignments = [];
+    this.filteredEligibleConsignments = [];
+    this.selectedConsignments = [];
+    this.scannedConsignments = [];
+    this.selectedScannedConsignment = null;
+
+    this.showDamageDialog = false;
+    this.damageDialogData = {
+      damageRemark: '',
+      damageType: '',
+      damageSeverity: ''
+    };
+
+    if (storedBranchId) {
+      this.loadTrips();
+    }
+  }
+
   private initForm(): void {
     const storedBranchId = localStorage.getItem('selectBranchId') || '';
 
@@ -584,6 +621,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubService.hubLoading(payload).pipe(finalize(() => (this.isLoadingTrip = false))).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Hub loading saved successfully.');
+        this.resetToInitialState();
       },
       error: (err: any) => {
         console.error('Hub loading error:', err);
