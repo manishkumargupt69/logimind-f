@@ -652,6 +652,16 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage'
+ };
+export const HUB_LOADING_ENDPOINTS = {
+    LOADING: 'hubLoading/loading'
+};
+export const HUB_FREIGHT_CONSOLIDATE_ENDPOINTS = {
+    BRANCH_GCS: 'hubFreightConsolidate/branch-gcs',
+    SEARCH_FC: 'hubFreightConsolidate/search-fc',
+    DETAILS_FC: 'hubFreightConsolidate/details-fc',
+    DECONSOLIDATE: 'hubFreightConsolidate/deconsolidate',
+    CONSOLIDATE: 'hubFreightConsolidate/consolidate'
 };
 export const PO_ENDPOINTS = {
     GET_ALL: 'po/search-po',
@@ -982,6 +992,7 @@ export const HUB_RECEIPT_ENDPOINTS = {
     ADD: `hubReceipt/receipt`,
     GET_DETAIL: `hubReceipt/details-receipt`,
     GET: `hubReceipt/search-receipt`,
+    GET_TRIP_GCS: `hubReceipt/trip-gcs`,
     SCAN: `hubCNInv/scan`,
     DAMAGE: `hubCNInv/Damage`
 }
