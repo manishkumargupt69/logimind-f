@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
+﻿import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -36,6 +36,8 @@ import { GeoServiceService } from '@/pages/master/geo-location/geo-service.servi
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
+
+type DropdownOption = { label: string; value: string };
 
 export interface ExcelRow {
   raw: any;
@@ -124,6 +126,7 @@ export class ContractFormComponent implements OnInit {
   dieselInputForm: FormGroup;
   exceptionInputForm: FormGroup;
   rateBasisCodeOptions: any[] = [];
+  incrementBaseOptions: DropdownOption[] = [];
   chargeTypeOptions: any[] = [];
   serviceIdOptions: any[] = [];
   subServiceIdOptions: any[] = [];
@@ -1082,12 +1085,55 @@ export class ContractFormComponent implements OnInit {
       });
   }
   loadRateBasisCode() {
-    this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
-      .subscribe((res: any) => {
+    // Backend expects codeValue strings for Rate Basis / Increment Base in contract rate charts.
+    // Rate Basis: load options by sending codeValue 'Contract' in payload
+    const rateBasisPayload = {
+      filters: { type: { codeValue: 'Contract' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    this.globalService.getUom(rateBasisPayload).subscribe({
+      next: (res: any) => {
         this.rateBasisCodeOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option })));
-      });
+          (item.options || []).map((option: string) => ({ label: option, value: option }))
+        );
+
+        // Fallback if API returns nothing
+        if (!this.rateBasisCodeOptions.length) {
+          this.rateBasisCodeOptions = [{ label: 'Contract', value: 'Contract' }];
+        }
+      },
+      error: () => {
+        this.rateBasisCodeOptions = [{ label: 'Contract', value: 'Contract' }];
+      }
+    });
+
+    // Increment Base: load clubbed options by sending codeValue array in payload
+    const incrementBaseTypeCodeValues = ['Contract', 'Weight', 'Volume'] as const;
+    const payload = {
+      filters: { type: { codeValue: { in: [...incrementBaseTypeCodeValues] } } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    this.globalService.getUom(payload).subscribe({
+      next: (res: any) => {
+        this.incrementBaseOptions = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({ label: option, value: option }))
+        );
+
+        // Fallback to the type names if API returns nothing
+        if (!this.incrementBaseOptions.length) {
+          this.incrementBaseOptions = incrementBaseTypeCodeValues.map(v => ({ label: v, value: v }));
+        }
+      },
+      error: () => {
+        this.incrementBaseOptions = incrementBaseTypeCodeValues.map(v => ({ label: v, value: v }));
+      }
+    });
   }
+
   loadChargeTypes() {
     this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
@@ -2585,3 +2631,7 @@ export class ContractFormComponent implements OnInit {
     return options.find(o => o.value === id)?.label || id?.toString() || '-';
   }
 }
+
+
+
+
