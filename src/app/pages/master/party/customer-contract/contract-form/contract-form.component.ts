@@ -34,6 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 
 export interface ExcelRow {
@@ -796,6 +797,77 @@ export class ContractFormComponent implements OnInit {
       });
   }
 
+  onServiceDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SERVICE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.serviceIdOptions = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onSubServiceDropdownTypeahead(event: { filter: string }) {
+    const serviceId = this.rateChartInputForm.get('serviceId')?.value;
+    if (!serviceId) return;
+
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'name',
+      { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.subServiceIdOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onNtSubServiceDropdownTypeahead(event: { filter: string }) {
+    const serviceId = this.ntRateChartInputForm.get('serviceId')?.value;
+    if (!serviceId) return;
+
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'name',
+      { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.ntSubServiceIdOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onMaterialTypeDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + MATERIAL_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.materialTypes = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onVehicleTypeDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + VEHICLE_TYPE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'vehicleType',
+      { sortBy: 'vehicleType', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.vehicleTypes = arr.map((item: any) => ({ label: item.vehicleType, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
   private getLabel(options: any[], id: any, fallback: string = ''): string {
     if (Array.isArray(id)) {
       if (id.length === 0) return fallback;
@@ -966,7 +1038,7 @@ export class ContractFormComponent implements OnInit {
   }
   loadSubServiceLov() {
     const payload = { sortBy: 'name', sortOrder: 'asc' };
-    this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', payload)
+    this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL , payload)
       .subscribe((res: any) => { this.subServiceLov = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
 
@@ -1029,7 +1101,7 @@ export class ContractFormComponent implements OnInit {
     return new Promise((resolve) => {
       if (!serviceId) { this.subServiceIdOptions = []; resolve(); return; }
       const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
-      this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', payload)
+      this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
         .subscribe((res: any) => { this.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
     });
   }
@@ -1038,7 +1110,7 @@ export class ContractFormComponent implements OnInit {
     return new Promise((resolve) => {
       if (!serviceId) { this.ntSubServiceIdOptions = []; resolve(); return; }
       const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
-      this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', payload)
+      this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
         .subscribe((res: any) => { this.ntSubServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
     });
   }
