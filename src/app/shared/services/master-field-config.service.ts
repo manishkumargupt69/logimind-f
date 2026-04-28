@@ -3916,6 +3916,7 @@ export class MasterFieldConfigService {
               name: 'weightuom',
               label: 'label.weightUom',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -3954,6 +3955,7 @@ export class MasterFieldConfigService {
               name: 'weightKg',
               label: 'label.weight',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'number',
                 step: 'any',
@@ -3975,6 +3977,7 @@ export class MasterFieldConfigService {
               name: 'volumeUom',
               label: 'label.volumeUom',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -4013,6 +4016,7 @@ export class MasterFieldConfigService {
               name: 'volume',
               label: 'label.volume',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'number',
                 step: 'any',
@@ -4253,8 +4257,15 @@ export class MasterFieldConfigService {
                   sortBy: 'hsnSacCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'hsnSacCode',
-                optionValue: 'id'
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                  return options.map((option: any) => ({
+                    label: `${option.hsnSacCode} (${option.description})`,
+                    value: option.id
+                  }));
+                }
               }
             },
             {
@@ -4304,6 +4315,7 @@ export class MasterFieldConfigService {
               name: 'fsnCategoryId',
               label: 'label.fsnCategory',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -15815,11 +15827,11 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d{8}$'
+                  pattern: '^\\d{4}$'
                 },
                 errorMessages: {
                   required: 'HSN/SAC code is required',
-                  pattern: 'HSN/SAC code must be exactly 8 digits'
+                  pattern: 'HSN/SAC code must be at least 4 digits'
                 }
               }
             },

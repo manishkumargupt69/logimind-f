@@ -193,7 +193,7 @@ export class VendorEquipmentComponent implements OnInit {
         this.procurementService.deleteVendorEquipment(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showError(
+            this.utilityService.showSuccess(
               response?.message
             );
           },
