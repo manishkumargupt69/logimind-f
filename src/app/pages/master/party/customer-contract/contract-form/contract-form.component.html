@@ -1,4 +1,4 @@
-<form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
+﻿<form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
 
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-3 form-field checkbox-field">
@@ -297,7 +297,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementBase' | uiLabel: 'Increment Base' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="baseUom" [options]="rateBasisCodeOptions"
+                                    formControlName="baseUom" [options]="incrementBaseOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectIncrementBase' | uiLabel: 'Select Increment Base' }}" class="form-dropdown"></p-dropdown>
                             </div>
@@ -525,7 +525,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementBase' | uiLabel : 'Increment Base' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="baseUom" [options]="rateBasisCodeOptions"
+                                    formControlName="baseUom" [options]="incrementBaseOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectIncrementBase' | uiLabel : 'Select Increment Base' }}" class="form-dropdown"></p-dropdown>
                             </div>
@@ -1467,3 +1467,4 @@
         </button>
     </div>
 </div>
+
