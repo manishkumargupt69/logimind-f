@@ -4030,7 +4030,7 @@ export class MasterFieldConfigService {
                   pattern: 'Volume must be a valid number'
                 }
               },
-              placeholder: 'e.g. 12.5',
+              placeholder: 'eg 12',
               specialCase: '.'
             },
             {
@@ -4051,6 +4051,29 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Description',
               transformType: 'capitalizeWithNumbers',
+            },
+            {
+              name: 'accountId',
+              label: 'label.ledgerAccount',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                payload: {
+                  sortBy: 'accountLedgerName',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Ledger Account'
             },
             {
               name: 'ghu',
@@ -4234,8 +4257,15 @@ export class MasterFieldConfigService {
                   sortBy: 'hsnSacCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'hsnSacCode',
-                optionValue: 'id'
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                  return options.map((option: any) => ({
+                    label: `${option.hsnSacCode} (${option.description})`,
+                    value: option.id
+                  }));
+                }
               }
             },
             {
@@ -4285,6 +4315,7 @@ export class MasterFieldConfigService {
               name: 'fsnCategoryId',
               label: 'label.fsnCategory',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -12483,9 +12514,7 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Ledger Account'
-            },
-
-
+            }
           ]
         }
       ];
@@ -15798,11 +15827,11 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d{8}$'
+                  pattern: '^\\d{4}$'
                 },
                 errorMessages: {
                   required: 'HSN/SAC code is required',
-                  pattern: 'HSN/SAC code must be exactly 8 digits'
+                  pattern: 'HSN/SAC code must be at least 4 digits'
                 }
               }
             },
