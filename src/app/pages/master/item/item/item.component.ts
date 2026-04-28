@@ -126,7 +126,7 @@ export class ItemsComponent implements OnDestroy {
         depreciationMethod: { select: { codeValue: true } },
         hsnSacCode: { select: { hsnSacCode: true } },
         usedInItemCode: { select: { nameCode: true } },
-        account : true
+        account : {select : { accountLedgerName: true}}
       }
     };
   }
