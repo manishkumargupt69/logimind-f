@@ -1,4 +1,4 @@
-<form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
+﻿<form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
 
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-3 form-field checkbox-field">
@@ -153,6 +153,7 @@
                                 <label class="form-label">{{ 'label.service' | uiLabel: 'Service' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" [showClear]="!isReadOnly" (onChange)="onChangeService($event)"
+                                    (onFilter)="onServiceDropdownTypeahead($event)"
                                     formControlName="serviceId" [options]="serviceIdOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectService' | uiLabel: 'Select Service' }}" class="form-dropdown"></p-dropdown>
@@ -161,6 +162,7 @@
                                 <label class="form-label">{{ 'label.subService' | uiLabel: 'Sub Service' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" [showClear]="!isReadOnly"
+                                    (onFilter)="onSubServiceDropdownTypeahead($event)"
                                     formControlName="subServiceId" [options]="subServiceIdOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectSubService' | uiLabel: 'Select Sub Service' }}" class="form-dropdown"></p-dropdown>
@@ -169,12 +171,14 @@
                                 <label class="form-label">{{ 'label.materialType' | uiLabel: 'Material Type' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [showClear]="true"
                                     [readonly]="isReadOnly" formControlName="materialTypeId"
+                                    [filter]="true" (onFilter)="onMaterialTypeDropdownTypeahead($event)"
                                     [options]="materialTypes" optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectMaterialType' | uiLabel: 'Select Material Type' }}" class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.vehicleType' | uiLabel : 'Vehicle Type' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    [filter]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"
                                     formControlName="vehicleTypeId" [options]="vehicleTypes"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type' }}" class="form-dropdown"></p-dropdown>
@@ -293,7 +297,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementBase' | uiLabel: 'Increment Base' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="baseUom" [options]="rateBasisCodeOptions"
+                                    formControlName="baseUom" [options]="incrementBaseOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectIncrementBase' | uiLabel: 'Select Increment Base' }}" class="form-dropdown"></p-dropdown>
                             </div>
@@ -424,6 +428,7 @@
                                 <label class="form-label">{{ 'label.service' | uiLabel : 'Service' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
                                     [showClear]="!isReadOnly" (onChange)="onChangeNtService($event)"
+                                    (onFilter)="onServiceDropdownTypeahead($event)"
                                     [appendTo]="'body'" formControlName="serviceId" [options]="serviceIdOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectService' | uiLabel : 'Select Service' }}" class="form-dropdown"></p-dropdown>
@@ -432,6 +437,7 @@
                                 <label class="form-label">{{ 'label.subService' | uiLabel : 'Sub Service' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
                                     [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="subServiceId"
+                                    (onFilter)="onNtSubServiceDropdownTypeahead($event)"
                                     [options]="ntSubServiceIdOptions" optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectSubService' | uiLabel : 'Select Sub Service' }}" class="form-dropdown"></p-dropdown>
                             </div>
@@ -439,6 +445,7 @@
                                 <label class="form-label">{{ 'label.materialType' | uiLabel : 'Material Type'}}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [showClear]="true"
                                     [readonly]="isReadOnly" formControlName="materialTypeId"
+                                    [filter]="true" (onFilter)="onMaterialTypeDropdownTypeahead($event)"
                                     [options]="materialTypes" optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectMaterialType' | uiLabel : 'Select Material Type' }}" class="form-dropdown"></p-dropdown>
                             </div>
@@ -518,7 +525,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementBase' | uiLabel : 'Increment Base' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    formControlName="baseUom" [options]="rateBasisCodeOptions"
+                                    formControlName="baseUom" [options]="incrementBaseOptions"
                                     optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectIncrementBase' | uiLabel : 'Select Increment Base' }}" class="form-dropdown"></p-dropdown>
                             </div>
@@ -1460,3 +1467,4 @@
         </button>
     </div>
 </div>
+
