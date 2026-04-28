@@ -493,7 +493,7 @@ body .p-button.p-button-primary.p-disabled {
   position: sticky;
   bottom: 0;
   z-index: 50;
-  padding: 0.18rem 0 0;
+  padding: 0.3rem 0.65rem;
   margin-top: 0.2rem;
   margin-bottom: 0 !important;
   background: color-mix(in srgb, var(--topbar-bg) 92%, #ffffff 8%);
@@ -609,6 +609,7 @@ body .p-button.p-button-primary.p-disabled {
   .transport-route-form-sticky-actions,
   .sticky-form-actions {
     gap: 0.45rem;
+    padding: 0.25rem 0.5rem;
   }
 
   .card,

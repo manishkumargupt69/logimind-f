@@ -188,7 +188,7 @@ export class UomComponent implements OnDestroy {
         this.globalService.deleteUom(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-             this.utilityService.showError(response?.message);
+             this.utilityService.showSuccess(response?.message);
           },
           error: (err: any) => {
              this.utilityService.showError(err?.message);

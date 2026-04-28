@@ -169,12 +169,18 @@ body {
   flex-wrap: wrap;
 }
 
-.dynamic-form-sticky-actions {
+.dynamic-form-sticky-actions,
+.transport-route-form-sticky-actions,
+.sticky-form-actions {
   bottom: var(--app-sticky-actions-offset);
 }
 
 .dynamic-form-sticky-actions,
-.booking-request-create-container .dynamic-form-sticky-actions {
+.transport-route-form-sticky-actions,
+.sticky-form-actions,
+.booking-request-create-container .dynamic-form-sticky-actions,
+.booking-request-create-container .transport-route-form-sticky-actions,
+.booking-request-create-container .sticky-form-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -183,24 +189,38 @@ body {
 }
 
 .dynamic-form-sticky-actions.split-actions,
-.booking-request-create-container .dynamic-form-sticky-actions.split-actions {
+.transport-route-form-sticky-actions.split-actions,
+.sticky-form-actions.split-actions,
+.booking-request-create-container .dynamic-form-sticky-actions.split-actions,
+.booking-request-create-container .transport-route-form-sticky-actions.split-actions,
+.booking-request-create-container .sticky-form-actions.split-actions {
   justify-content: space-between;
 }
 
 .dynamic-form-sticky-actions .sticky-actions-left,
-.dynamic-form-sticky-actions .sticky-actions-right {
+.dynamic-form-sticky-actions .sticky-actions-right,
+.transport-route-form-sticky-actions .sticky-actions-left,
+.transport-route-form-sticky-actions .sticky-actions-right,
+.sticky-form-actions .sticky-actions-left,
+.sticky-form-actions .sticky-actions-right {
   display: flex;
   align-items: center;
   gap: 0.65rem;
   flex-wrap: wrap;
 }
 
-.dynamic-form-sticky-actions.split-actions .sticky-actions-right {
+.dynamic-form-sticky-actions.split-actions .sticky-actions-right,
+.transport-route-form-sticky-actions.split-actions .sticky-actions-right,
+.sticky-form-actions.split-actions .sticky-actions-right {
   margin-left: auto;
 }
 
 .dynamic-form-sticky-actions .p-button,
 .dynamic-form-sticky-actions button,
+.transport-route-form-sticky-actions .p-button,
+.transport-route-form-sticky-actions button,
+.sticky-form-actions .p-button,
+.sticky-form-actions button,
 .form-actions .p-button,
 .form-actions button {
   flex-shrink: 0;
