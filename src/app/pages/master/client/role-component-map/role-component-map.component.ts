@@ -126,6 +126,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
 
   getRoles() {
     let payload:any = { sortBy: 'roleName', sortOrder: 'asc', filters:  {
+      roleName: { not: "Client Admin" }
       }, include: { company: { select: { name: true } } } };
 
 

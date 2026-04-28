@@ -83,6 +83,9 @@ export class VendorComponent implements OnDestroy {
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         country: { select: { nameCode: true } },
+        associatedBranches: {
+          include: { branch: { select: { nameCode: true } } }
+        },
         vendorTypes: {
           include: {
             type: { select: { codeValue: true } }
@@ -92,8 +95,7 @@ export class VendorComponent implements OnDestroy {
         vendorRating: { select: { codeValue: true } },
         vendorBranches: {
           include: {
-            state: { select: { nameCode: true } },
-            branch: { select: { nameCode: true } }
+            state: { select: { nameCode: true } }
           }
         },
         bankDetails: {
