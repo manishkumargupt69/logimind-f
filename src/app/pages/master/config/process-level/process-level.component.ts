@@ -131,6 +131,13 @@ export class ProcessLevelComponent implements OnDestroy {
   }
 
   async addData() {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const loggedInClientId = userData.clientId;
+
+    if (loggedInClientId !== 1000) {
+      this.utilityService.showWarn('You are not authorized to add data.');
+      return;
+    }
     this.router.navigate(['/master/config/master-configs/process-level-form'], {
       queryParams: { mode: 'add', returnUrl: this.router.url }
     });
