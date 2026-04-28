@@ -4026,7 +4026,7 @@ export class MasterFieldConfigService {
                   pattern: 'Volume must be a valid number'
                 }
               },
-              placeholder: 'e.g. 12.5',
+              placeholder: 'eg 12',
               specialCase: '.'
             },
             {
@@ -4047,6 +4047,29 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Enter Description',
               transformType: 'capitalizeWithNumbers',
+            },
+            {
+              name: 'accountId',
+              label: 'label.ledgerAccount',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: false
+                }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                payload: {
+                  sortBy: 'accountLedgerName',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Ledger Account'
             },
             {
               name: 'ghu',
@@ -12479,9 +12502,7 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Ledger Account'
-            },
-
-
+            }
           ]
         }
       ];
