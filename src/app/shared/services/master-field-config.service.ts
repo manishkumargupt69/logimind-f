@@ -3916,6 +3916,7 @@ export class MasterFieldConfigService {
               name: 'weightuom',
               label: 'label.weightUom',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -3954,6 +3955,7 @@ export class MasterFieldConfigService {
               name: 'weightKg',
               label: 'label.weight',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'number',
                 step: 'any',
@@ -3975,6 +3977,7 @@ export class MasterFieldConfigService {
               name: 'volumeUom',
               label: 'label.volumeUom',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -4013,6 +4016,7 @@ export class MasterFieldConfigService {
               name: 'volume',
               label: 'label.volume',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'number',
                 step: 'any',

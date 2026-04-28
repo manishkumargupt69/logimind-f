@@ -191,7 +191,7 @@ export class ScheduleComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteSchedule(idArray).subscribe({
           next: (response: any) => {
-            this.utilityService.showError(response?.message);
+            this.utilityService.showSuccess(response?.message);
             this.getData(this.lastPayload);
           },
           error: (err) => {
