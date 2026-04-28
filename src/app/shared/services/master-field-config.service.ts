@@ -2899,7 +2899,6 @@ export class MasterFieldConfigService {
               },
               showWhen: { allOf: [{ field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, { field: 'mobile', value: true }] },
               placeholder: 'Mobile Router Path',
-              specialCase: '/-.\|}]{[-_+='
             },
             {
               name: 'mobileIcon',
@@ -6054,7 +6053,7 @@ export class MasterFieldConfigService {
               name: 'additionalName',
               label: 'label.name',
               colClass: 'col-span-3',
-              showWhen: { noneOf: [{ field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' }, { field: 'typeId', value: '' }] },
+              showWhen: { noneOf: [{ field: 'typeId', value: 'Consignor-Consignee', matchByLabel: true }, { field: 'typeId', value: '' }] },
               config: {
                 type: 'text',
                 editable: true,
@@ -6075,7 +6074,7 @@ export class MasterFieldConfigService {
               name: 'consigneeType',
               label: 'label.consigneeType',
               colClass: 'col-span-3',
-              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' },
+              showWhen: { field: 'typeId', value: 'Consignor-Consignee', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -6103,15 +6102,12 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
-                },
-                errorMessages: {
-                  pattern: 'Dealer Name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
+                  required: false
                 }
               },
               transformType: 'capitalizeWithNumbers',
               placeholder: 'Enter Dealer Name',
-              showWhen: { field: 'consigneeType', value: 'DEALER' }
+              showWhen: { field: 'consigneeType', value: 'DEALER', matchByLabel: true }
             },
             {
               name: 'customerId',
@@ -6125,7 +6121,7 @@ export class MasterFieldConfigService {
                 }
               },
               placeholder: 'Select Customer Name',
-              showWhen: { field: 'typeId', value: 'd3989f88-4ea4-4f96-9474-c3709fa24c37' },
+              showWhen: { field: 'typeId', value: 'Consignor-Consignee', matchByLabel: true },
               options: {
                 type: 'dynamic',
                 endpoint: 'customer/search-customer',
@@ -9546,7 +9542,7 @@ export class MasterFieldConfigService {
                 optionValue: 'id'
               },
               placeholder: 'Select Vendor',
-              showWhen: { field: 'bookForId', value: 'f7058a5b-f4d0-4b47-8b8f-004f1f6ffdc8' }
+              showWhen: { field: 'bookForId', value: 'Vendor', matchByLabel: true }
             },
             {
               name: 'customerId',
@@ -9572,7 +9568,8 @@ export class MasterFieldConfigService {
               placeholder: 'Select Customer',
               showWhen: {
                 field: 'bookForId',
-                value: 'cd79c016-e634-4393-8956-cda6013de777',
+                value: 'Customer',
+                matchByLabel: true
               }
             },
             {
@@ -9599,7 +9596,8 @@ export class MasterFieldConfigService {
               placeholder: 'Select Party',
               showWhen: {
                 field: 'bookForId',
-                value: 'ae00c535-b896-46d3-9b7d-1177a0753384',
+                value: 'Party',
+                matchByLabel: true
               }
             },
             {
