@@ -449,24 +449,26 @@ export class TransportRouteFormComponent implements OnInit {
       fromLongitude: [null],
       toLatitude: [null],
       toLongitude: [null],
+      // These values can be auto-filled via Google API, but should remain optional so the
+      // user can save routes even when lat/long is not available.
       googleKm: [null, [Validators.required, Validators.min(0)]],
       routeKm: [null, [Validators.required, Validators.min(0)]],
-      t_days: [null, [Validators.required, Validators.min(0)]],
-      t_hrs: [null, [Validators.required, Validators.min(0)]],
-      user_days: [0, [Validators.required, Validators.min(0)]],
-      user_hrs: [0, [Validators.required, Validators.min(0)]],
-    }, { validators: [geoNamesNotSameValidator(), routeDistanceWithin10PercentValidator(), userTimeWithinRangeValidator()] });
+      t_days: [null, [Validators.min(0)]],
+      t_hrs: [null, [Validators.min(0)]],
+      user_days: [null, [Validators.min(0)]],
+      user_hrs: [null, [Validators.min(0)]],
+    }, {
+      validators: [
+        geoNamesNotSameValidator(),
+        routeDistanceWithin10PercentValidator(),
+        userTimeWithinRangeValidator(),
+        atLeastOneRequiredValidator(['t_days', 't_hrs'], 'googleTimeRequired'),
+        atLeastOneRequiredValidator(['user_days', 'user_hrs'], 'userTimeRequired'),
+      ]
+    });
 
     // Sync userHrsModel with form value
     this.userHrsModel = this.form?.get('user_hrs')?.value ?? 0;
-
-    // Ensure user_days and user_hrs are never null after form creation
-    if (this.form.get('user_days')?.value == null) {
-      this.form.get('user_days')?.setValue(0, { emitEvent: false });
-    }
-    if (this.form.get('user_hrs')?.value == null) {
-      this.form.get('user_hrs')?.setValue(0, { emitEvent: false });
-    }
     // --- Simple User Days/Hours Normalization Logic ---
     const normalizeUserDaysHours = () => {
       let userDays = this.form.get('user_days')?.value ?? 0;
@@ -937,5 +939,15 @@ export function routeDistanceWithin10PercentValidator(): ValidatorFn {
       }
     }
     return null;
+  };
+}
+
+export function atLeastOneRequiredValidator(controlNames: readonly string[], errorKey: string): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const hasAny = controlNames.some((name) => {
+      const value = group.get(name)?.value;
+      return value !== null && value !== undefined && value !== '';
+    });
+    return hasAny ? null : { [errorKey]: true };
   };
 }

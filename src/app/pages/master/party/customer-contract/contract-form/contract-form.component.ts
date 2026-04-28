@@ -876,7 +876,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   loadCategories() {
-    this.quickCodeService.getQuickCode({ filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.quickCodeService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadMinimumChargeUom() {
