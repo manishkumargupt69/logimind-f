@@ -4234,8 +4234,15 @@ export class MasterFieldConfigService {
                   sortBy: 'hsnSacCode',
                   sortOrder: 'asc'
                 },
-                optionLabel: 'hsnSacCode',
-                optionValue: 'id'
+                optionLabel: 'label',
+                optionValue: 'value',
+                responseTransform: (response: any) => {
+                  const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                  return options.map((option: any) => ({
+                    label: `${option.hsnSacCode} (${option.description})`,
+                    value: option.id
+                  }));
+                }
               }
             },
             {
