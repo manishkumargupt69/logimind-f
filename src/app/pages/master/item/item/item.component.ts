@@ -125,7 +125,8 @@ export class ItemsComponent implements OnDestroy {
         fsnCategory: { select: { codeValue: true } },
         depreciationMethod: { select: { codeValue: true } },
         hsnSacCode: { select: { hsnSacCode: true } },
-        usedInItemCode: { select: { nameCode: true } }
+        usedInItemCode: { select: { nameCode: true } },
+        account : true
       }
     };
   }
