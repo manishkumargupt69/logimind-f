@@ -177,12 +177,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
-    this.loadBranches();
-
-    const storedBranchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
-    if (storedBranchId) {
-      this.loadTrips();
-    }
+    this.loadBranches({ reloadTripsAfterLoad: true });
   }
 
   ngOnDestroy(): void {
@@ -252,10 +247,15 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadBranches(): void {
+  private loadBranches(options?: { reloadTripsAfterLoad?: boolean }): void {
     this.networkService.getLocation({ page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe({
       next: (res: any) => {
         this.branchOptions = res?.data?.data || [];
+
+        const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
+        if (options?.reloadTripsAfterLoad && branchId) {
+          this.loadTrips();
+        }
       },
       error: (err: any) => {
         console.error('Branch load error:', err);
@@ -271,21 +271,40 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Requirement: send selected branchId in source OR via
+    const branchName = this.getSelectedBranchNameForTrip();
+    if (!branchName) {
+      // On initial page load, branch options may not be loaded yet
+      if (!this.branchOptions || this.branchOptions.length === 0) {
+        this.loadBranches({ reloadTripsAfterLoad: true });
+      }
+      this.tripOptions = [];
+      return;
+    }
+
+    // Requirement: for trip search don't send id; send branch label/name.
+    // Hub Loading: filter should be for source and via only.
     const payload: any = {
       page: 1,
       limit: 1000,
       filters: {
         OR: [
-          { source: { contains: branchId } },
-          { via: { contains: branchId } }
+          { source: { contains: branchName } },
+          { via: { contains: branchName } }
         ]
       }
     };
 
     this.orgService.getTrip(payload).subscribe({
       next: (res: any) => {
-        this.tripOptions = res?.data?.data || [];
+        const trips = res?.data?.data || [];
+        this.tripOptions = trips.filter((t: any) => {
+          const src = (t?.source || '').toString();
+          const via = t?.via;
+          const viaMatch = Array.isArray(via)
+            ? via.some((v: any) => (v || '').toString().includes(branchName))
+            : (via || '').toString().includes(branchName);
+          return src.includes(branchName) || viaMatch;
+        });
       },
       error: (err: any) => {
         console.error('Trip load error:', err);
@@ -293,6 +312,20 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         this.tripOptions = [];
       }
     });
+  }
+
+  private getSelectedBranchNameForTrip(): string {
+    const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
+    const match = (this.branchOptions || []).find((l: any) => l?.id === branchId);
+
+    const directName = (match?.branchName || match?.branch?.branchName || match?.name || '').toString().trim();
+    if (directName) return directName;
+
+    const nameCode = (match?.nameCode || '').toString().trim();
+    if (!nameCode) return '';
+
+    const idx = nameCode.indexOf(' (');
+    return idx > 0 ? nameCode.slice(0, idx) : nameCode;
   }
 
   onSearchEligibleConsignments(): void {

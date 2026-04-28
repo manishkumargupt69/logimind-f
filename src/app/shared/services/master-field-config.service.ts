@@ -4285,6 +4285,7 @@ export class MasterFieldConfigService {
               name: 'fsnCategoryId',
               label: 'label.fsnCategory',
               colClass: 'col-span-3',
+              showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
               config: {
                 type: 'select',
                 editable: true,
@@ -15783,11 +15784,11 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^\\d{8}$'
+                  pattern: '^\\d{4}$'
                 },
                 errorMessages: {
                   required: 'HSN/SAC code is required',
-                  pattern: 'HSN/SAC code must be exactly 8 digits'
+                  pattern: 'HSN/SAC code must be at least 4 digits'
                 }
               }
             },
