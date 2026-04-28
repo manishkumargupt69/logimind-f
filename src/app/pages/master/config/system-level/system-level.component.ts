@@ -10,12 +10,17 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-system-level',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, DialogModule, CommonModule, InputTextModule, ButtonModule],
   templateUrl: './system-level.component.html',
   styleUrl: './system-level.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -51,6 +56,9 @@ export class SystemLevelComponent implements OnDestroy {
     suppressSorting: false,
     suppressFilterSync: true
   };
+  showParameterDialog = false;
+  selectedRowForUpdate: any = null;
+  parameterValueForm!: FormGroup;
 
   gridOptions = {
     rowSelection: {
@@ -75,7 +83,11 @@ export class SystemLevelComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };
   }
-  constructor(private route: ActivatedRoute) { }
+  constructor(private route: ActivatedRoute, private fb: FormBuilder) {
+    this.parameterValueForm = this.fb.group({
+      parameterValue: ['', [Validators.required, Validators.minLength(1)]]
+    });
+  }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -131,19 +143,21 @@ export class SystemLevelComponent implements OnDestroy {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
-      return;
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const loggedInClientId = userData.clientId;
+
+    if (loggedInClientId === 1000) {
+      this.router.navigate(['/master/config/system-level/system-level-form'], {
+        info: {
+          master: 'systemLevel',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      });
+    } else {
+      this.parameterValueUpdate(selected);
     }
-    this.router.navigate(['/master/config/system-level/system-level-form'], {
-      info: {
-        master: 'systemLevel',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
   }
   viewData(row: any) {
     if (!row) {
@@ -188,6 +202,44 @@ export class SystemLevelComponent implements OnDestroy {
         });
       },
     });
+  }
+
+  parameterValueUpdate(selected: any) {
+    this.selectedRowForUpdate = selected;
+    this.parameterValueForm.patchValue({
+      parameterValue: selected?.parameterValue || ''
+    });
+    this.showParameterDialog = true;
+  }
+
+  onParameterValueSave(): void {
+    if (this.parameterValueForm.invalid || !this.selectedRowForUpdate?.id) {
+      this.parameterValueForm.markAllAsTouched();
+      return;
+    }
+
+    const payload = {
+      parameterValue: this.parameterValueForm.value.parameterValue
+    };
+
+    this.config_Service.updateSystemLevel(this.selectedRowForUpdate.id, payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Parameter Value updated successfully');
+          this.onParameterDialogClose();
+          this.getData(this.lastPayload);
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.error?.message || 'Error updating parameter value');
+        }
+      });
+  }
+
+  onParameterDialogClose(): void {
+    this.showParameterDialog = false;
+    this.selectedRowForUpdate = null;
+    this.parameterValueForm.reset();
   }
 
 
