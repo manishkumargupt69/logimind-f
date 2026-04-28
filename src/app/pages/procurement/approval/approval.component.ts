@@ -73,8 +73,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.selectedHyperlinkRow = structuredClone(row);
     if(this.selectedHyperlinkRow.id) {
       this.fromPage=row.documentType?.codeValue || '';
-      if(this.fromPage==='CONTRACT' && this.selectedHyperlinkRow.contractId){
-        this.masterType='CONTRACT';
+      if(this.fromPage==='Contract' && this.selectedHyperlinkRow.contractId){
+        this.masterType='Contract';
         this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId};
       }else if(this.fromPage==='PO' && this.selectedHyperlinkRow.poId){
         this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId};
@@ -85,7 +85,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       }else if(this.fromPage==='RFQ' && this.selectedHyperlinkRow.rfqId){
         this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId};
         this.masterType='rfq';
-      }else if(this.fromPage==='VENDOR' && this.selectedHyperlinkRow.vendorId){
+      }else if(this.fromPage==='Vendor' && this.selectedHyperlinkRow.vendorId){
         this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId};
         this.masterType='vendor';
       }else if(this.fromPage==='GSRN' && this.selectedHyperlinkRow.gsrnId){

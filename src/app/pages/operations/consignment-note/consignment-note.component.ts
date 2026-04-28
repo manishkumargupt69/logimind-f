@@ -68,8 +68,96 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.config_Service.getJob(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.masterDataService.getAllConsignmentNotes(finalPayload);
+  };
   constructor(private route: ActivatedRoute) { }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      include: {
+        gcType: {
+          select: {
+            codeValue: true
+          }
+        },
+        gcStatus: {
+          select: {
+            codeValue: true
+          }
+        },
+        customer: {
+          select: {
+            nameCode: true
+          }
+        },
+        shipmentDetails: {
+          select: {
+            ghuName: true, ghuDescription: true, quantity: true, goodsValue: true, weight: true
+          }
+        },
+        invoice: {
+          select: {
+            invoiceNumber: true, invoiceDate: true, value: true, eWaybill: true
+          }
+        },
+        Charge: {
+          select: {
+            chargeName: true, isAutoPopulated: true, chargeRate: true, chargeValue: true, taxRate: true, taxValue: true, totalAmount: true
+          }
+        },
+        instructions: {
+          select: {
+            instructionName: true, isAutoPopulated: true, instructionType: true, description: true
+          }
+        },
+        articles: {
+          select: {
+            articleName: true, quantity: true, unitPrice: true, totalPrice: true
+          }
+        },
+        riskCover: {
+          select: { codeValue: true }
+        },
+        bookingBranch: {
+          select: { branchName: true }
+        },
+        servingBranch: {
+          select: { branchName: true }
+        },
+        deliveryBranch: {
+          select: { branchName: true }
+        },
+        customerContract: {
+          select: { contractName: true }
+        },
+        transportServiceType: {
+          select: {
+            serviceName: {
+              select: {
+                nameCode: true
+              }
+            }
+          }
+        },
+        transportSubService: {
+          select: {
+            subService: {
+              select: { name: true, id: true }
+            }
+          }
+        }
+      },
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+    };
+  }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -104,67 +192,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      include: {
-            "gcType": {
-            "select": { 
-              "codeValue": true } },
-                "gcStatus": {
-            "select": { 
-              "codeValue": true } },
-            "customer": {
-            "select": { 
-              "nameCode": true } },
-            "shipmentDetails": {
-              "select": {
-              "ghuName": true ,  "ghuDescription": true, "quantity": true , "goodsValue": true, "weight": true } },
-            "invoice": {
-              "select": {
-              "invoiceNumber": true ,  "invoiceDate": true, "value": true , "eWaybill": true } },
-            "Charge": {
-              "select": {
-            "chargeName": true , "isAutoPopulated": true, "chargeRate": true, "chargeValue": true , "taxRate": true, "taxValue": true, "totalAmount": true } },
-            "instructions": {
-              "select": {
-            "instructionName": true , "isAutoPopulated": true,  "instructionType": true, "description": true } },
-            "articles": {
-              "select": {
-              "articleName": true ,  "quantity": true, "unitPrice": true, "totalPrice": true  } },
-            "riskCover": {
-              "select": { "codeValue": true }
-            },
-            "bookingBranch": {
-              "select": { "branchName": true }
-            },
-            "servingBranch": {
-              "select": { "branchName": true }
-            },
-            "deliveryBranch": {
-              "select": { "branchName": true }
-            },
-            "customerContract": {
-              "select": { "contractName": true }
-            },
-          "transportServiceType": {
-            "select": {
-              "serviceName": {
-                "select": {
-                  "nameCode": true
-                }
-              }
-            }
-          },
-        "transportSubService": {select : {subService:{select: {name: true, id: true}}}}
-      },
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-    
-    };
-    this.masterDataService.getAllConsignmentNotes(apiPayload).subscribe(response => {
+    this.masterDataService.getAllConsignmentNotes(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
