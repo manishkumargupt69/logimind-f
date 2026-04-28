@@ -281,12 +281,14 @@ export class MasterFormComponent implements OnInit {
               type: { select: { codeValue: true } }
             }
           },
+          associatedBranches: {
+            include: { branch: { select: { nameCode: true } } }
+          },
           status: { select: { codeValue: true } },
           vendorRating: { select: { codeValue: true } },
           vendorBranches: {
             include: {
               state: { select: { nameCode: true } },
-              branch: { select: { nameCode: true } }
             }
           },
           bankDetails: {

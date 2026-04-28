@@ -150,7 +150,7 @@ export class ChargeHierarchyComponent implements OnInit {
 
     this.configService.addHierarchy({ hierarchy: payload }).subscribe({
       next: (response: any) => {
-        this.utilityService.showError(response?.message);
+        this.utilityService.showSuccess(response?.message);
         this.loadExistingHierarchy();
       },
       error: (error: any) => {
