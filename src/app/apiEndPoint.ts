@@ -450,6 +450,9 @@ export const SERVICE_ENDPOINTS = {
     UPDATE: 'service/update-service',
     DELETE: 'service/delete-service'
 };
+export const SUB_SERVICE_ENDPOINTS = {
+    GET_ALL: 'subService/search-subService',
+}
 export const SERVICE_JOB_MAPPING_ENDPOINTS = {
     GET_ALL: 'serviceJobMap/search-serviceJobMap',
     DELETE: 'serviceJobMap/delete-serviceJobMap',
