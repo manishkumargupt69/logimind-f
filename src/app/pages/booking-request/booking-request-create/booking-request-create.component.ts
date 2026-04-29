@@ -1686,11 +1686,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (vehicleTypeId) {
           this.ensureVehicleTypeOptionLoaded(vehicleTypeId);
         }
-        if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'CONFIRMED') {
+        if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
         }
 
-        if (this.fromPage === 'CN' && mockBookingData?.gcStatus?.codeValue === 'CONFIRMED') {
+        if (this.fromPage === 'CN' && mockBookingData?.gcStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
         }
 

@@ -115,7 +115,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     if (Array.isArray(selected) && selected.length > 1) {
       return this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
-    this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'SUBMITTED';
+    this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'Submitted';
   }
 
   buildPayload(extra = {}) {
