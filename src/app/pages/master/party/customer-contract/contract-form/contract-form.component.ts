@@ -764,7 +764,7 @@ export class ContractFormComponent implements OnInit {
   }
 
   onGeoNameDropdownTypeahead(event: { filter: string }) {
-    const geoType = this.rateChartInputForm.get('geoType')?.value;
+    const geoType = this.ntRateChartInputForm.get('geoType')?.value;
     if (!geoType || !this.geoTypeEndpoints[geoType]) return;
     const config = this.geoTypeEndpoints[geoType];
     this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
