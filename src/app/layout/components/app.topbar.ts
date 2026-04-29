@@ -170,20 +170,55 @@ import { environment } from 'src/environment/environment';
                                         </span>
                                     </button>
 
-                                    <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
+                                    <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '260px', maxWidth: '300px' }">
+                                        <div class="w-full py-2">
+
+                                            <!-- Header row -->
+                                            <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
+                                                <div class="flex-1">{{ 'navbar.company' | uiLabel: 'Company' }}</div>
+                                                <div class="w-[90px] text-center text-sm">
+                                                    {{ 'common.setDefault' | uiLabel: 'Set default' }}
+                                                </div>
+                                            </div>
+
                                             <div
                                                 *ngFor="let c of company"
-                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
                                                 [ngClass]="{
-                                                    'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
-                                                    'hover:bg-gray-50 cursor-pointer': selectedCompany !== c.company?.name
-                                                }"
-                                                (click)="onCompanySelect(c); companyOverlay.hide()"
-                                            >
-                                                <span>{{ c.company?.name }}</span>
-                                                <i *ngIf="selectedCompany === c.company?.name" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                                    'opacity-50 cursor-not-allowed': isDefaultCompanyUpdating,
+                                                    'hover:bg-gray-50': !isDefaultCompanyUpdating
+                                                }">
+
+                                                <!-- Company name — click to select/switch -->
+                                                <div
+                                                    class="flex-1 flex items-center rounded px-2 py-1"
+                                                    [ngClass]="{
+                                                        'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
+                                                        'cursor-pointer': !isDefaultCompanyUpdating,
+                                                        'cursor-not-allowed': isDefaultCompanyUpdating
+                                                    }"
+                                                    (click)="!isDefaultCompanyUpdating && onCompanySelect(c); companyOverlay.hide()">
+                                                    <span>{{ c.company?.name }}</span>
+                                                    <i *ngIf="selectedCompany === c.company?.name && !isDefaultCompanyUpdating"
+                                                       class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+                                                    <i *ngIf="selectedCompany === c.company?.name && isDefaultCompanyUpdating"
+                                                       class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+                                                </div>
+
+                                                <!-- Default checkbox -->
+                                                <div class="w-[90px] flex justify-center items-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        class="round-checkbox"
+                                                        [checked]="defaultCompanyId === c.companyId"
+                                                        [disabled]="isDefaultCompanyUpdating"
+                                                        (click)="$event.stopPropagation()"
+                                                        (change)="onDefaultCompanyChange(c)" />
+                                                    <i *ngIf="isDefaultCompanyUpdating && defaultCompanyId === c.companyId"
+                                                       class="pi pi-spinner pi-spin ml-1 text-sm"></i>
+                                                </div>
                                             </div>
+
                                         </div>
                                     </p-overlayPanel>
                                 </li>
@@ -200,20 +235,84 @@ import { environment } from 'src/environment/environment';
                                         </span>
                                     </button>
 
-                                    <p-overlayPanel *ngIf="company.length" #branchOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
-                                            <div
-                                                *ngFor="let b of branch"
-                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-                                                [ngClass]="{
-                                                    'bg-gray-100 text-primary font-semibold': selectedBranch === b.branch?.branchCode,
-                                                    'hover:bg-gray-50 cursor-pointer': selectedBranch !== b.branch?.branchCode
-                                                }"
-                                                (click)="onBranchSelect(b.branch?.branchCode); branchOverlay.hide()"
-                                            >
-                                                <span>{{ b.branch?.branchCode }}</span>
-                                                <i *ngIf="selectedBranch === b.branch?.branchCode" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                    <p-overlayPanel *ngIf="branch.length" #branchOverlay appendTo="body"
+                                        [style]="{ minWidth: '300px', maxWidth: '340px' }"
+                                        (onShow)="branchSearchQuery = ''">
+
+                                        <div class="w-full py-2">
+
+                                            <!-- Header row -->
+                                            <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
+                                                <div class="flex-1">{{ 'navbar.branch' | uiLabel: 'Branch' }}</div>
+                                                <div class="w-[90px] text-center text-sm">
+                                                    {{ 'common.setDefault' | uiLabel: 'Set default' }}
+                                                </div>
                                             </div>
+
+                                            <!-- Local search input -->
+                                            <div class="px-3 mb-2">
+                                                <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 gap-2 bg-white focus-within:border-blue-400 transition-colors">
+                                                    <i class="pi pi-search text-gray-400 text-sm flex-shrink-0"></i>
+                                                    <input
+                                                        type="text"
+                                                        [(ngModel)]="branchSearchQuery"
+                                                        [placeholder]="'placeholder.searchBranch' | uiLabel: 'Search branch...'"
+                                                        class="w-full border-none outline-none text-sm bg-transparent"
+                                                        autocomplete="off" />
+                                                    <i *ngIf="branchSearchQuery"
+                                                       class="pi pi-times text-gray-400 text-xs cursor-pointer flex-shrink-0"
+                                                       (click)="branchSearchQuery = ''"></i>
+                                                </div>
+                                            </div>
+
+                                            <!-- Filtered branch list with default checkbox -->
+                                            <div class="max-h-48 overflow-y-auto">
+                                                <ng-container *ngFor="let b of filteredBranches">
+                                                    <div
+                                                        class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
+                                                        [ngClass]="{
+                                                            'opacity-50 cursor-not-allowed': isDefaultBranchUpdating,
+                                                            'hover:bg-gray-50': !isDefaultBranchUpdating
+                                                        }">
+
+                                                        <!-- Branch code — click to select -->
+                                                        <div
+                                                            class="flex-1 flex items-center rounded px-2 py-1"
+                                                            [ngClass]="{
+                                                                'bg-gray-100 text-primary font-semibold': selectedBranch === b.branch?.branchCode,
+                                                                'cursor-pointer': !isDefaultBranchUpdating,
+                                                                'cursor-not-allowed': isDefaultBranchUpdating
+                                                            }"
+                                                            (click)="!isDefaultBranchUpdating && onBranchSelect(b.branch?.branchCode, b.branchId); branchOverlay.hide()">
+                                                            <span>{{ b.branch?.branchCode }}</span>
+                                                            <i *ngIf="selectedBranch === b.branch?.branchCode && !isDefaultBranchUpdating"
+                                                               class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+                                                            <i *ngIf="selectedBranch === b.branch?.branchCode && isDefaultBranchUpdating"
+                                                               class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+                                                        </div>
+
+                                                        <!-- Default checkbox -->
+                                                        <div class="w-[90px] flex justify-center items-center">
+                                                            <input
+                                                                type="checkbox"
+                                                                class="round-checkbox"
+                                                                [checked]="defaultBranchId === b.branchId"
+                                                                [disabled]="isDefaultBranchUpdating"
+                                                                (click)="$event.stopPropagation()"
+                                                                (change)="onDefaultBranchChange(b)" />
+                                                            <i *ngIf="isDefaultBranchUpdating && defaultBranchId === b.branchId"
+                                                               class="pi pi-spinner pi-spin ml-1 text-sm"></i>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+
+                                                <!-- No results message -->
+                                                <div *ngIf="filteredBranches.length === 0"
+                                                     class="px-4 py-3 text-sm text-gray-400 text-center">
+                                                    {{ 'common.noResults' | uiLabel: 'No branches found' }}
+                                                </div>
+                                            </div>
+
                                         </div>
                                     </p-overlayPanel>
                                 </li>
@@ -615,7 +714,7 @@ import { environment } from 'src/environment/environment';
         }
     `
 })
-export class AppTopbar {
+export class AppTopbar implements OnInit, OnDestroy {
     readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
@@ -649,13 +748,23 @@ export class AppTopbar {
     private timerId!: number;
     private hasTriedProfileImageRefresh = false;
 
+    // ─── Default Company / Branch State ───────────────────────────────────────
+    defaultCompanyId: string = '';
+    defaultCompanyName: string = '';
+    defaultBranchId: string = '';
+    defaultBranchName: string = '';
+    isDefaultCompanyUpdating: boolean = false;
+    isDefaultBranchUpdating: boolean = false;
+
+    branchSearchQuery: string = '';
+
     // ─── Switch User Feature ───────────────────────────────────────────────────
     readonly switchUserList: { id: string; password: string }[] = [
-        { id: 'uat@jivonex.com',                  password: 'admin@123'  },
-        { id: 'manish@jivonex.com',               password: 'admin@123'  },
-        { id: 'manish@loginetra.com',             password: 'admin@123'  },
-        { id: 'manish.gupta@dgfc.in',             password: 'admin@123'  },
-        { id: 'manish.gupta@agarwalpackers.com',  password: 'admin@123'  }
+        { id: 'uat@jivonex.com', password: 'admin@123' },
+        { id: 'manish@jivonex.com', password: 'admin@123' },
+        { id: 'manish@loginetra.com', password: 'admin@123' },
+        { id: 'manish.gupta@dgfc.in', password: 'admin@123' },
+        { id: 'manish.gupta@agarwalpackers.com', password: 'admin@123' }
     ];
 
     loggedInUserId: string = '';
@@ -722,10 +831,10 @@ export class AppTopbar {
     private initializeSwitchUser(): void {
         const loginInfo = this.auth.getLoginInfo();
         this.loggedInUserId =
-            loginInfo?.userData?.email    ||
-            loginInfo?.userData?.userId   ||
+            loginInfo?.userData?.email ||
+            loginInfo?.userData?.userId ||
             loginInfo?.userData?.username ||
-            loginInfo?.userData?.id       ||
+            loginInfo?.userData?.id ||
             '';
 
         this.isCurrentUserInSwitchList = this.switchUserList.some(
@@ -743,10 +852,10 @@ export class AppTopbar {
         const ciphertext = this.commonService.getSecretKey(environment?.secretKey, user.password);
 
         const loginPayload = {
-            userId:   user.id,
+            userId: user.id,
             password: ciphertext.password,
-            iv:       ciphertext.ivBase64,
-            detail:   true
+            iv: ciphertext.ivBase64,
+            detail: true
         };
 
         this.auth.loginWithCredentials(loginPayload).subscribe({
@@ -758,10 +867,10 @@ export class AppTopbar {
 
                     [
                         'selectCompanyId', 'selectedCompany',
-                        'selectBranchId',  'selectedBranch',
-                        'selectedRole',    'selectedYear',
+                        'selectBranchId', 'selectedBranch',
+                        'selectedRole', 'selectedYear',
                         'selectedLanguageCode', 'selectedLanguage',
-                        'ProfileImage',    'tableSettings',
+                        'ProfileImage', 'tableSettings',
                         'currentUiLabels'
                     ].forEach((k) => localStorage.removeItem(k));
 
@@ -774,7 +883,7 @@ export class AppTopbar {
                     console.error('Switch user login failed:', response);
                 }
             },
-            error: (error:any) => {
+            error: (error: any) => {
                 this.isSwitchingUser = false;
                 console.error('Switch user login error:', error);
             }
@@ -951,6 +1060,92 @@ export class AppTopbar {
         });
     }
 
+    onDefaultCompanyChange(c: any): void {
+        if (this.isDefaultCompanyUpdating) return;
+
+        const isAlreadyDefault = this.defaultCompanyId === c.companyId;
+        const newDefaultCompanyId = isAlreadyDefault ? null : (c.companyId || null);
+        const newDefaultCompanyName = isAlreadyDefault ? null : (c.company?.name || null);
+
+        this.isDefaultCompanyUpdating = true;
+
+        const loginInfo = this.auth.getLoginInfo();
+        const userId = loginInfo?.userData?.id;
+        if (!userId) { this.isDefaultCompanyUpdating = false; return; }
+
+        const payload = {
+            defaultCompanyId: newDefaultCompanyId,
+            defaultCompanyName: newDefaultCompanyName,
+        };
+
+        this.auth.updateDefaultCompany(userId, newDefaultCompanyId, newDefaultCompanyName).subscribe({
+            next: (res: any) => {
+                this.isDefaultCompanyUpdating = false;
+                if (res?.status === 'success') {
+                    this.defaultCompanyId = newDefaultCompanyId || '';
+                    this.defaultCompanyName = newDefaultCompanyName || '';
+
+                    const info = this.auth.getLoginInfo();
+                    if (info?.userData) {
+                        info.userData.defaultCompanyId = newDefaultCompanyId;
+                        info.userData.defaultCompanyName = newDefaultCompanyName;
+                        localStorage.setItem('loginInfo', JSON.stringify(info));
+                    }
+                }
+            },
+            error: () => { this.isDefaultCompanyUpdating = false; }
+        });
+    }
+
+    onDefaultBranchChange(b: any): void {
+        if (this.isDefaultBranchUpdating) return;
+
+        const branchId = b?.branchId || '';
+        const branchName = b?.branch?.branchCode || b?.nameCode || '';
+
+        const isAlreadyDefault = this.defaultBranchId === branchId;
+        const newDefaultBranchId = isAlreadyDefault ? null : (branchId || null);
+        const newDefaultBranchName = isAlreadyDefault ? null : (branchName || null);
+
+        this.isDefaultBranchUpdating = true;
+
+        const loginInfo = this.auth.getLoginInfo();
+        const userId = loginInfo?.userData?.id;
+        if (!userId) { this.isDefaultBranchUpdating = false; return; }
+
+        const payload = {
+            defaultBranchId: newDefaultBranchId,
+            defaultBranchName: newDefaultBranchName
+        };
+
+        this.auth.updateDefaultBranch(userId, newDefaultBranchId, newDefaultBranchName).subscribe({
+            next: (res: any) => {
+                this.isDefaultBranchUpdating = false;
+                if (res?.status === 'success') {
+                    this.defaultBranchId = newDefaultBranchId || '';
+                    this.defaultBranchName = newDefaultBranchName || '';
+
+                    const info = this.auth.getLoginInfo();
+                    if (info?.userData) {
+                        info.userData.defaultBranchId = newDefaultBranchId;
+                        info.userData.defaultBranchName = newDefaultBranchName;
+                        localStorage.setItem('loginInfo', JSON.stringify(info));
+                    }
+                }
+            },
+            error: () => { this.isDefaultBranchUpdating = false; }
+        });
+    }
+
+    get filteredBranches(): any[] {
+        const query = (this.branchSearchQuery || '').trim().toLowerCase();
+        if (!query) return this.branch;
+        return this.branch.filter((b: any) =>
+            (b.branch?.branchCode || '').toLowerCase().includes(query)
+        );
+    }
+
+
     onMenuButtonClick() {
         this.layoutService.onMenuToggle();
     }
@@ -1107,6 +1302,12 @@ export class AppTopbar {
         }
         this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
         this.filterBranchesByCompany(this.selectCompany);
+
+        const loginInfo = this.auth.getLoginInfo();
+        this.defaultCompanyId = loginInfo?.userData?.defaultCompanyId || '';
+        this.defaultCompanyName = loginInfo?.userData?.defaultCompanyName || '';
+        this.defaultBranchId = loginInfo?.userData?.defaultBranchId || '';
+        this.defaultBranchName = loginInfo?.userData?.defaultBranchName || '';
     }
 
     fetchBranch() {
