@@ -393,6 +393,20 @@
                 </div>
               </div>
 
+              <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
+                <label for="vehicleTypeId">
+                  {{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
+                </label>
+                <p-dropdown id="vehicleTypeId" [appendTo]="'body'" [options]="vehicleTypeOptions"
+                  formControlName="vehicleTypeId" [placeholder]="'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type'"
+                  [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
+                  [filter]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"></p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
+                  {{ 'errorMessages.vehicleTypeRequired' | uiLabel: 'Vehicle Type is required' }}
+                </div>
+              </div>
+
               <div class="form-field" *ngIf="isFieldVisible('brStatusId') && fromPage==='BR' && isEditMode">
                 <label for="brStatusId">
                   {{ 'label.brStatus' | uiLabel: 'BR Status' }}
