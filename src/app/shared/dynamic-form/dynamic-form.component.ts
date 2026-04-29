@@ -435,6 +435,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       } else if (field?.name) {
         this.fieldOptions[field.name] = [];
+        this.fieldOptionsLoaded[field.name] = false;
       }
       return;
     }
@@ -442,6 +443,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (searchTerm.length === 1) {
       if (field?.name) {
         this.fieldOptions[field.name] = [];
+        this.fieldOptionsLoaded[field.name] = false;
       }
       return;
     }
@@ -722,6 +724,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
   fieldOptionsLoading: { [key: string]: boolean } = {}; // Prevent duplicate API calls
+  fieldOptionsLoaded: { [key: string]: boolean } = {}; // Prevent re-fetch loop on empty API response
   private isSubmitting = false;
   private subscriptions: any[] = [];
   tabularVisibility: { [key: string]: boolean } = {};
@@ -2116,18 +2119,20 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (isVisible && field.config?.type === 'select' && field.options?.type === 'dynamic') {
         const key = field._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
         // Only load if not already loaded or loading
-        if ((!this.fieldOptions[key] || this.fieldOptions[key].length === 0) && !this.fieldOptionsLoading[key]) {
+        // Note: if API returns [], treat it as loaded to avoid an infinite refetch loop during change detection.
+        if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
           this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
-            this.fieldOptions[key] = options;
-            this.fieldOptionsLoading[key] = false;
-          }, () => {
-            this.fieldOptionsLoading[key] = false;
-          });
+              this.fieldOptions[key] = options;
+              this.fieldOptionsLoaded[key] = true;
+              this.fieldOptionsLoading[key] = false;
+            }, () => {
+              this.fieldOptionsLoading[key] = false;
+            });
+          }
         }
-      }
-      return isVisible;
-    });
+        return isVisible;
+      });
   }
 
   getVisibleFields(fields: any[]) {
@@ -2146,10 +2151,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (isVisible && field.config?.type === 'select' && field.options?.type === 'dynamic') {
         const key = field._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
         // Only load if not already loaded or loading
-        if ((!this.fieldOptions[key] || this.fieldOptions[key].length === 0) && !this.fieldOptionsLoading[key]) {
+        if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
           this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
+            this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
           }, () => {
             this.fieldOptionsLoading[key] = false;
@@ -2633,6 +2639,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.loadDependentOptions(field, value, null, '', false);
         } else {
           this.fieldOptions[field.name] = [];
+          this.fieldOptionsLoaded[field.name] = false;
           this.form.get(field.name)?.setValue('', { emitEvent: false });
         }
       });
@@ -2762,6 +2769,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Clear options when parent value is empty
         const fieldName = `tabular_${tabularFieldName}_${dependentColumn.name}`;
         this.fieldOptions[fieldName] = [];
+        this.fieldOptionsLoaded[fieldName] = false;
       }
     });
 
