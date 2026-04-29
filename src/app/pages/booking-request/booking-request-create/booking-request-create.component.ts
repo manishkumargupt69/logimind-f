@@ -4226,7 +4226,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             chargeRate: charge.freightRate || 0,
             chargeName: charge.chargeType?.codeValue || '',
             chargeable: charge.freightRate ? true : false,
-            rateBasisCodeId: charge.rateBasisCodeId || '',
+            rateBasisCodeId: charge.baseUom || '',
             rateBasisName: charge?.rateBasisCode?.codeValue || '',
             chargeValue: chargeValue || 0,
             isAutoPopulated: true,
@@ -4579,24 +4579,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadUOMIdOptions(event?.filter ?? '');
   }
   loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.uom; // Set this in your endpoints
     const payload: any = {
-      sortBy: 'codeValue',
+      sortBy: 'options',
       sortOrder: 'asc',
-      filters: { codeType: 'RateBasisCode' }
+      filters: {type : { codeValue: 'Contract' }}
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters.label = { contains: searchTerm };
     }
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
       .subscribe((response: any) => {
-        this.rateBasisCodeIdOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
-        }));
+         this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
       }, (error: any) => {
         this.rateBasisCodeIdOptions = [];
       });
