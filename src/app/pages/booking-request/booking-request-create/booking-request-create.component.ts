@@ -150,6 +150,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     service: 'service/search-service',
     subService: 'subService/search-subService',
     material: 'material/search-material',
+    vehicleType: 'vehicleType/search-vehicleType',
     quickCode: 'quick/search-generalCode',
     ghu: 'GHU/search-GHU',
     article: 'article/search-article',
@@ -191,6 +192,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     riskCoverId: "riskCoverOptions",
     servingBranchId: "servingBranchOptions",
     deliveryBranchId: "deliveryBranchOptions",
+    vehicleTypeId: "vehicleTypeOptions",
     loadWeightUom: "loadUomOptions",
 
     // --- Step 1: Additional Services Table ---
@@ -493,6 +495,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consigneeOptions: any[] = [];
   customerContractOptions: any[] = [];
   deliveryBranchOptions: any[] = [];
+  vehicleTypeOptions: any[] = [];
   documentTypeOptions: any[] = [];
   documentTypeOptionsConfig: any = {
     apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
@@ -1373,6 +1376,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.servingBranchOptions);
         case 'deliveryBranchId':
           return this.getLabelFromOptions(value, this.deliveryBranchOptions);
+        case 'vehicleTypeId':
+          return this.getLabelFromOptions(value, this.vehicleTypeOptions);
         case 'ghuid':
           return this.getLabelFromOptions(value, this.ghuOptions);
         case 'materialId':
@@ -1595,9 +1600,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (!this.bookingId) return;
     let payload: any = {
       include: {
-        Charge: { include: { rateBasisCode: { select: { codeValue: true } } } },
+        Charge: true,
         instructions: true,
         shipmentDetails: true,
+        vehicleType: { select: { vehicleType: true, id: true } },
         invoice: true,
         bookingBranch: { select: { nameCode: true, id: true, city: { select: { name: true } } } },
         servingBranch: { select: { nameCode: true, id: true } },
@@ -1663,7 +1669,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract } = mockBookingData;
+        const { gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
         this.bookingJobs = bookingJobs || [];
         this.contractRateChartList = customerContract?.rateCharts || [];
         this.ntContractRateChartList = customerContract?.ntRateCharts || [];
@@ -1677,6 +1683,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.isBookingSubmitted = mockBookingData?.submit ? true : false;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
+        if (vehicleTypeId) {
+          this.ensureVehicleTypeOptionLoaded(vehicleTypeId);
+        }
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'CONFIRMED') {
           this.isReadOnly = true;
         }
@@ -2241,6 +2250,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         servingBranchId: ['', Validators.required],
         // pickupBranchId: [''],
         deliveryBranchId: ['', Validators.required], //
+        vehicleTypeId: [''],
         bookingBranchId: ['', Validators.required], // Will be updated by updateBookingLocation 
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
@@ -2433,6 +2443,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadGcTypeOptions();
     this.loadShipPointType();
     this.loadCustomerOptions();
+    this.loadVehicleTypeOptions();
     this.loadServiceTypeOptions();
     this.loadTransportServiceTypeOptions();
     this.loadChargeTypeOptions();
@@ -3296,7 +3307,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
+      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -3754,6 +3765,65 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }, (error: any) => {
         console.error('Error loading customers:', error);
         this.customerOptions = [];
+      });
+  }
+
+  onVehicleTypeDropdownTypeahead(event: any): void {
+    this.loadVehicleTypeOptions(event?.filter ?? '');
+  }
+
+  private loadVehicleTypeOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrls.api + this.endpoints.vehicleType;
+    const payload: any = {
+      page: 1,
+      limit: 50,
+      sortBy: 'vehicleType',
+      sortOrder: 'asc',
+    };
+
+    if (searchTerm) {
+      payload.filters = { vehicleType: { contains: searchTerm } };
+    }
+
+    if (payload.filter) {
+      delete payload.filter;
+    }
+
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'vehicleType', payload)
+      .subscribe((response: any) => {
+        this.vehicleTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.vehicleType,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        console.error('Error loading vehicle types:', error);
+        this.vehicleTypeOptions = [];
+      });
+  }
+
+  private ensureVehicleTypeOptionLoaded(vehicleTypeId: string): void {
+    if (!vehicleTypeId) return;
+    if (this.vehicleTypeOptions?.some(opt => opt.value === vehicleTypeId)) return;
+
+    const endpoint = environment.baseUrls.api + this.endpoints.vehicleType;
+    const payload: any = {
+      page: 1,
+      limit: 1,
+      sortBy: 'vehicleType',
+      sortOrder: 'asc',
+      filters: { id: { equals: vehicleTypeId } }
+    };
+
+    this.commonFunctionService.typeaheadDropdown(endpoint, '', 'vehicleType', payload)
+      .subscribe((response: any) => {
+        const item = (response?.data?.data || [])[0];
+        if (!item) return;
+
+        this.vehicleTypeOptions = [
+          { label: item.vehicleType, value: item.id, data: item },
+          ...(this.vehicleTypeOptions || [])
+        ];
       });
   }
   // Typeahead handler and loader for Transport Sub Service
@@ -4226,7 +4296,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             chargeRate: charge.freightRate || 0,
             chargeName: charge.chargeType?.codeValue || '',
             chargeable: charge.freightRate ? true : false,
-            rateBasisCodeId: charge.rateBasisCodeId || '',
+            rateBasisCodeId: charge.baseUom || '',
             rateBasisName: charge?.rateBasisCode?.codeValue || '',
             chargeValue: chargeValue || 0,
             isAutoPopulated: true,
@@ -4579,24 +4649,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadUOMIdOptions(event?.filter ?? '');
   }
   loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
+    const endpoint = environment.baseUrls.api + this.endpoints.uom; // Set this in your endpoints
     const payload: any = {
-      sortBy: 'codeValue',
+      sortBy: 'options',
       sortOrder: 'asc',
-      filters: { codeType: 'RateBasisCode' }
+      filters: {type : { codeValue: 'Contract' }}
     };
     if (searchTerm) {
-      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+      payload.filters.label = { contains: searchTerm };
     }
     if (payload.filter) {
       delete payload.filter;
     }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
       .subscribe((response: any) => {
-        this.rateBasisCodeIdOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.codeValue || item.name || 'Unknown',
-          value: item.id
-        }));
+         this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
       }, (error: any) => {
         this.rateBasisCodeIdOptions = [];
       });
