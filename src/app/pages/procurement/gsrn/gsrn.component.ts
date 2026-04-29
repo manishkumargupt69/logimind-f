@@ -183,7 +183,7 @@ export class GsrnComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    if (selected && selected.submit === true) {
+    if (selected && selected.codeValue === 'Submitted') {
       this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
       return;
     }

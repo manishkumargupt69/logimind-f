@@ -251,6 +251,15 @@ export class AuthService {
     return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
   }
 
+  updateDefaultCompany(userId: string, defaultCompanyId: string, defaultCompanyName: string) {
+    const payload = { defaultCompanyId, defaultCompanyName };
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
+  }
+
+  updateDefaultBranch(userId: string, defaultBranchId: string, defaultBranchName: string) {
+    const payload = { defaultBranchId, defaultBranchName };
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
+  }
   /**
    * ─── Switch User Feature ───────────────────────────────────────────────────
    *
