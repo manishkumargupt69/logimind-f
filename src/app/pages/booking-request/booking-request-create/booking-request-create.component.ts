@@ -351,7 +351,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     return tabConfigs.every(config => {
       if (!config.condition) return config.visible !== false;
-      return this.evaluateApiCondition(config.condition) ? config.visible !== false : true;
+      return this.evaluateApiCondition(config.condition) ? config.visible !== false : (config.visible?false:true);
     });
   }
 
