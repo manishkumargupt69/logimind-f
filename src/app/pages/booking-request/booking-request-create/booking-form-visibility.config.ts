@@ -82,7 +82,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'chargeRate', visible: true },
   { key: 'chargeable', visible: true },
   { key: 'UOMId', visible: true },
-  { key: 'rateBasisCodeId', visible: true },
+  { key: 'rateBasisCode', visible: true },
   { key: 'chargeValue', visible: true },
   { key: 'taxRate', visible: true },
   { key: 'taxValue', visible: true },
