@@ -340,7 +340,7 @@
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
                   [placeholder]="'placeholder.pickupDate' | uiLabel: 'PickUp Date'" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                   [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full"
-                  [minDate]="isEditMode ? null : today" [style]="{'width':'100%'}"></p-datepicker>
+                  [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
                   {{ 'errorMessages.pickupDateRequired' | uiLabel: 'PickUp Date is required' }}
@@ -352,7 +352,7 @@
                 </label>
                 <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
                   [disabled]="isReadOnly" appendTo="body" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" [minDate]="isEditMode ? null : today" [placeholder]="'placeholder.systemCalculated' | uiLabel: 'System Calculated'"
+                  [showIcon]="!isReadOnly" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="'placeholder.systemCalculated' | uiLabel: 'System Calculated'"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
 
@@ -363,7 +363,7 @@
                 <p-datepicker id="rdd" formControlName="rdd" dateFormat="dd-M-yy"
                   [placeholder]="'placeholder.selectRdd' | uiLabel: 'Select RDD (Cannot be earlier than EDD)'" class="w-full" [disabled]="isReadOnly"
                   [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly"
-                  [minDate]="isEditMode ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
+                  [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
                   {{ 'errorMessages.rddRequired' | uiLabel: 'RDD is required and cannot be earlier than EDD' }}
                 </div>

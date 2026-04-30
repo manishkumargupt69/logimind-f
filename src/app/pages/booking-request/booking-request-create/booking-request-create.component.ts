@@ -429,6 +429,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // CN (Add) only: select a Booking to prefill CN
   bookingRequestOptions: Array<{ label: string; value: string; data?: any }> = [];
   bookingRequestLoading = false;
+  isCnAddPrefilledFromBooking = false;
 
   // add consignor/consignee button visibility
   consignorConsigneeFieldConfig: any[] = this.masterFieldConfigService.getFields('ship-point') || [];
@@ -2314,6 +2315,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } else {
       ctrl.clearValidators();
       ctrl.setValue('', { emitEvent: false });
+      this.isCnAddPrefilledFromBooking = false;
     }
     ctrl.updateValueAndValidity({ emitEvent: false });
   }
@@ -2325,7 +2327,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onBookingRequestChange(event: any): void {
     const bookingRequestId = event?.value as string | null;
-    if (!bookingRequestId) return;
+    if (!bookingRequestId) {
+      this.isCnAddPrefilledFromBooking = false;
+      return;
+    }
 
     // Ensure the selected value is persisted (prefill logic may patch the form)
     this.bookingForm.patchValue({ bookingRequestId }, { emitEvent: false });
@@ -2366,6 +2371,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   private prefillCnFromBookingRequest(bookingRequestId: string): void {
+    // Prefill uses existing booking dates which may be in the past; relax minDate constraints in CN-add mode.
+    this.isCnAddPrefilledFromBooking = true;
+
     // Reuse existing prefill logic by loading Booking details via BookingService
     this.loadBookingForEdit({
       id: bookingRequestId,
