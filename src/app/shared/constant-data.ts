@@ -14,6 +14,7 @@ export const FORM_FIELD_LABELS: Record<string, Record<string, string>> = {
     bookingBranchId: 'Booking Branch',
     servingBranchId: 'Serving Branch',
     deliveryBranchId: 'Delivery Branch',
+    vehicleTypeId: 'Vehicle Type',
     bookingLocationDisplay: 'Booking Location',
     brStatusId: 'Booking Status',
     customerContractId: 'Customer Contract',

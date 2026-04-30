@@ -65,6 +65,21 @@
           <div *ngIf="currentStep === 1 && isTabVisible('tab_basic_info')" class="step-panel">
             <div class="form-grid">
 
+              <div class="form-field" *ngIf="fromPage==='CN' && !isEditMode && !isViewMode">
+                <label for="bookingRequestId">
+                  {{ 'label.bookingList' | uiLabel: 'Booking List' }} <span class="required">*</span>
+                </label>
+                <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
+                  formControlName="bookingRequestId" class="w-full" optionLabel="label" optionValue="value"
+                  [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
+                  required (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
+                </p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('bookingRequestId')?.invalid && bookingForm.get('bookingRequestId')?.touched">
+                  {{ 'errorMessages.bookingRequired' | uiLabel: 'Booking is required' }}
+                </div>
+              </div>
+
               <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
                 <label for="gcTypeId">
                   {{ 'label.cnType' | uiLabel: 'CN Type' }} <span class="required">*</span>
@@ -325,7 +340,7 @@
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
                   [placeholder]="'placeholder.pickupDate' | uiLabel: 'PickUp Date'" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                   [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full"
-                  [minDate]="isEditMode ? null : today" [style]="{'width':'100%'}"></p-datepicker>
+                  [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
                   {{ 'errorMessages.pickupDateRequired' | uiLabel: 'PickUp Date is required' }}
@@ -337,7 +352,7 @@
                 </label>
                 <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
                   [disabled]="isReadOnly" appendTo="body" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" [minDate]="isEditMode ? null : today" [placeholder]="'placeholder.systemCalculated' | uiLabel: 'System Calculated'"
+                  [showIcon]="!isReadOnly" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="'placeholder.systemCalculated' | uiLabel: 'System Calculated'"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
 
@@ -348,7 +363,7 @@
                 <p-datepicker id="rdd" formControlName="rdd" dateFormat="dd-M-yy"
                   [placeholder]="'placeholder.selectRdd' | uiLabel: 'Select RDD (Cannot be earlier than EDD)'" class="w-full" [disabled]="isReadOnly"
                   [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly"
-                  [minDate]="isEditMode ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
+                  [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
                   {{ 'errorMessages.rddRequired' | uiLabel: 'RDD is required and cannot be earlier than EDD' }}
                 </div>
@@ -390,6 +405,20 @@
                 <div class="error-message"
                   *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                   {{ 'errorMessages.deliveryBranchRequired' | uiLabel: 'Delivery Branch is required' }}
+                </div>
+              </div>
+
+              <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
+                <label for="vehicleTypeId">
+                  {{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
+                </label>
+                <p-dropdown id="vehicleTypeId" [appendTo]="'body'" [options]="vehicleTypeOptions"
+                  formControlName="vehicleTypeId" [placeholder]="'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type'"
+                  [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
+                  [filter]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"></p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
+                  {{ 'errorMessages.vehicleTypeRequired' | uiLabel: 'Vehicle Type is required' }}
                 </div>
               </div>
 
@@ -972,15 +1001,15 @@
                         optionValue="value" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
-                    <div class="form-field" *ngIf="isFieldVisible('rateBasisCodeId')">
+                    <div class="form-field" *ngIf="isFieldVisible('rateBasisCode')">
                       <label>
                         {{ 'label.rateBasis' | uiLabel: 'Rate Basis' }} <span class="required"
-                          *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCodeId')">*</span>
+                          *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCode')">*</span>
                       </label>
                       <p-dropdown [options]="rateBasisCodeIdOptions" [appendTo]="'body'"
-                        formControlName="rateBasisCodeId" [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'" class="w-full"
+                        formControlName="rateBasisCode" [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true"
-                        (onFilter)="onRateBasisCodeIdTypeahead($event)"></p-dropdown>
+                        (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
@@ -1051,7 +1080,7 @@
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
-                      <td>{{ charge.get('rateBasisName')?.value }}</td>
+                      <td>{{ charge.get('rateBasisCode')?.value }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}
                       </td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
