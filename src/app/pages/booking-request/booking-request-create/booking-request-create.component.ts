@@ -211,7 +211,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // --- Step 4: Charge Details ---
     chargeTypeId: "chargeTypeOptions",
     chargeable: "hazardousOptions",
-    rateBasisCodeId: "rateBasisCodeIdOptions",
+    rateBasisCode: "rateBasisCodeIdOptions",
 
     // --- Step 5: Instructions ---
     instructionType: "instructionOptions",
@@ -1261,7 +1261,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       chargeRate: [null, [Validators.required, Validators.min(1)]],
       chargeName: [''],
       chargeable: [null, [Validators.required, Validators.min(1)]],
-      rateBasisCodeId: ['', [Validators.required]],
+      rateBasisCode: ['', [Validators.required]],
       rateBasisName: [''],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
@@ -1382,7 +1382,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.ghuOptions);
         case 'materialId':
           return this.getLabelFromOptions(value, this.materialMasterOptions);
-        case 'rateBasisCodeId':
+        case 'rateBasisCode':
           return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
         case 'chargeTypeId':
           return this.getLabelFromOptions(value, this.chargeTypeOptions);
@@ -1894,8 +1894,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             chargeRate: [item.chargeRate],
             chargeName: [item.chargeName],
             chargeable: [item.chargeable],
-            rateBasisCodeId: [item.rateBasisCodeId],
-            rateBasisName: [item.rateBasisName],
+            rateBasisCode: [item.rateBasisCode],
+            rateBasisName: [item.rateBasisCode],
             chargeValue: [item.chargeValue],
             taxRate: [item.taxRate],
             taxValue: [item.taxValue],
@@ -2627,7 +2627,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
     const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
 
-    const rateBasisSelected = this.tempChargeForm.get('rateBasisCodeId')?.value;
+    const rateBasisSelected = this.tempChargeForm.get('rateBasisCode')?.value;
     const rateBasisOption = this.rateBasisCodeIdOptions.find(option => option.value === rateBasisSelected);
 
     if (rateBasisOption && rateBasisOption.label) {
@@ -2645,7 +2645,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Save the charge
     const validators = {
       chargeTypeId: [], chargeName: [], chargeRate: [, Validators.min(1)], isAutoPopulated: [],
-      chargeable: [, Validators.min(1)], rateBasisCodeId: [], rateBasisName: [],
+      chargeable: [, Validators.min(1)], rateBasisCode: [], rateBasisName: [],
       chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
       taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
     };
@@ -4296,8 +4296,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             chargeRate: charge.freightRate || 0,
             chargeName: charge.chargeType?.codeValue || '',
             chargeable: charge.freightRate ? true : false,
-            rateBasisCodeId: charge.baseUom || '',
-            rateBasisName: charge?.rateBasisCode?.codeValue || '',
+            rateBasisCode: charge.rateBasisCode || '',
+            rateBasisName: charge?.rateBasisCode || '',
             chargeValue: chargeValue || 0,
             isAutoPopulated: true,
             taxRate: charge.taxRate || taxRate,
@@ -4340,7 +4340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
     const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
 
-    const rateBasisSelected = this.tempChargeForm.get('rateBasisCodeId')?.value;
+    const rateBasisSelected = this.tempChargeForm.get('rateBasisCode')?.value;
     const rateBasisOption = this.rateBasisCodeIdOptions.find(option => option.value === rateBasisSelected);
 
     if (rateBasisOption && rateBasisOption.label) {
@@ -4358,7 +4358,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Save the charge
     const validators = {
       chargeTypeId: [], chargeName: [], chargeRate: [, Validators.min(1)], isAutoPopulated: [],
-      chargeable: [, Validators.min(1)], rateBasisCodeId: [], rateBasisName: [],
+      chargeable: [, Validators.min(1)], rateBasisCode: [], rateBasisName: [],
       chargeValue: [, Validators.min(1)], taxRate: [Validators.required],
       taxValue: [, Validators.min(0)], totalAmount: [, Validators.min(1)]
     };
@@ -4645,7 +4645,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
   }
   // Typeahead handler and loader for UOM
-  onRateBasisCodeIdTypeahead(event: any): void {
+  onRateBasisCodeTypeahead(event: any): void {
     this.loadUOMIdOptions(event?.filter ?? '');
   }
   loadUOMIdOptions(searchTerm: string = ''): void {
