@@ -544,6 +544,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   private isColumnSettingsOpen: boolean = false;
   private isApplyingSettings = false;
   private currentUserId: string | null = null;
+  private isSuperAdmin = false;
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
@@ -630,15 +631,13 @@ export class MasterListComponent implements OnInit, OnChanges {
       try {
         const loginInfo = JSON.parse(loginInfoRaw);
         const userId = loginInfo?.userData?.id;
+        const clientId = loginInfo?.userData?.clientId;
 
         if (userId) {
           this.currentUserId = userId.toString();
         }
-        if(loginInfo?.userData?.clientId === 1000){ // Super Admin
-          this.isOwner=true;
-        }else{
-          this.isOwner = this.currentUserId === this.settingOwnerId;
-        }
+        this.isSuperAdmin = clientId === 1000; // Super Admin
+        this.isOwner = this.isSuperAdmin ? true : this.currentUserId === this.settingOwnerId;
         
       } catch (err) {
         console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
@@ -1046,8 +1045,8 @@ export class MasterListComponent implements OnInit, OnChanges {
           const currentId = this.currentUserId?.toString?.() ?? '';
 
           this.settingOwnerId = ownerId;
-          // this.isOwner = currentId === ownerId;
-          this.isReadOnlySettings = currentId !== ownerId;
+          this.isOwner = this.isSuperAdmin || currentId === ownerId;
+          this.isReadOnlySettings = !this.isOwner;
 
           this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
             field: s.field,
