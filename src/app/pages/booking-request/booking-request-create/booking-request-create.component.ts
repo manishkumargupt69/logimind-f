@@ -426,6 +426,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   minRdd: Date | null = null;
   showAddConsignorConsigneeDialog = false;
 
+  // CN (Add) only: select a Booking to prefill CN
+  bookingRequestOptions: Array<{ label: string; value: string; data?: any }> = [];
+  bookingRequestLoading = false;
+  isCnAddPrefilledFromBooking = false;
+
   // add consignor/consignee button visibility
   consignorConsigneeFieldConfig: any[] = this.masterFieldConfigService.getFields('ship-point') || [];
   initialValue: any = {};
@@ -1498,6 +1503,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (params['step']) {
         this.currentStep = parseInt(params['step'], 10) || 1;
       }
+      if (this.bookingForm) {
+        this.updateBookingRequestValidators();
+      }
     });
 
     if (this.selectedData?.id) {
@@ -1519,6 +1527,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Initialize form first
     this.initializeForm();
+    this.updateBookingRequestValidators();
     // Listen for changes to transportServiceTypeId to trigger sub service loading
     this.bookingForm.get('transportServiceTypeId')?.valueChanges.subscribe((val) => {
       this.onTransportServiceTypeChange(val);
@@ -1546,6 +1555,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
         this.loadBookingForEdit();
+      }
+      // CN add-only: preload booking list for selector
+      if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode) {
+        this.loadBookingRequestOptions('');
       }
       // Ensure form is properly initialized
       if (this.bookingForm) {
@@ -1596,8 +1609,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadBookingForEdit(): void {
-    if (!this.bookingId) return;
+  private loadBookingForEdit(options?: { id?: string; forceService?: 'booking' | 'cn'; statusInclude?: 'brStatus' | 'gcStatus' }): void {
+    const idToLoad = options?.id ?? this.bookingId;
+    if (!idToLoad) return;
     let payload: any = {
       include: {
         Charge: true,
@@ -1654,14 +1668,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         bookingJobs: { include: { bookingTask: true } },
       },
     }
-    if (this.fromPage === 'CN') {
-      payload.include.gcStatus = { select: { codeValue: true } }
+    const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
+    if (statusInclude === 'gcStatus') {
+      payload.include.gcStatus = { select: { codeValue: true } };
     } else {
-      payload.include.brStatus = { select: { codeValue: true } }
+      payload.include.brStatus = { select: { codeValue: true } };
     }
-    const bookingObservable = this.fromPage === 'CN'
-      ? this.cnManagementService.getBookingById(this.bookingId, payload)
-      : this.bookingService.getBookingById(this.bookingId, payload);
+
+    const forceService = options?.forceService;
+    const bookingObservable = forceService === 'cn'
+      ? this.cnManagementService.getBookingById(idToLoad, payload)
+      : forceService === 'booking'
+        ? this.bookingService.getBookingById(idToLoad, payload)
+        : this.fromPage === 'CN'
+          ? this.cnManagementService.getBookingById(idToLoad, payload)
+          : this.bookingService.getBookingById(idToLoad, payload);
 
     bookingObservable.subscribe({
       next: (response: any) => {
@@ -1671,6 +1692,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Patch customer, consignor, consignee first
         const { gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
         this.bookingJobs = bookingJobs || [];
+        if (this.fromPage === 'CN' && mockBookingData?.brStatus) {
+          delete mockBookingData?.brStatus;
+          delete mockBookingData?.brStatusId;
+          delete mockBookingData?.gcStatus;
+          delete mockBookingData?.gcStatusId;
+          delete mockBookingData?.submit;
+          mockBookingData.gcDate = structuredClone(mockBookingData.brDateTime);
+          delete mockBookingData?.brDateTime;
+        }
         this.contractRateChartList = customerContract?.rateCharts || [];
         this.ntContractRateChartList = customerContract?.ntRateCharts || [];
         this.selectedServiceId = transportServiceTypeId;
@@ -1686,6 +1716,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (vehicleTypeId) {
           this.ensureVehicleTypeOptionLoaded(vehicleTypeId);
         }
+
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
         }
@@ -2219,6 +2250,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.bookingForm = this.fb.group({
         // Basic Information - in exact sequence as specified
 
+        bookingRequestId: [''], // CN add-only: selected booking to prefill from
         gcTypeId: ['',], // CN Type for CN page
         gcDate: [new Date(),],// for CN page
         customerPRRef: ['',], // Should be Unique for same customer
@@ -2271,6 +2303,83 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Error initializing form:', error);
     }
+  }
+
+  private updateBookingRequestValidators(): void {
+    const ctrl = this.bookingForm?.get('bookingRequestId');
+    if (!ctrl) return;
+
+    const isCnAddMode = this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode;
+    if (isCnAddMode) {
+      ctrl.setValidators([Validators.required]);
+    } else {
+      ctrl.clearValidators();
+      ctrl.setValue('', { emitEvent: false });
+      this.isCnAddPrefilledFromBooking = false;
+    }
+    ctrl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  onBookingRequestFilter(event: any): void {
+    const searchTerm = (event?.filter ?? '').toString().trim();
+    this.loadBookingRequestOptions(searchTerm);
+  }
+
+  onBookingRequestChange(event: any): void {
+    const bookingRequestId = event?.value as string | null;
+    if (!bookingRequestId) {
+      this.isCnAddPrefilledFromBooking = false;
+      return;
+    }
+
+    // Ensure the selected value is persisted (prefill logic may patch the form)
+    this.bookingForm.patchValue({ bookingRequestId }, { emitEvent: false });
+    this.prefillCnFromBookingRequest(bookingRequestId);
+  }
+
+  private loadBookingRequestOptions(searchTerm: string = ''): void {
+    this.bookingRequestLoading = true;
+
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+    };
+
+    // Backend search by bookingNo (as requested)
+    if (searchTerm) {
+      payload.filters = { bookingNo: { contains: searchTerm } };
+    }
+
+    this.bookingService.getAllBookings(payload).subscribe({
+      next: (response: any) => {
+        const rows = response?.data?.data || [];
+        this.bookingRequestOptions = rows
+          .map((row: any) => {
+            const label = row?.bookingNo || row?.brNo || row?.nameCode || row?.id || 'Unknown';
+            return { label, value: row?.id, data: row };
+          })
+          .filter((opt: any) => !!opt.value);
+        this.bookingRequestLoading = false;
+      },
+      error: () => {
+        this.bookingRequestOptions = [];
+        this.bookingRequestLoading = false;
+      }
+    });
+  }
+
+  private prefillCnFromBookingRequest(bookingRequestId: string): void {
+    // Prefill uses existing booking dates which may be in the past; relax minDate constraints in CN-add mode.
+    this.isCnAddPrefilledFromBooking = true;
+
+    // Reuse existing prefill logic by loading Booking details via BookingService
+    this.loadBookingForEdit({
+      id: bookingRequestId,
+      forceService: 'booking',
+      statusInclude: 'brStatus',
+    });
   }
 
   onInstructionTypeahead(event: any): void {
@@ -3307,7 +3416,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
+      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -3321,6 +3430,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Form submission
   onSubmit(): void {
+    const isCnAddMode = this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode;
+    const bookingRequestCtrl = this.bookingForm.get('bookingRequestId');
+    if (isCnAddMode && bookingRequestCtrl?.invalid) {
+      bookingRequestCtrl.markAsTouched();
+      this.messageService.add({
+        severity: 'error',
+        summary: this.uiLabel.transform('errorMessages.validationError', 'Validation Error'),
+        detail: this.uiLabel.transform('errorMessages.bookingRequired', 'Booking is required')
+      });
+      return;
+    }
+
     if (this.bookingForm.valid) {
       // Form is complete and valid, submit directly
       this.submitBookingRequest();
