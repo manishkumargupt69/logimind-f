@@ -97,10 +97,12 @@ export class JobComponent implements OnDestroy {
           }
         },
         jobName: {
-          select: {
-            id: true,
-            moduleName: true,
-            codeValue: true
+          jobName:{
+            select: {
+              id: true,
+              moduleName: true,
+              codeValue: true
+            }
           }
         },
         service: {
