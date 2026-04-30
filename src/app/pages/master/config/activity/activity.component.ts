@@ -18,7 +18,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   styleUrl: './activity.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ActivityComponent implements OnDestroy{
+export class ActivityComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -69,8 +69,8 @@ export class ActivityComponent implements OnDestroy{
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      include:{ taskActions: true, taskInstructions: {include: {instruction: true} } },
-      filters:{jobMasterId:null}
+      include: { taskActions: true, taskInstructions: { include: { instruction: true } } },
+      filters: { jobMasterId: null }
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -115,6 +115,13 @@ export class ActivityComponent implements OnDestroy{
   }
 
   addData() {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const loggedInClientId = userData.clientId;
+
+    if (loggedInClientId !== 1000) {
+      this.utilityService.showWarn('Only Super Admin can perform this action.');
+      return;
+    }
     this.router.navigate(['/master/config/activity/activity-form'], {
       info: {
         master: 'activityMaster',
@@ -147,7 +154,7 @@ export class ActivityComponent implements OnDestroy{
 
   viewData(row: any) {
     if (!row) {
-      this.config_Service.getMaterials(this.buildPayload()).subscribe(response => {
+      this.config_Service.getActivity(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
