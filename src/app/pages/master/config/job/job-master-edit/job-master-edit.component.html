@@ -25,9 +25,9 @@
 
       <div class="form-field">
         <label for="jobNameId">Job Name<span class="required">*</span></label>
-        <p-dropdown [options]="quickCodeOptions" formControlName="jobNameId" optionLabel="codeValue" optionValue="id"
+        <p-dropdown [options]="jobMasterOptions" formControlName="jobNameId" optionLabel="codeValue" optionValue="id"
           placeholder="Select Job Name" inputId="jobNameId" [appendTo]="'body'" [filter]="true" [showClear]="true"
-          (onFilter)="onQuickCodeDropdownTypeahead($event)" [disabled]="viewOnly"></p-dropdown>
+          (onFilter)="onJobMasterDropdownTypeahead($event)" (onChange)="onJobNameSelected($event.value)" [disabled]="viewOnly"></p-dropdown>
         <div *ngIf="jobForm.get('jobNameId')?.invalid && jobForm.get('jobNameId')?.touched" class="error-text">Job
           Name is required</div>
       </div>
