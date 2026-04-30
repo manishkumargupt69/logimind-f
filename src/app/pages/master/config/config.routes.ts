@@ -258,5 +258,15 @@ export const CONFIG_ROUTES: Routes = [
         path: 'face-log-form/:id',
         data: { breadcrumb: 'Face Registration Log Form' },
         loadComponent: () => import('./face-log/face-log-form/face-log-form.component').then((m) => m.FaceLogFormComponent)
+    },
+    {
+        path: 'job-form',
+        data: { breadcrumb: 'Job Master Form' },
+        loadComponent: () => import('./job-form/job-form.component').then((m) => m.JobFormComponent)
+    },
+    {
+        path: 'job-form/form',
+        data: { breadcrumb: 'Job Master Form' },
+        loadComponent: () => import('./job-form/form/form.component').then((m) => m.FormComponent)
     }
 ];

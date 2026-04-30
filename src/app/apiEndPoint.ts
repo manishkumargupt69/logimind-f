@@ -307,6 +307,14 @@ export const JOB_ENDPOINTS = {
     GET_DETAIL: `job/details-job`
 };
 
+export const JOB_MASTER_ENDPOINTS = {
+    ADD: `jobMaster/add-jobMaster`,
+    GET_ALL: `jobMaster/search-jobMaster`,
+    UPDATE: `jobMaster/update-jobMaster`,
+    DELETE: `jobMaster/delete-jobMaster`,
+    GET_DETAIL: `jobMaster/details-jobMaster`
+}
+
 export const GHU_ENDPOINTS = {
     ADD: `GHU/add-GHU`,
     GET_ALL: `GHU/search-GHU`,
