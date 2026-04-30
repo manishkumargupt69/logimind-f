@@ -13,6 +13,36 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 
+type Id = string;
+
+interface JobMasterTemplate {
+    id: Id;
+    jobNameId?: Id | null;
+    jobName?: { codeValue?: string | null; nameCode?: string | null } | null;
+    purposeId?: Id | null;
+    descriptions?: string | null;
+    sequence?: number | null;
+    timeDuration?: number | null;
+    mandatory?: boolean | null;
+    resources?: boolean | null;
+    equipments?: boolean | null;
+    materials?: boolean | null;
+    instructions?: boolean | null;
+    jobType?: 'TRANSPORT' | 'NON_TRANSPORT' | null;
+    jobLocation?: string | null;
+    jobEquipment?: Array<{ equipmentId?: Id | null; locationId?: Id | null; quantity?: number | null; remark?: string | null }> | null;
+    jobResources?: Array<{ resourceType?: string | null; roleId?: Id | null; baseUom?: string | null; baseQty?: number | null; qty?: number | null; remark?: string | null }> | null;
+    materialIssues?: Array<{ itemId?: Id | null; articleId?: Id | null; buildingConfigurationId?: Id | null; uom?: string | null; quantity?: number | null } & Record<string, unknown>> | null;
+    jobInstruction?: Array<{ instructionId?: Id | null; description?: string | null }> | null;
+}
+
+interface JobMasterDropdownOption {
+    id: Id; // job master id (selected value sent as `jobNameId` in payload)
+    codeValue: string;
+    jobNameId?: Id | null; // reference only (from template)
+    template: JobMasterTemplate;
+}
+
 @Component({
     selector: 'app-job-master-edit',
     standalone: true,
@@ -22,6 +52,77 @@ import { TabViewModule } from 'primeng/tabview';
 })
 export class JobMasterEditComponent implements OnInit {
     jobForm!: FormGroup;
+
+    private readonly jobMasterSearchInclude = {
+        TaskMaster: { include: { taskActions: true, taskInstructions: true } },
+        jobEquipment: {
+            select: {
+                id: true,
+                equipmentId: true,
+                remark: true,
+                quantity: true,
+                locationId: true,
+                equipment: { select: { nameCode: true } },
+                location: { select: { codeValue: true } }
+            }
+        },
+        jobResources: {
+            select: {
+                id: true,
+                resourceType: true,
+                roleId: true,
+                baseQty: true,
+                qty: true,
+                remark: true,
+                baseUom: true,
+                role: { select: { nameCode: true } }
+            }
+        },
+        materialIssues: {
+            select: {
+                id: true,
+                itemId: true,
+                articleId: true,
+                buildingConfigurationId: true,
+                uom: true,
+                quantity: true,
+                article: { select: { nameCode: true } },
+                item: { select: { nameCode: true } },
+                buildingConfiguration: { select: { codeValue: true } }
+            }
+        },
+        jobInstruction: {
+            select: {
+                id: true,
+                instructionId: true,
+                description: true,
+                instruction: { select: { nameCode: true } }
+            }
+        },
+        purpose: {
+            select: {
+                id: true,
+                codeValue: true,
+                codeType: true
+            }
+        },
+        jobName: {
+            select: {
+                id: true,
+                moduleName: true,
+                codeValue: true
+            }
+        }
+    } as const;
+
+    private readonly jobMasterSearchPayloadBase = {
+        limit: 25,
+        page: 1,
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
+        include: this.jobMasterSearchInclude
+    } as const;
+
     constructor(
         private fb: FormBuilder,
     ) {
@@ -85,6 +186,7 @@ export class JobMasterEditComponent implements OnInit {
         searchService: 'service/search-service',
         searchSubService: 'subService/search-subService',
         quickCode: 'quick/search-generalCode',
+        searchJobMaster: 'jobMaster/search-jobMaster',
         updateJob: 'job/update-job',
         addJob: 'job/add-job',
         getRoles: 'role/search-role',
@@ -118,7 +220,7 @@ export class JobMasterEditComponent implements OnInit {
     isMobile = false;
     serviceOptions: any[] = [];
     subServiceOptions: any[] = [];
-    quickCodeOptions: any[] = [];
+    jobMasterOptions: JobMasterDropdownOption[] = [];
     jobId: string = '';
     addEditType: 'Save' | 'Update' = 'Save';
     equipmentOptions: any[] = [];
@@ -182,14 +284,28 @@ export class JobMasterEditComponent implements OnInit {
             });
     }
 
-    // Typeahead handler for the quick code dropdown
-    onQuickCodeDropdownTypeahead(event: any) {
+    // Typeahead handler for the Job Name dropdown (Job Master templates)
+    onJobMasterDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
-        const endpoint = environment.baseUrls.api + this.endpoints.quickCode;
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filter: { codeType: 'JobMaster' }, sortBy: "codeValue", sortOrder: "asc" })
+        const endpoint = environment.baseUrls.api + this.endpoints.searchJobMaster;
+        const extraPayload: any = { ...this.jobMasterSearchPayloadBase, filters: {} };
+        this.commonFunctionService
+            .typeaheadDropdown(endpoint, searchTerm, 'jobName.codeValue', extraPayload)
             .subscribe((response: any) => {
-                this.quickCodeOptions = response?.data?.data || [];
+                const rows: JobMasterTemplate[] = response?.data?.data || [];
+                this.jobMasterOptions = this.mapJobMasterTemplatesToOptions(rows);
+                this.ensureSelectedJobNameOptionVisible();
             });
+    }
+
+    onJobNameSelected(jobNameId: string | null) {
+        if (!jobNameId || this.viewOnly) return;
+        // Avoid clobbering existing jobs while editing
+        if (this.addEditType !== 'Save') return;
+
+        const template = this.jobMasterOptions.find(o => o.id === jobNameId)?.template;
+        if (!template) return;
+        this.prefillFromJobMasterTemplate(template);
     }
 
     toggleCheckbox(controlName: string): void {
@@ -208,7 +324,7 @@ export class JobMasterEditComponent implements OnInit {
             this.addEditType = 'Save';
         }
         this.loadServiceOptions();
-        this.loadQuickCodeOptions();
+        this.loadJobMasterOptions();
         this.loadEquipmentOptions();
         this.loadUOMOptions();
         this.loadRoleOptions();
@@ -247,6 +363,7 @@ export class JobMasterEditComponent implements OnInit {
                     materials: state.row.materials || false,
                 });
 
+                this.ensureSelectedJobNameOptionVisible();
 
                 if (this.initialState.jobEquipment && Array.isArray(this.initialState.jobEquipment)) {
                     this.initialState.jobEquipment.forEach((row: any) => {
@@ -364,11 +481,147 @@ export class JobMasterEditComponent implements OnInit {
         }
     }
 
-    loadQuickCodeOptions() {
-        const url = environment.baseUrls.api + this.endpoints.quickCode;
-        const payload = { filters: { codeType: 'JobMaster' }, sortBy: "codeValue", sortOrder: "asc" };
-        this.http.post(url, payload).subscribe((response: any) => {
-            this.quickCodeOptions = response?.data?.data || [];
+    loadJobMasterOptions() {
+        const endpoint = environment.baseUrls.api + this.endpoints.searchJobMaster;
+        const payload: any = { ...this.jobMasterSearchPayloadBase, filters: {} };
+        this.http.post(endpoint, payload).subscribe((response: any) => {
+            const rows: JobMasterTemplate[] = response?.data?.data || [];
+            this.jobMasterOptions = this.mapJobMasterTemplatesToOptions(rows);
+            this.ensureSelectedJobNameOptionVisible();
+        });
+    }
+
+    private mapJobMasterTemplatesToOptions(rows: JobMasterTemplate[]): JobMasterDropdownOption[] {
+        const byJobMasterId = new Map<string, JobMasterDropdownOption>();
+        for (const row of rows || []) {
+            const jobMasterId = row?.id ?? null;
+            if (!jobMasterId) continue;
+            const codeValue = String(row?.jobName?.codeValue || row?.jobName?.nameCode || '').trim();
+            byJobMasterId.set(String(jobMasterId), {
+                id: String(jobMasterId),
+                codeValue: codeValue || String(jobMasterId),
+                jobNameId: row?.jobNameId ?? null,
+                template: row
+            });
+        }
+        return Array.from(byJobMasterId.values());
+    }
+
+    private ensureSelectedJobNameOptionVisible() {
+        const selectedJobNameId = this.jobForm.get('jobNameId')?.value as string | null;
+        if (!selectedJobNameId) return;
+        if (this.jobMasterOptions.some(o => o.id === selectedJobNameId)) return;
+
+        const endpoint = environment.baseUrls.api + this.endpoints.searchJobMaster;
+        const payloadById: any = {
+            ...this.jobMasterSearchPayloadBase,
+            limit: 1,
+            page: 1,
+            filters: { id: selectedJobNameId }
+        };
+        this.http.post(endpoint, payloadById).subscribe((response: any) => {
+            const rows: JobMasterTemplate[] = response?.data?.data || [];
+            const optionsById = this.mapJobMasterTemplatesToOptions(rows);
+            if (optionsById.length > 0) {
+                const merged = new Map<string, JobMasterDropdownOption>(this.jobMasterOptions.map(o => [o.id, o]));
+                for (const opt of optionsById) merged.set(opt.id, opt);
+                this.jobMasterOptions = Array.from(merged.values());
+                return;
+            }
+
+            // Backward-compat: older records may have stored quick-code `jobNameId`
+            const payloadByJobNameId: any = {
+                ...this.jobMasterSearchPayloadBase,
+                limit: 1,
+                page: 1,
+                filters: { jobNameId: selectedJobNameId }
+            };
+            this.http.post(endpoint, payloadByJobNameId).subscribe((fallbackResponse: any) => {
+                const fallbackRows: JobMasterTemplate[] = fallbackResponse?.data?.data || [];
+                const fallbackOptions = this.mapJobMasterTemplatesToOptions(fallbackRows);
+                if (fallbackOptions.length === 0) return;
+                const merged = new Map<string, JobMasterDropdownOption>(this.jobMasterOptions.map(o => [o.id, o]));
+
+                // Ensure the currently-selected control value can render a label even if it is an old stored `jobNameId`
+                const first = fallbackRows[0];
+                if (first) {
+                    const label = String(first?.jobName?.codeValue || first?.jobName?.nameCode || '').trim();
+                    merged.set(String(selectedJobNameId), {
+                        id: String(selectedJobNameId),
+                        codeValue: label || String(selectedJobNameId),
+                        jobNameId: first?.jobNameId ?? null,
+                        template: first
+                    });
+                }
+
+                for (const opt of fallbackOptions) merged.set(opt.id, opt);
+                this.jobMasterOptions = Array.from(merged.values());
+            });
+        });
+    }
+
+    private resetFormArray(formArray: FormArray) {
+        while (formArray.length > 0) {
+            formArray.removeAt(0);
+        }
+    }
+
+    private prefillFromJobMasterTemplate(template: JobMasterTemplate) {
+        this.jobForm.patchValue({
+            purposeId: template?.purposeId ?? null,
+            descriptions: template?.descriptions ?? '',
+            timeDuration: template?.timeDuration ?? 0,
+            jobType: template?.jobType ?? null,
+            jobLocation: template?.jobLocation ?? null,
+            instructions: template?.instructions ?? false,
+            sequence: template?.sequence ?? 1,
+            mandatory: template?.mandatory ?? false,
+            resources: template?.resources ?? false,
+            equipments: template?.equipments ?? false,
+            materials: template?.materials ?? false,
+        });
+
+        this.onPurposeChange(template?.purposeId ?? null);
+
+        this.resetFormArray(this.jobEquipment);
+        (template?.jobEquipment || []).forEach((row) => {
+            this.jobEquipment.push(this.fb.group({
+                equipmentId: [row?.equipmentId ?? null, Validators.required],
+                locationId: [row?.locationId ?? null, Validators.required],
+                quantity: [row?.quantity ?? 0, [Validators.required]],
+                remark: [row?.remark ?? '']
+            }));
+        });
+
+        this.resetFormArray(this.jobResources);
+        (template?.jobResources || []).forEach((row) => {
+            this.jobResources.push(this.fb.group({
+                resourceType: [row?.resourceType ?? null, Validators.required],
+                roleId: [row?.roleId ?? null, Validators.required],
+                baseUom: [row?.baseUom ?? null, Validators.required],
+                baseQty: [row?.baseQty ?? 0, [Validators.required]],
+                qty: [row?.qty ?? 0, [Validators.required]],
+                remark: [row?.remark ?? '']
+            }));
+        });
+
+        this.resetFormArray(this.materialIssues);
+        (template?.materialIssues || []).forEach((row) => {
+            this.materialIssues.push(this.fb.group({
+                itemId: [row?.itemId ?? null, Validators.required],
+                articleId: [row?.articleId ?? null],
+                buildingConfigurationId: [row?.buildingConfigurationId ?? null],
+                uom: [row?.uom ?? null, Validators.required],
+                quantity: [row?.quantity ?? 0, [Validators.required]],
+            }));
+        });
+
+        this.resetFormArray(this.jobInstruction);
+        (template?.jobInstruction || []).forEach((row) => {
+            this.jobInstruction.push(this.fb.group({
+                instructionId: [row?.instructionId ?? null, Validators.required],
+                description: [row?.description ?? '', Validators.required]
+            }));
         });
     }
 
