@@ -986,15 +986,15 @@
                         optionValue="value" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
-                    <div class="form-field" *ngIf="isFieldVisible('rateBasisCodeId')">
+                    <div class="form-field" *ngIf="isFieldVisible('rateBasisCode')">
                       <label>
                         {{ 'label.rateBasis' | uiLabel: 'Rate Basis' }} <span class="required"
-                          *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCodeId')">*</span>
+                          *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCode')">*</span>
                       </label>
                       <p-dropdown [options]="rateBasisCodeIdOptions" [appendTo]="'body'"
-                        formControlName="rateBasisCodeId" [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'" class="w-full"
+                        formControlName="rateBasisCode" [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true"
-                        (onFilter)="onRateBasisCodeIdTypeahead($event)"></p-dropdown>
+                        (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
@@ -1065,7 +1065,7 @@
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
-                      <td>{{ charge.get('rateBasisName')?.value }}</td>
+                      <td>{{ charge.get('rateBasisCode')?.value }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}
                       </td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
