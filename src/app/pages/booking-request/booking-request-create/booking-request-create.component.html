@@ -65,6 +65,21 @@
           <div *ngIf="currentStep === 1 && isTabVisible('tab_basic_info')" class="step-panel">
             <div class="form-grid">
 
+              <div class="form-field" *ngIf="fromPage==='CN' && !isEditMode && !isViewMode">
+                <label for="bookingRequestId">
+                  {{ 'label.bookingList' | uiLabel: 'Booking List' }} <span class="required">*</span>
+                </label>
+                <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
+                  formControlName="bookingRequestId" class="w-full" optionLabel="label" optionValue="value"
+                  [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
+                  required (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
+                </p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('bookingRequestId')?.invalid && bookingForm.get('bookingRequestId')?.touched">
+                  {{ 'errorMessages.bookingRequired' | uiLabel: 'Booking is required' }}
+                </div>
+              </div>
+
               <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
                 <label for="gcTypeId">
                   {{ 'label.cnType' | uiLabel: 'CN Type' }} <span class="required">*</span>
