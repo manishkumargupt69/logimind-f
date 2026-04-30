@@ -1009,7 +1009,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     const jobOptions = subService.JobMaster.map((job: any) => ({
-      label: job.jobName?.codeValue || job.jobCode || job.descriptions,
+      label: job?.jobName?.nameCode || job?.jobName?.jobCode || job?.jobName?.descriptions,
       value: job?.id,
       data: job
     }));
@@ -4219,7 +4219,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           mode: job.mode || '',
           transitTime: job.transitTime || 0,
           descriptions: job.descriptions || '',
-          jobName: job.jobName?.codeValue || job.jobName || '',
+          jobName: job.jobName?.nameCode || job.jobName || '',
           legBehavior: job.legBehavior || '',
           jobType: job.jobType || '',
           jobLocation: job?.jobType && (job?.jobType === 'NON_TRANSPORT') && job.jobLocation === 'Serving' ? servingBranchName : (job.jobLocation === 'Delivery' ? deliveryBranchName : '') || '',
@@ -4832,7 +4832,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 descriptions: true,
                 jobLocation: true,
                 jobType: true,
-
+                mandatory: true,
+                id:true,
                 TaskMaster: {
                   select: {
                     id: true,
@@ -4978,7 +4979,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 descriptions: true,
                 jobLocation: true,
                 jobType: true,
-
+                mandatory: true,
+                id:true,
                 TaskMaster: {
                   select: {
                     id: true,
