@@ -37,6 +37,7 @@ export class ImageToTextComponent {
   recognizeLicensePlateUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.RECOGNIZE_LICENSE_PLATE;
   validateNumberPlateWithHumanDetectUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT;
   checkDuplicateImageUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CHECK_DUPLICATE_IMAGE;
+  extractGcDetailsUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_GC_DETAILS;
 
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Tyre Number', value: 'Tyre' },
@@ -45,7 +46,8 @@ export class ImageToTextComponent {
     { label: 'Classify Document', value: 'ClassifyDocument' },
     { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' },
     { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' },
-    { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' }
+    { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' },
+    { label: 'Extract GC Details', value: 'ExtractGcDetails' }
   ];
   selectedDocType: string = '';
   selectedDuplicateFolder: string = '';
@@ -137,6 +139,9 @@ export class ImageToTextComponent {
       formData.append('image', this.selectedFile);
       formData.append('folderName', this.selectedDuplicateFolder);
       formData.append('bucketName', 'backup_ap');
+    } else if (this.selectedDocType === 'ExtractGcDetails') {
+      url = this.extractGcDetailsUrl;
+      formData.append('file', this.selectedFile);
     } else {
       this.isLoading = false;
       return this.utilityService.showWarn('Invalid processing type selected');
