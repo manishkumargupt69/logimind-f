@@ -135,7 +135,7 @@ export class ProcessLevelComponent implements OnDestroy {
     const loggedInClientId = userData.clientId;
 
     if (loggedInClientId !== 1000) {
-      this.utilityService.showWarn('You are not authorized to add data.');
+      this.utilityService.showWarn('Only Super Admin can perform this action.');
       return;
     }
     this.router.navigate(['/master/config/master-configs/process-level-form'], {
