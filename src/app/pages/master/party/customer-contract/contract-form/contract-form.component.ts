@@ -34,8 +34,9 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS } from '@/apiEndPoint';
+import { MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
+import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 
 type DropdownOption = { label: string; value: string };
 
@@ -800,6 +801,19 @@ export class ContractFormComponent implements OnInit {
       });
   }
 
+  onVendorDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.vendors = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
   onServiceDropdownTypeahead(event: { filter: string }) {
     this.commonFunctionService.typeaheadDropdown(
       environment.baseUrls.api + SERVICE_ENDPOINTS.GET_ALL,
@@ -1041,7 +1055,7 @@ export class ContractFormComponent implements OnInit {
   }
   loadSubServiceLov() {
     const payload = { sortBy: 'name', sortOrder: 'asc' };
-    this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL , payload)
+    this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
       .subscribe((res: any) => { this.subServiceLov = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
 
