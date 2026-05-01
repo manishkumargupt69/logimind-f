@@ -493,6 +493,8 @@
   <app-role-component-map
     *ngIf="showRoleDialog"
     [embedMode]="true"
+    [selectedClient]="initialValue"
+    [selectedRoleId]="initialValue?.clientAdminRoleId||getSelectedClientAdminRoleId()"
     (payloadSelected)="onRoleDialogConfirm($event)"
     (cancel)="onRoleDialogCancel()"
   >
