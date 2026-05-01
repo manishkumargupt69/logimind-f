@@ -160,14 +160,6 @@ export class SupportTicketFormComponent implements OnInit {
       }
     });
 
-    this.editForm.get('subProcessId')?.valueChanges.subscribe((subProcessId) => {
-      const processId = this.editForm.get('processId')?.value;
-      const departmentId = this.editForm.get('departmentId')?.value;
-      if (processId && departmentId) {
-        this.loadProblemTypeOptions();
-      }
-    });
-
     this.setupAppUrlAutoPopulation();
 
     const state = window.history.state;

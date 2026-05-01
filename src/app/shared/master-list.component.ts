@@ -544,7 +544,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   private isColumnSettingsOpen: boolean = false;
   private isApplyingSettings = false;
   private currentUserId: string | null = null;
-  private isSuperAdmin = false;
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
@@ -631,13 +630,13 @@ export class MasterListComponent implements OnInit, OnChanges {
       try {
         const loginInfo = JSON.parse(loginInfoRaw);
         const userId = loginInfo?.userData?.id;
-        const clientId = loginInfo?.userData?.clientId;
 
         if (userId) {
           this.currentUserId = userId.toString();
         }
-        this.isSuperAdmin = clientId === 1000; // Super Admin
-        this.isOwner = this.isSuperAdmin ? true : this.currentUserId === this.settingOwnerId;
+        // Allow all users to customize/resize/reorder columns
+        this.isOwner = true;
+        this.isReadOnlySettings = false;
         
       } catch (err) {
         console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
@@ -874,9 +873,6 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   private saveColumnSettingsRemote() {
-    if (!this.isOwner) {
-      return;
-    }
     if (this.isColumnSettingsOpen) {
       return;
     }
@@ -1042,11 +1038,11 @@ export class MasterListComponent implements OnInit, OnChanges {
           this.settingId = settingForCurrentTable.id;
 
           const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
-          const currentId = this.currentUserId?.toString?.() ?? '';
 
           this.settingOwnerId = ownerId;
-          this.isOwner = this.isSuperAdmin || currentId === ownerId;
-          this.isReadOnlySettings = !this.isOwner;
+          // Allow all users to customize/resize/reorder columns
+          this.isOwner = true;
+          this.isReadOnlySettings = false;
 
           this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
             field: s.field,
