@@ -23,6 +23,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'app-role-component-map',
@@ -42,6 +43,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   @Input() embedMode: boolean = false;
   @Input() selectedRoleId: number | string | null = null;
   @Input() selectedClientId: any = null;
+  @Input() selectedClient: any = null;
   @Output() payloadSelected = new EventEmitter<any>();
   @Output() cancel = new EventEmitter<void>();
   endpoints = {
@@ -61,6 +63,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   private previousLayoutOverflow: string | null = null;
   form!: FormGroup;
   clientId: any = null;
+  showRoleDropdown: boolean = false;
 
 
 
@@ -92,6 +95,11 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
       }
       this.getRoles();
       this.clientId = this.commonFunctionService.getCurrentUserClientId();
+      if(this.clientId === 1000|| this.commonFunctionService.isCurrentUserClientAdmin()){
+        this.showRoleDropdown = true;
+      } else {
+        this.showRoleDropdown = false;
+      }
     });
 
     this.form = this.fb.group({
@@ -124,13 +132,29 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     }
   }
 
-  getRoles() {
+  getRoles(searchTerm: string = '') {
     let payload:any = { sortBy: 'roleName', sortOrder: 'asc', filters:  {
-      roleName: { not: "Client Admin" }
       }, include: { company: { select: { name: true } } } };
 
+    if(this.selectedRoleId){
+        payload.filters.id= this.selectedRoleId;
+    } else{
+        payload.filters.clientId= this.commonFunctionService.getCurrentUserClientId();
+        if(this.commonFunctionService.getCurrentUserClientId() === 1000){
+          payload.filters.roleName = "Super Admin";
+        }
+    }
 
-    this.orgService.getRole(payload).subscribe((res: any) => {
+    if (searchTerm) {
+      payload.filters.roleName = { contains: searchTerm, mode: 'insensitive' };
+    }
+
+    let headers = new HttpHeaders();
+    if(this.selectedClient?.id) {
+      headers = headers.set('company', this.selectedClient.id);
+    }
+
+    this.orgService.getRole(payload, headers).subscribe((res: any) => {
       this.roleOptions = (res?.data?.data || []).map((r: any) => ({
         ...r,
         displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
@@ -150,20 +174,9 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
 
   onRoleDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickRole}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'roleName',
-      { sortBy: 'roleName', sortOrder: 'asc', include: { company: { select: { name: true } } } }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.roleOptions = arr.map((r: any) => ({
-        ...r,
-        displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
-      }));
-      this.cdr.markForCheck();
-    });
+    if(searchTerm.length >= 2) {
+      this.getRoles(searchTerm);
+    }
   }
   isParentSelected(node: TreeNode): boolean {
     if (node?.key !== undefined && this.parentSelectedCache.has(node.key)) {
