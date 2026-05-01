@@ -946,6 +946,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
         setTimeout(() => {
+            localStorage.removeItem('tableSettings');
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();
             });
@@ -1010,6 +1011,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
+                    localStorage.removeItem('tableSettings');
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });

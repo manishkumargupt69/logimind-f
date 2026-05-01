@@ -351,7 +351,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     return tabConfigs.every(config => {
       if (!config.condition) return config.visible !== false;
-      return this.evaluateApiCondition(config.condition) ? config.visible !== false : (config.visible?false:true);
+      return this.evaluateApiCondition(config.condition) ? config.visible !== false : (config.visible ? false : true);
     });
   }
 
@@ -579,7 +579,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const typeId = this.shipPointType?.value;
     const typeLabel = this.shipPointType?.label;
     if (!typeId) {
-      this.utilityService.showWarn(this.uiLabel.transform( 'errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
       return;
     }
     this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId } };
@@ -694,9 +694,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const selectedRows = this.articleExcelRows.filter(r => r.selected);
     if (selectedRows.length === 0) return false;
 
-    return selectedRows.every(row => 
-      row.mapped.articleId && 
-      row.mapped.articleLocationId && 
+    return selectedRows.every(row =>
+      row.mapped.articleId &&
+      row.mapped.articleLocationId &&
       row.mapped.quantity > 0 &&
       row.serverValid &&             // Must be marked valid by API/Dedup
       row.serverErrors.length === 0  // Must have zero error messages
@@ -820,13 +820,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
           // Keys of articles already saved in the main table
           const savedKeys = new Set(this.ArticleArray.value.map((a: any) => this.getArticleKey(a.articleId, a.articleLocationId)));
-          
+
           // Tracking keys within the current upload to find internal duplicates
           const currentUploadKeys = new Set<string>();
 
           selectedRows.forEach(row => {
             row.serverErrors = [];
-            const match = apiArticles.find((a: any) => 
+            const match = apiArticles.find((a: any) =>
               a.articleName?.toLowerCase().trim() === row.mapped.articleName?.toLowerCase().trim()
             );
 
@@ -846,7 +846,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
                 // --- DEDUPLICATION LOGIC ---
                 const key = this.getArticleKey(row.mapped.articleId, row.mapped.articleLocationId);
-                
+
                 if (!row.mapped.articleLocationId) {
                   row.serverErrors.push('Location is required.');
                   row.serverValid = false;
@@ -1009,7 +1009,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     const jobOptions = subService.JobMaster.map((job: any) => ({
-      label: job.jobName?.codeValue || job.jobCode || job.descriptions,
+      label: job?.jobName?.nameCode || job?.jobName?.jobCode || job?.jobName?.descriptions,
       value: job?.id,
       data: job
     }));
@@ -1557,9 +1557,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.loadBookingForEdit();
       }
       // CN add-only: preload booking list for selector
-      if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode) {
-        this.loadBookingRequestOptions('');
-      }
       // Ensure form is properly initialized
       if (this.bookingForm) {
         // Subscribe to form value changes to trigger visibility updates
@@ -2311,7 +2308,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     const isCnAddMode = this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode;
     if (isCnAddMode) {
-      ctrl.setValidators([Validators.required]);
+      // bookingRequestId is optional; when provided in CN add mode it will prefill data.
+      ctrl.clearValidators();
     } else {
       ctrl.clearValidators();
       ctrl.setValue('', { emitEvent: false });
@@ -2340,16 +2338,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private loadBookingRequestOptions(searchTerm: string = ''): void {
     this.bookingRequestLoading = true;
 
+    //get customer id from form to filter booking requests for that customer only
+    const customerId = this.bookingForm.get('customerId')?.value;
+
+    if (!customerId) {
+      this.bookingRequestOptions = [];
+      this.bookingRequestLoading = false;
+      return;
+    }
+
     const payload: any = {
       page: 1,
       limit: 25,
       sortBy: 'createdAt',
       sortOrder: 'desc',
+      filters: {
+        customerId: { equals: customerId }
+      },
     };
 
     // Backend search by bookingNo (as requested)
     if (searchTerm) {
-      payload.filters = { bookingNo: { contains: searchTerm } };
+      payload.filters = { ...payload.filters, bookingNo: { contains: searchTerm } };
     }
 
     this.bookingService.getAllBookings(payload).subscribe({
@@ -3430,18 +3440,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Form submission
   onSubmit(): void {
-    const isCnAddMode = this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode;
-    const bookingRequestCtrl = this.bookingForm.get('bookingRequestId');
-    if (isCnAddMode && bookingRequestCtrl?.invalid) {
-      bookingRequestCtrl.markAsTouched();
-      this.messageService.add({
-        severity: 'error',
-        summary: this.uiLabel.transform('errorMessages.validationError', 'Validation Error'),
-        detail: this.uiLabel.transform('errorMessages.bookingRequired', 'Booking is required')
-      });
-      return;
-    }
-
     if (this.bookingForm.valid) {
       // Form is complete and valid, submit directly
       this.submitBookingRequest();
@@ -4219,7 +4217,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           mode: job.mode || '',
           transitTime: job.transitTime || 0,
           descriptions: job.descriptions || '',
-          jobName: job.jobName?.codeValue || job.jobName || '',
+          jobName: job.jobName?.nameCode || job.jobName || '',
           legBehavior: job.legBehavior || '',
           jobType: job.jobType || '',
           jobLocation: job?.jobType && (job?.jobType === 'NON_TRANSPORT') && job.jobLocation === 'Serving' ? servingBranchName : (job.jobLocation === 'Delivery' ? deliveryBranchName : '') || '',
@@ -4774,7 +4772,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'options',
       sortOrder: 'asc',
-      filters: {type : { codeValue: 'Contract' }}
+      filters: { type: { codeValue: 'Contract' } }
     };
     if (searchTerm) {
       payload.filters.label = { contains: searchTerm };
@@ -4784,7 +4782,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
       .subscribe((response: any) => {
-         this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((item: any) =>
+        this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((item: any) =>
           (item.options || []).map((option: string) => ({
             label: option,
             value: option
@@ -4807,26 +4805,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       limit: 50,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+
       select: {
         id: true,
         serviceCode: true,
         description: true,
-        serviceName: { select: { nameCode: true, id: true } },
+
+        serviceName: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        },
+
         SubService: {
           select: {
             id: true,
             name: true,
             description: true,
+
             JobMaster: {
               select: {
-                jobCode: true,
-                id: true,
-                sequence: true,
-                jobName: { select: { codeValue: true, id: true } },
                 instructions: true,
                 descriptions: true,
                 jobLocation: true,
                 jobType: true,
+                mandatory: true,
+                id:true,
                 TaskMaster: {
                   select: {
                     id: true,
@@ -4839,9 +4844,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     taskInstructions: true
                   },
                   orderBy: { name: 'asc' }
+                },
+
+                // ✅ FIXED
+                jobName: {
+                  select: {
+                    id: true,
+                    jobCode: true,
+                    nameCode: true
+                  }
                 }
-              },
-              orderBy: { jobName: { codeValue: 'asc' } }
+              }
             }
           },
           orderBy: { name: 'asc' }
@@ -4935,43 +4948,39 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadServiveTypeOptions(): void {
     const payload = {
-      "page": 1,
-      "limit": 50,
+      page: 1,
+      limit: 50,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      // filters:{transport:false},
-      "select": {
-        "id": true,
-        "serviceCode": true,
-        "description": true,
-        "serviceName": {
-          "select": {
-            "nameCode": true,
-            "id": true
+
+      select: {
+        id: true,
+        serviceCode: true,
+        description: true,
+
+        serviceName: {
+          select: {
+            nameCode: true,
+            id: true
           }
         },
-        "SubService": {
-          "select": {
-            "id": true,
-            "name": true,
-            "description": true,
-            "JobMaster": {
-              "select": {
-                "jobCode": true,
-                "jobName": {
-                  "select": {
-                    "codeValue": true,
-                    "id": true
-                  }
-                },
-                "instructions": true,
-                "descriptions": true,
-                "jobType": true,
-                "jobLocation": true,
-                "id": true,
-                "sequence": true,
-                "TaskMaster": {
-                  "select": {
+
+        SubService: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+
+            JobMaster: {
+              select: {
+                instructions: true,
+                descriptions: true,
+                jobLocation: true,
+                jobType: true,
+                mandatory: true,
+                id:true,
+                TaskMaster: {
+                  select: {
                     id: true,
                     name: true,
                     sequence: true,
@@ -4982,15 +4991,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     taskInstructions: true
                   },
                   orderBy: { name: 'asc' }
+                },
+
+                // ✅ FIX HERE
+                jobName: {
+                  select: {
+                    id: true,
+                    jobCode: true,
+                    nameCode: true
+                  }
                 }
-              },
-              orderBy: { jobName: { codeValue: 'asc' } }
+              }
             }
           },
           orderBy: { name: 'asc' }
         }
       }
-    }
+    };
     this.masterDataService.getServiceType(payload).subscribe((response: any) => {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
@@ -5091,6 +5108,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.showConsignorConsigneeAddButton = false;
     const selectedOption = this.customerOptions.find(opt => opt.value === selected);
     if (selectedOption && selectedOption.data) {
+      if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode) {
+        this.loadBookingRequestOptions('');
+      }
       this.bookingForm.patchValue({
         customerId: selectedOption.value,
         customerCode: selectedOption.data.code,
