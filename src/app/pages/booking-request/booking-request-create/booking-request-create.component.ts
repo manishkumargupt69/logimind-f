@@ -1557,9 +1557,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.loadBookingForEdit();
       }
       // CN add-only: preload booking list for selector
-      if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode) {
-        this.loadBookingRequestOptions('');
-      }
       // Ensure form is properly initialized
       if (this.bookingForm) {
         // Subscribe to form value changes to trigger visibility updates
@@ -2340,16 +2337,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private loadBookingRequestOptions(searchTerm: string = ''): void {
     this.bookingRequestLoading = true;
 
+    //get customer id from form to filter booking requests for that customer only
+    const customerId = this.bookingForm.get('customerId')?.value;
+
+    if (!customerId) {
+      this.bookingRequestOptions = [];
+      this.bookingRequestLoading = false;
+      return;
+    }
+
     const payload: any = {
       page: 1,
       limit: 25,
       sortBy: 'createdAt',
       sortOrder: 'desc',
+      filters: {
+        customerId: { equals: customerId }
+      },
     };
 
     // Backend search by bookingNo (as requested)
     if (searchTerm) {
-      payload.filters = { bookingNo: { contains: searchTerm } };
+      payload.filters = { ...payload.filters, bookingNo: { contains: searchTerm } };
     }
 
     this.bookingService.getAllBookings(payload).subscribe({
@@ -5110,6 +5119,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.showConsignorConsigneeAddButton = false;
     const selectedOption = this.customerOptions.find(opt => opt.value === selected);
     if (selectedOption && selectedOption.data) {
+      if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode) {
+        this.loadBookingRequestOptions('');
+      }
       this.bookingForm.patchValue({
         customerId: selectedOption.value,
         customerCode: selectedOption.data.code,
