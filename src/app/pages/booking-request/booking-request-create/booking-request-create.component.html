@@ -65,19 +65,29 @@
           <div *ngIf="currentStep === 1 && isTabVisible('tab_basic_info')" class="step-panel">
             <div class="form-grid">
 
+              <div class="form-field" *ngIf="isFieldVisible('customerId') && fromPage==='CN'">
+                <label for="customerId">
+                  {{ 'label.customerName' | uiLabel: 'Customer Name' }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
+                </label>
+                <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
+                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
+                  (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
+                  (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
+                  {{ 'errorMessages.customerNameRequired' | uiLabel: 'Customer Name is required' }}
+                </div>
+              </div>
+
               <div class="form-field" *ngIf="fromPage==='CN' && !isEditMode && !isViewMode">
                 <label for="bookingRequestId">
-                  {{ 'label.bookingList' | uiLabel: 'Booking List' }} <span class="required">*</span>
+                  {{ 'label.bookingList' | uiLabel: 'Booking List' }}
                 </label>
                 <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
-                  formControlName="bookingRequestId" class="w-full" optionLabel="label" optionValue="value"
+                  formControlName="bookingRequestId" class="w-full" optionLabel="label" showClear="true" optionValue="value"
                   [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
-                  required (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
+                  (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
                 </p-dropdown>
-                <div class="error-message"
-                  *ngIf="bookingForm.get('bookingRequestId')?.invalid && bookingForm.get('bookingRequestId')?.touched">
-                  {{ 'errorMessages.bookingRequired' | uiLabel: 'Booking is required' }}
-                </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
@@ -133,7 +143,7 @@
                 </div>
               </div>
 
-              <div class="form-field" *ngIf="isFieldVisible('customerId')">
+              <div class="form-field" *ngIf="isFieldVisible('customerId') && fromPage==='BR'">
                 <label for="customerId">
                   {{ 'label.customerName' | uiLabel: 'Customer Name' }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import {
@@ -59,8 +59,8 @@ export class OrgService {
   }
 
   // role api 
-  getRole(payload?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload);
+  getRole(payload?: any, headers?: HttpHeaders): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload, { headers });
   }
   getRoleComponentMap(id: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ROLE_COMPONENT_MAP']}/${id}`, {});
@@ -73,7 +73,9 @@ export class OrgService {
       `${environment.baseUrls.api}${ROLE_ENDPOINTS['DELETE']}/${id}`
     );
   }
-
+  getRoleWithCompany(payload: any, headers?: HttpHeaders): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload, { headers });
+  }
   updateRole(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
       `${environment.baseUrls.api}${ROLE_ENDPOINTS['UPDATE']}/${id}`, data
@@ -367,7 +369,7 @@ export class OrgService {
   }
 
   // trip event add
-    addTripEvent(data: any): Observable<{ status: string; data: any }> {
+  addTripEvent(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${TRIP_ENDPOINTS['ADD_EVENT']}`, data
     );

@@ -39,6 +39,29 @@ export class CommonFunctionService {
     }
     return null;
   }
+
+
+  //get selectedRole from local storage
+  getSelectedRole(): any {
+    try {
+      const userDataStr = sessionStorage.getItem('selectedRole') || localStorage.getItem('selectedRole');
+      if (userDataStr) {
+        return JSON.parse(userDataStr);
+      }
+    } catch (e) {
+      // Ignore parse errors, return null
+    }
+    return null;
+  }
+
+  // is current user client admin
+  isCurrentUserClientAdmin(): boolean {
+    const selectedRole = this.getSelectedRole();
+    return selectedRole?.role === 'Client Admin';
+  }
+
+
+
   constructor(private httpClient: HttpClient,) { }
 
   /**

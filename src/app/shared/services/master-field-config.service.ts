@@ -1611,7 +1611,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'mobile',
                 editable: true,
-                // countryControlName: 'countryId',
+                countryControlName: 'countryId',
                 validations: {
                   required: true
                 },
@@ -5492,8 +5492,7 @@ export class MasterFieldConfigService {
                 editable: true,
               },
               transformType: 'allUppercase',
-              placeholder: 'e.g. TRACKING_API',
-              specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+              placeholder: 'Enter Branch Code',
             },
             {
               name: 'branchName',
@@ -5504,17 +5503,14 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
                 },
                 errorMessages: {
                   required: 'Branch name is required',
-                  pattern: 'Branch name can only contain letters, spaces, hyphens, underscores, and dots'
-                }
+                 }
               },
               placeholder: 'Enter Branch Name',
               transformType: 'capitalizeWithNumbers',
-              specialCase: './-_'
-            },
+             },
             {
               name: 'branchStatusId',
               label: 'label.status',

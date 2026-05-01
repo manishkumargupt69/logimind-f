@@ -3,7 +3,7 @@
     <div class="scroll-body">
       <div class="grid grid-cols-12 gap-4">
         <!-- Role Dropdown -->
-        <div class="col-span-12 md:col-span-4">
+        <div *ngIf="showRoleDropdown" class="col-span-12 md:col-span-4">
           <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">{{'label.roleName' | uiLabel: 'Role'}}</label>
           <p-dropdown
             id="mapcontrole"
@@ -20,7 +20,10 @@
             [style]="{ width: '100%', minHeight: '2.5rem' }"
           ></p-dropdown>
         </div>
+        
       </div>
+
+      <span style="color: red;" *ngIf="!showRoleDropdown">Only Client Admin Can Access This Page</span>
 
       <!-- Tree Structure -->
       <div class="col-span-12 md:col-span-6 mt-6" *ngIf="treeStructure.length">
@@ -70,7 +73,7 @@
     </div>
 
     <!-- Buttons -->
-    <div class="footer-actions">
+    <div *ngIf="showRoleDropdown" class="footer-actions">
       <div class="flex gap-2">
         <p-button
           type="button"
