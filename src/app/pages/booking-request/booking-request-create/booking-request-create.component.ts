@@ -2308,7 +2308,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     const isCnAddMode = this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode;
     if (isCnAddMode) {
-      ctrl.setValidators([Validators.required]);
+      // bookingRequestId is optional; when provided in CN add mode it will prefill data.
+      ctrl.clearValidators();
     } else {
       ctrl.clearValidators();
       ctrl.setValue('', { emitEvent: false });
@@ -3439,18 +3440,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Form submission
   onSubmit(): void {
-    const isCnAddMode = this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode;
-    const bookingRequestCtrl = this.bookingForm.get('bookingRequestId');
-    if (isCnAddMode && bookingRequestCtrl?.invalid) {
-      bookingRequestCtrl.markAsTouched();
-      this.messageService.add({
-        severity: 'error',
-        summary: this.uiLabel.transform('errorMessages.validationError', 'Validation Error'),
-        detail: this.uiLabel.transform('errorMessages.bookingRequired', 'Booking is required')
-      });
-      return;
-    }
-
     if (this.bookingForm.valid) {
       // Form is complete and valid, submit directly
       this.submitBookingRequest();

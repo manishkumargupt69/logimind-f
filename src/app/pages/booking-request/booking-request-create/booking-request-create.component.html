@@ -84,14 +84,10 @@
                   {{ 'label.bookingList' | uiLabel: 'Booking List' }}
                 </label>
                 <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
-                  formControlName="bookingRequestId" class="w-full" optionLabel="label" optionValue="value"
+                  formControlName="bookingRequestId" class="w-full" optionLabel="label" showClear="true" optionValue="value"
                   [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
                   (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
                 </p-dropdown>
-                <div class="error-message"
-                  *ngIf="bookingForm.get('bookingRequestId')?.invalid && bookingForm.get('bookingRequestId')?.touched">
-                  {{ 'errorMessages.bookingRequired' | uiLabel: 'Booking is required' }}
-                </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
