@@ -97,7 +97,9 @@ export class ClientComponent implements OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
+    if(this.commonfunctionservice.getCurrentUserClientId() === 1000){
+        this.showMenuAccess = true;
+    }
   }
 
   onTablePayload(payload: any) {
@@ -115,7 +117,6 @@ export class ClientComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
-    this.showMenuAccess = permissions.includes('write');
     this.showApiAssignment = permissions.includes('write');
 
   }

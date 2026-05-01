@@ -79,14 +79,14 @@ export class AuthInterceptor implements HttpInterceptor {
     });
     
     const headers = {
-      ...incomingHeaders,
       ...(token && { 'Authorization': token }),
       ...(company && { 'Company': company }),
       ...(year && { 'Year': year }),
       ...(language && { 'Language': language }),
       ...(branch && { 'Branch': branch }),
       ...(roleId && { 'Role': roleId }),
-      ...(timezone && { 'Timezone': timezone })
+      ...(timezone && { 'Timezone': timezone }),
+      ...incomingHeaders,
     };
 
     const clonedRequest = req.clone({

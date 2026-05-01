@@ -18,6 +18,7 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { OrgService } from '../../org.service';
+import { HttpHeaders } from '@angular/common/http';
 
 interface SelectOption {
   label: string;
@@ -297,10 +298,10 @@ export class UserFormComponent implements OnInit {
       userCustomer: Array.isArray(data?.userCustomer) ? data.userCustomer.map((item: any) => item?.customerId || item).filter(Boolean) : [],
       userCompany: Array.isArray(data?.userCompany)
         ? data.userCompany.map((item: any) => ({
-            companyId: item?.companyId || null,
-            userBranch: Array.isArray(item?.userBranch) ? item.userBranch.map((branch: any) => branch?.branchId || branch).filter(Boolean) : [],
-            userRole: Array.isArray(item?.userRole) ? item.userRole.map((role: any) => role?.roleId || role).filter(Boolean) : []
-          }))
+          companyId: item?.companyId || null,
+          userBranch: Array.isArray(item?.userBranch) ? item.userBranch.map((branch: any) => branch?.branchId || branch).filter(Boolean) : [],
+          userRole: Array.isArray(item?.userRole) ? item.userRole.map((role: any) => role?.roleId || role).filter(Boolean) : []
+        }))
         : []
     };
   }
@@ -321,8 +322,8 @@ export class UserFormComponent implements OnInit {
     this.watchCompanyRow(rowIndex);
 
     if (data?.companyId) {
-      this.loadBranchOptions(rowIndex, data.companyId, data.userBranch || []);
-      this.loadRoleOptions(rowIndex, data.companyId, data.userRole || []);
+      this.loadBranchOptions(rowIndex, data.userBranch, data.companyId || []);
+      this.loadRoleOptions(rowIndex, data.userRole, data.companyId || []);
       this.ensureOption(this.companyOptions, data.companyId, null);
     }
   }
@@ -352,8 +353,8 @@ export class UserFormComponent implements OnInit {
       this.branchOptionsByRow[index] = [];
       this.roleOptionsByRow[index] = [];
       if (companyId) {
-        this.loadBranchOptions(index, companyId);
-        this.loadRoleOptions(index, companyId);
+        this.loadBranchOptions(index, [], companyId);
+        this.loadRoleOptions(index, [], companyId);
       }
     });
   }
@@ -1043,12 +1044,12 @@ export class UserFormComponent implements OnInit {
       .subscribe(options => this.userCustomerOptions = options);
   }
 
-  private loadBranchOptions(rowIndex: number, companyId: string, selectedValues: string[] = []): void {
-    this.networkService.getLocation({
-      filters: { companyId: { equals: companyId } },
+  private loadBranchOptions(rowIndex: number, selectedValues: string[] = [], companyId?: string): void {
+    const headers = companyId ? new HttpHeaders({ 'company': companyId }) : undefined;
+    this.networkService.getLocationWithCompany({
       sortBy: 'nameCode',
       sortOrder: 'asc'
-    }).subscribe((res: any) => {
+    }, headers).subscribe((res: any) => {
       this.branchOptionsByRow[rowIndex] = (res?.data?.data || []).map((item: any) => ({
         label: item?.nameCode || item?.branchName || '',
         value: item?.id,
@@ -1060,12 +1061,12 @@ export class UserFormComponent implements OnInit {
     });
   }
 
-  private loadRoleOptions(rowIndex: number, companyId: string, selectedValues: string[] = []): void {
-    this.orgService.getRole({
-      filters: { companyId: { equals: companyId } },
+  private loadRoleOptions(rowIndex: number, selectedValues: string[] = [], companyId?: string): void {
+    const headers = companyId ? new HttpHeaders({ 'company': companyId }) : undefined;
+    this.orgService.getRoleWithCompany({
       sortBy: 'nameCode',
       sortOrder: 'asc'
-    }).subscribe((res: any) => {
+    }, headers).subscribe((res: any) => {
       this.roleOptionsByRow[rowIndex] = (res?.data?.data || []).map((item: any) => ({
         label: item?.nameCode || item?.roleName || '',
         value: item?.id,
@@ -1090,14 +1091,17 @@ export class UserFormComponent implements OnInit {
   onBranchTypeahead(index: number, event: any): void {
     const companyId = this.userCompanies.at(index).get('companyId')?.value;
     if (!companyId) return;
-    this.networkService.getLocation({
+
+    const headers = new HttpHeaders({ 'company': companyId });
+
+    this.networkService.getLocationWithCompany({
       filters: {
         companyId: { equals: companyId },
         ...(event?.filter && event.filter.length >= 2 ? { nameCode: { contains: event.filter } } : {})
       },
       sortBy: 'nameCode',
       sortOrder: 'asc'
-    }).subscribe((res: any) => {
+    }, headers).subscribe((res: any) => {
       this.branchOptionsByRow[index] = (res?.data?.data || []).map((item: any) => ({
         label: item?.nameCode || item?.branchName || '',
         value: item?.id,
@@ -1109,14 +1113,17 @@ export class UserFormComponent implements OnInit {
   onRoleTypeahead(index: number, event: any): void {
     const companyId = this.userCompanies.at(index).get('companyId')?.value;
     if (!companyId) return;
-    this.orgService.getRole({
+
+    const headers = new HttpHeaders({ 'company': companyId });
+
+    this.orgService.getRoleWithCompany({
       filters: {
         companyId: { equals: companyId },
         ...(event?.filter && event.filter.length >= 2 ? { nameCode: { contains: event.filter } } : {})
       },
       sortBy: 'nameCode',
       sortOrder: 'asc'
-    }).subscribe((res: any) => {
+    }, headers).subscribe((res: any) => {
       this.roleOptionsByRow[index] = (res?.data?.data || []).map((item: any) => ({
         label: item?.nameCode || item?.roleName || '',
         value: item?.id,
@@ -1124,7 +1131,6 @@ export class UserFormComponent implements OnInit {
       }));
     });
   }
-
   private toDateValue(value: any): Date | null {
     if (!value) return null;
     const date = value instanceof Date ? value : new Date(value);
