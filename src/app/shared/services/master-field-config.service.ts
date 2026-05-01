@@ -1611,7 +1611,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'mobile',
                 editable: true,
-                // countryControlName: 'countryId',
+                countryControlName: 'countryId',
                 validations: {
                   required: true
                 },
