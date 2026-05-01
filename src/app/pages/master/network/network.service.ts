@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { LOCATION_ENDPOINTS, PREFIX_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
@@ -46,7 +46,7 @@ export class NetworkService {
   getNetworkLeg(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${TRANSPORT_ROUTE_ENDPOINTS['GET_ALL']}`, payload);
   }
-  
+
   addServiceNetwork(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${SERVICE_NETWORK_ENDPOINTS['ADD']}`,
@@ -92,6 +92,9 @@ export class NetworkService {
     );
   }
 
+  getLocationWithCompany(payload: any, headers?: HttpHeaders): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${LOCATION_ENDPOINTS['GET_ALL']}`, payload, { headers });
+  }
 
   // ship point api 
   getShipPoint(payload: any): Observable<any> {
