@@ -943,8 +943,10 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.selectedCompany = c.company?.name;
         this.selectCompany = c.companyId;
         this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+        this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
         setTimeout(() => {
+            localStorage.removeItem('tableSettings');
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();
             });
@@ -1009,6 +1011,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
+                    localStorage.removeItem('tableSettings');
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });
@@ -1073,17 +1076,15 @@ export class AppTopbar implements OnInit, OnDestroy {
         const userId = loginInfo?.userData?.id;
         if (!userId) { this.isDefaultCompanyUpdating = false; return; }
 
-        const payload = {
-            defaultCompanyId: newDefaultCompanyId,
-            defaultCompanyName: newDefaultCompanyName,
-        };
-
         this.auth.updateDefaultCompany(userId, newDefaultCompanyId, newDefaultCompanyName).subscribe({
             next: (res: any) => {
                 this.isDefaultCompanyUpdating = false;
                 if (res?.status === 'success') {
                     this.defaultCompanyId = newDefaultCompanyId || '';
                     this.defaultCompanyName = newDefaultCompanyName || '';
+
+                    const updatedCompanyObj = this.company.find((c: any) => c.companyId === this.selectCompany);
+                    this.resolveCompanyDefaults(updatedCompanyObj);
 
                     const info = this.auth.getLoginInfo();
                     if (info?.userData) {
@@ -1287,27 +1288,41 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.company = this.loginInfo?.userData?.userCompany || [];
         this.clientName = this.loginInfo?.userData?.clientName || [];
         this.userName = this.loginInfo?.userData?.name;
+
+        const loginInfo = this.auth.getLoginInfo();
+        this.defaultCompanyId = loginInfo?.userData?.defaultCompanyId || '';
+        this.defaultCompanyName = loginInfo?.userData?.defaultCompanyName || '';
+
         const storedCompanyId = localStorage.getItem('selectCompanyId');
         const storedCompanyName = localStorage.getItem('selectedCompany');
 
         const companyExists = this.company.some(
             (c: any) => c.companyId === storedCompanyId || c.company?.name === storedCompanyName
         );
+
+        let selectedCompanyObj: any;
+
         if (storedCompanyId && storedCompanyName && companyExists) {
-            this.selectCompany = storedCompanyId as string;
-            this.selectedCompany = storedCompanyName as string;
+            this.selectCompany = storedCompanyId;
+            this.selectedCompany = storedCompanyName;
+            selectedCompanyObj = this.company.find((c: any) => c.companyId === storedCompanyId);
+        } else if (this.defaultCompanyId) {
+            selectedCompanyObj = this.company.find((c: any) => c.companyId === this.defaultCompanyId);
+            this.selectCompany = this.defaultCompanyId;
+            this.selectedCompany = selectedCompanyObj?.company?.name || this.defaultCompanyName;
         } else {
-            this.selectCompany = this.company[0]?.companyId || '';
-            this.selectedCompany = this.company[0]?.company?.name || '';
+            selectedCompanyObj = this.company[0];
+            this.selectCompany = selectedCompanyObj?.companyId || '';
+            this.selectedCompany = selectedCompanyObj?.company?.name || '';
         }
+
         this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
         this.filterBranchesByCompany(this.selectCompany);
 
-        const loginInfo = this.auth.getLoginInfo();
         this.defaultCompanyId = loginInfo?.userData?.defaultCompanyId || '';
         this.defaultCompanyName = loginInfo?.userData?.defaultCompanyName || '';
-        this.defaultBranchId = loginInfo?.userData?.defaultBranchId || '';
-        this.defaultBranchName = loginInfo?.userData?.defaultBranchName || '';
+
+        this.resolveCompanyDefaults(selectedCompanyObj);
     }
 
     fetchBranch() {
@@ -1418,5 +1433,49 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.router.navigate(['/auth/reset-password'], {
             state: { source: 'mpin', hasMpin }
         });
+    }
+
+    private resolveCompanyDefaults(companyObj: any): void {
+        if (!companyObj) return;
+
+        // ─── Default Branch ───────────────────────────────────────
+        const storedBranchId = localStorage.getItem('selectBranchId');
+        const storedBranchCode = localStorage.getItem('selectedBranch');
+
+        if (storedBranchId && storedBranchCode) {
+            this.selectBranchId = storedBranchId;
+            this.selectedBranch = storedBranchCode;
+            this.defaultBranchId = companyObj.defaultBranchId || companyObj.userBranch?.[0]?.branchId || '';
+            this.defaultBranchName = companyObj.defaultBranchName || companyObj.userBranch?.[0]?.branch?.branchCode || '';
+        } else if (companyObj.defaultBranchId) {
+            this.defaultBranchId = companyObj.defaultBranchId;
+            this.defaultBranchName = companyObj.defaultBranchName || '';
+            this.selectBranchId = companyObj.defaultBranchId;
+            this.selectedBranch = companyObj.defaultBranchName || '';
+            this.persistBranchSelection(this.selectBranchId, this.selectedBranch);
+        } else {
+            const firstBranch = companyObj.userBranch?.[0];
+            this.defaultBranchId = firstBranch?.branchId || '';
+            this.defaultBranchName = firstBranch?.branch?.branchCode || '';
+            this.selectBranchId = this.defaultBranchId;
+            this.selectedBranch = this.defaultBranchName;
+            this.persistBranchSelection(this.selectBranchId, this.selectedBranch);
+        }
+
+        // ─── Default Role ─────────────────────────────────────────
+        const storedRole = localStorage.getItem('selectedRole');
+        const storedRoleName = storedRole ? JSON.parse(storedRole).role : null;
+
+        if (storedRoleName) {
+            this.currentRole = storedRoleName;
+            this.defaultRoleName = companyObj.defaultRoleName || companyObj.userRole?.[0]?.role?.roleName || '';
+        } else if (companyObj.defaultRoleName) {
+            this.defaultRoleName = companyObj.defaultRoleName;
+            this.currentRole = companyObj.defaultRoleName;
+        } else {
+            const firstRole = companyObj.userRole?.[0]?.role?.roleName || '';
+            this.defaultRoleName = firstRole;
+            this.currentRole = firstRole;
+        }
     }
 }
