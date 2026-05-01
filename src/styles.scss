@@ -1013,3 +1013,19 @@ app-tracking {
     min-height: 0;
     overflow: hidden;
 }
+
+// Allow selecting/copying text from dropdowns and AG Grid cells
+.p-dropdown .p-dropdown-label,
+.p-multiselect .p-multiselect-label,
+.p-select .p-select-label {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ag-root-wrapper,
+.ag-cell,
+.ag-header-cell,
+.ag-group-value {
+  -webkit-user-select: text;
+  user-select: text;
+}
