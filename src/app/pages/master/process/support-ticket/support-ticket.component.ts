@@ -331,11 +331,6 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   openAssignDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
-    
-    if (selected?.assignedToId !== null) {
-      this.utilityService.showWarn('This ticket is already assigned.');
-      return;
-    }
     this.selectedTicket = selected;
     this.loadUserOptions();
     this.statusForm.patchValue({
