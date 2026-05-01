@@ -650,6 +650,8 @@ export class MasterListComponent implements OnInit, OnChanges {
       tooltipShowDelay: this.tooltipShowDelay,
       tooltipHideDelay: 10000,
       enableBrowserTooltips: false,
+      enableCellTextSelection: this.gridOptions?.enableCellTextSelection ?? true,
+      ensureDomOrder: this.gridOptions?.ensureDomOrder ?? true,
       components: {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,

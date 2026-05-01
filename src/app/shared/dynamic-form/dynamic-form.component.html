@@ -479,19 +479,23 @@
     </div>
   </div>
 
-<!-- Client role/component dialog -->
-<p-dialog 
+<!-- Client role/component dialog (instantiate only for client master & only while visible) -->
+<p-dialog
+  *ngIf="master === 'client'"
   [(visible)]="showRoleDialog"
   [modal]="true"
   [closable]="false"
   [showHeader]="false"
   [style]="{ width: '70vw', height: '100vh' }"
   [contentStyle]="{ height: '100%', padding: '0' }"
+  (onHide)="onRoleDialogHide()"
 >
   <app-role-component-map
+    *ngIf="showRoleDialog"
     [embedMode]="true"
     (payloadSelected)="onRoleDialogConfirm($event)"
-    (cancel)="onRoleDialogCancel()">
+    (cancel)="onRoleDialogCancel()"
+  >
   </app-role-component-map>
 </p-dialog>
 
