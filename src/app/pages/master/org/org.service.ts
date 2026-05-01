@@ -8,7 +8,6 @@ import {
   CHANGE_LOG_CONFIG_ENDPOINTS,
   TRIPSHEET_ENDPOINTS
 } from '@/apiEndPoint';
-import { HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
