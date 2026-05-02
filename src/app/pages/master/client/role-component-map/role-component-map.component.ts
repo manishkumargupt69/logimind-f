@@ -44,6 +44,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   @Input() selectedRoleId: number | string | null = null;
   @Input() selectedClientId: any = null;
   @Input() selectedClient: any = null;
+  @Input() isClientAddPage: boolean = false;
   @Output() payloadSelected = new EventEmitter<any>();
   @Output() cancel = new EventEmitter<void>();
   endpoints = {
@@ -77,7 +78,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     private utilityService: UtilityService,
     private hostElementRef: ElementRef<HTMLElement>,
     private renderer: Renderer2,
-  ) { }
+  ) { this.clientId = this.commonFunctionService.getCurrentUserClientId(); }
 
   ngOnInit(): void {
     // First try to get from query params
@@ -94,7 +95,6 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
       this.getRoles();
-      this.clientId = this.commonFunctionService.getCurrentUserClientId();
       if(this.clientId === 1000|| this.commonFunctionService.isCurrentUserClientAdmin()){
         this.showRoleDropdown = true;
       } else {
@@ -139,9 +139,11 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
     if(this.selectedRoleId){
         payload.filters.id= this.selectedRoleId;
     } else{
-        payload.filters.clientId= this.commonFunctionService.getCurrentUserClientId();
-        if(this.commonFunctionService.getCurrentUserClientId() === 1000){
+        payload.filters.clientId = this.commonFunctionService.getCurrentUserClientId();
+        if(this.commonFunctionService.getCurrentUserClientId() === 1000 && !this.isClientAddPage){
           payload.filters.roleName = "Super Admin";
+        }else if(this.commonFunctionService.getCurrentUserClientId() === 1000 && this.isClientAddPage){
+          payload.filters.roleName = "Client Admin";
         }
     }
 
