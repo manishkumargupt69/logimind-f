@@ -67,7 +67,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const language = localStorage?.getItem('selectedLanguageCode') || '';
     const branch = localStorage?.getItem('selectBranchId') || '';
     const role = JSON.parse(localStorage?.getItem('selectedRole')!!);
-    const roleId = role?.roleId || '';
+    const roleId = role?.roleId || loginInfo?.userData?.defaultRoleId ||'';
     const timezone = this.getSystemTimeZone();
 
     const incomingHeaders: any = {};
