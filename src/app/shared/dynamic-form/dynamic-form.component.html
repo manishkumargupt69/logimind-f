@@ -494,6 +494,7 @@
     *ngIf="showRoleDialog"
     [embedMode]="true"
     [selectedClient]="initialValue"
+    [isClientAddPage]="isAddMode"
     [selectedRoleId]="initialValue?.clientAdminRoleId||getSelectedClientAdminRoleId()"
     (payloadSelected)="onRoleDialogConfirm($event)"
     (cancel)="onRoleDialogCancel()"
