@@ -14,7 +14,7 @@
             [disabled]="selectedClientId && clientId===1000"
             [readonly]="selectedClientId && clientId===1000"
             placeholder="{{'placeholder.selectRole' |uiLabel:'Select Role'}}"
-            [filter]="true"
+            [filter]="clientId != 1000"
             (onFilter)="onRoleDropdownTypeahead($event)"
             [appendTo]="'body'"
             [style]="{ width: '100%', minHeight: '2.5rem' }"
