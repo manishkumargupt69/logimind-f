@@ -242,8 +242,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   viewData(row: any) {
     if (!row) {
       this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data?.data || [];
-        this.totalItems = response?.data?.data?.totalRecords || 0;
+        this.rowData = response?.data?.data || [];
+        // this.totalItems = response?.data?.data?.totalRecords || 0;
       });
       return;
     }
