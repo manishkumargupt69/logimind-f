@@ -839,7 +839,7 @@ export class JobMasterFormComponent implements OnInit {
     const payload = {
       page: 1,
       limit: 50,
-      sortBy: 'jobName.codeValue',
+      sortBy: 'jobName.jobName.codeValue',
       sortOrder: 'asc',
       select: {
         id: true,
@@ -852,10 +852,14 @@ export class JobMasterFormComponent implements OnInit {
             }
         },
         jobName: {
-          select: {
-            id: true,
-            moduleName: true,
-            codeValue: true
+          include: {
+            jobName: {
+              select: {
+                id: true,
+                moduleName: true,
+                codeValue: true
+              }
+            }
           }
         },
         subService: {
