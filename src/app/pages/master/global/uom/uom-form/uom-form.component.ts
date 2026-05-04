@@ -19,6 +19,8 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { GlobalService } from '../../global.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { primeNgModules } from '@/importPrimeNg';
+// import { ChipOption } from '../../../../../shared/components/mixed-chips.component';
 
 @Component({
   selector: 'app-uom-form',
@@ -31,7 +33,8 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     DropdownModule, 
     CheckboxModule,
     ChipsModule,
-    UiLabelPipe
+    UiLabelPipe,
+    primeNgModules
   ],
   templateUrl: './uom-form.component.html',
   styleUrl: './uom-form.component.scss'
@@ -46,6 +49,9 @@ export class UomFormComponent {
   endpoints = {
     quickCode: 'quick/search-generalCode',
   };
+  chipOptions: any[] = [];
+  clientId:number | string = '';
+  selectedData: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -58,7 +64,7 @@ export class UomFormComponent {
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
-  ) { }
+  ) { this.clientId = this.commonFunctionService.getCurrentUserClientId() || ''}
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
@@ -68,6 +74,7 @@ export class UomFormComponent {
     });
 
     const state = window.history.state;
+    this.selectedData = state?.row || null;
     if (state && state.row) {
       this.addEditType = 'Update';
       // If editing, fetch detail and patch form
@@ -82,6 +89,24 @@ export class UomFormComponent {
           description: data.description || '',
           options: data.options || []
         });
+
+        this.selectedData= data?.optionDetails?.length ? data : this.selectedData;
+
+        let readonlyValues: any = [];
+
+        this.selectedData?.optionDetails?.forEach((option: any) => {
+          if (this.clientId === 1000 && option.isOwnClientData) {
+              readonlyValues.push(option?.option);
+          }else if (this.clientId !== 1000 && option.isSuperAdminData) {
+              readonlyValues.push(option?.option);
+          }
+        });        
+
+        this.chipOptions = this.selectedData?.options?.map((val: any) => ({
+          value: val,
+          isReadOnly: readonlyValues.includes(val)
+        }));
+
       });
     } else {
       this.addEditType = 'Save';
