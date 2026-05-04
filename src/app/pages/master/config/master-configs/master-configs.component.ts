@@ -17,6 +17,7 @@ import { WorkEngineComponent } from '../../org/work-engine/work-engine.component
 import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
+import {FormulaMasterListComponent} from '../../formula-master/formula-master-list/formula-master-list.component';
 
 
 interface MasterTab {
@@ -45,7 +46,8 @@ interface MasterTab {
     WorkEngineComponent,
     ChangeLogConfigurationComponent,
     AccessManagementTableComponent,
-    UiLabelPipe // ✅ Added UiLabelPipe
+    UiLabelPipe, // ✅ Added UiLabelPipe
+    FormulaMasterListComponent
   ],
   templateUrl: './master-configs.component.html',
   styleUrl: './master-configs.component.scss'
@@ -141,6 +143,13 @@ export class MasterConfigsComponent implements OnInit {
       titleKey: 'tabs.access',
       selector: 'access-management-table',
       component: AccessManagementTableComponent,
+      loaded: false
+    },
+    {      
+      title: 'Formula Master',
+      titleKey: 'tabs.formulaMaster',
+      selector: 'formula-master-list',
+      component: FormulaMasterListComponent,
       loaded: false
     }
   ];
