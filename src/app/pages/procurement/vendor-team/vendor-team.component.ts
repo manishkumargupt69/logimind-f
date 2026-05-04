@@ -22,10 +22,10 @@ export class VendorTeamComponent implements OnInit {
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
-    page: 1, 
-    limit: 25, 
-    search: '', 
-    sortBy: '', 
+    page: 1,
+    limit: 25,
+    search: '',
+    sortBy: '',
     sortOrder: ''
   };
 
@@ -50,12 +50,12 @@ export class VendorTeamComponent implements OnInit {
     suppressSorting: false,
     suppressFilterSync: true,
   };
-  
+
   gridOptions = {
-    rowSelection: { 
-      mode: 'multiRow', 
-      checkboxes: true, 
-      headerCheckbox: true 
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
     },
   };
 
@@ -85,14 +85,14 @@ export class VendorTeamComponent implements OnInit {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    
+
     this.setToolbarPermissions();
     this.getData(this.lastPayload);
   }
 
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(
-      this.moduleName, 
+      this.moduleName,
       this.componentName
     );
     this.showView = permissions.includes('read');
@@ -145,21 +145,17 @@ export class VendorTeamComponent implements OnInit {
 
   editData(row: any): void {
     if (!row) {
-    this.procurementService.getTeam(this.buildPayload()).subscribe({
-      next: (response) => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      }});
-      return
+      this.utilityService.showWarn('Please select a row to edit.');
+      return;
     }
-    
+
     const selected = Array.isArray(row) ? row[0] : row;
-    
+
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    
+
     this.router.navigate(['/procurement/vendor-team-form'], {
       state: { row: selected }
     });
@@ -167,12 +163,14 @@ export class VendorTeamComponent implements OnInit {
 
   viewData(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
-      return;
+      this.procurementService.getTeam(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
-    
+
     const selected = Array.isArray(row) ? row[0] : row;
-    
+
     this.router.navigate(['/procurement/vendor-team-form'], {
       state: {
         row: selected,

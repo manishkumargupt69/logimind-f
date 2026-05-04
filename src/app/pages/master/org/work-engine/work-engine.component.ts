@@ -71,7 +71,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.orgService.getWorkEngine(payload);
+  exportFn = (payload: any) => this.orgService.getWorkEngine(this.buildPayload(payload));
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -99,38 +99,38 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      "include": {
-        "WorkEngineLevel": {
-          "include": {
-            "workEngine": true,
-            "level": true,
-            "department": true,
-            "role": {
-              include: {
-                role: {select: {nameCode: true}}
-              }
-            }
-          }
-        },
-        // "level": true,
-        "documentType": true,
-        // "WorkEngineHistory": true,
-
-
-
-      }
-    };
+    const apiPayload = this.buildPayload();
     this.orgService.getWorkEngine(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      include: {
+        WorkEngineLevel: {
+          include: {
+            workEngine: true,
+            level: { select: { codeValue: true } },
+            department: { select: { nameCode: true } },
+            role: {
+              include: {
+                role: { select: { nameCode: true } }
+              }
+            }
+          }
+        },
+        documentType: { select: { codeValue: true } },
+      }
+    };
   }
 
   onTablePayload(payload: any) {
@@ -167,9 +167,11 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
     });
   }
   viewData(row: any) {
-    if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
-      return;
+     if (!row) {
+      this.orgService.getWorkEngine(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     let details = Array.isArray(selected.details) ? selected.details : [];

@@ -61,7 +61,7 @@ export class UserComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => this.orgService.getUser(payload);
+  exportFn = (payload: any) => this.orgService.getUser(this.buildPayload(payload));
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -96,82 +96,90 @@ export class UserComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload: any = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : { sortBy: 'createdAt' }),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : { sortOrder: 'desc' }),
-      ...(payload.filters ? { filters: payload.filters } : {}),
+    this.orgService.getUser(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
         department: { select: { nameCode: true } },
-        userVendor: { select: {vendorId: true, vendor: { select: { nameCode: true,id:true } } } },
-        userCustomer: { select: {customerId: true, customer: { select: { nameCode: true,id:true } } } },
+        userVendor: { select: { vendorId: true, vendor: { select: { nameCode: true, id: true } } } },
+        userCustomer: { select: { customerId: true, customer: { select: { nameCode: true, id: true } } } },
         userCompany: {
-                select: {
-                    companyId: true,
-                    company:{
-                        select:{
-                            name: true,
-                            email: true,
-                            legalName: true,
-                            nameCode: true
-                        }
-                    },
-                    userBranch: {select: {
-                            id: true,
-                            branchId: true,
-                            branch: {
-                                select: {
-                                    id: true,
-                                    branchName: true,
-                                    branchCode: true,
-                                    nameCode: true
-                                },
-                            },
-                        },},
-                    userRole: {select: {
-                            roleId: true,
-                            role: {
-                                select: {
-                                    id: true,
-                                    roleName: true,
-                                    nameCode: true,
-                                    roleComponent: {
-                                        select: {
-                                            componentId: true,
-                                            action: true,
-                                            hasAccess: true,
-                                            component: {
-                                                select: {
-                                                    id: true,
-                                                    moduleName: true,
-                                                    componentName: true,
-                                                    componentType: true,
-                                                    description: true,
-                                                    parentId: true,
-                                                    routeLink:true,
-                                                    icon:true,
-                                                    orderNo: true,
-                                                },
-                                            },
-                                        },
-                                    },
-                                },
-                            },
-                        }},
+          select: {
+            companyId: true,
+            company: {
+              select: {
+                name: true,
+                email: true,
+                legalName: true,
+                nameCode: true
+              }
+            },
+            userBranch: {
+              select: {
+                id: true,
+                branchId: true,
+                branch: {
+                  select: {
+                    id: true,
+                    branchName: true,
+                    branchCode: true,
+                    nameCode: true
+                  },
                 },
-            }
+              },
+            },
+            userRole: {
+              select: {
+                roleId: true,
+                role: {
+                  select: {
+                    id: true,
+                    roleName: true,
+                    nameCode: true,
+                    roleComponent: {
+                      select: {
+                        componentId: true,
+                        action: true,
+                        hasAccess: true,
+                        component: {
+                          select: {
+                            id: true,
+                            moduleName: true,
+                            componentName: true,
+                            componentType: true,
+                            description: true,
+                            parentId: true,
+                            routeLink: true,
+                            icon: true,
+                            orderNo: true,
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              }
+            },
+          },
+        }
       }
     };
-    this.orgService.getUser(apiPayload).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
   }
 
   async addData() {
@@ -230,8 +238,10 @@ export class UserComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return;
+      this.orgService.getUser(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
