@@ -104,7 +104,7 @@ ModuleRegistry.registerModules([]);
       [button2Enable]="!!selectedRow"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"

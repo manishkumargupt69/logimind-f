@@ -129,7 +129,7 @@ export class VendorEquipmentComponent implements OnInit {
       ...extra,
       include: {
         vendor: { select: { nameCode: true } },
-        serials:true
+        serials: true
       }
     };
   }
@@ -163,8 +163,10 @@ export class VendorEquipmentComponent implements OnInit {
 
   viewData(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
-      return;
+      this.procurementService.getVendorEquipment(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
