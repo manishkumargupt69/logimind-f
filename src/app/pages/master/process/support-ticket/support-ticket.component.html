@@ -63,6 +63,7 @@
         <p-dropdown 
           id="assignedToId"
           formControlName="assignedToId" 
+          [appendTo]="'body'"
           [options]="userOptions" 
           optionLabel="label"
           optionValue="value" 
@@ -137,6 +138,7 @@
         <p-dropdown 
           id="statusId"
           formControlName="statusId" 
+          [appendTo]="'body'"
           [options]="statusOptions" 
           optionLabel="label"
           optionValue="value" 

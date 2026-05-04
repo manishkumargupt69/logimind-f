@@ -197,7 +197,6 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   setupAppUrlAutoPopulation(): void {
-    // Listen to applicationId changes
     this.editForm.get('applicationId')?.valueChanges.subscribe((appId) => {
       const envId = this.editForm.get('appEnvironmentId')?.value;
       if (appId && envId) {
@@ -556,48 +555,22 @@ export class SupportTicketFormComponent implements OnInit {
 
   loadProblemTypeOptions(): void {
     const processId = this.editForm.get('processId')?.value;
-    const subProcessId = this.editForm.get('subProcessId')?.value;
     const departmentId = this.editForm.get('departmentId')?.value;
 
-    if (!subProcessId) {
-      this.processService.getProblemType({
-        filters: { processId, departmentId }
-      }).subscribe((res: any) => {
-        this.problemOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.name,
-          value: item.id
-        }));
-      });
+    if (!processId || !departmentId) {
+      this.problemOptions = [];
       return;
     }
 
     this.processService.getProblemType({
-      filters: {
-        processId,
-        subProcessId,
-        departmentId
-      }
+      filters: { processId, departmentId }
     }).subscribe((res: any) => {
       const data = res?.data?.data || [];
-      if (data.length > 0) {
-        this.problemOptions = data.map((item: any) => ({
-          label: item.name,
-          value: item.id
-        }));
-      } else {
-        this.processService.getProblemType({
-          filters: {
-            processId,
-            departmentId
-          }
-        }).subscribe((fallbackRes: any) => {
-          const fallbackData = fallbackRes?.data?.data || [];
-          this.problemOptions = fallbackData.map((item: any) => ({
-            label: item.name,
-            value: item.id
-          }));
-        });
-      }
+
+      this.problemOptions = data.map((item: any) => ({
+        label: item.name,
+        value: item.id
+      }));
     });
   }
 
