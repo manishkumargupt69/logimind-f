@@ -172,6 +172,14 @@ export const QUICK_CODE_ENDPOINTS = {
     UPSERT_ALIAS: `quick/upsert-alias`
 };
 
+export const FORMULA_MASTER_ENDPOINTS = {
+    GET_ALL: 'formulaMaster/search-formula',
+    ADD: 'formulaMaster/add-formula',
+    UPDATE: 'formulaMaster/update-formula',
+    DELETE: 'formulaMaster/delete-formula',
+    GET_DETAIL: 'formulaMaster/details-formula'
+};
+
 export const ROLE_BASED_DATA_SECURITY_ENDPOINTS = {
     ADD: `roleBaseDataSecurity/add-role-base-data-security`,
     GET_ALL: `roleBaseDataSecurity/search-role-base-data-security`,
