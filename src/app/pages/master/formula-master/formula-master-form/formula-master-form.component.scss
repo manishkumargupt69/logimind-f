@@ -1,0 +1,53 @@
+.required {
+  color: rgb(5, 4, 4);
+}
+
+.page-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.section-title {
+  font-weight: 600;
+}
+
+.section-card {
+  height: 100%;
+}
+
+.button-card {
+  min-height: 220px;
+}
+
+.button-scroll {
+  max-height: 160px;
+  overflow: auto;
+}
+
+.formula-card {
+  min-height: 180px;
+}
+
+.formula-box {
+  border: 1px dashed var(--surface-300);
+  border-radius: 8px;
+  padding: 0.75rem;
+  min-height: 56px;
+}
+
+:host ::ng-deep .operator-btn .p-button-label {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+:host ::ng-deep .operator-btn.p-button-sm {
+  min-width: 3rem;
+}
+
+:host ::ng-deep .chip-sm .p-chip {
+  padding: 0.15rem 0.4rem;
+}
+
+:host ::ng-deep .chip-sm .p-chip-text {
+  font-size: 0.8rem;
+}

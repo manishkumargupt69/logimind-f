@@ -17,6 +17,7 @@ import { DialogModule } from 'primeng/dialog';
 import { CommonModule } from '@angular/common';
 import { environment } from 'src/environment/environment';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
+import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
   selector: 'app-support-ticket',
@@ -32,6 +33,7 @@ import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/qui
     ButtonModule,
     ReactiveFormsModule,
     QuickFilterComponent,
+    primeNgModules
   ],
   templateUrl: './support-ticket.component.html',
   styleUrl: './support-ticket.component.scss',
@@ -56,6 +58,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showHistory = false;
+  showHistoryButton = false;
   updateStatus = false;
   moduleName = '';
   componentName = '';
@@ -191,6 +195,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
+    this.showHistoryButton = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
@@ -252,6 +257,53 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       state: { row: selected, viewOnly: true }
     });
   }
+
+  openHistoryDialog(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.selectedTicket = selected;
+    this.showHistory = true;
+  }
+
+  closeHistoryDialog(): void {
+    this.showHistory = false;
+    this.selectedTicket = null;
+  }
+
+
+parseChanges(changesJson: string): { label: string; from: string; to: string }[] {
+  try {
+    const parsed = JSON.parse(changesJson);
+    const labelMap: Record<string, string> = {
+      action:         'Action',
+      ticketNumber:   'Ticket No.',
+      statusId:       'Status',
+      assignedToId:   'Assigned To',
+      RCA:            'RCA',
+      solutionProvide:'Solution',
+      repeat:         'Repeat',
+    };
+
+    return Object.entries(parsed).map(([key, val]: [string, any]) => ({
+      label: labelMap[key] ?? key,
+      from:  val?.from  !== undefined ? String(val.from)  : '',
+      to:    val?.to    !== undefined ? String(val.to)    : String(val),
+    }));
+  } catch {
+    return [{ label: 'Change', from: '', to: changesJson }];
+  }
+}
+
+getStatusSeverity(status: string): string {
+  const map: Record<string, string> = {
+    Draft:    'secondary',
+    Assigned: 'info',
+    Open:     'warning',
+    Resolved: 'success',
+    Closed:   'danger',
+  };
+  return map[status] ?? 'info';
+}
+
 
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
