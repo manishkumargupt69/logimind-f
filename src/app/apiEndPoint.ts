@@ -123,14 +123,6 @@ export const ROLE_ENDPOINTS = {
     GET_DETAIL: `role/details-role`
 };
 
-export const USER_ROLE_ENDPOINTS = {
-    ADD: `userRole/add-userRole`,
-    GET_ALL: `userRole/search-userRole`,
-    UPDATE: `userRole/update-userRole`,
-    DELETE: `userRole/delete-userRole`,
-    GET_DETAIL: `userRole/details-userRole`
-};
-
 export const ROLE_COMPONENT_ENDPOINTS = {
     ADD: `roleComponent/add-roleComponent`,
     GET_ALL: `roleComponent/search-roleComponent`,
@@ -428,9 +420,6 @@ export const STATIONARY_ENDPOINTS = {
     DELETE: 'stationary/delete-stationary',
     GET_DETAIL: 'stationary/details-stationary'
 };
-
-
-
 export const PAYMENT_TERMS_ENDPOINTS = {
     ADD: 'paymentTerm/add-paymentTerm',
     GET_ALL: 'paymentTerm/search-paymentTerm',
@@ -438,7 +427,6 @@ export const PAYMENT_TERMS_ENDPOINTS = {
     DELETE: 'paymentTerm/delete-paymentTerm',
     GET_DETAIL: 'paymentTerm/details-paymentTerm'
 };
-
 export const BOOKING_ENDPOINTS = {
     ADD: 'booking/add-booking',
     GET_ALL: 'booking/search-booking',
@@ -476,23 +464,11 @@ export const SERVICE_JOB_MAPPING_ENDPOINTS = {
     UPDATE: 'serviceJoBMap/update-serviceJobMap',
     ADD: 'serviceJobMap/add-serviceJobMap',
 };
-
-
 export const TRACKING_ENDPOINTS = {
     GET_ALL: 'tracking/live'
 };
-
-
 export const KILOMETER_ENDPOINTS = {
     GET_KILOMETERS: '/public/getKilometer'
-};
-
-export const USER_BRANCH_ENDPOINTS = {
-    ADD: `userBranch/add-userBranch`,
-    GET_ALL: `userBranch/search-userBranch`,
-    UPDATE: `userBranch/update-userBranch`,
-    DELETE: `userBranch/delete-userBranch`,
-    GET_DETAIL: `userBranch/details-userBranch`
 };
 export const SERVICE_TYPE_ENDPOINTS = {
     ADD: `service/add-service`,
