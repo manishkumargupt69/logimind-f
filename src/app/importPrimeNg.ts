@@ -100,6 +100,7 @@ import { KeyFilterModule } from 'primeng/keyfilter';
 import { DropdownModule } from 'primeng/dropdown';
 import {CalendarModule } from 'primeng/calendar';
 import { PhoneInputComponent } from './shared/components/phone-input.component';
+import { MixedChipsComponent, ChipOption } from './shared/components/mixed-chips.component';
     
 
 @NgModule({
@@ -115,6 +116,7 @@ import { PhoneInputComponent } from './shared/components/phone-input.component';
     ChartModule,
     CheckboxModule,
     ChipModule,
+    MixedChipsComponent,
     ColorPickerModule,
     ConfirmDialogModule,
     FormsModule,
@@ -238,6 +240,7 @@ exports: [
     ChartModule,
     CheckboxModule,
     ChipModule,
+    MixedChipsComponent,
     ColorPickerModule,
     ConfirmDialogModule,
     ConfirmPopupModule,
