@@ -411,10 +411,10 @@ export class StatusManagementComponent {
 
   viewStatus(row: any) {
     if (!row) {
-      this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
-      );
-      return;
+      this.processService.getStatus(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {

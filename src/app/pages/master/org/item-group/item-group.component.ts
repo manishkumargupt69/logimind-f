@@ -105,7 +105,7 @@ export class ItemGroupComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      include: { department: true }
+      include: { department: { select: { nameCode: true } } }
     };
   }
 

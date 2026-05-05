@@ -52,11 +52,6 @@ export const ORG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'user-role',
-        data: { breadcrumb: 'User Role' },
-        loadComponent: () => import('./user-role/user-role.component').then((m) => m.UserRoleComponent)
-    },
-    {
         path: 'user-role/user-role-form',
         data: { breadcrumb: 'User Role Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
@@ -94,11 +89,6 @@ export const ORG_ROUTES: Routes = [
         data: { breadcrumb: 'menu permission Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'user-branch',
-        data: { breadcrumb: 'User Branch' },
-        loadComponent: () => import('./user-branch/user-branch/user-branch.component').then((m) => m.UserBranchComponent)
     },
     {
         path: 'user-branch/user-branch-form',

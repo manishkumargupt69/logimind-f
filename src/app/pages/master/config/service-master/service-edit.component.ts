@@ -58,6 +58,10 @@ export class ServiceEditComponent implements OnInit {
     updateSuccess = false;
     services: any[] = [];
     selectedServiceId: string | null = null;
+    cnTypeOptions = [
+        { label: 'HHG', value: 'HHG' },
+        { label: 'Commercial', value: 'Commercial' },
+    ];
 
     constructor(
         private fb: FormBuilder,
@@ -73,7 +77,7 @@ export class ServiceEditComponent implements OnInit {
             serviceNameId: [null, Validators.required],
             codeValue: [{ value: '', disabled: true }, Validators.required],
             description: ['', Validators.required],
-            transport: [false]
+            cnType: [null]
         });
 
         if (window.history.state && window.history.state.row) {
@@ -95,7 +99,7 @@ export class ServiceEditComponent implements OnInit {
             let serviceNameId = null;
             let codeValue = '';
             let description = '';
-            let transport = false;
+            let cnType = null;
             // Prefer row, fallback to direct state
             if (state && (state.row || state.serviceNameId)) {
                 const data = state.row || state;
@@ -105,14 +109,13 @@ export class ServiceEditComponent implements OnInit {
                     codeValue = found.nameCode || '';
                 }
                 description = data.description || '';
-                transport = data.transport || false;
-
+                cnType = data.cnType || null;
             }
             this.editForm.patchValue({
                 serviceNameId,
                 codeValue,
                 description,
-                transport
+                cnType
             });
             // If viewOnly, disable the form
             if (state && state.viewOnly) {
@@ -139,7 +142,7 @@ export class ServiceEditComponent implements OnInit {
             const data = {
                 serviceNameId: this.editForm.value.serviceNameId,
                 description: this.editForm.value.description,
-                transport: this.editForm.value.transport
+                cnType: this.editForm.value.cnType
             };
             // Example usage of endpoints.updateService if you want to use it here
             // const endpoint = `${environment.baseUrls.api}${endpoints.updateService}`;

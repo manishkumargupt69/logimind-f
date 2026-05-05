@@ -25,13 +25,13 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   standalone: true,
   providers: [ConfirmationService, UiLabelPipe, UiLabelPipe],
   imports: [
-    MasterListComponent, 
-    DialogModule, 
-    InputTextModule, 
-    ButtonModule, 
-    ReactiveFormsModule, 
-    MultiSelectModule, 
-    ConfirmDialogModule, 
+    MasterListComponent,
+    DialogModule,
+    InputTextModule,
+    ButtonModule,
+    ReactiveFormsModule,
+    MultiSelectModule,
+    ConfirmDialogModule,
     CommonModule,
     UiLabelPipe
   ],
@@ -118,7 +118,7 @@ export class QuickCodeComponent implements OnDestroy {
       aliasName: ['', Validators.required]
     });
   }
-  
+
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -142,7 +142,7 @@ export class QuickCodeComponent implements OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-  
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -169,7 +169,7 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
-  
+
   async addCodeType() {
     this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
       info: {
@@ -203,13 +203,13 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
-  
+
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
-      );
-      return;
+      this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
@@ -221,7 +221,7 @@ export class QuickCodeComponent implements OnDestroy {
       }
     });
   }
-  
+
   confirmDelete(items: any[] | any | string) {
     const idArray = Array.isArray(items)
       ? items.map((item: any) => item?.id ?? item).filter(Boolean)
@@ -271,14 +271,15 @@ export class QuickCodeComponent implements OnDestroy {
       }));
     });
   }
-  
+
   openAliasDialog(row: any): void {
     if (!row) {
-     this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
+      this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
-      return;     }
+      return;
+    }
 
     const selected = Array.isArray(row) ? row[0] : row;
 

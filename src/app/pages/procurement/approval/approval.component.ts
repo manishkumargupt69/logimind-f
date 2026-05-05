@@ -13,8 +13,8 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule } from '@angular/common';
-import {ContractFormComponent} from '../../master/party/customer-contract/contract-form/contract-form.component';
-import {MasterFormComponent} from '@/shared/master-form.component';
+import { ContractFormComponent } from '../../master/party/customer-contract/contract-form/contract-form.component';
+import { MasterFormComponent } from '@/shared/master-form.component';
 import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
 
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
@@ -23,7 +23,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   selector: 'app-approval',
   standalone: true,
   providers: [ConfirmationService, UiLabelPipe],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent,MasterFormComponent, FormsModule, InputTextModule, GsrnFormComponent, UiLabelPipe],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent, MasterFormComponent, FormsModule, InputTextModule, GsrnFormComponent, UiLabelPipe],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -48,7 +48,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   selectedHyperlinkRow: any = null;
   openHyperlinkDialog = false;
   fromPage = '';
-  masterType='';
+  masterType = '';
   returnUrl = this.router.url;
   showRemarksDialog = false;
   remarks = '';
@@ -71,33 +71,33 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   onHyperLinkClicked(row: any) {
     this.selectedHyperlinkRow = structuredClone(row);
-    if(this.selectedHyperlinkRow.id) {
-      this.fromPage=row.documentType?.codeValue || '';
-      if(this.fromPage==='Contract' && this.selectedHyperlinkRow.contractId){
-        this.masterType='Contract';
-        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId};
-      }else if(this.fromPage==='PO' && this.selectedHyperlinkRow.poId){
-        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId};
-        this.masterType='po';
-      }else if(this.fromPage==='PR' && this.selectedHyperlinkRow.prId){
-        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.prId};
-        this.masterType='PR';
-      }else if(this.fromPage==='RFQ' && this.selectedHyperlinkRow.rfqId){
-        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId};
-        this.masterType='rfq';
-      }else if(this.fromPage==='Vendor' && this.selectedHyperlinkRow.vendorId){
-        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId};
-        this.masterType='vendor';
-      }else if(this.fromPage==='GSRN' && this.selectedHyperlinkRow.gsrnId){
-        this.masterType='GSRN';
-        this.selectedHyperlinkRow = {...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId};
-      }else{
-        this.masterType='';
+    if (this.selectedHyperlinkRow.id) {
+      this.fromPage = row.documentType?.codeValue || '';
+      if (this.fromPage === 'Contract' && this.selectedHyperlinkRow.contractId) {
+        this.masterType = 'Contract';
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId };
+      } else if (this.fromPage === 'PO' && this.selectedHyperlinkRow.poId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId };
+        this.masterType = 'po';
+      } else if (this.fromPage === 'PR' && this.selectedHyperlinkRow.prId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.prId };
+        this.masterType = 'PR';
+      } else if (this.fromPage === 'RFQ' && this.selectedHyperlinkRow.rfqId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId };
+        this.masterType = 'rfq';
+      } else if (this.fromPage === 'Vendor' && this.selectedHyperlinkRow.vendorId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId };
+        this.masterType = 'vendor';
+      } else if (this.fromPage === 'GSRN' && this.selectedHyperlinkRow.gsrnId) {
+        this.masterType = 'GSRN';
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId };
+      } else {
+        this.masterType = '';
         this.selectedHyperlinkRow.id = '';
       }
-      if(!this.selectedHyperlinkRow.id){
+      if (!this.selectedHyperlinkRow.id) {
         return this.utilityService.showInfo(`No valid Document Id found for ${this.fromPage}.`);
-      }else{
+      } else {
         this.openHyperlinkDialog = true;
       }
     }
@@ -106,107 +106,107 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   closeDialog(): void {
     this.openHyperlinkDialog = false;
-    this.masterType='';
+    this.masterType = '';
     this.selectedHyperlinkRow = null;
   }
-  
-onAddApproval() {
-  let id = '';
-  if (Array.isArray(this.selectedRow)) {
-    if (this.selectedRow.length !== 1) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.'));
+
+  onAddApproval() {
+    let id = '';
+    if (Array.isArray(this.selectedRow)) {
+      if (this.selectedRow.length !== 1) {
+        this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.'));
+        return;
+      }
+      id = this.selectedRow[0]?.id;
+    } else {
+      id = this.selectedRow?.id;
+    }
+    if (!id) {
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.'));
       return;
     }
-    id = this.selectedRow[0]?.id;
-  } else {
-    id = this.selectedRow?.id;
-  }
-  if (!id) {
-    this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.'));
-    return;
-  }
-  
-  this.selectedId = id;
-  this.dialogType = 'approve';
-  this.showRemarksDialog = true;
-}
 
-onRejectApproval() {
-  let id = '';
-  if (Array.isArray(this.selectedRow)) {
-    if (this.selectedRow.length !== 1) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.'));
+    this.selectedId = id;
+    this.dialogType = 'approve';
+    this.showRemarksDialog = true;
+  }
+
+  onRejectApproval() {
+    let id = '';
+    if (Array.isArray(this.selectedRow)) {
+      if (this.selectedRow.length !== 1) {
+        this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.'));
+        return;
+      }
+      id = this.selectedRow[0]?.id;
+    } else {
+      id = this.selectedRow?.id;
+    }
+    if (!id) {
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.'));
       return;
     }
-    id = this.selectedRow[0]?.id;
-  } else {
-    id = this.selectedRow?.id;
-  }
-  if (!id) {
-    this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.'));
-    return;
-  }
-  
-  this.selectedId = id;
-  this.dialogType = 'reject';
-  this.showRemarksDialog = true;
-}
 
-submitRemarks() {
-
-  if (!this.remarks || this.remarks.trim() === '') {
-    this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.remarksRequired', 'Remarks are mandatory.'));
-    return;
+    this.selectedId = id;
+    this.dialogType = 'reject';
+    this.showRemarksDialog = true;
   }
 
-  const payload = { remarks: this.remarks };
+  submitRemarks() {
 
-  if (this.dialogType === 'approve') {
-    this.process_Service.approveById(this.selectedId, payload).subscribe({
-      next: (response) => {
-        if (response?.status === 'error') {
-          this.utilityService.showError(response?.message || 'Approval failed.');
-        } else {
-          this.utilityService.showSuccess(response?.message || 'Approved successfully.');
-          this.getData(this.lastPayload);
+    if (!this.remarks || this.remarks.trim() === '') {
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.remarksRequired', 'Remarks are mandatory.'));
+      return;
+    }
+
+    const payload = { remarks: this.remarks };
+
+    if (this.dialogType === 'approve') {
+      this.process_Service.approveById(this.selectedId, payload).subscribe({
+        next: (response) => {
+          if (response?.status === 'error') {
+            this.utilityService.showError(response?.message || 'Approval failed.');
+          } else {
+            this.utilityService.showSuccess(response?.message || 'Approved successfully.');
+            this.getData(this.lastPayload);
+          }
+          this.closeRemarksDialog();
+        },
+        error: (err) => {
+          const msg = err?.error?.message || 'Approval failed.';
+          this.utilityService.showError(msg);
+          this.closeRemarksDialog();
         }
-        this.closeRemarksDialog();
-      },
-      error: (err) => {
-        const msg = err?.error?.message || 'Approval failed.';
-        this.utilityService.showError(msg);
-        this.closeRemarksDialog();
-      }
-    });
-  } else {
-    this.process_Service.rejectById(this.selectedId, payload).subscribe({
-      next: (response) => {
-        if (response?.status === 'error') {
-          this.utilityService.showError(response?.message);
-        } else {
-          this.utilityService.showSuccess(response?.message || 'Rejected successfully.');
-          this.getData(this.lastPayload);
+      });
+    } else {
+      this.process_Service.rejectById(this.selectedId, payload).subscribe({
+        next: (response) => {
+          if (response?.status === 'error') {
+            this.utilityService.showError(response?.message);
+          } else {
+            this.utilityService.showSuccess(response?.message || 'Rejected successfully.');
+            this.getData(this.lastPayload);
+          }
+          this.closeRemarksDialog();
+        },
+        error: (err) => {
+          const msg = err?.error?.message;
+          this.utilityService.showError(msg);
+          this.closeRemarksDialog();
         }
-        this.closeRemarksDialog();
-      },
-      error: (err) => {
-        const msg = err?.error?.message;
-        this.utilityService.showError(msg);
-        this.closeRemarksDialog();
-      }
-    });
+      });
+    }
   }
-}
 
-closeRemarksDialog() {
-  this.showRemarksDialog = false;
-  this.remarks = '';
-  this.selectedId = '';
-}
+  closeRemarksDialog() {
+    this.showRemarksDialog = false;
+    this.remarks = '';
+    this.selectedId = '';
+  }
 
-getDialogHeader(): string {
-  return this.dialogType === 'approve' ? 'Approval Remarks' : 'Rejection Remarks';
-}
+  getDialogHeader(): string {
+    return this.dialogType === 'approve' ? 'Approval Remarks' : 'Rejection Remarks';
+  }
 
   // Table & Data Properties
   rowData: any[] = [];
@@ -292,11 +292,11 @@ getDialogHeader(): string {
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
       include: {
-        department: true,
-        documentType: true,
+        department: { select: { nameCode: true } },
+        documentType: { select: { codeValue: true } },
         role: {
           include: {
-            role: true
+            role: { select: { nameCode: true } }
           }
         }
       }

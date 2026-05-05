@@ -224,7 +224,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const payload: any = {
       page: 1, limit: 200, sortBy: 'createdAt', sortOrder: 'asc',
       filters: { vendorId: { equals: vendorId } },
-      include: { serials:true, equipment: { select: { nameCode: true, itemId: true, id: true } } }
+      include: { serials: true, equipment: { select: { nameCode: true, itemId: true, id: true } } }
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
       (response: any) => {
@@ -1224,12 +1224,12 @@ export class TripComponent implements OnInit, OnDestroy {
     };
   }
 
-  // ─── CRUD Actions ─────────────────────────────────────────────────────────────
-
   viewData(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
-      return;
+      this.orgService.getTrip(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.openViewTripDialog(selected);
@@ -1882,7 +1882,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 }));
             }
             // Also reload full serial list from API
-           if (det.equipmentId) this.loadEquipmentSerials(det.equipmentId, eqIndex);
+            if (det.equipmentId) this.loadEquipmentSerials(det.equipmentId, eqIndex);
 
             const equipDetailsArray = this.fb.array(
               equipInfoList.map((info: any) => this.fb.group({
@@ -2678,47 +2678,47 @@ export class TripComponent implements OnInit, OnDestroy {
 
   cleanPayload<T>(input: T): T {
     if (Array.isArray(input)) {
-        const cleanedArray = input
-            .map(item => this.cleanPayload(item))
-            .filter(item =>
-                item !== undefined &&
-                item !== null &&
-                !(Array.isArray(item) && item.length === 0) &&
-                !(typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length === 0)
-            );
-        return cleanedArray as unknown as T;
+      const cleanedArray = input
+        .map(item => this.cleanPayload(item))
+        .filter(item =>
+          item !== undefined &&
+          item !== null &&
+          !(Array.isArray(item) && item.length === 0) &&
+          !(typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length === 0)
+        );
+      return cleanedArray as unknown as T;
     }
 
     if (typeof input === 'object' && input !== null) {
-        const cleanedObject: any = {};
+      const cleanedObject: any = {};
 
-        Object.keys(input).forEach((key) => {
-            const value = this.cleanPayload((input as any)[key]);
+      Object.keys(input).forEach((key) => {
+        const value = this.cleanPayload((input as any)[key]);
 
-            const isEmptyObject =
-                typeof value === 'object' &&
-                !Array.isArray(value) &&
-                value !== null &&
-                Object.keys(value).length === 0;
+        const isEmptyObject =
+          typeof value === 'object' &&
+          !Array.isArray(value) &&
+          value !== null &&
+          Object.keys(value).length === 0;
 
-            const isEmptyArray = Array.isArray(value) && value.length === 0;
+        const isEmptyArray = Array.isArray(value) && value.length === 0;
 
-            if (
-                value !== undefined &&
-                value !== null &&
-                value !== '' &&
-                !isEmptyObject &&
-                !isEmptyArray
-            ) {
-                cleanedObject[key] = value;
-            }
-        });
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== '' &&
+          !isEmptyObject &&
+          !isEmptyArray
+        ) {
+          cleanedObject[key] = value;
+        }
+      });
 
-        return cleanedObject;
+      return cleanedObject;
     }
 
     return input;
-}
+  }
 
   // ─── Submit ───────────────────────────────────────────────────────────────────
 

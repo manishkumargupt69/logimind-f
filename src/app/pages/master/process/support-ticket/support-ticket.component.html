@@ -39,10 +39,91 @@
   [button2Label]="'Update Status'"
   [button2Icon]="'pi pi-refresh'"
   [button2Tooltip]="'Update Task Status'"
-  (button2Function)="openUpdateStatusDialog($event)">
+  (button2Function)="openUpdateStatusDialog($event)"
+  [button3Show]="showHistoryButton"
+  [button3Label]="'History'"
+  [button3Icon]="'pi pi-history'"
+  [button3Tooltip]="'View History'"
+  (button3Function)="openHistoryDialog($event)">
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
+
+<!-- Show History Dialog -->
+<p-dialog 
+  [(visible)]="showHistory" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '1200px'}"
+  header="Ticket History">
+
+  <p-table 
+    [value]="selectedTicket?.history" 
+    [scrollable]="true" 
+    scrollHeight="400px"
+    styleClass="p-datatable-sm p-datatable-gridlines"
+    [rowHover]="true">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 160px">Changed At</th>
+        <th style="width: 220px">Changed By</th>
+        <th style="width: 120px">Status</th>
+        <th style="width: 180px">Assigned To</th>
+        <th>Changes</th>
+        <th style="width: 130px">Remarks</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-record>
+      <tr>
+
+        <!-- Changed At -->
+        <td>{{ record.changedAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
+
+        <!-- Changed By -->
+        <td>{{ record.changedByUser?.nameCode || record.changedByName || '—' }}</td>
+
+        <!-- Status -->
+        <td>
+          <p-tag 
+            *ngIf="record.status; else noStatus"
+            [value]="record.status" 
+            [severity]="getStatusSeverity(record.status)">
+          </p-tag>
+          <ng-template #noStatus>—</ng-template>
+        </td>
+
+        <!-- Assigned To -->
+        <td>{{ record.assignedTo || '—' }}</td>
+
+        <!-- Changes (parsed) -->
+        <td>
+          <div *ngFor="let change of parseChanges(record.changes)" class="change-item">
+            <span class="change-key">{{ change.label }}:</span>
+            <span *ngIf="change.from" class="change-from">{{ change.from }}</span>
+            <span *ngIf="change.from" class="change-arrow"> → </span>
+            <span class="change-to">{{ change.to }}</span>
+          </div>
+        </td>
+
+        <!-- Remarks -->
+        <td>{{ record.remarks || '—' }}</td>
+
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center p-4">No history records found.</td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+
+</p-dialog>
 
 <!-- Assign To Dialog -->
 <p-dialog 

@@ -2407,12 +2407,15 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dynamic',
-                endpoint: 'process/search-process',
-                optionLabel: 'nameCode',
+                endpoint: 'component/search-component',
+                optionLabel: 'componentName',
                 optionValue: 'id',
                 payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortBy: 'componentName',
+                  sortOrder: 'asc',
+                  filters: {
+                    componentType: 'Module'
+                  }
                 }
               },
               placeholder: 'select process'
@@ -2433,16 +2436,19 @@ export class MasterFieldConfigService {
               },
               options: {
                 type: 'dependent',
-                endpoint: 'sub-Process/search-sub-Process',
-                parentField: 'processId',
-                optionLabel: 'nameCode',
+                endpoint: 'component/search-component',
+                optionLabel: 'componentName',
                 optionValue: 'id',
+                parentField: { field: 'processId', mapTo: 'parentId' },
                 payload: {
-                  sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortBy: 'componentName',
+                  sortOrder: 'asc',
+                  filters: {
+                  componentType: 'Sub-Module'
+                  }
                 }
               },
-              placeholder: 'e.g. User Creation'
+              placeholder: 'Select Sub Process'
             },
             {
               name: 'roleIds',
@@ -3056,7 +3062,7 @@ export class MasterFieldConfigService {
                   required: 'Category is required'
                 }
               },
-              placeholder: 'e.g. APPL',
+              placeholder: 'Select category',
               options: {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
@@ -3073,16 +3079,13 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                },
+                  required: true
+                  },
                 errorMessages: {
                   required: 'Name is required'
                 }
               },
-              placeholder: 'e.g. Microwave Oven',
-              specialCase: "-./#&, ()'",
+              placeholder: 'Enter name',
               transformType: 'firstLetterUpper'
             },
             {
@@ -3127,7 +3130,7 @@ export class MasterFieldConfigService {
                   pattern: 'Weight must be a valid number'
                 }
               },
-              placeholder: 'e.g. 12.5'
+              placeholder: 'eg- 12.5'
             },
             {
               name: 'pieces',
@@ -3145,7 +3148,7 @@ export class MasterFieldConfigService {
                   min: 'Pieces must be at least 1'
                 }
               },
-              placeholder: 'e.g. 1'
+              placeholder: 'eg- 1'
             },
             {
               name: 'skills',
@@ -3223,7 +3226,7 @@ export class MasterFieldConfigService {
                   min: 'Length must be at least 0'
                 }
               },
-              placeholder: 'e.g. 60'
+              placeholder: 'eg- 60'
             },
             {
               name: 'dimensionWidth',
@@ -3243,7 +3246,7 @@ export class MasterFieldConfigService {
                   min: 'Width must be at least 0'
                 }
               },
-              placeholder: 'e.g. 40',
+              placeholder: 'eg- 40',
               specialCase: 'regex:[0-9.]'
             },
             {
@@ -3263,7 +3266,7 @@ export class MasterFieldConfigService {
                   min: 'Height must be at least 0'
                 }
               },
-              placeholder: 'e.g. 35'
+              placeholder: 'eg- 35'
             },
             {
               name: 'dimensionUom',
@@ -3326,7 +3329,7 @@ export class MasterFieldConfigService {
                   min: 'Volume without packing must be at least 0'
                 }
               },
-              placeholder: 'e.g. 0.08'
+              placeholder: 'eg- 0.08'
             },
             {
               name: 'volumeWithPacking',
@@ -3347,7 +3350,7 @@ export class MasterFieldConfigService {
 
                 }
               },
-              placeholder: 'e.g. 0.1'
+              placeholder: 'eg- 0.1'
             },
             {
               name: 'volumeUom',
@@ -3458,7 +3461,7 @@ export class MasterFieldConfigService {
                   min: 'Deinstallation effort must be at least 0'
                 }
               },
-              placeholder: 'e.g. 0',
+              placeholder: 'eg 0',
               showWhen: { field: 'deinstallationRequired', value: true }
             },
             {
@@ -5506,11 +5509,11 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Branch name is required',
-                 }
+                }
               },
               placeholder: 'Enter Branch Name',
               transformType: 'capitalizeWithNumbers',
-             },
+            },
             {
               name: 'branchStatusId',
               label: 'label.status',
