@@ -1267,8 +1267,8 @@
                         e-Waybill <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'eWaybill')">*</span>
                       </label>
-                      <p-dropdown formControlName="eWaybill" [appendTo]="'body'" [options]="eWaybillOptions"
-                        [placeholder]="'placeholder.selectEWaybill' | uiLabel: 'Select e-Waybill'" class="w-full" [showClear]="!isReadOnly"></p-dropdown>
+                      <input pInputText type="text" formControlName="eWaybill" [placeholder]="'placeholder.enterValue' | uiLabel: 'Enter Value'"
+                        class="w-full" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('expiryDate')">
