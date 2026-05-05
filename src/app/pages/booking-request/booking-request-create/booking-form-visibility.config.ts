@@ -14,6 +14,7 @@ export type FieldConditionGroup = {
 export interface FieldVisibilityConfig {
   key: string;
   visible?: boolean; // default true
+  computable?: boolean; // for fields that are calculated based on other fields
   // Old style: { [questionKey]: allowedValues[] }
   // New style: nested AND/OR group
   condition?: { [questionKey: string]: any[] } | FieldConditionGroup;
@@ -59,34 +60,34 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'articleCategoryId', visible: true },
   { key: 'articleId', visible: true },
   { key: 'articleLocationId', visible: true },
-  { key: 'quantity', visible: true },
-  { key: 'unitPrice', visible: true },
-  { key: 'totalPrice', visible: true },
+  { key: 'quantity', visible: true, computable: true },
+  { key: 'unitPrice', visible: true, computable: true },
+  { key: 'totalPrice', visible: true, computable: true },
   { key: 'packingRequired', visible: true },
 
   // Step 3: Goods (Shipment Details, tempShipmentForm)
   { key: 'ghuid', visible: true },
   { key: 'ghuDescription', visible: true },
-  { key: 'weight', visible: true },
-  { key: 'totalWeight', visible: true },
-  { key: 'dimensions', visible: true },
-  { key: 'totalVolume', visible: true },
+  { key: 'weight', visible: true, computable: true },
+  { key: 'totalWeight', visible: true, computable: true },
+  { key: 'dimensions', visible: true, computable: true },
+  { key: 'totalVolume', visible: true, computable: true },
   { key: 'ghuSrNo', visible: true },
   { key: 'materialId', visible: true },
-  { key: 'goodsValue', visible: true },
+  { key: 'goodsValue', visible: true, computable: true },
   { key: 'hsnCode', visible: true },
   { key: 'isHazardous', visible: true },
 
   // Step 4: Charges (tempChargeForm)
   { key: 'chargeTypeId', visible: true },
-  { key: 'chargeRate', visible: true },
-  { key: 'chargeable', visible: true },
+  { key: 'chargeRate', visible: true, computable: true },
+  { key: 'chargeable', visible: true},
   { key: 'UOMId', visible: true },
   { key: 'rateBasisCode', visible: true },
-  { key: 'chargeValue', visible: true },
-  { key: 'taxRate', visible: true },
-  { key: 'taxValue', visible: true },
-  { key: 'totalAmount', visible: true },
+  { key: 'chargeValue', visible: true, computable: true },
+  { key: 'taxRate', visible: true, computable: true },
+  { key: 'taxValue', visible: true, computable: true },
+  { key: 'totalAmount', visible: true, computable: true },
 
   // Step 5: Instructions (tempInstructionForm)
   { key: 'instructionType', visible: true },

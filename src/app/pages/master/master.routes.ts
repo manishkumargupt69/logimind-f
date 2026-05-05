@@ -86,6 +86,11 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./admin/admin.route').then(a => a.ADMIN_ROUTES)
       },
       {
+        path: 'formula-master',
+        data: { breadcrumb: 'Formula Master' },
+        loadChildren: () => import('./formula-master/formula-master.routes').then(f => f.FORMULA_MASTER_ROUTES)
+      },
+      {
         path: '',
         redirectTo: '/dashboards',
         pathMatch: 'full'

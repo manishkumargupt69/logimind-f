@@ -2473,14 +2473,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   loadRoleBasedSecuTypeOptions(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.getRoleBasedDataSecurity; // Set this in your endpoints
     const payload: any = {
-      sortBy: 'process.name',
+      sortBy: 'process.componentName',
       sortOrder: 'asc',
       include: {
         roleIds: { select: { roleId: true, role: { select: { id: true, nameCode: true, roleName: true } } } },
         process: true,
         subProcess: true,
       },
-      filters: { process: { name: { equals: "Booking Request" } }, subProcess: { name: { equals: "BR Creation" } } }
+      filters: { process: { componentName: { equals: "Booking Request" } }, subProcess: { componentName: { equals: "BR Creation" } } }
     };
     this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {

@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import {
-  COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, USER_ROLE_ENDPOINTS, USER_BRANCH_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS,
+  COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS,
   DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, TRIP_ENDPOINTS, GET_TABLE_SETTINGS,
   CHANGE_LOG_CONFIG_ENDPOINTS,
   TRIPSHEET_ENDPOINTS
@@ -113,29 +113,6 @@ export class OrgService {
     );
   }
 
-  // userRole api 
-  getUserRole(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteUserRole(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
-
-  updateUserRole(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addUserRole(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${USER_ROLE_ENDPOINTS['ADD']}`, data
-    );
-  }
-
   // role component api 
   getRoleComponent(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ROLE_COMPONENT_ENDPOINTS['GET_ALL']}`, payload);
@@ -207,32 +184,6 @@ export class OrgService {
     );
   }
 
-  // user branch api 
-  getUserBranch(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteUserBranch(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['DELETE']}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateUserBranch(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addUserBranch(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${USER_BRANCH_ENDPOINTS['ADD']}`, data
-    );
-  }
   //  instruction 
   getInstruction(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${INSTRUCTION_ENDPOINTS.GET_ALL}`, payload);

@@ -109,7 +109,8 @@ export class ItemSubGroupComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        itemGroup: { select: { nameCode: true } }
+        itemGroup: { select: { nameCode: true } },
+        ledger: { select: { accountName: true } }
       }
     };
   }
