@@ -90,15 +90,15 @@
                 </p-dropdown>
               </div>
 
-              <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
-                <label for="gcTypeId">
+              <div class="form-field" *ngIf="isFieldVisible('gcType') && fromPage==='CN'">
+                <label for="gcType">
                   {{ 'label.cnType' | uiLabel: 'CN Type' }} <span class="required">*</span>
                 </label>
-                <p-dropdown id="gcTypeId" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcTypeId"
+                <p-dropdown id="gcType" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcType"
                   [placeholder]="'placeholder.selectCnType' | uiLabel: 'Select CN Type (Commercial, HHG)'" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="true" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
+                  [filter]="false" [disabled]="isReadOnly" [readonly]="isReadOnly" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
                 <div class="error-message"
-                  *ngIf="bookingForm.get('gcTypeId')?.invalid && bookingForm.get('gcTypeId')?.touched">
+                  *ngIf="bookingForm.get('gcType')?.invalid && bookingForm.get('gcType')?.touched">
                   {{ 'errorMessages.cnTypeRequired' | uiLabel: 'CN Type is required' }}
                 </div>
               </div>
@@ -1267,8 +1267,8 @@
                         e-Waybill <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'eWaybill')">*</span>
                       </label>
-                      <p-dropdown formControlName="eWaybill" [appendTo]="'body'" [options]="eWaybillOptions"
-                        [placeholder]="'placeholder.selectEWaybill' | uiLabel: 'Select e-Waybill'" class="w-full" [showClear]="!isReadOnly"></p-dropdown>
+                      <input pInputText type="text" formControlName="eWaybill" [placeholder]="'placeholder.enterValue' | uiLabel: 'Enter Value'"
+                        class="w-full" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('expiryDate')">
