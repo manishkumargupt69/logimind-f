@@ -4141,26 +4141,48 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   prepareAllServicesSelection(dontRebuild?: boolean): void {
     if (this.transportServiceNetwork?.id && this.transportServiceNetwork?.network?.length) {
-      this.transportServiceNetwork.network.forEach((job: any) => {
-        job.jobType = 'TRANSPORT';
-        job.jobName = 'Linehaul';
-        job.legBehavior = 'Linehaul';
-        job.serviceName = this.transportServiceNetwork.serviceType?.serviceName?.codeValue || '';
-        job.subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
-        job.mandatory = true;
-      });
+      const pickupAndDelivery = this.transportServiceNetwork?.pickupAndDelivery?true:false;
+      if(!pickupAndDelivery){
+        this.transportServiceNetwork.network.forEach((job: any) => {
+          job.jobType = 'TRANSPORT';
+          job.jobName = 'Linehaul';
+          job.legBehavior = 'Linehaul';
+          job.serviceName = this.transportServiceNetwork.serviceType?.serviceName?.codeValue || this.transportServiceNetwork.serviceType?.serviceName?.nameCode || '';
+          job.subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
+          job.mandatory = true;
+        });
+      }
+      let pickupAndDeliveryJob: any = structuredClone(this.transportServiceNetwork.network[0]);
       let pickupJob = structuredClone(this.transportServiceNetwork.network[0]);
       let deliveryJob = structuredClone(this.transportServiceNetwork.network[this.transportServiceNetwork.network.length - 1]);
       const needPickup = this.bookingForm.get('needPickup')?.value;
       const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
-      if (!needPickup && this.consignorCity) {
+
+      if(pickupAndDelivery){
+          pickupAndDeliveryJob.jobType = 'TRANSPORT';
+          pickupAndDeliveryJob.jobName = 'Pickup and Delivery';
+          pickupAndDeliveryJob.legBehavior = 'Pickup and Delivery';
+          pickupAndDeliveryJob.serviceName =
+            this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
+            this.transportServiceNetwork.serviceType?.serviceName?.nameCode ||
+            '';
+          pickupAndDeliveryJob.subServiceName =
+            this.transportServiceNetwork.subServiceType?.name || '';
+          pickupAndDeliveryJob.to = structuredClone(pickupJob.from);
+          pickupAndDeliveryJob.from = this.consigneeCity;
+          pickupAndDeliveryJob.jobLocation = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+          pickupAndDeliveryJob.transitTime = 0;
+          pickupAndDeliveryJob.mandatory = true;
+      }
+
+      if (!needPickup && this.consignorCity && !pickupAndDelivery) {
         pickupJob.jobName = 'Pickup';
         pickupJob.legBehavior = 'Pickup';
         pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.from = this.consignorCity;
         pickupJob.transitTime = 0;
       }
-      if (!pickupByConsignee && this.consigneeCity) {
+      if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
         deliveryJob.jobName = 'Delivery';
         deliveryJob.legBehavior = 'Delivery';
         deliveryJob.from = structuredClone(deliveryJob.to);
@@ -4171,11 +4193,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         s.SubService.forEach((sub: any) => {
           if (this.selectedSubServiceId.includes(sub.id) && this.transportServiceNetwork.subServiceId === sub.id && s.id === this.selectedServiceId) {
             sub.legMaster = this.transportServiceNetwork.network || [];
-            if (!needPickup && this.consignorCity) {
+            if (!needPickup && this.consignorCity && !pickupAndDelivery) {
               sub.legMaster = [pickupJob, ...sub.legMaster];
             }
-            if (!pickupByConsignee && this.consigneeCity) {
+            if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
               sub.legMaster.push(deliveryJob);
+            }
+            if(pickupAndDelivery){
+              sub.legMaster = [pickupAndDeliveryJob];
             }
           }
         });
