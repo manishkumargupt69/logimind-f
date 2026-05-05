@@ -2480,7 +2480,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         process: true,
         subProcess: true,
       },
-      filters: { process: { componentName: { equals: "Booking Request" } }, subProcess: { componentName: { equals: "BR Creation" } } }
+      filters: { process: { componentName: { equals: "Order Management" } }, subProcess: { componentName: { equals: "Booking Request" } } }
     };
     this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
