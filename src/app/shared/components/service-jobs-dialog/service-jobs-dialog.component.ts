@@ -60,10 +60,10 @@ interface Service {
       <div class="dialog-content">
         <div class="service-jobs-container">
           <!-- Floating Icons -->
-          <i class="pi pi-truck floating-icon icon-1"></i>
+          <!-- <i class="pi pi-truck floating-icon icon-1"></i>
           <i class="pi pi-box floating-icon icon-2"></i>
           <i class="pi pi-globe floating-icon icon-3"></i>
-          <i class="pi pi-send floating-icon icon-4"></i>
+          <i class="pi pi-send floating-icon icon-4"></i> -->
 
           <!-- Summary Cards -->
           <div class="summary-cards">

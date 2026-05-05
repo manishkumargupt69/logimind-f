@@ -89,7 +89,7 @@ export class RfqComponent implements OnInit, OnDestroy {
         rfqItem: {
           include: {
             itemSubGroup: { select: { nameCode: true } },
-            item: { include: { hsnSacCode: { select: { hsnSacCode: true, gstRate: true } }, goodsService: { select: { codeValue: true } } } }
+            item: { select: { hsnSacCode: { select: { hsnSacCode: true, gstRate: true } }, goodsService: { select: { codeValue: true } }, itemCode: true, nameCode: true } }
           }
         }
       },
