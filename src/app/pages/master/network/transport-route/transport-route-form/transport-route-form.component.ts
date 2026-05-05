@@ -36,6 +36,7 @@ export class TransportRouteFormComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
 
   userHrsModel: number = 0;
+  private isInitialEditPatchDone = false;
 
   fromShipPointLatLng: { lat: number; lng: number } = {lat: 0, lng: 0};
   toShipPointLatLng: { lat: number; lng: number } = {lat: 0, lng: 0};
@@ -270,6 +271,61 @@ export class TransportRouteFormComponent implements OnInit {
 
   transportModes: any[] = [];
 
+  private ensureOptionPresent<T extends { label: string; value: string }>(
+    options: T[],
+    selectedValue: string | null | undefined,
+    fallbackLabel?: string
+  ): T[] {
+    if (!selectedValue) return options;
+    if (options.some(o => o.value === selectedValue)) return options;
+    const label = fallbackLabel ?? selectedValue;
+    return [{ label, value: selectedValue } as T, ...options];
+  }
+
+  private patchEditModelOnce(): void {
+    if (!this.model || this.isInitialEditPatchDone) return;
+
+    const fromLat = this.model?.fromGoogleLoc?.latitude ?? this.model?.fromLatitude ?? null;
+    const fromLng = this.model?.fromGoogleLoc?.longitude ?? this.model?.fromLongitude ?? null;
+    const toLat = this.model?.toGoogleLoc?.latitude ?? this.model?.toLatitude ?? null;
+    const toLng = this.model?.toGoogleLoc?.longitude ?? this.model?.toLongitude ?? null;
+
+    this.form.patchValue(
+      {
+        name: this.model.name ?? null,
+        fromGeoName: this.model.fromGeoName ?? null,
+        toGeoName: this.model.toGeoName ?? null,
+        transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode || null,
+        fromLatitude: fromLat,
+        fromLongitude: fromLng,
+        toLatitude: toLat,
+        toLongitude: toLng,
+        googleKm: this.model.googleKm ?? null,
+        routeKm: this.model.routeKm ?? null,
+        t_days: this.model.t_days ?? null,
+        t_hrs: this.model.t_hrs ?? null,
+        user_days: this.model.user_days ?? null,
+        user_hrs: this.model.user_hrs ?? null
+      },
+      { emitEvent: false }
+    );
+
+    // keep userHrsModel in sync for template binding
+    this.userHrsModel = this.form.get('user_hrs')?.value ?? 0;
+
+    // If via entries exist, patch them
+    if (this.model.via) {
+      this.cardEntries = this.model.via.map((v: any) => ({
+        from: v.from,
+        to: v.to,
+        distance: v.kilometers
+      }));
+    }
+
+    this.isInitialEditPatchDone = true;
+    setTimeout(() => this.setCardFormFromField(), 0);
+  }
+
 
   public utilityService: UtilityService;
   constructor(
@@ -302,20 +358,22 @@ export class TransportRouteFormComponent implements OnInit {
       { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.geoTypeOptions = arr.map((s: any) => ({ label: s.codeValue, value: s.id }));
+      const next = arr.map((s: any) => ({ label: s.codeValue, value: s.id }));
+      this.geoTypeOptions = this.ensureOptionPresent(next, this.form.get('geoType')?.value);
     });
   }
 
   onFromGeonameChange(event: any) {
     const selected = this.fromGeoNameOptions.find(opt => opt.value === event.value);
     const fromGeoName = selected?.value;
+    if (!fromGeoName) return;
     if (selected && selected?.data) {
       this.fromShipPointLatLng = {
         lat: selected?.data?.latitude,
         lng: selected?.data?.longitude
       };
     }
-    if (fromGeoName && (this.fromShipPointLatLng?.lat == null || this.fromShipPointLatLng?.lng == null)) {
+    if (this.fromShipPointLatLng?.lat == null || this.fromShipPointLatLng?.lng == null) {
              this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: fromGeoName }).subscribe((res: any) => {
                const loc = res?.data?.location;
                if (loc) {
@@ -335,13 +393,14 @@ export class TransportRouteFormComponent implements OnInit {
   onToGeonameChange(event: any) {
     const selected = this.toGeoNameOptions.find(opt => opt.value === event.value);
     const toGeoName = selected?.value;
+    if (!toGeoName) return;
     if (selected && selected?.data) {
       this.toShipPointLatLng = {
         lat: selected?.data?.latitude,
         lng: selected?.data?.longitude
       };
     }
-    if (toGeoName && (this.toShipPointLatLng?.lat == null || this.toShipPointLatLng?.lng == null)) {
+    if (this.toShipPointLatLng?.lat == null || this.toShipPointLatLng?.lng == null) {
         this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: toGeoName }).subscribe((res: any) => {
           const loc = res?.data?.location;
           if (loc) {
@@ -371,7 +430,8 @@ export class TransportRouteFormComponent implements OnInit {
       { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue], data: item }));
+      const next = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue], data: item }));
+      this.fromGeoNameOptions = this.ensureOptionPresent(next, this.form.get('fromGeoName')?.value);
     });
   }
 
@@ -389,7 +449,8 @@ export class TransportRouteFormComponent implements OnInit {
       { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.toGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue], data: item }));
+      const next = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue], data: item }));
+      this.toGeoNameOptions = this.ensureOptionPresent(next, this.form.get('toGeoName')?.value);
     });
   }
 
@@ -509,81 +570,8 @@ export class TransportRouteFormComponent implements OnInit {
       distance: [null, [Validators.required, this.distanceLimitValidator()]]
     }, { validators: fromToNotSameValidator() });
 
-    // Patch form with model if present (edit mode)
-    if (this.model) {
-      // First, set geoType so geoName options load
-      let geoTypeId = this.model.geoType?.id || this.model.geoTypeId;
-      if (!geoTypeId && this.model.geoType?.codeValue && Array.isArray(this.geoTypeOptions)) {
-        // Try to find the ID from geoTypeOptions using codeValue
-        const found = this.geoTypeOptions.find(opt => opt.label === this.model.geoType.codeValue);
-        geoTypeId = found ? found.value : undefined;
-      }
-      if (!geoTypeId && typeof this.model.geoType === 'string') {
-        geoTypeId = this.model.geoType;
-      }
-      this.form.patchValue({ geoType: geoTypeId });
-      // Helper to patch all fields and fetch lat/lng
-       const patchAllFields = () => {
-         this.form.patchValue({
-           name: this.model.name,
-           fromGeoName: this.model.fromGeoName,
-           toGeoName: this.model.toGeoName,
-           transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode,
-           fromLatitude: this.model.fromLatitude,
-           fromLongitude: this.model.fromLongitude,
-           toLatitude: this.model.toLatitude,
-           toLongitude: this.model.toLongitude,
-           googleKm: this.model.googleKm,
-           routeKm: this.model.routeKm,
-           t_days: this.model.t_days,
-           t_hrs: this.model.t_hrs,
-           user_days: this.model.user_days,
-           user_hrs: this.model.user_hrs
-         });
-         // Manually trigger lat/lng fetch for edit values
-         if (this.model.fromGoogleLoc?.latitude != null && this.model.fromGoogleLoc?.longitude != null) {
-           this.form.patchValue({ fromLatitude: this.model.fromGoogleLoc.latitude, fromLongitude: this.model.fromGoogleLoc.longitude });
-         }else if (this.model.fromGeoName) {
-           this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.fromGeoName }).subscribe((res: any) => {
-             const loc = res?.data?.location;
-             if (loc) {
-               this.form.patchValue({ fromLatitude: loc.lat, fromLongitude: loc.lng });
-             }
-           });
-         }
-         if (this.model.toGoogleLoc?.latitude != null && this.model.toGoogleLoc?.longitude != null) {
-           this.form.patchValue({ toLatitude: this.model.toGoogleLoc.latitude, toLongitude: this.model.toGoogleLoc.longitude });
-         } else if (this.model.toGeoName) {
-           this.http.post<any>(environment.baseUrls.api + 'public/getLocation', { address: this.model.toGeoName }).subscribe((res: any) => {
-             const loc = res?.data?.location;
-             if (loc) {
-               this.form.patchValue({ toLatitude: loc.lat, toLongitude: loc.lng });
-             }
-           });
-         }
-       };
-      // Wait for geoName options to load, then patch all fields
-      const geoTypeSub = this.form.get('geoType')?.valueChanges.subscribe(() => {
-        patchAllFields();
-        geoTypeSub?.unsubscribe();
-      });
-      // If via entries exist, patch them
-      if (this.model.via) {
-        this.cardEntries = this.model.via.map((v: any) => ({
-          from: v.from,
-          to: v.to,
-          distance: v.kilometers
-        }));
-        // After patching cardEntries, set cardForm 'from' field using chain logic
-        this.setCardFormFromField();
-      }
-      // If geoType is already set, manually trigger value change to load geoName options and patch fields
-      if (this.form.get('geoType')?.value) {
-        setTimeout(() => {
-          this.form.get('geoType')?.setValue(this.model.geoType);
-        }, 100);
-      }
-    }
+    // Note: edit-mode patching is handled after `geoTypeOptions` are loaded (see API call below)
+    // so dropdown IDs/labels resolve correctly and we don't overwrite lat/long with undefined.
     // Card geo type watcher (if you want a dropdown for geo type in card, otherwise set manually)
     // Example: If you want to use the same geo type as main form, you can do:
     this.form.get('GeoType')?.valueChanges.subscribe((geoTypeId: string) => {
@@ -631,49 +619,20 @@ export class TransportRouteFormComponent implements OnInit {
       if (res && res.data && res.data.data) {
         this.geoTypeOptions = res.data.data.map((item: any) => ({ label: item.codeValue, value: item.id }));
         // Now patch form in edit mode, but only after geoTypeOptions are loaded
-        if (this.model) {
-          // Resolve geoTypeId from model
-          let geoTypeId = this.model.geoType?.id || this.model.geoTypeId;
-          if (!geoTypeId && this.model.geoType?.codeValue && Array.isArray(this.geoTypeOptions)) {
-            const found = this.geoTypeOptions.find(opt => opt.label === this.model.geoType.codeValue);
-            geoTypeId = found ? found.value : undefined;
-          }
-          if (!geoTypeId && typeof this.model.geoType === 'string') {
-            geoTypeId = this.model.geoType;
-          }
-          this.form.get('geoType')?.setValue(geoTypeId, { emitEvent: true });
-          // Wait for geoName options to load, then patch all fields
-          const geoTypeSub = this.form.get('geoType')?.valueChanges.subscribe(() => {
-            this.form.patchValue({
-              name: this.model.name,
-              fromGeoName: this.model.fromGeoName,
-              toGeoName: this.model.toGeoName,
-              transportMode: this.model.transportMode?.id || this.model.transportModeId || this.model.transportMode,
-              fromLatitude: this.model.fromLatitude,
-              fromLongitude: this.model.fromLongitude,
-              toLatitude: this.model.toLatitude,
-              toLongitude: this.model.toLongitude,
-              googleKm: this.model.googleKm,
-              routeKm: this.model.routeKm,
-              t_days: this.model.t_days,
-              t_hrs: this.model.t_hrs,
-              user_days: this.model.user_days,
-              user_hrs: this.model.user_hrs
-            });
-            geoTypeSub?.unsubscribe();
-            // If via entries exist, patch them
-            if (this.model.via) {
-              this.cardEntries = this.model.via.map((v: any) => ({
-                from: v.from,
-                to: v.to,
-                distance: v.kilometers
-              }));
+          if (this.model) {
+            // Resolve geoTypeId from model
+            let geoTypeId = this.model.geoType?.id || this.model.geoTypeId;
+            if (!geoTypeId && this.model.geoType?.codeValue && Array.isArray(this.geoTypeOptions)) {
+              const found = this.geoTypeOptions.find(opt => opt.label === this.model.geoType.codeValue);
+              geoTypeId = found ? found.value : undefined;
             }
-            // FINAL: After all patches and async, set cardForm 'from' field using chain logic (with delay to ensure UI update)
-            setTimeout(() => {
-              this.setCardFormFromField();
-            }, 50);
-          });
+            if (!geoTypeId && typeof this.model.geoType === 'string') {
+              geoTypeId = this.model.geoType;
+            }
+            this.form.get('geoType')?.setValue(geoTypeId, { emitEvent: true });
+
+            // Patch the rest of the fields immediately. Dropdown option lists can still load async.
+            this.patchEditModelOnce();
         }
       }
     });
@@ -704,7 +663,7 @@ export class TransportRouteFormComponent implements OnInit {
       }
     });
 
-    // Watch for changes in geoType to load geo names
+      // Watch for changes in geoType to load geo names
     this.form.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
       // Find selected geo type value
       const selectedGeoType = this.geoTypeOptions.find((opt: { label: string; value: string }) => opt.value === geoTypeId)?.label;
@@ -721,6 +680,11 @@ export class TransportRouteFormComponent implements OnInit {
               data: item
             }));
             this.toGeoNameOptions = [...this.fromGeoNameOptions];
+            if (this.model) {
+              this.fromGeoNameOptions = this.ensureOptionPresent(this.fromGeoNameOptions, this.model.fromGeoName);
+              this.toGeoNameOptions = this.ensureOptionPresent(this.toGeoNameOptions, this.model.toGeoName);
+              this.cardToGeoNameOptions = [...this.toGeoNameOptions];
+            }
             // Patch fromGeoName and toGeoName after options are loaded (edit mode)
             if (this.model && this.model.fromGeoName) {
               const fromOption = this.fromGeoNameOptions.find(opt => opt.value === this.model.fromGeoName);
