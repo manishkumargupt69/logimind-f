@@ -14,6 +14,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { TooltipModule } from 'primeng/tooltip';
+import { CheckboxModule } from 'primeng/checkbox';
 
 @Component({
   selector: 'app-service-network-form',
@@ -26,7 +27,8 @@ import { TooltipModule } from 'primeng/tooltip';
     ButtonModule,
     ConfirmDialogModule,
     UiLabelPipe,
-    TooltipModule
+    TooltipModule,
+    CheckboxModule
   ],
   providers: [ConfirmationService, UiLabelPipe],
   templateUrl: './service-network-form.component.html',
@@ -133,6 +135,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       toGeoName: [{ value: null, disabled: this.viewOnly }, Validators.required],
       serviceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
       subServiceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
+      pickupAndDelivery: [{ value: '', disabled: this.viewOnly }],
       network: this.fb.array([])
     }, { validators: [this.geoNamesNotSameValidator()]});
 
@@ -145,7 +148,8 @@ export class ServiceNetworkFormComponent implements OnInit {
         fromGeoName: this.initialValue.fromGeoName || null,
         toGeoName: this.initialValue.toGeoName || null,
         serviceId: this.initialValue.serviceId || null,
-        subServiceId: this.initialValue.subServiceId || null
+        subServiceId: this.initialValue.subServiceId || null,
+        pickupAndDelivery: this.initialValue.pickupAndDelivery || false
       });
       
       if (this.initialValue.geoType && this.geoTypeEndpoints[this.initialValue.geoType]) {
@@ -301,6 +305,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       toGeoName: this.form.get('toGeoName')?.value,
       serviceId: this.form.get('serviceId')?.value,
       subServiceId: this.form.get('subServiceId')?.value,
+      pickupAndDelivery: this.form.get('pickupAndDelivery')?.value,
       network: networkLegs
     };
     
