@@ -242,8 +242,12 @@ p-progressBar {
   }
 
   &--active {
-    background: #f2f2f2;
+    background: #ff0000;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    outline-color: #856404;
+    color: #f3f4f6;
+    border-color: #856404;
+    font-weight: 600;
 
     .stepper__number {
       background: #3b82f6;
@@ -251,7 +255,7 @@ p-progressBar {
     }
 
     .stepper__label {
-      color: #111827;
+      color: #ffffff;
       font-weight: 600;
     }
   }
