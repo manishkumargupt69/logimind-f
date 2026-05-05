@@ -38,7 +38,7 @@
 			</div>
 			<div style="flex: 1; min-width: 200px;">
 				<label for="job">Job</label>
-				<p-dropdown [options]="mainJobOptions" formControlName="jobId" optionLabel="jobName?.jobName?.codeValue"
+				<p-dropdown [options]="mainJobOptions" formControlName="jobId" optionLabel="jobName.nameCode"
 					optionValue="id" placeholder="Select a job" inputId="job" [appendTo]="'body'" [filter]="true"
 					(onChange)="onJobChange()" [editable]="false" [readonly]="true" [disabled]="true"
 					(onFilter)="onMainJobDropdownTypeahead($event)">
@@ -66,7 +66,7 @@
 			</div>
 			<div>
 				<label for="job">Job</label>
-				<p-dropdown [options]="mainJobOptions" formControlName="jobId" optionLabel="jobName.codeValue"
+				<p-dropdown [options]="mainJobOptions" formControlName="jobId" optionLabel="jobName.nameCode"
 					optionValue="id" placeholder="Select a job" inputId="job" [appendTo]="'body'" [filter]="true"
 					(onChange)="onJobChange()" [editable]="false" [readonly]="true" [disabled]="true"
 					(onFilter)="onMainJobDropdownTypeahead($event)">

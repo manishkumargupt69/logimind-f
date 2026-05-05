@@ -204,8 +204,8 @@ export class JobMasterFormComponent implements OnInit {
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'jobName.codeValue',
-      { filters: { subServiceId: selectedSubServiceId }, include: { TaskMaster: true, jobName: true }, sortBy: 'jobName.codeValue', sortOrder: 'asc' }
+      'jobName.nameCode',
+      { filters: { subServiceId: selectedSubServiceId }, include: { TaskMaster: true, jobName: true }, sortBy: 'jobName.nameCode', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.mainJobOptions = response?.data?.data || [];
     });
@@ -466,7 +466,7 @@ export class JobMasterFormComponent implements OnInit {
   // Prefill by setting Service first, then Sub Service, then Job, using nested objects from the API response
   let jobObj = null;
   if (data.jobName && data.jobName.id && this.optionsMap['jobId']) {
-    jobObj = this.optionsMap['jobId'].find(j => String(j.id) === String(data.jobName.id));
+    jobObj = this.optionsMap['jobId'].find(j => String(j?.jobName?.id) === String(data.jobName.id));
   }
   
   let subServiceId = null;
@@ -558,10 +558,20 @@ export class JobMasterFormComponent implements OnInit {
                 "taskInstructions": true
             }
         },
-        jobName: true
+        jobName: {
+          "include": {
+              "jobName": {
+                  "select": {
+                      "id": true,
+                      "moduleName": true,
+                      "codeValue": true
+                  }
+              }
+          }
+      }
       },
       filters: { subServiceId: this.mainForm.get('mainSelectedSubService')?.value },
-      sortBy: 'jobName.codeValue',
+      sortBy: 'jobName.jobName.codeValue',
       sortOrder: 'asc'
     };
     this.http.post(url, payload).subscribe((res: any) => {
