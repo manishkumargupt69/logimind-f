@@ -19,7 +19,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 @Component({
   selector: 'app-sub-event-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule,UiLabelPipe, FormsModule, ConfirmDialogModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, UiLabelPipe, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-event-form.component.html',
   styleUrl: './sub-event-form.component.scss'
 })
@@ -101,25 +101,26 @@ export class SubEventFormComponent {
   private uiLabelPipe = inject(UiLabelPipe);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
-    private partyService = inject(PartyService);
-    // For sub event dropdown filter
-    onSubEventDropdownTypeahead(event: any) {
-      const searchTerm = event?.filter ?? '';
-      const payload = {
-        filters: { codeType: 'SubEventName', codeValue: searchTerm },
-        sortBy: 'codeValue',
-        sortOrder: 'asc'
-      };
-      this.http.post(environment.baseUrls.api + this.endpoints.quickCode, payload).subscribe((response: any) => {
-        this.subEventOptions = response?.data?.data || [];
-      });
-    }
+  private partyService = inject(PartyService);
+  // For sub event dropdown filter
+  onSubEventDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      { filters: { codeType: 'SubEventName' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      this.subEventOptions = res?.data?.data || []; 
+    });
+  }
 
-    // Helper to get sub event name from id
-    getSubEventName(id: string): string {
-      const found = this.subEventOptions.find(opt => opt.id === id);
-      return found ? found.codeValue : '';
-    }
+  // Helper to get sub event name from id
+  getSubEventName(id: string): string {
+    const found = this.subEventOptions.find(opt => opt.id === id);
+    return found ? found.codeValue : '';
+  }
   editingSubService: any = null;
   private http = inject(HttpClient);
 
@@ -193,18 +194,18 @@ export class SubEventFormComponent {
     this.http.post(environment.baseUrls.api + this.endpoints.quickCode, quickCodePayload).subscribe((quickCodeRes: any) => {
       this.subEventOptions = quickCodeRes?.data?.data || [];
       // Now fetch selected sub events for this event
-        const payload = {
-          filters: { eventId },
-          include: { subEventName: { select: { codeValue: true } } }
-        };
-        this.partyService.getSubEvent(payload).subscribe((response: any) => {
-          const subEvents = response?.data?.data || [];
-          this.selectedServiceSubServices = subEvents.map((s: any) => ({
-            id: s.id,
-            subEventNameId: s.subEventNameId,
-            editing: false
-          }));
-        });
+      const payload = {
+        filters: { eventId },
+        include: { subEventName: { select: { codeValue: true } } }
+      };
+      this.partyService.getSubEvent(payload).subscribe((response: any) => {
+        const subEvents = response?.data?.data || [];
+        this.selectedServiceSubServices = subEvents.map((s: any) => ({
+          id: s.id,
+          subEventNameId: s.subEventNameId,
+          editing: false
+        }));
+      });
     });
   }
 
@@ -330,7 +331,7 @@ export class SubEventFormComponent {
     }
   }
   loadSubEventOptions() {
-    const payload = { 
+    const payload = {
       filters: { codeType: 'SubEventName' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
