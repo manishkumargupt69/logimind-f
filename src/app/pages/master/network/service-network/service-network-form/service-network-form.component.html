@@ -1,10 +1,11 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-<div class="card w-full mt-1.5 p-8">
+	<div class="card w-full mt-1.5 p-8">
 		<div class="form-grid bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-1">
 			<!-- Network Name -->
 			<div class="form-section">
 				<label>{{ 'label.networkName' | uiLabel: 'Network Name' }} <span class="text-red-500">*</span></label>
-				<input pInputText formControlName="name" [placeholder]="'placeholder.autofillNetwork' | uiLabel: 'Auto-fill from location'" readonly />
+				<input pInputText formControlName="name"
+					[placeholder]="'placeholder.autofillNetwork' | uiLabel: 'Auto-fill from location'" readonly />
 				<div *ngIf="form.get('name')?.touched && form.get('name')?.invalid" class="text-red-500 text-xs">
 					{{ 'errorMessages.serviceNameRequired' | uiLabel: 'Service Name is required' }}
 				</div>
@@ -13,7 +14,9 @@
 			<!-- Geo Type -->
 			<div class="form-section">
 				<label>{{ 'label.geoType' | uiLabel: 'Geo Type' }} <span class="text-red-500">*</span></label>
-				   <p-dropdown [options]="geoTypeOptions" formControlName="geoType" [placeholder]="'placeholder.selectGeoType' | uiLabel: 'Select geo type'" [filter]="true" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<p-dropdown [options]="geoTypeOptions" formControlName="geoType"
+					[placeholder]="'placeholder.selectGeoType' | uiLabel: 'Select geo type'" [filter]="true"
+					[ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
 				<div *ngIf="form.get('geoType')?.touched && form.get('geoType')?.invalid" class="text-red-500 text-xs">
 					{{ 'errorMessages.geoTypeRequired' | uiLabel: 'From geo type is required' }}
 				</div>
@@ -22,8 +25,12 @@
 			<!-- From Location -->
 			<div class="form-section">
 				<label>{{ 'label.fromLocation' | uiLabel: 'From Location' }} <span class="text-red-500">*</span></label>
-				   <p-dropdown [options]="fromGeoNameOptions" formControlName="fromGeoName" [placeholder]="'placeholder.enterFromLocation' | uiLabel: 'Enter from location'" [filter]="true" (onFilter)="onFilterFromGeoName($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
-				<div *ngIf="form.get('fromGeoName')?.touched && form.get('fromGeoName')?.invalid" class="text-red-500 text-xs">
+				<p-dropdown [options]="fromGeoNameOptions" formControlName="fromGeoName"
+					[placeholder]="'placeholder.enterFromLocation' | uiLabel: 'Enter from location'" [filter]="true"
+					(onFilter)="onFilterFromGeoName($event)"
+					[ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<div *ngIf="form.get('fromGeoName')?.touched && form.get('fromGeoName')?.invalid"
+					class="text-red-500 text-xs">
 					{{ 'errorMessages.fromGeoNameRequired' | uiLabel: 'From geo name is required' }}
 				</div>
 			</div>
@@ -31,8 +38,11 @@
 			<!-- To Location -->
 			<div class="form-section">
 				<label>{{ 'label.toLocation' | uiLabel: 'To Location' }} <span class="text-red-500">*</span></label>
-				   <p-dropdown [options]="toGeoNameOptions" formControlName="toGeoName" [placeholder]="'placeholder.enterToLocation' | uiLabel: 'Enter to location'" [filter]="true" (onFilter)="onFilterToGeoName($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
-				<div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid" class="text-red-500 text-xs">
+				<p-dropdown [options]="toGeoNameOptions" formControlName="toGeoName"
+					[placeholder]="'placeholder.enterToLocation' | uiLabel: 'Enter to location'" [filter]="true"
+					(onFilter)="onFilterToGeoName($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid"
+					class="text-red-500 text-xs">
 					{{ 'errorMessages.toGeoNameRequired' | uiLabel: 'To geo name is required' }}
 				</div>
 				<div *ngIf="form.errors?.['geoNamesSame']" class="text-red-500 text-xs">
@@ -43,8 +53,11 @@
 			<!-- Main Service -->
 			<div class="form-section">
 				<label>{{ 'label.mainService' | uiLabel: 'Main Service' }} <span class="text-red-500">*</span></label>
-				   <p-dropdown [options]="serviceOptions" formControlName="serviceId" [placeholder]="'placeholder.selectMainService' | uiLabel: 'Select main service'" [filter]="true" (onFilter)="onFilterService($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
-				<div *ngIf="form.get('serviceId')?.touched && form.get('serviceId')?.invalid" class="text-red-500 text-xs">
+				<p-dropdown [options]="serviceOptions" formControlName="serviceId"
+					[placeholder]="'placeholder.selectMainService' | uiLabel: 'Select main service'" [filter]="true"
+					(onFilter)="onFilterService($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<div *ngIf="form.get('serviceId')?.touched && form.get('serviceId')?.invalid"
+					class="text-red-500 text-xs">
 					{{ 'errorMessages.serviceRequired' | uiLabel: 'Service is required' }}
 				</div>
 			</div>
@@ -52,48 +65,71 @@
 			<!-- Sub Service -->
 			<div class="form-section">
 				<label>{{ 'label.subService' | uiLabel: 'Sub Service' }} <span class="text-red-500">*</span></label>
-				   <p-dropdown [options]="subServiceOptions" formControlName="subServiceId" [placeholder]="'placeholder.selectSubService' | uiLabel: 'Select sub service'" [filter]="true" (onFilter)="onFilterSubService($event)" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
-				<div *ngIf="form.get('subServiceId')?.touched && form.get('subServiceId')?.invalid" class="text-red-500 text-xs">
+				<p-dropdown [options]="subServiceOptions" formControlName="subServiceId"
+					[placeholder]="'placeholder.selectSubService' | uiLabel: 'Select sub service'" [filter]="true"
+					(onFilter)="onFilterSubService($event)"
+					[ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<div *ngIf="form.get('subServiceId')?.touched && form.get('subServiceId')?.invalid"
+					class="text-red-500 text-xs">
 					{{ 'errorMessages.subServiceRequired' | uiLabel: 'Sub service is required' }}
 				</div>
 			</div>
 
+			<!-- Pickup and Delivery -->
+			<div class="form-section">
+				<label> {{ 'label.pickupAndDelivery' | uiLabel: 'Pickup and Delivery' }}</label>
+				<p-checkbox id="pickupAndDelivery" formControlName="pickupAndDelivery" binary="true"
+					label="pickupAndDelivery" [ngClass]="viewOnly ? 'readonly-checkbox' : ''"]
+				></p-checkbox>
+			</div>
+
 
 			<!-- Transport Legs Table: Only show when geoType, fromGeoName, toGeoName, and serviceId are selected -->
-			<div  *ngIf="form.get('geoType')?.value && form.get('fromGeoName')?.value && form.get('toGeoName')?.value && form.get('serviceId')?.value" class="form-section bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6" style="grid-column: 1 / -1; ">
+			<div *ngIf="form.get('geoType')?.value && form.get('fromGeoName')?.value && form.get('toGeoName')?.value && form.get('serviceId')?.value"
+				class="form-section bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6"
+				style="grid-column: 1 / -1; ">
 				<div class="transport-legs-label ">
-				<label class="transport-legs-label ">{{ 'label.transportLegs' | uiLabel: 'Transport Legs' }}</label>
+					<label class="transport-legs-label ">{{ 'label.transportLegs' | uiLabel: 'Transport Legs' }}</label>
 				</div>
 				<!-- Input row for adding a new leg, hidden in viewOnly mode -->
 				<ng-container *ngIf="!viewOnly">
-				<div [formGroup]="newLegForm" class="form-grid mb-2">
-					<div class="form-section">
-						<label>{{ 'label.route' | uiLabel: 'Route' }} <span class="text-red-500">*</span></label>
-						<p-dropdown [options]="routeOptions" formControlName="routeId" [placeholder]="'placeholder.selectRoute' | uiLabel: 'Select route'" [filter]="true" (onFilter)="onFilterRoute($event)" (onShow)="onFilterRoute({ filter: '' })" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+					<div [formGroup]="newLegForm" class="form-grid mb-2">
+						<div class="form-section">
+							<label>{{ 'label.route' | uiLabel: 'Route' }} <span class="text-red-500">*</span></label>
+							<p-dropdown [options]="routeOptions" formControlName="routeId"
+								[placeholder]="'placeholder.selectRoute' | uiLabel: 'Select route'" [filter]="true"
+								(onFilter)="onFilterRoute($event)" (onShow)="onFilterRoute({ filter: '' })"
+								[ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+						</div>
+						<div class="form-section">
+							<label>{{ 'label.from' | uiLabel: 'From' }}</label>
+							<input pInputText formControlName="from" [disabled]="true"
+								[placeholder]="'placeholder.from' | uiLabel: 'From'" />
+						</div>
+						<div class="form-section">
+							<label>{{ 'label.to' | uiLabel: 'To' }}</label>
+							<input pInputText formControlName="to" [disabled]="true"
+								[placeholder]="'placeholder.to' | uiLabel: 'To'" />
+						</div>
+						<div class="form-section">
+							<label>{{ 'label.mode' | uiLabel: 'Mode' }}</label>
+							<input pInputText formControlName="mode" readonly
+								[placeholder]="'placeholder.mode' | uiLabel: 'Mode'" />
+						</div>
+						<div class="form-section">
+							<label>{{ 'label.transitTimeHrs' | uiLabel: 'Transit Time (hrs)' }}</label>
+							<input pInputText type="number" formControlName="transitTime" [disabled]="true"
+								[placeholder]="'placeholder.transitTimeHrs' | uiLabel: 'Transit Time (hrs)'" />
+						</div>
 					</div>
-					<div class="form-section">
-						<label>{{ 'label.from' | uiLabel: 'From' }}</label>
-						<input pInputText formControlName="from" [disabled]="true" [placeholder]="'placeholder.from' | uiLabel: 'From'" />
+					<div class="mb-2">
+						<p-button type="button" [label]="'buttons.add' | uiLabel: 'Add'" icon="pi pi-plus"
+							class="p-button-primary" (onClick)="addLegFromInput()"></p-button>
 					</div>
-					<div class="form-section">
-						<label>{{ 'label.to' | uiLabel: 'To' }}</label>
-						<input pInputText formControlName="to" [disabled]="true" [placeholder]="'placeholder.to' | uiLabel: 'To'" />
-					</div>
-					<div class="form-section">
-						<label>{{ 'label.mode' | uiLabel: 'Mode' }}</label>
-						<input pInputText formControlName="mode" readonly [placeholder]="'placeholder.mode' | uiLabel: 'Mode'" />
-					</div>
-					<div class="form-section">
-						<label>{{ 'label.transitTimeHrs' | uiLabel: 'Transit Time (hrs)' }}</label>
-						<input pInputText type="number" formControlName="transitTime" [disabled]="true" [placeholder]="'placeholder.transitTimeHrs' | uiLabel: 'Transit Time (hrs)'" />
-					</div>
-				</div>
-				  <div class="mb-2">
-					  <p-button type="button" [label]="'buttons.add' | uiLabel: 'Add'" icon="pi pi-plus" class="p-button-primary" (onClick)="addLegFromInput()"></p-button>
-				  </div>
 				</ng-container>
 				<div *ngIf="newLegForm.touched && newLegForm.invalid" class="text-red-500 text-xs mb-2">
-					{{ 'errorMessages.fillAllRequiredFieldsToAddLeg' | uiLabel: 'Please fill all required fields to add a leg.' }}
+					{{ 'errorMessages.fillAllRequiredFieldsToAddLeg' | uiLabel: 'Please fill all required fields to add
+					a leg.' }}
 				</div>
 
 				<!-- Table of added legs -->
@@ -127,15 +163,10 @@
 									<span>{{ leg.get('transitTime')?.value }}</span>
 								</td>
 								<td *ngIf="!viewOnly">
-									<button
-										type="button"
-										pButton
-										icon="pi pi-trash"
+									<button type="button" pButton icon="pi pi-trash"
 										class="p-button-sm p-button-outlined p-button-danger p-button p-component p-button-icon-only"
 										[pTooltip]="'tooltips.deleteThisLeg' | uiLabel: 'Delete this Leg'"
-										tooltipPosition="top"
-										(click)="removeNetworkLeg(i)"
-									></button>
+										tooltipPosition="top" (click)="removeNetworkLeg(i)"></button>
 								</td>
 							</tr>
 						</ng-container>
@@ -143,16 +174,21 @@
 				</table>
 			</div>
 		</div>
+	</div>
+	<!-- Submit/Cancel/Reset Buttons -->
+	<div class="service-network-form-sticky-actions mt-8 flex justify-between items-center gap-4"
+		style="grid-column: 1 / -1;" *ngIf="!viewOnly">
+		<div class="flex gap-2">
+			<p-button type="button" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+				class="p-button-outlined" (onClick)="onCancel()"></p-button>
+			<p-button type="button" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh"
+				class="p-button-outlined" (onClick)="onReset()"></p-button>
 		</div>
-			<!-- Submit/Cancel/Reset Buttons -->
-			<div class="service-network-form-sticky-actions mt-8 flex justify-between items-center gap-4" style="grid-column: 1 / -1;" *ngIf="!viewOnly">
-				   <div class="flex gap-2">
-					   <p-button type="button" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times" class="p-button-outlined" (onClick)="onCancel()"></p-button>
-					   <p-button type="button" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh" class="p-button-outlined" (onClick)="onReset()"></p-button>
-				   </div>
-				<div>
-					<button pButton type="submit" [disabled]="isFormInvalid()" [label]="initialValue && initialValue.id ? ('buttons.update' | uiLabel: 'Update') : ('buttons.save' | uiLabel: 'Save')" icon="pi pi-save" class="p-button-primary"></button>
-				</div>
-			</div>
-	</form>
-	<p-confirmDialog></p-confirmDialog>
+		<div>
+			<button pButton type="submit" [disabled]="isFormInvalid()"
+				[label]="initialValue && initialValue.id ? ('buttons.update' | uiLabel: 'Update') : ('buttons.save' | uiLabel: 'Save')"
+				icon="pi pi-save" class="p-button-primary"></button>
+		</div>
+	</div>
+</form>
+<p-confirmDialog></p-confirmDialog>
