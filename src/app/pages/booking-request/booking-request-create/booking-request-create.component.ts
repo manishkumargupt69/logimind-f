@@ -218,7 +218,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     instructionName: "instructionNameOptions",
 
     // --- Step 6: Invoice Details ---
-    eWaybill: "eWaybillOptions"
+    // eWaybill: "eWaybillOptions"
   };
 
   formConfigs: any[] = [];
@@ -478,7 +478,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   bookingStatusOptions: any[] = [];
   riskCoverOptions: any[] = [];
   materialMasterOptions: any[] = [];
-  eWaybillOptions: any[] = [];
   servingBranchOptions: any[] = [];
   selectedBranch: string = '';
 
@@ -2598,11 +2597,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.hazardousOptions = [
       { label: 'Yes', value: true },
       { label: 'No', value: false }
-    ];
-
-    this.eWaybillOptions = [
-      { label: 'EWB123456', value: 'EWB123456' },
-      { label: 'EWB123457', value: 'EWB123457' }
     ];
 
     // Document Type Options (now loaded dynamically via API config)
