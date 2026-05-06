@@ -4162,8 +4162,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             '';
           pickupAndDeliveryJob.subServiceName =
             this.transportServiceNetwork.subServiceType?.name || '';
-          pickupAndDeliveryJob.to = structuredClone(pickupJob.from);
-          pickupAndDeliveryJob.from = this.consigneeCity;
+          pickupAndDeliveryJob.from = pickupAndDeliveryJob.from || structuredClone(pickupJob.from); 
+          pickupAndDeliveryJob.to = pickupAndDeliveryJob.to || this.consigneeCity;
           pickupAndDeliveryJob.jobLocation = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
           pickupAndDeliveryJob.transitTime = 0;
           pickupAndDeliveryJob.mandatory = true;
@@ -4172,8 +4172,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (!needPickup && this.consignorCity && !pickupAndDelivery) {
         pickupJob.jobName = 'Pickup';
         pickupJob.legBehavior = 'Pickup';
-        pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.from = this.consignorCity;
+        pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.transitTime = 0;
       }
       if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
