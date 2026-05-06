@@ -2352,7 +2352,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters: {
-        customerId: { equals: customerId }
+        customerId: { equals: customerId },
+        brStatus: { codeValue: 'Confirmed' },
+        gcId: { equals: null }
       },
     };
 
