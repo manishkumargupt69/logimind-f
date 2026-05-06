@@ -1164,6 +1164,15 @@ p-progressBar {
                 padding: 0.75rem $spacing-sm;
                 text-align: center;
                 border-right: 1px solid #e9ecef;
+                max-height: 60px;
+                overflow-y: auto;
+                scrollbar-width: none;
+                word-break: break-word;
+                white-space: normal;
+
+                &::-webkit-scrollbar {
+                  display: none;
+                }
 
                 &:last-child {
                   border-right: none;

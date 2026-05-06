@@ -1495,7 +1495,7 @@
                         <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
                           <span>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
-                          <span>{{ charge.get('chargeRate')?.value }}%</span>
+                          <span>{{ charge.get('chargeRate')?.value }}</span>
                           <span>{{ charge.get('chargeValue')?.value | currency:'INR' }}</span>
                         </div>
                       </div>
