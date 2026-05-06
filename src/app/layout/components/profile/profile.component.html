@@ -1,59 +1,61 @@
 <p-card class="profile-card">
-  <div class="profile-header text-center">
-    <h2 class="mt-1 text-primary font-semibold text-2xl">Personal Details</h2>
-    <p class="text-gray-600 layout-menuitem-text text-base md:text-lg">
-      Provide more details to strengthen your profile
-    </p>
-  </div>
-
   <div class="profile-shell">
     <section class="profile-summary" aria-label="Profile Summary">
-      <div class="profile-avatar relative">
-        <img
-          class="profile-pic"
-          [src]="imagePreview || '/images/default-image.png'"
-          (error)="onProfileImageError()"
-          alt="Profile Picture"
-        />
+      <div class="profile-summary-row profile-summary-row--top">
+        <div class="profile-avatar">
+          <img
+            class="profile-pic"
+            [src]="imagePreview || '/images/default-image.png'"
+            (error)="onProfileImageError()"
+            alt="Profile Picture"
+          />
 
-        <input
-          type="file"
-          id="profile-upload"
-          accept=".png,.jpg,.jpeg"
-          class="d-none"
-          (change)="docsInputChangeHandler($event)"
-        />
+          <input
+            type="file"
+            id="profile-upload"
+            accept=".png,.jpg,.jpeg"
+            class="d-none"
+            (change)="docsInputChangeHandler($event)"
+          />
 
-        <button
-          pButton
-          type="button"
-          class="profile-avatar-action p-button-rounded p-button-text"
-          icon="pi pi-camera"
-          (click)="imageInputClickHandler($event)"
-        ></button>
+          <button
+            pButton
+            type="button"
+            class="profile-avatar-action p-button-rounded p-button-text"
+            icon="pi pi-camera"
+            (click)="imageInputClickHandler($event)"
+          ></button>
+        </div>
+
+        <div class="profile-name-block">
+          <div class="profile-name-label">User Name</div>
+          <div class="profile-name-value">{{ profileForm.get('name')?.value }}</div>
+        </div>
       </div>
 
-      <div class="profile-meta">
-        <div class="profile-meta-row">
-          <span class="profile-meta-label">User Name</span>
-          <span class="profile-meta-value">{{ profileForm.get('name')?.value }}</span>
+      <div class="profile-summary-row profile-summary-row--bottom" role="list">
+        <div class="profile-meta-row" role="listitem">
+          <i class="pi pi-id-card profile-meta-icon" aria-hidden="true"></i>
+          <div class="profile-meta-text">
+            <span class="profile-meta-label">User Id</span>
+            <span class="profile-meta-value">{{ profileForm.get('userId')?.value }}</span>
+          </div>
         </div>
-        <div class="profile-meta-row">
-          <span class="profile-meta-label">User Id</span>
-          <span class="profile-meta-value">{{ profileForm.get('userId')?.value }}</span>
-        </div>
-        <div class="profile-meta-row">
-          <span class="profile-meta-label">Last Login Date Time</span>
-          <span class="profile-meta-value">{{
-            profileForm.get('lastLogin')?.value | date:'dd-MMM-yyyy hh:mm a'
-          }}</span>
+        <div class="profile-meta-row" role="listitem">
+          <i class="pi pi-clock profile-meta-icon" aria-hidden="true"></i>
+          <div class="profile-meta-text">
+            <span class="profile-meta-label">Last Login Date Time</span>
+            <span class="profile-meta-value">{{
+              profileForm.get('lastLogin')?.value | date:'dd-MMM-yyyy hh:mm a'
+            }}</span>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="profile-form-area" aria-label="Profile Details Form">
       <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="p-fluid profile-form">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="profile-form-grid grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label for="mobile" class="block mb-1">Mobile</label>
             <input pInputText id="mobile" formControlName="mobile" class="p-inputtext-lg w-full" />
@@ -65,20 +67,8 @@
         </div>
 
         <div class="profile-actions mt-5 flex flex-col md:flex-row gap-2 md:justify-end">
-          <button
-            pButton
-            type="submit"
-            label="Update"
-            [loading]="loading"
-            [disabled]="profileForm.invalid || loading"
-          ></button>
-          <button
-            pButton
-            type="button"
-            label="Cancel"
-            class="p-button-secondary"
-            routerLink="/dashboards"
-          ></button>
+          <button pButton type="submit" label="Update" [loading]="loading" [disabled]="profileForm.invalid || loading"></button>
+          <button pButton type="button" label="Cancel" class="p-button-secondary" routerLink="/dashboards"></button>
         </div>
 
         <div *ngIf="error" class="p-error mt-3">{{ error }}</div>
