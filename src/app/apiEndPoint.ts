@@ -229,14 +229,6 @@ export const CUSTOMER_ENDPOINTS = {
     GET_DETAIL: `customer/details-customer`
 };
 
-export const EQUIPMENT_ENDPOINTS = {
-    ADD: `equipment/add-equipment`,
-    GET_ALL: `equipment/search-equipment`,
-    UPDATE: `equipment/update-equipment`,
-    DELETE: `equipment/delete-equipment`,
-    GET_DETAIL: `equipment/details-equipment`
-};
-
 export const USER_ENDPOINTS = {
     ADD: `user/add-user`,
     GET_ALL: `user/search-user`,

@@ -1068,12 +1068,13 @@ export class MasterListComponent implements OnInit, OnChanges {
             const approxCharWidth = 8;
             const iconSpace = 48;
             const padding = 20;
+            const firstVisibleIndex = this.columnSettings.findIndex(s => s.visible);
 
             const minWidth = Math.max(
               headerTextLength * approxCharWidth + iconSpace + padding,
               120
             );
-            const showCheckboxes = this.rowSelection === 'multiple' && isFirstColumn;
+            const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
 
             let valueFormatter;
             if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
