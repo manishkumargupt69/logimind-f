@@ -19,10 +19,99 @@
 [showPagination]="true"
 [exportFn]="exportFn"
 (payloadChange)="onTablePayload($event)"
+[button1Show]="showResetPassword"
+[button1Label]="'Reset Password'"
+[button1Icon]="'pi pi-key'"
+[button1Tooltip]="'Reset User Password'"
+(button1Function)="openResetPasswordDialog($event)"
 [showAdd]="showAdd"
 [showEdit]="showEdit"
 [showDelete]="showDelete"
 [showView]="showView"
-[moduleName]="moduleName"
-[componentName]="componentName">
-</app-master-list>
+  [moduleName]="moduleName"
+  [componentName]="componentName">
+  </app-master-list>
+
+<p-dialog
+  [(visible)]="resetPasswordDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!resetPasswordSubmitting"
+  [dismissableMask]="!resetPasswordSubmitting"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '95vw' }"
+  (onHide)="onResetPasswordDialogHide()"
+>
+  <ng-template pTemplate="header">
+    <div class="tms-reset-password-header">
+      <i class="pi pi-key"></i>
+      <span>{{ 'newPassword.resetPassword' | uiLabel: 'Reset Password' }}</span>
+    </div>
+  </ng-template>
+
+  <form class="tms-reset-password-form" [formGroup]="resetPasswordForm" (ngSubmit)="submitResetPassword()">
+    <div class="tms-reset-password-target" *ngIf="resetPasswordTarget">
+      <div class="tms-reset-password-target-title">
+        {{ resetPasswordTarget?.name || resetPasswordTarget?.userName || resetPasswordTarget?.email || '-' }}
+      </div>
+      <div class="tms-reset-password-target-subtitle text-muted-color">
+        {{ resetPasswordTarget?.email || resetPasswordTarget?.mobile || resetPasswordTarget?.userId || '' }}
+      </div>
+    </div>
+
+    <div class="tms-reset-password-field">
+      <label class="tms-reset-password-label" for="newPassword">
+        {{ 'newPassword.newPassword' | uiLabel: 'Password' }}
+      </label>
+
+      <div class="tms-reset-password-input-wrapper">
+        <i class="pi pi-key tms-reset-password-icon"></i>
+        <input
+          pInputText
+          id="newPassword"
+          [type]="showResetPasswordValue ? 'text' : 'password'"
+          class="tms-reset-password-input"
+          formControlName="newPassword"
+          [placeholder]="'newPassword.createNewPassword' | uiLabel: 'Choose your new password!'"
+          [maxlength]="100"
+          autocomplete="new-password"
+        />
+        <button
+          type="button"
+          class="tms-reset-password-toggle"
+          tabindex="-1"
+          [disabled]="resetPasswordSubmitting"
+          (click)="showResetPasswordValue = !showResetPasswordValue"
+        >
+          <i [class]="showResetPasswordValue ? 'pi pi-eye' : 'pi pi-eye-slash'"></i>
+        </button>
+      </div>
+
+      <small class="p-error" *ngIf="resetPasswordForm.controls.newPassword.touched && resetPasswordForm.controls.newPassword.invalid">
+        {{ 'errorMessages.thisFieldRequired' | uiLabel: 'This field is required' }}
+      </small>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="tms-reset-password-footer">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+        (click)="onResetPasswordDialogHide()"
+        [disabled]="resetPasswordSubmitting"
+      ></button>
+      <button
+        pButton
+        type="button"
+        [label]="'newPassword.resetPassword' | uiLabel: 'Reset Password'"
+        icon="pi pi-check"
+        (click)="submitResetPassword()"
+        [disabled]="resetPasswordSubmitting"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

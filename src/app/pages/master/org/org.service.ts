@@ -6,7 +6,8 @@ import {
   COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS,
   DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, TRIP_ENDPOINTS, GET_TABLE_SETTINGS,
   CHANGE_LOG_CONFIG_ENDPOINTS,
-  TRIPSHEET_ENDPOINTS
+  TRIPSHEET_ENDPOINTS,
+  LOGIN_ENDPOINTS
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -56,6 +57,10 @@ export class OrgService {
     return this.http.post(
       `${environment.baseUrls.api}${USER_ENDPOINTS['GET_DETAIL']}/${id}`, payload
     );
+  }
+
+  adminResetUserPassword(payload: { id: string; newPassword: string; iv: string }): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${LOGIN_ENDPOINTS['ADMIN_CHANGE_PASSWORD']}`, payload);
   }
 
   // role api 
