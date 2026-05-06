@@ -79,11 +79,6 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       include: {
-        gcType: {
-          select: {
-            codeValue: true
-          }
-        },
         gcStatus: {
           select: {
             codeValue: true

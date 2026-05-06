@@ -5,6 +5,7 @@ export const LOGIN_ENDPOINTS = {
     OTP_VERIFY: `public/verify-otp`,
     NEW_PASSWORD: `public/forgot-password`,
     CHANGE_PASSWORD: 'user/change-password',
+    ADMIN_CHANGE_PASSWORD: 'user/admin-user-change-password',
     UPDATE_USER_PROFILE: 'user/update-user',
     GET_USER_PROFILE_DETAILS: 'user/details-user',
     PROFILE_PIC_GET: 'user/signed-url?path=',

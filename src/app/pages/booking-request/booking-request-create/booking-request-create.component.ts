@@ -182,7 +182,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
-    gcTypeId: "gcTypeOptions",
+    gcType: "gcTypeOptions",
     customerId: "customerOptions",
     customerContractId: "customerContractOptions",
     consignorId: "consignorOptions",
@@ -473,7 +473,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   ];
 
   // Dropdown options
-  gcTypeOptions: any[] = [];
+  gcTypeOptions: any[] = ['Commercial', 'HHG'].map(type => ({ label: type, value: type }));
   transportServiceTypeOptions: any[] = [];
   bookingStatusOptions: any[] = [];
   riskCoverOptions: any[] = [];
@@ -1370,7 +1370,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.riskCoverOptions);
         case 'brStatusId':
           return this.getLabelFromOptions(value, this.bookingStatusOptions);
-        case 'gcTypeId':
+        case 'gcType':
           return this.getLabelFromOptions(value, this.gcTypeOptions);
         case 'customerContractId':
           return this.getLabelFromOptions(value, this.customerContractOptions);
@@ -1686,7 +1686,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!mockBookingData) return;
 
         // Patch customer, consignor, consignee first
-        const { gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
+        const { gcType, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
         this.bookingJobs = bookingJobs || [];
         if (this.fromPage === 'CN' && mockBookingData?.brStatus) {
           delete mockBookingData?.brStatus;
@@ -1730,10 +1730,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.fetchJobLegs(true);
         }
 
-        if (gcTypeId) {
-          const gcTypeOpt = this.gcTypeOptions.find(opt => opt.value === gcTypeId);
+        if (gcType) {
+          const gcTypeOpt = this.gcTypeOptions.find(opt => opt.value === gcType);
           if (gcTypeOpt) {
-            this.bookingForm.patchValue({ gcTypeId: gcTypeOpt.value });
+            this.bookingForm.patchValue({ gcType: gcTypeOpt.value });
           }
         }
 
@@ -1824,7 +1824,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
           { key: 'transportSubService', options: this.transportSubServiceIdOptions },
           { key: 'BookingService', options: this.BookingServiceOptions },
-          { key: 'gcTypeId', options: this.gcTypeOptions },
+          { key: 'gcType', options: this.gcTypeOptions },
           { key: 'riskCoverId', options: this.loadUomOptions },
           { key: 'loadWeightUom', options: this.containsOptions },
           { key: 'brStatusId', options: this.bookingStatusOptions },
@@ -2247,7 +2247,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Basic Information - in exact sequence as specified
 
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
-        gcTypeId: ['',], // CN Type for CN page
+        gcType: ['',], // CN Type for CN page
         gcDate: [new Date(),],// for CN page
         customerPRRef: ['',], // Should be Unique for same customer
         brDateTime: [new Date(),], // Default System Date
@@ -2352,7 +2352,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters: {
-        customerId: { equals: customerId }
+        customerId: { equals: customerId },
+        brStatus: { codeValue: 'Confirmed' },
+        gcId: { equals: null }
       },
     };
 
@@ -2479,7 +2481,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         process: true,
         subProcess: true,
       },
-      filters: { process: { componentName: { equals: "Booking Request" } }, subProcess: { componentName: { equals: "BR Creation" } } }
+      filters: { process: { componentName: { equals: "Order Management" } }, subProcess: { componentName: { equals: "Booking Request" } } }
     };
     this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
@@ -2558,7 +2560,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
     // Customer options will be loaded from API
-    this.loadGcTypeOptions();
+    // this.loadGcTypeOptions();
     this.loadShipPointType();
     this.loadCustomerOptions();
     this.loadVehicleTypeOptions();
@@ -3420,7 +3422,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
+      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcType', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -3550,7 +3552,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       delete payload.customerPRRef;
       delete payload.brDateTime;
     } else {
-      delete payload.gcTypeId;
+      delete payload.gcType;
       delete payload.gcDate;
     }
 
@@ -4135,26 +4137,48 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   prepareAllServicesSelection(dontRebuild?: boolean): void {
     if (this.transportServiceNetwork?.id && this.transportServiceNetwork?.network?.length) {
-      this.transportServiceNetwork.network.forEach((job: any) => {
-        job.jobType = 'TRANSPORT';
-        job.jobName = 'Linehaul';
-        job.legBehavior = 'Linehaul';
-        job.serviceName = this.transportServiceNetwork.serviceType?.serviceName?.codeValue || '';
-        job.subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
-        job.mandatory = true;
-      });
+      const pickupAndDelivery = this.transportServiceNetwork?.pickupAndDelivery?true:false;
+      if(!pickupAndDelivery){
+        this.transportServiceNetwork.network.forEach((job: any) => {
+          job.jobType = 'TRANSPORT';
+          job.jobName = 'Linehaul';
+          job.legBehavior = 'Linehaul';
+          job.serviceName = this.transportServiceNetwork.serviceType?.serviceName?.codeValue || this.transportServiceNetwork.serviceType?.serviceName?.nameCode || '';
+          job.subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
+          job.mandatory = true;
+        });
+      }
+      let pickupAndDeliveryJob: any = structuredClone(this.transportServiceNetwork.network[0]);
       let pickupJob = structuredClone(this.transportServiceNetwork.network[0]);
       let deliveryJob = structuredClone(this.transportServiceNetwork.network[this.transportServiceNetwork.network.length - 1]);
       const needPickup = this.bookingForm.get('needPickup')?.value;
       const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
-      if (!needPickup && this.consignorCity) {
+
+      if(pickupAndDelivery){
+          pickupAndDeliveryJob.jobType = 'TRANSPORT';
+          pickupAndDeliveryJob.jobName = 'Pickup and Delivery';
+          pickupAndDeliveryJob.legBehavior = 'Pickup and Delivery';
+          pickupAndDeliveryJob.serviceName =
+            this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
+            this.transportServiceNetwork.serviceType?.serviceName?.nameCode ||
+            '';
+          pickupAndDeliveryJob.subServiceName =
+            this.transportServiceNetwork.subServiceType?.name || '';
+          pickupAndDeliveryJob.from = pickupAndDeliveryJob.from || structuredClone(pickupJob.from); 
+          pickupAndDeliveryJob.to = pickupAndDeliveryJob.to || this.consigneeCity;
+          pickupAndDeliveryJob.jobLocation = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+          pickupAndDeliveryJob.transitTime = 0;
+          pickupAndDeliveryJob.mandatory = true;
+      }
+
+      if (!needPickup && this.consignorCity && !pickupAndDelivery) {
         pickupJob.jobName = 'Pickup';
         pickupJob.legBehavior = 'Pickup';
-        pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.from = this.consignorCity;
+        pickupJob.to = structuredClone(pickupJob.from);
         pickupJob.transitTime = 0;
       }
-      if (!pickupByConsignee && this.consigneeCity) {
+      if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
         deliveryJob.jobName = 'Delivery';
         deliveryJob.legBehavior = 'Delivery';
         deliveryJob.from = structuredClone(deliveryJob.to);
@@ -4165,11 +4189,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         s.SubService.forEach((sub: any) => {
           if (this.selectedSubServiceId.includes(sub.id) && this.transportServiceNetwork.subServiceId === sub.id && s.id === this.selectedServiceId) {
             sub.legMaster = this.transportServiceNetwork.network || [];
-            if (!needPickup && this.consignorCity) {
+            if (!needPickup && this.consignorCity && !pickupAndDelivery) {
               sub.legMaster = [pickupJob, ...sub.legMaster];
             }
-            if (!pickupByConsignee && this.consigneeCity) {
+            if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
               sub.legMaster.push(deliveryJob);
+            }
+            if(pickupAndDelivery){
+              sub.legMaster = [pickupAndDeliveryJob];
             }
           }
         });
