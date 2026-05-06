@@ -140,6 +140,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   showRoleDialog = false;
   clientRolePayload: any = null;
   private roleDialogClosingByAction = false;
+  tabularCellViewDialogVisible = false;
+  tabularCellViewDialogHeaderKey = '';
+  tabularCellViewDialogHeaderFallback = '';
+  tabularCellViewDialogContent = '';
 
   private setupFullNameAutoFill() {
     // Only for employee master and if fullName field exists
@@ -4352,6 +4356,43 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     return value || '';
+  }
+
+  shouldShowTabularCellViewButton(column: any): boolean {
+    return column?.config?.cellViewButton === true;
+  }
+
+  getTabularCellViewButtonLabelKey(column: any): string {
+    return column?.config?.cellViewButtonLabelKey || 'label.view';
+  }
+
+  hasTabularCellValue(item: any, column: any): boolean {
+    const value = item?.[column?.name];
+    if (value === null || value === undefined) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  }
+
+  private stringifyTabularCellValue(value: unknown): string {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'string') return value;
+    try {
+      return JSON.stringify(value, null, 2);
+    } catch {
+      return String(value);
+    }
+  }
+
+  openTabularCellViewDialog(item: any, column: any): void {
+    const headerKey = column?.config?.cellViewHeaderKey || '';
+    const headerFallback = column?.label || column?.name || '';
+    const rawValue = item?.[column?.name];
+
+    this.tabularCellViewDialogHeaderKey = headerKey;
+    this.tabularCellViewDialogHeaderFallback = headerFallback;
+    this.tabularCellViewDialogContent = this.stringifyTabularCellValue(rawValue);
+    this.tabularCellViewDialogVisible = true;
   }
 
   getTabularSelectDisplayValue(item: any, column: any): string {

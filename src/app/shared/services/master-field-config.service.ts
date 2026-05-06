@@ -18034,6 +18034,7 @@ export class MasterFieldConfigService {
                       type: 'textarea',
                       config: {
                         editable: true,
+                        cellViewButton: true,
                       },
                       placeholder: 'Enter request sample JSON'
                     },
@@ -18044,6 +18045,7 @@ export class MasterFieldConfigService {
                       type: 'textarea',
                       config: {
                         editable: true,
+                        cellViewButton: true,
                       },
                       placeholder: 'Enter response sample JSON'
                     },
