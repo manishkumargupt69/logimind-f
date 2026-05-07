@@ -65,7 +65,7 @@ export class CnTrackingComponent {
           page: 1, limit: 25, filters: { cnNumber: this.gcNumber }, include: {
             fromBranch: true, toLocation: true, gc: {
               include: {
-                bookingBranch: true, servingBranch: true
+                bookingBranch: true, deliveryBranch: true
               }
             }
           }

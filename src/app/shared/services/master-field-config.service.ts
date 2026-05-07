@@ -6782,97 +6782,6 @@ export class MasterFieldConfigService {
               },
               transformType: 'number-with-commas'
             },
-            {
-              name: 'grRequired',
-              label: 'label.grRequired',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'rateOnFirstGr',
-              label: 'label.rateOnFirstGr',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'billingDateManual',
-              label: 'label.billingDateManual',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'blacklisted',
-              label: 'label.blacklisted',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'supplementaryBillWithoutMainBill',
-              label: 'label.supplementaryBillWithoutMainBill',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'isRateChartLocked',
-              label: 'label.isRateChartLocked',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
-            {
-              name: 'isCNSAddAllowed',
-              label: 'label.showCNSAddInBR',
-              colClass: 'col-span-1',
-              config: {
-                type: 'checkbox',
-                editable: true,
-                defaultValue: false,
-                validations: {
-                  required: false
-                }
-              }
-            },
             // New Tabular Field Configuration
             {
               name: 'contacts',
@@ -7535,6 +7444,141 @@ export class MasterFieldConfigService {
                   allowView: true,
                   maxRows: 20,
                   minRows: 0
+                }
+              }
+            },
+          ]
+        },
+        {
+          group: 'group.configurationParameters',
+          fields: [
+            {
+              name: 'grRequired',
+              label: 'label.grRequired',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'rateOnFirstGr',
+              label: 'label.rateOnFirstGr',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'billingDateManual',
+              label: 'label.billingDateManual',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'blacklisted',
+              label: 'label.blacklisted',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'supplementaryBillWithoutMainBill',
+              label: 'label.supplementaryBillWithoutMainBill',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'isRateChartLocked',
+              label: 'label.isRateChartLocked',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'isCNSAddAllowed',
+              label: 'label.showCNSAddInBR',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'orderBreakAllowed',
+              label: 'label.orderBreakAllowed',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'multiCNAllowed',
+              label: 'label.multiCNAllowed',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
+                }
+              }
+            },
+            {
+              name: 'CNBreakAllowed',
+              label: 'label.CNBreakAllowed',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false,
+                validations: {
+                  required: false
                 }
               }
             },
@@ -17990,6 +18034,7 @@ export class MasterFieldConfigService {
                       type: 'textarea',
                       config: {
                         editable: true,
+                        cellViewButton: true,
                       },
                       placeholder: 'Enter request sample JSON'
                     },
@@ -18000,6 +18045,7 @@ export class MasterFieldConfigService {
                       type: 'textarea',
                       config: {
                         editable: true,
+                        cellViewButton: true,
                       },
                       placeholder: 'Enter response sample JSON'
                     },

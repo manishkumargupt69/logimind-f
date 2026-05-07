@@ -28,6 +28,7 @@
         "crypto-js": "^4.2.0",
         "exceljs": "^4.4.0",
         "file-saver": "^2.0.5",
+        "firebase": "^12.12.1",
         "flag-icons": "^7.5.0",
         "jspdf": "^3.0.1",
         "jspdf-autotable": "^5.0.2",

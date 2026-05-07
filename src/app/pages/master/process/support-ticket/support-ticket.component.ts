@@ -90,7 +90,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   statusForm: FormGroup;
   updateStatusForm: FormGroup;
   selectedTicket: any = null;
-  endpoints = { 
+  endpoints = {
     user: 'user/search-user',
     quickCode: 'quick/search-generalCode'
   };
@@ -151,15 +151,21 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
-      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra,
+      ...(this.lastPayload.search
+        ? { search: { name: this.lastPayload.search } }
+        : {}),
+
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
       filters: {
-        // createdById: userId,
-        ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {}),
+        ...this.lastPayload.filters,
+        ...(this.activeStatusFilter
+          ? { statusId: this.activeStatusFilter }
+          : {}),
       },
+
+      ...extra,
+
       include: {
         attachments: true,
         application: { select: { applicationName: true } },
@@ -175,11 +181,14 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         department: { select: { nameCode: true } },
         problemType: { select: { name: true } },
         history: {
+          orderBy: {
+            changedAt: 'desc'
+          },
           include: {
             changedByUser: { select: { nameCode: true } }
           }
         }
-      },
+      }
     };
   }
 
@@ -270,39 +279,39 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
 
-parseChanges(changesJson: string): { label: string; from: string; to: string }[] {
-  try {
-    const parsed = JSON.parse(changesJson);
-    const labelMap: Record<string, string> = {
-      action:         'Action',
-      ticketNumber:   'Ticket No.',
-      statusId:       'Status',
-      assignedToId:   'Assigned To',
-      RCA:            'RCA',
-      solutionProvide:'Solution',
-      repeat:         'Repeat',
-    };
+  parseChanges(changesJson: string): { label: string; from: string; to: string }[] {
+    try {
+      const parsed = JSON.parse(changesJson);
+      const labelMap: Record<string, string> = {
+        action: 'Action',
+        ticketNumber: 'Ticket No.',
+        statusId: 'Status',
+        assignedToId: 'Assigned To',
+        RCA: 'RCA',
+        solutionProvide: 'Solution',
+        repeat: 'Repeat',
+      };
 
-    return Object.entries(parsed).map(([key, val]: [string, any]) => ({
-      label: labelMap[key] ?? key,
-      from:  val?.from  !== undefined ? String(val.from)  : '',
-      to:    val?.to    !== undefined ? String(val.to)    : String(val),
-    }));
-  } catch {
-    return [{ label: 'Change', from: '', to: changesJson }];
+      return Object.entries(parsed).map(([key, val]: [string, any]) => ({
+        label: labelMap[key] ?? key,
+        from: val?.from !== undefined ? String(val.from) : '',
+        to: val?.to !== undefined ? String(val.to) : String(val),
+      }));
+    } catch {
+      return [{ label: 'Change', from: '', to: changesJson }];
+    }
   }
-}
 
-getStatusSeverity(status: string): string {
-  const map: Record<string, string> = {
-    Draft:    'secondary',
-    Assigned: 'info',
-    Open:     'warning',
-    Resolved: 'success',
-    Closed:   'danger',
-  };
-  return map[status] ?? 'info';
-}
+  getStatusSeverity(status: string): string {
+    const map: Record<string, string> = {
+      Draft: 'secondary',
+      Assigned: 'info',
+      Open: 'warning',
+      Resolved: 'success',
+      Closed: 'danger',
+    };
+    return map[status] ?? 'info';
+  }
 
 
   confirmDelete(ids: string | string[]) {
