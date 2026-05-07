@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -10,12 +11,27 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-user',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [
+    CommonModule,
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    UiLabelPipe
+  ],
   templateUrl: './user.component.html',
   styleUrl: './user.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -30,6 +46,8 @@ export class UserComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService)
+  private fb = inject(FormBuilder);
+  uiLabel = inject(UiLabelPipe);
 
   rowData: any[] = [];
   moduleName = '';
@@ -41,6 +59,15 @@ export class UserComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showResetPassword = false;
+
+  resetPasswordDialogVisible = false;
+  resetPasswordSubmitting = false;
+  resetPasswordTarget: any | null = null;
+  showResetPasswordValue = false;
+  resetPasswordForm = this.fb.nonNullable.group({
+    newPassword: ['', [Validators.required]]
+  });
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -93,6 +120,7 @@ export class UserComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showResetPassword = permissions.includes('write') && this.commonFunctionService.isCurrentUserClientAdmin();
   }
 
   getData(payload: any) {
@@ -299,6 +327,72 @@ export class UserComponent implements OnDestroy {
     });
   }
 
+
+  openResetPasswordDialog(row: any) {
+    const rows = Array.isArray(row) ? row : row ? [row] : [];
+    if (rows.length !== 1) {
+      this.utilityService.showWarn(
+        this.uiLabel.transform('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
+      );
+      return;
+    }
+
+    this.resetPasswordTarget = rows[0];
+    this.resetPasswordForm.reset({ newPassword: '' });
+    this.resetPasswordForm.markAsPristine();
+    this.resetPasswordForm.markAsUntouched();
+    this.showResetPasswordValue = false;
+    this.resetPasswordDialogVisible = true;
+  }
+
+  onResetPasswordDialogHide() {
+    if (this.resetPasswordSubmitting) return;
+    this.resetPasswordDialogVisible = false;
+    this.resetPasswordTarget = null;
+    this.resetPasswordForm.reset({ newPassword: '' });
+    this.resetPasswordForm.markAsPristine();
+    this.resetPasswordForm.markAsUntouched();
+    this.showResetPasswordValue = false;
+  }
+
+  submitResetPassword() {
+    if (this.resetPasswordSubmitting) return;
+
+    if (!this.resetPasswordTarget?.id) {
+      this.utilityService.showWarn(
+        this.uiLabel.transform('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
+      );
+      return;
+    }
+
+    if (this.resetPasswordForm.invalid) {
+      this.resetPasswordForm.markAllAsTouched();
+      return;
+    }
+
+    const rawNewPassword = this.resetPasswordForm.controls.newPassword.value;
+    const ciphertext = this.commonFunctionService.getSecretKey(environment?.secretKey, rawNewPassword);
+    const payload = {
+      id: String(this.resetPasswordTarget.id),
+      newPassword: ciphertext.password,
+      iv: ciphertext.ivBase64
+    };
+
+    this.resetPasswordSubmitting = true;
+    this.orgService.adminResetUserPassword(payload).subscribe({
+      next: () => {
+        this.resetPasswordSubmitting = false;
+        this.utilityService.showSuccess(
+          this.uiLabel.transform('successMessages.passwordResetSuccess', 'Password reset successfully.')
+        );
+        this.onResetPasswordDialogHide();
+      },
+      error: (err) => {
+        this.resetPasswordSubmitting = false;
+        this.utilityService.showError(err?.error?.message || err?.message || 'Failed to reset password.');
+      }
+    });
+  }
 
 
 

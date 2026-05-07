@@ -90,7 +90,7 @@ ModuleRegistry.registerModules([]);
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT'
-      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB')  && button1Show"
+      ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -1068,12 +1068,13 @@ export class MasterListComponent implements OnInit, OnChanges {
             const approxCharWidth = 8;
             const iconSpace = 48;
             const padding = 20;
+            const firstVisibleIndex = this.columnSettings.findIndex(s => s.visible);
 
             const minWidth = Math.max(
               headerTextLength * approxCharWidth + iconSpace + padding,
               120
             );
-            const showCheckboxes = this.rowSelection === 'multiple' && isFirstColumn;
+            const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
 
             let valueFormatter;
             if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {

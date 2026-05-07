@@ -5,6 +5,7 @@ export const LOGIN_ENDPOINTS = {
     OTP_VERIFY: `public/verify-otp`,
     NEW_PASSWORD: `public/forgot-password`,
     CHANGE_PASSWORD: 'user/change-password',
+    ADMIN_CHANGE_PASSWORD: 'user/admin-user-change-password',
     UPDATE_USER_PROFILE: 'user/update-user',
     GET_USER_PROFILE_DETAILS: 'user/details-user',
     PROFILE_PIC_GET: 'user/signed-url?path=',
@@ -228,14 +229,6 @@ export const CUSTOMER_ENDPOINTS = {
     GET_DETAIL: `customer/details-customer`
 };
 
-export const EQUIPMENT_ENDPOINTS = {
-    ADD: `equipment/add-equipment`,
-    GET_ALL: `equipment/search-equipment`,
-    UPDATE: `equipment/update-equipment`,
-    DELETE: `equipment/delete-equipment`,
-    GET_DETAIL: `equipment/details-equipment`
-};
-
 export const USER_ENDPOINTS = {
     ADD: `user/add-user`,
     GET_ALL: `user/search-user`,
@@ -347,6 +340,13 @@ export const NOTIFICATION_ENDPOINTS = {
     DELETE: `notification/delete-notification`,
     GET_DETAIL: `notification/details-notification`,
     RETRY: `notification/retry`,
+};
+
+// Web push (FCM) token registration.
+// Update these paths to match your Node.js backend endpoints.
+export const PUSH_NOTIFICATION_ENDPOINTS = {
+    REGISTER_WEB_TOKEN: `user/update-user`,
+    UNREGISTER_WEB_TOKEN: `user/unregister-web-token`,
 };
 
 export const LANGUAGE_ENDPOINTS = {
