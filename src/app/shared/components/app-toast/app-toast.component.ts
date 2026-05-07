@@ -1,35 +1,41 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, Input, inject } from '@angular/core';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { ToastMessageOptions } from 'primeng/api';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
 
 @Component({
     selector: 'app-toast',
     standalone: true,
     imports: [CommonModule, ToastModule, ButtonModule, UiLabelPipe],
     template: `
-        <p-toast position="top-right" [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}">
+        <p-toast [key]="key" position="bottom-right" [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}">
             <ng-template let-message pTemplate="message">
                 <div class="tms-toast">
-                    <div class="tms-toast__media" *ngIf="message?.data?.image">
-                        <img class="tms-toast__img" [src]="message.data.image" alt="" />
-                    </div>
+                    @if (message?.data?.image) {
+                        <div class="tms-toast__media" (click)="onImageClick(message)">
+                            <img class="tms-toast__img" [src]="message.data.image" alt="" />
+                        </div>
+                    }
                     <div class="tms-toast__content">
                         <div class="tms-toast__summary">{{ message.summary }}</div>
-                        <div class="tms-toast__detail" *ngIf="message.detail">{{ message.detail }}</div>
-                        <div class="tms-toast__actions" *ngIf="message?.data?.url">
-                            <button
-                                type="button"
-                                pButton
-                                size="small"
-                                severity="secondary"
-                                (click)="onToastView(message)">
-                                {{ 'common.view' | uiLabel: 'View' }}
-                            </button>
-                        </div>
+                        @if (message.detail) {
+                            <div class="tms-toast__detail">{{ message.detail }}</div>
+                        }
+                        @if (message?.data?.url) {
+                            <div class="tms-toast__actions">
+                                <button
+                                    type="button"
+                                    pButton
+                                    size="small"
+                                    severity="secondary"
+                                    (click)="onViewClick(message)">
+                                    {{ 'common.view' | uiLabel: 'View' }}
+                                </button>
+                            </div>
+                        }
                     </div>
                 </div>
             </ng-template>
@@ -41,17 +47,18 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
                 display: flex;
                 align-items: flex-start;
                 gap: 0.75rem;
-                max-width: 24rem;
+                width: 100%;
             }
 
             .tms-toast__media {
                 flex: 0 0 auto;
+                cursor: pointer;
             }
 
             .tms-toast__img {
                 width: 2.5rem;
                 height: 2.5rem;
-                border-radius: 0.5rem;
+                border-radius: 0.375rem;
                 object-fit: cover;
             }
 
@@ -62,37 +69,53 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
             .tms-toast__summary {
                 font-weight: 600;
-                line-height: 1.2;
+                line-height: 1.3;
                 word-break: break-word;
             }
 
             .tms-toast__detail {
-                margin-top: 0.25rem;
-                line-height: 1.25;
+                margin-top: 0.2rem;
+                line-height: 1.3;
                 word-break: break-word;
             }
 
             .tms-toast__actions {
-                margin-top: 0.5rem;
+                margin-top: 0.4rem;
+            }
+
+            :host ::ng-deep .p-toast-message-content {
+                align-items: flex-start !important;
+                gap: 0 !important;
+            }
+
+            :host ::ng-deep .p-toast-message-content > .p-toast-message-text {
+                flex: 1;
+                min-width: 0;
+            }
+
+            :host ::ng-deep .p-toast-message-close {
+                align-self: flex-start !important;
+                margin-top: 0 !important;
             }
         `
     ]
 })
 export class AppToastComponent {
-    private router = inject(Router);
+    @Input() key: string = 'fcm';
 
-    onToastView(message: ToastMessageOptions): void {
+    private fcmService = inject(FcmMessagingService);
+
+    onViewClick(message: ToastMessageOptions): void {
         const url = (message as any)?.data?.url as string | undefined;
-        const trimmed = (url || '').trim();
-        if (!trimmed) {
-            return;
+        if (url) {
+            this.fcmService.navigateTo(url);
         }
+    }
 
-        if (/^https?:\/\//i.test(trimmed)) {
-            window.open(trimmed, '_blank', 'noopener');
-            return;
+    onImageClick(message: ToastMessageOptions): void {
+        const image = (message as any)?.data?.image as string | undefined;
+        if (image) {
+            this.fcmService.openImage(image);
         }
-
-        void this.router.navigateByUrl(trimmed);
     }
 }

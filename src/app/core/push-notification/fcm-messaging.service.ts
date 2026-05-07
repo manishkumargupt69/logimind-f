@@ -32,17 +32,18 @@ export class FcmMessagingService {
 
   private firebaseApp: FirebaseApp | null = null;
   private messaging: Messaging | null = null;
-  private swRegistration: ServiceWorkerRegistration | null = null;
   private initPromise: Promise<void> | null = null;
   private unsubscribeOnMessage: Unsubscribe | null = null;
-  private swMessageListenerAdded = false;
 
   async enableForLoggedInUser(): Promise<void> {
     if (!this.sessionFacade.isAuthenticated()) {
       return;
     }
 
-    this.initPromise ??= this.initInternal();
+    this.initPromise ??= this.initInternal().catch((err) => {
+      console.warn('FCM init failed, will retry on next login.', err);
+      this.initPromise = null;
+    });
     return this.initPromise;
   }
 
@@ -52,48 +53,25 @@ export class FcmMessagingService {
       return;
     }
 
-    const supported = await isSupported().catch(() => false);
-    if (!supported) {
-      console.warn('FCM messaging is not supported in this browser.');
+    try {
+      this.firebaseApp ??= initializeApp(config.firebaseConfig);
+      this.messaging ??= getMessaging(this.firebaseApp);
+    } catch (err) {
+      console.warn('FCM messaging is not supported in this browser.', err);
       return;
     }
 
-    const permissionRequested = config.requestPermissionOnLogin ?? true;
-    if (permissionRequested) {
-      await this.ensureNotificationPermission();
-    }
-
-    this.firebaseApp ??= initializeApp(config.firebaseConfig);
-    this.swRegistration ??= await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-    this.messaging ??= getMessaging(this.firebaseApp);
-
-    await this.ensureToken(config.vapidKey);
     this.listenForegroundMessages();
-    this.listenServiceWorkerMessages();
-  }
-
-  private async ensureNotificationPermission(): Promise<void> {
-    if (Notification.permission === 'granted' || Notification.permission === 'denied') {
-      return;
-    }
-
-    const askedKey = 'fcm.permissionAsked';
-    if (localStorage.getItem(askedKey) === '1') {
-      return;
-    }
-
-    localStorage.setItem(askedKey, '1');
-    await Notification.requestPermission().catch(() => undefined);
+    void this.ensureToken(config.vapidKey);
   }
 
   private async ensureToken(vapidKey: string): Promise<void> {
-    if (!this.messaging || !this.swRegistration) {
+    if (!this.messaging) {
       return;
     }
 
     const token = await getToken(this.messaging, {
       vapidKey,
-      serviceWorkerRegistration: this.swRegistration,
     }).catch((err) => {
       console.warn('FCM token get failed.', err);
       return null;
@@ -114,8 +92,9 @@ export class FcmMessagingService {
   }
 
   private async registerTokenWithBackend(token: string): Promise<void> {
-    const path = PUSH_NOTIFICATION_ENDPOINTS?.REGISTER_WEB_TOKEN + "/" + this.commonFunctionService.getCurrentUserId();
-    if (!path) {
+    const userId = this.commonFunctionService.getCurrentUserId();
+    const path = PUSH_NOTIFICATION_ENDPOINTS?.REGISTER_WEB_TOKEN + '/' + userId;
+    if (!path || !userId) {
       return;
     }
 
@@ -137,24 +116,31 @@ export class FcmMessagingService {
     });
   }
 
-  private listenServiceWorkerMessages(): void {
-    if (this.swMessageListenerAdded || !('serviceWorker' in navigator)) {
+  private showToastFromPayload(payload: FcmForegroundPayload): void {
+    const title = (payload?.notification?.title || payload?.data?.title || '').trim();
+    const body = (payload?.notification?.body || payload?.data?.body || '').trim();
+    const image = (payload?.data?.image || payload?.notification?.image || '').trim() || null;
+    const url = (payload?.data?.url || '').trim() || null;
+    const severity = this.normalizeSeverity(payload?.data?.severity);
+
+    if (!title && !body) {
       return;
     }
 
-    this.swMessageListenerAdded = true;
-    navigator.serviceWorker.addEventListener('message', (event: MessageEvent) => {
-      const data = event?.data as { type?: string; url?: string } | undefined;
-      if (data?.type !== 'fcm:navigate' || !data.url) {
-        return;
-      }
-
-      const url = data.url;
-      this.zone.run(() => this.navigateToUrl(url));
+    this.messageService.add({
+      key: 'fcm',
+      severity,
+      summary: title || body,
+      detail: title ? body : '',
+      life: 8000,
+      data: {
+        image,
+        url,
+      },
     });
   }
 
-  private navigateToUrl(url: string): void {
+  navigateTo(url: string): void {
     const trimmed = (url || '').trim();
     if (!trimmed) {
       return;
@@ -168,27 +154,13 @@ export class FcmMessagingService {
     void this.router.navigateByUrl(trimmed);
   }
 
-  private showToastFromPayload(payload: FcmForegroundPayload): void {
-    const title = (payload?.notification?.title || payload?.data?.title || '').trim();
-    const body = (payload?.notification?.body || payload?.data?.body || '').trim();
-    const image = payload?.data?.image || payload?.notification?.image;
-    const url = payload?.data?.url;
-    const severity = this.normalizeSeverity(payload?.data?.severity);
-
-    if (!title && !body) {
+  openImage(imageUrl: string): void {
+    const trimmed = (imageUrl || '').trim();
+    if (!trimmed) {
       return;
     }
 
-    this.messageService.add({
-      severity,
-      summary: title || body,
-      detail: title ? body : '',
-      life: 8000,
-      data: {
-        image,
-        url,
-      },
-    });
+    window.open(trimmed, '_blank', 'noopener');
   }
 
   private normalizeSeverity(value?: string): FcmToastSeverity {

@@ -6,6 +6,9 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { FORMULA_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, UOM_ENDPOINTS } from '@/apiEndPoint';
 import { FormulaMasterRecord, FormulaToken, Id } from './formula-master.models';
 
+export type FormulaMasterCreateInput = Omit<FormulaMasterRecord, 'id' | 'createdAt' | 'updatedAt'>;
+export type FormulaMasterUpdatePatch = Partial<Omit<FormulaMasterRecord, 'id' | 'createdAt'>>;
+
 @Injectable({ providedIn: 'root' })
 export class FormulaMasterService {
   private readonly http = inject(HttpClient);
@@ -30,18 +33,23 @@ export class FormulaMasterService {
 
   getById(id: Id): Observable<FormulaMasterRecord | null> {
     const endpoint = `${environment.baseUrls.api}${FORMULA_MASTER_ENDPOINTS.GET_DETAIL}/${id}`;
-    return this.http.get(endpoint).pipe(map((res: any) => (res?.data?.data as FormulaMasterRecord) ?? null));
+    return this.http.post(endpoint, {}).pipe(map((res: any) => (res?.data?.data as FormulaMasterRecord) ?? null));
   }
 
-  create(input: Omit<FormulaMasterRecord, 'id' | 'createdAt' | 'updatedAt'>): Observable<any> {
+  /**
+   * Backend supports bulk-add for Formula Master.
+   * Always posts an array payload (single add is wrapped into a 1-item array).
+   */
+  create(input: FormulaMasterCreateInput | FormulaMasterCreateInput[]): Observable<any> {
     const endpoint = `${environment.baseUrls.api}${FORMULA_MASTER_ENDPOINTS.ADD}`;
-    return this.http.post(endpoint, {
-      ...input,
-      formulaText: this.toFormulaText(input.tokens as FormulaToken[])
-    });
+    const rows = (Array.isArray(input) ? input : [input]).map((row) => ({
+      ...row,
+      formulaText: this.toFormulaText((row.tokens ?? []) as FormulaToken[])
+    }));
+    return this.http.post(endpoint, rows);
   }
 
-  update(id: Id, patch: Partial<Omit<FormulaMasterRecord, 'id' | 'createdAt'>>): Observable<any> {
+  update(id: Id, patch: FormulaMasterUpdatePatch): Observable<any> {
     const endpoint = `${environment.baseUrls.api}${FORMULA_MASTER_ENDPOINTS.UPDATE}/${id}`;
     const tokens = (patch as any)?.tokens as FormulaToken[] | undefined;
     return this.http.put(endpoint, {

@@ -2444,7 +2444,7 @@ export class MasterFieldConfigService {
                   sortBy: 'componentName',
                   sortOrder: 'asc',
                   filters: {
-                  componentType: 'Sub-Module'
+                    componentType: 'Sub-Module'
                   }
                 }
               },
@@ -3080,7 +3080,7 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true
-                  },
+                },
                 errorMessages: {
                   required: 'Name is required'
                 }
@@ -4509,7 +4509,9 @@ export class MasterFieldConfigService {
                 endpoint: 'vendor/search-vendor',
                 payload: {
                   sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortOrder: 'asc',
+                  include: { status: { select: { codeValue: true } } },
+                  filters: { 'status': { 'codeValue': 'Approved' } }
                 },
                 optionLabel: 'nameCode',
                 optionValue: 'id'         // Or 'vendorId' if that matches better
@@ -9367,12 +9369,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  min: 0,
                   max: 365
                 },
                 errorMessages: {
                   required: 'Please enter number of days',
-                  min: 'Minimum 0 days',
                   max: 'Maximum 365 days'
                 }
               },
@@ -9580,7 +9580,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                payload: {
+                  sortBy: 'nameCode', sortOrder: 'asc',
+                  include: { status: { select: { codeValue: true } } },
+                  filters: { 'status': { 'codeValue': 'Approved' } }
+                },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
               },
@@ -11636,11 +11640,17 @@ export class MasterFieldConfigService {
                       include: {
                         vendorTypes: {
                           include: { type: { select: { codeValue: true } } }
+                        },
+                        status: {
+                          select: { codeValue: true }
                         }
                       },
                       filters: {
                         vendorTypes: {
                           some: { type: { codeValue: 'Dedicated' } }
+                        },
+                        status: {
+                          codeValue: 'Approved'
                         }
                       }
                     }
@@ -11655,11 +11665,17 @@ export class MasterFieldConfigService {
                       include: {
                         vendorTypes: {
                           include: { type: { select: { codeValue: true } } }
+                        },
+                        status: {
+                          select: { codeValue: true }
                         }
                       },
                       filters: {
                         vendorTypes: {
                           some: { type: { codeValue: 'Market Vehicle' } }
+                        },
+                        status: {
+                          codeValue: 'Approved'
                         }
                       }
                     }
@@ -11735,7 +11751,7 @@ export class MasterFieldConfigService {
               placeholder: 'Select Vehicle Type'
             },
             {
-              name: 'baseLocationId',
+              name: 'controllingLocationId',
               label: 'label.baseLocation',
               colClass: 'col-span-3',
               config: {
@@ -11806,9 +11822,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                validations: { pattern: '^[A-Za-z\\s]+$' },
-                errorMessages: { pattern: 'Name can only contain letters and spaces' }
-              },
+               },
               placeholder: 'e.g. John Doe',
               transformType: 'firstLetterUpper'
             },
@@ -11824,12 +11838,10 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   min: 0,
-                  max: 10000
                 },
                 errorMessages: {
                   required: 'Capacity is required',
                   min: 'Capacity cannot be negative',
-                  max: 'Capacity seems too high'
                 }
               },
               placeholder: 'e.g. 10'
@@ -11845,12 +11857,10 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   min: 0,
-                  max: 10000
                 },
                 errorMessages: {
                   required: 'Tare weight is required',
                   min: 'Tare weight cannot be negative',
-                  max: 'Tare weight seems too high'
                 }
               }
             },
@@ -11865,12 +11875,10 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   min: 0,
-                  max: 10000
                 },
                 errorMessages: {
                   required: 'Goods weight allowed is required',
                   min: 'Goods weight allowed cannot be negative',
-                  max: 'Goods weight allowed seems too high'
                 }
               }
             },
@@ -11881,16 +11889,14 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. 20',
               config: {
                 type: 'number',
-                editable: true,
+                editable: false,
                 validations: {
                   min: 0,
-                  max: 10000,
                   required: true
                 },
                 errorMessages: {
                   required: 'Gross weight allowed is required',
                   min: 'Gross weight allowed cannot be negative',
-                  max: 'Gross weight allowed seems too high'
                 }
               }
             },
@@ -11904,11 +11910,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   min: 0,
-                  max: 10000
                 },
                 errorMessages: {
                   min: 'Dimensions cannot be negative',
-                  max: 'Dimensions seems too high'
                 }
               }
             },
@@ -11920,12 +11924,10 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number', editable: true,
                 validations: {
-                  min: 0,
-                  max: 500
+                  min: 0
                 },
                 errorMessages: {
-                  min: 'Total tyres cannot be negative',
-                  max: 'Total tyres seems too high'
+                  min: 'Total tyres cannot be negative'
                 }
               }
             },
@@ -12096,7 +12098,11 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'vendor/search-vendor',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: {
+                          sortBy: 'nameCode', sortOrder: 'asc',
+                          include: { status: { select: { codeValue: true } } },
+                          filters: { 'status': { 'codeValue': 'Approved' } }
+                        },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       },
@@ -12132,7 +12138,11 @@ export class MasterFieldConfigService {
                       options: {
                         type: 'dynamic',
                         endpoint: 'vendor/search-vendor',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        payload: {
+                          sortBy: 'nameCode', sortOrder: 'asc',
+                          include: { status: { select: { codeValue: true } } },
+                          filters: { 'status': { 'codeValue': 'Approved' } }
+                        },
                         optionLabel: 'nameCode',
                         optionValue: 'id'
                       },
@@ -13266,7 +13276,11 @@ export class MasterFieldConfigService {
                         endpoint: 'vendor/search-vendor',
                         optionLabel: 'nameCode',
                         optionValue: 'id',
-                        payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: {} }
+                        payload: {
+                          sortBy: 'nameCode', sortOrder: 'asc',
+                          include: { status: { select: { codeValue: true } } },
+                          filters: { 'status': { 'codeValue': 'Approved' } }
+                        }
                       },
                     },
                     {
@@ -14603,7 +14617,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                payload: {
+                  sortBy: 'nameCode', sortOrder: 'asc',
+                  include: { status: { select: { codeValue: true } } },
+                  filters: { 'status': { 'codeValue': 'Approved' } }
+                },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
               },
@@ -16210,7 +16228,9 @@ export class MasterFieldConfigService {
                   endpoint: 'vendor/search-vendor',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    include: { status: { select: { codeValue: true } } },
+                    filters: { 'status': { 'codeValue': 'Approved' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -16800,7 +16820,8 @@ export class MasterFieldConfigService {
                 optionLabel: 'nameCode',
                 optionValue: 'id',
                 payload: {
-                  include: { vendorTypes: { include: { type: { select: { codeValue: true } } } } },
+                  include: { vendorTypes: { include: { type: { select: { codeValue: true } } } }, status: { select: { codeValue: true } } },
+                  filters: { 'status': { 'codeValue': 'Approved' } },
                   sortBy: 'nameCode',
                   sortOrder: 'asc',
                 }
@@ -16879,7 +16900,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'vendor/search-vendor',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                payload: {
+                  sortBy: 'nameCode', sortOrder: 'asc',
+                  include: { status: { select: { codeValue: true } } },
+                  filters: { 'status': { 'codeValue': 'Approved' } }
+                },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
               },
@@ -18675,7 +18700,9 @@ export class MasterFieldConfigService {
                 endpoint: 'vendor/search-vendor',
                 payload: {
                   sortBy: 'nameCode',
-                  sortOrder: 'asc'
+                  sortOrder: 'asc',
+                  include: { status: { select: { codeValue: true } } },
+                  filters: { 'status': { 'codeValue': 'Approved' } }
                 },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
@@ -18772,6 +18799,315 @@ export class MasterFieldConfigService {
           ]
         }
       ]
+    }
+    if (master === 'trailer') {
+      return [
+        {
+          group: 'group.basicInformation',
+          fields: [
+            {
+              name: 'trailerNumber',
+              label: 'label.trailerNumber',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Trailer number is required' }
+              },
+              transformType: 'allUppercase',
+              placeholder: 'e.g. DL01TR1234',
+              specialCase: 'alpha-numeric'
+            },
+            {
+              name: 'trailerStatusId',
+              label: 'label.trailerStatus',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Trailer status is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'TrailerStatus' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Trailer Status'
+            },
+            {
+              name: 'ownershipType',
+              label: 'label.ownershipType',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Ownership Type is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'OwnershipType' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+              placeholder: 'Select Ownership Type'
+            },
+            {
+              name: 'ownerName',
+              label: 'label.ownerName',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Owner name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'e.g. John Doe'
+            },
+            {
+              name: 'controllingLocationId',
+              label: 'label.controllingLocation',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: false },
+                errorMessages: {}
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'shipPoint/search-shipPoint',
+                payload: {
+                  page: 1,
+                  limit: 50,
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Controlling Location'
+            },
+            {
+              name: 'companyId',
+              label: 'label.company',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Company selection is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'company/search-company',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Company'
+            },
+            {
+              name: 'attachedVehicleId',
+              label: 'label.attachedVehicle',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: false },
+                errorMessages: {}
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicle/search-vehicle',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Attached Vehicle'
+            },
+            {
+              name: 'segmentId',
+              label: 'label.segment',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: false },
+                errorMessages: {}
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'VehicleSegment' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Segment'
+            },
+            {
+              name: 'chassisNumber',
+              label: 'label.chassisNumber',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: false },
+                errorMessages: {}
+              },
+              placeholder: 'Enter Chassis Number',
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric'
+            },
+            {
+              name: 'purchaseDate',
+              label: 'label.purchaseDate',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true
+              },
+              placeholder: 'Select Purchase Date'
+            },
+            {
+              name: 'totalTyres',
+              label: 'label.totalTyres',
+              colClass: 'col-span-3',
+              placeholder: 'e.g. 8',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  min: 0,
+                  max: 500
+                },
+                errorMessages: {
+                  min: 'Total tyres cannot be negative',
+                  max: 'Total tyres seems too high'
+                }
+              }
+            },
+            {
+              name: 'modelNumber',
+              label: 'label.modelNo',
+              colClass: 'col-span-3',
+              config: { type: 'text', editable: true },
+              placeholder: 'e.g. Trailer-X200',
+              transformType: 'firstLetterUpper'
+            },
+            {
+              name: 'yearOfManufacturing',
+              label: 'label.yearOfManufacturing',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: { pattern: '^(19|20)\\d{2}$' },
+                errorMessages: { pattern: 'Year must be valid (e.g. 2022)' }
+              },
+              placeholder: 'e.g. 2022',
+              specialCase: 'numbers-only'
+            },
+            {
+              name: 'accountLedgerId',
+              label: 'label.accountLedger',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: false },
+                errorMessages: {}
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'accountMaster/search-account-master',
+                payload: { sortBy: 'accountLedgerName', sortOrder: 'asc' },
+                optionLabel: 'accountLedgerName',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Account Ledger'
+            },
+            {
+              name: 'hypothecated',
+              label: 'label.hypothecated',
+              colClass: 'col-span-1',
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: false
+              }
+            },
+            // ─── Horse History Tabular ───────────────────────
+            {
+              name: 'horseHistory',
+              label: 'label.horseHistory',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'vehicleId',
+                      label: 'label.vehicle',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Vehicle is required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'vehicle/search-vehicle',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Vehicle'
+                    },
+                    {
+                      name: 'attachedDate',
+                      label: 'label.attachedDate',
+                      type: 'date',
+                      validations: { required: true },
+                      errorMessages: { required: 'Attached date is required' },
+                      placeholder: 'Select Attached Date'
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            }
+          ]
+        }
+      ];
     }
     // Add more master configs as needed
     return [];

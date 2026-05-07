@@ -65,7 +65,6 @@ export class StockTransferFormComponent implements OnInit {
     }
     endpoints = {
         po: 'po/search-po',
-        vendor: 'vendor/search-vendor',
         quickCode: 'quick/search-generalCode',
         branch: 'location/search-location',
         itemGroup: 'itemGroup/search-itemGroup',

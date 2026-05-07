@@ -95,7 +95,7 @@ export class MasterFormComponent implements OnInit {
           'language', 'financialYear','activityMaster', 'processLevel','roleBasedDataSecurity','oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule','api','problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
       );
 
@@ -460,6 +460,7 @@ export class MasterFormComponent implements OnInit {
       'prefix': '/master/network/prefix',
       'vehicle-type': '/master/party/vehicle-type',
       'vehicle': '/master/party/vehicle',
+      'trailer': '/master/party/trailer',
       'driver': '/master/party/driver',
       'instruction': '/master/org/instruction',
       'itemGroup': '/master/org/item-group',
