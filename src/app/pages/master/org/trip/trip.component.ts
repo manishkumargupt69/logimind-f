@@ -277,6 +277,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'nameCode', sortOrder: 'asc',
       include: {
+        status: { select: { codeValue: true } },
         vendorBranches: { select: { branchId: true } },
         vendorTeams: {
           "select": {
@@ -292,6 +293,7 @@ export class TripComponent implements OnInit, OnDestroy {
       filters: {
         vendorBranches: { some: { branchId: { equals: selectedBranchId } } },
         vendorTypes: { some: { type: { codeValue: 'Dedicated' } } },
+        status: { codeValue: 'Approved' },
       },
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
@@ -2044,10 +2046,11 @@ export class TripComponent implements OnInit, OnDestroy {
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc',
-      include: { vendorBranches: { select: { branchId: true } } },
+      include: { status: { select: { codeValue: true } }, vendorBranches: { select: { branchId: true } } },
       filters: {
         vendorBranches: { some: { branchId: { equals: selectedBranchId } } },
         vendorTypes: { some: { type: { codeValue: 'Market Vehicle' } } },
+        status: { codeValue: 'Approved' },
       },
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe(

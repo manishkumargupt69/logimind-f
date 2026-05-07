@@ -166,11 +166,11 @@ export const QUICK_CODE_ENDPOINTS = {
 };
 
 export const FORMULA_MASTER_ENDPOINTS = {
-    GET_ALL: 'formulaMaster/search-formula',
-    ADD: 'formulaMaster/add-formula',
-    UPDATE: 'formulaMaster/update-formula',
-    DELETE: 'formulaMaster/delete-formula',
-    GET_DETAIL: 'formulaMaster/details-formula'
+    GET_ALL: 'rateFormula/search-rateFormula',
+    ADD: 'rateFormula/add-rateFormula',
+    UPDATE: 'rateFormula/update-rateFormula',
+    DELETE: 'rateFormula/delete-rateFormula',
+    GET_DETAIL: 'rateFormula/details-rateFormula'
 };
 
 export const ROLE_BASED_DATA_SECURITY_ENDPOINTS = {
@@ -243,6 +243,14 @@ export const VENDOR_ENDPOINTS = {
     UPDATE: `vendor/update-vendor`,
     DELETE: `vendor/delete-vendor`,
     GET_DETAIL: `vendor/details-vendor`
+};
+
+export const TRAILER_ENDPOINTS = {
+    ADD: `trailer/add-trailer`,
+    GET_ALL: `trailer/search-trailer`,
+    UPDATE: `trailer/update-trailer`,
+    DELETE: `trailer/delete-trailer`,
+    GET_DETAIL: `trailer/details-trailer`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {

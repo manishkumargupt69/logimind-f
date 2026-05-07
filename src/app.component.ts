@@ -15,10 +15,10 @@ import { AppToastComponent } from './app/shared/components/app-toast/app-toast.c
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [CommonModule, RouterModule, LoaderComponent, AppToastComponent, ToastModule],
+    imports: [CommonModule, RouterModule, LoaderComponent, ToastModule, AppToastComponent],
     template: `
         <p-toast position="top-right" [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}" />
-        <app-toast></app-toast>
+        <app-toast key="fcm" />
         <app-loader></app-loader>
         <router-outlet></router-outlet>
     `
