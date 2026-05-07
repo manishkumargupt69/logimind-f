@@ -29,7 +29,7 @@ import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
-import {primeNgModules} from '@/importPrimeNg';
+import { primeNgModules } from '@/importPrimeNg';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
@@ -304,7 +304,9 @@ export class GsrnFormComponent implements OnInit {
   loadVendorOptions() {
     this.partyService.getVendor({
       sortBy: 'nameCode',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      include: { status: { select: { codeValue: true } } },
+      filters: { 'status': { 'codeValue': 'Approved' } }
     }).subscribe((res: any) => {
       this.vendorOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
@@ -566,7 +568,7 @@ export class GsrnFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      { sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } }, filters: { 'status': { 'codeValue': 'Approved' } } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.vendorOptions = arr.map((s: any) => ({
@@ -687,7 +689,7 @@ export class GsrnFormComponent implements OnInit {
     this.patchPoDetailsTable(details);
   }
   editGsrnDetail(index: number) {
-    this.tabularVisibility['gsrnDetails']= true;
+    this.tabularVisibility['gsrnDetails'] = true;
     const detail = this.gsrnDetails.at(index).value;
     this.gsrnDetailsInputForm.patchValue({
       srNo: detail.srNo,

@@ -990,7 +990,10 @@ export class UserFormComponent implements OnInit {
 
   private loadVendorOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
+        sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+        filters: { 'status': { 'codeValue': 'Approved' } }
+      })),
       (item) => item?.nameCode || ''
     )
       .subscribe(options => this.vendorOptions = options);
@@ -1030,7 +1033,8 @@ export class UserFormComponent implements OnInit {
 
   private loadUserVendorOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+      filters: { 'status': { 'codeValue': 'Approved' } } })),
       (item) => item?.nameCode || ''
     )
       .subscribe(options => this.userVendorOptions = options);
