@@ -236,7 +236,7 @@
   font-size: 1.05rem;
   font-weight: 700;
   font-family: monospace;
-  background: var(--surface-ground);
+  background: #bfdbfe;
   min-width: 2rem;
 
   &:hover {
@@ -248,16 +248,17 @@
 
 // ── Utility key (backspace, clear) ────────────────────────────────────
 .fm-key--util {
-  flex: 0 0 2.1rem; // fixed size, don't grow
-  width: 2.1rem;
+  flex: 0 0 3rem; // fixed size, don't grow
+  width: 3rem;
   height: 2.1rem;
-  background: var(--surface-ground);
+  background: #ef4444;
+  color: #fff;
 
   .pi { font-size: 0.78rem; }
 
   &:hover:not(:disabled) {
-    background: var(--surface-300, #dee2e6);
-    border-color: var(--surface-400, #adb5bd);
+    background: var(--surface-300, #ff0000);
+    border-color: var(--surface-400, #ff005d);
   }
 }
 

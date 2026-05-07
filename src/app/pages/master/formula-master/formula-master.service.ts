@@ -33,7 +33,7 @@ export class FormulaMasterService {
 
   getById(id: Id): Observable<FormulaMasterRecord | null> {
     const endpoint = `${environment.baseUrls.api}${FORMULA_MASTER_ENDPOINTS.GET_DETAIL}/${id}`;
-    return this.http.get(endpoint).pipe(map((res: any) => (res?.data?.data as FormulaMasterRecord) ?? null));
+    return this.http.post(endpoint, {}).pipe(map((res: any) => (res?.data?.data as FormulaMasterRecord) ?? null));
   }
 
   /**
