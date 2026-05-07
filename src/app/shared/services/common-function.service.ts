@@ -61,6 +61,19 @@ export class CommonFunctionService {
   }
 
 
+  //get current user id from sessionStorage or localStorage
+  getCurrentUserId(): string | null {
+    try {
+      const userDataStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
+      if (userDataStr) {
+        const userData = JSON.parse(userDataStr);
+        return userData?.id || null;
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
 
   constructor(private httpClient: HttpClient,) { }
 

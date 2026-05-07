@@ -36,17 +36,6 @@ export const ITEM_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'equipment',
-        data: { breadcrumb: 'Equipment' },
-        loadComponent: () => import('./equipment/equipment.component').then((m) => m.EquipmentComponent)
-    },
-    {
-        path: 'equipment/equipment-form',
-        data: { breadcrumb: 'Equipment Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'stock-transfer',
         data: { breadcrumb: 'Stock Transfer' },
         loadComponent: () => import('./stock-transfer/stock-transfer.component').then((m) => m.StockTransferComponent)

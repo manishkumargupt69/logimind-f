@@ -37,6 +37,8 @@ export class ProfileComponent implements OnInit {
       name: ['', Validators.required],
       mobile: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]],
       email: ['', [Validators.required, Validators.email]],
+      userId: ['', Validators.required],
+      lastLogin: [''],
       profilePic: [null]
     });
   }
@@ -55,7 +57,9 @@ export class ProfileComponent implements OnInit {
         this.profileForm.patchValue({
           name: user?.name,
           mobile: user?.mobile,
-          email: user?.email
+          email: user?.email,
+          userId: user?.userId,
+          lastLogin: user?.lastLogin
         });
         this.imagePreview =  localStorage?.getItem('ProfileImage');
         this.hasTriedProfileImageRefresh = false;
