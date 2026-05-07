@@ -34,9 +34,9 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
     [showPagination]="true"
     (payloadChange)="onTablePayload($event)"
     [showAdd]="showAdd"
-    [showEdit]="showEdit"
+    [showEdit]="false && showEdit"
     [showDelete]="showDelete"
-    [showView]="showView"
+    [showView]="false && showView"
     [moduleName]="moduleName"
     [componentName]="componentName">
   </app-master-list>
@@ -55,7 +55,7 @@ export class FormulaMasterListComponent implements OnDestroy {
 
   rowData: any[] = [];
   totalItems = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '', include:{documentType : { select: { codeValue:true }}} };
 
   showAdd = true;
   showEdit = true;
