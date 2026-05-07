@@ -394,9 +394,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}) } };
         this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
           const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-          if(field?._tabularFieldName){
+          if (field?._tabularFieldName) {
             this.fieldOptions[key] = options;
-          }else{
+          } else {
             this.fieldOptions[field.name] = options;
           }
         });
@@ -430,9 +430,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-              if(field?._tabularFieldName){
+              if (field?._tabularFieldName) {
                 this.fieldOptions[key] = options;
-              }else{
+              } else {
                 this.fieldOptions[field.name] = options;
               }
             });
@@ -470,9 +470,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
         const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-        if(field?._tabularFieldName){
+        if (field?._tabularFieldName) {
           this.fieldOptions[key] = options;
-        }else{
+        } else {
           this.fieldOptions[field.name] = options;
         }
       });
@@ -540,9 +540,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-              if(field?._tabularFieldName){
+              if (field?._tabularFieldName) {
                 this.fieldOptions[key] = options;
-              }else{
+              } else {
                 this.fieldOptions[field.name] = options;
               }
             });
@@ -563,9 +563,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
             .subscribe((options: any[]) => {
               const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-              if(field?._tabularFieldName){
+              if (field?._tabularFieldName) {
                 this.fieldOptions[key] = options;
-              }else{
+              } else {
                 this.fieldOptions[field.name] = options;
               }
             });
@@ -990,6 +990,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupFieldSync();
     this.setupTemplateAutoFill();
     this.updateDynamicValidators();
+    this.form.get('goodsWeightAllowedTon')?.valueChanges.subscribe(() => this.computeGrossWeight());
+    this.form.get('tareWeightTon')?.valueChanges.subscribe(() => this.computeGrossWeight());
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
@@ -1010,7 +1012,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-
+// for autocalculate the tare weight nd good weight in vehicle master
+  computeGrossWeight() {
+    const goods = parseFloat(this.form.get('goodsWeightAllowedTon')?.value) || 0;
+    const tare = parseFloat(this.form.get('tareWeightTon')?.value) || 0;
+    this.form.get('grossWeightAllowedTon')?.setValue(goods + tare, { emitEvent: false });
+  }
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const formGroup = control as FormGroup;
     // Try to find a valid date field pair
@@ -2127,16 +2134,16 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
           this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
-              this.fieldOptions[key] = options;
-              this.fieldOptionsLoaded[key] = true;
-              this.fieldOptionsLoading[key] = false;
-            }, () => {
-              this.fieldOptionsLoading[key] = false;
-            });
-          }
+            this.fieldOptions[key] = options;
+            this.fieldOptionsLoaded[key] = true;
+            this.fieldOptionsLoading[key] = false;
+          }, () => {
+            this.fieldOptionsLoading[key] = false;
+          });
         }
-        return isVisible;
-      });
+      }
+      return isVisible;
+    });
   }
 
   getVisibleFields(fields: any[]) {
