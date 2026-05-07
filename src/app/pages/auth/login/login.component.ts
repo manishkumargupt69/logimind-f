@@ -9,6 +9,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from 'src/environment/environment';
 import { AuthFacade } from '../auth.facade';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
 
 @Component({
   selector: 'app-login',
@@ -24,6 +25,7 @@ export class Login implements OnInit, OnDestroy {
   fb = inject(FormBuilder);
   authFacade = inject(AuthFacade);
   uiLabel = inject(UiLabelPipe);
+  private fcmMessaging = inject(FcmMessagingService);
 
   constructor(private confirmationService: ConfirmationService,
     private messageService: MessageService
@@ -438,6 +440,7 @@ export class Login implements OnInit, OnDestroy {
       sessionStorage.setItem('userData', JSON.stringify(res.data));
     }
     await this.authService.saveLoginInfo(res?.data);
+    void this.fcmMessaging.enableForLoggedInUser();
     // Check if vendor
     if (this.authService.isVendor()) {
       this.authService.navigateAfterLogin('/dashboards/vendor-dashboard');

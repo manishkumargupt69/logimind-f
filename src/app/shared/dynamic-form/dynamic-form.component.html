@@ -418,41 +418,50 @@
                 <td>{{ i + 1 }}</td>
                 <ng-container *ngFor="let column of getTabularColumns(field)">
                   <td *ngIf="!column?.hidden">
-                    <ng-container [ngSwitch]="column.type">
-                      <!-- Text fields -->
-                      <ng-container *ngSwitchCase="'text'">
-                        {{ getTabularFieldValue(item, column) }}
-                      </ng-container>
-
-                      <!-- Number fields -->
-                      <ng-container *ngSwitchCase="'number'">
-                        {{ getTabularFieldValue(item, column) }}
-                      </ng-container>
-
-                      <!-- Email fields -->
-                      <ng-container *ngSwitchCase="'email'">
-                        {{ getTabularFieldValue(item, column) }}
-                      </ng-container>
-
-                      <!-- Select fields -->
-                      <ng-container *ngSwitchCase="'select'">
-                        {{ getTabularSelectDisplayValue(item, column) || '-' }}
-                      </ng-container>
-                      <!-- Multi-select fields -->
-                      <ng-container *ngSwitchCase="'multi-select'">
-                        {{ getTabularSelectDisplayValue(item, column) || '-' }}
-                      </ng-container>
-
-                      <!-- Date fields -->
-                      <ng-container *ngSwitchCase="'date'">
-                        {{ getTabularFieldValue(item, column) | date: 'dd-MMM-yyyy' }}
-                      </ng-container>
-
-                      <!-- Default case -->
-                      <ng-container *ngSwitchDefault>
-                        {{ getTabularFieldValue(item, column) }}
-                      </ng-container>
+                    <ng-container *ngIf="shouldShowTabularCellViewButton(column); else tabularCellValue">
+                      <button type="button" pButton icon="pi pi-eye" class="p-button-sm p-button-text"
+                        [label]="getTabularCellViewButtonLabelKey(column) | uiLabel"
+                        (click)="openTabularCellViewDialog(item, column)"
+                        [disabled]="!hasTabularCellValue(item, column)"
+                        pTooltip="{{'tooltips.view' | uiLabel}}" tooltipPosition="top"></button>
                     </ng-container>
+                    <ng-template #tabularCellValue>
+                      <ng-container [ngSwitch]="column.type">
+                        <!-- Text fields -->
+                        <ng-container *ngSwitchCase="'text'">
+                          {{ getTabularFieldValue(item, column) }}
+                        </ng-container>
+
+                        <!-- Number fields -->
+                        <ng-container *ngSwitchCase="'number'">
+                          {{ getTabularFieldValue(item, column) }}
+                        </ng-container>
+
+                        <!-- Email fields -->
+                        <ng-container *ngSwitchCase="'email'">
+                          {{ getTabularFieldValue(item, column) }}
+                        </ng-container>
+
+                        <!-- Select fields -->
+                        <ng-container *ngSwitchCase="'select'">
+                          {{ getTabularSelectDisplayValue(item, column) || '-' }}
+                        </ng-container>
+                        <!-- Multi-select fields -->
+                        <ng-container *ngSwitchCase="'multi-select'">
+                          {{ getTabularSelectDisplayValue(item, column) || '-' }}
+                        </ng-container>
+
+                        <!-- Date fields -->
+                        <ng-container *ngSwitchCase="'date'">
+                          {{ getTabularFieldValue(item, column) | date: 'dd-MMM-yyyy' }}
+                        </ng-container>
+
+                        <!-- Default case -->
+                        <ng-container *ngSwitchDefault>
+                          {{ getTabularFieldValue(item, column) }}
+                        </ng-container>
+                      </ng-container>
+                    </ng-template>
                   </td>
                 </ng-container>
 
@@ -478,6 +487,28 @@
       </div>
     </div>
   </div>
+
+<!-- Tabular Cell View Dialog (config-driven) -->
+<p-dialog [(visible)]="tabularCellViewDialogVisible" [modal]="true" [dismissableMask]="true" [draggable]="false"
+  [style]="{ width: '60vw' }" [breakpoints]="{ '1199px': '80vw', '575px': '95vw' }" [maximizable]="true">
+  <ng-template #header>
+    <span class="font-semibold">
+      <ng-container *ngIf="tabularCellViewDialogHeaderKey; else tabularCellViewHeaderFallback">
+        {{ tabularCellViewDialogHeaderKey | uiLabel : tabularCellViewDialogHeaderFallback }}
+      </ng-container>
+      <ng-template #tabularCellViewHeaderFallback>
+        {{ tabularCellViewDialogHeaderFallback }}
+      </ng-template>
+    </span>
+  </ng-template>
+
+  <textarea pInputTextarea class="w-full" [readonly]="true" [value]="tabularCellViewDialogContent" rows="18"></textarea>
+
+  <ng-template #footer>
+    <button type="button" pButton class="p-button-secondary p-button-outlined"
+      [label]="'label.close' | uiLabel" (click)="tabularCellViewDialogVisible=false"></button>
+  </ng-template>
+</p-dialog>
 
 <!-- Client role/component dialog (instantiate only for client master & only while visible) -->
 <p-dialog
