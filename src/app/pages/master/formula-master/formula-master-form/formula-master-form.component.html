@@ -259,7 +259,7 @@
           [label]="'buttons.save' | uiLabel: 'Save'"
           class="p-button-sm"
           (click)="saveAll()"
-          [disabled]="savedFormulas().length === 0">
+          [disabled]="savedFormulas().length === 0 && (form.invalid || tokens().length === 0)">
         </button>
       </div>
     </div>

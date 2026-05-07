@@ -9,7 +9,7 @@ import {
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FORMULA_FIELD_CONFIG } from '@/pages/utility/formula-master.config';
-import { FormulaMasterService } from '../formula-master.service';
+import { FormulaMasterService, type FormulaMasterCreateInput, type FormulaMasterUpdatePatch } from '../formula-master.service';
 import { FormulaMasterRecord, FormulaToken } from '../formula-master.models';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -231,37 +231,36 @@ export class FormulaMasterFormComponent {
 
   // ── Bulk save ──────────────────────────────────────────────────────
   saveAll() {
-    if (this.savedFormulas().length === 0) {
-      this.utilityService.showWarn(
-        this.uiLabelPipe.transform(
-          'messages.noFormulasToSave',
-          'Please add at least one formula before saving.'
-        )
-      );
-      return;
-    }
+    const id = this.recordId();
 
-    const payload = this.savedFormulas();
-    const id      = this.recordId();
-
+    // Edit: update API expects a single object payload (NOT an array).
     if (this.mode() === 'edit' && id) {
-      this.service.update(id, payload as any).subscribe(res => {
+      const patch = this.buildUpdatePatch();
+      if (!patch) return;
+
+      this.service.update(id, patch).subscribe((res) => {
         if (res) {
           this.utilityService.showSuccess(
-            res?.message ||
-            this.uiLabelPipe.transform('messages.updatedSuccessfully', 'Updated successfully.')
+            res?.message || this.uiLabelPipe.transform('messages.updatedSuccessfully', 'Updated successfully.')
           );
           this.router.navigate(['/master/config/master-configs']);
         } else {
-          this.utilityService.showError(
-            this.uiLabelPipe.transform('messages.updateFailed', 'Update failed.')
-          );
+          this.utilityService.showError(this.uiLabelPipe.transform('messages.updateFailed', 'Update failed.'));
         }
       });
       return;
     }
 
-    this.service.create(payload as any).subscribe({
+    // Add: backend supports bulk-add; always send array payload (single add becomes 1-item array).
+    const rows = this.buildCreateRows();
+    if (rows.length === 0) {
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('messages.noFormulasToSave', 'Please add at least one formula before saving.')
+      );
+      return;
+    }
+
+    this.service.create(rows).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(
           res?.message ||
@@ -284,15 +283,74 @@ export class FormulaMasterFormComponent {
 
   // ── Private helpers ────────────────────────────────────────────────
   private patchFromRecord(row: FormulaMasterRecord) {
-    const records: any[] = Array.isArray(row) ? row : [row];
-    this.savedFormulas.set(
-      records.map((r: any) => ({
-        rateBasis:         r.rateBasis,
-        documentTypeId:    r.documentTypeId,
-        documentTypeLabel: r.documentTypeLabel ?? '',
-        tokens:            r.tokens || []
-      }))
-    );
+    const record: any = Array.isArray(row) ? row[0] : row;
+    if (!record) return;
+
+    const entry: SavedFormulaEntry = {
+      rateBasis: record.rateBasis,
+      documentTypeId: record.documentTypeId,
+      documentTypeLabel: record.documentTypeLabel ?? '',
+      tokens: Array.isArray(record.tokens) && record.tokens.length ? [...record.tokens] : [{ ...RATE_TOKEN }]
+    };
+
+    // Prefill the form and current editor state for edit/view.
+    this.form.patchValue({ documentTypeId: entry.documentTypeId, rateBasis: entry.rateBasis }, { emitEvent: false });
+    this.computableFields = FORMULA_FIELD_CONFIG[entry.documentTypeLabel] || [];
+    this.tokens.set([...entry.tokens]);
+    this.savedFormulas.set([entry]);
+  }
+
+  private buildEntryFromForm(): SavedFormulaEntry | null {
+    if (this.form.invalid || this.tokens().length === 0) return null;
+
+    const docTypeId = this.form.get('documentTypeId')?.value;
+    const docLabel = this.documentTypeOptions().find((o) => o.value === docTypeId)?.label ?? '';
+
+    return {
+      rateBasis: this.form.get('rateBasis')?.value,
+      documentTypeId: docTypeId,
+      documentTypeLabel: docLabel,
+      tokens: [...this.tokens()]
+    };
+  }
+
+  private toCreateInput(entry: SavedFormulaEntry): FormulaMasterCreateInput {
+    return {
+      documentTypeId: entry.documentTypeId,
+      documentTypeLabel: entry.documentTypeLabel,
+      rateBasis: entry.rateBasis,
+      tokens: entry.tokens
+    } as FormulaMasterCreateInput;
+  }
+
+  private buildCreateRows(): FormulaMasterCreateInput[] {
+    const list = this.savedFormulas();
+    if (list.length > 0) return list.map((e) => this.toCreateInput(e));
+
+    const single = this.buildEntryFromForm();
+    if (!single) this.form.markAllAsTouched();
+    return single ? [this.toCreateInput(single)] : [];
+  }
+
+  private buildUpdatePatch(): FormulaMasterUpdatePatch | null {
+    const fromForm = this.buildEntryFromForm();
+    const source = fromForm ?? this.savedFormulas()[0];
+    if (!source) {
+      this.form.markAllAsTouched();
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform(
+          'errorMessages.requiredValidation',
+          'Please fill all required fields and build a formula.'
+        )
+      );
+      return null;
+    }
+
+    return {
+      documentTypeId: source.documentTypeId,
+      rateBasis: source.rateBasis,
+      tokens: source.tokens
+    } as FormulaMasterUpdatePatch;
   }
 
   private searchDocumentType(term: string) {
