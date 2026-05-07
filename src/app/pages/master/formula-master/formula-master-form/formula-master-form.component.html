@@ -1,136 +1,171 @@
-<p-card>
-  <form [formGroup]="form" class="grid grid-cols-12 gap-3">
-    <div class="col-span-12 md:col-span-6">
-      <label class="form-label block mb-1">
-        {{ 'label.documentType' | uiLabel: 'Document Type' }} <span class="required">*</span>
-      </label>
-      <p-dropdown
-        [options]="documentTypeOptions()"
-        optionLabel="label"
-        optionValue="value"
-        [filter]="true"
-        [placeholder]="'placeholder.selectDocumentType' | uiLabel: 'Select Document Type'"
-        formControlName="documentTypeId"
-        [showClear]="true"
-        (onFilter)="onDocumentTypeFilter($event)"
-        styleClass="w-full p-inputtext-sm">
-      </p-dropdown>
-      <small class="text-red-500" *ngIf="form.get('documentTypeId')?.invalid && form.get('documentTypeId')?.touched">
-        {{ 'errorMessages.required' | uiLabel: 'Required' }}
-      </small>
-    </div>
+<p-card styleClass="fm-main-card">
+  <form [formGroup]="form" class="fm-form">
 
-    <div class="col-span-12 md:col-span-6">
-      <label class="form-label block mb-1">
-        {{ 'label.rateBasis' | uiLabel: 'Rate Basis' }} <span class="required">*</span>
-      </label>
-      <p-dropdown
-        [options]="rateBasisOptions()"
-        optionLabel="label"
-        optionValue="value"
-        [filter]="true"
-        [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'"
-        formControlName="rateBasis"
-        [showClear]="true"
-        (onFilter)="onRateBasisFilter($event)"
-        styleClass="w-full p-inputtext-sm">
-      </p-dropdown>
-      <small class="text-red-500" *ngIf="form.get('rateBasis')?.invalid && form.get('rateBasis')?.touched">
-        {{ 'errorMessages.required' | uiLabel: 'Required' }}
-      </small>
-    </div>
+    <!-- ── Row 1: Dropdowns ───────────────────────────────────────── -->
+    <div class="fm-row-dropdowns">
+      <div class="fm-field">
+        <label class="fm-label">
+          {{ 'label.documentType' | uiLabel: 'Transaction Document' }}
+          <span class="required">*</span>
+        </label>
+        <p-dropdown
+          [options]="documentTypeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          [placeholder]="'placeholder.selectDocumentType' | uiLabel: 'Select Document Type'"
+          formControlName="documentTypeId"
+          [showClear]="true"
+          (onFilter)="onDocumentTypeFilter($event)"
+          styleClass="w-full p-inputtext-sm"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <small class="p-error"
+          *ngIf="form.get('documentTypeId')?.invalid && form.get('documentTypeId')?.touched">
+          {{ 'errorMessages.required' | uiLabel: 'Required' }}
+        </small>
+      </div>
 
-    <div class="col-span-12 md:col-span-6">
-      <p-card styleClass="section-card button-card">
-        <ng-template pTemplate="header">
-          <div class="section-title">{{ 'titles.fields' | uiLabel: 'Fields' }}</div>
-        </ng-template>
-        <div class="button-scroll flex flex-wrap gap-2">
-          <p-button
-            *ngFor="let f of computableFields()"
-            styleClass="p-button-sm"
-            severity="secondary"
-            [label]="f.labelKey | uiLabel: f.fallbackLabel"
-            (onClick)="addFieldFromConfig(f)">
-          </p-button>
-        </div>
-      </p-card>
-    </div>
-
-    <div class="col-span-12 md:col-span-6">
-      <p-card styleClass="section-card button-card">
-        <ng-template pTemplate="header">
-          <div class="section-title">{{ 'titles.operators' | uiLabel: 'Operators' }}</div>
-        </ng-template>
-        <div class="button-scroll flex flex-wrap gap-2">
-          <p-button
-            *ngFor="let op of operatorButtons"
-            styleClass="p-button-sm operator-btn"
-            severity="secondary"
-            [label]="op.display"
-            (onClick)="addOperatorToken(op.display, op.value)">
-          </p-button>
-        </div>
-      </p-card>
-    </div>
-
-    <div class="col-span-12">
-      <p-card styleClass="section-card formula-card">
-        <ng-template pTemplate="header">
-          <div class="flex items-center justify-between">
-            <div class="section-title">{{ 'label.formula' | uiLabel: 'Formula' }}</div>
-            <p-button
-              styleClass="p-button-sm"
-              severity="secondary"
-              icon="pi pi-backspace"
-              [label]="'buttons.backspace' | uiLabel: 'Backspace'"
-              (onClick)="backspace()"
-              [disabled]="tokens().length === 0">
-            </p-button>
-          </div>
-        </ng-template>
-
-        <div class="formula-box">
-          <ng-container *ngIf="tokens().length > 0; else emptyFormula">
-            <div class="flex flex-wrap items-center gap-2">
-              <ng-container *ngFor="let t of tokens()">
-                <p-chip [label]="t.display" styleClass="chip-sm"></p-chip>
-              </ng-container>
-            </div>
-          </ng-container>
-          <ng-template #emptyFormula>
-            <div class="text-sm text-gray-500">
-              {{ 'messages.clickToBuildFormula' | uiLabel: 'Click Fields/Operators to build formula.' }}
-            </div>
-          </ng-template>
-        </div>
-      </p-card>
-    </div>
-
-    <div class="col-span-12 flex justify-between items-center mt-2">
-      <p-button
-        styleClass="p-button-sm"
-        severity="secondary"
-        [label]="'buttons.clear' | uiLabel: 'Clear'"
-        icon="pi pi-times"
-        (onClick)="clear()">
-      </p-button>
-
-      <div class="flex gap-2">
-        <p-button
-          styleClass="p-button-sm"
-          severity="secondary"
-          [label]="'buttons.cancel' | uiLabel: 'Cancel'"
-          icon="pi pi-arrow-left"
-          (onClick)="cancel()">
-        </p-button>
-        <p-button
-          styleClass="p-button-sm"
-          [label]="'buttons.saveFormula' | uiLabel: 'Save Formula'"
-          icon="pi pi-save"
-          (onClick)="save()">
-        </p-button>
+      <div class="fm-field">
+        <label class="fm-label">
+          {{ 'label.rateBasis' | uiLabel: 'Rate Basis' }}
+          <span class="required">*</span>
+        </label>
+        <p-dropdown
+          [options]="rateBasisOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'"
+          formControlName="rateBasis"
+          [showClear]="true"
+          (onFilter)="onRateBasisFilter($event)"
+          styleClass="w-full p-inputtext-sm"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <small class="p-error"
+          *ngIf="form.get('rateBasis')?.invalid && form.get('rateBasis')?.touched">
+          {{ 'errorMessages.required' | uiLabel: 'Required' }}
+        </small>
       </div>
     </div>
+
+    <!-- ── Row 2: Fields + Operators ─────────────────────────────── -->
+    <div class="fm-row-builder">
+
+      <!-- Fields -->
+      <div class="fm-section-card">
+        <div class="fm-section-header">
+          <i class="pi pi-list"></i>
+          <span>{{ 'titles.fields' | uiLabel: 'Fields' }}</span>
+        </div>
+        <div class="fm-section-body fm-fields-body">
+          <button
+            *ngFor="let f of computableFields()"
+            type="button"
+            class="fm-field-btn"
+            (click)="addFieldFromConfig(f)"
+            [title]="f.fallbackLabel">
+            {{ f.labelKey | uiLabel: f.fallbackLabel }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Operators -->
+      <div class="fm-section-card">
+        <div class="fm-section-header">
+          <i class="pi pi-calculator"></i>
+          <span>{{ 'titles.operators' | uiLabel: 'Operators' }}</span>
+        </div>
+        <div class="fm-section-body fm-ops-body">
+          <button
+            *ngFor="let op of operatorButtons"
+            type="button"
+            class="fm-op-btn"
+            (click)="addOperatorToken(op.display, op.value)">
+            {{ op.display }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Row 3: Formula ─────────────────────────────────────────── -->
+    <div class="fm-section-card fm-formula-card">
+      <div class="fm-section-header">
+        <div class="fm-section-header-left">
+          <i class="pi pi-code"></i>
+          <span>{{ 'label.formula' | uiLabel: 'Formula' }}</span>
+          <span class="fm-token-count" *ngIf="tokens().length > 0">
+            {{ tokens().length }} token{{ tokens().length !== 1 ? 's' : '' }}
+          </span>
+        </div>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-delete-left"
+          [label]="'buttons.backspace' | uiLabel: 'Backspace'"
+          class="p-button-sm p-button-outlined p-button-secondary"
+          (click)="backspace()"
+          [disabled]="tokens().length === 0">
+        </button>
+      </div>
+
+      <div class="fm-formula-box" [class.fm-formula-box--filled]="tokens().length > 0">
+        <ng-container *ngIf="tokens().length > 0; else emptyFormula">
+          <span
+            *ngFor="let t of tokens()"
+            class="fm-chip"
+            [class.fm-chip--field]="t.type === 'field'"
+            [class.fm-chip--operator]="t.type === 'operator'">
+            {{ t.display }}
+          </span>
+        </ng-container>
+        <ng-template #emptyFormula>
+          <span class="fm-empty-hint">
+            <i class="pi pi-info-circle"></i>
+            {{ 'messages.clickToBuildFormula' | uiLabel: 'Click Fields / Operators above to build formula.' }}
+          </span>
+        </ng-template>
+      </div>
+
+      <div class="fm-preview-row" *ngIf="formulaPreview()">
+        <span class="fm-preview-label">{{ 'label.expression' | uiLabel: 'Expression' }}</span>
+        <code class="fm-preview-code">{{ formulaPreview() }}</code>
+      </div>
+    </div>
+
+    <!-- ── Row 4: Actions ─────────────────────────────────────────── -->
+    <div class="fm-action-bar">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-times"
+        [label]="'buttons.clear' | uiLabel: 'Clear'"
+        class="p-button-sm p-button-outlined p-button-danger"
+        (click)="clear()">
+      </button>
+
+      <div class="fm-action-right">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+          class="p-button-sm p-button-outlined p-button-secondary"
+          (click)="cancel()">
+        </button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-save"
+          [label]="'buttons.saveFormula' | uiLabel: 'Save Formula'"
+          class="p-button-sm"
+          (click)="save()"
+          [disabled]="form.invalid || tokens().length === 0">
+        </button>
+      </div>
+    </div>
+
   </form>
 </p-card>

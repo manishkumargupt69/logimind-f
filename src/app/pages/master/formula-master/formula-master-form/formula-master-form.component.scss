@@ -1,53 +1,291 @@
-.required {
-  color: rgb(5, 4, 4);
+// ── Card wrapper ────────────────────────────────────────────────────
+:host ::ng-deep .fm-main-card {
+  .p-card-body {
+    padding: 0.75rem;
+  }
+  .p-card-content {
+    padding: 0;
+  }
 }
 
-.page-title {
-  font-size: 1.05rem;
-  font-weight: 600;
+// ── Form shell ──────────────────────────────────────────────────────
+.fm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-.section-title {
-  font-weight: 600;
+// ── Dropdowns row ───────────────────────────────────────────────────
+.fm-row-dropdowns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
 }
 
-.section-card {
-  height: 100%;
+.fm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
-.button-card {
-  min-height: 220px;
-}
-
-.button-scroll {
-  max-height: 160px;
-  overflow: auto;
-}
-
-.formula-card {
-  min-height: 180px;
-}
-
-.formula-box {
-  border: 1px dashed var(--surface-300);
-  border-radius: 8px;
-  padding: 0.75rem;
-  min-height: 56px;
-}
-
-:host ::ng-deep .operator-btn .p-button-label {
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-
-:host ::ng-deep .operator-btn.p-button-sm {
-  min-width: 3rem;
-}
-
-:host ::ng-deep .chip-sm .p-chip {
-  padding: 0.15rem 0.4rem;
-}
-
-:host ::ng-deep .chip-sm .p-chip-text {
+.fm-label {
   font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-color-secondary);
+}
+
+.required {
+  color: var(--red-500);
+  margin-left: 2px;
+}
+
+// ── Builder row (fields + operators) ────────────────────────────────
+.fm-row-builder {
+  display: grid;
+  grid-template-columns: 1fr 0.45fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+// ── Section card base ────────────────────────────────────────────────
+.fm-section-card {
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+// ── Section header ───────────────────────────────────────────────────
+.fm-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  background: var(--surface-ground);
+  border-bottom: 1px solid var(--surface-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  .pi {
+    font-size: 0.72rem;
+    color: var(--primary-color);
+  }
+}
+
+.fm-section-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fm-token-count {
+  font-size: 0.68rem;
+  font-weight: 500;
+  background: var(--primary-color);
+  color: var(--primary-color-text);
+  padding: 0.05rem 0.45rem;
+  border-radius: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+// ── Section body ─────────────────────────────────────────────────────
+.fm-section-body {
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.fm-fields-body {
+  max-height: 9rem;
+  overflow-y: auto;
+  align-content: flex-start;
+}
+
+.fm-ops-body {
+  gap: 0.35rem;
+}
+
+// ── Field tokens ─────────────────────────────────────────────────────
+.fm-field-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  border-radius: 4px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-ground);
+  color: var(--text-color);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+  line-height: 1.4;
+  outline: none;
+
+  &:hover {
+    background: var(--primary-color);
+    color: var(--primary-color-text);
+    border-color: var(--primary-color);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+// ── Operator buttons ─────────────────────────────────────────────────
+.fm-op-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: monospace;
+  border-radius: 4px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-ground);
+  color: var(--text-color);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+  outline: none;
+
+  &:hover {
+    background: var(--primary-color);
+    color: var(--primary-color-text);
+    border-color: var(--primary-color);
+  }
+
+  &:active {
+    transform: scale(0.93);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+// ── Formula card ─────────────────────────────────────────────────────
+.fm-formula-card {
+  .fm-section-header {
+    padding-right: 0.5rem;
+  }
+}
+
+.fm-formula-box {
+  min-height: 3rem;
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.3rem;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+
+  &--filled {
+    border-bottom: 1px solid var(--surface-border);
+    border-left: 3px solid var(--primary-color);
+  }
+}
+
+.fm-empty-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
+  font-style: italic;
+  align-self: center;
+
+  .pi {
+    font-size: 0.75rem;
+  }
+}
+
+// ── Formula chips ────────────────────────────────────────────────────
+.fm-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.5;
+
+  &--field {
+    background: var(--primary-50, #eff6ff);
+    color: var(--primary-700, #1d4ed8);
+    border: 1px solid var(--primary-200, #bfdbfe);
+  }
+
+  &--operator {
+    background: var(--surface-200);
+    color: var(--text-color);
+    border: 1px solid var(--surface-400);
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.15rem 0.4rem;
+  }
+}
+
+// ── Expression preview ───────────────────────────────────────────────
+.fm-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  background: var(--surface-ground);
+}
+
+.fm-preview-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-color-secondary);
+  white-space: nowrap;
+}
+
+.fm-preview-code {
+  font-family: 'Courier New', monospace;
+  font-size: 0.78rem;
+  color: var(--primary-color);
+  word-break: break-all;
+}
+
+// ── Action bar ───────────────────────────────────────────────────────
+.fm-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--surface-border);
+  margin-top: 0.1rem;
+}
+
+.fm-action-right {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+// ── Responsive ───────────────────────────────────────────────────────
+@media (max-width: 640px) {
+  .fm-row-dropdowns,
+  .fm-row-builder {
+    grid-template-columns: 1fr;
+  }
 }
