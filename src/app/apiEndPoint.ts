@@ -350,6 +350,13 @@ export const NOTIFICATION_ENDPOINTS = {
     RETRY: `notification/retry`,
 };
 
+// Web push (FCM) token registration.
+// Update these paths to match your Node.js backend endpoints.
+export const PUSH_NOTIFICATION_ENDPOINTS = {
+    REGISTER_WEB_TOKEN: `user/update-user`,
+    UNREGISTER_WEB_TOKEN: `user/unregister-web-token`,
+};
+
 export const LANGUAGE_ENDPOINTS = {
     ADD: `language/add-language`,
     GET_ALL: `language/search-language`,

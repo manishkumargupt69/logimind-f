@@ -8,14 +8,12 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { AppConfigurator } from './app.configurator';
 import { AppSidebar } from './app.sidebar';
 import { AppRightMenu } from '@/layout/components/app.rightmenu';
-import { Toast } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
 import { AppBreadcrumb } from './app.breadcrumb';
 
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, AppConfigurator, AppBreadcrumb, AppRightMenu, Toast],
+    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, AppConfigurator, AppBreadcrumb, AppRightMenu],
     template: `
         <div class="layout-container" [ngClass]="containerClass()">
             <div app-topbar>
@@ -31,7 +29,6 @@ import { AppBreadcrumb } from './app.breadcrumb';
             </div>
         </div>
         <app-configurator />
-        <p-toast />
     `, styles: [`
     .layout-container {
       display: flex;
@@ -62,7 +59,6 @@ import { AppBreadcrumb } from './app.breadcrumb';
       }
     }
   `],
-    providers: [MessageService]
 })
 export class AppLayout implements OnDestroy {
     overlayMenuOpenSubscription: Subscription;
