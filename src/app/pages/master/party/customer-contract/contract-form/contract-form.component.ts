@@ -806,7 +806,10 @@ export class ContractFormComponent implements OnInit {
       environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL,
       event.filter,
       'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      {
+        sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+        filters: { 'status': { 'codeValue': 'Approved' } }
+      }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.vendors = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
@@ -1018,7 +1021,10 @@ export class ContractFormComponent implements OnInit {
       });
   }
   loadVendors() {
-    this.partyService.getVendor({ sortBy: 'nameCode', sortOrder: 'asc' })
+    this.partyService.getVendor({
+      sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+      filters: { 'status': { 'codeValue': 'Approved' } }
+    })
       .subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadMaterialType() {

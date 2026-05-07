@@ -245,6 +245,14 @@ export const VENDOR_ENDPOINTS = {
     GET_DETAIL: `vendor/details-vendor`
 };
 
+export const TRAILER_ENDPOINTS = {
+    ADD: `trailer/add-trailer`,
+    GET_ALL: `trailer/search-trailer`,
+    UPDATE: `trailer/update-trailer`,
+    DELETE: `trailer/delete-trailer`,
+    GET_DETAIL: `trailer/details-trailer`
+};
+
 export const TRANSPORT_ROUTE_ENDPOINTS = {
     ADD: `transportRoute/add-transport`,
     GET_ALL: `transportRoute/search-transport`,

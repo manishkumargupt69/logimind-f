@@ -65,6 +65,7 @@ export class QuickCodeComponent implements OnDestroy {
   moduleName = '';
   componentName = '';
   showAddCodeType = false;
+  lastSelectedRows: any[] = [];
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -100,15 +101,18 @@ export class QuickCodeComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra,
-      // include: {
-      //  role: { select: { roleId: true, role: { select: { id: true, nameCode: true, roleName: true } } } }
-      // }
+      ...extra
     };
   }
 
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
+
+    const extraFilters = selectedIds.length > 0
+      ? { filters: { id: { in: selectedIds } } }
+      : {};
+
+    const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
     return this.quickService.getQuickCode(finalPayload);
   };
 
@@ -346,5 +350,9 @@ export class QuickCodeComponent implements OnDestroy {
         label: s.nameCode,
       }));
     });
+  }
+
+  onSelectionChange(row: any) {
+    this.lastSelectedRows = Array.isArray(row) ? row : row ? [row] : [];
   }
 }
