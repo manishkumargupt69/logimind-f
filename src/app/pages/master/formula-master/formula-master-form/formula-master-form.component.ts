@@ -1,21 +1,36 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from '@/pages/booking-request/booking-request-create/booking-form-visibility.config';
-import { FormulaMasterService } from '../formula-master.service';
+import { FORMULA_FIELD_CONFIG } from '@/pages/utility/formula-master.config';
+import { FormulaMasterService, type FormulaMasterCreateInput, type FormulaMasterUpdatePatch } from '../formula-master.service';
 import { FormulaMasterRecord, FormulaToken } from '../formula-master.models';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
-import { DividerModule } from 'primeng/divider';
-import { ChipModule } from 'primeng/chip';
 import { CardModule } from 'primeng/card';
 import { TooltipModule } from 'primeng/tooltip';
+import { TableModule } from 'primeng/table';
 import { UtilityService } from '@/layout/service/utility.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { primeNgModules } from '@/importPrimeNg';
 
 type Mode = 'add' | 'edit';
+
+interface SavedFormulaEntry {
+  rateBasis: string;
+  documentTypeId: string;
+  documentTypeLabel: string;
+  tokens: FormulaToken[];
+}
+
+/** Rate token is always the default starting token in every formula */
+const RATE_TOKEN: FormulaToken = { type: 'field', value: 'rate', display: 'Rate' };
 
 @Component({
   selector: 'app-formula-master-form',
@@ -28,53 +43,46 @@ type Mode = 'add' | 'edit';
     ReactiveFormsModule,
     DropdownModule,
     ButtonModule,
-    DividerModule,
-    ChipModule,
     CardModule,
     TooltipModule,
+    TableModule,
     UiLabelPipe
   ],
   templateUrl: './formula-master-form.component.html',
   styleUrl: './formula-master-form.component.scss'
 })
 export class FormulaMasterFormComponent {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly fb = inject(FormBuilder);
-  private readonly service = inject(FormulaMasterService);
+  private readonly route         = inject(ActivatedRoute);
+  private readonly router        = inject(Router);
+  private readonly fb            = inject(FormBuilder);
+  private readonly service       = inject(FormulaMasterService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly uiLabelPipe   = inject(UiLabelPipe);
 
-  readonly mode = signal<Mode>('add');
-  readonly recordId = signal<string | null>(null);
+  readonly mode      = signal<Mode>('add');
+  readonly recordId  = signal<string | null>(null);
 
   readonly documentTypeOptions = signal<Array<{ label: string; value: string }>>([]);
-  readonly rateBasisOptions = signal<Array<{ label: string; value: string }>>([]);
+  readonly rateBasisOptions    = signal<Array<{ label: string; value: string }>>([]);
 
-  readonly tokens = signal<FormulaToken[]>([]);
+  // ── Default formula starts with Rate token ─────────────────────────
+  readonly tokens        = signal<FormulaToken[]>([{ ...RATE_TOKEN }]);
+  readonly savedFormulas = signal<SavedFormulaEntry[]>([]);
+  readonly editingIndex  = signal<number | null>(null);
 
   readonly form: FormGroup = this.fb.group({
     documentTypeId: [null, Validators.required],
-    rateBasis: [null, Validators.required]
+    rateBasis:      [null, Validators.required]
   });
 
-  readonly computableFields = computed(() => {
-    const fields = BOOKING_FORM_VISIBILITY_CONFIG.filter((f: FieldVisibilityConfig) => !!f.computable);
-    return fields.map((f) => ({
-      key: f.key,
-      labelKey: `formula.fields.${f.key}`,
-      fallbackLabel: this.humanizeKey(f.key)
-    }));
-  });
+  /** Fields from config — Rate is NOT included here, it's hardcoded separately */
+  computableFields: Array<{ key: string; label: string }> = [];
 
   readonly operatorButtons: Array<{ display: string; value: string }> = [
     { display: '+', value: '+' },
     { display: '-', value: '-' },
     { display: '×', value: '*' },
-    { display: '/', value: '/' },
-    { display: '%', value: '%' },
-    { display: '(', value: '(' },
-    { display: ')', value: ')' }
+    { display: '÷', value: '/' }
   ];
 
   readonly formulaPreview = computed(() => this.service.toFormulaText(this.tokens()));
@@ -86,77 +94,155 @@ export class FormulaMasterFormComponent {
       this.recordId.set(id);
       this.service.getById(id).subscribe((row) => {
         if (!row) {
-          this.utilityService.showWarn(this.uiLabelPipe.transform('messages.recordNotFound', 'Record not found.'));
+          this.utilityService.showWarn(
+            this.uiLabelPipe.transform('messages.recordNotFound', 'Record not found.')
+          );
           this.router.navigate(['/master/formula-master']);
           return;
         }
         this.patchFromRecord(row);
       });
     }
+
     const state: any = window.history.state;
-    if (state && state.viewOnly) {
+    if (state?.viewOnly) {
       this.form.disable({ emitEvent: false });
     }
-    // initial dropdown loads
+
     this.searchDocumentType('');
     this.searchRateBasis('');
   }
 
-  onDocumentTypeFilter(event: any) {
-    this.searchDocumentType(event?.filter ?? '');
+  // ── Doc type change ────────────────────────────────────────────────
+  onDocTypeChange(event: any) {
+    // Reset formula to just Rate when doc type changes
+    this.tokens.set([{ ...RATE_TOKEN }]);
+    const docLabel =
+      this.documentTypeOptions().find(o => o.value === event.value)?.label ?? '';
+    this.computableFields = FORMULA_FIELD_CONFIG[docLabel] || [];
   }
 
-  onRateBasisFilter(event: any) {
-    this.searchRateBasis(event?.filter ?? '');
+  /** Returns only config fields (Rate is separate/hardcoded in template) */
+  getConfigFields(): Array<{ key: string; label: string }> {
+    return this.computableFields || [];
   }
 
-  addFieldToken(fieldKey: string, display: string) {
-    this.tokens.set([...this.tokens(), { type: 'field', value: fieldKey, display }]);
+  // ── Filter events ──────────────────────────────────────────────────
+  onDocumentTypeFilter(event: any) { this.searchDocumentType(event?.filter ?? ''); }
+  onRateBasisFilter(event: any)    { this.searchRateBasis(event?.filter ?? '');    }
+
+  // ── Token builders ─────────────────────────────────────────────────
+  /** Add hardcoded Rate field token */
+  addRateField() {
+    this.tokens.set([...this.tokens(), { ...RATE_TOKEN }]);
   }
 
-  addFieldFromConfig(field: { key: string; labelKey: string; fallbackLabel: string }) {
-    // For formula tokens we save the field key (e.g. totalWeight, unitPrice)
-    this.addFieldToken(field.key, field.key);
+  addFieldFromConfig(field: { key: string; label: string }) {
+    this.tokens.set([...this.tokens(), { type: 'field', value: field.key, display: field.label }]);
   }
 
   addOperatorToken(display: string, value: string) {
     this.tokens.set([...this.tokens(), { type: 'operator', value, display }]);
   }
 
+  /** Remove last token; never goes below empty (user can clear all) */
   backspace() {
     const next = [...this.tokens()];
     next.pop();
     this.tokens.set(next);
   }
 
-  clear() {
-    this.form.reset();
-    this.tokens.set([]);
+  /** Clear all tokens then restore Rate as default starting token */
+  clearTokens() {
+    this.tokens.set([{ ...RATE_TOKEN }]);
   }
 
-  save() {
+  // ── List management ────────────────────────────────────────────────
+  addToList() {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.tokens().length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.uiLabelPipe.transform(
+          'errorMessages.requiredValidation',
+          'Please fill all required fields and build a formula.'
+        )
       );
       return;
     }
 
     const docTypeId = this.form.get('documentTypeId')?.value;
-    const docLabel = this.documentTypeOptions().find((o) => o.value === docTypeId)?.label ?? '';
-    const payload = {
-      documentTypeId: docTypeId,
+    const docLabel  =
+      this.documentTypeOptions().find(o => o.value === docTypeId)?.label ?? '';
+
+    const entry: SavedFormulaEntry = {
+      rateBasis:         this.form.get('rateBasis')?.value,
+      documentTypeId:    docTypeId,
       documentTypeLabel: docLabel,
-      rateBasis: this.form.get('rateBasis')?.value,
-      tokens: this.tokens()
+      tokens:            [...this.tokens()]
     };
 
+    const idx = this.editingIndex();
+    if (idx !== null) {
+      const list = [...this.savedFormulas()];
+      list[idx] = entry;
+      this.savedFormulas.set(list);
+      this.editingIndex.set(null);
+    } else {
+      this.savedFormulas.set([...this.savedFormulas(), entry]);
+    }
+
+    // Reset form and restore Rate as default token
+    this.tokens.set([{ ...RATE_TOKEN }]);
+    this.form.reset();
+    this.computableFields = [];
+  }
+
+  editRow(index: number) {
+    const row = this.savedFormulas()[index];
+    this.form.patchValue({
+      documentTypeId: row.documentTypeId,
+      rateBasis:      row.rateBasis
+    });
+    this.computableFields = FORMULA_FIELD_CONFIG[row.documentTypeLabel] || [];
+    this.tokens.set([...row.tokens]);
+    this.editingIndex.set(index);
+  }
+
+  removeRow(index: number) {
+    const list = [...this.savedFormulas()];
+    list.splice(index, 1);
+    this.savedFormulas.set(list);
+    if (this.editingIndex() === index) {
+      this.editingIndex.set(null);
+      this.tokens.set([{ ...RATE_TOKEN }]);
+      this.form.reset();
+      this.computableFields = [];
+    }
+  }
+
+  // ── Reset all ──────────────────────────────────────────────────────
+  clear() {
+    this.form.reset();
+    this.tokens.set([{ ...RATE_TOKEN }]);
+    this.savedFormulas.set([]);
+    this.editingIndex.set(null);
+    this.computableFields = [];
+  }
+
+  // ── Bulk save ──────────────────────────────────────────────────────
+  saveAll() {
     const id = this.recordId();
+
+    // Edit: update API expects a single object payload (NOT an array).
     if (this.mode() === 'edit' && id) {
-      this.service.update(id, payload).subscribe((res) => {
+      const patch = this.buildUpdatePatch();
+      if (!patch) return;
+
+      this.service.update(id, patch).subscribe((res) => {
         if (res) {
-          this.utilityService.showSuccess(res?.message || this.uiLabelPipe.transform('messages.updatedSuccessfully', 'Updated successfully.'));
+          this.utilityService.showSuccess(
+            res?.message || this.uiLabelPipe.transform('messages.updatedSuccessfully', 'Updated successfully.')
+          );
           this.router.navigate(['/master/config/master-configs']);
         } else {
           this.utilityService.showError(this.uiLabelPipe.transform('messages.updateFailed', 'Update failed.'));
@@ -165,13 +251,28 @@ export class FormulaMasterFormComponent {
       return;
     }
 
-    this.service.create(payload).subscribe({
+    // Add: backend supports bulk-add; always send array payload (single add becomes 1-item array).
+    const rows = this.buildCreateRows();
+    if (rows.length === 0) {
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('messages.noFormulasToSave', 'Please add at least one formula before saving.')
+      );
+      return;
+    }
+
+    this.service.create(rows).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || this.uiLabelPipe.transform('messages.savedSuccessfully', 'Saved successfully.'));
+        this.utilityService.showSuccess(
+          res?.message ||
+          this.uiLabelPipe.transform('messages.savedSuccessfully', 'Saved successfully.')
+        );
         this.router.navigate(['/master/config/master-configs']);
       },
       error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || this.uiLabelPipe.transform('messages.saveFailed', 'Save failed.'));
+        this.utilityService.showError(
+          err?.error?.message ||
+          this.uiLabelPipe.transform('messages.saveFailed', 'Save failed.')
+        );
       }
     });
   }
@@ -180,28 +281,85 @@ export class FormulaMasterFormComponent {
     this.router.navigate(['/master/config/master-configs']);
   }
 
+  // ── Private helpers ────────────────────────────────────────────────
   private patchFromRecord(row: FormulaMasterRecord) {
-    this.form.patchValue({
-      documentTypeId: row.documentTypeId,
-      rateBasis: row.rateBasis
-    });
-    this.tokens.set(row.tokens || []);
+    const record: any = Array.isArray(row) ? row[0] : row;
+    if (!record) return;
+
+    const entry: SavedFormulaEntry = {
+      rateBasis: record.rateBasis,
+      documentTypeId: record.documentTypeId,
+      documentTypeLabel: record.documentTypeLabel ?? '',
+      tokens: Array.isArray(record.tokens) && record.tokens.length ? [...record.tokens] : [{ ...RATE_TOKEN }]
+    };
+
+    // Prefill the form and current editor state for edit/view.
+    this.form.patchValue({ documentTypeId: entry.documentTypeId, rateBasis: entry.rateBasis }, { emitEvent: false });
+    this.computableFields = FORMULA_FIELD_CONFIG[entry.documentTypeLabel] || [];
+    this.tokens.set([...entry.tokens]);
+    this.savedFormulas.set([entry]);
+  }
+
+  private buildEntryFromForm(): SavedFormulaEntry | null {
+    if (this.form.invalid || this.tokens().length === 0) return null;
+
+    const docTypeId = this.form.get('documentTypeId')?.value;
+    const docLabel = this.documentTypeOptions().find((o) => o.value === docTypeId)?.label ?? '';
+
+    return {
+      rateBasis: this.form.get('rateBasis')?.value,
+      documentTypeId: docTypeId,
+      documentTypeLabel: docLabel,
+      tokens: [...this.tokens()]
+    };
+  }
+
+  private toCreateInput(entry: SavedFormulaEntry): FormulaMasterCreateInput {
+    return {
+      documentTypeId: entry.documentTypeId,
+      documentTypeLabel: entry.documentTypeLabel,
+      rateBasis: entry.rateBasis,
+      tokens: entry.tokens
+    } as FormulaMasterCreateInput;
+  }
+
+  private buildCreateRows(): FormulaMasterCreateInput[] {
+    const list = this.savedFormulas();
+    if (list.length > 0) return list.map((e) => this.toCreateInput(e));
+
+    const single = this.buildEntryFromForm();
+    if (!single) this.form.markAllAsTouched();
+    return single ? [this.toCreateInput(single)] : [];
+  }
+
+  private buildUpdatePatch(): FormulaMasterUpdatePatch | null {
+    const fromForm = this.buildEntryFromForm();
+    const source = fromForm ?? this.savedFormulas()[0];
+    if (!source) {
+      this.form.markAllAsTouched();
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform(
+          'errorMessages.requiredValidation',
+          'Please fill all required fields and build a formula.'
+        )
+      );
+      return null;
+    }
+
+    return {
+      documentTypeId: source.documentTypeId,
+      rateBasis: source.rateBasis,
+      tokens: source.tokens
+    } as FormulaMasterUpdatePatch;
   }
 
   private searchDocumentType(term: string) {
-    this.service.searchDocumentTypes(term).subscribe((opts) => this.documentTypeOptions.set(opts || []));
+    this.service.searchDocumentTypes(term)
+      .subscribe(opts => this.documentTypeOptions.set(opts || []));
   }
 
   private searchRateBasis(term: string) {
-    this.service.searchRateBasis(term).subscribe((opts) => this.rateBasisOptions.set(opts || []));
-  }
-
-  private humanizeKey(key: string): string {
-    return key
-      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-      .replace(/_/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .replace(/^./, (s) => s.toUpperCase());
+    this.service.searchRateBasis(term)
+      .subscribe(opts => this.rateBasisOptions.set(opts || []));
   }
 }
