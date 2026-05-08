@@ -61,6 +61,20 @@ export class CommonFunctionService {
   }
 
 
+  isUserLoggedIn(): boolean {
+    const loginInfoStr = localStorage.getItem('loginInfo');
+    if (loginInfoStr) {
+      try {
+        const loginInfo = JSON.parse(loginInfoStr);
+        return !!loginInfo?.token;
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+
   //get current user id from sessionStorage or localStorage
   getCurrentUserId(): string | null {
     try {

@@ -98,7 +98,8 @@ export class ServiceNetworkFormComponent implements OnInit {
       from: [{ value: '', disabled: true }, Validators.required],
       to: [{ value: '', disabled: true }, Validators.required],
       mode: [null, Validators.required],
-      transitTime: [{ value: '', disabled: true }, [Validators.required, Validators.min(0)]]
+      transitTime: [{ value: '', disabled: true }, [Validators.required, Validators.min(0)]],
+      googleKm: [{ value: '', disabled: true }]
     });
   }
 
@@ -110,7 +111,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     // Prefill for edit/view mode
     this.initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
     this.viewOnly = !!(window.history.state && window.history.state.viewOnly);
-    
+
     // Listen for routeId changes in the new leg form to auto-populate fields
     this.newLegForm.get('routeId')?.valueChanges.subscribe((routeId: any) => {
       const selectedRoute = this.routeOptions.find((opt: any) => opt.value === routeId);
@@ -119,11 +120,12 @@ export class ServiceNetworkFormComponent implements OnInit {
           from: selectedRoute.data.fromGeoName || '',
           to: selectedRoute.data.toGeoName || '',
           mode: selectedRoute.data.transportMode?.codeValue || '',
-          transitTime: selectedRoute.data.t_hrs || ''
+          transitTime: selectedRoute.data.t_hrs || '',
+          googleKm: selectedRoute.data.googleKm ?? ''
         }, { emitEvent: false });
         this.selectedTransportModeIdForNewLeg = selectedRoute.data.transportModeId;
       } else {
-        this.newLegForm.patchValue({ from: '', to: '', mode: '', transitTime: '' }, { emitEvent: false });
+        this.newLegForm.patchValue({ from: '', to: '', mode: '', transitTime: '', googleKm: '' }, { emitEvent: false });
         this.selectedTransportModeIdForNewLeg = '';
       }
     });
@@ -137,10 +139,10 @@ export class ServiceNetworkFormComponent implements OnInit {
       subServiceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
       pickupAndDelivery: [{ value: '', disabled: this.viewOnly }],
       network: this.fb.array([])
-    }, { validators: [this.geoNamesNotSameValidator()]});
+    }, { validators: [this.geoNamesNotSameValidator()] });
 
     // ... (rest of ngOnInit stays same, just API calls don't have uiLabel)
-    
+
     if (this.initialValue) {
       this.form.patchValue({
         name: this.initialValue.name || '',
@@ -151,7 +153,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         subServiceId: this.initialValue.subServiceId || null,
         pickupAndDelivery: this.initialValue.pickupAndDelivery || false
       });
-      
+
       if (this.initialValue.geoType && this.geoTypeEndpoints[this.initialValue.geoType]) {
         const config = this.geoTypeEndpoints[this.initialValue.geoType];
         this.http.post<any>(
@@ -164,7 +166,7 @@ export class ServiceNetworkFormComponent implements OnInit {
           this.cdr.markForCheck();
         });
       }
-      
+
       if (this.initialValue.serviceId) {
         this.http.post<any>(
           environment.baseUrls.api + 'subService/search-subService',
@@ -183,7 +185,7 @@ export class ServiceNetworkFormComponent implements OnInit {
           this.cdr.markForCheck();
         });
       }
-      
+
       if (Array.isArray(this.initialValue.network) && this.initialValue.network.length > 0) {
         const arr = this.form.get('network') as FormArray;
         this.initialValue.network.forEach((leg: any) => {
@@ -192,7 +194,8 @@ export class ServiceNetworkFormComponent implements OnInit {
             from: [leg.from, Validators.required],
             to: [leg.to, Validators.required],
             mode: [leg.mode, Validators.required],
-            transitTime: [leg.transitTime||0, [Validators.required, Validators.min(0)]]
+            transitTime: [leg.transitTime || 0, [Validators.required, Validators.min(0)]],
+            googleKm: [leg.googleKm || 0]
           }));
         });
       }
@@ -222,7 +225,7 @@ export class ServiceNetworkFormComponent implements OnInit {
 
     this.routeOptions = [];
     this.subServiceOptions = [];
-    
+
     this.form.get('geoType')?.valueChanges.subscribe((geoType: string) => {
       this.fromGeoNameOptions = [];
       this.toGeoNameOptions = [];
@@ -285,7 +288,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.form.updateValueAndValidity();
       return;
     }
-    
+
     const networkLegs = this.networkArray.controls.map(ctrl => {
       const routeId = ctrl.get('routeId')?.value;
       const selectedRoute = this.routeOptions.find(opt => opt.value === routeId);
@@ -294,10 +297,11 @@ export class ServiceNetworkFormComponent implements OnInit {
         from: ctrl.get('from')?.value,
         to: ctrl.get('to')?.value,
         mode: ctrl.get('mode')?.value,
-        transitTime: ctrl.get('transitTime')?.value
+        transitTime: ctrl.get('transitTime')?.value,
+        googleKm: ctrl.get('googleKm')?.value || 0
       };
     });
-    
+
     const payload = {
       name: this.form.get('name')?.value,
       geoType: this.form.get('geoType')?.value,
@@ -306,9 +310,10 @@ export class ServiceNetworkFormComponent implements OnInit {
       serviceId: this.form.get('serviceId')?.value,
       subServiceId: this.form.get('subServiceId')?.value,
       pickupAndDelivery: this.form.get('pickupAndDelivery')?.value,
+      totalDistance: this.totalDistance,
       network: networkLegs
     };
-    
+
     const initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
     if (initialValue && initialValue.id) {
       this.http.put<any>(
@@ -364,7 +369,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.form.disable({ emitEvent: false });
       this.newLegForm.disable({ emitEvent: false });
     }
-    
+
     legGroup.get('routeId')?.valueChanges.subscribe((routeId: string | null) => {
       const selectedRoute = this.routeOptions.find(opt => opt.value === routeId);
       if (selectedRoute && selectedRoute.data) {
@@ -384,13 +389,13 @@ export class ServiceNetworkFormComponent implements OnInit {
   removeNetworkLeg(index: number) {
     const arr = this.networkArray;
     const rowsToDelete = arr.length - index;
-    
+
     const messageTemplate = rowsToDelete > 1
       ? this.uiLabelPipe.transform('dialogs.deleteRowAndBelow', `Deleting this row will also delete ${rowsToDelete - 1} row(s) below. Are you sure?`)
       : this.uiLabelPipe.transform('dialogs.deleteRowConfirmation', 'Are you sure you want to delete this row?');
-    
+
     const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
-    
+
     this.confirmationService.confirm({
       message: messageTemplate,
       header: headerText,
@@ -409,10 +414,10 @@ export class ServiceNetworkFormComponent implements OnInit {
     const to = this.form.get('toGeoName')?.value || '';
     const serviceId = this.form.get('serviceId')?.value;
     const subServiceId = this.form.get('subServiceId')?.value;
-    
+
     const serviceLabel = this.serviceOptions.find(opt => opt.value === serviceId)?.label || '';
     const subServiceLabel = this.subServiceOptions.find(opt => opt.value === subServiceId)?.label || '';
-    
+
     let name = '';
     if (from && to) {
       name = `${from} to ${to}`;
@@ -431,7 +436,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.newLegForm.markAllAsTouched();
       return;
     }
-    
+
     const selectedRoute = this.routeOptions.find(opt => opt.value === this.newLegForm.get('routeId')?.value);
     const newLeg = {
       routeId: this.newLegForm.get('routeId')?.value,
@@ -439,9 +444,10 @@ export class ServiceNetworkFormComponent implements OnInit {
       from: this.newLegForm.get('from')?.value,
       to: this.newLegForm.get('to')?.value,
       mode: this.newLegForm.get('mode')?.value || '',
-      transitTime: this.newLegForm.get('transitTime')?.value||0
+      transitTime: this.newLegForm.get('transitTime')?.value || 0,
+      googleKm: this.newLegForm.get('googleKm')?.value || 0
     };
-    
+
     if (this.networkArray.length === 0) {
       const mainFrom = this.form.get('fromGeoName')?.value;
       if (mainFrom && newLeg.from && mainFrom !== newLeg.from) {
@@ -460,14 +466,15 @@ export class ServiceNetworkFormComponent implements OnInit {
         return;
       }
     }
-    
+
     this.networkArray.push(this.fb.group({
       routeId: [newLeg.routeId, Validators.required],
       routeLabel: [newLeg.routeLabel],
       from: [newLeg.from, Validators.required],
       to: [newLeg.to, Validators.required],
       mode: [newLeg.mode, Validators.required],
-      transitTime: [newLeg.transitTime||0, [Validators.required, Validators.min(0)]]
+      transitTime: [newLeg.transitTime || 0, [Validators.required, Validators.min(0)]],
+      googleKm: [newLeg.googleKm || 0]
     }));
     this.networkArray.markAsTouched();
     this.form.updateValueAndValidity();
@@ -618,23 +625,23 @@ export class ServiceNetworkFormComponent implements OnInit {
     const network = form.get('network')?.value;
     const fromGeoName = form.get('fromGeoName')?.value;
     const toGeoName = form.get('toGeoName')?.value;
-    
-    if(this.form.invalid){
+
+    if (this.form.invalid) {
       return false;
     }
     if (!network || network.length === 0) {
       return true;
     }
-    
+
     if (fromGeoName !== network[0].from) {
       return false;
     }
-    
+
     const lastIndex = network.length - 1;
     if (toGeoName !== network[lastIndex].to) {
       return false;
     }
-    
+
     for (let i = 0; i < network.length - 1; i++) {
       if (network[i].to !== network[i + 1].from) {
         return false;
@@ -645,5 +652,11 @@ export class ServiceNetworkFormComponent implements OnInit {
 
   isFormInvalid(): boolean {
     return !this.isRouteNetworkValid(this.form);
+  }
+
+  get totalDistance(): number {
+    return this.networkArray.controls.reduce((sum, ctrl) => {
+      return sum + (Number(ctrl.get('googleKm')?.value) || 0);
+    }, 0);
   }
 }

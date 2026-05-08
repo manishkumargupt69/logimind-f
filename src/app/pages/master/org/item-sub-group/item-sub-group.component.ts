@@ -38,6 +38,7 @@ export class ItemSubGroupComponent implements OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastSelectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -65,9 +66,17 @@ export class ItemSubGroupComponent implements OnDestroy {
   };
 
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload);
+    const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
+    const extraFilters = selectedIds.length > 0
+      ? { filters: { id: { in: selectedIds } } }
+      : {};
+    const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
     return this.orgService.getItemSubGroup(finalPayload);
   };
+
+  onSelectionChange(event: any) {
+    this.lastSelectedRows = Array.isArray(event) ? event : [];
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -105,6 +114,7 @@ export class ItemSubGroupComponent implements OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
