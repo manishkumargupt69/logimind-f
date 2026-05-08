@@ -813,9 +813,20 @@
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange();" />
                     </div>
 
+                    <div class="form-field" *ngIf="isFieldVisible('weightUom')">
+                      <label>
+                        {{ 'label.weightUom' | uiLabel: 'Weight UOM' }} <span class="required"
+                          *ngIf="isTempFieldRequired(tempShipmentForm, 'weightUom')">*</span>
+                      </label>
+                      <p-dropdown [options]="loadUomOptions" [appendTo]="'body'" formControlName="weightUom"
+                        [placeholder]="'placeholder.selectWeightUom' | uiLabel: 'Select Weight UOM'" class="w-full"
+                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onUOMTypeahead($event)">
+                      </p-dropdown>
+                    </div>
+
                     <div class="form-field" *ngIf="isFieldVisible('weight')">
                       <label>
-                        Weight <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
+                        {{ 'label.weight' | uiLabel: 'Weight' }} <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="weight" [placeholder]="'placeholder.enterWeight' | uiLabel: 'Enter Weight'" class="w-full"
                         step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange()" />
@@ -831,9 +842,20 @@
                         (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
+                    <div class="form-field" *ngIf="isFieldVisible('volumeUom')">
+                      <label>
+                        {{ 'label.volumeUom' | uiLabel: 'Volume UOM' }} <span class="required"
+                          *ngIf="isTempFieldRequired(tempShipmentForm, 'volumeUom')">*</span>
+                      </label>
+                      <p-dropdown [options]="volumeUomOptions" [appendTo]="'body'" formControlName="volumeUom"
+                        [placeholder]="'placeholder.selectVolumeUom' | uiLabel: 'Select Volume UOM'" class="w-full"
+                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onVolumeUOMTypeahead($event)">
+                      </p-dropdown>
+                    </div>
+
                     <div class="form-field">
                       <label>
-                        LxWxH (cm3) <span class="required" *ngIf="isFieldVisible('dimensions')">*</span>
+                        {{ 'label.lxwxh' | uiLabel: 'LxWxH' }} <span class="required" *ngIf="isFieldVisible('dimensions')">*</span>
                       </label>
                       <div class="dimensions-input">
                         <input pInputText #lengthInput placeholder="L" class="dimension-field"
@@ -925,8 +947,10 @@
                       <th>{{ 'label.ghu' | uiLabel: 'GHU' }}</th>
                       <th>{{ 'label.ghuDescription' | uiLabel: 'GHU Description' }}</th>
                       <th>{{ 'label.qty' | uiLabel: 'Qty' }}</th>
+                      <th>{{ 'label.weightUom' | uiLabel: 'Weight UOM' }}</th>
                       <th>{{ 'label.weight' | uiLabel: 'Weight' }}</th>
                       <th>{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</th>
+                      <th>{{ 'label.volumeUom' | uiLabel: 'Volume UOM' }}</th>
                       <th>{{ 'label.qxlwxh' | uiLabel: 'QxLxWxH' }}</th>
                       <th>{{ 'label.totalVolume' | uiLabel: 'Total Volume' }}</th>
                       <th>{{ 'label.ghuSerialNo' | uiLabel: 'GHU S.No.' }}</th>
@@ -942,8 +966,10 @@
                       <td>{{ shipment?.ghuName }}</td>
                       <td>{{ shipment?.ghuDescription }}</td>
                       <td>{{ shipment?.quantity }}</td>
+                      <td>{{ shipment?.weightUom }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
                       <td>{{ shipment?.totalWeight | number:'1.2-2' }}</td>
+                      <td>{{ shipment?.volumeUom }}</td>
                       <td>{{ shipment?.dimensions }}</td>
                       <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
                       <td>{{ shipment?.ghuSrNo }}</td>
@@ -971,6 +997,8 @@
             <div class="charges-section">
               <div class="charges-header">
                 <h4>{{ 'label.chargeDetails' | uiLabel: 'Charge Details' }}</h4>
+                <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.refresh' | uiLabel: 'Refresh Charge'" icon="pi pi-refresh"
+                  class="p-button-success" (click)="addChargetable()"></button>
                 <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.addCharge' | uiLabel: 'Add Charge'" icon="pi pi-plus"
                   class="p-button-success" (click)="addCharge()"></button>
               </div>

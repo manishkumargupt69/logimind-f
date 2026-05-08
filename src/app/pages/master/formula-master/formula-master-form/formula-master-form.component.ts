@@ -52,12 +52,12 @@ const RATE_TOKEN: FormulaToken = { type: 'field', value: 'rate', display: 'Rate'
   styleUrl: './formula-master-form.component.scss'
 })
 export class FormulaMasterFormComponent {
-  private readonly route         = inject(ActivatedRoute);
-  private readonly router        = inject(Router);
-  private readonly fb            = inject(FormBuilder);
-  private readonly service       = inject(FormulaMasterService);
+  private readonly route          = inject(ActivatedRoute);
+  private readonly router         = inject(Router);
+  private readonly fb             = inject(FormBuilder);
+  private readonly service        = inject(FormulaMasterService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe   = inject(UiLabelPipe);
+  private readonly uiLabelPipe    = inject(UiLabelPipe);
 
   readonly mode      = signal<Mode>('add');
   readonly recordId  = signal<string | null>(null);
@@ -69,6 +69,9 @@ export class FormulaMasterFormComponent {
   readonly tokens        = signal<FormulaToken[]>([{ ...RATE_TOKEN }]);
   readonly savedFormulas = signal<SavedFormulaEntry[]>([]);
   readonly editingIndex  = signal<number | null>(null);
+
+  // ── Number buffer: digits typed but not yet committed as a token ────
+  readonly numberBuffer  = signal<string>('');
 
   readonly form: FormGroup = this.fb.group({
     documentTypeId: [null, Validators.required],
@@ -84,6 +87,9 @@ export class FormulaMasterFormComponent {
     { display: '×', value: '*' },
     { display: '÷', value: '/' }
   ];
+
+  /** Number pad digits 1-9 then 0, plus decimal */
+  readonly numberPadButtons: string[] = ['1','2','3','4','5','6','7','8','9','0','.'];
 
   readonly formulaPreview = computed(() => this.service.toFormulaText(this.tokens()));
 
@@ -115,8 +121,8 @@ export class FormulaMasterFormComponent {
 
   // ── Doc type change ────────────────────────────────────────────────
   onDocTypeChange(event: any) {
-    // Reset formula to just Rate when doc type changes
     this.tokens.set([{ ...RATE_TOKEN }]);
+    this.numberBuffer.set('');
     const docLabel =
       this.documentTypeOptions().find(o => o.value === event.value)?.label ?? '';
     this.computableFields = FORMULA_FIELD_CONFIG[docLabel] || [];
@@ -131,22 +137,72 @@ export class FormulaMasterFormComponent {
   onDocumentTypeFilter(event: any) { this.searchDocumentType(event?.filter ?? ''); }
   onRateBasisFilter(event: any)    { this.searchRateBasis(event?.filter ?? '');    }
 
+  // ── Number pad logic ───────────────────────────────────────────────
+
+  /**
+   * Append a digit/decimal to the buffer.
+   * Guards:
+   *  - Only one decimal point allowed
+   *  - Cannot start with a second decimal
+   */
+  appendToNumberBuffer(digit: string) {
+    const current = this.numberBuffer();
+    if (digit === '.') {
+      // Prevent multiple decimals
+      if (current.includes('.')) return;
+      // Leading decimal → treat as "0."
+      if (current === '') {
+        this.numberBuffer.set('0.');
+        return;
+      }
+    }
+    this.numberBuffer.set(current + digit);
+  }
+
+  /**
+   * Commit the buffered number as a single token.
+   * Clears the buffer after committing.
+   */
+  commitNumberToken() {
+    const buf = this.numberBuffer().trim();
+    if (!buf || buf === '.' || buf === '0.') return;
+    this.tokens.set([
+      ...this.tokens(),
+      { type: 'number', value: buf, display: buf }
+    ]);
+    this.numberBuffer.set('');
+  }
+
+  /** Clear only the number buffer (backspace within buffer) */
+  bufferBackspace() {
+    const buf = this.numberBuffer();
+    if (buf.length > 0) {
+      this.numberBuffer.set(buf.slice(0, -1));
+    }
+  }
+
   // ── Token builders ─────────────────────────────────────────────────
-  /** Add hardcoded Rate field token */
   addRateField() {
+    this._flushBuffer();
     this.tokens.set([...this.tokens(), { ...RATE_TOKEN }]);
   }
 
   addFieldFromConfig(field: { key: string; label: string }) {
+    this._flushBuffer();
     this.tokens.set([...this.tokens(), { type: 'field', value: field.key, display: field.label }]);
   }
 
   addOperatorToken(display: string, value: string) {
+    this._flushBuffer();
     this.tokens.set([...this.tokens(), { type: 'operator', value, display }]);
   }
 
-  /** Remove last token; never goes below empty (user can clear all) */
+  /** Remove last token; if buffer has content, clear buffer first */
   backspace() {
+    if (this.numberBuffer().length > 0) {
+      this.bufferBackspace();
+      return;
+    }
     const next = [...this.tokens()];
     next.pop();
     this.tokens.set(next);
@@ -155,10 +211,12 @@ export class FormulaMasterFormComponent {
   /** Clear all tokens then restore Rate as default starting token */
   clearTokens() {
     this.tokens.set([{ ...RATE_TOKEN }]);
+    this.numberBuffer.set('');
   }
 
   // ── List management ────────────────────────────────────────────────
   addToList() {
+    this._flushBuffer();
     this.form.markAllAsTouched();
     if (this.form.invalid || this.tokens().length === 0) {
       this.utilityService.showWarn(
@@ -191,8 +249,8 @@ export class FormulaMasterFormComponent {
       this.savedFormulas.set([...this.savedFormulas(), entry]);
     }
 
-    // Reset form and restore Rate as default token
     this.tokens.set([{ ...RATE_TOKEN }]);
+    this.numberBuffer.set('');
     this.form.reset();
     this.computableFields = [];
   }
@@ -205,6 +263,7 @@ export class FormulaMasterFormComponent {
     });
     this.computableFields = FORMULA_FIELD_CONFIG[row.documentTypeLabel] || [];
     this.tokens.set([...row.tokens]);
+    this.numberBuffer.set('');
     this.editingIndex.set(index);
   }
 
@@ -215,6 +274,7 @@ export class FormulaMasterFormComponent {
     if (this.editingIndex() === index) {
       this.editingIndex.set(null);
       this.tokens.set([{ ...RATE_TOKEN }]);
+      this.numberBuffer.set('');
       this.form.reset();
       this.computableFields = [];
     }
@@ -227,13 +287,14 @@ export class FormulaMasterFormComponent {
     this.savedFormulas.set([]);
     this.editingIndex.set(null);
     this.computableFields = [];
+    this.numberBuffer.set('');
   }
 
   // ── Bulk save ──────────────────────────────────────────────────────
   saveAll() {
+    this._flushBuffer();
     const id = this.recordId();
 
-    // Edit: update API expects a single object payload (NOT an array).
     if (this.mode() === 'edit' && id) {
       const patch = this.buildUpdatePatch();
       if (!patch) return;
@@ -251,7 +312,6 @@ export class FormulaMasterFormComponent {
       return;
     }
 
-    // Add: backend supports bulk-add; always send array payload (single add becomes 1-item array).
     const rows = this.buildCreateRows();
     if (rows.length === 0) {
       this.utilityService.showWarn(
@@ -282,6 +342,19 @@ export class FormulaMasterFormComponent {
   }
 
   // ── Private helpers ────────────────────────────────────────────────
+
+  /** Auto-commit any pending number buffer before adding other tokens */
+  private _flushBuffer() {
+    const buf = this.numberBuffer().trim();
+    if (buf && buf !== '.' && buf !== '0.') {
+      this.tokens.set([
+        ...this.tokens(),
+        { type: 'number', value: buf, display: buf }
+      ]);
+      this.numberBuffer.set('');
+    }
+  }
+
   private patchFromRecord(row: FormulaMasterRecord) {
     const record: any = Array.isArray(row) ? row[0] : row;
     if (!record) return;
@@ -293,7 +366,6 @@ export class FormulaMasterFormComponent {
       tokens: Array.isArray(record.tokens) && record.tokens.length ? [...record.tokens] : [{ ...RATE_TOKEN }]
     };
 
-    // Prefill the form and current editor state for edit/view.
     this.form.patchValue({ documentTypeId: entry.documentTypeId, rateBasis: entry.rateBasis }, { emitEvent: false });
     this.computableFields = FORMULA_FIELD_CONFIG[entry.documentTypeLabel] || [];
     this.tokens.set([...entry.tokens]);
