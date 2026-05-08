@@ -228,8 +228,8 @@ export class AuthService {
     return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${id}`, data);
   }
 
-  getUserDetail(id: string) {
-    return this.apiClient.post(`${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, {});
+  getUserDetail(id: string, payload?: any) {
+    return this.apiClient.post(`${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, payload || {});
   }
 
   changeLanguage(language: any) {

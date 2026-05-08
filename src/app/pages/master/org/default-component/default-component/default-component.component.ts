@@ -33,6 +33,7 @@ export class DefaultComponentComponent implements OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastSelectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -58,9 +59,17 @@ export class DefaultComponentComponent implements OnDestroy {
     }
   };
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload);
+    const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
+    const extraFilters = selectedIds.length > 0
+      ? { filters: { id: { in: selectedIds } } }
+      : {};
+    const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
     return this.orgService.getDefaultComponent(finalPayload);
   };
+
+  onSelectionChange(event: any) {
+    this.lastSelectedRows = Array.isArray(event) ? event : [];
+  }
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
