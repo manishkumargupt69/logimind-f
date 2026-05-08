@@ -1,6 +1,6 @@
 export type Id = string;
 
-export type FormulaTokenType = 'field' | 'operator';
+export type FormulaTokenType = 'field' | 'operator' | 'number';
 
 export interface FormulaToken {
   type: FormulaTokenType;

@@ -168,6 +168,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedSubServiceId: any[] = [];
   bookingJobs: any[] = [];
   loadUomOptions: any[] = [];
+  volumeUomOptions: Array<{ label: string; value: string }> = [];
   isBookingSubmitted: boolean = false;
   isReadOnly: boolean = false;
   consignorId: string | null = null;
@@ -1249,6 +1250,35 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
   }
 
+  onVolumeUOMTypeahead(event: any): void {
+    this.loadVolumeUomOptions(event?.filter ?? '');
+  }
+
+  loadVolumeUomOptions(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrls.api + this.endpoints.uom;
+    const payload: any = {
+      filters: { type: { codeValue: 'Volume' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    if (searchTerm) {
+      payload.filters.options = { contains: searchTerm };
+    }
+
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
+      .subscribe((response: any) => {
+        this.volumeUomOptions = (response?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({
+            label: option,
+            value: option
+          }))
+        );
+      }, () => {
+        this.volumeUomOptions = [];
+      });
+  }
+
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
     this.tempInvoiceForm = this.fb.group({
@@ -1293,8 +1323,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
+      weightUom: ['', [Validators.required]],
       weight: [null, [Validators.required, Validators.min(1)]],
       totalWeight: [1, [Validators.required, Validators.min(1)]],
+      volumeUom: ['', [Validators.required]],
       dimensions: [''],
       totalVolume: [1, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
@@ -1486,6 +1518,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadRoleBasedSecuTypeOptions();
     this.loadInstructionTypeOptions();
     this.loadWeightUomOptions();
+    this.loadVolumeUomOptions();
     this.route.queryParams.subscribe(params => {
       if (params['fromPage']) {
         this.fromPage = params['fromPage'];
@@ -1971,8 +2004,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             ghuName: [item.ghuName],
             ghuCode: [item.ghuCode],
             quantity: [item.quantity],
+            weightUom: [item.weightUom],
             weight: [item.weight],
             totalWeight: [item.totalWeight],
+            volumeUom: [item.volumeUom],
             dimensions: [item.dimensions],
             totalVolume: [item.totalVolume],
             materialId: [item.materialId],
@@ -2959,7 +2994,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // When opening add goods, add a default entry and reset form
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight: 1,
-      dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
+      weightUom: '', volumeUom: '', dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
@@ -2989,8 +3024,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         ghuName: values.ghuName ?? '',
         ghuCode: values.ghuCode ?? '',
         quantity: values.quantity ?? 1,
+        weightUom: values.weightUom ?? '',
         weight: values.weight ?? null,
         totalWeight: values.totalWeight ?? null,
+        volumeUom: values.volumeUom ?? '',
         dimensions: values.dimensions ?? '',
         totalVolume: values.totalVolume ?? null,
         materialId: values.materialId ?? '',
@@ -3043,6 +3080,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
     this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    this.addChargetable();
   }
 
   cancelShipmentEdit(): void {
@@ -3052,6 +3090,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   removeShipmentDetail(index: number): void {
     this.removeArrayItem(this.shipmentDetailsArray, index, 1);
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    this.addChargetable();
   }
 
   // Invoice management - Refactored to use common functions
@@ -4385,6 +4424,81 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  private normalizeUom(uom: string | null | undefined): string {
+    return (uom ?? '').toString().trim().toUpperCase();
+  }
+
+  private convertWeightToMt(value: number, fromUom: string | null | undefined): number {
+    const uom = this.normalizeUom(fromUom);
+    if (!value || !isFinite(value)) return 0;
+    switch (uom) {
+      case 'MT':
+      case 'TON':
+      case 'TONNE':
+      case 'METRIC TON':
+      case 'METRICTON':
+        return value;
+      case 'QTL':
+      case 'QUINTAL':
+        return value / 10;  
+      case 'KG':
+      case 'KGS':
+      case 'KILOGRAM':
+      case 'KILOGRAMS':
+        return value / 1000;
+      case 'G':
+      case 'GRAM':
+      case 'GRAMS':
+        return value / 1_000_000;
+      case 'MG':
+      case 'MILLIGRAM':
+      case 'MILLIGRAMS':
+        return value / 1_000_000_000;
+      case 'LB':
+      case 'LBS':
+      case 'POUND':
+      case 'POUNDS':
+        return value * 0.00045359237;
+      default:
+        // Unknown: assume already MT to avoid breaking rate fetch
+        return value;
+    }
+  }
+
+  private convertVolumeToCft(value: number, fromUom: string | null | undefined): number {
+    const uom = this.normalizeUom(fromUom);
+    if (!value || !isFinite(value)) return 0;
+    switch (uom) {
+      case 'CFT':
+      case 'FT3':
+      case 'CUFT':
+      case 'CUBIC FEET':
+      case 'CUBIC FEET.':
+        return value;
+      case 'CM':
+      case 'CBM':
+      case 'M3':
+      case 'CUM':
+      case 'CUBIC METER':
+      case 'CUBIC METERS':
+        return value * 35.3146667215;
+      case 'CM3':
+      case 'CC':
+      case 'CCM':
+      case 'CUBIC CENTIMETER':
+      case 'CUBIC CENTIMETERS':
+        return value / 28_316.846592;
+      case 'IN3':
+      case 'CUIN':
+      case 'CUBIC INCH':
+      case 'CUBIC INCHES':
+        return value / 1728;
+      default:
+        // Unknown: assume already CFT to avoid breaking rate fetch
+        return value;
+    }
+  }
+
   async addChargetable() {
     const serviceId = this.selectedServiceId;
     const serviceSubServiceIds = this.bookingServiceArray.value.map((item: any) => ({
@@ -4395,17 +4509,47 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const toCity = this.consigneeCity;
     const customer = this.bookingForm.get('customerId')?.value;
     const bookingDate = this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value;
+
+    // If goods are cleared, remove auto-populated charges and stop.
+    if ((this.shipmentDetailsArray?.length ?? 0) === 0) {
+      this.deleteAutoPopulatedCharges();
+      return;
+    }
+
     if (!serviceId || !serviceSubServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
       return;
     }
     this.deleteAutoPopulatedCharges();
     const endpoint = environment.baseUrls.api + this.endpoints.fetchRates; // Set this in your endpoints
+
+    // Rate payload expects a single/common UOM; convert shipment totals to MT/CFT for payload only.
+    const shipmentRows = (this.shipmentDetailsArray?.value || []) as Array<any>;
+    const weightUom = 'TON';
+    const volumeUom = 'CFT';
+    const distanceUom = 'KM';
+
+    const totalWeightMt = shipmentRows.reduce((sum, row) => {
+      const rowTotalWeight = Number(row?.totalWeight ?? 0);
+      return sum + this.convertWeightToMt(rowTotalWeight, row?.weightUom);
+    }, 0);
+
+    const totalVolumeCft = shipmentRows.reduce((sum, row) => {
+      const rowTotalVolume = Number(row?.totalVolume ?? 0);
+      return sum + this.convertVolumeToCft(rowTotalVolume, row?.volumeUom);
+    }, 0);
+
     const payload: any = {
       customerId: customer,
       serviceSubServiceIds: serviceSubServiceIds,
       fromGeoName: fromCity,
       toGeoName: toCity,
-      date: bookingDate.toISOString().split('T')[0]
+      date: bookingDate.toISOString().split('T')[0],
+      weight: Number(this.roundToDecimals(totalWeightMt, 3)),
+      weightUom,
+      volume: Number(this.roundToDecimals(totalVolumeCft, 3)),
+      volumeUom,
+      distance: 0,
+      distanceUom
     };
     await this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {

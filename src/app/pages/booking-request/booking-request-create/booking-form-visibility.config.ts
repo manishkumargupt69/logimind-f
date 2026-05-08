@@ -68,8 +68,10 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   // Step 3: Goods (Shipment Details, tempShipmentForm)
   { key: 'ghuid', visible: true },
   { key: 'ghuDescription', visible: true },
+  { key: 'weightUom', visible: true },
   { key: 'weight', visible: true, computable: true },
   { key: 'totalWeight', visible: true, computable: true },
+  { key: 'volumeUom', visible: true },
   { key: 'dimensions', visible: true, computable: true },
   { key: 'totalVolume', visible: true, computable: true },
   { key: 'ghuSrNo', visible: true },

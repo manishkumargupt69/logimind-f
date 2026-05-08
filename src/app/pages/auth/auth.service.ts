@@ -187,6 +187,11 @@ export class AuthService {
     });
   }
 
+  isLoggedIn(): boolean {
+    return !!this.getLoginInfo();
+  }
+
+
   getActiveSessions() {
     return this.apiClient.get<any>(LOGOUT_ENDPOINTS.ACTIVE_SESSIONS);
   }
