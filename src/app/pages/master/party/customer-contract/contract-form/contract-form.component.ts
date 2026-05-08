@@ -127,6 +127,7 @@ export class ContractFormComponent implements OnInit {
   dieselInputForm: FormGroup;
   exceptionInputForm: FormGroup;
   rateBasisCodeOptions: any[] = [];
+  rateBasisUomOptions: DropdownOption[] = [];
   incrementBaseOptions: DropdownOption[] = [];
   chargeTypeOptions: any[] = [];
   serviceIdOptions: any[] = [];
@@ -321,6 +322,7 @@ export class ContractFormComponent implements OnInit {
       endDate: ['', Validators.required],
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       rateBasisCode: [null, Validators.required],
+      rateBasisUom: [null],
       chargeTypeId: [null, Validators.required],
       transitUom: [null, Validators.required],
       serviceId: [null, Validators.required],
@@ -341,6 +343,7 @@ export class ContractFormComponent implements OnInit {
       endDate: ['', Validators.required],
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       rateBasisCode: [null, Validators.required],
+      rateBasisUom: [null],
       chargeTypeId: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
@@ -417,6 +420,7 @@ export class ContractFormComponent implements OnInit {
     this.loadSubClauseCode();
     this.loadDieselUom();
     this.loadRateBasisCode();
+    this.loadRateBasisUom();
     this.loadChargeTypes();
     this.loadServiceOptions();
     this.loadAllSubServices();
@@ -551,6 +555,7 @@ export class ContractFormComponent implements OnInit {
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
           freightRate: [rc.freightRate || 0],
           rateBasisCode: [rc.rateBasisCode || null],
+          rateBasisUom: [rc.rateBasisUom || null],
           chargeTypeId: [rc.chargeTypeId || null],
           serviceId: [rc.serviceId || null],
           subServiceId: [rc.subServiceId || null],
@@ -575,6 +580,7 @@ export class ContractFormComponent implements OnInit {
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
           freightRate: [rc.freightRate || 0],
           rateBasisCode: [rc.rateBasisCode || null],
+          rateBasisUom: [rc.rateBasisUom || null],
           chargeTypeId: [rc.chargeTypeId || null],
           serviceId: [rc.serviceId || null],
           subServiceId: [rc.subServiceId || null],
@@ -1181,6 +1187,31 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
+  loadRateBasisUom() {
+    const payload = {
+      filters: {
+        type: {
+          codeValue: {
+            in: ['Distance', 'Weight', 'Volume']
+          }
+        }
+      },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    this.globalService.getUom(payload).subscribe({
+      next: (res: any) => {
+        this.rateBasisUomOptions = (res?.data?.data || []).flatMap((item: any) =>
+          (item.options || []).map((option: string) => ({ label: option, value: option }))
+        );
+      },
+      error: () => {
+        this.rateBasisUomOptions = [];
+      }
+    });
+  }
+
   loadChargeTypes() {
     this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
@@ -1287,6 +1318,7 @@ export class ContractFormComponent implements OnInit {
         toGeoName: [formValue.toGeoName], km: [formValue.km], transitTime: [formValue.transitTime],
         transitUom: [formValue.transitUom], startDate: [formValue.startDate], endDate: [formValue.endDate],
         freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
+        rateBasisUom: [formValue.rateBasisUom],
         chargeTypeId: [formValue.chargeTypeId], serviceId: [formValue.serviceId],
         subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
@@ -1315,6 +1347,7 @@ export class ContractFormComponent implements OnInit {
     // Ensure current values are visible immediately, then hit API with name-filter to populate options fast.
     this.fromGeoNameOptions = this.ensureStringOption(this.fromGeoNameOptions, rc.fromGeoName);
     this.toGeoNameOptions = this.ensureStringOption(this.toGeoNameOptions, rc.toGeoName);
+    this.rateBasisUomOptions = this.ensureStringOption(this.rateBasisUomOptions, rc.rateBasisUom);
 
     const fromName = rc.fromGeoName?.toString().trim();
     const toName = rc.toGeoName?.toString().trim();
@@ -1395,6 +1428,7 @@ export class ContractFormComponent implements OnInit {
         GeoName: [formValue.GeoName], deliveryZone: [formValue.deliveryZone],
         startDate: [formValue.startDate], endDate: [formValue.endDate],
         freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
+        rateBasisUom: [formValue.rateBasisUom],
         chargeTypeId: [formValue.chargeTypeId], serviceId: [formValue.serviceId],
         subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
@@ -1425,6 +1459,7 @@ export class ContractFormComponent implements OnInit {
     this.geoType = rc.geoType; this.geoName = rc.GeoName;
 
     this.geoNameOptions = this.ensureStringOption(this.geoNameOptions, rc.GeoName);
+    this.rateBasisUomOptions = this.ensureStringOption(this.rateBasisUomOptions, rc.rateBasisUom);
     const geoName = rc.GeoName?.toString().trim();
     if (rc.geoType && geoName) {
       this.loadGeoNameOptionsByName(rc.geoType, geoName)?.subscribe((res: any) => {
@@ -2002,6 +2037,7 @@ export class ContractFormComponent implements OnInit {
         chargeType: row['Charge Type']?.toString().trim() || null,
         freightRate: isNaN(freightRate) ? null : freightRate,
         rateBasisCode: row['Rate Basis']?.toString().trim() || null,
+        rateBasisUom: (row['Rate Basis UOM'] ?? row['Rate Basis Uom'] ?? row['Rate Basis UOM '] ?? row['Rate Basis Uom '])?.toString().trim() || null,
         baseValue: isNaN(baseValue) ? null : baseValue,
         incrementRate: isNaN(incrementRate) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
@@ -2059,6 +2095,7 @@ export class ContractFormComponent implements OnInit {
         chargeType: row['Charge Type']?.toString().trim() || null,
         freightRate: isNaN(freightRate) ? null : freightRate,
         rateBasisCode: row['Rate Basis']?.toString().trim() || null,
+        rateBasisUom: (row['Rate Basis UOM'] ?? row['Rate Basis Uom'] ?? row['Rate Basis UOM '] ?? row['Rate Basis Uom '])?.toString().trim() || null,
         baseValue: isNaN(baseValue) ? null : baseValue,
         incrementRate: isNaN(incrementRate) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
@@ -2299,6 +2336,7 @@ export class ContractFormComponent implements OnInit {
       transitUom: r.mapped.transitUom,
       chargeType: r.mapped.chargeType,
       rateBasis: r.mapped.rateBasisCode,
+      rateBasisUom: r.mapped.rateBasisUom,
       incrementBase: r.mapped.incrementBase,
       includingChargeType: r.mapped.includingChargeType,
     }));
@@ -2379,6 +2417,7 @@ export class ContractFormComponent implements OnInit {
         toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
         transitUom: [r.mapped.transitUom ?? null],  // label string e.g. "Month (mo)"
         rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string e.g. "Milligram (mg)"
+        rateBasisUom: [r.mapped.rateBasisUom ?? null],
         baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
         // Numerics
         km: [r.mapped.km],
@@ -2421,6 +2460,7 @@ export class ContractFormComponent implements OnInit {
       GeoName: r.mapped.GeoName,
       chargeType: r.mapped.chargeType,
       rateBasis: r.mapped.rateBasisCode,
+      rateBasisUom: r.mapped.rateBasisUom,
       incrementBase: r.mapped.incrementBase,
       includingChargeType: r.mapped.includingChargeType,
     }));
@@ -2496,6 +2536,7 @@ export class ContractFormComponent implements OnInit {
         GeoName: [r.mapped.GeoName ?? null],  // string, not ID
         deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
         rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string
+        rateBasisUom: [r.mapped.rateBasisUom ?? null],
         baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
         // Numerics
         freightRate: [r.mapped.freightRate],

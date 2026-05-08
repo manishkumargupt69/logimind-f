@@ -66,16 +66,20 @@
 
         <!-- Screen: formula display + Add button -->
         <div class="fm-calc-screen">
-          <div class="fm-screen-label">FORMULA</div>
-          <div class="fm-screen-display" [class.fm-screen-display--active]="tokens().length > 0">
-            <ng-container *ngIf="tokens().length > 0; else emptyScreen">
+          <div class="fm-screen-display" [class.fm-screen-display--active]="tokens().length > 0 || numberBuffer()">
+            <ng-container *ngIf="tokens().length > 0 || numberBuffer(); else emptyScreen">
               <span
                 *ngFor="let t of tokens()"
                 class="fm-chip"
                 [class.fm-chip--field]="t.type === 'field'"
                 [class.fm-chip--operator]="t.type === 'operator'"
+                [class.fm-chip--number]="t.type === 'number'"
                 [class.fm-chip--rate]="t.value === 'rate'">
                 {{ t.display }}
+              </span>
+              <!-- Live number buffer preview chip -->
+              <span class="fm-num-buffer-badge" *ngIf="numberBuffer()">
+                {{ numberBuffer() }}
               </span>
             </ng-container>
             <ng-template #emptyScreen>
@@ -93,11 +97,11 @@
               : ('buttons.add'    | uiLabel: 'Add')"
             class="p-button-sm fm-add-btn"
             (click)="addToList()"
-            [disabled]="form.invalid || tokens().length === 0">
+            [disabled]="form.invalid || (tokens().length === 0 && !numberBuffer())">
           </button>
         </div>
 
-        <!-- Operator keys row — always fill, scroll if needed -->
+        <!-- Operator keys row -->
         <div class="fm-calc-row-wrap fm-calc-ops-wrap">
           <div class="fm-calc-keys-inner">
             <button
@@ -111,7 +115,7 @@
               type="button"
               class="fm-key fm-key--util"
               (click)="backspace()"
-              [disabled]="tokens().length === 0"
+              [disabled]="tokens().length === 0 && numberBuffer().length === 0"
               [title]="'buttons.backspace' | uiLabel: 'Backspace'">
               <i class="pi pi-delete-left"></i>
             </button>
@@ -119,9 +123,32 @@
               type="button"
               class="fm-key fm-key--util fm-key--danger"
               (click)="clearTokens()"
-              [disabled]="tokens().length === 0"
+              [disabled]="tokens().length === 0 && numberBuffer().length === 0"
               [title]="'buttons.clearFormula' | uiLabel: 'Clear'">
               <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Number pad row (0–9 + decimal + commit) -->
+        <div class="fm-calc-row-wrap fm-calc-nums-wrap">
+          <div class="fm-calc-keys-inner">
+            <button
+              *ngFor="let digit of numberPadButtons"
+              type="button"
+              class="fm-key fm-key--num"
+              (click)="appendToNumberBuffer(digit)">
+              {{ digit }}
+            </button>
+            <!-- Commit button: adds buffered number as a single token -->
+            <button
+              type="button"
+              class="fm-key fm-key--num-commit"
+              (click)="commitNumberToken()"
+              [disabled]="!numberBuffer() || numberBuffer() === '.' || numberBuffer() === '0.'"
+              [title]="'buttons.addNumber' | uiLabel: 'Add Number'">
+              <i class="pi pi-check"></i>
+              {{ numberBuffer() || '—' }}
             </button>
           </div>
         </div>
@@ -196,6 +223,7 @@
                 class="fm-chip fm-chip--sm"
                 [class.fm-chip--field]="t.type === 'field'"
                 [class.fm-chip--operator]="t.type === 'operator'"
+                [class.fm-chip--number]="t.type === 'number'"
                 [class.fm-chip--rate]="t.value === 'rate'">
                 {{ t.display }}
               </span>
@@ -259,7 +287,7 @@
           [label]="'buttons.save' | uiLabel: 'Save'"
           class="p-button-sm"
           (click)="saveAll()"
-          [disabled]="savedFormulas().length === 0 && (form.invalid || tokens().length === 0)">
+          [disabled]="savedFormulas().length === 0 && (form.invalid || (tokens().length === 0 && !numberBuffer()))">
         </button>
       </div>
     </div>

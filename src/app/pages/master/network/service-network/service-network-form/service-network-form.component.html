@@ -75,12 +75,17 @@
 				</div>
 			</div>
 
+			<!-- Total Distance -->
+			<div class="form-section">
+				<label>{{ 'label.totalDistance' | uiLabel: 'Total Distance (KM)' }}</label>
+				<input pInputText [value]="totalDistance" readonly />
+			</div>
+
 			<!-- Pickup and Delivery -->
 			<div class="form-section">
 				<label> {{ 'label.pickupAndDelivery' | uiLabel: 'Pickup and Delivery' }}</label>
 				<p-checkbox id="pickupAndDelivery" formControlName="pickupAndDelivery" binary="true"
-					label="pickupAndDelivery" [ngClass]="viewOnly ? 'readonly-checkbox' : ''"]
-				></p-checkbox>
+					label="pickupAndDelivery" [ngClass]="viewOnly ? 'readonly-checkbox' : ''" ]></p-checkbox>
 			</div>
 
 
@@ -117,6 +122,12 @@
 								[placeholder]="'placeholder.mode' | uiLabel: 'Mode'" />
 						</div>
 						<div class="form-section">
+							<label>{{ 'label.googleKm' | uiLabel: 'Google KM' }}</label>
+							<input pInputText formControlName="googleKm" readonly
+								[placeholder]="'placeholder.googleKm' | uiLabel: 'Google KM'" />
+						</div>
+
+						<div class="form-section">
 							<label>{{ 'label.transitTimeHrs' | uiLabel: 'Transit Time (hrs)' }}</label>
 							<input pInputText type="number" formControlName="transitTime" [disabled]="true"
 								[placeholder]="'placeholder.transitTimeHrs' | uiLabel: 'Transit Time (hrs)'" />
@@ -140,6 +151,7 @@
 							<th>{{ 'label.from' | uiLabel: 'From' }}</th>
 							<th>{{ 'label.to' | uiLabel: 'To' }}</th>
 							<th>{{ 'label.mode' | uiLabel: 'Mode' }}</th>
+							<th>{{ 'label.googleKm' | uiLabel: 'Google KM' }}</th>
 							<th>{{ 'label.transitTimeHrs' | uiLabel: 'Transit Time (hrs)' }}</th>
 							<th *ngIf="!viewOnly">{{ 'label.action' | uiLabel: 'Action' }}</th>
 						</tr>
@@ -158,6 +170,9 @@
 								</td>
 								<td>
 									<span>{{ leg.get('mode')?.value }}</span>
+								</td>
+								<td>
+									<span>{{ leg.get('googleKm')?.value }}</span>
 								</td>
 								<td>
 									<span>{{ leg.get('transitTime')?.value }}</span>
