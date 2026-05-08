@@ -1,5 +1,7 @@
-<p-card class="profile-card">
+<p-card>
   <div class="profile-shell">
+
+    <!-- ─── Top Summary (common in both tabs) ─────────────── -->
     <section class="profile-summary" aria-label="Profile Summary">
       <div class="profile-summary-row profile-summary-row--top">
         <div class="profile-avatar">
@@ -9,7 +11,6 @@
             (error)="onProfileImageError()"
             alt="Profile Picture"
           />
-
           <input
             type="file"
             id="profile-upload"
@@ -17,7 +18,6 @@
             class="d-none"
             (change)="docsInputChangeHandler($event)"
           />
-
           <button
             pButton
             type="button"
@@ -45,34 +45,124 @@
           <i class="pi pi-clock profile-meta-icon" aria-hidden="true"></i>
           <div class="profile-meta-text">
             <span class="profile-meta-label">Last Login Date Time</span>
-            <span class="profile-meta-value">{{
-              profileForm.get('lastLogin')?.value | date:'dd-MMM-yyyy hh:mm a'
-            }}</span>
+            <span class="profile-meta-value">
+              {{ profileForm.get('lastLogin')?.value | date:'dd-MMM-yyyy hh:mm a' }}
+            </span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="profile-form-area" aria-label="Profile Details Form">
-      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="p-fluid profile-form">
-        <div class="profile-form-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label for="mobile" class="block mb-1">Mobile</label>
-            <input pInputText id="mobile" formControlName="mobile" class="p-inputtext-lg w-full" />
+    <!-- ─── Tab View ──────────────────────────────────────── -->
+    <p-tabView [(activeIndex)]="activeTabIndex" styleClass="profile-tabs">
+
+      <!-- Tab 1: Profile Info -->
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="tab-header">
+            <i class="pi pi-user"></i>
+            <span>Profile Info</span>
           </div>
-          <div>
-            <label for="email" class="block mb-1">Email</label>
-            <input pInputText id="email" formControlName="email" class="p-inputtext-lg w-full" />
+        </ng-template>
+
+        <section class="profile-form-area" aria-label="Profile Details Form">
+          <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="p-fluid profile-form">
+            <div class="profile-form-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="mobile" class="block mb-1">Mobile</label>
+                <input pInputText id="mobile" formControlName="mobile" class="p-inputtext-lg w-full" />
+              </div>
+              <div>
+                <label for="email" class="block mb-1">Email</label>
+                <input pInputText id="email" formControlName="email" class="p-inputtext-lg w-full" />
+              </div>
+            </div>
+
+            <div class="profile-actions mt-5 flex flex-col md:flex-row gap-2 md:justify-end">
+              <button
+                pButton
+                type="submit"
+                label="Update"
+                [loading]="loading"
+                [disabled]="profileForm.invalid || loading">
+              </button>
+              <button
+                pButton
+                type="button"
+                label="Cancel"
+                class="p-button-secondary"
+                routerLink="/dashboards">
+              </button>
+            </div>
+
+            <div *ngIf="error" class="p-error mt-3">{{ error }}</div>
+          </form>
+        </section>
+      </p-tabPanel>
+
+      <!-- Tab 2: Login History -->
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="tab-header">
+            <i class="pi pi-history"></i>
+            <span>Login History</span>
+            <!-- Active sessions badge -->
+            <span class="active-badge" *ngIf="activeSessionsCount > 0">
+              {{ activeSessionsCount }} Active
+            </span>
+          </div>
+        </ng-template>
+
+        <div class="login-history-wrapper">
+          <div class="login-history-table-wrap">
+            <table class="login-history-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Login Time</th>
+                  <th>Device</th>
+                  <th>IP Address</th>
+                  <th>Status</th>
+                  <th>Last Activity</th>
+                  <th>Logout Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of loginHistory; let i = index"
+                    [class.row-active]="item.isActive">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.timestamp | date:'dd-MMM-yyyy hh:mm a' }}</td>
+                  <td>
+                    <span class="device-badge"
+                          [ngClass]="item.device === 'MOBILE' ? 'device-mobile' : 'device-web'">
+                      <i [class]="item.device === 'MOBILE' ? 'pi pi-mobile' : 'pi pi-desktop'"></i>
+                      {{ item.device }}
+                    </span>
+                  </td>
+                  <td>{{ item.ipAddress }}</td>
+                  <td>
+                    <span class="status-badge"
+                          [ngClass]="item.isActive ? 'status-active' : 'status-inactive'">
+                      <i [class]="item.isActive ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
+                      {{ item.isActive ? 'Active' : 'Logged Out' }}
+                    </span>
+                  </td>
+                  <td>{{ item.lastActivityAt | date:'dd-MMM-yyyy hh:mm a' }}</td>
+                  <td>{{ item.logoutAt ? (item.logoutAt | date:'dd-MMM-yyyy hh:mm a') : '—' }}</td>
+                </tr>
+                <tr *ngIf="loginHistory.length === 0">
+                  <td colspan="7" class="no-data">
+                    <i class="pi pi-inbox"></i>
+                    <span>No login history found</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <div class="profile-actions mt-5 flex flex-col md:flex-row gap-2 md:justify-end">
-          <button pButton type="submit" label="Update" [loading]="loading" [disabled]="profileForm.invalid || loading"></button>
-          <button pButton type="button" label="Cancel" class="p-button-secondary" routerLink="/dashboards"></button>
-        </div>
+      </p-tabPanel>
+    </p-tabView>
 
-        <div *ngIf="error" class="p-error mt-3">{{ error }}</div>
-      </form>
-    </section>
   </div>
 </p-card>

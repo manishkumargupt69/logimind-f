@@ -34,6 +34,7 @@ export class DepartmentComponent implements OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastSelectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -59,11 +60,19 @@ export class DepartmentComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-
+  
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload);
+    const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
+    const extraFilters = selectedIds.length > 0
+      ? { filters: { id: { in: selectedIds } } }
+      : {};
+    const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
     return this.orgService.getDepartment(finalPayload);
   };
+
+  onSelectionChange(event: any) {
+    this.lastSelectedRows = Array.isArray(event) ? event : [];
+  }
 
   constructor(private route: ActivatedRoute) { }
 
@@ -110,6 +119,7 @@ export class DepartmentComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
         hod: { select: { nameCode: true } }

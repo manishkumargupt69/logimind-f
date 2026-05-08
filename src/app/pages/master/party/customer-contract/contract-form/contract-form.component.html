@@ -311,6 +311,14 @@
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
+                                <label class="form-label">{{ 'label.rateBasisUom' | uiLabel: 'Rate Basis UOM' }}</label>
+                                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    [filter]="true" [showClear]="!isReadOnly" formControlName="rateBasisUom"
+                                    [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
+                                    placeholder="{{ 'placeholder.selectRateBasisUom' | uiLabel: 'Select Rate Basis UOM' }}"
+                                    class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.baseValue' | uiLabel: 'Base Value' }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="baseValue" type="number" step="0.01" min="0" class="form-input"
@@ -375,6 +383,7 @@
                                         <th>{{ 'label.startDate' | uiLabel: 'Start Date' }}</th>
                                         <th>{{ 'label.endDate' | uiLabel: 'End Date' }}</th>
                                         <th>{{ 'label.rateBasis' | uiLabel: 'Rate Basis' }}</th>
+                                        <th>{{ 'label.rateBasisUom' | uiLabel: 'Rate Basis UOM' }}</th>
                                         <th>{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</th>
                                         <th>{{ 'label.rate' | uiLabel: 'Rate' }}</th>
                                         <th>{{ 'label.baseValue' | uiLabel: 'Base Value' }}</th>
@@ -401,6 +410,7 @@
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
                                         <td>{{ rate.value.rateBasisCode }}</td>
+                                        <td>{{ rate.value.rateBasisUom }}</td>
                                         <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                                         <td>{{ rate.value.freightRate }}</td>
                                         <td>{{ rate.value.baseValue }}</td>
@@ -553,6 +563,14 @@
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
+                                <label class="form-label">{{ 'label.rateBasisUom' | uiLabel : 'Rate Basis UOM' }}</label>
+                                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                                    [filter]="true" [showClear]="!isReadOnly" formControlName="rateBasisUom"
+                                    [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
+                                    placeholder="{{ 'placeholder.selectRateBasisUom' | uiLabel : 'Select Rate Basis UOM' }}"
+                                    class="form-dropdown"></p-dropdown>
+                            </div>
+                            <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.baseValue' | uiLabel : 'Base Value' }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="baseValue" type="number" step="0.01" min="0" class="form-input"
@@ -611,6 +629,7 @@
                                         <th>{{ 'label.startDate' | uiLabel : 'Start Date' }}</th>
                                         <th>{{ 'label.endDate' | uiLabel : 'End Date' }}</th>
                                         <th>{{ 'label.rateBasis' | uiLabel : 'Rate Basis' }}</th>
+                                        <th>{{ 'label.rateBasisUom' | uiLabel : 'Rate Basis UOM' }}</th>
                                         <th>{{ 'label.chargeType' | uiLabel : 'Charge Type' }}</th>
                                         <th>{{ 'label.rate' | uiLabel : 'Rate' }}</th>
                                         <th>{{ 'label.baseValue' | uiLabel : 'Base Value' }}</th>
@@ -631,6 +650,7 @@
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
                                         <td>{{ rate.value.rateBasisCode }}</td>
+                                        <td>{{ rate.value.rateBasisUom }}</td>
                                         <td>{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                                         <td>{{ rate.value.freightRate }}</td>
                                         <td>{{ rate.value.baseValue }}</td>
