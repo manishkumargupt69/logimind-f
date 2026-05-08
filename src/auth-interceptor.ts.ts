@@ -99,7 +99,7 @@ export class AuthInterceptor implements HttpInterceptor {
         const message = error?.error?.message || error?.message || 'An error occurred';
         this.handleHttpStatusMessage(error.status, message);
 
-        if (error.status === HTTP_STATUS.UNAUTHORIZED) {
+        if (error.status === HTTP_STATUS.UNAUTHORIZED && this.auth.isLoggedIn()) {
           this.auth.logoutFunction();
         }
 
