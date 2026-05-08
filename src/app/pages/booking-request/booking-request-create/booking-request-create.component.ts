@@ -4569,7 +4569,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (charge?.id) {
         if (charge?.id) {
           const taxRate = 12;
-          const chargeValue = charge.freightRate || 0;
+          const chargeValue = charge.amount || 0;
           const taxValue = (chargeValue * taxRate) / 100;
           const totalAmount = chargeValue + taxValue;
 
