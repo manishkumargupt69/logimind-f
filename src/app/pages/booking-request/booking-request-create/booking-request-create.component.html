@@ -971,6 +971,8 @@
             <div class="charges-section">
               <div class="charges-header">
                 <h4>{{ 'label.chargeDetails' | uiLabel: 'Charge Details' }}</h4>
+                <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.refresh' | uiLabel: 'Refresh Charge'" icon="pi pi-refresh"
+                  class="p-button-success" (click)="addChargetable()"></button>
                 <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.addCharge' | uiLabel: 'Add Charge'" icon="pi pi-plus"
                   class="p-button-success" (click)="addCharge()"></button>
               </div>
