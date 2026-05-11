@@ -51,6 +51,7 @@ export class UomComponent implements OnDestroy {
   showAliasButton = false;
   selectedAliasOptions: any[] = [];
   selectedUom: any = null;
+  isSuperAdmin = this.commonfunctionservice.isCurrentUserSuperAdmin();
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -140,7 +141,7 @@ export class UomComponent implements OnDestroy {
   }
 
   onOptionChange(event: any) {
-    const selectedOption = this.selectedAliasOptions.find((o: any) => event.value === o.option);
+    const selectedOption = this.selectedAliasOptions.find((o: any) => event.value === o.value);
     this.aliasForm.patchValue({ aliasName: selectedOption?.aliasName || '' });
   }
 
@@ -192,9 +193,9 @@ export class UomComponent implements OnDestroy {
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
+    this.showAdd = permissions.includes('write') && this.isSuperAdmin;
+    this.showEdit = permissions.includes('write') && this.isSuperAdmin;
+    this.showDelete = permissions.includes('delete') && this.isSuperAdmin;
   }
 
   getData(payload: any) {
