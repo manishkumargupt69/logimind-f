@@ -169,5 +169,16 @@ export const PARTY_ROUTES: Routes = [
         data: { breadcrumb: 'Trailer Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'driverCounselling',
+        data: { breadcrumb: 'Driver Counselling' },
+        loadComponent: () => import('./driver-counselling/driver-counselling.component').then((m) => m.DriverCounsellingComponent)
+    },
+    {
+        path: 'driverCounselling/driverCounselling-form',
+        data: { breadcrumb: 'Driver Counselling Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
     }
 ];

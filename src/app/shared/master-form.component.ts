@@ -496,6 +496,7 @@ export class MasterFormComponent implements OnInit {
       'vehicle-event': '/master/party/vehicle-event',
       'transaction': '/master/config/master-configs',
       'mapping': '/master/admin/vehicle-mapping',
+      'driverCounselling': '/master/party/driverCounselling'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
