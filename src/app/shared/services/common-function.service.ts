@@ -60,6 +60,11 @@ export class CommonFunctionService {
     return selectedRole?.role === 'Client Admin';
   }
 
+  isCurrentUserSuperAdmin(): boolean {
+    const clientId = this.getCurrentUserClientId();
+    return clientId === 1000; // Assuming 1000 is the clientId for Super Admin
+  }
+
 
   isUserLoggedIn(): boolean {
     const loginInfoStr = localStorage.getItem('loginInfo');
