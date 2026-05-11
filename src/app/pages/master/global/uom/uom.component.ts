@@ -6,17 +6,19 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GlobalService } from '../global.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
   selector: 'app-uom',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, primeNgModules],
   templateUrl: './uom.component.html',
   styleUrl: './uom.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -31,6 +33,8 @@ export class UomComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private uiLabelPipe = inject(UiLabelPipe);
+  private fb = inject(FormBuilder);
+
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -42,7 +46,11 @@ export class UomComponent implements OnDestroy {
   showSubEventForm = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
+  showAliasDialog = false;
+  showAliasButton = false;
+  selectedAliasOptions: any[] = [];
+  selectedUom: any = null;
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -61,6 +69,12 @@ export class UomComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
+  aliasForm: FormGroup = this.fb.group({
+    uomId: ['', Validators.required],
+    value: ['', Validators.required],
+    aliasName: ['', Validators.required]
+  });
 
   buildPayload(extra = {}) {
     return {
@@ -95,8 +109,79 @@ export class UomComponent implements OnDestroy {
       }
     });
 
+    if(this.commonfunctionservice.isCurrentUserClientAdmin()){
+      this.showAliasButton = true;
+    }
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
+  }
+
+  onSelectionChange(event: any) {
+    const selectedRows = event;
+    this.selectedUom = selectedRows || {};
+  }
+
+
+  openAliasDialog(row: any): void {
+    if (!row) {
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.selectedAliasOptions = selected.optionDetails||[];
+    if (selected.id){
+      this.aliasForm.patchValue({
+        uomId: selected.id,
+        value: '',
+        aliasName: ''
+      }); 
+    }
+    this.showAliasDialog = true;
+  }
+
+  onOptionChange(event: any) {
+    const selectedOption = this.selectedAliasOptions.find((o: any) => event.value === o.option);
+    this.aliasForm.patchValue({ aliasName: selectedOption?.aliasName || '' });
+  }
+
+  // Update the submitAliasUpdate function
+  submitAliasUpdate(): void {
+    if (this.aliasForm.invalid) {
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
+    }
+    const formValue = this.aliasForm.value;
+    const aliasId = this.selectedUom?.id;
+    if (!aliasId) {
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.noUomSelected', 'No UOM selected for alias update.')
+      );
+      return;
+    }
+    const dataObject = {
+      uomId: formValue.uomId||aliasId,
+      value: formValue.value,
+      aliasName: formValue.aliasName
+    }
+
+    this.globalService.upsertAlias(dataObject).subscribe({
+      next: (response: any) => {
+        this.utilityService.showSuccess(response?.message);
+        this.closeAliasDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (error: any) => {
+        this.utilityService.showError(error?.error?.message);
+      }
+    });
+  }
+
+  closeAliasDialog(): void {
+    this.showAliasDialog = false;
+    this.aliasForm.reset();
+    this.selectedAliasOptions = [];
   }
 
   onTablePayload(payload: any) {

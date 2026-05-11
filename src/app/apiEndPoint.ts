@@ -950,7 +950,8 @@ export const UOM_ENDPOINTS = {
     GET_ALL: `uom/search-uom`,
     UPDATE: `uom/update-uom`,
     DELETE: `uom/delete-uom`,
-    GET_DETAIL: `uom/details-uom`
+    GET_DETAIL: `uom/details-uom`,
+    UPSERT_ALIAS: `uom/upsert-alias`
 }
 export const VEHICLE_MAPPING_ENDPOINTS = {
     ADD: `customerVendorVehMap/add-customerVendorVehMap`,
