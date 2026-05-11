@@ -1,4 +1,4 @@
-import { CNMANAGEMENT_ENDPOINTS, GN, HUB_INVENTORY_ENDPOINTS, VISIBILITY_ENDPOINTS } from '@/apiEndPoint';
+import { BOOKING_ENDPOINTS, CNMANAGEMENT_ENDPOINTS, GN, HUB_INVENTORY_ENDPOINTS, VISIBILITY_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -10,6 +10,10 @@ import { environment } from 'src/environment/environment';
 
 export class VisibilityService {
   constructor(private http: HttpClient) { }
+
+  searchBooking(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${BOOKING_ENDPOINTS['GET_ALL']}`, payload);
+  }
 
   getCnTrackingInfo(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${VISIBILITY_ENDPOINTS['CN_TRACKING']}`, payload);

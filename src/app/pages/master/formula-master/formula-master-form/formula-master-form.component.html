@@ -6,6 +6,29 @@
 
       <!-- Left: Dropdowns -->
       <div class="fm-left-panel">
+
+        <div class="fm-field">
+          <label class="fm-label">
+            {{ 'label.type' | uiLabel: 'Type' }}
+            <span class="required">*</span>
+          </label>
+          <p-dropdown
+            [options]="formulaTypeOptions"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="false"
+            [placeholder]="'placeholder.selectType' | uiLabel: 'Select Type'"
+            formControlName="type"
+            styleClass="w-full p-inputtext-sm"
+            [appendTo]="'body'">
+          </p-dropdown>
+          <small class="p-error"
+            *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+            {{ 'errorMessages.required' | uiLabel: 'Required' }}
+          </small>
+        </div>
+
+
         <div class="fm-field">
           <label class="fm-label">
             {{ 'label.rateBasis' | uiLabel: 'Rate Basis' }}
@@ -205,6 +228,7 @@
         scrollHeight="11rem">
         <ng-template pTemplate="header">
           <tr>
+            <th style="width:20%">{{ 'label.type'    | uiLabel: 'Type' }}</th>
             <th style="width:20%">{{ 'label.rateBasis'    | uiLabel: 'Rate Basis' }}</th>
             <th style="width:20%">{{ 'label.documentType' | uiLabel: 'Doc Type'   }}</th>
             <th>{{ 'label.formula' | uiLabel: 'Formula' }}</th>
@@ -215,6 +239,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-row let-i="rowIndex">
           <tr [class.fm-editing-row]="editingIndex() === i">
+            <td>{{ row.type }}</td>
             <td>{{ row.rateBasis }}</td>
             <td>{{ row.documentTypeLabel }}</td>
             <td>

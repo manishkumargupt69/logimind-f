@@ -1000,3 +1000,10 @@ export const HUB_RECEIPT_ENDPOINTS = {
     SCAN: `hubCNInv/scan`,
     DAMAGE: `hubCNInv/Damage`
 }
+export const DRIVER_COUNSELLING_ENDPOINTS = {
+    ADD: `driverCounselling/add-driverCounselling`,
+    GET_ALL: `driverCounselling/search-driverCounselling`,
+    UPDATE: `driverCounselling/update-driverCounselling`,
+    DELETE: `driverCounselling/delete-driverCounselling`,
+    GET_DETAIL: `driverCounselling/details-driverCounselling`
+}
