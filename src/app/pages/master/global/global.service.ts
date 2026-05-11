@@ -42,4 +42,8 @@ export class GlobalService {
     return this.http.post(`${environment.baseUrls.api}${UOM_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
+  upsertAlias(data: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${UOM_ENDPOINTS['UPSERT_ALIAS']}`, data);
+  }
+
 }
