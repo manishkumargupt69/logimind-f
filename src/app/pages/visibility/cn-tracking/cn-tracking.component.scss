@@ -814,3 +814,38 @@ $white: #fff;
     justify-content: center;
   }
 }
+
+.filter-dropdown {
+  min-width: 220px;
+  
+  .p-dropdown {
+    border: 1.5px solid $gray-border !important;
+    border-radius: 6px !important;
+    font-size: 13px;
+    
+    &:not(.p-disabled):hover {
+      border-color: $primary !important;
+    }
+    
+    &.p-focus {
+      border-color: $primary !important;
+      box-shadow: 0 0 0 3px rgba(60, 106, 231, 0.1) !important;
+    }
+  }
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-text;
+    background: $gray-light;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid $gray-border;
+  }
+}
