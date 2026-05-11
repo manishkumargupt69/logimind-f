@@ -950,7 +950,8 @@ export const UOM_ENDPOINTS = {
     GET_ALL: `uom/search-uom`,
     UPDATE: `uom/update-uom`,
     DELETE: `uom/delete-uom`,
-    GET_DETAIL: `uom/details-uom`
+    GET_DETAIL: `uom/details-uom`,
+    UPSERT_ALIAS: `uom/upsert-alias`
 }
 export const VEHICLE_MAPPING_ENDPOINTS = {
     ADD: `customerVendorVehMap/add-customerVendorVehMap`,
@@ -999,4 +1000,11 @@ export const HUB_RECEIPT_ENDPOINTS = {
     GET_TRIP_GCS: `hubReceipt/trip-gcs`,
     SCAN: `hubCNInv/scan`,
     DAMAGE: `hubCNInv/Damage`
+}
+export const DRIVER_COUNSELLING_ENDPOINTS = {
+    ADD: `driverCounselling/add-driverCounselling`,
+    GET_ALL: `driverCounselling/search-driverCounselling`,
+    UPDATE: `driverCounselling/update-driverCounselling`,
+    DELETE: `driverCounselling/delete-driverCounselling`,
+    GET_DETAIL: `driverCounselling/details-driverCounselling`
 }
