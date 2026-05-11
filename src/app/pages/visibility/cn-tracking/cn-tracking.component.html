@@ -7,16 +7,41 @@
 
   <!-- Search Bar -->
   <div class="search-bar-row">
+
+    <!-- Customer Dropdown -->
+    <p-dropdown [options]="customerOptions" [(ngModel)]="selectedCustomerId" [ngModelOptions]="{standalone: true}"
+      [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select Customer'" [filter]="true" [showClear]="true"
+      (onChange)="onCustomerSelect($event.value)" class="filter-dropdown" (onFilter)="onCustomerDropdownTypeahead($event)">
+    </p-dropdown>
+
+    <!-- Booking Dropdown — only show after customer selected -->
+    <p-dropdown *ngIf="selectedCustomerId" [options]="bookingOptions" [(ngModel)]="selectedBookingId"
+      [ngModelOptions]="{standalone: true}" (onFilter)="onCNDropdownTypeahead($event)"
+      [placeholder]="bookingLoading ? 'Loading...' : ('placeholder.selectBooking' | uiLabel: 'Select Booking')"
+      [filter]="true" [showClear]="true" [disabled]="bookingLoading" (onChange)="onBookingSelect($event.value)"
+      class="filter-dropdown">
+    </p-dropdown>
+
+    <!-- OR divider -->
+    <div class="or-divider">
+      <span>{{ 'label.or' | uiLabel: 'OR' }}</span>
+    </div>
+
+    <!-- GC Number manual input -->
     <div class="search-group">
       <i class="pi pi-search"></i>
       <input pInputText id="gcNumberInput" [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()"
-        [placeholder]="'placeholder.enterGcNumber' | uiLabel: 'Enter GC Number'" [ngModelOptions]="{standalone: true}" class="search-input" />
-      <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()"
-        [disabled]="!gcNumber || loading">
-        <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
-        <span *ngIf="loading" class="spinner"></span>
-      </button>
+        [placeholder]="'placeholder.enterGcNumber' | uiLabel: 'Enter GC Number'" [ngModelOptions]="{standalone: true}"
+        class="search-input" />
     </div>
+
+    <!-- Search Button -->
+    <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()"
+      [disabled]="!gcNumber || loading">
+      <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
+      <span *ngIf="loading" class="spinner"></span>
+    </button>
+
   </div>
 
   <!-- Info Cards -->
@@ -94,15 +119,18 @@
             <div class="tooltip-title">{{ status.codeValue }}</div>
             <div class="tooltip-item">
               <i class="pi pi-arrow-right"></i>
-              <strong>{{ 'label.from' | uiLabel: 'From' }}:</strong> {{ getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }}
+              <strong>{{ 'label.from' | uiLabel: 'From' }}:</strong> {{
+              getTrackingForStatus(status.codeValue)?.fromBranch?.branchName }}
             </div>
             <div class="tooltip-item">
               <i class="pi pi-arrow-left"></i>
-              <strong>{{ 'label.to' | uiLabel: 'To' }}:</strong> {{ getTrackingForStatus(status.codeValue)?.toLocation?.branchName }}
+              <strong>{{ 'label.to' | uiLabel: 'To' }}:</strong> {{
+              getTrackingForStatus(status.codeValue)?.toLocation?.branchName }}
             </div>
             <div class="tooltip-item">
               <i class="pi pi-clock"></i>
-              <strong>{{ 'label.date' | uiLabel: 'Date' }}:</strong> {{ getTrackingForStatus(status.codeValue)?.timeStamp | date:'short' }}
+              <strong>{{ 'label.date' | uiLabel: 'Date' }}:</strong> {{
+              getTrackingForStatus(status.codeValue)?.timeStamp | date:'short' }}
             </div>
           </div>
         </div>
@@ -116,7 +144,7 @@
         <div class="point-icon">
           <i class="pi pi-check-circle"></i>
         </div>
-         <span class="point-label">{{ trackingTimeline[0]?.gc?.deliveryBranch?.nameCode }}</span>
+        <span class="point-label">{{ trackingTimeline[0]?.gc?.deliveryBranch?.nameCode }}</span>
       </div>
     </div>
   </div>
@@ -125,7 +153,8 @@
   <div class="button-row" *ngIf="trackingTimeline?.length">
     <button pButton class="view-btn" (click)="onViewDetail()">
       <i [ngClass]="showAllDetails ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"></i>
-      {{ showAllDetails ? ('buttons.hideDetails' | uiLabel: 'Hide Details') : ('buttons.viewFullTimeline' | uiLabel: 'View Full Timeline') }}
+      {{ showAllDetails ? ('buttons.hideDetails' | uiLabel: 'Hide Details') : ('buttons.viewFullTimeline' | uiLabel:
+      'View Full Timeline') }}
     </button>
   </div>
 
