@@ -11822,7 +11822,7 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-               },
+              },
               placeholder: 'e.g. John Doe',
               transformType: 'firstLetterUpper'
             },
@@ -19104,6 +19104,306 @@ export class MasterFieldConfigService {
                   allowDelete: true
                 }
               }
+            }
+          ]
+        }
+      ];
+    }
+    if (master === 'driverCounselling') {
+      return [
+        {
+          group: 'group.basicInformation',
+          fields: [
+            {
+              name: 'reportingDate',
+              label: 'label.reportingDate',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Reporting date is required' }
+              },
+              placeholder: 'Select Reporting Date'
+            },
+            {
+              name: 'vehicleId',
+              label: 'label.vehicle',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Vehicle is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'vehicle/search-vehicle',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Vehicle'
+            },
+            {
+              name: 'driverCode',
+              label: 'label.driverCode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Driver code is required' }
+              },
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
+              placeholder: 'e.g. DRV001'
+            },
+            {
+              name: 'driverName',
+              label: 'label.driverName',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^[A-Za-z\\s]+$'
+                },
+                errorMessages: {
+                  required: 'Driver name is required',
+                  pattern: 'Name can only contain letters and spaces'
+                }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'e.g. John Doe'
+            },
+            {
+              name: 'docTypeId',
+              label: 'label.docType',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Document type is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'DriverCounsellingDocType' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Document Type'
+            },
+            {
+              name: 'docNumber',
+              label: 'label.docNumber',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Document number is required' }
+              },
+              transformType: 'allUppercase',
+              specialCase: 'alpha-numeric',
+              placeholder: 'Enter Document Number'
+            },
+            {
+              name: 'fleetName',
+              label: 'label.fleetName',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Fleet name is required' }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter Fleet Name'
+            },
+            {
+              name: 'segmentName',
+              label: 'label.segmentName',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Segment name is required' }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter Segment Name'
+            },
+            {
+              name: 'vehicleType',
+              label: 'label.vehicleType',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Vehicle type is required' }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter Vehicle Type'
+            },
+            {
+              name: 'driverLedgerBalance',
+              label: 'label.driverLedgerBalance',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {},
+                errorMessages: {}
+              },
+              placeholder: 'e.g. 5000.00'
+            },
+            {
+              name: 'gpsStatus',
+              label: 'label.gpsStatus',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {},
+                errorMessages: {}
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'DriverCounsellingDocType' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+              placeholder: 'Select GPS Status'
+            },
+            {
+              name: 'incidentCategory',
+              label: 'label.incidentCategory',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Incident category is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'DriverCounsellingDocType' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'codeValue'
+              },
+              placeholder: 'Select Incident Category'
+            },
+            {
+              name: 'incidentDate',
+              label: 'label.incidentDate',
+              colClass: 'col-span-3',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Incident date is required' }
+              },
+              placeholder: 'Select Incident Date'
+            },
+            {
+              name: 'incidentReportedBy',
+              label: 'label.incidentReportedBy',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Incident reported by is required' }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter Reporter Name'
+            },
+            {
+              name: 'incidentRemarks',
+              label: 'label.incidentRemarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {},
+                errorMessages: {}
+              },
+              placeholder: 'Enter Incident Remarks (optional)'
+            },
+            {
+              name: 'fleetSupervisorName',
+              label: 'label.fleetSupervisorName',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Fleet supervisor name is required' }
+              },
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter Fleet Supervisor Name'
+            },
+            {
+              name: 'fleetSupervisorRemarks',
+              label: 'label.fleetSupervisorRemarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {},
+                errorMessages: {}
+              },
+              placeholder: 'Enter Supervisor Remarks (optional)'
+            },
+            {
+              name: 'companyId',
+              label: 'label.company',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Company is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'company/search-company',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Company'
+            },
+            {
+              name: 'remarks',
+              label: 'label.remarks',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {},
+                errorMessages: {}
+              },
+              placeholder: 'Enter Remarks (optional)'
             }
           ]
         }
