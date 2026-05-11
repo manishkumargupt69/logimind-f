@@ -19261,56 +19261,38 @@ export class MasterFieldConfigService {
               config: {
                 type: 'number',
                 editable: true,
-                validations: {},
+                validations: {
+                  required: false
+                },
                 errorMessages: {}
               },
               placeholder: 'e.g. 5000.00'
             },
-            {
+             {
               name: 'gpsStatus',
               label: 'label.gpsStatus',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
-                validations: {},
-                errorMessages: {}
+                validations: { required: false },
+                errorMessages: { required: 'GPS Status is required' }
               },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: { codeType: 'DriverCounsellingDocType' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              },
-              placeholder: 'Select GPS Status'
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter GPS Status'
             },
             {
               name: 'incidentCategory',
               label: 'label.incidentCategory',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'text',
                 editable: true,
                 validations: { required: true },
                 errorMessages: { required: 'Incident category is required' }
               },
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: {
-                  filters: { codeType: 'DriverCounsellingDocType' },
-                  sortBy: 'codeValue',
-                  sortOrder: 'asc'
-                },
-                optionLabel: 'codeValue',
-                optionValue: 'codeValue'
-              },
-              placeholder: 'Select Incident Category'
+              transformType: 'firstLetterUpper',
+              placeholder: 'Enter Incident Category'
             },
             {
               name: 'incidentDate',
@@ -19373,25 +19355,6 @@ export class MasterFieldConfigService {
                 errorMessages: {}
               },
               placeholder: 'Enter Supervisor Remarks (optional)'
-            },
-            {
-              name: 'companyId',
-              label: 'label.company',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Company is required' }
-              },
-              options: {
-                type: 'dynamic',
-                endpoint: 'company/search-company',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
-                optionValue: 'id'
-              },
-              placeholder: 'Select Company'
             },
             {
               name: 'remarks',
