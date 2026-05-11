@@ -24,6 +24,7 @@ type Mode = 'add' | 'edit';
 
 interface SavedFormulaEntry {
   rateBasis: string;
+  type?: string;
   documentTypeId: string;
   documentTypeLabel: string;
   tokens: FormulaToken[];
@@ -75,11 +76,17 @@ export class FormulaMasterFormComponent {
 
   readonly form: FormGroup = this.fb.group({
     documentTypeId: [null, Validators.required],
-    rateBasis:      [null, Validators.required]
+    rateBasis:      [null, Validators.required],
+    type:    [null, Validators.required]
   });
 
   /** Fields from config — Rate is NOT included here, it's hardcoded separately */
   computableFields: Array<{ key: string; label: string }> = [];
+
+ readonly formulaTypeOptions: Array<{ label: string; value: string }> = [
+    { label: 'BUY', value: 'BUY' },
+    { label: 'SELL', value: 'SELL' }
+  ];
 
   readonly operatorButtons: Array<{ display: string; value: string }> = [
     { display: '+', value: '+' },
@@ -234,6 +241,7 @@ export class FormulaMasterFormComponent {
 
     const entry: SavedFormulaEntry = {
       rateBasis:         this.form.get('rateBasis')?.value,
+      type:       this.form.get('type')?.value,
       documentTypeId:    docTypeId,
       documentTypeLabel: docLabel,
       tokens:            [...this.tokens()]
@@ -259,7 +267,8 @@ export class FormulaMasterFormComponent {
     const row = this.savedFormulas()[index];
     this.form.patchValue({
       documentTypeId: row.documentTypeId,
-      rateBasis:      row.rateBasis
+      rateBasis:      row.rateBasis,
+      type:    row.type
     });
     this.computableFields = FORMULA_FIELD_CONFIG[row.documentTypeLabel] || [];
     this.tokens.set([...row.tokens]);
@@ -362,11 +371,12 @@ export class FormulaMasterFormComponent {
     const entry: SavedFormulaEntry = {
       rateBasis: record.rateBasis,
       documentTypeId: record.documentTypeId,
+      type: record.type,
       documentTypeLabel: record.documentTypeLabel ?? '',
       tokens: Array.isArray(record.tokens) && record.tokens.length ? [...record.tokens] : [{ ...RATE_TOKEN }]
     };
 
-    this.form.patchValue({ documentTypeId: entry.documentTypeId, rateBasis: entry.rateBasis }, { emitEvent: false });
+    this.form.patchValue({ documentTypeId: entry.documentTypeId, rateBasis: entry.rateBasis, type: entry.type }, { emitEvent: false });
     this.computableFields = FORMULA_FIELD_CONFIG[entry.documentTypeLabel] || [];
     this.tokens.set([...entry.tokens]);
     this.savedFormulas.set([entry]);
@@ -381,6 +391,7 @@ export class FormulaMasterFormComponent {
     return {
       rateBasis: this.form.get('rateBasis')?.value,
       documentTypeId: docTypeId,
+      type: this.form.get('type')?.value,
       documentTypeLabel: docLabel,
       tokens: [...this.tokens()]
     };
@@ -390,6 +401,7 @@ export class FormulaMasterFormComponent {
     return {
       documentTypeId: entry.documentTypeId,
       documentTypeLabel: entry.documentTypeLabel,
+      type: entry.type,
       rateBasis: entry.rateBasis,
       tokens: entry.tokens
     } as FormulaMasterCreateInput;
@@ -421,6 +433,7 @@ export class FormulaMasterFormComponent {
     return {
       documentTypeId: source.documentTypeId,
       rateBasis: source.rateBasis,
+      type: source.type,
       tokens: source.tokens
     } as FormulaMasterUpdatePatch;
   }
