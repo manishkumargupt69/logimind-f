@@ -3293,17 +3293,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
 
             },
@@ -3377,17 +3372,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
 
             }
@@ -3605,17 +3595,12 @@ export class MasterFieldConfigService {
                         },
                         optionLabel: 'label',
                         optionValue: 'value',
-                        responseTransform: (response: any) => {
-                          const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                          return options
-                            .map((option: string) => ({
-                              label: option,
-                              value: option
-                            }))
-                            .sort((a: { label: string }, b: { label: string }) =>
-                              a.label.localeCompare(b.label)
-                            );
-                        }
+                        responseTransform: (response: any) =>
+                          (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                            .map((o: any) => ({
+                              label: o.aliasName || o.value,
+                              value: o.value
+                            })).sort((a: any, b: any) => a.label.localeCompare(b.label))
                       }
                     },
                     {
@@ -3806,17 +3791,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -3940,17 +3920,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -4001,17 +3976,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -4752,17 +4722,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -10619,17 +10584,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
