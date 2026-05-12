@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -544,5 +544,28 @@ export class ConfigService {
 
   getJobMasterDetail(id: string): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${JOB_MASTER_ENDPOINTS['GET_DETAIL']}/${id}`, {});
+  }
+
+  // Auto Mail Config API
+  getAutoMailConfig(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteAutoMailConfig(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
+  updateAutoMailConfig(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addAutoMailConfig(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['ADD']}`, data
+    );
   }
 }
