@@ -330,14 +330,14 @@
                                     formControlName="baseValue" type="number" step="0.01" min="0" class="form-input"
                                     placeholder="{{ 'placeholder.baseValue' | uiLabel: 'Enter Base Value' }}" />
                             </div>
-                            <div *ngIf="false" class="form-field col-span-3">
+                            <div  class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementRate' | uiLabel: 'Increment Rate'
                                     }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="incrementRate" type="number" step="0.01" min="0" class="form-input"
                                     placeholder="{{ 'placeholder.incrementRate' | uiLabel: 'Enter Increment Rate' }}" />
                             </div>
-                            <div class="form-field col-span-3">
+                            <div *ngIf="false" class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementBase' | uiLabel: 'Increment Base'
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
@@ -393,8 +393,8 @@
                                         <th *ngIf="false">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</th>
                                         <th>{{ 'label.rate' | uiLabel: 'Rate' }}</th>
                                         <th>{{ 'label.baseValue' | uiLabel: 'Base Value' }}</th>
-                                        <th *ngIf="false">{{ 'label.incrementRate' | uiLabel: 'Increment Rate' }}</th>
-                                        <th>{{ 'label.incrementBase' | uiLabel: 'Increment Base' }}</th>
+                                        <th>{{ 'label.incrementRate' | uiLabel: 'Increment Rate' }}</th>
+                                        <th *ngIf="false">{{ 'label.incrementBase' | uiLabel: 'Increment Base' }}</th>
                                         <th>{{ 'label.includingChargeType' | uiLabel: 'Including Charge Type' }}</th>
                                         <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
                                     </tr>
@@ -420,8 +420,8 @@
                                         <td *ngIf="false">{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                                         <td>{{ rate.value.freightRate }}</td>
                                         <td>{{ rate.value.baseValue }}</td>
-                                        <td *ngIf="false">{{ rate.value.incrementRate }}</td>
-                                        <td>{{ getOptionLabel(rate.value.baseUom, incrementBaseOptions) }}</td>
+                                        <td>{{ rate.value.incrementRate }}</td>
+                                        <td *ngIf="false">{{ getOptionLabel(rate.value.baseUom, incrementBaseOptions) }}</td>
                                         <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
                                         <td>
                                             <div class="action-btn-group">
@@ -582,14 +582,14 @@
                                     formControlName="baseValue" type="number" step="0.01" min="0" class="form-input"
                                     placeholder="{{ 'placeholder.baseValue' | uiLabel : 'Enter Base Value' }}" />
                             </div>
-                            <div *ngIf="false" class="form-field col-span-3">
+                            <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementRate' | uiLabel : 'Increment Rate'
                                     }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="incrementRate" type="number" step="0.01" min="0" class="form-input"
                                     placeholder="{{ 'placeholder.incrementRate' | uiLabel : 'Enter Increment Rate' }}" />
                             </div>
-                            <div class="form-field col-span-3">
+                            <div *ngIf="false" class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.incrementBase' | uiLabel : 'Increment Base'
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
@@ -639,8 +639,8 @@
                                         <th *ngIf="false">{{ 'label.chargeType' | uiLabel : 'Charge Type' }}</th>
                                         <th>{{ 'label.rate' | uiLabel : 'Rate' }}</th>
                                         <th>{{ 'label.baseValue' | uiLabel : 'Base Value' }}</th>
-                                        <th *ngIf="false">{{ 'label.incrementRate' | uiLabel : 'Increment Rate' }}</th>
-                                        <th>{{ 'label.incrementBase' | uiLabel : 'Increment Base' }}</th>
+                                        <th>{{ 'label.incrementRate' | uiLabel : 'Increment Rate' }}</th>
+                                        <th *ngIf="false">{{ 'label.incrementBase' | uiLabel : 'Increment Base' }}</th>
                                         <th>{{ 'label.includingChargeType' | uiLabel : 'Including Charge Type' }}</th>
                                         <th>{{ 'label.actions' | uiLabel : 'Actions' }}</th>
                                     </tr>
@@ -660,8 +660,8 @@
                                         <td *ngIf="false">{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
                                         <td>{{ rate.value.freightRate }}</td>
                                         <td>{{ rate.value.baseValue }}</td>
-                                        <td *ngIf="false">{{ rate.value.incrementRate }}</td>
-                                        <td>{{ getOptionLabel(rate.value.baseUom, incrementBaseOptions) }}</td>
+                                        <td>{{ rate.value.incrementRate }}</td>
+                                        <td *ngIf="false">{{ getOptionLabel(rate.value.baseUom, incrementBaseOptions) }}</td>
                                         <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
                                         <td>
                                             <div class="action-btn-group">
