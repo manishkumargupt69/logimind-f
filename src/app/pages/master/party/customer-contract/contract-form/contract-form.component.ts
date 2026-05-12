@@ -310,7 +310,7 @@ export class ContractFormComponent implements OnInit {
     this.contractForm = this.fb.group({});
     this.rateChartInputForm = this.fb.group({
       materialTypeId: [null],
-      vehicleTypeId: [null, Validators.required],
+      vehicleTypeId: [null],
       geoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
       fromDeliveryZone: [null, Validators.required],

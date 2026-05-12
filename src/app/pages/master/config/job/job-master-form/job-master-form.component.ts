@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { primeNgModules } from '@/importPrimeNg';
+import { ConfigService } from '../../config.service';
 
 @Component({
   selector: 'app-job-master-form',
@@ -87,6 +88,10 @@ export class JobMasterFormComponent implements OnInit {
   instructionOptions:   any[] = [];
   activityOptions:      any[] = [];
   activitySelected:     any   = null;
+  activityMasterList:   any[] = [];
+  jobNameId:string = '';
+  jobId:string = '';
+
 
   // Error messages
   mainFormErrorMessage = '';
@@ -102,6 +107,7 @@ export class JobMasterFormComponent implements OnInit {
   private http                 = inject(HttpClient);
   private navigationDataService = inject(NavigationDataService);
   private commonFunctionService = inject(CommonFunctionService);
+  private configService = inject(ConfigService);
 
   constructor(private fb: FormBuilder) {
     this.taskActionsForm      = this.fb.group({ taskActions:      this.fb.array([]) });
@@ -170,7 +176,9 @@ export class JobMasterFormComponent implements OnInit {
 
     if (navRow) {
       this.isEditMode = true;
-      this._prefillFromNavRow(navRow);
+      this.jobId = navRow.id;
+      this.searchJob();
+      // this._prefillFromNavRow(navRow);
 
       // If navigated from a specific task row via NavigationDataService, override taskMaster
       const taskData = this.navigationDataService.getData();
@@ -180,6 +188,143 @@ export class JobMasterFormComponent implements OnInit {
     }
 
     this.loading = false;
+  }
+
+  searchJob() {
+    if(!this.jobId) return;
+    const payload = {
+          "page": 1,
+          "limit": 25,
+          "sortBy": "createdAt",
+          "sortOrder": "desc",
+          "filters": {
+              "id": this.jobId
+          },
+          "include": {
+              "TaskMaster": {
+                  "include": {
+                      "taskActions": true,
+                      "taskInstructions": true
+                  }
+              },
+              "jobEquipment": {
+                  "select": {
+                      "id": true,
+                      "equipmentId": true,
+                      "remark": true,
+                      "quantity": true,
+                      "locationId": true,
+                      "equipment": {
+                          "select": {
+                              "nameCode": true
+                          }
+                      },
+                      "location": {
+                          "select": {
+                              "codeValue": true
+                          }
+                      }
+                  }
+              },
+              "jobResources": {
+                  "select": {
+                      "id": true,
+                      "resourceType": true,
+                      "roleId": true,
+                      "baseQty": true,
+                      "qty": true,
+                      "remark": true,
+                      "baseUom": true,
+                      "role": {
+                          "select": {
+                              "nameCode": true
+                          }
+                      }
+                  }
+              },
+              "materialIssues": {
+                  "select": {
+                      "id": true,
+                      "itemId": true,
+                      "articleId": true,
+                      "buildingConfigurationId": true,
+                      "uom": true,
+                      "quantity": true,
+                      "article": {
+                          "select": {
+                              "nameCode": true
+                          }
+                      },
+                      "item": {
+                          "select": {
+                              "nameCode": true
+                          }
+                      },
+                      "buildingConfiguration": {
+                          "select": {
+                              "codeValue": true
+                          }
+                      }
+                  }
+              },
+              "jobInstruction": {
+                  "select": {
+                      "id": true,
+                      "instructionId": true,
+                      "description": true,
+                      "instruction": {
+                          "select": {
+                              "nameCode": true
+                          }
+                      }
+                  }
+              },
+              "purpose": {
+                  "select": {
+                      "id": true,
+                      "codeValue": true,
+                      "codeType": true
+                  }
+              },
+              "jobName": {
+                  "include": {
+                      "jobName": {
+                          "select": {
+                              "id": true,
+                              "moduleName": true,
+                              "codeValue": true
+                          }
+                      }
+                  }
+              },
+              "service": {
+                  "select": {
+                      "id": true,
+                      "serviceName": true,
+                      "serviceCode": true,
+                      "nameCode": true
+                  }
+              },
+              "subService": {
+                  "select": {
+                      "id": true,
+                      "name": true,
+                      "serviceMaster": {
+                          "select": {
+                              "id": true,
+                              "serviceName": true,
+                              "serviceCode": true
+                          }
+                      }
+                  }
+              }
+          }
+      };
+    this.configService.getJob(payload).subscribe(response => {
+      if(response?.data?.data?.length > 0 && response.data.data[0].id){
+        this._prefillFromNavRow(response.data.data[0]);
+      }
+    });
   }
 
   // ─── Prefill Helpers ───────────────────────────────────────────────────────
@@ -200,6 +345,8 @@ export class JobMasterFormComponent implements OnInit {
     }];
     this.mainForm.get('mainSelectedSubService')?.setValue(navRow.subService?.id);
 
+    this.jobNameId = navRow.jobNameId || '';
+
     // 3. Job — use mapJobOptions so _jobLabel is available for optionLabel & filterBy
     this.mainJobOptions = this.mapJobOptions([navRow]);
     this.mainForm.get('jobId')?.setValue(navRow.id);
@@ -209,6 +356,25 @@ export class JobMasterFormComponent implements OnInit {
     this.model.taskMaster = Array.isArray(navRow.TaskMaster)
       ? navRow.TaskMaster.map((t: any, idx: number) => this._mapTaskRow(t, idx))
       : [];
+
+      if(this.jobNameId && this.model.taskMaster.length === 0) {
+        this.loadActivityFromSuperAdmin({ jobMasterDataId: this.jobNameId });
+      }
+  }
+
+   loadActivityFromSuperAdmin(filter:any): void {
+    const url     = environment.baseUrls.api + this.endpoints.getActivity;
+    const payload: any = {
+      limit: 25, page: 1,
+      sortBy: 'name', sortOrder: 'asc',
+      include:  { taskActions: true, taskInstructions: { include: { instruction: true } } },
+      filters:  { }
+    };
+    if (filter) payload.filters = { ...payload.filters, ...filter };
+    this.commonFunctionService.postApi(url, payload).subscribe({
+      next: (res: any) => {this.activityMasterList = res?.data?.data || []; this.addActivityToTask();},
+      error: () => {}
+    });
   }
 
   /** Normalise a raw task object into the shape the table expects. */
@@ -262,12 +428,19 @@ export class JobMasterFormComponent implements OnInit {
       limit: 25, page: 1,
       sortBy: 'name', sortOrder: 'asc',
       include:  { taskActions: true, taskInstructions: { include: { instruction: true } } },
-      filters:  { jobMasterId: null }
+      filters:  { jobMasterId: null, jobMasterDataId:null }
     };
     if (searchTerm) payload.filters = { ...payload.filters, name: { contains: searchTerm } };
     this.commonFunctionService.postApi(url, payload).subscribe({
       next: (res: any) => this.activityOptions = res?.data?.data || [],
       error: () => {}
+    });
+  }
+
+  addActivityToTask(): void {
+    this.activityMasterList.forEach((activity: any) => {
+      this.activitySelected=activity;
+      this.addNewJobRoleRow(true);
     });
   }
 
@@ -457,11 +630,15 @@ export class JobMasterFormComponent implements OnInit {
 
   // ─── Task Table CRUD ───────────────────────────────────────────────────────
 
-  addNewJobRoleRow(): void {
+  addNewJobRoleRow(isDefaultAdd = false): void {
     const tasks = this.model?.taskMaster || [];
+    if(this.activitySelected == null) {
+      this.utilityService.showWarn('Please select an activity to add.');
+      return;
+    }
     if (Array.isArray(tasks) && tasks.length > 0) {
       const last = tasks[tasks.length - 1];
-      if (last.editing || !last.name || !last.sequence) {
+      if (!isDefaultAdd && (last.editing || !last.name || !last.sequence)) {
         this.utilityService.showWarn('Please fill all fields in the current row before adding a new one.');
         return;
       }
