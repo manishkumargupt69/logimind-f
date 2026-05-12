@@ -21,7 +21,7 @@
             class="col-span-3 form-field">
             <label for="customerId" class="form-label">{{ 'label.customer' | uiLabel: 'Customer' }}</label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="customerId"
-                [options]="customers" optionLabel="label" optionValue="value" [filter]="true"
+                [options]="customers" optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onCustomerDropdownTypeahead($event)"
                 placeholder="{{ 'placeholder.selectCustomer' | uiLabel: 'Select Customer' }}"></p-dropdown>
         </div>
 

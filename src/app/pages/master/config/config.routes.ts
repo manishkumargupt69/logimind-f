@@ -268,5 +268,15 @@ export const CONFIG_ROUTES: Routes = [
         path: 'job-form/form',
         data: { breadcrumb: 'Job Master Form' },
         loadComponent: () => import('./job-form/form/form.component').then((m) => m.FormComponent)
-    }
+    },
+    {
+        path: 'auto-mail-config',
+        data: { breadcrumb: 'Auto Mail Configuration' },
+        loadComponent: () => import('./auto-mail-config/auto-mail-config.component').then((m) => m.AutoMailConfigComponent)
+    },
+    {
+        path: 'auto-mail-config/auto-mail-config-form',
+        data: { breadcrumb: 'Auto Mail Configuration Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]}
 ];

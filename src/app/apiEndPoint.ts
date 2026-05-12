@@ -1008,3 +1008,10 @@ export const DRIVER_COUNSELLING_ENDPOINTS = {
     DELETE: `driverCounselling/delete-driverCounselling`,
     GET_DETAIL: `driverCounselling/details-driverCounselling`
 }
+export const AUTO_MAIL_CONFIG_ENDPOINTS = {
+    ADD: `autoMailConfig/add-autoMailConfig`,
+    GET_ALL: `autoMailConfig/search-autoMailConfig`,
+    UPDATE: `autoMailConfig/update-autoMailConfig`,
+    DELETE: `autoMailConfig/delete-autoMailConfig`,
+    GET_DETAIL: `autoMailConfig/details-autoMailConfig`
+}
