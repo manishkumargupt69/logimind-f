@@ -34,7 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 
@@ -323,16 +323,16 @@ export class ContractFormComponent implements OnInit {
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       rateBasisCode: [null, Validators.required],
       rateBasisUom: [null],
-      chargeTypeId: [null, Validators.required],
+      chargeTypeId: [null],
       transitUom: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
-      includingChargeType: [[]]
+      includingChargeType: [[], Validators.required]
     }, {
-      validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
+      // validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
     });
     this.ntRateChartInputForm = this.fb.group({
       materialTypeId: [null],
@@ -344,15 +344,15 @@ export class ContractFormComponent implements OnInit {
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       rateBasisCode: [null, Validators.required],
       rateBasisUom: [null],
-      chargeTypeId: [null, Validators.required],
+      chargeTypeId: [null],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
       baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      incrementRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
-      includingChargeType: [[]]
+      includingChargeType: [[], Validators.required]
     }, {
-      validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
+      // validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
     });
     this.liabilitiesInputForm = this.fb.group({
       type: [null, Validators.required],
@@ -526,6 +526,7 @@ export class ContractFormComponent implements OnInit {
       rfpDate: initialValue.rfpDate ? this.convertToDate(initialValue.rfpDate) : '',
       categoryId: initialValue.categoryId || null,
       minimumChargeUom: initialValue.minimumChargeUom || null,
+      minimumCharge: initialValue.minimumCharge || 0,
       contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
       contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
       loadingCutOffTime: initialValue.loadingCutOffTime || '',
@@ -733,6 +734,7 @@ export class ContractFormComponent implements OnInit {
       loadingCutOffTime: [''],
       arrivalForUnloadingCutOffTime: [''],
       minimumChargeUom: [null],
+      minimumCharge: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       standardContract: [false],
       customerId: [null],
       vendorId: [null],
@@ -823,6 +825,21 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
+  onCustomerDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      {
+        sortBy: 'nameCode', sortOrder: 'asc'
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.customers = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
   onServiceDropdownTypeahead(event: { filter: string }) {
     this.commonFunctionService.typeaheadDropdown(
       environment.baseUrls.api + SERVICE_ENDPOINTS.GET_ALL,
@@ -892,6 +909,15 @@ export class ContractFormComponent implements OnInit {
       this.vehicleTypes = arr.map((item: any) => ({ label: item.vehicleType, value: item.id }));
       this.cdr.markForCheck();
     });
+  }
+
+  getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
+    const option = optionsArray.find(opt => opt.value === value);
+    return option ? option[labelField] : value;
+  }
+
+  getOptionLabel(value: string, options: any[]): string {
+    return this.getLabelFromOptions(value, options);
   }
 
   private getLabel(options: any[], id: any, fallback: string = ''): string {
@@ -978,7 +1004,7 @@ export class ContractFormComponent implements OnInit {
       : this.partyService.addContract(formData);
     request$.subscribe({
       next: () => this.router.navigate(['/master/party/customer-contract']),
-      error: (error) => console.error('Error submitting contract:', error),
+      error: (error) => console.error(error?.error?.message),
     });
   }
 
@@ -1007,8 +1033,12 @@ export class ContractFormComponent implements OnInit {
   loadMinimumChargeUom() {
     this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
       .subscribe((res: any) => {
-        this.minimumChargeUomOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option })));
+        this.minimumChargeUomOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
+        );
       });
   }
   loadCustomers() {
@@ -1022,8 +1052,12 @@ export class ContractFormComponent implements OnInit {
   loadTransitUom() {
     this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, sortBy: 'options', sortOrder: 'asc' })
       .subscribe((res: any) => {
-        this.transitUom = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option })));
+        this.transitUom = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
+        );
       });
   }
   loadVendors() {
@@ -1133,8 +1167,12 @@ export class ContractFormComponent implements OnInit {
   loadDieselUom() {
     this.globalService.getUom({ filters: { type: { codeValue: 'Inventory' } }, sortBy: 'options', sortOrder: 'asc' })
       .subscribe((res: any) => {
-        this.dieselUomOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option })));
+        this.dieselUomOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
+        );
       });
   }
   loadRateBasisCode() {
@@ -1148,8 +1186,11 @@ export class ContractFormComponent implements OnInit {
 
     this.globalService.getUom(rateBasisPayload).subscribe({
       next: (res: any) => {
-        this.rateBasisCodeOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option }))
+        this.rateBasisCodeOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
         );
 
         // Fallback if API returns nothing
@@ -1172,8 +1213,11 @@ export class ContractFormComponent implements OnInit {
 
     this.globalService.getUom(payload).subscribe({
       next: (res: any) => {
-        this.incrementBaseOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option }))
+        this.incrementBaseOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
         );
 
         // Fallback to the type names if API returns nothing
@@ -1202,8 +1246,11 @@ export class ContractFormComponent implements OnInit {
 
     this.globalService.getUom(payload).subscribe({
       next: (res: any) => {
-        this.rateBasisUomOptions = (res?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({ label: option, value: option }))
+        this.rateBasisUomOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
         );
       },
       error: () => {

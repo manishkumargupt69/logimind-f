@@ -12,6 +12,7 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
+import { primeNgModules } from "@/importPrimeNg";
 
 type Id = string;
 
@@ -46,7 +47,7 @@ interface JobMasterDropdownOption {
 @Component({
     selector: 'app-job-master-edit',
     standalone: true,
-    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule, TabViewModule],
+    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule, TabViewModule, primeNgModules],
     templateUrl: './job-master-edit.component.html',
     styleUrl: './job-master-edit.component.scss'
 })
@@ -315,6 +316,15 @@ export class JobMasterEditComponent implements OnInit {
         }
     }
 
+    fetchAllTabularOptions(){
+        this.loadEquipmentOptions();
+        this.loadUOMOptions();
+        this.loadRoleOptions();
+        this.loadArticleOptions();
+        this.loadInstructionOptions();
+        this.loadLocationOptions();
+    }
+
     ngOnInit(): void {
         this.checkMobile();
         window.addEventListener('resize', this.checkMobile.bind(this));
@@ -325,16 +335,11 @@ export class JobMasterEditComponent implements OnInit {
         }
         this.loadServiceOptions();
         this.loadJobMasterOptions();
-        this.loadEquipmentOptions();
-        this.loadUOMOptions();
-        this.loadRoleOptions();
-        this.loadArticleOptions();
         // this.loadItemOptions();
         this.loadPurposeOptions();
         this.loadBuildingConfigurationOptions();
-        this.loadInstructionOptions();
-        this.loadLocationOptions();
         this.loadProcessLevelOptions();
+        this.fetchAllTabularOptions();
         // Use navigation state for edit/view data, like ServiceMaster
         const state = window.history.state;
         if (state && state.viewOnly) {
@@ -816,7 +821,7 @@ export class JobMasterEditComponent implements OnInit {
             page: 1,
             sortBy: "nameCode", sortOrder: "asc",
             select: { id: true, name: true, nameCode: true, description: true },
-            filters: { instructionType: { codeValue: 'Delivery' } }
+            // filters: { instructionType: { codeValue: 'Delivery' } }
         };
         if (searchTerm && searchTerm?.length < 2) {
             return;
