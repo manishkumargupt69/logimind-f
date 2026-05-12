@@ -270,6 +270,11 @@ export const CONFIG_ROUTES: Routes = [
         loadComponent: () => import('./job-form/form/form.component').then((m) => m.FormComponent)
     },
     {
+        path: 'job-form/upsert-activity',
+        data: { breadcrumb: 'Upsert Activity' },
+        loadComponent: () => import('./job-form/upsert-activity-form/upsert-activity-form.component').then((m) => m.UpsertActivityFormComponent)
+    },
+    {
         path: 'auto-mail-config',
         data: { breadcrumb: 'Auto Mail Configuration' },
         loadComponent: () => import('./auto-mail-config/auto-mail-config.component').then((m) => m.AutoMailConfigComponent)
