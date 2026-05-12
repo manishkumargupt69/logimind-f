@@ -82,7 +82,7 @@ ModuleRegistry.registerModules([]);
       (retry)="onRetryClicked()"
       (add)="add.emit()"
 
-      [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB')  && showUpsert"
+      [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB' || tableKey === 'JOB-MASTER')  && showUpsert"
       [enableUpsert]="!!selectedRow"
       [upsertButtonLabel]="upsertButtonLabel"
       [upsertButtonIcon]="upsertButtonIcon"

@@ -143,7 +143,7 @@ export class JobFormComponent implements OnDestroy {
   }
 
   upsertTask(row: any) {
-    this.router.navigate(['/master/config/job/job-master-form'], {
+    this.router.navigate(['/master/config/job-form/upsert-activity'], {
       state: { row: row },
       queryParams: {
         mode: 'add',
