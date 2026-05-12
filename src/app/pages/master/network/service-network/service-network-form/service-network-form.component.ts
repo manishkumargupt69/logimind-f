@@ -137,7 +137,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       toGeoName: [{ value: null, disabled: this.viewOnly }, Validators.required],
       serviceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
       subServiceId: [{ value: null, disabled: this.viewOnly }, Validators.required],
-      pickupAndDelivery: [{ value: '', disabled: this.viewOnly }],
+      pickupAndDelivery: [{ value: false, disabled: this.viewOnly }],
       network: this.fb.array([])
     }, { validators: [this.geoNamesNotSameValidator()] });
 

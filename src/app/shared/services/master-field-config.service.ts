@@ -19180,7 +19180,7 @@ export class MasterFieldConfigService {
             },
             {
               name: 'docTypeId',
-              label: 'label.docType',
+              label: 'label.documentType',
               colClass: 'col-span-3',
               config: {
                 type: 'select',
