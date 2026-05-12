@@ -146,29 +146,51 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   tabularCellViewDialogContent = '';
 
   private setupFullNameAutoFill() {
-    // Only for employee master and if fullName field exists
-    if (this.master !== 'employee' || !this.form) return;
-    const firstNameCtrl = this.form.get('firstName');
-    const middleNameCtrl = this.form.get('middleName');
-    const lastNameCtrl = this.form.get('lastName');
-    const fullNameCtrl = this.form.get('fullName');
-    if (!firstNameCtrl || !lastNameCtrl || !fullNameCtrl) return;
-    const updateFullName = () => {
-      const first = firstNameCtrl.value ? String(firstNameCtrl.value).trim() : '';
-      const middle = middleNameCtrl ? String(middleNameCtrl.value || '').trim() : '';
-      const last = lastNameCtrl.value ? String(lastNameCtrl.value).trim() : '';
-      let fullName = '';
-      if (first && last && middle) fullName = `${first} ${middle} ${last}`;
-      else if (first && last) fullName = `${first} ${last}`;
-      else if (first) fullName = first;
-      else if (last) fullName = last;
-      fullNameCtrl.setValue(fullName, { emitEvent: false });
-    };
-    firstNameCtrl.valueChanges.subscribe(updateFullName);
-    if (middleNameCtrl) middleNameCtrl.valueChanges.subscribe(updateFullName);
-    lastNameCtrl.valueChanges.subscribe(updateFullName);
-    // Initial fill
-    updateFullName();
+    if (!this.form) return;
+
+    // employee master - fullName
+    if (this.master === 'employee') {
+      const firstNameCtrl = this.form.get('firstName');
+      const middleNameCtrl = this.form.get('middleName');
+      const lastNameCtrl = this.form.get('lastName');
+      const fullNameCtrl = this.form.get('fullName');
+      if (!firstNameCtrl || !lastNameCtrl || !fullNameCtrl) return;
+      const updateFullName = () => {
+        const first = firstNameCtrl.value ? String(firstNameCtrl.value).trim() : '';
+        const middle = middleNameCtrl ? String(middleNameCtrl.value || '').trim() : '';
+        const last = lastNameCtrl.value ? String(lastNameCtrl.value).trim() : '';
+        let fullName = '';
+        if (first && last && middle) fullName = `${first} ${middle} ${last}`;
+        else if (first && last) fullName = `${first} ${last}`;
+        else if (first) fullName = first;
+        else if (last) fullName = last;
+        fullNameCtrl.setValue(fullName, { emitEvent: false });
+      };
+      firstNameCtrl.valueChanges.subscribe(updateFullName);
+      if (middleNameCtrl) middleNameCtrl.valueChanges.subscribe(updateFullName);
+      lastNameCtrl.valueChanges.subscribe(updateFullName);
+      updateFullName();
+    }
+
+    // driverCounselling master - nameCode
+    if (this.master === 'driverCounselling') {
+      const driverCodeCtrl = this.form.get('driverCode');
+      const driverNameCtrl = this.form.get('driverName');
+      const nameCodeCtrl = this.form.get('nameCode');
+      if (!driverCodeCtrl || !driverNameCtrl || !nameCodeCtrl) return;
+      const updateNameCode = () => {
+        const code = driverCodeCtrl.value ? String(driverCodeCtrl.value).trim() : '';
+        const name = driverNameCtrl.value ? String(driverNameCtrl.value).trim() : '';
+        let nameCode = '';
+        if (code && name) nameCode = `${name} (${code})`;
+        else if (code) nameCode = code;
+        else if (name) nameCode = name;
+        nameCodeCtrl.setValue(nameCode, { emitEvent: false });
+      };
+      driverCodeCtrl.valueChanges.subscribe(updateNameCode);
+      driverNameCtrl.valueChanges.subscribe(updateNameCode);
+      updateNameCode();
+    }
   }
   // Helper for viewOnly dropdown display
   getDropdownDisplayValue(field: any): string {
@@ -1012,7 +1034,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-// for autocalculate the tare weight nd good weight in vehicle master
+  // for autocalculate the tare weight nd good weight in vehicle master
   computeGrossWeight() {
     const goods = parseFloat(this.form.get('goodsWeightAllowedTon')?.value) || 0;
     const tare = parseFloat(this.form.get('tareWeightTon')?.value) || 0;
@@ -2159,7 +2181,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (!field.showWhen) return true;
       const isVisible = this.evaluateShowWhen(field.showWhen, formValue);
       // If field is a dropdown and just became visible, trigger dynamic options load
-      if (isVisible && field.config?.type === 'select' && field.options?.type === 'dynamic') {
+      if (isVisible && field.config?.type === 'select' && (field.options?.type === 'dynamic' || field.options?.type === 'static')) {
         const key = field._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
         // Only load if not already loaded or loading
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
@@ -4445,7 +4467,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (column.options?.type === 'dynamic' || column.options?.type === 'dependent') {
         const fieldName = this.findTabularFieldNameForColumn(column);
         const optionsKey = `tabular_${fieldName}_${column.name}`;
-        options = item?.options?.[optionsKey] || this.fieldOptions[optionsKey] || [];
+        options = (column.type==='multi-select'||column.type==='select') ? this.fieldOptions[optionsKey] || item?.options?.[optionsKey] || [] : item?.options?.[optionsKey] || this.fieldOptions[optionsKey] || [];
       } else if (Array.isArray(column.options?.data)) {
         options = column.options.data;
       }
@@ -4846,7 +4868,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
               if (column.type === 'multi-select' && Array.isArray(formFieldValue)) {
                 convertedValue.options = convertedValue.options || {};
-                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue.includes(item.id)));
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue.includes(item.id||item.value||item.label)));
                 // Map each selected display value to its actual value
                 convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
                   const matchingOption = cachedOptions.find((opt: any) =>
@@ -4857,7 +4879,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               } else {
                 // Single select
                 convertedValue.options = convertedValue.options || {};
-                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue === item.id));
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue === item.id||item.value||item.label));
                 const matchingOption = cachedOptions.find((opt: any) =>
                   opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue || opt[optionValue] === formFieldValue
                 );

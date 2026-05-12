@@ -3293,17 +3293,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
 
             },
@@ -3377,17 +3372,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
 
             }
@@ -3605,17 +3595,12 @@ export class MasterFieldConfigService {
                         },
                         optionLabel: 'label',
                         optionValue: 'value',
-                        responseTransform: (response: any) => {
-                          const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                          return options
-                            .map((option: string) => ({
-                              label: option,
-                              value: option
-                            }))
-                            .sort((a: { label: string }, b: { label: string }) =>
-                              a.label.localeCompare(b.label)
-                            );
-                        }
+                        responseTransform: (response: any) =>
+                          (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                            .map((o: any) => ({
+                              label: o.aliasName || o.value,
+                              value: o.value
+                            })).sort((a: any, b: any) => a.label.localeCompare(b.label))
                       }
                     },
                     {
@@ -3806,17 +3791,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -3940,17 +3920,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -4001,17 +3976,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -4752,17 +4722,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -10619,17 +10584,12 @@ export class MasterFieldConfigService {
                 },
                 optionLabel: 'label',
                 optionValue: 'value',
-                responseTransform: (response: any) => {
-                  const options = response.data?.data?.flatMap((item: any) => item?.options || []) || [];
-                  return options
-                    .map((option: string) => ({
-                      label: option,
-                      value: option
-                    }))
-                    .sort((a: { label: string }, b: { label: string }) =>
-                      a.label.localeCompare(b.label)
-                    );
-                }
+                responseTransform: (response: any) =>
+                  (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    .map((o: any) => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })).sort((a: any, b: any) => a.label.localeCompare(b.label))
               }
             },
             {
@@ -19179,6 +19139,16 @@ export class MasterFieldConfigService {
               placeholder: 'e.g. John Doe'
             },
             {
+              name: 'nameCode',
+              label: 'label.nameCode',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-generated from driver name and code'
+            },
+            {
               name: 'docTypeId',
               label: 'label.documentType',
               colClass: 'col-span-3',
@@ -19268,7 +19238,7 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. 5000.00'
             },
-             {
+            {
               name: 'gpsStatus',
               label: 'label.gpsStatus',
               colClass: 'col-span-3',
@@ -19367,6 +19337,182 @@ export class MasterFieldConfigService {
                 errorMessages: {}
               },
               placeholder: 'Enter Remarks (optional)'
+            }
+          ]
+        }
+      ];
+    }
+    if (master === 'autoMailConfig') {
+      return [
+        {
+          group: 'group.basicInformation',
+          fields: [
+            {
+              name: 'mailType',
+              label: 'label.mailType',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Mail type is required' }
+              },
+              options: {
+                type: 'static',
+                data: [
+                  { label: 'Report', value: 'REPORT' },
+                  { label: 'Notification', value: 'NOTIFICATION' }
+                ],
+                optionLabel: 'label',
+                optionValue: 'value'
+              },
+              placeholder: 'Select Mail Type'
+            },
+            {
+              name: 'reportNameId',
+              label: 'label.reportName',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {},
+                errorMessages: {}
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'ReportName' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Report Name',
+              showWhen: {
+                field: 'mailType',
+                value: 'REPORT'
+              }
+            },
+            {
+              name: 'roles',
+              label: 'label.roles',
+              colClass: 'col-span-6',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'roleId',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'At least one role is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'role/search-role',
+                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Roles'
+            },
+            {
+              name: 'frequency',
+              label: 'label.frequency',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Frequency is required' }
+              },
+              options: {
+                type: 'static',
+                data: [
+                  { label: 'Daily', value: 'DAILY' },
+                  { label: 'Weekly', value: 'WEEKLY' },
+                  { label: 'Monthly', value: 'MONTHLY' }
+                ],
+                optionLabel: 'label',
+                optionValue: 'value'
+              },
+              placeholder: 'Select Frequency'
+            },
+            {
+              name: 'sendTime',
+              label: 'label.sendTime',
+              colClass: 'col-span-3',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true,
+                  pattern: '^([01]\\d|2[0-3]):([0-5]\\d)$'
+                },
+                errorMessages: {
+                  required: 'Send time is required',
+                  pattern: 'Time must be in HH:MM format (e.g. 09:30)'
+                }
+              },
+              placeholder: 'e.g. 09:30'
+            },
+            {
+              name: 'dayOfWeek',
+              label: 'label.dayOfWeek',
+              colClass: 'col-span-3',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Day of week is required'
+                }
+              },
+              options: {
+                type: 'static',
+                data: [
+                  { label: 'Sunday', value: 0 },
+                  { label: 'Monday', value: 1 },
+                  { label: 'Tuesday', value: 2 },
+                  { label: 'Wednesday', value: 3 },
+                  { label: 'Thursday', value: 4 },
+                  { label: 'Friday', value: 5 },
+                  { label: 'Saturday', value: 6 }
+                ],
+                optionLabel: 'label',
+                optionValue: 'value'
+              },
+              placeholder: 'Select Day of Week',
+              showWhen: {
+                field: 'frequency',
+                value: 'WEEKLY'
+              }
+            },
+            {
+              name: 'dayOfMonth',
+              label: 'label.dayOfMonth',
+              colClass: 'col-span-3',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true,
+                  min: 1,
+                  max: 31
+                },
+                errorMessages: {
+                  required: 'Day of month is required',
+                  min: 'Day must be at least 1',
+                  max: 'Day cannot exceed 31'
+                }
+              },
+              placeholder: 'e.g. 15',
+              specialCase: 'numbers-only',
+              showWhen: {
+                field: 'frequency',
+                value: 'MONTHLY'
+              }
             }
           ]
         }
