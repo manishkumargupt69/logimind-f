@@ -966,10 +966,10 @@
                       <td>{{ shipment?.ghuName }}</td>
                       <td>{{ shipment?.ghuDescription }}</td>
                       <td>{{ shipment?.quantity }}</td>
-                      <td>{{ shipment?.weightUom }}</td>
+                      <td>{{ getLabel(shipment?.weightUom, loadUomOptions) }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
                       <td>{{ shipment?.totalWeight | number:'1.2-2' }}</td>
-                      <td>{{ shipment?.volumeUom }}</td>
+                      <td>{{ getLabel(shipment?.volumeUom, volumeUomOptions) }}</td>
                       <td>{{ shipment?.dimensions }}</td>
                       <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
                       <td>{{ shipment?.ghuSrNo }}</td>
@@ -1118,7 +1118,7 @@
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
-                      <td>{{ charge.get('rateBasisCode')?.value }}</td>
+                      <td>{{ getLabel(charge.get('rateBasisCode')?.value, rateBasisCodeIdOptions) }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}
                       </td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
