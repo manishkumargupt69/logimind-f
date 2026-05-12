@@ -113,6 +113,10 @@
 
       <!-- View Toggle Button - Only show if any detail section is enabled -->
       <div *ngIf="hasDetailSections" class="flex-shrink-0">
+        <button pButton type="button" icon= "pi pi-refresh"
+          label="" pTooltip="Refresh All Dropdowns" class="p-button-outlined p-button-secondary"
+          (click)="fetchAllTabularOptions()">
+        </button>
         <button pButton type="button" [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'"
           [label]="viewMode === 'list' ? 'Tab' : 'List'" class="p-button-outlined p-button-secondary"
           (click)="toggleViewMode()">
