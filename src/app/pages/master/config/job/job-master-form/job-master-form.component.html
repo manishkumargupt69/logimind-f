@@ -124,7 +124,7 @@
 					onmouseout="this.style.backgroundColor='#f8fafc'">
 					<td>{{ (i ?? 0) + 1 }}</td>
 					<td>
-						<ng-container *ngIf="task?.editing; else viewTaskName">
+						<ng-container *ngIf="false && task?.editing; else viewTaskName">
 							<input pInputText [(ngModel)]="task.name" [ngModelOptions]="{standalone: true}"
 								placeholder="Name" name="name{{i ?? 0}}" />
 						</ng-container>
