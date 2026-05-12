@@ -18,6 +18,7 @@ import { ChangeLogConfigurationComponent } from '../change-log-configuration/cha
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
 import {FormulaMasterListComponent} from '../../formula-master/formula-master-list/formula-master-list.component';
+import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
 
 
 interface MasterTab {
@@ -46,6 +47,7 @@ interface MasterTab {
     WorkEngineComponent,
     ChangeLogConfigurationComponent,
     AccessManagementTableComponent,
+    AutoMailConfigComponent,
     UiLabelPipe, // ✅ Added UiLabelPipe
     FormulaMasterListComponent
   ],
@@ -150,6 +152,13 @@ export class MasterConfigsComponent implements OnInit {
       titleKey: 'tabs.formulaMaster',
       selector: 'formula-master-list',
       component: FormulaMasterListComponent,
+      loaded: false
+    },
+    {
+      title: 'Auto Mail Config',
+      titleKey: 'tabs.autoMailConfig',
+      selector: 'auto-mail-config',
+      component: AutoMailConfigComponent,
       loaded: false
     }
   ];
