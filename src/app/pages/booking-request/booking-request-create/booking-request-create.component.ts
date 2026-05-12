@@ -1239,10 +1239,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.loadUomOptions = (response?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({
-            label: option,
-            value: option
+        this.loadUomOptions = (response?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
           }))
         );
       }, (error: any) => {
@@ -1268,10 +1268,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.volumeUomOptions = (response?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({
-            label: option,
-            value: option
+        this.volumeUomOptions = (response?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
           }))
         );
       }, () => {
@@ -3304,6 +3304,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return this.getLabelFromOptions(value, this.packingTypeOptions);
   }
 
+  getLabel(value: string, options: any[]): string {
+    return this.getLabelFromOptions(value, options);
+  }
+
   getUOMIdLabel(value: string): string {
     return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
   }
@@ -4947,10 +4951,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
       .subscribe((response: any) => {
-        this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((item: any) =>
-          (item.options || []).map((option: string) => ({
-            label: option,
-            value: option
+        this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
           }))
         );
       }, (error: any) => {
