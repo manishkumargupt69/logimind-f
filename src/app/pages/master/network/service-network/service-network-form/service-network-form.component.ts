@@ -158,7 +158,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         const config = this.geoTypeEndpoints[this.initialValue.geoType];
         this.http.post<any>(
           environment.baseUrls.api + config.endpoint,
-          config.payload
+          {...config.payload, filters: { name: { in: [this.initialValue.fromGeoName, this.initialValue.toGeoName] } }}
         ).subscribe(res => {
           const arr = res?.data?.data || [];
           this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
