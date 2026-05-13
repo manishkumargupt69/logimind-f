@@ -143,6 +143,13 @@ export class JobFormComponent implements OnDestroy {
   }
 
   upsertTask(row: any) {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const loggedInClientId = userData.clientId;
+
+    if (loggedInClientId !== 1000) {
+      this.utilityService.showWarn('Only Super Admin can perform this action.');
+      return;
+    }
     this.router.navigate(['/master/config/job-form/upsert-activity'], {
       state: { row: row },
       queryParams: {
