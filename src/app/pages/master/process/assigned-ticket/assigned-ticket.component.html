@@ -183,54 +183,70 @@
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  [style]="{ width: '700px' }"
+  [style]="{ width: '650px' }"
+  styleClass="ticket-chat-dialog"
   header="Ticket Chat">
 
-  <div *ngIf="chatLoading" class="flex justify-center items-center p-6">
-    <i class="pi pi-spin pi-spinner text-2xl"></i>
+  <!-- Loading -->
+  <div *ngIf="chatLoading" class="chat-loader">
+    <i class="pi pi-spin pi-spinner"></i>
+    <span>Loading conversation...</span>
   </div>
 
-  <div *ngIf="!chatLoading">
-    <p-table
-      [value]="chatMessages"
-      [scrollable]="true"
-      scrollHeight="400px"
-      styleClass="p-datatable-sm p-datatable-gridlines"
-      [rowHover]="true">
+  <!-- Chat Messages -->
+  <div *ngIf="!chatLoading" class="chat-container">
 
-      <ng-template pTemplate="header">
-        <tr>
-          <th style="width: 200px">Sender</th>
-          <th>Message</th>
-          <th style="width: 180px">Date &amp; Time</th>
-        </tr>
-      </ng-template>
+    <div *ngIf="chatMessages.length === 0" class="empty-chat">
+      <i class="pi pi-comments"></i>
+      <p>No chat messages found.</p>
+    </div>
 
-      <ng-template pTemplate="body" let-msg>
-        <tr>
-          <td>{{ msg.sender || '—' }}</td>
-          <td>{{ msg.message || '—' }}</td>
-          <td>{{ msg.changedAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
-        </tr>
-      </ng-template>
+    <div
+      *ngFor="let msg of chatMessages; let i = index"
+      class="chat-message-wrapper"
+      [ngClass]="{
+        'my-message': i % 2 === 0,
+        'other-message': i % 2 !== 0
+      }">
 
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="3" class="text-center p-4">No chat messages found.</td>
-        </tr>
-      </ng-template>
+      <!-- Avatar -->
+      <div class="chat-avatar">
+        {{ (msg.sender || 'U').charAt(0) }}
+      </div>
 
-    </p-table>
+      <!-- Bubble -->
+      <div class="chat-bubble">
+
+        <div class="chat-header">
+          <span class="sender">
+            {{ msg.sender || 'Unknown User' }}
+          </span>
+
+          <span class="time">
+            {{ msg.changedAt | date: 'dd MMM yyyy, hh:mm a' }}
+          </span>
+        </div>
+
+        <div class="chat-text">
+          {{ msg.message || '—' }}
+        </div>
+
+      </div>
+    </div>
+
   </div>
 
+  <!-- Footer -->
   <ng-template pTemplate="footer">
     <div class="flex justify-end">
-      <p-button
+      <button
+        pButton
+        type="button"
         label="Close"
         icon="pi pi-times"
-        (onClick)="closeChatDialog()"
-        styleClass="p-button-text">
-      </p-button>
+        class="p-button-danger"
+        (click)="closeChatDialog()">
+      </button>
     </div>
   </ng-template>
 
