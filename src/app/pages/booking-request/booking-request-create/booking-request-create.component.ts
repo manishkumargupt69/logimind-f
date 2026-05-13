@@ -179,6 +179,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     chargeValue: false
   };
 
+  jobIds:any={
+      pickupAndDelivery:"8ff3562b-ce3f-4736-8904-68d414dc4a45",
+      pickup:"1f93d73c-a0ef-4a56-baf2-55b64cbe8252",
+      linehaul:"fceda34d-8c71-490f-8a66-32e6860d74b7",
+      delivery:"9db31550-dbd1-498c-901f-19da54f17323"
+  }
+
 
 
   formControlOptionMap: Record<string, string> = {
@@ -4179,76 +4186,138 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   prepareAllServicesSelection(dontRebuild?: boolean): void {
-    if (this.transportServiceNetwork?.id && this.transportServiceNetwork?.network?.length) {
-      const pickupAndDelivery = this.transportServiceNetwork?.pickupAndDelivery?true:false;
-      if(!pickupAndDelivery){
-        this.transportServiceNetwork.network.forEach((job: any) => {
-          job.jobType = 'TRANSPORT';
-          job.jobName = 'Linehaul';
-          job.legBehavior = 'Linehaul';
-          job.serviceName = this.transportServiceNetwork.serviceType?.serviceName?.codeValue || this.transportServiceNetwork.serviceType?.serviceName?.nameCode || '';
-          job.subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
-          job.mandatory = true;
-        });
-      }
-      let pickupAndDeliveryJob: any = structuredClone(this.transportServiceNetwork.network[0]);
-      let pickupJob = structuredClone(this.transportServiceNetwork.network[0]);
-      let deliveryJob = structuredClone(this.transportServiceNetwork.network[this.transportServiceNetwork.network.length - 1]);
-      const needPickup = this.bookingForm.get('needPickup')?.value;
-      const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
+  const network = this.transportServiceNetwork?.network;
+  const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
 
-      if(pickupAndDelivery){
-          pickupAndDeliveryJob.jobType = 'TRANSPORT';
-          pickupAndDeliveryJob.jobName = 'Pickup and Delivery';
-          pickupAndDeliveryJob.legBehavior = 'Pickup and Delivery';
-          pickupAndDeliveryJob.serviceName =
-            this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
-            this.transportServiceNetwork.serviceType?.serviceName?.nameCode ||
-            '';
-          pickupAndDeliveryJob.subServiceName =
-            this.transportServiceNetwork.subServiceType?.name || '';
-          pickupAndDeliveryJob.from = pickupAndDeliveryJob.from || structuredClone(pickupJob.from); 
-          pickupAndDeliveryJob.to = pickupAndDeliveryJob.to || this.consigneeCity;
-          pickupAndDeliveryJob.jobLocation = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
-          pickupAndDeliveryJob.transitTime = 0;
-          pickupAndDeliveryJob.mandatory = true;
-      }
+  if (!this.transportServiceNetwork?.id || !network?.length) return;
+
+  const pickupAndDelivery = !!this.transportServiceNetwork?.pickupAndDelivery;
+
+  // 🔥 Create lookup map once (major optimization)
+  const jobMap = new Map(jobs.map(j => [j.jobNameId, j]));
+
+  const linehaulJob = jobMap.get(this.jobIds?.linehaul);
+  const padJob = jobMap.get(this.jobIds?.pickupAndDelivery);
+  const pickupJobMaster = jobMap.get(this.jobIds?.pickup);
+  const deliveryJobMaster = jobMap.get(this.jobIds?.delivery);
+
+  const serviceName =
+    this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
+    this.transportServiceNetwork.serviceType?.serviceName?.nameCode ||
+    '';
+
+  const subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
+
+  const needPickup = this.bookingForm.get('needPickup')?.value;
+  const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
+
+  // ================= LINEHAUL =================
+  if (!pickupAndDelivery && linehaulJob?.id) {
+    network.forEach((job: any) => {
+      Object.assign(job, {
+        jobType: 'TRANSPORT',
+        jobName: 'Linehaul',
+        legBehavior: 'Linehaul',
+        serviceName,
+        subServiceName,
+        mandatory: true,
+        ...(linehaulJob || {})
+      });
+      job.jobName.sequence = structuredClone(linehaulJob?.jobName?.sequence);
+      job.jobName = job?.jobName?.nameCode || job?.jobName;
+    });
+  }
+
+  // base clones (avoid repeated structuredClone calls)
+  const baseJob = network[0];
+  let pickupAndDeliveryJob = structuredClone(baseJob);
+  let pickupJob = structuredClone(baseJob);
+  let deliveryJob = structuredClone(network[network.length - 1]);
+
+  // ================= PICKUP & DELIVERY =================
+  if (pickupAndDelivery && padJob?.id) {
+    Object.assign(pickupAndDeliveryJob, {
+      jobType: 'TRANSPORT',
+      jobName: 'Pickup and Delivery',
+      legBehavior: 'Pickup and Delivery',
+      serviceName,
+      subServiceName,
+      from: pickupAndDeliveryJob.from || structuredClone(pickupJob.from),
+      to: pickupAndDeliveryJob.to || this.consigneeCity,
+      jobLocation:
+        this.servingBranchOptions.find(opt =>
+          opt.value === this.bookingForm.get('servingBranchId')?.value
+        )?.label || '',
+      transitTime: 0,
+      mandatory: true,
+      ...(padJob || {})
+    });
+    pickupAndDeliveryJob.jobName.sequence = structuredClone(pickupAndDeliveryJob?.jobName?.sequence);
+    pickupAndDeliveryJob.jobName =
+      pickupAndDeliveryJob?.jobName?.nameCode || pickupAndDeliveryJob?.jobName;
+  }
+
+  // ================= PICKUP =================
+  if (!needPickup && this.consignorCity && !pickupAndDelivery && pickupJobMaster?.id) {
+    Object.assign(pickupJob, {
+      jobName: 'Pickup',
+      legBehavior: 'Pickup',
+      from: this.consignorCity,
+      to: structuredClone(this.consignorCity),
+      transitTime: 0,
+      ...(pickupJobMaster || {})
+    });
+
+    pickupJob.jobName.sequence = structuredClone(pickupJob?.jobName?.sequence);
+    pickupJob.jobName = pickupJob?.jobName?.nameCode || pickupJob?.jobName;
+  }
+
+  // ================= DELIVERY =================
+  if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery && deliveryJobMaster?.id) {
+    Object.assign(deliveryJob, {
+      jobName: 'Delivery',
+      legBehavior: 'Delivery',
+      from: structuredClone(deliveryJob.to),
+      to: this.consigneeCity,
+      transitTime: 0,
+      ...(deliveryJobMaster || {})
+    });
+    deliveryJob.jobName.sequence = structuredClone(deliveryJob?.jobName?.sequence);
+    deliveryJob.jobName = deliveryJob?.jobName?.nameCode || deliveryJob?.jobName;
+  }
+
+  // ================= APPLY TO SERVICE STRUCTURE =================
+  this.serviceJobsData.forEach(service => {
+    service.SubService.forEach((sub: any) => {
+      const match =
+        this.selectedSubServiceId.includes(sub.id) &&
+        this.transportServiceNetwork.subServiceId === sub.id &&
+        service.id === this.selectedServiceId;
+
+      if (!match) return;
+
+      let legMaster = [...(network || [])];
 
       if (!needPickup && this.consignorCity && !pickupAndDelivery) {
-        pickupJob.jobName = 'Pickup';
-        pickupJob.legBehavior = 'Pickup';
-        pickupJob.from = this.consignorCity;
-        pickupJob.to = structuredClone(pickupJob.from);
-        pickupJob.transitTime = 0;
+        legMaster = [pickupJob, ...legMaster];
       }
+
       if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
-        deliveryJob.jobName = 'Delivery';
-        deliveryJob.legBehavior = 'Delivery';
-        deliveryJob.from = structuredClone(deliveryJob.to);
-        deliveryJob.to = this.consigneeCity;
-        deliveryJob.transitTime = 0;
+        legMaster.push(deliveryJob);
       }
-      this.serviceJobsData.forEach(s => {
-        s.SubService.forEach((sub: any) => {
-          if (this.selectedSubServiceId.includes(sub.id) && this.transportServiceNetwork.subServiceId === sub.id && s.id === this.selectedServiceId) {
-            sub.legMaster = this.transportServiceNetwork.network || [];
-            if (!needPickup && this.consignorCity && !pickupAndDelivery) {
-              sub.legMaster = [pickupJob, ...sub.legMaster];
-            }
-            if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
-              sub.legMaster.push(deliveryJob);
-            }
-            if(pickupAndDelivery){
-              sub.legMaster = [pickupAndDeliveryJob];
-            }
-          }
-        });
-      });
-    }
-    if (!dontRebuild) {
-      this.buildBookingJobs();
-    }
+
+      if (pickupAndDelivery) {
+        legMaster = [pickupAndDeliveryJob];
+      }
+
+      sub.legMaster = legMaster;
+    });
+  });
+
+  if (!dontRebuild) {
+    this.buildBookingJobs();
   }
+}
 
   buildBookingJobs(): void {
     const rows: any[] = [];
@@ -4262,8 +4331,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const subService = service.SubService?.find((sub: any) => sub.id === selected.subServiceId);
       if (!subService) return;
       const subServiceName = subService.name || '';
-      const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
-      const selectedJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? allJobs : allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
+      // const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
+      
+      const allJobs = [
+          ...(Array.isArray(subService.legMaster) ? subService.legMaster : []),
+          ...(Array.isArray(subService.JobMaster)
+            ? subService.JobMaster.filter(
+                (job: any) =>
+                  !subService.legMaster?.some(
+                    (leg: any) => leg.id === job.id
+                  )
+              )
+            : [])
+        ];
+      
+      const selectedJobs = allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
       selectedJobs?.sort((a: any, b: any) => (a?.sequence ?? 0) - (b?.sequence ?? 0))
         ?.forEach((job: any) => {
           if (job?.TaskMaster && Array.isArray(job.TaskMaster)) {
@@ -5020,6 +5102,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                   select: {
                     id: true,
                     jobCode: true,
+                    sequence: true,
                     nameCode: true
                   }
                 }
@@ -5167,6 +5250,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                   select: {
                     id: true,
                     jobCode: true,
+                    sequence: true,
                     nameCode: true
                   }
                 }
