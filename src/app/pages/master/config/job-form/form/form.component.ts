@@ -562,14 +562,14 @@ export class FormComponent implements OnInit {
     const payload: any = {
       limit: 25,
       page: 1,
-      sortBy: "roleName", sortOrder: "asc",
-      select: { id: true, roleName: true },
+      sortBy: "nameCode", sortOrder: "asc",
+      select: { id: true, nameCode: true },
     };
     if (searchTerm && searchTerm?.length < 2) {
       return;
     }
     if (searchTerm) {
-      payload.filters = { roleName: { contains: searchTerm } };
+      payload.filters = { nameCode: { contains: searchTerm } };
     }
     if (payload.filter) {
       delete payload.filter;
@@ -577,7 +577,7 @@ export class FormComponent implements OnInit {
     this.orgService.getRole(payload)
       .subscribe((response: any) => {
         this.roleOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.roleName,
+          label: item.nameCode,
           value: item.id,
           data: item
         }));

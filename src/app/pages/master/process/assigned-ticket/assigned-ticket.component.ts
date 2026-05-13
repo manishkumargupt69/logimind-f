@@ -21,6 +21,7 @@ import { environment } from 'src/environment/environment';
 import { OrgService } from '../../org/org.service';
 import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
 import { InputTextModule } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -37,7 +38,8 @@ import { InputTextModule } from 'primeng/inputtext';
     ReactiveFormsModule,
     QuickFilterComponent,
     CheckboxModule,
-    CommonModule
+    CommonModule,
+    TableModule
   ],
   templateUrl: './assigned-ticket.component.html',
   styleUrl: './assigned-ticket.component.scss',
@@ -62,6 +64,7 @@ export class AssignedTicketComponent {
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showView = false;
   updateStatus = true;
+  showChatButton = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -95,6 +98,9 @@ export class AssignedTicketComponent {
   };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
+  showChatDialog = false;
+  chatMessages: any[] = [];
+  chatLoading = false;
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -194,6 +200,7 @@ export class AssignedTicketComponent {
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
+    this.showChatButton = permissions.includes('read');
     this.updateStatus = permissions.includes('write');
   }
 
@@ -356,7 +363,6 @@ export class AssignedTicketComponent {
         this.activeStatusFilter = null;
         this.statusFilterOptions = [{ label: 'All', value: null }];
         this.lastPayload = { ...this.lastPayload, page: 1 };
-
         this.getData(this.lastPayload);
       },
       error: (error) => {
@@ -369,6 +375,31 @@ export class AssignedTicketComponent {
     this.showStatusDialog = false;
     this.statusForm.reset();
     this.selectedTicket = null;
+  }
+
+  openChatDialog(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      return;
+    }
+    this.chatMessages = [];
+    this.chatLoading = true;
+    this.showChatDialog = true;
+
+    this.processService.getTicketChat(selected.id).subscribe({
+      next: (res: any) => {
+        this.chatMessages = res?.data || [];
+        this.chatLoading = false;
+      },
+      error: () => {
+        this.chatLoading = false;
+      }
+    });
+  }
+
+  closeChatDialog(): void {
+    this.showChatDialog = false;
+    this.chatMessages = [];
   }
 
   ngOnDestroy(): void {
