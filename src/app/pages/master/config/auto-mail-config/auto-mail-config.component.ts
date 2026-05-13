@@ -21,7 +21,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   styleUrl: './auto-mail-config.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class AutoMailConfigComponent implements OnDestroy{
+export class AutoMailConfigComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -39,8 +39,10 @@ export class AutoMailConfigComponent implements OnDestroy{
   showEdit = false;
   showDelete = false;
   showView = false;
+  showToggleStatus = false;
   moduleName = '';
   componentName = '';
+  selectedRowForStatus: any = null;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
 
   columnDefs = [
@@ -77,7 +79,13 @@ export class AutoMailConfigComponent implements OnDestroy{
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      include: {
+        reportName: { select: { codeValue: true } },
+        roles: {
+          include: { role:true }
+        }
+      }
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -112,6 +120,7 @@ export class AutoMailConfigComponent implements OnDestroy{
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showToggleStatus = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -202,7 +211,44 @@ export class AutoMailConfigComponent implements OnDestroy{
     });
   }
 
+  get toggleButtonLabel(): string {
+    return this.selectedRowForStatus?.isActive
+      ? 'Deactivate'
+      : 'Activate';
+  }
 
+  get toggleButtonIcon(): string {
+    return this.selectedRowForStatus?.isActive
+      ? 'pi pi-ban'
+      : 'pi pi-check-circle';
+  }
+
+  // Selection change handler
+  onSelectionChange(row: any) {
+    this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
+  }
+
+  // Toggle status
+  toggleActiveStatus(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row.');
+      return;
+    }
+    const newStatus = !selected.isActive;
+    this.config_Service.autoMailStatus(selected.id, { isActive: newStatus }).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(
+          res?.message
+        );
+        this.getData(this.lastPayload);
+        this.selectedRowForStatus = null;
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message);
+      }
+    });
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
