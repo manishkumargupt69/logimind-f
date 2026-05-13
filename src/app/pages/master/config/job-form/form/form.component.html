@@ -305,7 +305,7 @@
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
                 <p-dropdown [options]="uomOptions" formControlName="baseUom" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly" [filter]="true"
+                  [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly" [filter]="true" (onFilter)="onUOMTypeahead($event)"
                   name="uom_{{i}}" [appendTo]="'body'"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[130px]">
@@ -318,7 +318,7 @@
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                 <p-dropdown [options]="roleOptions" formControlName="roleId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true"
+                  [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true" (onFilter)="onRoleTypeahead($event)" 
                   name="role_{{i}}" [appendTo]="'body'"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[180px]">
@@ -413,7 +413,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                 <p-dropdown [options]="itemOptions" formControlName="itemId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Item'" [showClear]="!viewOnly" [filter]="true"
-                  name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)"
+                  name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)" (onFilter)="onItemTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[180px]">
                 </p-dropdown>
@@ -487,7 +487,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
                 <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly" [filter]="true"
-                  name="equipmentId_{{i}}" [appendTo]="'body'"
+                  name="equipmentId_{{i}}" [appendTo]="'body'" (onFilter)="onEquipmentFilter($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[230px]">
                 </p-dropdown>
@@ -495,7 +495,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
                 <p-dropdown [options]="locationOptions" formControlName="locationId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Location'" [showClear]="!viewOnly" [filter]="true"
-                  name="locationId_{{i}}" [appendTo]="'body'"
+                  name="locationId_{{i}}" [appendTo]="'body'" (onFilter)="onLocationDropdownTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[230px]">
                 </p-dropdown>
@@ -560,8 +560,8 @@
               class="hover:bg-gray-50 transition-colors duration-150">
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
                 <p-dropdown [options]="instructionOptions" formControlName="instructionId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly" [filter]="true"
-                  name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)"
+                  [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly" [filter]="true" (onFilter)="onInstructionDropdownTypeahead($event)"
+                  name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)" 
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[230px]">
                 </p-dropdown>

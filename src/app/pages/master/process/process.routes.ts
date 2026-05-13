@@ -80,5 +80,10 @@ export const PROCESS_ROUTES: Routes = [
         data: { breadcrumb: 'Problem Type Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'my-ticket',
+        data: { breadcrumb: 'My Tickets' },
+        loadComponent: () => import('./my-ticket/my-ticket.component').then((m) => m.MyTicketComponent)
     }
 ];

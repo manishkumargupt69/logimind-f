@@ -1013,5 +1013,10 @@ export const AUTO_MAIL_CONFIG_ENDPOINTS = {
     GET_ALL: `autoMailConfig/search-autoMailConfig`,
     UPDATE: `autoMailConfig/update-autoMailConfig`,
     DELETE: `autoMailConfig/delete-autoMailConfig`,
-    GET_DETAIL: `autoMailConfig/details-autoMailConfig`
+    GET_DETAIL: `autoMailConfig/details-autoMailConfig`,
+    STATUS: `autoMailConfig/status-autoMailConfig`
+}
+export const MY_TICKETS_ENDPOINTS = {
+    GET_ALL: `ticket/search-ticket-history-assigned`,
+    CHAT: `ticket/ticket-chat`
 }
