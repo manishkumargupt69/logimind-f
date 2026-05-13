@@ -5,7 +5,7 @@
     <div class="form-group">
       <div class="form-field">
         <label for="serviceId">Service<span class="required">*</span></label>
-        <p-dropdown [options]="serviceOptions" formControlName="serviceId" optionLabel="codeValue" optionValue="id"
+        <p-dropdown [options]="serviceOptions" formControlName="serviceId" optionLabel="nameCode" optionValue="id"
           placeholder="Select Service" inputId="serviceId" [appendTo]="'body'" [filter]="true"
           (onChange)="onServiceChange(true)" (onFilter)="onServiceDropdownTypeahead($event)" [showClear]="true"
           [disabled]="viewOnly"></p-dropdown>
@@ -330,7 +330,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
                 <p-dropdown [options]="uomOptions" formControlName="baseUom" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly" [filter]="true"
-                  name="uom_{{i}}" [appendTo]="'body'"
+                  name="uom_{{i}}" [appendTo]="'body'" (onFilter)="onUOMTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[130px]">
                 </p-dropdown>
@@ -343,7 +343,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                 <p-dropdown [options]="roleOptions" formControlName="roleId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true"
-                  name="role_{{i}}" [appendTo]="'body'"
+                  name="role_{{i}}" [appendTo]="'body'" (onFilter)="onRoleTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[180px]">
                 </p-dropdown>
@@ -437,7 +437,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
                 <p-dropdown [options]="itemOptions" formControlName="itemId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Item'" [showClear]="!viewOnly" [filter]="true"
-                  name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)"
+                  name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)" (onFilter)="onItemTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[180px]">
                 </p-dropdown>
@@ -511,7 +511,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
                 <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly" [filter]="true"
-                  name="equipmentId_{{i}}" [appendTo]="'body'"
+                  name="equipmentId_{{i}}" [appendTo]="'body'" (onFilter)="onEquipmentFilter($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[230px]">
                 </p-dropdown>
@@ -519,7 +519,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
                 <p-dropdown [options]="locationOptions" formControlName="locationId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Location'" [showClear]="!viewOnly" [filter]="true"
-                  name="locationId_{{i}}" [appendTo]="'body'"
+                  name="locationId_{{i}}" [appendTo]="'body'" (onFilter)="onLocationDropdownTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[230px]">
                 </p-dropdown>
@@ -585,7 +585,7 @@
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
                 <p-dropdown [options]="instructionOptions" formControlName="instructionId" [optionLabel]="'label'"
                   [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly" [filter]="true"
-                  name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)"
+                  name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)" (onFilter)="onInstructionDropdownTypeahead($event)"
                   [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
                   styleClass="w-full min-w-[230px]">
                 </p-dropdown>

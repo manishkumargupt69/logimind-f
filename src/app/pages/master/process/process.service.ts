@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { APPLICATION_ENDPOINTS, BULK_UPLOAD_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, DOCTYPE_STATUS_ENDPOINTS, PROBLEM_TYPE_ENDPOINTS } from '@/apiEndPoint';
+import { APPLICATION_ENDPOINTS, BULK_UPLOAD_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SUB_PROCESS_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS, SUPPORT_TICKET_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, DOCTYPE_STATUS_ENDPOINTS, PROBLEM_TYPE_ENDPOINTS, MY_TICKETS_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -238,6 +238,17 @@ export class ProcessService {
     addProblemType(data: any): Observable<{ status: string; data: any }> {
         return this.http.post<{ status: string; data: any }>(
             `${environment.baseUrls.api}${PROBLEM_TYPE_ENDPOINTS['ADD']}`, data
+        );
+    }
+
+    // my tickets get 
+    getMyTickets(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrls.api}${MY_TICKETS_ENDPOINTS['GET_ALL']}`, payload);
+    }
+
+    getTicketChat(id: string): Observable<{ status: string; data: any }> {
+        return this.http.get<{ status: string; data: any }>(
+            `${environment.baseUrls.api}${MY_TICKETS_ENDPOINTS['CHAT']}/${id}`
         );
     }
 }
