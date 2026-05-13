@@ -258,7 +258,7 @@ export class JobMasterEditComponent implements OnInit {
     onServiceDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
         const endpoint = environment.baseUrls.api + this.endpoints.searchService;
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.codeValue', { include: { serviceName: true, SubService: true }, sortBy: "nameCode", sortOrder: "asc" })
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.nameCode', { include: { serviceName: true, SubService: true }, sortBy: "nameCode", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.serviceOptions = (response?.data?.data || []).map((item: any) => ({
                     id: item.id,
@@ -275,7 +275,7 @@ export class JobMasterEditComponent implements OnInit {
         const selectedServiceId = this.jobForm.get('serviceId')?.value;
         if (!selectedServiceId) return;
         const endpoint = environment.baseUrls.api + this.endpoints.searchSubService;
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filter: { serviceMasterId: selectedServiceId }, sortBy: "name", sortOrder: "asc" })
+        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { filters: { serviceMasterId: selectedServiceId }, sortBy: "name", sortOrder: "asc" })
             .subscribe((response: any) => {
                 this.subServiceOptions = (response?.data?.data || []).map((item: any) => ({
                     id: item.id,
@@ -920,14 +920,14 @@ export class JobMasterEditComponent implements OnInit {
         const payload: any = {
             limit: 25,
             page: 1,
-            sortBy: "roleName", sortOrder: "asc",
-            select: { id: true, roleName: true },
+            sortBy: "nameCode", sortOrder: "asc",
+            select: { id: true, nameCode: true },
         };
         if (searchTerm && searchTerm?.length < 2) {
             return;
         }
         if (searchTerm) {
-            payload.filters = { roleName: { contains: searchTerm } };
+            payload.filters = { nameCode: { contains: searchTerm } };
         }
         if (payload.filter) {
             delete payload.filter;
@@ -935,7 +935,7 @@ export class JobMasterEditComponent implements OnInit {
         this.commonFunctionService.postApi(endpoint, payload)
             .subscribe((response: any) => {
                 this.roleOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.roleName,
+                    label: item.nameCode,
                     value: item.id,
                     data: item
                 }));

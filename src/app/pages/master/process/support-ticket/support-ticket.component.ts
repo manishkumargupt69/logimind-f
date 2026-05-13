@@ -96,6 +96,10 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
+  showChatDialog = false;
+  chatMessages: any[] = [];
+  chatLoading = false;
+  showChatButton = false;
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -205,6 +209,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
     this.showHistoryButton = permissions.includes('read');
+    this.showChatButton = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
@@ -278,6 +283,30 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     this.selectedTicket = null;
   }
 
+  openChatDialog(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      return;
+    }
+    this.chatMessages = [];
+    this.chatLoading = true;
+    this.showChatDialog = true;
+
+    this.processService.getTicketChat(selected.id).subscribe({
+      next: (res: any) => {
+        this.chatMessages = res?.data || [];
+        this.chatLoading = false;
+      },
+      error: () => {
+        this.chatLoading = false;
+      }
+    });
+  }
+
+  closeChatDialog(): void {
+    this.showChatDialog = false;
+    this.chatMessages = [];
+  }
 
   parseChanges(changesJson: string): { label: string; from: string; to: string }[] {
     try {

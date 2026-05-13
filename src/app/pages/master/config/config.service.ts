@@ -568,4 +568,11 @@ export class ConfigService {
       `${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['ADD']}`, data
     );
   }
+
+  autoMailStatus(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.patch<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['STATUS']}/${id}`,
+      data
+    );
+  }
 }
