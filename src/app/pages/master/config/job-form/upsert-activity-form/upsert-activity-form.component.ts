@@ -217,7 +217,7 @@ export class UpsertActivityFormComponent implements OnInit {
       limit: 25, page: 1,
       sortBy: 'name', sortOrder: 'asc',
       include: { taskActions: true, taskInstructions: { include: { instruction: true } } },
-      filters: { jobMasterId: null }
+      filters: { jobMasterId: null, jobMasterDataId: null }
     };
     if (searchTerm) payload.filters = { ...payload.filters, name: { contains: searchTerm } };
     this.commonFunctionService.postApi(url, payload).subscribe({
