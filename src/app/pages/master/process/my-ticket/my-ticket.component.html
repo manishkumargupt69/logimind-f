@@ -1,0 +1,90 @@
+<app-master-list
+  [tableKey]="'SUPPORT-TICKET'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  [showView]="showView"
+  [showAdd]="false"
+  [showEdit]="false"
+  [showDelete]="false"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+  [button1Show]="showChatButton"
+  [button1Label]="'Chat'"
+  [button1Icon]="'pi pi-comments'"
+  [button1Tooltip]="'View Ticket Chat'"
+  (button1Function)="openChatDialog($event)">
+</app-master-list>
+
+<p-confirmDialog></p-confirmDialog>
+
+<!-- Chat Dialog -->
+<p-dialog
+  [(visible)]="showChatDialog"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '700px' }"
+  header="Ticket Chat">
+
+  <div *ngIf="chatLoading" class="flex justify-center items-center p-6">
+    <i class="pi pi-spin pi-spinner text-2xl"></i>
+  </div>
+
+  <div *ngIf="!chatLoading">
+    <p-table
+      [value]="chatMessages"
+      [scrollable]="true"
+      scrollHeight="400px"
+      styleClass="p-datatable-sm p-datatable-gridlines"
+      [rowHover]="true">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 200px">Sender</th>
+          <th>Message</th>
+          <th style="width: 180px">Date &amp; Time</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-msg>
+        <tr>
+          <td>{{ msg.sender || '—' }}</td>
+          <td>{{ msg.message || '—' }}</td>
+          <td>{{ msg.changedAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="3" class="text-center p-4">No chat messages found.</td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end">
+      <p-button
+        label="Close"
+        icon="pi pi-times"
+        (onClick)="closeChatDialog()"
+        styleClass="p-button-text">
+      </p-button>
+    </div>
+  </ng-template>
+
+</p-dialog>
