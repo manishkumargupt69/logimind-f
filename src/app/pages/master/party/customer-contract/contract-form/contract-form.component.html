@@ -855,7 +855,7 @@
             <div class="form-field col-span-3">
                 <label class="form-label">{{ 'label.fuelCity' | uiLabel: 'Fuel City' }}<span
                         class="required-mark">*</span></label>
-                <p-multiSelect [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                <p-multiSelect [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" [filter]="true" (onFilter)="onFuelCityDropdownTypeahead($event)"
                     formControlName="fuelCity" [options]="dieselCityOptions" optionLabel="label" optionValue="value"
                     placeholder="{{ 'placeholder.selectFuelCity' | uiLabel: 'Select Fuel City' }}" class="w-full"
                     display="chip"></p-multiSelect>
@@ -953,7 +953,7 @@
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
                     [appendTo]="'body'" formControlName="areaName" [options]="areaNameOptions" optionLabel="label"
                     optionValue="label" placeholder="{{ 'placeholder.selectAreaName' | uiLabel: 'Select Area Name' }}"
-                    class="form-dropdown"></p-dropdown>
+                    class="form-dropdown" (onFilter)="onAreaNameDropdownTypeahead($event)"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label class="form-label">{{ 'label.additionalDays' | uiLabel: 'Additional Days' }}</label>
