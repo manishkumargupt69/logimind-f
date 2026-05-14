@@ -3601,11 +3601,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       job.totalPackages = this.getTotalGoodsQuantity() || 0;
       job.totalWeight = this.getTotalWeight() || 0;
       job.totalVolume = this.getTotalVolume() || 0;
+      job.totalDistance = this.getTotalDistance() || 0;
     });
 
     payload.totalWeight = this.getTotalWeight();
     payload.totalVolume = this.getTotalVolume();
     payload.totalPackages = this.getTotalGoodsQuantity();
+    payload.totalDistance = this.getTotalDistance();
 
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
@@ -3781,6 +3783,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   // Helper methods for summary display
+
+  getTotalDistance(): number {
+    let totalDistance = 0;
+    if (this.bookingJobs && this.bookingJobs.length > 0) {
+      this.bookingJobs?.forEach((job: any) => {
+        totalDistance += job.distance || 0;
+      });
+    }
+    return totalDistance;
+  }
+
   getTotalWeight(): number {
     let totalWeight = 0;
     if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
@@ -4183,7 +4196,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   if (!this.transportServiceNetwork?.id || !network?.length) return;
 
   const pickupAndDelivery = !!this.transportServiceNetwork?.pickupAndDelivery;
-  
+
   const getJob = (path: string) =>
     jobs.find(j =>
       path
@@ -4245,7 +4258,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         )?.label || '',
       transitTime: 0,
       mandatory: true,
-      ...(padJob || {})
+      ...(padJob || {}),
     });
     pickupAndDeliveryJob.jobName.sequence = structuredClone(pickupAndDeliveryJob?.jobName?.sequence);
     pickupAndDeliveryJob.jobName =
@@ -4260,7 +4273,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       from: this.consignorCity,
       transitTime: 0,
       ...(pickupJobMaster || {}),
-      to: structuredClone(baseJob.from)
+      to: structuredClone(baseJob.from),
+      googleKm: 0,
     });
 
     pickupJob.jobName.sequence = structuredClone(pickupJob?.jobName?.sequence);
@@ -4275,7 +4289,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       from: structuredClone(deliveryJob.to),
       to: this.consigneeCity,
       transitTime: 0,
-      ...(deliveryJobMaster || {})
+      ...(deliveryJobMaster || {}),
+      googleKm: 0
     });
     deliveryJob.jobName.sequence = structuredClone(deliveryJob?.jobName?.sequence);
     deliveryJob.jobName = deliveryJob?.jobName?.nameCode || deliveryJob?.jobName;
@@ -4356,6 +4371,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           from: job.from || '',
           to: job.to || '',
           mode: job.mode || '',
+          distance: job.totalDistance || job.googleKm || 0,
           transitTime: job.transitTime || 0,
           descriptions: job.descriptions || '',
           jobName: job.jobName?.nameCode || job.jobName || '',
@@ -4629,7 +4645,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       weightUom,
       volume: Number(this.roundToDecimals(totalVolumeCft, 3)),
       volumeUom,
-      distance: 0,
+      distance: this.getTotalDistance() || 0,
       distanceUom
     };
     await this.commonFunctionService.postApi(endpoint, payload)
