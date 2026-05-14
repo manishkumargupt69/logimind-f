@@ -179,15 +179,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     chargeValue: false
   };
 
-  jobIds:any={
-      pickupAndDelivery:"ae15d738-0555-4c3f-a3b2-8bab184539c3",
-      pickup:"9b4e05be-4893-4a76-af60-3967a1ef90a4",
-      linehaul:"bcd18670-e422-45dd-bbc4-4a66e20e7efe",
-      delivery:"dcf8a816-c57c-479e-a2f7-e1c45201ef70"
-  }
-
-
-
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
     gcType: "gcTypeOptions",
@@ -4192,14 +4183,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   if (!this.transportServiceNetwork?.id || !network?.length) return;
 
   const pickupAndDelivery = !!this.transportServiceNetwork?.pickupAndDelivery;
+  
+  const getJob = (path: string) =>
+    jobs.find(j =>
+      path
+        .split('.')
+        .reduce((obj, key) => obj?.[key], j)
+    );
 
-  // 🔥 Create lookup map once (major optimization)
-  const jobMap = new Map(jobs.map(j => [j.jobNameId, j]));
-
-  const linehaulJob = jobMap.get(this.jobIds?.linehaul);
-  const padJob = jobMap.get(this.jobIds?.pickupAndDelivery);
-  const pickupJobMaster = jobMap.get(this.jobIds?.pickup);
-  const deliveryJobMaster = jobMap.get(this.jobIds?.delivery);
+  const linehaulJob = getJob('jobName.linehaul');
+  const padJob = getJob('jobName.pickupAndDelivery');
+  const pickupJobMaster = getJob('jobName.pickup');
+  const deliveryJobMaster = getJob('jobName.delivery');
 
   const serviceName =
     this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
@@ -4263,9 +4258,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       jobName: 'Pickup',
       legBehavior: 'Pickup',
       from: this.consignorCity,
-      to: structuredClone(this.consignorCity),
       transitTime: 0,
-      ...(pickupJobMaster || {})
+      ...(pickupJobMaster || {}),
+      to: structuredClone(baseJob.from)
     });
 
     pickupJob.jobName.sequence = structuredClone(pickupJob?.jobName?.sequence);
@@ -5081,6 +5076,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 descriptions: true,
                 jobLocation: true,
                 jobType: true,
+                sequence: true,
                 mandatory: true,
                 id:true,
                 TaskMaster: {
@@ -5230,6 +5226,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobLocation: true,
                 jobType: true,
                 mandatory: true,
+                sequence: true,
                 id:true,
                 TaskMaster: {
                   select: {
