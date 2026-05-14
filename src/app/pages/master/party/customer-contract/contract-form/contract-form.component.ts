@@ -617,15 +617,31 @@ export class ContractFormComponent implements OnInit {
     if (Array.isArray(initialValue.fuelSurcharge)) {
       this.diesels.clear();
       initialValue.fuelSurcharge.forEach((diesel: any) => {
+        const cityIds = Array.isArray(diesel.fuelCity)
+          ? diesel.fuelCity.map((fc: any) => fc.cityId)
+          : [];
+        if (Array.isArray(diesel.fuelCity)) {
+          diesel.fuelCity.forEach((fc: any) => {
+            const cityName = fc.city?.name || null;
+            const cityId = fc.cityId || null;
+            if (cityId && cityName) {
+              const alreadyExists = this.dieselCityOptions.find(o => o.value === cityId);
+              if (!alreadyExists) {
+                this.dieselCityOptions.push({ label: cityName, value: cityId });
+              }
+            }
+          });
+        }
         this.diesels.push(this.fb.group({
           baseValue: [diesel.baseValue || 0],
           baseDate: [diesel.baseDate ? this.convertToDate(diesel.baseDate) : ''],
           fuelPercentageOfFreight: [diesel.fuelPercentageOfFreight || 0],
           fuelChangePercentage: [diesel.fuelChangePercentage || 0],
-          fuelCity: [Array.isArray(diesel.fuelCity) ? diesel.fuelCity.map((fc: any) => fc.cityId) : []],
+          fuelCity: [cityIds],
         }));
       });
     }
+
     if (Array.isArray(initialValue.exception)) {
       this.exception.clear();
       initialValue.exception.forEach((et: any) => {
@@ -848,7 +864,7 @@ export class ContractFormComponent implements OnInit {
       this.dieselCityOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
       this.cdr.markForCheck();
     });
-  }  
+  }
 
   onCustomerDropdownTypeahead(event: { filter: string }) {
     this.commonFunctionService.typeaheadDropdown(
@@ -1793,8 +1809,13 @@ export class ContractFormComponent implements OnInit {
     const item = this.exceptionGeoNameOptions.find(opt => opt.value === val);
     return item ? item.label : (val || '');
   }
-  getFuelCityLabel(ids: any[]): string { return this.getLabel(this.dieselCityOptions, ids); }
-
+  getFuelCityLabel(ids: any[]): string {
+    if (!ids || !Array.isArray(ids) || ids.length === 0) return '—';
+    return ids.map(id => {
+      const found = this.dieselCityOptions.find(opt => opt.value === id);
+      return found ? found.label : id;
+    }).join(', ');
+  }
   // ─── Excel Upload Methods ─────────────────────────────────────────
 
   downloadTransportSample(): void {
