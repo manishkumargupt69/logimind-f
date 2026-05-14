@@ -34,7 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 
@@ -824,6 +824,21 @@ export class ContractFormComponent implements OnInit {
       this.cdr.markForCheck();
     });
   }
+
+  onFuelCityDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + CITY_ENDPOINTS.GET_ALL,
+      event.filter,
+      'name',
+      {
+        sortBy: 'name', sortOrder: 'asc'
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.dieselCityOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }  
 
   onCustomerDropdownTypeahead(event: { filter: string }) {
     this.commonFunctionService.typeaheadDropdown(
