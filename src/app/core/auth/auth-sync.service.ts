@@ -35,6 +35,9 @@ export class AuthSyncService {
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private configuredIdleTimeoutMs = DEFAULT_IDLE_TIMEOUT_MS;
   private started = false;
+  private warned = new Set<string>();
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private lastPolledRawEvent: string | null = null;
 
   private onStorage: ((ev: StorageEvent) => void) | null = null;
   private onChannelMessage: ((ev: MessageEvent<unknown>) => void) | null = null;
@@ -45,16 +48,24 @@ export class AuthSyncService {
     options?: AddEventListenerOptions | boolean;
   }> = [];
 
-  init(options?: { idleTimeoutMs?: number }): void {
+  init(options?: { idleTimeoutMs?: number; pollIntervalMs?: number }): void {
     if (this.started) return;
     this.started = true;
     if (!isPlatformBrowser(this.platformId)) return;
+
+    if (!window.isSecureContext) {
+      this.warnOnce(
+        'secure-context',
+        'Auth sync: window.isSecureContext=false. Some browsers restrict BroadcastChannel on non-HTTPS origins; storage-event fallback requires same-origin tabs.'
+      );
+    }
 
     this.auth.hydrateFromStorage();
     this.setupBroadcastChannel();
     this.setupStorageFallback();
     this.configuredIdleTimeoutMs = options?.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
     this.setupIdleSync(this.configuredIdleTimeoutMs);
+    this.setupPollingFallback(options?.pollIntervalMs ?? 500);
 
     // If this tab boots already-authenticated (refresh), go to home if we are on login.
     queueMicrotask(() => this.ensureRouteForCurrentAuthState());
@@ -112,12 +123,36 @@ export class AuthSyncService {
 
   private setupBroadcastChannel(): void {
     if (!('BroadcastChannel' in globalThis)) return;
-    this.channel = new BroadcastChannel(CHANNEL_NAME);
-    this.onChannelMessage = (ev: MessageEvent<unknown>) => this.handleIncoming(ev.data);
-    this.channel.addEventListener('message', this.onChannelMessage);
+    try {
+      this.channel = new BroadcastChannel(CHANNEL_NAME);
+      this.onChannelMessage = (ev: MessageEvent<unknown>) => this.handleIncoming(ev.data);
+      this.channel.addEventListener('message', this.onChannelMessage);
+    } catch (err) {
+      this.channel = null;
+      this.onChannelMessage = null;
+      this.warnOnce(
+        'broadcastchannel-failed',
+        `Auth sync: BroadcastChannel init failed; falling back to storage events only. (${String(
+          (err as Error | undefined)?.message ?? err
+        )})`
+      );
+    }
   }
 
   private setupStorageFallback(): void {
+    try {
+      // Some environments disable storage access (privacy modes / embedded contexts).
+      localStorage.getItem(STORAGE_EVENT_KEY);
+    } catch (err) {
+      this.warnOnce(
+        'storage-disabled',
+        `Auth sync: localStorage unavailable; cross-tab sync cannot work in this browser context. (${String(
+          (err as Error | undefined)?.message ?? err
+        )})`
+      );
+      return;
+    }
+
     this.onStorage = (ev: StorageEvent) => {
       if (ev.key === STORAGE_EVENT_KEY && ev.newValue) {
         try {
@@ -150,6 +185,44 @@ export class AuthSyncService {
       }
     };
     window.addEventListener('storage', this.onStorage);
+  }
+
+  /**
+   * Extra fallback for environments where `storage` events are unreliable (some WebViews / privacy setups).
+   * Works on both HTTP and HTTPS, but still requires same-origin and working localStorage.
+   */
+  private setupPollingFallback(pollIntervalMs: number): void {
+    if (this.pollTimer) return;
+    if (pollIntervalMs <= 0) return;
+    try {
+      localStorage.getItem(STORAGE_EVENT_KEY);
+    } catch {
+      return;
+    }
+
+    this.pollTimer = setInterval(() => {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(STORAGE_EVENT_KEY);
+      } catch {
+        return;
+      }
+      if (!raw || raw === this.lastPolledRawEvent) return;
+      this.lastPolledRawEvent = raw;
+      try {
+        const evt = JSON.parse(raw) as AuthSyncEvent;
+        this.handleIncoming(evt);
+      } catch {
+        // ignore
+      }
+    }, pollIntervalMs);
+  }
+
+  private warnOnce(key: string, message: string): void {
+    if (this.warned.has(key)) return;
+    this.warned.add(key);
+    // eslint-disable-next-line no-console
+    console.warn(message);
   }
 
   private emit<T extends AuthSyncEvent>(event: T): void {
@@ -315,6 +388,11 @@ export class AuthSyncService {
         // ignore
       }
       this.channel = null;
+    }
+
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer);
+      this.pollTimer = null;
     }
   }
 }
