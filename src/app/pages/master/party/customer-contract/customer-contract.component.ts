@@ -72,6 +72,13 @@ export class CustomerContractComponent implements OnDestroy {
       ...extra,
       include: {
         attachments: true,
+        fuelSurcharge: {
+          include: {
+            fuelCity: {
+              include: { city: { select: { name: true } } }
+            }
+          }
+        },
         customer: { select: { id: true, nameCode: true } },
         vendor: { select: { id: true, nameCode: true } },
         liabilities: {

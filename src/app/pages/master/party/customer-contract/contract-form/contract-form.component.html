@@ -953,7 +953,7 @@
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
                     [appendTo]="'body'" formControlName="areaName" [options]="areaNameOptions" optionLabel="label"
                     optionValue="label" placeholder="{{ 'placeholder.selectAreaName' | uiLabel: 'Select Area Name' }}"
-                    class="form-dropdown"></p-dropdown>
+                    class="form-dropdown" (onFilter)="onAreaNameDropdownTypeahead($event)"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label class="form-label">{{ 'label.additionalDays' | uiLabel: 'Additional Days' }}</label>
