@@ -10712,11 +10712,10 @@ export class MasterFieldConfigService {
                 type: 'email',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: false,
                   email: true,
                 },
                 errorMessages: {
-                  required: 'Email address is required',
                   email: 'Please enter a valid email address',
                 }
               },
@@ -11727,8 +11726,11 @@ export class MasterFieldConfigService {
               placeholder: 'Select a base location',
               options: {
                 type: 'dynamic',
-                endpoint: 'shipPoint/search-shipPoint',
-                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+                endpoint: 'location/search-location',
+                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
+                include: { branchType: {select: {codeValue: true}}} ,
+                filters: { branchType: { codeValue: 'Hub' } }
+              },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
               }
@@ -15680,8 +15682,7 @@ export class MasterFieldConfigService {
                 endpoint: 'location/search-location',
                 payload: {
                   sortBy: 'nameCode',
-                  sortOrder: 'asc',
-                  filters: { branchTypeId: "ee469e29-aff8-4fda-8103-bf070734173b" }
+                  sortOrder: 'asc'
                 },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
