@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from '@/layout/components/app.layout';
-import { AuthGuard } from './app/guards/auth.guard';
+import { authCanMatch } from './app/guards/auth.guard';
 import { Landing } from '@/pages/landing/landing';
 import { Notfound } from '@/pages/notfound/notfound';
 
@@ -16,37 +16,37 @@ export const appRoutes: Routes = [
                 path: 'dashboards',
                 data: { breadcrumb: 'Analytics Dashboard' },
                 loadChildren: () => import('@/pages/dashboard/dashboard.routes'),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'uikit',
                 data: { breadcrumb: 'UI Kit' },
                 loadChildren: () => import('@/pages/uikit/uikit.routes'),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'utility',
                 data: { breadcrumb: 'AI Utility' },
                 loadChildren: () => import('@/pages/utility/utility.routes').then(m => m.UTILITY_ROUTES),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'pages',
                 data: { breadcrumb: 'Pages' },
                 loadChildren: () => import('@/pages/pages.routes'),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'apps',
                 data: { breadcrumb: 'Apps' },
                 loadChildren: () => import('./app/apps/apps.routes'),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'blocks',
                 data: { breadcrumb: 'Prime Blocks' },
                 loadChildren: () => import('@/pages/blocks/blocks.routes'),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'profile',
@@ -57,31 +57,31 @@ export const appRoutes: Routes = [
                 path: 'master',
                 data: { breadcrumb: 'Master' },
                 loadChildren: () => import('@/pages/master/master.routes').then(r => r.MASTER_ROUTES),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'operations',
                 data: { breadcrumb: 'Operations' },
                 loadChildren: () => import('@/pages/operations/operations.module').then(m => m.OperationsModule),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'procurement',
                 data: { breadcrumb: 'Procurement' },
                 loadChildren: () => import('@/pages/procurement/procurement.routes').then(p => p.PROCUREMENT_ROUTES),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'gps-data',
                 data: { breadcrumb: 'GPS Data' },
                 loadChildren: () => import('@/pages/gps-data/gps-data.module').then((m) => m.GpsDataModule),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'mobile-app',
                 data: { breadcrumb: 'Mobile App' },
                 loadChildren: () => import('@/pages/mobileApp/mobileApp.routes').then(m => m.MOBILE_APP_ROUTES),
-                canLoad: [AuthGuard]
+                canMatch: [authCanMatch]
             },
             {
                 path: 'visibility',
