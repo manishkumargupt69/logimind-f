@@ -18,6 +18,7 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import {primeNgModules} from '@/importPrimeNg';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, SHIP_POINT_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-tripsheet-form',
@@ -39,10 +40,10 @@ export class TripsheetFormComponent {
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
   endpoints = {
-    vehicle: 'vehicle/search-vehicle',
-    driver: 'driver/search-driver',
-    quickCode: 'quick/search-generalCode',
-    shipPoint: 'shipPoint/search-shipPoint'
+    vehicle: VEHICLE_ENDPOINTS['GET_ALL'],
+    driver: DRIVER_MASTER_ENDPOINTS['GET_ALL'],
+    quickCode: QUICK_CODE_ENDPOINTS['GET_ALL'],
+    shipPoint: SHIP_POINT_ENDPOINTS['GET_ALL']
   };
 
   constructor(
@@ -64,7 +65,6 @@ export class TripsheetFormComponent {
       driverId: [null, Validators.required],
       fromDate: [null, Validators.required],
       toDate: [null],
-      statusId: [null, Validators.required],
       shipPointId: [null, Validators.required],
     });
     const state = window.history.state;
@@ -86,7 +86,6 @@ export class TripsheetFormComponent {
           driverId: data.driver?.id || null,
           fromDate: data.fromDate ? new Date(data.fromDate) : null,
           toDate: data.toDate ? new Date(data.toDate) : null,
-          statusId: data.status?.id || null,
           shipPointId: data.shipPoint?.id || null,
         });
       });
@@ -99,10 +98,8 @@ export class TripsheetFormComponent {
     }
     this.loadDriverOptions();
     this.loadVehicleOptions();
-    this.loadStatusOptions();
     this.loadShipPointOptions();
   }
-
 
   onSubmit() {
     if (this.editForm.valid) {
@@ -123,7 +120,6 @@ export class TripsheetFormComponent {
         driverId: this.editForm.value.driverId,
         fromDate: this.editForm.value.fromDate,
         toDate: this.editForm.value.toDate,
-        statusId: this.editForm.value.statusId,
         shipPointId: this.editForm.value.shipPointId
       };
       if (id) {
@@ -182,25 +178,9 @@ export class TripsheetFormComponent {
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.vehicleOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.vehicleNumber,
+        label: item.nameCode,
         value: item.id
       }));
-    });
-  }
-
-  loadStatusOptions() {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'Status' },
-      sortBy: 'codeValue', sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.statusOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-      const statusId=this.statusOptions?.find(s=>s?.label==='Created')?.value;
-      if(statusId && !this.editForm.controls['statusId'].value){
-        this.editForm.controls['statusId']?.setValue(statusId);
-      }
     });
   }
 
