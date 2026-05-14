@@ -10,7 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
@@ -20,7 +20,16 @@ import { CommonModule } from '@angular/common';
   selector: 'app-system-level',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, DialogModule, CommonModule, InputTextModule, ButtonModule],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    ReactiveFormsModule,
+    FormsModule,
+    DialogModule,
+    CommonModule,
+    InputTextModule,
+    ButtonModule
+  ],
   templateUrl: './system-level.component.html',
   styleUrl: './system-level.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -34,7 +43,7 @@ export class SystemLevelComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -45,7 +54,7 @@ export class SystemLevelComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -59,6 +68,8 @@ export class SystemLevelComponent implements OnDestroy {
   showParameterDialog = false;
   selectedRowForUpdate: any = null;
   parameterValueForm!: FormGroup;
+  isJsonMode = false;
+  jsonEntries: { key: string; value: string }[] = [];
 
   gridOptions = {
     rowSelection: {
@@ -67,6 +78,7 @@ export class SystemLevelComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.config_Service.getSystemLevel(finalPayload);
@@ -83,6 +95,7 @@ export class SystemLevelComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };
   }
+
   constructor(private route: ActivatedRoute, private fb: FormBuilder) {
     this.parameterValueForm = this.fb.group({
       parameterValue: ['', [Validators.required, Validators.minLength(1)]]
@@ -90,16 +103,13 @@ export class SystemLevelComponent implements OnDestroy {
   }
 
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
@@ -131,18 +141,12 @@ export class SystemLevelComponent implements OnDestroy {
   async addData() {
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     const loggedInClientId = userData.clientId;
-
     if (loggedInClientId !== 1000) {
       this.utilityService.showWarn('You are not authorized to add data.');
       return;
     }
-
     this.router.navigate(['/master/config/system-level/system-level-form'], {
-      info: {
-        master: 'systemLevel',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
+      info: { master: 'systemLevel', initialValue: {}, returnUrl: this.router.url }
     });
   }
 
@@ -157,16 +161,13 @@ export class SystemLevelComponent implements OnDestroy {
 
     if (loggedInClientId === 1000) {
       this.router.navigate(['/master/config/system-level/system-level-form'], {
-        info: {
-          master: 'systemLevel',
-          initialValue: selected,
-          returnUrl: this.router.url
-        }
+        info: { master: 'systemLevel', initialValue: selected, returnUrl: this.router.url }
       });
     } else {
       this.parameterValueUpdate(selected);
     }
   }
+
   viewData(row: any) {
     if (!row) {
       this.config_Service.getSystemLevel(this.buildPayload()).subscribe(response => {
@@ -177,23 +178,16 @@ export class SystemLevelComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/config/system-level/system-level-form'], {
-      info: {
-        master: 'systemLevel',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
+      info: { master: 'systemLevel', initialValue: selected, returnUrl: this.router.url, viewOnly: true }
     });
   }
 
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
-
     if (idArray.length === 0) {
       this.utilityService.showWarn('Please select at least one system level to delete.');
       return;
     }
-
     this.confirmationService.confirm({
       message: `Are you sure you want to delete ${idArray.length} system level(s)?`,
       header: 'Delete Confirmation',
@@ -204,58 +198,96 @@ export class SystemLevelComponent implements OnDestroy {
             this.getData(this.lastPayload);
             this.utilityService.showSuccess('System Level(s) deleted successfully.');
           },
-          error: (err) => {
+          error: () => {
             this.utilityService.showError('Error deleting system level(s).');
           }
         });
-      },
+      }
     });
   }
 
-  parameterValueUpdate(selected: any) {
+  parameterValueUpdate(selected: any): void {
     this.selectedRowForUpdate = selected;
-    this.parameterValueForm.patchValue({
-      parameterValue: selected?.parameterValue || ''
-    });
+    const raw = (selected?.parameterValue || '').trim();
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        this.isJsonMode = true;
+        this.jsonEntries = Object.entries(parsed).map(([key, value]) => ({
+          key,
+          value: value != null ? String(value) : ''
+        }));
+      } else {
+        this.setPlainTextValue(raw);
+      }
+    } catch {
+      this.setPlainTextValue(raw);
+    }
     this.showParameterDialog = true;
   }
 
+  private setPlainTextValue(value: string): void {
+    this.isJsonMode = false;
+    this.jsonEntries = [];
+    this.parameterValueForm.patchValue({
+      parameterValue: value
+    });
+  }
+
   onParameterValueSave(): void {
-    if (this.parameterValueForm.invalid || !this.selectedRowForUpdate?.id) {
-      this.parameterValueForm.markAllAsTouched();
-      return;
+    if (!this.selectedRowForUpdate?.id) return;
+    let finalValue = '';
+    if (this.isJsonMode) {
+      finalValue = JSON.stringify(
+        Object.fromEntries(
+          this.jsonEntries.map(entry => [
+            entry.key,
+            this.coerceType(entry.value)
+          ])
+        )
+      );
+    } else {
+      if (this.parameterValueForm.invalid) {
+        this.parameterValueForm.markAllAsTouched();
+        return;
+      }
+      finalValue = this.parameterValueForm.value.parameterValue;
     }
-
-    const payload = {
-      parameterValue: this.parameterValueForm.value.parameterValue
-    };
-
-    this.config_Service.updateSystemLevel(this.selectedRowForUpdate.id, payload)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || 'Parameter Value updated successfully');
+    this.config_Service.updateSystemLevel(this.selectedRowForUpdate.id, {
+        parameterValue: finalValue
+      }).pipe(takeUntil(this.destroy$)).subscribe({next: (res: any) => {
+          this.utilityService.showSuccess( res?.message);
           this.onParameterDialogClose();
           this.getData(this.lastPayload);
         },
         error: (err: any) => {
-          this.utilityService.showError(err?.error?.message || 'Error updating parameter value');
+          this.utilityService.showError(err?.error?.message);
         }
       });
   }
 
+  private coerceType(value: string): any {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+
+    const numberValue = Number(value);
+
+    if (value.trim() !== '' && !isNaN(numberValue)) {
+      return numberValue;
+    }
+
+    return value;
+  }
   onParameterDialogClose(): void {
     this.showParameterDialog = false;
     this.selectedRowForUpdate = null;
+    this.isJsonMode = false;
+    this.jsonEntries = [];
     this.parameterValueForm.reset();
   }
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
-
-}  
+}
