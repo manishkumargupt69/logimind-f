@@ -7,6 +7,7 @@ import { ProjectNameService } from '@/shared/services/project-name.service';
 import { LayoutService } from '@/layout/service/layout.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { SessionFacade } from '@/core/session/session.facade';
+import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { Observable, of } from 'rxjs';
@@ -19,6 +20,7 @@ export class AuthService {
   private layoutService = inject(LayoutService);
   private apiClient = inject(ApiClientService);
   private sessionFacade = inject(SessionFacade);
+  private authSync = inject(AuthSyncService);
   private commonFunctionService = inject(CommonFunctionService);
   private uiLabelStore = inject(UiLabelStoreService);
 
@@ -70,6 +72,7 @@ export class AuthService {
     this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
+    this.authSync.broadcastLogin(loginInfo);
     this.syncUiLabelsFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
@@ -163,6 +166,7 @@ export class AuthService {
     this.uiLabelStore.clear();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
+    this.authSync.broadcastLogout();
   }
 
   navigateAfterLogin(targetUrl: string): void {
