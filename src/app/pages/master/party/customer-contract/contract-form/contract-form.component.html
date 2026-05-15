@@ -229,7 +229,7 @@
                                     class="form-dropdown"
                                     (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
-                            <div class="form-field col-span-3">
+                            <!-- <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.fromDeliveryZone' | uiLabel: 'From Delivery Zone'
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
@@ -237,7 +237,7 @@
                                     optionLabel="label" optionValue="label" [filter]="false"
                                     placeholder="{{ 'placeholder.selectFromDeliveryZone' | uiLabel: 'Select From Delivery Zone' }}"
                                     class="form-dropdown" (onFilter)="onFromDeliveryZoneChange($event)"></p-dropdown>
-                            </div>
+                            </div> -->
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.toGeoName' | uiLabel: 'To Geo Name' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" (onChange)="onChangeToGeoName($event)"
@@ -247,7 +247,7 @@
                                     class="form-dropdown"
                                     (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
-                            <div class="form-field col-span-3">
+                            <!-- <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.toDeliveryZone' | uiLabel: 'To Delivery Zone'
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
@@ -255,7 +255,7 @@
                                     optionLabel="label" optionValue="label" [filter]="false"
                                     placeholder="{{ 'placeholder.selectToDeliveryZone' | uiLabel: 'Select To Delivery Zone' }}"
                                     class="form-dropdown" (onFilter)="onToDeliveryZoneChange($event)"></p-dropdown>
-                            </div>
+                            </div> -->
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.km' | uiLabel: 'KM' }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km"
@@ -379,9 +379,9 @@
                                         <th>{{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }}</th>
                                         <th>{{ 'label.geoType' | uiLabel: 'Geo Type' }}</th>
                                         <th>{{ 'label.fromGeoName' | uiLabel: 'From Geo Name' }}</th>
-                                        <th>{{ 'label.fromDeliveryZone' | uiLabel: 'From Delivery Zone' }}</th>
+                                        <!-- <th>{{ 'label.fromDeliveryZone' | uiLabel: 'From Delivery Zone' }}</th> -->
                                         <th>{{ 'label.toGeoName' | uiLabel: 'To Geo Name' }}</th>
-                                        <th>{{ 'label.toDeliveryZone' | uiLabel: 'To Delivery Zone' }}</th>
+                                        <!-- <th>{{ 'label.toDeliveryZone' | uiLabel: 'To Delivery Zone' }}</th> -->
                                         <th>{{ 'label.kms' | uiLabel: 'Kms' }}</th>
                                         <th>{{ 'label.transitUom' | uiLabel: 'Transit Uom' }}</th>
                                         <th>{{ 'label.transitTime' | uiLabel: 'Transit Time' }}</th>
@@ -406,9 +406,9 @@
                                         <td>{{ getVehicleTypeLabel(rate.value.vehicleTypeId) }}</td>
                                         <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
                                         <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
-                                        <td>{{ rate.value.fromDeliveryZone }}</td>
+                                        <!-- <td>{{ rate.value.fromDeliveryZone }}</td> -->
                                         <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
-                                        <td>{{ rate.value.toDeliveryZone }}</td>
+                                        <!-- <td>{{ rate.value.toDeliveryZone }}</td> -->
                                         <td>{{ rate.value.km }}</td>
                                         <td>{{ getOptionLabel(rate.value.transitUom, transitUom) }}</td>
                                         <td>{{ rate.value.transitTime }}</td>
@@ -519,14 +519,14 @@
                                     placeholder="{{ 'placeholder.selectGeoName' | uiLabel : 'Select Geo Name' }}"
                                     class="form-dropdown" (onFilter)="onGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
-                            <div class="form-field col-span-3">
+                            <!-- <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.deliveryZone' | uiLabel : 'Delivery Zone' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="deliveryZone" [options]="deliveryZoneOptions" optionLabel="label"
                                     optionValue="label" [filter]="true"
                                     placeholder="{{ 'placeholder.selectDeliveryZone' | uiLabel : 'Select Delivery Zone' }}"
                                     class="form-dropdown" (onFilter)="onDeliveryZoneChange($event)"></p-dropdown>
-                            </div>
+                            </div> -->
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.startDate' | uiLabel : 'Start Date' }}</label>
                                 <p-datepicker formControlName="startDate" dateFormat="dd-M-yy"
@@ -630,7 +630,7 @@
                                         <th>{{ 'label.materialType' | uiLabel : 'Material Type' }}</th>
                                         <th>{{ 'label.geoType' | uiLabel : 'Geo Type' }}</th>
                                         <th>{{ 'label.geoName' | uiLabel : 'Geo Name' }}</th>
-                                        <th>{{ 'label.deliveryZone' | uiLabel : 'Delivery Zone' }}</th>
+                                        <!-- <th>{{ 'label.deliveryZone' | uiLabel : 'Delivery Zone' }}</th> -->
                                         <th>{{ 'label.startDate' | uiLabel : 'Start Date' }}</th>
                                         <th>{{ 'label.endDate' | uiLabel : 'End Date' }}</th>
                                         <th>{{ 'label.rateBasis' | uiLabel : 'Rate Basis' }}</th>
@@ -651,7 +651,7 @@
                                         <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
                                         <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
                                         <td>{{ getGeoNameLabel(rate.value.GeoName) }}</td>
-                                        <td>{{ rate.value.deliveryZone }}</td>
+                                        <!-- <td>{{ rate.value.deliveryZone }}</td> -->
                                         <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
                                         <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
                                         <td>{{ getOptionLabel(rate.value.rateBasisCode, rateBasisCodeOptions)}}</td>
@@ -1126,9 +1126,9 @@
                         <th class="excel-th">Vehicle Type</th>
                         <th class="excel-th">Geo Type</th>
                         <th class="excel-th">From Geo</th>
-                        <th class="excel-th">From Zone</th>
+                        <!-- <th class="excel-th">From Zone</th> -->
                         <th class="excel-th">To Geo</th>
-                        <th class="excel-th">To Zone</th>
+                        <!-- <th class="excel-th">To Zone</th> -->
                         <th class="excel-th">KM</th>
                         <th class="excel-th">Transit UOM</th>
                         <th class="excel-th">Transit Time</th>
@@ -1202,26 +1202,26 @@
                                 placeholder="From Geo Name" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.fromGeoName || '-' }}</span>
                         </td>
-                        <!-- From Delivery Zone: read-only in preview, comes from API -->
+                        <!-- From Delivery Zone: read-only in preview, comes from API
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
                                 [(ngModel)]="row.mapped.fromDeliveryZone" [ngModelOptions]="{standalone:true}"
                                 placeholder="From Delivery Zone" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.fromDeliveryZone || '-' }}</span>
-                        </td>
+                        </td> -->
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
                                 [(ngModel)]="row.mapped.toGeoName" [ngModelOptions]="{standalone:true}"
                                 placeholder="To Geo Name" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.toGeoName || '-' }}</span>
                         </td>
-                        <!-- To Delivery Zone: read-only in preview, comes from API -->
+                        <!-- To Delivery Zone: read-only in preview, comes from API
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
                                 [(ngModel)]="row.mapped.toDeliveryZone" [ngModelOptions]="{standalone:true}"
                                 placeholder="To Delivery Zone" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.toDeliveryZone || '-' }}</span>
-                        </td>
+                        </td> -->
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
                                 type="number" min="0" [(ngModel)]="row.mapped.km" [ngModelOptions]="{standalone:true}"
@@ -1330,7 +1330,7 @@
                         </td>
                     </tr>
                     <tr *ngIf="transportExcelRows.length === 0">
-                        <td colspan="26" style="text-align:center;padding:2rem;color:#9ca3af;">
+                        <td colspan="24" style="text-align:center;padding:2rem;color:#9ca3af;">
                             No data rows found in the uploaded file.
                         </td>
                     </tr>
@@ -1404,7 +1404,7 @@
                         <th class="excel-th">Material Type</th>
                         <th class="excel-th">Geo Type</th>
                         <th class="excel-th">Geo Name</th>
-                        <th class="excel-th">Delivery Zone</th>
+                        <!-- <th class="excel-th">Delivery Zone</th> -->
                         <th class="excel-th">Start Date</th>
                         <th class="excel-th">End Date</th>
                         <th class="excel-th">Charge Type</th>
@@ -1468,10 +1468,10 @@
                                 (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.GeoName || '-' }}</span>
                         </td>
-                        <!-- Delivery Zone: read-only in preview, comes from API -->
+                        <!-- Delivery Zone: read-only in preview, comes from API
                         <td class="excel-td">
                             <span>{{ row.mapped.deliveryZone || '-' }}</span>
-                        </td>
+                        </td> -->
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input" type="date"
                                 [(ngModel)]="row.mapped.startDate" [ngModelOptions]="{standalone:true}"
@@ -1559,7 +1559,7 @@
                         </td>
                     </tr>
                     <tr *ngIf="ntExcelRows.length === 0">
-                        <td colspan="20" style="text-align:center;padding:2rem;color:#9ca3af;">
+                        <td colspan="19" style="text-align:center;padding:2rem;color:#9ca3af;">
                             No data rows found in the uploaded file.
                         </td>
                     </tr>

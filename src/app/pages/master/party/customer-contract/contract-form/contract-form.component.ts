@@ -320,8 +320,8 @@ export class ContractFormComponent implements OnInit {
       vehicleTypeId: [null],
       geoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
-      fromDeliveryZone: [null, Validators.required],
-      toDeliveryZone: [null, Validators.required],
+      // fromDeliveryZone: [null, Validators.required],
+      // toDeliveryZone: [null, Validators.required],
       toGeoName: [null, Validators.required],
       km: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       transitTime: [0, [Validators.required, Validators.pattern(/^\d+$/)]],
@@ -345,7 +345,7 @@ export class ContractFormComponent implements OnInit {
       materialTypeId: [null],
       geoType: [null, Validators.required],
       GeoName: [null, Validators.required],
-      deliveryZone: [null, Validators.required],
+      // deliveryZone: [null, Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
@@ -553,8 +553,8 @@ export class ContractFormComponent implements OnInit {
           vehicleTypeId: [rc.vehicleTypeId || null],
           geoType: [rc.geoType || null],
           fromGeoName: [rc.fromGeoName || null],
-          fromDeliveryZone: [rc.fromDeliveryZone || null],
-          toDeliveryZone: [rc.toDeliveryZone || null],
+          // fromDeliveryZone: [rc.fromDeliveryZone || null],
+          // toDeliveryZone: [rc.toDeliveryZone || null],
           toGeoName: [rc.toGeoName || null],
           transitTime: [rc.transitTime || 0],
           transitUom: [rc.transitUom || null],
@@ -583,7 +583,7 @@ export class ContractFormComponent implements OnInit {
           materialTypeId: [rc.materialTypeId || null],
           geoType: [rc.geoType || null],
           GeoName: [rc.GeoName || null],
-          deliveryZone: [rc.deliveryZone || null],
+          // deliveryZone: [rc.deliveryZone || null],
           startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
           freightRate: [rc.freightRate || 0],
@@ -723,9 +723,9 @@ export class ContractFormComponent implements OnInit {
         this.fromGeoNameOptions = [];
         this.toGeoNameOptions = [];
       }
-      this.fromDeliveryZoneOptions = [];
-      this.toDeliveryZoneOptions = [];
-      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null, fromDeliveryZone: null, toDeliveryZone: null });
+      // this.fromDeliveryZoneOptions = [];
+      // this.toDeliveryZoneOptions = [];
+      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null });
     });
   }
 
@@ -742,8 +742,8 @@ export class ContractFormComponent implements OnInit {
       } else {
         this.geoNameOptions = [];
       }
-      this.deliveryZoneOptions = [];
-      this.ntRateChartInputForm.patchValue({ GeoName: null, deliveryZone: null });
+      // this.deliveryZoneOptions = [];
+      this.ntRateChartInputForm.patchValue({ GeoName: null });
     });
   }
 
@@ -1180,30 +1180,30 @@ export class ContractFormComponent implements OnInit {
 
   onChangeGeoTypeT(event: any) {
     this.geoTypeT = event.value;
-    const fromPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
-    const toPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
-    if (fromPayload) this.loadDeliveryZoneOdaOptions(fromPayload, 'fromDeliveryZone');
-    if (toPayload) this.loadDeliveryZoneOdaOptions(toPayload, 'toDeliveryZone');
+    // const fromPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
+    // const toPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
+    // if (fromPayload) this.loadDeliveryZoneOdaOptions(fromPayload, 'fromDeliveryZone');
+    // if (toPayload) this.loadDeliveryZoneOdaOptions(toPayload, 'toDeliveryZone');
   }
   onChangeFromGeoName(event: any) {
     this.fromGeoName = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
   }
   onChangeToGeoName(event: any) {
     this.toGeoName = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
   }
   onChangeGeoType(event: any) {
     this.geoType = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   onChangeGeoName(event: any) {
     this.geoName = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   onZoneTypeChange(event?: any) {
     this.zoneType = this.zoneTypeOptions.find(opt => opt.value === event.value)?.label;
@@ -1231,20 +1231,20 @@ export class ContractFormComponent implements OnInit {
   onFromDeliveryZoneChange(event?: any) {
     if (!this.geoTypeT && !this.fromGeoName) return;
     if (event?.filter && event?.filter?.length < 2) return;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions, event?.filter);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
   }
   onToDeliveryZoneChange(event?: any) {
     if (!this.geoTypeT || !this.toGeoName) return;
     if (event?.filter && event?.filter?.length < 2) return;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions, event?.filter);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
   }
   onDeliveryZoneChange(event?: any) {
     if (!this.geoType || !this.geoName) return;
     if (event?.filter && event?.filter?.length < 2) return;
-    const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions, event?.filter);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   loadSubServiceLov() {
     const payload = { sortBy: 'name', sortOrder: 'asc' };
@@ -1271,17 +1271,18 @@ export class ContractFormComponent implements OnInit {
             }
         ));
         if (response?.data?.data?.length === 0 && !(type === 'areaName')) options = [{ label: 'Normal', value: 'Normal' }];
-        if (type === 'fromDeliveryZone') {
-          this.fromDeliveryZoneOptions = options;
-          this.rateChartInputForm.patchValue({ fromDeliveryZone: options[0]?.label || 'Normal' });
-          this.cdr.markForCheck();
-        } else if (type === 'toDeliveryZone') {
-          this.toDeliveryZoneOptions = options;
-          this.rateChartInputForm.patchValue({ toDeliveryZone: options[0]?.label || 'Normal' });
-          this.cdr.markForCheck();
-        } else if (type === 'deliveryZone') {
-          this.deliveryZoneOptions = options;
-        } else if (type === 'areaName') {
+        // if (type === 'fromDeliveryZone') {
+        //   this.fromDeliveryZoneOptions = options;
+        //   this.rateChartInputForm.patchValue({ fromDeliveryZone: options[0]?.label || 'Normal' });
+        //   this.cdr.markForCheck();
+        // } else if (type === 'toDeliveryZone') {
+        //   this.toDeliveryZoneOptions = options;
+        //   this.rateChartInputForm.patchValue({ toDeliveryZone: options[0]?.label || 'Normal' });
+        //   this.cdr.markForCheck();
+        // } else if (type === 'deliveryZone') {
+        //   this.deliveryZoneOptions = options;
+        // } else
+        if (type === 'areaName') {
           this.areaNameOptions = options;
         }
       }
@@ -1493,7 +1494,7 @@ export class ContractFormComponent implements OnInit {
       this.rateCharts.push(this.fb.group({
         materialTypeId: [formValue.materialTypeId], vehicleTypeId: [formValue.vehicleTypeId],
         geoType: [formValue.geoType], fromGeoName: [formValue.fromGeoName],
-        fromDeliveryZone: [formValue.fromDeliveryZone], toDeliveryZone: [formValue.toDeliveryZone],
+        // fromDeliveryZone: [formValue.fromDeliveryZone], toDeliveryZone: [formValue.toDeliveryZone],
         toGeoName: [formValue.toGeoName], km: [formValue.km], transitTime: [formValue.transitTime],
         transitUom: [formValue.transitUom], startDate: [formValue.startDate], endDate: [formValue.endDate],
         freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
@@ -1519,8 +1520,8 @@ export class ContractFormComponent implements OnInit {
       startDate: this.convertToDate(rc.startDate),
       endDate: this.convertToDate(rc.endDate),
     }, { emitEvent: false });
-    this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
-    this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
+    // this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
+    // this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
     this.geoTypeT = rc.geoType; this.fromGeoName = rc.fromGeoName; this.toGeoName = rc.toGeoName;
 
     // Ensure current values are visible immediately, then hit API with name-filter to populate options fast.
@@ -1604,7 +1605,8 @@ export class ContractFormComponent implements OnInit {
       const formValue = this.ntRateChartInputForm.value;
       this.ntRateCharts.push(this.fb.group({
         materialTypeId: [formValue.materialTypeId], geoType: [formValue.geoType],
-        GeoName: [formValue.GeoName], deliveryZone: [formValue.deliveryZone],
+        GeoName: [formValue.GeoName],
+        // deliveryZone: [formValue.deliveryZone],
         startDate: [formValue.startDate], endDate: [formValue.endDate],
         freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
         rateBasisUom: [formValue.rateBasisUom],
@@ -1634,7 +1636,7 @@ export class ContractFormComponent implements OnInit {
         this.ntRateChartInputForm.patchValue({ subServiceId: rc.subServiceId }); this.cdr.markForCheck();
       });
     }
-    this.deliveryZoneOptions = rc.deliveryZone ? [{ label: rc.deliveryZone, value: rc.deliveryZone }] : [];
+    // this.deliveryZoneOptions = rc.deliveryZone ? [{ label: rc.deliveryZone, value: rc.deliveryZone }] : [];
     this.geoType = rc.geoType; this.geoName = rc.GeoName;
 
     this.geoNameOptions = this.ensureStringOption(this.geoNameOptions, rc.GeoName);
@@ -2598,9 +2600,9 @@ export class ContractFormComponent implements OnInit {
         // Strings used as-is (table dropdowns bind by label/value=string)
         geoType: [r.mapped.geoType ?? null],  // e.g. "City"
         fromGeoName: [r.mapped.fromGeoName ?? null],  // label string, not ID
-        fromDeliveryZone: [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
+        // fromDeliveryZone: [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
         toGeoName: [r.mapped.toGeoName ?? null],  // label string, not ID
-        toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
+        // toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
         transitUom: [r.mapped.transitUom ?? null],  // label string e.g. "Month (mo)"
         rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string e.g. "Milligram (mg)"
         rateBasisUom: [r.mapped.rateBasisUom ?? null],
@@ -2720,7 +2722,7 @@ export class ContractFormComponent implements OnInit {
         // Strings used as-is (table dropdowns bind by label/value=string)
         geoType: [r.mapped.geoType ?? null],  // e.g. "City"
         GeoName: [r.mapped.GeoName ?? null],  // string, not ID
-        deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
+        // deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
         rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string
         rateBasisUom: [r.mapped.rateBasisUom ?? null],
         baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
@@ -2768,9 +2770,9 @@ export class ContractFormComponent implements OnInit {
     if (!m.vehicleType?.trim()) errs.push('Vehicle Type is required');
     if (!m.geoType?.trim()) errs.push('Geo Type is required');
     if (!m.fromGeoName?.trim()) errs.push('From Geo Name is required');
-    if (!m.fromDeliveryZone?.trim()) errs.push('From Delivery Zone is required');
+    // if (!m.fromDeliveryZone?.trim()) errs.push('From Delivery Zone is required');
     if (!m.toGeoName?.trim()) errs.push('To Geo Name is required');
-    if (!m.toDeliveryZone?.trim()) errs.push('To Delivery Zone is required');
+    // if (!m.toDeliveryZone?.trim()) errs.push('To Delivery Zone is required');
     if (!m.transitUom?.trim()) errs.push('Transit UOM is required');
     if (!m.chargeType?.trim()) errs.push('Charge Type is required');
     if (!m.rateBasisCode?.trim()) errs.push('Rate Basis is required');
