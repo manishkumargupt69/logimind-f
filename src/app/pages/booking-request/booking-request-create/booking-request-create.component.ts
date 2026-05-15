@@ -459,17 +459,40 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   tempDocumentForm!: FormGroup;
 
   // Steps configuration
-  steps: StepItem[] = [
-    { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-    { label: this.uiLabel.transform('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
-    { label: this.uiLabel.transform('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
-    { label: this.uiLabel.transform('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
-    { label: this.uiLabel.transform('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
-    { label: this.uiLabel.transform('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
-    { label: this.uiLabel.transform('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' },
-    { label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
-    { label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(9), tabKey: 'tab_review' }
-  ];
+  steps: StepItem[] = [];
+
+  get showBookingExecutionPlanTab(): boolean {
+    return this.fromPage !== 'CN';
+  }
+
+  get reviewStepNumber(): number {
+    return this.showBookingExecutionPlanTab ? 9 : 8;
+  }
+
+  private rebuildSteps(): void {
+    const steps: StepItem[] = [
+      { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+      { label: this.uiLabel.transform('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+      { label: this.uiLabel.transform('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+      { label: this.uiLabel.transform('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
+      { label: this.uiLabel.transform('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
+      { label: this.uiLabel.transform('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
+      { label: this.uiLabel.transform('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' }
+    ];
+
+    if (this.showBookingExecutionPlanTab) {
+      steps.push({ label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(8), tabKey: 'tab_booking_execution' });
+      steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(9), tabKey: 'tab_review' });
+    } else {
+      steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(8), tabKey: 'tab_review' });
+    }
+
+    this.steps = steps;
+    this.totalSteps = steps.length;
+    if (this.currentStep > this.totalSteps) {
+      this.currentStep = this.totalSteps;
+    }
+  }
 
   // Dropdown options
   gcTypeOptions: any[] = ['Commercial', 'HHG'].map(type => ({ label: type, value: type }));
@@ -1295,6 +1318,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       chargeable: [null, [Validators.required, Validators.min(1)]],
       rateBasisCode: ['', [Validators.required]],
       rateBasisName: [''],
+      includingCharge: [[]],
+      includingChargeDetails: [[]],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
       taxValue: [null, [Validators.required, Validators.min(0)]],
@@ -1533,6 +1558,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (params['step']) {
         this.currentStep = parseInt(params['step'], 10) || 1;
       }
+      this.rebuildSteps();
       if (this.bookingForm) {
         this.updateBookingRequestValidators();
       }
@@ -1544,6 +1570,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     this.fieldVisibilityConfig = this.fromPage === 'CN' ? CN_MANAGEMENT_FORM_VISIBILITY_CONFIG : BOOKING_FORM_VISIBILITY_CONFIG;
+    this.rebuildSteps();
 
     this.consignorConsigneeFieldConfig?.length && this.consignorConsigneeFieldConfig?.forEach(field => {
       if (field.group === 'Basic Information') {
@@ -1641,7 +1668,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (!idToLoad) return;
     let payload: any = {
       include: {
-        Charge: true,
+        Charge: { include: { includingCharge: { include: { chargeType: {select:{nameCode:true,id:true}} } } } },
         instructions: true,
         shipmentDetails: true,
         vehicleType: { select: { vehicleType: true, id: true } },
@@ -1946,6 +1973,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const chargeArray = this.bookingForm.get('Charge') as FormArray;
         chargeArray.clear();
         (Charge || []).forEach((item: any) => {
+          const includingChargeIds = Array.isArray(item?.includingCharge)
+            ? item.includingCharge
+              .map((c: any) => (typeof c === 'string' ? c : (c?.chargeTypeId ?? c?.chargeType?.id)))
+              .filter((id: any) => typeof id === 'string' && id.trim().length > 0)
+            : [];
+
           chargeArray.push(this.fb.group({
             chargeTypeId: [item.chargeTypeId],
             isAutoPopulated: [item.isAutoPopulated || false],
@@ -1954,6 +1987,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             chargeable: [item.chargeable],
             rateBasisCode: [item.rateBasisCode],
             rateBasisName: [item.rateBasisCode],
+            includingCharge: [includingChargeIds],
             chargeValue: [item.chargeValue],
             taxRate: [item.taxRate],
             taxValue: [item.taxValue],
@@ -2717,6 +2751,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Trigger tax calculation
       this.calculateTaxValue();
     }
+
+    const includingChargeTypes = this.tempChargeForm.get('includingCharge')?.value;
+    if (selectedChargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(selectedChargeTypeId)) {
+      const filtered = includingChargeTypes.filter((id: any) => id !== selectedChargeTypeId);
+      this.tempChargeForm.patchValue({ includingCharge: filtered });
+    }
   }
   // Charge management - Refactored to use common functions
   addCharge(): void {
@@ -3065,12 +3105,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.patchValue({
         ghuName: selectedOption.label
       });
-    }
-    // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-    const requiredFields = ['ghuid'];
-    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value, this.editingShipmentIndex)) {
-      this.showErrorMessage('Duplicate goods entry not allowed.');
-      return;
     }
     // Save the goods
     const validators = {
@@ -3582,7 +3616,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
-    payload.bookingJobs = this.bookingJobs.length && this.bookingJobs || [];
+    payload.bookingJobs = this.fromPage === 'BR' && this.bookingJobs.length ? this.bookingJobs : [];
     payload.BookingService = this.bookingServiceArray.value || [];
     if (!isDraft) {
       payload.submit = true;
@@ -3822,6 +3856,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       });
     }
     return totalValue;
+  }
+
+  getTotalWeightTonSummary(): number {
+    const shipmentRows = (this.shipmentDetailsArray?.value || []) as Array<any>;
+    const totalWeightMt = shipmentRows.reduce((sum, row) => {
+      const rowTotalWeight = Number(row?.totalWeight ?? 0);
+      return sum + this.convertWeightToMt(rowTotalWeight, row?.weightUom);
+    }, 0);
+    return this.roundToDecimals(totalWeightMt, 3);
+  }
+
+  getTotalVolumeCftSummary(): number {
+    const shipmentRows = (this.shipmentDetailsArray?.value || []) as Array<any>;
+    const totalVolumeCft = shipmentRows.reduce((sum, row) => {
+      const rowTotalVolume = Number(row?.totalVolume ?? 0);
+      return sum + this.convertVolumeToCft(rowTotalVolume, row?.volumeUom);
+    }, 0);
+    return this.roundToDecimals(totalVolumeCft, 3);
+  }
+
+  getTotalDistanceKmSummary(): number {
+    return this.roundToDecimals(Number(this.getTotalDistance() || 0), 3);
   }
 
   getTotalGoodsQuantity(): number {
@@ -4664,30 +4720,37 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     charges?.forEach((charge: any) => {
       if (charge?.id) {
-        if (charge?.id) {
-          const taxRate = 12;
-          const chargeValue = charge.amount || 0;
-          const taxValue = (chargeValue * taxRate) / 100;
-          const totalAmount = chargeValue + taxValue;
+        const chargeTypeId = charge.chargeTypeId || '';
+        const chargeRate = Number(charge.chargeRate ?? charge.freightRate ?? charge.rate ?? 0);
+        const chargeValue = Number(charge.chargeValue ?? charge.amount ?? 0);
+        const taxRate = Number(charge.taxRate ?? 0);
+        const taxValue = Number(charge.taxValue ?? ((chargeValue * taxRate) / 100));
+        const totalAmount = Number(charge.totalAmount ?? (chargeValue + taxValue));
 
-          this.editingChargeIndex = -1;
+        const includingCharge = Array.isArray(charge.includingCharge)
+          ? charge.includingCharge.filter((id: any) => typeof id === 'string' && id.trim().length > 0)
+          : [];
+        const includingChargeDetails = Array.isArray(charge.includingChargeDetails) ? charge.includingChargeDetails : [];
 
-          this.tempChargeForm.patchValue({
-            chargeTypeId: charge.chargeTypeId || '',
-            chargeRate: charge.freightRate || 0,
-            chargeName: charge.chargeType?.codeValue || '',
-            chargeable: charge.freightRate ? true : false,
-            rateBasisCode: charge.rateBasisCode || '',
-            rateBasisName: charge?.rateBasisCode || '',
-            chargeValue: chargeValue || 0,
-            isAutoPopulated: true,
-            taxRate: charge.taxRate || taxRate,
-            taxValue: taxValue || 0,
-            totalAmount: totalAmount || 0,
-            subServiceId: charge.subServiceId
-          });
-          this.autoSaveCharge();
-        }
+        this.editingChargeIndex = -1;
+
+        this.tempChargeForm.patchValue({
+          chargeTypeId,
+          chargeRate,
+          chargeName: charge.chargeName || charge.chargeType?.codeValue || '',
+          chargeable: typeof charge.chargeable === 'boolean' ? charge.chargeable : !!chargeRate,
+          rateBasisCode: charge.rateBasisCode || '',
+          rateBasisName: charge.rateBasisUom || charge.rateBasisCode || '',
+          includingCharge,
+          includingChargeDetails,
+          chargeValue,
+          isAutoPopulated: true,
+          taxRate,
+          taxValue: Number.isFinite(taxValue) ? taxValue : 0,
+          totalAmount: Number.isFinite(totalAmount) ? totalAmount : 0,
+          subServiceId: charge.subServiceId
+        });
+        this.autoSaveCharge();
       }
     });
   }
@@ -5684,6 +5747,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempChargeForm.get('taxValue')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(value => {
       this.calculateTotalAmount();
     });
+
+    this.tempChargeForm.get('includingCharge')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(includingChargeTypes => {
+      const chargeTypeId = this.tempChargeForm.get('chargeTypeId')?.value;
+      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
+        this.tempChargeForm.patchValue({ includingCharge: filtered }, { emitEvent: false });
+      }
+    });
+  }
+
+  getIncludingChargeTypeLabel(ids: any): string {
+    if (!Array.isArray(ids) || ids.length === 0) return '-';
+    const normalizedIds = ids
+      .map((v: any) => (typeof v === 'string' ? v : (v?.chargeTypeId ?? v?.chargeType?.id)))
+      .filter((id: any) => typeof id === 'string' && id.trim().length > 0);
+    const labels = normalizedIds
+      .map((id: string) => this.getLabelFromOptions(id, this.chargeTypeOptions))
+      .filter((v: any) => !!v);
+    return labels.length ? labels.join(', ') : '-';
   }
 
   private calculatechargeValue(): void {
