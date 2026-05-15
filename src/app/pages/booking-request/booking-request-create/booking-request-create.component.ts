@@ -459,17 +459,40 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   tempDocumentForm!: FormGroup;
 
   // Steps configuration
-  steps: StepItem[] = [
-    { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-    { label: this.uiLabel.transform('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
-    { label: this.uiLabel.transform('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
-    { label: this.uiLabel.transform('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
-    { label: this.uiLabel.transform('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
-    { label: this.uiLabel.transform('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
-    { label: this.uiLabel.transform('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' },
-    { label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(8), tabKey: 'tab_booking_execution' },
-    { label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(9), tabKey: 'tab_review' }
-  ];
+  steps: StepItem[] = [];
+
+  get showBookingExecutionPlanTab(): boolean {
+    return this.fromPage !== 'CN';
+  }
+
+  get reviewStepNumber(): number {
+    return this.showBookingExecutionPlanTab ? 9 : 8;
+  }
+
+  private rebuildSteps(): void {
+    const steps: StepItem[] = [
+      { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+      { label: this.uiLabel.transform('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+      { label: this.uiLabel.transform('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+      { label: this.uiLabel.transform('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
+      { label: this.uiLabel.transform('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
+      { label: this.uiLabel.transform('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
+      { label: this.uiLabel.transform('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' }
+    ];
+
+    if (this.showBookingExecutionPlanTab) {
+      steps.push({ label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(8), tabKey: 'tab_booking_execution' });
+      steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(9), tabKey: 'tab_review' });
+    } else {
+      steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(8), tabKey: 'tab_review' });
+    }
+
+    this.steps = steps;
+    this.totalSteps = steps.length;
+    if (this.currentStep > this.totalSteps) {
+      this.currentStep = this.totalSteps;
+    }
+  }
 
   // Dropdown options
   gcTypeOptions: any[] = ['Commercial', 'HHG'].map(type => ({ label: type, value: type }));
@@ -1533,6 +1556,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (params['step']) {
         this.currentStep = parseInt(params['step'], 10) || 1;
       }
+      this.rebuildSteps();
       if (this.bookingForm) {
         this.updateBookingRequestValidators();
       }
@@ -1544,6 +1568,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     this.fieldVisibilityConfig = this.fromPage === 'CN' ? CN_MANAGEMENT_FORM_VISIBILITY_CONFIG : BOOKING_FORM_VISIBILITY_CONFIG;
+    this.rebuildSteps();
 
     this.consignorConsigneeFieldConfig?.length && this.consignorConsigneeFieldConfig?.forEach(field => {
       if (field.group === 'Basic Information') {
@@ -3066,12 +3091,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         ghuName: selectedOption.label
       });
     }
-    // Check for duplicate by unique fields only (ghuid, ghuSrNo, dimensions)
-    const requiredFields = ['ghuid'];
-    if (this.isDuplicateEntry(this.shipmentDetailsArray, requiredFields, this.tempShipmentForm.value, this.editingShipmentIndex)) {
-      this.showErrorMessage('Duplicate goods entry not allowed.');
-      return;
-    }
     // Save the goods
     const validators = {
       ghuid: [],
@@ -3582,7 +3601,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
-    payload.bookingJobs = this.bookingJobs.length && this.bookingJobs || [];
+    payload.bookingJobs = this.fromPage === 'BR' && this.bookingJobs.length ? this.bookingJobs : [];
     payload.BookingService = this.bookingServiceArray.value || [];
     if (!isDraft) {
       payload.submit = true;
@@ -4665,7 +4684,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     charges?.forEach((charge: any) => {
       if (charge?.id) {
         if (charge?.id) {
-          const taxRate = 12;
+          const taxRate = charge.taxRate || 12;
           const chargeValue = charge.amount || 0;
           const taxValue = (chargeValue * taxRate) / 100;
           const totalAmount = chargeValue + taxValue;

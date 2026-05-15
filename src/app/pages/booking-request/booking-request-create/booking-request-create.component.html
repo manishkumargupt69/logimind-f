@@ -470,7 +470,7 @@
 
             <!-- Additional Services Table Container -->
             <!-- UPDATED: Added Field Visibility Check -->
-            <div *ngIf="isFieldVisible('BookingService')"
+            <div *ngIf="isFieldVisible('BookingService') && fromPage==='BR'"
               class="bg-white rounded-lg overflow-hidden border border-gray-200 mt-2">
               <div
                 class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
@@ -1368,9 +1368,9 @@
             </div>
           </div>
 
-          <!-- Step 8: Service Jobs -->
-          <!-- UPDATED: Added Tab Visibility Check -->
-          <div *ngIf="currentStep === 8 && isTabVisible('tab_booking_execution')" class="step-panel">
+          <!-- Step 8: Booking Execution Plan -->
+          <!-- UPDATED: Hidden when fromPage === 'CN' -->
+          <div *ngIf="showBookingExecutionPlanTab && currentStep === 8 && isTabVisible('tab_booking_execution')" class="step-panel">
             <div class="service-jobs-section">
               <p class="step-description">{{ 'tabs.bookingExecutionPlan' | uiLabel: 'Booking Execution Plan' }}</p>
               
@@ -1381,7 +1381,7 @@
           </div>
 
           <!-- Step 9: Review & Submit -->
-          <div *ngIf="currentStep === 9" class="step-panel">
+          <div *ngIf="currentStep === reviewStepNumber" class="step-panel">
             <!-- <h5 class="step-title">Review & Submit</h5> -->
 
             <!-- Warning about incomplete form -->
