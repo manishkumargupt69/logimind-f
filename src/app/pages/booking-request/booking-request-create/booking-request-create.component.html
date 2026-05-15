@@ -1050,6 +1050,16 @@
                         (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
                     </div>
 
+                    <div class="form-field" *ngIf="isFieldVisible('includingCharge')">
+                      <label>
+                        {{ 'label.includingChargeType' | uiLabel: 'Services Included' }}
+                      </label>
+                      <p-multiSelect [options]="chargeTypeOptions" [appendTo]="'body'" formControlName="includingCharge"
+                        [placeholder]="'placeholder.selectIncludingChargeType' | uiLabel: 'Select Included Services'" class="w-full"
+                        optionLabel="label" optionValue="value" display="chip" [filter]="true"
+                        (onFilter)="onChargeTypeTypeahead($event)"></p-multiSelect>
+                    </div>
+
                     <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
                       <label>
                         {{ 'label.chargeValue' | uiLabel: 'Charge Value' }} <span class="required"
@@ -1105,6 +1115,7 @@
                       <th>{{ 'label.chargeRate' | uiLabel: 'Charge Rate' }}</th>
                       <th>{{ 'label.chargeable' | uiLabel: 'Chargeable' }}</th>
                       <th>{{ 'label.rateBasis' | uiLabel: 'Rate Basis' }}</th>
+                      <th>{{ 'label.includingChargeType' | uiLabel: 'Services Included' }}</th>
                       <th>{{ 'label.chargeValue' | uiLabel: 'Charge Value' }}</th>
                       <th>{{ 'label.taxRate' | uiLabel: 'Tax Rate' }}</th>
                       <th>{{ 'label.taxValue' | uiLabel: 'Tax Value' }}</th>
@@ -1119,6 +1130,7 @@
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
                       <td>{{ getLabel(charge.get('rateBasisCode')?.value, rateBasisCodeIdOptions) }}</td>
+                      <td>{{ getIncludingChargeTypeLabel(charge.get('includingCharge')?.value) }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}
                       </td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
@@ -1144,6 +1156,18 @@
               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
                 <h5 class="summary-title">{{ 'label.chargeSummary' | uiLabel: 'Charge Summary' }}</h5>
                 <div class="summary-grid">
+                  <div class="summary-item">
+                    <span class="summary-label">{{ 'label.totalWeight' | uiLabel: 'Total Weight (TON):' }}</span>
+                    <span class="summary-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="summary-label">{{ 'label.totalDistance' | uiLabel: 'Total Distance (KM):' }}</span>
+                    <span class="summary-value">{{ getTotalDistanceKmSummary() | number:'1.3-3' }}</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="summary-label">{{ 'label.totalVolume' | uiLabel: 'Total Volume (CFT):' }}</span>
+                    <span class="summary-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
+                  </div>
                   <div class="summary-item">
                     <span class="summary-label">{{ 'label.totalChargeValue' | uiLabel: 'Total Charge Value:' }}</span>
                     <span class="summary-value">{{ getTotalchargeValue() | number:'1.2-2' }}</span>
