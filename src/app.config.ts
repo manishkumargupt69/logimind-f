@@ -1,5 +1,5 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, provideAppInitializer, inject } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter, withEnabledBlockingInitialNavigation, withInMemoryScrolling } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
@@ -9,6 +9,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './auth-interceptor.ts';
 import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
+import { AuthSyncService } from './app/core/auth/auth-sync.service';
 
 const MyPreset = definePreset(Aura, {
     semantic: {
@@ -243,6 +244,9 @@ const MyPreset = definePreset(Aura, {
 export const appConfig: ApplicationConfig = {
     providers: [
         MessageService,
+        provideAppInitializer(() => {
+            inject(AuthSyncService).init();
+        }),
         provideRouter(
             appRoutes,
             withInMemoryScrolling({

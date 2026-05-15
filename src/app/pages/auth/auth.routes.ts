@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { OtpFlowGuard } from '../../guards/otp-flow.guard';
-import { AuthGuard } from '../../guards/auth.guard';
+import { authCanActivate } from '../../guards/auth.guard';
 import { LoginGuard } from '../../guards/login.guard';
 
 export default [
@@ -48,7 +48,7 @@ export default [
     { 
         path: 'reset-password', 
         loadComponent: () => import('./login/login.component').then((c) => c.Login), 
-        canActivate: [AuthGuard] 
+        canActivate: [authCanActivate] 
     },
     { 
         path: 'verification', 
