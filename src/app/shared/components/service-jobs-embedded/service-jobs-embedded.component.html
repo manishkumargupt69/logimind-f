@@ -1,9 +1,4 @@
 <div class="service-jobs-container">
-  <!-- Floating Icons -->
-  <!-- <i class="pi pi-truck floating-icon icon-1"></i>
-  <i class="pi pi-box floating-icon icon-2"></i>
-  <i class="pi pi-globe floating-icon icon-3"></i>
-  <i class="pi pi-send floating-icon icon-4"></i> -->
 
   <!-- No Services Selected Message -->
   <div *ngIf="bookingJobsTable.length === 0" class="no-services-message">
@@ -57,155 +52,284 @@
     <!-- Add Job Button (top right) -->
     <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
       <button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-success"
-        [disabled]="selectedRowIndex === null" (click)="openAddJobDialog()">
+        (click)="openAddJobDialog()">
       </button>
     </div>
+
     <!-- Jobs Table -->
-  <div *ngIf="bookingJobsTable && bookingJobsTable.length > 0" class="w-full overflow-x-auto bg-white rounded-lg shadow-lg border border-gray-200">
-  <table class="min-w-full table-fixed border-collapse services-table">
-    <thead class="header">
-      <tr>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">#</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Sl.</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Service</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">SubService</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Job</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Job Type</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Job Location</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">From</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">To</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Mode</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Transit Time</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Distance</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Status</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Mandatory</th>
-        <th class="px-1 py-1 whitespace-nowrap text-center border">Actions</th>
-      </tr>
-    </thead>
+    <div *ngIf="bookingJobsTable && bookingJobsTable.length > 0" class="w-full overflow-x-auto bg-white rounded-lg shadow-lg border border-gray-200">
+      <table class="min-w-full table-fixed border-collapse services-table">
+        <thead class="header">
+          <tr>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Sl.</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Service</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">SubService</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Job</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Job Type</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Job Location</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">From</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">To</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Mode</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Transit Time</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Distance</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Status</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Mandatory</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">Actions</th>
+          </tr>
+        </thead>
 
-    <tbody (dragover)="onJobTableDragOver($event)" class="divide-y divide-gray-200">
-      <ng-container *ngFor="let row of bookingJobsTable; let i = index; trackBy: trackById">
-        
-        <tr 
-          class="job-row hover:bg-gray-50 transition cursor-move"
-          [class.dragging]="jobTableDragging === i"
-          [class.drag-over]="dragOverRow === i"
-          [ngClass]="{ 'bg-blue-100': selectedRowIndex === i }"
-          draggable="true"
-          (click)="onRowSelect(i, $event)"
-          (dragstart)="onJobTableDragStart($event, i)"
-          (dragover)="onJobTableDragOver($event)"
-          (drop)="onJobTableDrop($event, i)"
-          (dragenter)="onJobTableDragEnter($event, i)"
-          (dragleave)="onJobTableDragLeave($event, i)"
-          (dragend)="onJobTableDragEnd($event)"
-        >
-          <td class="px-3 py-2 border">
-            <input type="checkbox"
-                   [checked]="selectedRowIndex === i"
-                   (change)="onRowSelect(i, $event)"
-                   class="h-4 w-4 text-indigo-600 rounded" />
-          </td>
-          <td class="px-3 py-2 text-center border font-semibold">{{ row.sequence }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.serviceName }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.subServiceName }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.jobName }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.jobType }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.jobLocation }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.from }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.to }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.mode }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.transitTime }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.distance }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.status }}</td>
-          <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
-          <td class="px-3 py-2 border space-x-2">
-            <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
-              <button
-                pButton
-                type="button"
-                class="px-3 py-1 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700"
-                (click)="toggleRowTasks(i)"
-                [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-                [label]="'Task(' + row.bookingTask.length + ')'">
-              </button>
-            </ng-container>
-          </td>
-        </tr>
+        <tbody (dragover)="onJobTableDragOver($event)" class="divide-y divide-gray-200">
+          <ng-container *ngFor="let row of bookingJobsTable; let i = index; trackBy: trackById">
 
-        <!-- TASK ROW -->
-        <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
-          <td colspan="12" class="p-3 border">
-            <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
-              <thead class="bg-indigo-600 text-white">
-                <tr>
-                  <th class="px-3 py-2 border">Sequence</th>
-                  <th class="px-3 py-2 border">Title</th>
-                  <th class="px-3 py-2 border">Name</th>
-                  <th class="px-3 py-2 border">Description</th>
-                  <th class="px-3 py-2 border">Mandatory</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-200">
-                <tr *ngFor="let t of row.bookingTask">
-                  <td class="px-3 py-2 border">{{ t.sequence }}</td>
-                  <td class="px-3 py-2 border">{{ t.title }}</td>
-                  <td class="px-3 py-2 border">{{ t.name }}</td>
-                  <td class="px-3 py-2 border">{{ t.descriptions }}</td>
-                  <td class="px-3 py-2 border">{{ t.mandatory ? 'Yes' : 'No' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </td>
-        </tr>
-      </ng-container>
-    </tbody>
-  </table>
-</div>
+            <tr
+              class="job-row hover:bg-gray-50 transition cursor-move"
+              [class.dragging]="jobTableDragging === i"
+              [class.drag-over]="dragOverRow === i"
+              draggable="true"
+              (dragstart)="onJobTableDragStart($event, i)"
+              (dragover)="onJobTableDragOver($event)"
+              (drop)="onJobTableDrop($event, i)"
+              (dragenter)="onJobTableDragEnter($event, i)"
+              (dragleave)="onJobTableDragLeave($event, i)"
+              (dragend)="onJobTableDragEnd($event)"
+            >
+              <td class="px-3 py-2 text-center border font-semibold">{{ row.sequence }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.serviceName }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.subServiceName }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.jobName }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.jobType }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.jobLocation }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.from }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.to }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.mode }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.transitTime }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.distance }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.status }}</td>
+              <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
+              <td class="px-3 py-2 border space-x-2">
+                <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
+                  <button
+                    pButton
+                    type="button"
+                    class="px-3 py-1 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700"
+                    (click)="toggleRowTasks(i)"
+                    [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                    [label]="'Task(' + row.bookingTask.length + ')'">
+                  </button>
+                </ng-container>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-sm p-button-outlined p-button-danger"
+                  (click)="$event.stopPropagation(); deleteJobRow(i)"
+                  pTooltip="Delete"
+                  tooltipPosition="top"
+                ></button>
+              </td>
+            </tr>
 
-
-    <!-- Add Job Dialog -->
-    <div *ngIf="showAddJobDialog">
-      <div class="add-job-dialog">
-        <div class="dialog-backdrop" (click)="closeAddJobDialog()"></div>
-        <div class="dialog-content">
-          <h3>Add Job</h3>
-          <form (ngSubmit)="addJob()" #addJobForm="ngForm">
-            <div class="form-group">
-              <label>Service</label>
-              <input type="text" [value]="addJobFormData.serviceName" readonly />
-            </div>
-            <div class="form-group">
-              <label>SubService</label>
-              <input type="text" [value]="addJobFormData.subServiceName" readonly />
-            </div>
-            <div class="form-group">
-              <label>Job Type</label>
-              <input type="text" [value]="addJobFormData.jobType" readonly />
-            </div>
-              <div class="form-group">
-                <label>Job Name <span style="color:rgb(8, 8, 8)">*</span></label>
-                <input type="text" [(ngModel)]="addJobFormData.jobName" name="jobName" required />
-              </div>
-              <div class="form-group">
-                <label>Instruction</label>
-                <input type="text" [(ngModel)]="addJobFormData.instructions" name="instructions" />
-              </div>
-              <div class="form-group">
-                <label>Description</label>
-                <input type="text" [(ngModel)]="addJobFormData.descriptions" name="descriptions" />
-              </div>
-              <div class="form-group">
-                <label>Sequence</label>
-                <input type="number" [(ngModel)]="addJobFormData.sequence" name="sequence" min="1" />
-              </div>
-              <div class="dialog-actions">
-                <button pButton type="button" class="p-button-text" (click)="closeAddJobDialog()">Cancel</button>
-                <button pButton type="submit" class="p-button-success" [disabled]="!addJobFormData.jobName">Add</button>
-              </div>
-          </form>
-        </div>
-      </div>
+            <!-- TASK ROW -->
+            <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
+              <td colspan="14" class="p-3 border">
+                <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
+                  <thead class="bg-indigo-600 text-white">
+                    <tr>
+                      <th class="px-3 py-2 border">Sequence</th>
+                      <th class="px-3 py-2 border">Title</th>
+                      <th class="px-3 py-2 border">Name</th>
+                      <th class="px-3 py-2 border">Description</th>
+                      <th class="px-3 py-2 border">Mandatory</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-200">
+                    <tr *ngFor="let t of row.bookingTask">
+                      <td class="px-3 py-2 border">{{ t.sequence }}</td>
+                      <td class="px-3 py-2 border">{{ t.title }}</td>
+                      <td class="px-3 py-2 border">{{ t.name }}</td>
+                      <td class="px-3 py-2 border">{{ t.descriptions }}</td>
+                      <td class="px-3 py-2 border">{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
     </div>
+
+    <!-- ADD JOB DIALOG -->
+    <p-dialog
+      [header]="'label.addJob' | uiLabel: 'Add Job'"
+      [(visible)]="showAddJobDialog"
+      [modal]="true"
+      [dismissableMask]="true"
+      [draggable]="false"
+      [resizable]="false"
+      [style]="{ width: '40rem' }"
+      (onHide)="closeAddJobDialog()"
+    >
+      <form (ngSubmit)="addJob()" #addJobForm="ngForm" class="ajf">
+
+        <!-- ROW 1 : Is Linehaul | Job -->
+        <div class="ajf-row">
+          <div class="ajf-field">
+            <label class="ajf-label">{{ 'label.isLinehaul' | uiLabel: 'Is Linehaul' }}</label>
+            <div class="ajf-ctrl-box">
+              <p-checkbox
+                [(ngModel)]="addJobFormData.isLinehaul"
+                name="isLinehaul"
+                binary="true"
+                inputId="isLinehaul"
+                (onChange)="onIsLinehaulChange()">
+              </p-checkbox>
+              <label for="isLinehaul" class="ajf-chk-label">Yes</label>
+            </div>
+          </div>
+          <div class="ajf-field">
+            <label class="ajf-label">{{ 'label.job' | uiLabel: 'Job' }}<span class="ajf-req"> *</span></label>
+            <p-dropdown
+              [(ngModel)]="addJobFormData.jobId"
+              name="jobId"
+              [options]="jobOptions"
+              optionLabel="label"
+              optionValue="value"
+              [filter]="true"
+              [loading]="isJobOptionsLoading"
+              [showClear]="true"
+              [placeholder]="'placeholder.selectJob' | uiLabel: 'Select Job'"
+              appendTo="body"
+              (onChange)="onJobChange()"
+              (onFilter)="onJobDropdownTypeahead($event)">
+            </p-dropdown>
+          </div>
+        </div>
+
+        <!-- ROW 2 : Mandatory | Transit Time -->
+        <div class="ajf-row">
+          <div class="ajf-field">
+            <label class="ajf-label">{{ 'label.mandatory' | uiLabel: 'Mandatory' }}</label>
+            <div class="ajf-ctrl-box">
+              <p-checkbox
+                [(ngModel)]="addJobFormData.mandatory"
+                name="mandatory"
+                binary="true"
+                inputId="mandatory">
+              </p-checkbox>
+              <label for="mandatory" class="ajf-chk-label">Yes</label>
+            </div>
+          </div>
+          <div class="ajf-field">
+            <label class="ajf-label">{{ 'label.transitTime' | uiLabel: 'Transit Time' }}</label>
+            <p-inputNumber
+              [(ngModel)]="addJobFormData.transitTime"
+              name="transitTime"
+              [min]="0">
+            </p-inputNumber>
+          </div>
+        </div>
+
+        <!-- ROW 3 : Sequence | (empty) -->
+        <div class="ajf-row">
+          <div class="ajf-field">
+            <label class="ajf-label">{{ 'label.sequence' | uiLabel: 'Sequence' }}</label>
+            <p-inputNumber
+              [(ngModel)]="addJobFormData.sequence"
+              name="sequence"
+              [min]="1"
+              (onBlur)="onSequenceChange()">
+            </p-inputNumber>
+          </div>
+          <div class="ajf-field ajf-field--empty"></div>
+        </div>
+
+        <!-- LINEHAUL FIELDS -->
+        <ng-container *ngIf="addJobFormData.isLinehaul">
+
+          <div class="ajf-divider"></div>
+
+          <!-- ROW 4 : Geo Type | Location -->
+          <div class="ajf-row">
+            <div class="ajf-field">
+              <label class="ajf-label">{{ 'label.geoType' | uiLabel: 'Geo Type' }}<span class="ajf-req"> *</span></label>
+              <p-dropdown
+                [(ngModel)]="addJobFormData.geoType"
+                name="geoType"
+                [options]="geoTypeOptions"
+                optionLabel="label"
+                optionValue="value"
+                [filter]="true"
+                [showClear]="true"
+                [placeholder]="'placeholder.selectGeoType' | uiLabel: 'Select Geo Type'"
+                appendTo="body"
+                (onChange)="onGeoTypeChange()">
+              </p-dropdown>
+            </div>
+            <div class="ajf-field">
+              <label class="ajf-label">{{ 'label.location' | uiLabel: 'Location' }}<span class="ajf-req"> *</span></label>
+              <p-dropdown
+                [(ngModel)]="addJobFormData.location"
+                name="location"
+                [options]="locationOptions"
+                optionLabel="label"
+                optionValue="value"
+                [filter]="true"
+                [showClear]="true"
+                [placeholder]="'placeholder.selectLocation' | uiLabel: 'Select Location'"
+                appendTo="body"
+                [disabled]="!addJobFormData.geoType"
+                (onFilter)="onLocationDropdownTypeahead($event)"
+                (onChange)="onLocationChange()">
+              </p-dropdown>
+            </div>
+          </div>
+
+          <!-- ROW 5 : KM | Transit Time -->
+          <div class="ajf-row">
+            <div class="ajf-field">
+              <label class="ajf-label">{{ 'label.km' | uiLabel: 'KM' }}<span class="ajf-req"> *</span></label>
+              <p-inputNumber [(ngModel)]="addJobFormData.km1" name="km1" [min]="0"></p-inputNumber>
+            </div>
+            <div class="ajf-field">
+              <label class="ajf-label">{{ 'label.transitTime' | uiLabel: 'Transit Time' }}<span class="ajf-req"> *</span></label>
+              <p-inputNumber [(ngModel)]="addJobFormData.transitTime1" name="transitTime1" [min]="0"></p-inputNumber>
+            </div>
+          </div>
+
+          <!-- ROW 6 (split leg) : Next Leg KM | Next Leg Transit Time -->
+          <ng-container *ngIf="addJobFormData.splitSecondLeg">
+            <div class="ajf-row">
+              <div class="ajf-field">
+                <label class="ajf-label">{{ 'label.nextLegKm' | uiLabel: 'Next Leg KM' }}<span class="ajf-req"> *</span></label>
+                <p-inputNumber [(ngModel)]="addJobFormData.km2" name="km2" [min]="0"></p-inputNumber>
+              </div>
+              <div class="ajf-field">
+                <label class="ajf-label">{{ 'label.nextLegTransitTime' | uiLabel: 'Next Leg Transit Time' }}<span class="ajf-req"> *</span></label>
+                <p-inputNumber [(ngModel)]="addJobFormData.transitTime2" name="transitTime2" [min]="0"></p-inputNumber>
+              </div>
+            </div>
+          </ng-container>
+
+        </ng-container>
+
+      </form>
+
+      <ng-template pTemplate="footer">
+        <button pButton type="button"
+          label="{{ 'button.cancel' | uiLabel: 'Cancel' }}"
+          class="p-button-text"
+          (click)="closeAddJobDialog()">
+        </button>
+        <button pButton type="button"
+          label="{{ 'button.add' | uiLabel: 'Add' }}"
+          class="p-button-success"
+          [disabled]="!addJobFormData.jobId"
+          (click)="addJob()">
+        </button>
+      </ng-template>
+
+    </p-dialog>
+
   </div>
 </div>
