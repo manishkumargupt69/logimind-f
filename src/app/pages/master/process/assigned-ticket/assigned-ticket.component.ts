@@ -181,6 +181,7 @@ export class AssignedTicketComponent {
         assignedToId: {
           equals: userId
         },
+        status: { codeValue: { not: 'Closed' } },
         ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {})
       },
     };
