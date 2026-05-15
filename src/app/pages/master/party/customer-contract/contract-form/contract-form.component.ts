@@ -34,7 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 
@@ -175,6 +175,7 @@ export class ContractFormComponent implements OnInit {
   toDeliveryZoneOptions: any[] = [];
   deliveryZoneOptions: any[] = [];
   areaNameOptions: DropdownOption[] = [];
+  exceptionAreaNameLabelOptions: DropdownOption[] = [];
 
   geoTypeT: string = '';
   fromGeoName: string = '';
@@ -192,20 +193,23 @@ export class ContractFormComponent implements OnInit {
   isReadOnly: boolean = false;
   contractVersions: any[] = [];
   vendors: any[] = [];
+  termsAndConditionOptions: { label: string; value: string }[] = [];
+  termsAndConditionList: string[] = []; // current list — payload mein jayega
+  customTermInput: string = '';         // user ka custom input
   contractTypeOptions: { label: string; value: string }[] = [
     { label: 'BUY', value: 'BUY' },
     { label: 'SELL', value: 'SELL' }
   ];
   typeOptions: { label: string; value: string }[] = [
-    { label: 'SLA', value: 'SLA' },
-    { label: 'Terms & Conditions', value: 'TERMS_AND_CONDITIONS' }
+    { label: 'SLA', value: 'SLA' }
   ];
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
     ntRateCharts: false,
     liabilities: false,
     diesels: false,
-    exception: false
+    exception: false,
+    termsAndCondition: false
   };
 
   // ─── Excel Upload State ───────────────────────────────────────────
@@ -320,8 +324,8 @@ export class ContractFormComponent implements OnInit {
       vehicleTypeId: [null],
       geoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
-      fromDeliveryZone: [null, Validators.required],
-      toDeliveryZone: [null, Validators.required],
+      // fromDeliveryZone: [null, Validators.required],
+      // toDeliveryZone: [null, Validators.required],
       toGeoName: [null, Validators.required],
       km: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       transitTime: [0, [Validators.required, Validators.pattern(/^\d+$/)]],
@@ -334,7 +338,7 @@ export class ContractFormComponent implements OnInit {
       transitUom: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
-      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
       includingChargeType: [[], Validators.required]
@@ -345,7 +349,7 @@ export class ContractFormComponent implements OnInit {
       materialTypeId: [null],
       geoType: [null, Validators.required],
       GeoName: [null, Validators.required],
-      deliveryZone: [null, Validators.required],
+      // deliveryZone: [null, Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
@@ -354,15 +358,15 @@ export class ContractFormComponent implements OnInit {
       chargeTypeId: [null],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
-      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
-      includingChargeType: [[], Validators.required]
+      includingChargeType: [[]]
     }, {
       // validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
     });
     this.liabilitiesInputForm = this.fb.group({
-      type: [null, Validators.required],
+      type: ['SLA', Validators.required],
       mainClauseCodeId: [null, Validators.required],
       subClauseCodeId: [null, Validators.required],
       applicable: [false],
@@ -381,7 +385,7 @@ export class ContractFormComponent implements OnInit {
     this.exceptionInputForm = this.fb.group({
       zoneTypeId: [null, Validators.required],
       geoType: [null, Validators.required],
-      areaName: [null, Validators.required],
+      areaName: [[], Validators.required],
       additionDays: [0],
       chargeType: [null],
       chargeRate: [0],
@@ -447,6 +451,7 @@ export class ContractFormComponent implements OnInit {
     this.loadZoneTypes();
     this.setupChargeTypeValidation();
     this.loadSubServiceLov();
+    this.loadTermsAndConditions();
 
     this.http.post<any>(
       environment.baseUrls.api + 'quick/search-generalCode',
@@ -509,7 +514,7 @@ export class ContractFormComponent implements OnInit {
             includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
           }
         },
-        exception: true,
+        exception: { include: { areaName: { include: { zone: { select: { nameCode: true } } } } } },
         status: { select: { codeValue: true } }
       }
     };
@@ -553,8 +558,8 @@ export class ContractFormComponent implements OnInit {
           vehicleTypeId: [rc.vehicleTypeId || null],
           geoType: [rc.geoType || null],
           fromGeoName: [rc.fromGeoName || null],
-          fromDeliveryZone: [rc.fromDeliveryZone || null],
-          toDeliveryZone: [rc.toDeliveryZone || null],
+          // fromDeliveryZone: [rc.fromDeliveryZone || null],
+          // toDeliveryZone: [rc.toDeliveryZone || null],
           toGeoName: [rc.toGeoName || null],
           transitTime: [rc.transitTime || 0],
           transitUom: [rc.transitUom || null],
@@ -583,7 +588,7 @@ export class ContractFormComponent implements OnInit {
           materialTypeId: [rc.materialTypeId || null],
           geoType: [rc.geoType || null],
           GeoName: [rc.GeoName || null],
-          deliveryZone: [rc.deliveryZone || null],
+          // deliveryZone: [rc.deliveryZone || null],
           startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
           endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
           freightRate: [rc.freightRate || 0],
@@ -641,14 +646,15 @@ export class ContractFormComponent implements OnInit {
         }));
       });
     }
-
     if (Array.isArray(initialValue.exception)) {
       this.exception.clear();
       initialValue.exception.forEach((et: any) => {
+        const areaNameIds = this.normalizeExceptionAreaNameIds(et.areaName);
+        this.seedExceptionAreaNameOptions(et.areaName);
         this.exception.push(this.fb.group({
           zoneTypeId: et.zoneTypeId || null,
           geoType: et.geoType || null,
-          areaName: et.areaName || '',
+          areaName: [areaNameIds],
           additionDays: et.additionDays || 0,
           chargeRate: et.chargeRate || 0,
           chargeType: et.chargeType || null,
@@ -658,6 +664,10 @@ export class ContractFormComponent implements OnInit {
     }
     if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
       this.displayDocumentArray = initialValue.attachments;
+    }
+    if (Array.isArray(initialValue.termsAndCondition)) {
+      this.termsAndConditionList = [...initialValue.termsAndCondition];
+      this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
     }
     this.contractForm.updateValueAndValidity();
     this.cdr.markForCheck();
@@ -723,9 +733,9 @@ export class ContractFormComponent implements OnInit {
         this.fromGeoNameOptions = [];
         this.toGeoNameOptions = [];
       }
-      this.fromDeliveryZoneOptions = [];
-      this.toDeliveryZoneOptions = [];
-      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null, fromDeliveryZone: null, toDeliveryZone: null });
+      // this.fromDeliveryZoneOptions = [];
+      // this.toDeliveryZoneOptions = [];
+      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null });
     });
   }
 
@@ -742,8 +752,8 @@ export class ContractFormComponent implements OnInit {
       } else {
         this.geoNameOptions = [];
       }
-      this.deliveryZoneOptions = [];
-      this.ntRateChartInputForm.patchValue({ GeoName: null, deliveryZone: null });
+      // this.deliveryZoneOptions = [];
+      this.ntRateChartInputForm.patchValue({ GeoName: null });
     });
   }
 
@@ -771,6 +781,7 @@ export class ContractFormComponent implements OnInit {
       exception: this.fb.array([]),
       liabilities: this.fb.array([]),
       documents: this.fb.array([]),
+      termsAndCondition: [[]]
     });
     this.rateCharts = this.contractForm.get('rateCharts') as FormArray;
     this.ntRateCharts = this.contractForm.get('ntRateCharts') as FormArray;
@@ -992,6 +1003,44 @@ export class ContractFormComponent implements OnInit {
     }));
   }
 
+  private normalizeExceptionAreaNameIds(areaName: any): string[] {
+    if (!areaName) return [];
+    const rows = Array.isArray(areaName) ? areaName : [areaName];
+    return rows
+      .map((item: any) => {
+        if (typeof item === 'string') return item;
+        return item?.zoneId || item?.id || item?.value || null;
+      })
+      .filter((id: any): id is string => !!id);
+  }
+
+  private seedExceptionAreaNameOptions(areaName: any): void {
+    const rows = Array.isArray(areaName) ? areaName : (areaName ? [areaName] : []);
+    rows.forEach((item: any) => {
+      const value = typeof item === 'string' ? item : (item?.zoneId || item?.id || item?.value);
+      const label = typeof item === 'string'
+        ? item
+        : (item?.zone?.nameCode || item?.zone?.name || item?.nameCode || item?.name || item?.label || value);
+      if (value && label) {
+        const option = { label, value, id: value };
+        if (!this.areaNameOptions.some(existing => existing.value === value)) {
+          this.areaNameOptions.push(option);
+        }
+        this.exceptionAreaNameLabelOptions = this.mergeDropdownOptions(this.exceptionAreaNameLabelOptions, [option]);
+      }
+    });
+  }
+
+  private mergeDropdownOptions(existing: DropdownOption[], incoming: DropdownOption[]): DropdownOption[] {
+    return [
+      ...new Map<string, DropdownOption>(
+        [...existing, ...incoming]
+          .filter(option => !!option?.value)
+          .map((option: DropdownOption): [string, DropdownOption] => [option.value, option])
+      ).values()
+    ];
+  }
+
   private buildDeliveryZonePayload(
     geoType: string | null | undefined,
     selectedGeoValue: string | null | undefined,
@@ -1132,15 +1181,27 @@ export class ContractFormComponent implements OnInit {
     this.quickCodeService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
-  loadMinimumChargeUom() {
+  loadMinimumChargeUom(): void {
     this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
-      .subscribe((res: any) => {
-        this.minimumChargeUomOptions = (res?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
+      .subscribe({
+        next: (res: any) => {
+          this.minimumChargeUomOptions = [
+            ...new Map<string, DropdownOption>(
+              (res?.data?.data || [])
+                .flatMap((i: any) =>
+                  (i.optionDetails || []).map(
+                    (o: any): DropdownOption => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })
+                  )
+                ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+            ).values()
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        },
+        error: () => {
+          this.minimumChargeUomOptions = [];
+        }
       });
   }
   loadCustomers() {
@@ -1151,15 +1212,28 @@ export class ContractFormComponent implements OnInit {
     this.geoService.getCity({ sortBy: 'name', sortOrder: 'asc' })
       .subscribe((res: any) => { this.dieselCityOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
-  loadTransitUom() {
+  loadTransitUom(): void {
     this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, sortBy: 'options', sortOrder: 'asc' })
-      .subscribe((res: any) => {
-        this.transitUom = (res?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
+      .subscribe({
+        next: (res: any) => {
+          this.transitUom = [
+            ...new Map<string, DropdownOption>(
+              (res?.data?.data || [])
+                .flatMap((i: any) =>
+                  (i.optionDetails || []).map(
+                    (o: any): DropdownOption => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })
+                  )
+                )
+                .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+            ).values()
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        },
+        error: () => {
+          this.transitUom = [];
+        }
       });
   }
   loadVendors() {
@@ -1180,41 +1254,41 @@ export class ContractFormComponent implements OnInit {
 
   onChangeGeoTypeT(event: any) {
     this.geoTypeT = event.value;
-    const fromPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
-    const toPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
-    if (fromPayload) this.loadDeliveryZoneOdaOptions(fromPayload, 'fromDeliveryZone');
-    if (toPayload) this.loadDeliveryZoneOdaOptions(toPayload, 'toDeliveryZone');
+    // const fromPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
+    // const toPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
+    // if (fromPayload) this.loadDeliveryZoneOdaOptions(fromPayload, 'fromDeliveryZone');
+    // if (toPayload) this.loadDeliveryZoneOdaOptions(toPayload, 'toDeliveryZone');
   }
   onChangeFromGeoName(event: any) {
     this.fromGeoName = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
   }
   onChangeToGeoName(event: any) {
     this.toGeoName = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
   }
   onChangeGeoType(event: any) {
     this.geoType = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   onChangeGeoName(event: any) {
     this.geoName = event.value;
-    const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   onZoneTypeChange(event?: any) {
     this.zoneType = this.zoneTypeOptions.find(opt => opt.value === event.value)?.label;
-    this.exceptionInputForm.patchValue({ areaName: null });
+    this.exceptionInputForm.patchValue({ areaName: [] });
     this.areaNameOptions = [];
     const payload = this.buildExceptionAreaNamePayload(event?.value, this.geoTypeE);
     if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
   }
   onGeoTypeChange(event?: any) {
     this.geoTypeE = event.value;
-    this.exceptionInputForm.patchValue({ areaName: null });
+    this.exceptionInputForm.patchValue({ areaName: [] });
     this.areaNameOptions = [];
     const payload = this.buildExceptionAreaNamePayload(this.exceptionInputForm.get('zoneTypeId')?.value, this.geoTypeE);
     if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
@@ -1231,20 +1305,20 @@ export class ContractFormComponent implements OnInit {
   onFromDeliveryZoneChange(event?: any) {
     if (!this.geoTypeT && !this.fromGeoName) return;
     if (event?.filter && event?.filter?.length < 2) return;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions, event?.filter);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
   }
   onToDeliveryZoneChange(event?: any) {
     if (!this.geoTypeT || !this.toGeoName) return;
     if (event?.filter && event?.filter?.length < 2) return;
-    const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions, event?.filter);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
   }
   onDeliveryZoneChange(event?: any) {
     if (!this.geoType || !this.geoName) return;
     if (event?.filter && event?.filter?.length < 2) return;
-    const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions, event?.filter);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   loadSubServiceLov() {
     const payload = { sortBy: 'name', sortOrder: 'asc' };
@@ -1261,7 +1335,7 @@ export class ContractFormComponent implements OnInit {
           type === 'areaName'
             ? {
               label: item?.nameCode || item?.name || 'Normal',
-              value: item?.name || item?.nameCode || 'Normal',
+              value: item?.id || 'Normal',
               id: item?.id
             }
             : {
@@ -1271,18 +1345,20 @@ export class ContractFormComponent implements OnInit {
             }
         ));
         if (response?.data?.data?.length === 0 && !(type === 'areaName')) options = [{ label: 'Normal', value: 'Normal' }];
-        if (type === 'fromDeliveryZone') {
-          this.fromDeliveryZoneOptions = options;
-          this.rateChartInputForm.patchValue({ fromDeliveryZone: options[0]?.label || 'Normal' });
-          this.cdr.markForCheck();
-        } else if (type === 'toDeliveryZone') {
-          this.toDeliveryZoneOptions = options;
-          this.rateChartInputForm.patchValue({ toDeliveryZone: options[0]?.label || 'Normal' });
-          this.cdr.markForCheck();
-        } else if (type === 'deliveryZone') {
-          this.deliveryZoneOptions = options;
-        } else if (type === 'areaName') {
+        // if (type === 'fromDeliveryZone') {
+        //   this.fromDeliveryZoneOptions = options;
+        //   this.rateChartInputForm.patchValue({ fromDeliveryZone: options[0]?.label || 'Normal' });
+        //   this.cdr.markForCheck();
+        // } else if (type === 'toDeliveryZone') {
+        //   this.toDeliveryZoneOptions = options;
+        //   this.rateChartInputForm.patchValue({ toDeliveryZone: options[0]?.label || 'Normal' });
+        //   this.cdr.markForCheck();
+        // } else if (type === 'deliveryZone') {
+        //   this.deliveryZoneOptions = options;
+        // } else
+        if (type === 'areaName') {
           this.areaNameOptions = options;
+          this.exceptionAreaNameLabelOptions = this.mergeDropdownOptions(this.exceptionAreaNameLabelOptions, options);
         }
       }
     });
@@ -1363,27 +1439,31 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  loadRateBasisUom() {
+  loadRateBasisUom(): void {
     const payload = {
       filters: {
         type: {
           codeValue: {
-            in: ['Distance', 'Weight', 'Volume']
+            in: ['Distance', 'Weight', 'Volume', 'Inventory']
           }
         }
-      },
-      sortBy: 'options',
-      sortOrder: 'asc'
+      }
     };
-
     this.globalService.getUom(payload).subscribe({
       next: (res: any) => {
-        this.rateBasisUomOptions = (res?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
+        this.rateBasisUomOptions = [
+          ...new Map<string, DropdownOption>(
+            (res?.data?.data || [])
+              .flatMap((item: any) =>
+                (item.optionDetails || []).map(
+                  (option: any): DropdownOption => ({
+                    label: option.aliasName || option.value,
+                    value: option.value
+                  })
+                )
+              ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+          ).values()
+        ].sort((a, b) => a.label.localeCompare(b.label));
       },
       error: () => {
         this.rateBasisUomOptions = [];
@@ -1493,7 +1573,7 @@ export class ContractFormComponent implements OnInit {
       this.rateCharts.push(this.fb.group({
         materialTypeId: [formValue.materialTypeId], vehicleTypeId: [formValue.vehicleTypeId],
         geoType: [formValue.geoType], fromGeoName: [formValue.fromGeoName],
-        fromDeliveryZone: [formValue.fromDeliveryZone], toDeliveryZone: [formValue.toDeliveryZone],
+        // fromDeliveryZone: [formValue.fromDeliveryZone], toDeliveryZone: [formValue.toDeliveryZone],
         toGeoName: [formValue.toGeoName], km: [formValue.km], transitTime: [formValue.transitTime],
         transitUom: [formValue.transitUom], startDate: [formValue.startDate], endDate: [formValue.endDate],
         freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
@@ -1519,8 +1599,8 @@ export class ContractFormComponent implements OnInit {
       startDate: this.convertToDate(rc.startDate),
       endDate: this.convertToDate(rc.endDate),
     }, { emitEvent: false });
-    this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
-    this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
+    // this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
+    // this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
     this.geoTypeT = rc.geoType; this.fromGeoName = rc.fromGeoName; this.toGeoName = rc.toGeoName;
 
     // Ensure current values are visible immediately, then hit API with name-filter to populate options fast.
@@ -1604,7 +1684,8 @@ export class ContractFormComponent implements OnInit {
       const formValue = this.ntRateChartInputForm.value;
       this.ntRateCharts.push(this.fb.group({
         materialTypeId: [formValue.materialTypeId], geoType: [formValue.geoType],
-        GeoName: [formValue.GeoName], deliveryZone: [formValue.deliveryZone],
+        GeoName: [formValue.GeoName],
+        // deliveryZone: [formValue.deliveryZone],
         startDate: [formValue.startDate], endDate: [formValue.endDate],
         freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
         rateBasisUom: [formValue.rateBasisUom],
@@ -1634,7 +1715,7 @@ export class ContractFormComponent implements OnInit {
         this.ntRateChartInputForm.patchValue({ subServiceId: rc.subServiceId }); this.cdr.markForCheck();
       });
     }
-    this.deliveryZoneOptions = rc.deliveryZone ? [{ label: rc.deliveryZone, value: rc.deliveryZone }] : [];
+    // this.deliveryZoneOptions = rc.deliveryZone ? [{ label: rc.deliveryZone, value: rc.deliveryZone }] : [];
     this.geoType = rc.geoType; this.geoName = rc.GeoName;
 
     this.geoNameOptions = this.ensureStringOption(this.geoNameOptions, rc.GeoName);
@@ -1739,19 +1820,33 @@ export class ContractFormComponent implements OnInit {
   addExceptionTime() {
     if (this.exceptionInputForm.valid) {
       const formValue = this.exceptionInputForm.value;
+      // Check if zoneTypeId already exists
+      const isDuplicate = this.exception.controls.some(
+        c => c.value.zoneTypeId === formValue.zoneTypeId
+      );
+      if (isDuplicate) {
+        this.utilityService.showWarn(`Zone Type is already exists. Each Zone Type must be unique.`);
+        return;
+      }
       this.exception.push(this.fb.group({
         zoneTypeId: [formValue.zoneTypeId], geoType: [formValue.geoType],
         areaName: [formValue.areaName], additionDays: [formValue.additionDays],
-        chargeRate: [formValue.chargeRate], chargeType: [formValue.chargeType], chargeBasis: [formValue.chargeBasis]
+        chargeRate: [formValue.chargeRate], chargeType: [formValue.chargeType],
+        chargeBasis: [formValue.chargeBasis]
       }));
-      this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = [];
+      this.exceptionInputForm.reset();
+      this.exceptionGeoNameOptions = [];
+      this.areaNameOptions = [];
     }
   }
   editExceptionTime(index: number) {
     this.tabularVisibility['exception'] = true;
     const et = this.exception.at(index).value;
     this.exceptionInputForm.patchValue(et);
-    this.areaNameOptions = et.areaName ? [{ label: et.areaName, value: et.areaName }] : [];
+    this.areaNameOptions = this.mergeDropdownOptions(
+      this.areaNameOptions,
+      this.normalizeExceptionAreaNameIds(et.areaName).map(id => ({ label: this.getExceptionAreaNameLabel([id]), value: id, id }))
+    );
     this.geoTypeE = et.geoType;
     this.zoneType = this.zoneTypeOptions.find(opt => opt.value === et.zoneTypeId)?.label;
     const payload = this.buildExceptionAreaNamePayload(et.zoneTypeId, et.geoType);
@@ -1780,6 +1875,9 @@ export class ContractFormComponent implements OnInit {
     this.uploadedFiles = []; this.displayDocumentArray = [];
     this.rateChartEditIndex = null; this.liabilityEditIndex = null;
     this.dieselEditIndex = null; this.exceptionTimeEditIndex = null;
+    this.exceptionAreaNameLabelOptions = [];
+    this.termsAndConditionList = [];
+    this.customTermInput = '';
   }
   onCancel(): void { this.router.navigate(['/master/party/customer-contract']); }
 
@@ -1805,9 +1903,13 @@ export class ContractFormComponent implements OnInit {
   toggleTabularVisibility(fieldName: string): void { this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName]; }
   getZoneTypeLabel(id: string): string { return this.getLabel(this.zoneTypeOptions, id); }
   getExceptionGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
-  getExceptionAreaNameLabel(val: string): string {
-    const item = this.exceptionGeoNameOptions.find(opt => opt.value === val);
-    return item ? item.label : (val || '');
+  getExceptionAreaNameLabel(ids: any): string {
+    const values = Array.isArray(ids) ? ids : (ids ? [ids] : []);
+    if (values.length === 0) return '—';
+    return values.map(id => {
+      const found = this.exceptionAreaNameLabelOptions.find(opt => opt.value === id) || this.areaNameOptions.find(opt => opt.value === id);
+      return found ? found.label : id;
+    }).join(', ');
   }
   getFuelCityLabel(ids: any[]): string {
     if (!ids || !Array.isArray(ids) || ids.length === 0) return '—';
@@ -2598,9 +2700,9 @@ export class ContractFormComponent implements OnInit {
         // Strings used as-is (table dropdowns bind by label/value=string)
         geoType: [r.mapped.geoType ?? null],  // e.g. "City"
         fromGeoName: [r.mapped.fromGeoName ?? null],  // label string, not ID
-        fromDeliveryZone: [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
+        // fromDeliveryZone: [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
         toGeoName: [r.mapped.toGeoName ?? null],  // label string, not ID
-        toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
+        // toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
         transitUom: [r.mapped.transitUom ?? null],  // label string e.g. "Month (mo)"
         rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string e.g. "Milligram (mg)"
         rateBasisUom: [r.mapped.rateBasisUom ?? null],
@@ -2720,7 +2822,7 @@ export class ContractFormComponent implements OnInit {
         // Strings used as-is (table dropdowns bind by label/value=string)
         geoType: [r.mapped.geoType ?? null],  // e.g. "City"
         GeoName: [r.mapped.GeoName ?? null],  // string, not ID
-        deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
+        // deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
         rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string
         rateBasisUom: [r.mapped.rateBasisUom ?? null],
         baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
@@ -2768,9 +2870,9 @@ export class ContractFormComponent implements OnInit {
     if (!m.vehicleType?.trim()) errs.push('Vehicle Type is required');
     if (!m.geoType?.trim()) errs.push('Geo Type is required');
     if (!m.fromGeoName?.trim()) errs.push('From Geo Name is required');
-    if (!m.fromDeliveryZone?.trim()) errs.push('From Delivery Zone is required');
+    // if (!m.fromDeliveryZone?.trim()) errs.push('From Delivery Zone is required');
     if (!m.toGeoName?.trim()) errs.push('To Geo Name is required');
-    if (!m.toDeliveryZone?.trim()) errs.push('To Delivery Zone is required');
+    // if (!m.toDeliveryZone?.trim()) errs.push('To Delivery Zone is required');
     if (!m.transitUom?.trim()) errs.push('Transit UOM is required');
     if (!m.chargeType?.trim()) errs.push('Charge Type is required');
     if (!m.rateBasisCode?.trim()) errs.push('Rate Basis is required');
@@ -2967,6 +3069,122 @@ export class ContractFormComponent implements OnInit {
       return id.map(v => options.find(o => o.value === v)?.label || v).join(', ') || '-';
     }
     return options.find(o => o.value === id)?.label || id?.toString() || '-';
+  }
+
+  // uom dropdown typehead
+  onMinimumChargeUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: 'Weight' } } }
+    ).subscribe((res: any) => {
+      this.minimumChargeUomOptions = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onTransitUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: 'Time' } } }
+    ).subscribe((res: any) => {
+      this.transitUom = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onRateBasisUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: { in: ['Distance', 'Weight', 'Volume', 'Inventory'] } } } }
+    ).subscribe((res: any) => {
+      this.rateBasisUomOptions = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  loadTermsAndConditions(): void {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'Terms&Condition' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.termsAndConditionOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.codeValue
+      }));
+    });
+  }
+
+  // QuickCode se row add karo
+  addTermFromQuickCode(value: string): void {
+    if (!value?.trim()) return;
+    if (this.termsAndConditionList.includes(value.trim())) {
+      this.utilityService.showWarn('This term already exists.');
+      return;
+    }
+    this.termsAndConditionList = [...this.termsAndConditionList, value.trim()];
+    this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
+  }
+
+  // User custom input se add karo
+  addCustomTerm(): void {
+    const val = this.customTermInput?.trim();
+    if (!val) {
+      this.utilityService.showWarn('Please enter a term.');
+      return;
+    }
+    if (this.termsAndConditionList.includes(val)) {
+      this.utilityService.showWarn('This term already exists.');
+      return;
+    }
+    this.termsAndConditionList = [...this.termsAndConditionList, val];
+    this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
+    this.customTermInput = '';
+  }
+
+  // Delete karo
+  deleteTerm(index: number): void {
+    this.termsAndConditionList = this.termsAndConditionList.filter((_, i) => i !== index);
+    this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
   }
 }
 
