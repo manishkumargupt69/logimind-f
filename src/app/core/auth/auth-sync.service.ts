@@ -4,6 +4,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID } from '@angular/core';
 import { CoreAuthService } from './auth.service';
 import { AuthSyncEvent, AuthTokens, LoginInfo } from './auth.models';
+import { filter, take } from 'rxjs/operators';
+import { NavigationEnd } from '@angular/router';
 
 const CHANNEL_NAME = 'tms.auth.sync.v1';
 const STORAGE_EVENT_KEY = 'tms.auth.sync.event';
@@ -67,8 +69,13 @@ export class AuthSyncService {
     this.setupIdleSync(this.configuredIdleTimeoutMs);
     this.setupPollingFallback(options?.pollIntervalMs ?? 500);
 
-    // If this tab boots already-authenticated (refresh), go to home if we are on login.
-    queueMicrotask(() => this.ensureRouteForCurrentAuthState());
+    // Wait for the first real navigation; during bootstrap `router.url` can be `/` briefly even on deep links.
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        take(1)
+      )
+      .subscribe(() => this.ensureRouteForCurrentAuthState());
   }
 
   broadcastLogin(loginInfo: LoginInfo): void {
@@ -357,12 +364,19 @@ export class AuthSyncService {
   }
 
   private ensureRouteForCurrentAuthState(): void {
-    const url = this.router.url;
-    if (this.auth.isAuthenticated() && (url === '/' || url.startsWith('/auth'))) {
+    const url = this.router.url || '/';
+
+    // Authenticated: do NOT force navigation on refresh (preserve deep-links).
+    // Only normalize the root path to the default landing page.
+    if (this.auth.isAuthenticated() && url === '/') {
       void this.router.navigateByUrl('/dashboards');
+      return;
     }
+
+    // Unauthenticated: ensure user lands on login (guards may also do this).
     if (!this.auth.isAuthenticated() && !url.startsWith('/auth')) {
-      void this.router.navigateByUrl('/auth/login');
+      const returnUrl = url;
+      void this.router.navigate(['/auth/login'], { queryParams: { returnUrl } });
     }
   }
 
