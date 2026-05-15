@@ -34,7 +34,7 @@ import { GlobalService } from '@/pages/master/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 
@@ -334,7 +334,7 @@ export class ContractFormComponent implements OnInit {
       transitUom: [null, Validators.required],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
-      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
       includingChargeType: [[], Validators.required]
@@ -354,10 +354,10 @@ export class ContractFormComponent implements OnInit {
       chargeTypeId: [null],
       serviceId: [null, Validators.required],
       subServiceId: [null, Validators.required],
-      baseValue: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
-      includingChargeType: [[], Validators.required]
+      includingChargeType: [[]]
     }, {
       // validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
     });
@@ -1132,15 +1132,27 @@ export class ContractFormComponent implements OnInit {
     this.quickCodeService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
-  loadMinimumChargeUom() {
+  loadMinimumChargeUom(): void {
     this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
-      .subscribe((res: any) => {
-        this.minimumChargeUomOptions = (res?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
+      .subscribe({
+        next: (res: any) => {
+          this.minimumChargeUomOptions = [
+            ...new Map<string, DropdownOption>(
+              (res?.data?.data || [])
+                .flatMap((i: any) =>
+                  (i.optionDetails || []).map(
+                    (o: any): DropdownOption => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })
+                  )
+                ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+            ).values()
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        },
+        error: () => {
+          this.minimumChargeUomOptions = [];
+        }
       });
   }
   loadCustomers() {
@@ -1151,15 +1163,28 @@ export class ContractFormComponent implements OnInit {
     this.geoService.getCity({ sortBy: 'name', sortOrder: 'asc' })
       .subscribe((res: any) => { this.dieselCityOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
-  loadTransitUom() {
+  loadTransitUom(): void {
     this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, sortBy: 'options', sortOrder: 'asc' })
-      .subscribe((res: any) => {
-        this.transitUom = (res?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
+      .subscribe({
+        next: (res: any) => {
+          this.transitUom = [
+            ...new Map<string, DropdownOption>(
+              (res?.data?.data || [])
+                .flatMap((i: any) =>
+                  (i.optionDetails || []).map(
+                    (o: any): DropdownOption => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })
+                  )
+                )
+                .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+            ).values()
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        },
+        error: () => {
+          this.transitUom = [];
+        }
       });
   }
   loadVendors() {
@@ -1364,27 +1389,31 @@ export class ContractFormComponent implements OnInit {
     });
   }
 
-  loadRateBasisUom() {
+  loadRateBasisUom(): void {
     const payload = {
       filters: {
         type: {
           codeValue: {
-            in: ['Distance', 'Weight', 'Volume']
+            in: ['Distance', 'Weight', 'Volume', 'Inventory']
           }
         }
-      },
-      sortBy: 'options',
-      sortOrder: 'asc'
+      }
     };
-
     this.globalService.getUom(payload).subscribe({
       next: (res: any) => {
-        this.rateBasisUomOptions = (res?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
+        this.rateBasisUomOptions = [
+          ...new Map<string, DropdownOption>(
+            (res?.data?.data || [])
+              .flatMap((item: any) =>
+                (item.optionDetails || []).map(
+                  (option: any): DropdownOption => ({
+                    label: option.aliasName || option.value,
+                    value: option.value
+                  })
+                )
+              ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+          ).values()
+        ].sort((a, b) => a.label.localeCompare(b.label));
       },
       error: () => {
         this.rateBasisUomOptions = [];
@@ -2969,6 +2998,76 @@ export class ContractFormComponent implements OnInit {
       return id.map(v => options.find(o => o.value === v)?.label || v).join(', ') || '-';
     }
     return options.find(o => o.value === id)?.label || id?.toString() || '-';
+  }
+
+  // uom dropdown typehead
+  onMinimumChargeUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: 'Weight' } } }
+    ).subscribe((res: any) => {
+      this.minimumChargeUomOptions = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onTransitUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: 'Time' } } }
+    ).subscribe((res: any) => {
+      this.transitUom = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onRateBasisUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: { in: ['Distance', 'Weight', 'Volume', 'Inventory'] } } } }
+    ).subscribe((res: any) => {
+      this.rateBasisUomOptions = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
   }
 }
 

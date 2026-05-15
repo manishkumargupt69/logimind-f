@@ -123,7 +123,7 @@
                 }}</label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                 formControlName="minimumChargeUom" [options]="minimumChargeUomOptions" optionLabel="label"
-                optionValue="value"
+                optionValue="value" [filter]=true (onFilter)="onMinimumChargeUomTypeahead($event)"
                 placeholder="{{ 'placeholder.selectMinimumChargeUom' | uiLabel: 'Select Minimum Charge UOM' }}"></p-dropdown>
         </div>
         <div class="col-span-3 form-field">
@@ -265,7 +265,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.transitUom' | uiLabel: 'Transit UOM' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    [filter]="true" [showClear]="!isReadOnly" formControlName="transitUom"
+                                    [filter]="true" (onFilter)="onRateBasisUomTypeahead($event)" [showClear]="!isReadOnly" formControlName="transitUom"
                                     [options]="transitUom" optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectTransitUom' | uiLabel: 'Select Transit UOM' }}"
                                     class="form-dropdown"></p-dropdown>
@@ -319,7 +319,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.rateBasisUom' | uiLabel: 'Rate Basis UOM' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    [filter]="true" [showClear]="!isReadOnly" formControlName="rateBasisUom"
+                                    [filter]="true" (onFilter)="onRateBasisUomTypeahead($event)" [showClear]="!isReadOnly" formControlName="rateBasisUom"
                                     [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectRateBasisUom' | uiLabel: 'Select Rate Basis UOM' }}"
                                     class="form-dropdown"></p-dropdown>
@@ -570,7 +570,7 @@
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.rateBasisUom' | uiLabel : 'Rate Basis UOM' }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                                    [filter]="true" [showClear]="!isReadOnly" formControlName="rateBasisUom"
+                                    [filter]="true" (onFilter)="onRateBasisUomTypeahead($event)" [showClear]="!isReadOnly" formControlName="rateBasisUom"
                                     [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
                                     placeholder="{{ 'placeholder.selectRateBasisUom' | uiLabel : 'Select Rate Basis UOM' }}"
                                     class="form-dropdown"></p-dropdown>
@@ -691,9 +691,9 @@
     <div class="tabular-field-container mt-8">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('liabilities')">
-            <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+            <div class="flex items-center m-0 ps-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>{{ 'group.slaTermsConditions' | uiLabel: 'SLA Terms & Conditions' }}</span>
+                <span>{{ 'group.slaTermsConditions' | uiLabel: 'Service Label Agreement' }}</span>
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
