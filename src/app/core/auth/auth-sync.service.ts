@@ -8,9 +8,7 @@ import { filter, take } from 'rxjs/operators';
 import { NavigationEnd } from '@angular/router';
 
 const CHANNEL_NAME = 'tms.auth.sync.v1';
-const STORAGE_EVENT_KEY = 'tms.auth.sync.event';
 const IDLE_HEARTBEAT_KEY = 'tms.auth.idle.heartbeat';
-const LOGIN_INFO_KEY = 'loginInfo';
 const DEFAULT_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
 function nowEpochMs(): number {
@@ -38,10 +36,7 @@ export class AuthSyncService {
   private configuredIdleTimeoutMs = DEFAULT_IDLE_TIMEOUT_MS;
   private started = false;
   private warned = new Set<string>();
-  private pollTimer: ReturnType<typeof setInterval> | null = null;
-  private lastPolledRawEvent: string | null = null;
 
-  private onStorage: ((ev: StorageEvent) => void) | null = null;
   private onChannelMessage: ((ev: MessageEvent<unknown>) => void) | null = null;
   private readonly idleListeners: Array<{
     target: Window | Document;
@@ -50,7 +45,7 @@ export class AuthSyncService {
     options?: AddEventListenerOptions | boolean;
   }> = [];
 
-  init(options?: { idleTimeoutMs?: number; pollIntervalMs?: number }): void {
+  init(options?: { idleTimeoutMs?: number }): void {
     if (this.started) return;
     this.started = true;
     if (!isPlatformBrowser(this.platformId)) return;
@@ -64,10 +59,14 @@ export class AuthSyncService {
 
     this.auth.hydrateFromStorage();
     this.setupBroadcastChannel();
-    this.setupStorageFallback();
+    if (!this.channel) {
+      this.warnOnce(
+        'no-broadcastchannel',
+        'Auth sync: BroadcastChannel is unavailable/blocked in this browser/context, so multi-tab auth sync is disabled.'
+      );
+    }
     this.configuredIdleTimeoutMs = options?.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
     this.setupIdleSync(this.configuredIdleTimeoutMs);
-    this.setupPollingFallback(options?.pollIntervalMs ?? 500);
 
     // Wait for the first real navigation; during bootstrap `router.url` can be `/` briefly even on deep links.
     this.router.events
@@ -139,90 +138,11 @@ export class AuthSyncService {
       this.onChannelMessage = null;
       this.warnOnce(
         'broadcastchannel-failed',
-        `Auth sync: BroadcastChannel init failed; falling back to storage events only. (${String(
+        `Auth sync: BroadcastChannel init failed; multi-tab auth sync is disabled. (${String(
           (err as Error | undefined)?.message ?? err
         )})`
       );
     }
-  }
-
-  private setupStorageFallback(): void {
-    try {
-      // Some environments disable storage access (privacy modes / embedded contexts).
-      localStorage.getItem(STORAGE_EVENT_KEY);
-    } catch (err) {
-      this.warnOnce(
-        'storage-disabled',
-        `Auth sync: localStorage unavailable; cross-tab sync cannot work in this browser context. (${String(
-          (err as Error | undefined)?.message ?? err
-        )})`
-      );
-      return;
-    }
-
-    this.onStorage = (ev: StorageEvent) => {
-      if (ev.key === STORAGE_EVENT_KEY && ev.newValue) {
-        try {
-          const data = JSON.parse(ev.newValue) as AuthSyncEvent;
-          this.handleIncoming(data);
-        } catch {
-          // ignore malformed
-        }
-      }
-      if (ev.key === IDLE_HEARTBEAT_KEY && ev.newValue) {
-        this.resetIdleTimerFromHeartbeat();
-      }
-
-      // If a tab updates loginInfo without emitting our custom event, still sync.
-      if (ev.key === LOGIN_INFO_KEY) {
-        if (ev.newValue) {
-          try {
-            const loginInfo = JSON.parse(ev.newValue) as LoginInfo;
-            if (loginInfo?.token) {
-              this.auth.applyLoginInfo(loginInfo);
-              void this.router.navigateByUrl('/dashboards');
-            }
-          } catch {
-            // ignore
-          }
-        } else {
-          this.auth.clearSession();
-          void this.router.navigateByUrl('/auth/login');
-        }
-      }
-    };
-    window.addEventListener('storage', this.onStorage);
-  }
-
-  /**
-   * Extra fallback for environments where `storage` events are unreliable (some WebViews / privacy setups).
-   * Works on both HTTP and HTTPS, but still requires same-origin and working localStorage.
-   */
-  private setupPollingFallback(pollIntervalMs: number): void {
-    if (this.pollTimer) return;
-    if (pollIntervalMs <= 0) return;
-    try {
-      localStorage.getItem(STORAGE_EVENT_KEY);
-    } catch {
-      return;
-    }
-
-    this.pollTimer = setInterval(() => {
-      let raw: string | null = null;
-      try {
-        raw = localStorage.getItem(STORAGE_EVENT_KEY);
-      } catch {
-        return;
-      }
-      if (!raw || raw === this.lastPolledRawEvent) return;
-      this.lastPolledRawEvent = raw;
-      try {
-        const evt = JSON.parse(raw) as AuthSyncEvent;
-        this.handleIncoming(evt);
-      } catch {
-        // ignore
-      }
-    }, pollIntervalMs);
   }
 
   private warnOnce(key: string, message: string): void {
@@ -239,17 +159,6 @@ export class AuthSyncService {
 
     try {
       this.channel?.postMessage(event);
-    } catch {
-      // ignore
-    }
-
-    // storage-event fallback (works even without BroadcastChannel)
-    try {
-      localStorage.setItem(STORAGE_EVENT_KEY, JSON.stringify(event));
-      // also touch a separate key for idle heartbeat listeners
-      if (event.type === 'auth/idle/ping') {
-        localStorage.setItem(IDLE_HEARTBEAT_KEY, String(event.atEpochMs));
-      }
     } catch {
       // ignore
     }
@@ -382,10 +291,6 @@ export class AuthSyncService {
 
   ngOnDestroy(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    if (this.onStorage) {
-      window.removeEventListener('storage', this.onStorage);
-      this.onStorage = null;
-    }
     for (const { target, type, listener, options } of this.idleListeners) {
       target.removeEventListener(type, listener, options);
     }
@@ -402,11 +307,6 @@ export class AuthSyncService {
         // ignore
       }
       this.channel = null;
-    }
-
-    if (this.pollTimer) {
-      clearInterval(this.pollTimer);
-      this.pollTimer = null;
     }
   }
 }
