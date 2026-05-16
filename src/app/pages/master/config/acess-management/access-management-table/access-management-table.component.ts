@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 interface TableEntry {
   id: string;
@@ -28,7 +29,7 @@ interface TableEntry {
   selector: 'app-access-management-table',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
   templateUrl: './access-management-table.component.html',
   styleUrls: ['./access-management-table.component.scss'],
   encapsulation: ViewEncapsulation.None
@@ -48,6 +49,7 @@ export class AccessManagementTableComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  show1Button = true;
   moduleName = '';
   componentName = '';
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
@@ -111,6 +113,7 @@ setToolbarPermissions() {
       this.showAdd = permissions.includes('write');
       this.showEdit = permissions.includes('write');
       this.showDelete = permissions.includes('delete');
+      this.show1Button = permissions.includes('write');
     }
 
 
@@ -164,8 +167,9 @@ getData(payload: any) {
     });
   }
 
-
-
+  openTableSettingForm() {
+    this.router.navigate(['/master/quick-code/table-setting-form']);
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();

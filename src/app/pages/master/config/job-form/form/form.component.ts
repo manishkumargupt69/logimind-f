@@ -76,8 +76,10 @@ export class FormComponent implements OnInit {
   ];
 
   jobLocationOptions = [
+    { label: 'Branch', value: 'Branch' },
     { label: 'Delivery', value: 'Delivery' },
-    { label: 'Serving', value: 'Serving' }
+    { label: 'Hub', value: 'Hub' },
+    { label: 'Pickup', value: 'Pickup' }
   ];
 
   get jobEquipment(): FormArray {
