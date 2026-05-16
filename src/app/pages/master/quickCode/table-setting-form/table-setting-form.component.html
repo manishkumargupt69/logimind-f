@@ -81,21 +81,35 @@
     </div>
 
     <!-- Actions -->
-    <div class="flex justify-end gap-2 mt-6">
-      <p-button
+    <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+      <div class="sticky-actions-left flex gap-2">
+      <button
+        pButton
         type="button"
-        label="Reset"
+        (click)="onCancel()"
+        [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+        icon="pi pi-times"
+        class="p-button-primary">
+      </button>
+      <button
+        pButton
+        type="button"
+        (click)="onReset()"
+        [label]="'buttons.reset' | uiLabel: 'Reset'"
         icon="pi pi-refresh"
-        styleClass="p-button-secondary"
-        (onClick)="onReset()">
-      </p-button>
-      <p-button
+        class="p-button-primary">
+      </button>
+      </div>
+      <div class="sticky-actions-right flex gap-2">
+      <button
+        pButton
         type="submit"
-        label="Save"
+        [label]="'buttons.save' | uiLabel: 'Save'"
         icon="pi pi-save"
-        [loading]="isSubmitting"
+        class="p-button-primary"
         [disabled]="form.invalid || !!jsonError || isSubmitting">
-      </p-button>
+      </button>
+      </div>
     </div>
 
   </form>

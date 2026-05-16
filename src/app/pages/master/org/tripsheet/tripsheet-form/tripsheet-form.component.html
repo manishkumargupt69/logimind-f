@@ -69,16 +69,16 @@
       <!-- Location Dropdown -->
       <div class="form-field col-span-3">
         <label for="branchId" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.branch' | uiLabel: 'Banch' }} <span class="text-red-500">*</span>
+          {{ 'label.location' | uiLabel: 'Location' }} <span class="text-red-500">*</span>
         </label>
         <p-dropdown id="branchId" formControlName="branchId" [options]="locationOptions" optionLabel="label"
           optionValue="value" filter="true" (onFilter)="onLocationDropdownTypeahead($event)"
-          [placeholder]="'placeholder.selectBranch' | uiLabel: 'Select branch'"
+          [placeholder]="'placeholder.selectLocation' | uiLabel: 'Select location'"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'" [disabled]="isReadOnly"></p-dropdown>
         <div *ngIf="editForm.get('branchId')?.invalid && editForm.get('branchId')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ 'errorMessages.branchRequired' | uiLabel: 'Branch is required.' }}
+          {{ 'errorMessages.locationRequired' | uiLabel: 'Location is required.' }}
         </div>
       </div>
       
