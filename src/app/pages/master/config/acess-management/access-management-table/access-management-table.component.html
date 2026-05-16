@@ -20,6 +20,12 @@
   [showEdit]="showEdit"
   [showDelete]="showDelete"
   [showView]="showView"
+  [button1Show]="show1Button"
+  [button1Enable]="true"
+  [button1Label]="'buttons.tableSetting' | uiLabel: 'Table Setting'"
+  [button1Icon]="'pi pi-table'"
+  [button1Tooltip]="'tooltips.tableSetting' | uiLabel: 'Table Setting'"
+  (button1Function)="openTableSettingForm()"
   [moduleName]="moduleName"
   [componentName]="componentName">
   </app-master-list>
