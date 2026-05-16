@@ -18,7 +18,7 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import {primeNgModules} from '@/importPrimeNg';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, SHIP_POINT_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
+import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-tripsheet-form',
@@ -35,7 +35,7 @@ export class TripsheetFormComponent {
   driverOptions: any[] = [];
   vehicleOptions: any[] = [];
   statusOptions: any[] = [];
-  shipPointOptions: any[] = [];
+  locationOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
@@ -43,7 +43,7 @@ export class TripsheetFormComponent {
     vehicle: VEHICLE_ENDPOINTS['GET_ALL'],
     driver: DRIVER_MASTER_ENDPOINTS['GET_ALL'],
     quickCode: QUICK_CODE_ENDPOINTS['GET_ALL'],
-    shipPoint: SHIP_POINT_ENDPOINTS['GET_ALL']
+    location: LOCATION_ENDPOINTS['GET_ALL']
   };
 
   constructor(
@@ -65,7 +65,7 @@ export class TripsheetFormComponent {
       driverId: [null, Validators.required],
       fromDate: [null, Validators.required],
       toDate: [null],
-      shipPointId: [null, Validators.required],
+      branchId: [null, Validators.required],
     });
     const state = window.history.state;
     if (state && state.row) {
@@ -76,7 +76,7 @@ export class TripsheetFormComponent {
           vehicle: { select: { id: true, vehicleNumber: true } },
           driver: { select: { id: true, nameCode: true } },
           status: { select: { id: true, codeValue: true } },
-          shipPoint: { select: { id: true, nameCode: true } }
+          branch: { select: { id: true, nameCode: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
@@ -86,7 +86,7 @@ export class TripsheetFormComponent {
           driverId: data.driver?.id || null,
           fromDate: data.fromDate ? new Date(data.fromDate) : null,
           toDate: data.toDate ? new Date(data.toDate) : null,
-          shipPointId: data.shipPoint?.id || null,
+          branchId: data.branch?.id || null,
         });
       });
     } else {
@@ -98,7 +98,7 @@ export class TripsheetFormComponent {
     }
     this.loadDriverOptions();
     this.loadVehicleOptions();
-    this.loadShipPointOptions();
+    this.loadLocationOptions();
   }
 
   onSubmit() {
@@ -120,7 +120,7 @@ export class TripsheetFormComponent {
         driverId: this.editForm.value.driverId,
         fromDate: this.editForm.value.fromDate,
         toDate: this.editForm.value.toDate,
-        shipPointId: this.editForm.value.shipPointId
+        branchId: this.editForm.value.branchId
       };
       if (id) {
         this.orgService.updateTripsheet(id, data).subscribe({
@@ -184,12 +184,12 @@ export class TripsheetFormComponent {
     });
   }
 
-  loadShipPointOptions() {
-    this.networkService.getShipPoint({
+  loadLocationOptions() {
+    this.networkService.getLocation({
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.shipPointOptions = (res?.data?.data || []).map((item: any) => ({
+      this.locationOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id
       }));
@@ -230,9 +230,9 @@ export class TripsheetFormComponent {
     });
   }
 
-  onShipPointDropdownTypeahead(event: any) {
+  onLocationDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.shipPoint}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.location}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
@@ -240,7 +240,7 @@ export class TripsheetFormComponent {
       { sortBy: 'nameCode', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.shipPointOptions = arr.map((s: any) => ({
+      this.locationOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.nameCode,
       }));
