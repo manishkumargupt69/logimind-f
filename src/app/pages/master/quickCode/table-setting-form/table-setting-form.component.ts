@@ -5,8 +5,10 @@ import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { InputTextModule } from 'primeng/inputtext';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-table-setting-form',
@@ -16,7 +18,8 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
     ReactiveFormsModule,
     ButtonModule,
     TextareaModule,
-    InputTextModule
+    InputTextModule,
+    UiLabelPipe
   ],
   templateUrl: './table-setting-form.component.html',
   styleUrl: './table-setting-form.component.scss'
@@ -25,6 +28,7 @@ export class TableSettingFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private utilityService = inject(UtilityService);
+  private router = inject(Router);
 
   form!: FormGroup;
   jsonError: string = '';
@@ -107,6 +111,10 @@ export class TableSettingFormComponent implements OnInit {
   onReset(): void {
     this.form.reset();
     this.jsonError = '';
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/master/config/master-configs']);
   }
 
   // Pretty print karo JSON — user ke liye readable format

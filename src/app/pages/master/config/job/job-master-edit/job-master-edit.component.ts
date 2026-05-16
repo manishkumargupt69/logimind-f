@@ -178,8 +178,10 @@ export class JobMasterEditComponent implements OnInit {
     ];
 
     jobLocationOptions = [
+        { label: 'Branch', value: 'Branch' },
         { label: 'Delivery', value: 'Delivery' },
-        { label: 'Serving', value: 'Serving' }
+        { label: 'Hub', value: 'Hub' },
+        { label: 'Pickup', value: 'Pickup' }
     ];
 
     // Centralized API endpoints as a class property
