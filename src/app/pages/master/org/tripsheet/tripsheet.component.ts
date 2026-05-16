@@ -117,7 +117,7 @@ export class TripsheetComponent {
         vehicle: { select: { vehicleNumber: true } },
         driver: { select: { nameCode: true } },
         status: { select: { codeValue: true } },
-        shipPoint: { select: { nameCode: true } }
+        branch: { select: { nameCode: true } }
       }
     };
   }
