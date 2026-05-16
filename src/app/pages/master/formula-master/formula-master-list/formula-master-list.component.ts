@@ -8,6 +8,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { FormulaMasterService } from '../formula-master.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-formula-master-list',
@@ -15,31 +16,32 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   providers: [ConfirmationService],
   imports: [CommonModule, MasterListComponent, ConfirmDialogModule],
   template: `
-  <app-master-list
-    [tableKey]="'FORMULA-MASTER'"
-    [rowData]="rowData"
-    [columnDefs]="columnDefs"
-    [defaultColDef]="defaultColDef"
-    [gridOptions]="gridOptions"
-    [totalItems]="totalItems"
-    [page]="lastPayload.page"
-    [limit]="lastPayload.limit"
-    (add)="addData()"
-    (edit)="editData($event)"
-    (delete)="confirmDelete($event)"
-    (view)="viewData($event)"
-    [showActionToolbar]="true"
-    [showGlobalSearch]="true"
-    [showExportButtons]="false"
-    [showPagination]="true"
-    (payloadChange)="onTablePayload($event)"
-    [showAdd]="showAdd"
-    [showEdit]="false && showEdit"
-    [showDelete]="showDelete"
-    [showView]="false && showView"
-    [moduleName]="moduleName"
-    [componentName]="componentName">
-  </app-master-list>
+<app-master-list
+  [tableKey]="'FORMULA-MASTER'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (delete)="confirmDelete($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName">
+</app-master-list>
   <p-confirmDialog></p-confirmDialog>
   `
 })
@@ -50,12 +52,13 @@ export class FormulaMasterListComponent implements OnDestroy {
   private readonly formulaService = inject(FormulaMasterService);
   private readonly utilityService = inject(UtilityService);
   private readonly commonFunctionService = inject(CommonFunctionService);
+  private readonly roleManagementService = inject(RoleManagementService);
 
   private readonly destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '', include:{documentType : { select: { codeValue:true }}} };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '', include: { documentType: { select: { codeValue: true } } } };
 
   showAdd = true;
   showEdit = true;
@@ -97,16 +100,10 @@ export class FormulaMasterListComponent implements OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
 
-      if (this.moduleName && this.componentName) {
-        const perms = this.commonFunctionService.setToolbarPermissions(this.moduleName, this.componentName);
-        this.showAdd = perms.showAdd;
-        this.showEdit = perms.showEdit;
-        this.showDelete = perms.showDelete;
-        this.showView = perms.showView;
-      }
     });
 
     this.getData(this.lastPayload);
+    this.setToolBarPermissions();
   }
 
   buildPayload(extra = {}) {
@@ -121,6 +118,18 @@ export class FormulaMasterListComponent implements OnDestroy {
     };
   }
 
+  setToolBarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
+
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.formulaService.list(finalPayload);
+  };
   getData(payload: any) {
     this.formulaService.list(this.buildPayload(payload)).subscribe({
       next: (res) => {
