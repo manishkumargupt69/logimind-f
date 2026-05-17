@@ -2187,7 +2187,7 @@ export class TripComponent implements OnInit, OnDestroy {
         vehicle: { select: { vehicleNumber: true } },
         driver: { select: { nameCode: true } },
         status: { select: { codeValue: true } },
-        branch: { select: { nameCode: true } },
+        shipPoint: { select: { nameCode: true } },
       },
     };
     if (searchTerm && searchTerm.length < 2) return;
