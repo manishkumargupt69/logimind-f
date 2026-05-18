@@ -1765,6 +1765,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consigneeCity = mockBookingData?.consignee?.name || mockBookingData?.consignee?.city?.name || '';
         this.bookingBranchCity = mockBookingData?.bookingBranch?.city?.name || '';
         this.isBookingSubmitted = mockBookingData?.submit ? true : false;
+        this.transportServiceNetwork=this.transportServiceNetwork||{};
+        this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
         if (vehicleTypeId) {
