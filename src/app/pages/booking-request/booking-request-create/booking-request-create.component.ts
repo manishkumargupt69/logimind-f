@@ -1781,6 +1781,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.isReadOnly = true;
         }
 
+        if(this.fromPage === 'CN' && mockBookingData?.gcId){
+          delete mockBookingData.Charge;
+          delete mockBookingData.articles;
+          delete mockBookingData.instructions;
+          delete mockBookingData.shipmentDetails;
+          delete mockBookingData.invoice;
+          delete mockBookingData.attachments;
+        }
+
         if (this.isViewMode) {
           this.isReadOnly = true;
         }
