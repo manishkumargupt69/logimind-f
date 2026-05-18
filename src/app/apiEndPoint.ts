@@ -44,7 +44,8 @@ export const UTILITIES_ENDPOINTS = {
     CLASSIFY_DOCUMENT: `ai/classify-document`,
     VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT: `ai/validate-number-plate-with-human-detect`,
     CHECK_DUPLICATE_IMAGE: `ai/check-duplicate-image`,
-    EXTRACT_GC_DETAILS: `ai/extract-gc-details`
+    EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
+    EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`
 };
 
 export const COUNTRY_ENDPOINTS = {
