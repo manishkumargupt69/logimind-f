@@ -2409,13 +2409,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     //get customer id from form to filter booking requests for that customer only
     const customerId = this.bookingForm.get('customerId')?.value;
 
+    //selected customer get
+    const selectedCustomer = this.customerOptions.find(opt => opt.value === customerId);
+
     if (!customerId) {
       this.bookingRequestOptions = [];
       this.bookingRequestLoading = false;
       return;
     }
 
-    const payload: any = {
+    let payload: any = {
       page: 1,
       limit: 25,
       sortBy: 'createdAt',
@@ -2426,6 +2429,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         gcId: { equals: null }
       },
     };
+
+    if(selectedCustomer?.data?.multiCNAllowed){
+      delete payload.filters.gcId; // Remove gcId filter to allow fetching bookings with or without GC for multi-CN allowed customers
+    }
 
     // Backend search by bookingNo (as requested)
     if (searchTerm) {
