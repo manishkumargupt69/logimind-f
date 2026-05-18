@@ -5,6 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
+import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 
 export interface ColumnSetting {
   field: string;
@@ -25,13 +26,38 @@ export interface ColumnSetting {
 @Component({
   selector: 'app-column-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, InputTextModule, CheckboxModule, ButtonModule],
+  imports: [CommonModule, FormsModule, DialogModule, InputTextModule, CheckboxModule, ButtonModule, DragDropModule],
   template: `
-    <p-dialog [(visible)]="visible" [modal]="true" header="Customize Columns" [style]="{ width: '500px' }" (onHide)="onClose()">
-      <div *ngFor="let col of columnSettings" class="field" style="margin-bottom: 10px;">
-<p-checkbox [(ngModel)]="col.visible" binary="true" [style]="{ 'margin-right': '10px' }"></p-checkbox>
-        <span style="width: 100px; display: inline-block;">{{ col.field }}</span>
-        <input pInputText [(ngModel)]="col.headerName" placeholder="Column label" />
+   <p-dialog
+    [(visible)]="visible"
+    [modal]="true"
+    header="Customize Columns"
+    [style]="{ width: '480px', maxWidth: '92vw' }"
+    [contentStyle]="{ padding: '0.75rem 1rem' }"
+    (onHide)="onClose()">
+    
+      <div
+        cdkDropList
+        [cdkDropListData]="columnSettings"
+        (cdkDropListDropped)="dropColumn($event)"
+        class="column-settings-list"
+      >
+        <div
+          *ngFor="let col of columnSettings; trackBy: trackByField"
+          cdkDrag
+          class="column-settings-row"
+        >
+          <button
+            pButton
+            type="button"
+            icon="pi pi-bars"
+            class="p-button-text p-button-sm column-settings-drag-handle"
+            cdkDragHandle
+          ></button>
+          <p-checkbox [(ngModel)]="col.visible" [binary]="true"></p-checkbox>
+          <span class="column-settings-field">{{ col.field }}</span>
+          <input pInputText [(ngModel)]="col.headerName" placeholder="Column label" class="column-settings-input" />
+        </div>
       </div>
 
       <ng-template pTemplate="footer">
@@ -39,7 +65,8 @@ export interface ColumnSetting {
         <button pButton label="Save" icon="pi pi-check" (click)="onSave()" [disabled]="!columnSettings.length"></button>
       </ng-template>
     </p-dialog>
-  `
+  `,
+  styleUrl: './ColumnSetting.component.scss'
 })
 export class ColumnSettingsComponent {
   @Input() visible = false;
@@ -49,11 +76,26 @@ export class ColumnSettingsComponent {
   @Output() save = new EventEmitter<ColumnSetting[]>();
   @Output() close = new EventEmitter<void>();
 
+  dropColumn(event: CdkDragDrop<ColumnSetting[]>) {
+    moveItemInArray(this.columnSettings, event.previousIndex, event.currentIndex);
+    this.columnSettings = this.columnSettings.map((setting, index) => ({
+      ...setting,
+      order: index
+    }));
+  }
+
   onSave() {
-    this.save.emit(this.columnSettings);
+    this.save.emit(this.columnSettings.map((setting, index) => ({
+      ...setting,
+      order: index
+    })));
   }
 
   onClose() {
     this.close.emit();
+  }
+
+  trackByField(index: number, setting: ColumnSetting) {
+    return setting.field || index;
   }
 }
