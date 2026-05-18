@@ -73,8 +73,7 @@ export class EventComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        prerequisite: { include: { event: { select: { nameCode: true} } } },
-        // prerequisite: true,
+        prerequisite: { include: { prerequisite: { select: { nameCode: true} } } },
         eventName: { select: { codeValue: true } },
         documentType: { select: { codeValue: true } },
         subEvents: {

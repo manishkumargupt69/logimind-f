@@ -98,9 +98,7 @@ export class TableSettingFormComponent implements OnInit {
       next: (res: any) => {
         this.isSubmitting = false;
         this.utilityService.showSuccess(res?.message || 'Table setting saved successfully.');
-        this.form.reset();
-        this.jsonError = '';
-      },
+        this.router.navigate(['/master/config/master-configs']);},
       error: (err: any) => {
         this.isSubmitting = false;
         this.utilityService.showError(err?.error?.message || 'Error saving table setting.');
