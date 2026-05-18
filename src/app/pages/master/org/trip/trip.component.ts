@@ -1082,62 +1082,25 @@ export class TripComponent implements OnInit, OnDestroy {
       filters: {
         status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received'] } }
       },
-      "include": {
-        "status": {
-          "select": {
-            "codeValue": true
-          }
-        },
-        "vehicleType": {
-          "select": {
-            "vehicleType": true,
-            "capacity": true
-          }
-        },
-        "vendor": {
-          "select": {
-            "id": true,
-            "name": true,
-            "code": true
-          }
-        },
-        "vehicle": {
-          "select": {
-            "nameCode": true
-          }
-        },
-        "driver": {
-          "select": {
-            "nameCode": true
-          }
-        },
-        "tripHandlers": {
-          "include": {
-            "bid": {
-              "include": {
-                "bidSuppliers": {
-                  "include": {
-                    vendor: true,
-                    "bidSupplierResponses": true
-                  }
-                }
-              }
+      include: {
+        hubLoadings: true,
+        hubReceivings: true,
+        hubScanSessions: true,
+        tripEvents: { select: { eventName: true, eventDate: true } },
+        vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
+        status: { select: { codeValue: true } },
+        vehicleType: { select: { vehicleType: true, capacity: true } },
+        vendor: { select: { id: true, name: true, code: true } },
+        vehicle: { select: { nameCode: true } },
+        driver: { select: { nameCode: true } },
+        tripHandlers: {
+          include: {
+            bid: {
+              include: { bidSuppliers: { include: { vendor: true, bidSupplierResponses: true } } }
             },
-            "details": {
-              "include": {
-                // "selectedBidSupplier": {
-                //   "select": {
-                //     "id": true,
-                //     "name": true,
-                //     "code": true
-                //   }
-                // },
-                "role": {
-                  "select": {
-                    "id": true,
-                    "roleName": true
-                  }
-                },
+            details: {
+              include: {
+                role: { select: { id: true, roleName: true } },
                 handlerInfo: {
                   select: {
                     employeeName: true,
@@ -1151,74 +1114,50 @@ export class TripComponent implements OnInit, OnDestroy {
             }
           }
         },
-        "tripEquipments": {
-          "include": {
-            "bid": {
-              "include": {
-                "bidSuppliers": {
-                  "include": {
-                    vendor: true,
-                    "bidSupplierResponses": true
-                  }
+        tripEquipments: {
+          include: {
+            bid: {
+              include: {
+                bidSuppliers: {
+                  include: { vendor: true, bidSupplierResponses: true }
                 }
               }
             },
-            "details": {
-              "include": {
-                "equipment": {
-                  "select": {
-                    "id": true,
-                    "itemId": true,
-                    "nameCode": true
-                  }
+            details: {
+              include: {
+                equipment: {
+                  select: { id: true, itemId: true, nameCode: true }
                 },
-                // "selectedBidSupplier": {
-                //   "select": {
-                //     "id": true,
-                //     "name": true,
-                //     "code": true
-                //   }
-                // },
-
-                "equipmentInfo": {
-                  "select": {
-                    "operatorName": true,
-                    "operatorContact": true,
-                    "equipmentSrNo": true,
+                equipmentInfo: {
+                  select: {
+                    operatorName: true,
+                    operatorContact: true,
+                    equipmentSrNo: true
                   }
                 }
               }
             }
           }
         },
-        "bid": {
-          "where": {
-            "tripHandler": null,
-            "tripEquipment": null
-          },
-          "include": {
-            "bidSuppliers": {
-              "include": {
-                vendor: true,
-                "bidSupplierResponses": true
-              }
+        bid: {
+          where: { tripHandler: null, tripEquipment: null },
+          include: {
+            bidSuppliers: {
+              include: { vendor: true, bidSupplierResponses: true }
             }
           }
         },
-        "tripSheet": {
-          "include": {
-            "vehicle": {
-              "select": {
-                "id": true,
-                "vehicleNumber": true,
-                "vehicleCode": true
+        tripSheet: {
+          include: {
+            vehicle: {
+              select: {
+                id: true,
+                vehicleNumber: true,
+                vehicleCode: true
               }
             },
-            "driver": {
-              "select": {
-                "id": true,
-                "nameCode": true
-              }
+            driver: {
+              select: { id: true, nameCode: true }
             }
           }
         }

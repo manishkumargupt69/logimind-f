@@ -449,11 +449,11 @@
               </div>
 
 
-              <div class="form-field" *ngIf="isFieldVisible('needPickup')">
-                <label for="needPickup">
+              <div class="form-field" *ngIf="isFieldVisible('dropByConsignor')">
+                <label for="dropByConsignor">
                   {{ 'label.dropByConsignor' | uiLabel: 'Drop By Consignor' }}
                 </label>
-                <p-checkbox id="needPickup" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="needPickup"
+                <p-checkbox id="dropByConsignor" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="dropByConsignor"
                   (onChange)="onCheckboxNeedPickupChange()" binary="true"></p-checkbox>
               </div>
 

@@ -36,7 +36,7 @@
   [resizable]="false"
   [style]="{width: '500px'}"
   [header]="'dialogs.tripEvent' | uiLabel: 'Trip Event'">
-  
+
   <form [formGroup]="tripEventForm">
     <div class="flex flex-col gap-4 p-4">
 
@@ -57,6 +57,15 @@
         <small class="text-red-500" *ngIf="tripEventForm.get('eventName')?.invalid && tripEventForm.get('eventName')?.touched">
           {{ 'errorMessages.eventNameRequired' | uiLabel: 'Event name is required' }}
         </small>
+      </div>
+
+      <!-- Event Date Field -->
+      <div class="form-field col-span-3">
+        <label for="gsrnDate" class="form-label"> {{ 'label.eventDate' | uiLabel: 'Event Date' }} <span
+            style="color: black">*</span></label>
+        <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" dateFormat="dd-M-yy"
+          placeholder="Select Event Date" class="w-full" [style]="{'width': '100%'}">
+        </p-datepicker>
       </div>
 
       <!-- Event Description Field -->
@@ -91,5 +100,5 @@
       </p-button>
     </div>
   </ng-template>
-  
+
 </p-dialog>
