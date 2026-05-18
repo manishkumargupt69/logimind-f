@@ -5508,11 +5508,12 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'branchTypeId',
+              name: 'branchTypes',
               label: 'label.type',
               colClass: 'col-span-3',
               config: {
-                type: 'select',
+                type: 'multi-select',
+                mappingIdKey: 'typeId',
                 editable: true,
                 validations: {
                   required: true
@@ -10529,12 +10530,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Vehicle type is required',
-                  pattern: 'Vehicle type contain only alphabets numbers or hyphen'
+                  required: 'Vehicle type is required'
                 }
               },
               transformType: 'capitalWithNumbers',
@@ -10601,10 +10600,6 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
-                errorMessages: {
-                  pattern: 'Description cannot contain numbers or special characters'
                 }
               },
               transformType: 'firstLetterUpper',

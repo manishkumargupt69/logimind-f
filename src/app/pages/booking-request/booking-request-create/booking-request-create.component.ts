@@ -1765,6 +1765,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consigneeCity = mockBookingData?.consignee?.name || mockBookingData?.consignee?.city?.name || '';
         this.bookingBranchCity = mockBookingData?.bookingBranch?.city?.name || '';
         this.isBookingSubmitted = mockBookingData?.submit ? true : false;
+        this.transportServiceNetwork=this.transportServiceNetwork||{};
+        this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
         if (vehicleTypeId) {
@@ -1777,6 +1779,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
         if (this.fromPage === 'CN' && mockBookingData?.gcStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
+        }
+
+        if(this.fromPage === 'CN' && mockBookingData?.gcId){
+          delete mockBookingData.Charge;
+          delete mockBookingData.articles;
+          delete mockBookingData.instructions;
+          delete mockBookingData.shipmentDetails;
+          delete mockBookingData.invoice;
+          delete mockBookingData.attachments;
         }
 
         if (this.isViewMode) {
@@ -2340,7 +2351,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         consigneeMobile: ['',], // Consignee Mobile
         customerContractId: ['', Validators.required], // Customer Contract (Display)
         edd: [null, Validators.required], // EDD (Display only-System Calculated)
-        needPickup: [false], // Is Pickup Request (boolean checkbox)
+        dropByConsignor: [false], // Is Pickup Request (boolean checkbox)
         pickupByConsignee: [false], // Pickup by Consignee (boolean checkbox)
         servingBranchId: ['', Validators.required],
         // pickupBranchId: [''],
@@ -2407,13 +2418,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     //get customer id from form to filter booking requests for that customer only
     const customerId = this.bookingForm.get('customerId')?.value;
 
+    //selected customer get
+    const selectedCustomer = this.customerOptions.find(opt => opt.value === customerId);
+
     if (!customerId) {
       this.bookingRequestOptions = [];
       this.bookingRequestLoading = false;
       return;
     }
 
-    const payload: any = {
+    let payload: any = {
       page: 1,
       limit: 25,
       sortBy: 'createdAt',
@@ -2424,6 +2438,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         gcId: { equals: null }
       },
     };
+
+    if(selectedCustomer?.data?.multiCNAllowed){
+      delete payload.filters.gcId; // Remove gcId filter to allow fetching bookings with or without GC for multi-CN allowed customers
+    }
 
     // Backend search by bookingNo (as requested)
     if (searchTerm) {
@@ -3497,7 +3515,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcType', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'needPickup', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
+      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcType', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -3617,6 +3635,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
     payload.bookingJobs = this.fromPage === 'BR' && this.bookingJobs.length ? this.bookingJobs : [];
+
+
+    if(this.fromPage === 'BR'){
+      payload.serviceNetworkId = this.transportServiceNetwork?.id;
+    }
+
     payload.BookingService = this.bookingServiceArray.value || [];
     if (!isDraft) {
       payload.submit = true;
@@ -4212,7 +4236,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Reverse: Reload serving branch options (origin) when consignor changes
       this.loadServingBranchOptions();
       this.addChargetable();
-      if (this.bookingForm.get('needPickup')?.value) {
+      if (this.bookingForm.get('dropByConsignor')?.value) {
         this.fetchJobLegs();
       } else {
         this.buildBookingJobs();
@@ -4272,7 +4296,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   const subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
 
-  const needPickup = this.bookingForm.get('needPickup')?.value;
+  const dropByConsignor = this.bookingForm.get('dropByConsignor')?.value;
   const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
 
   // ================= LINEHAUL =================
@@ -4322,7 +4346,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   // ================= PICKUP =================
-  if (!needPickup && this.consignorCity && !pickupAndDelivery && pickupJobMaster?.id) {
+  if (!dropByConsignor && this.consignorCity && !pickupAndDelivery && pickupJobMaster?.id) {
     Object.assign(pickupJob, {
       jobName: 'Pickup',
       legBehavior: 'Pickup',
@@ -4364,7 +4388,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
       let legMaster = [...(network || [])];
 
-      if (!needPickup && this.consignorCity && !pickupAndDelivery) {
+      if (!dropByConsignor && this.consignorCity && !pickupAndDelivery) {
         legMaster = [pickupJob, ...legMaster];
       }
 
@@ -4433,7 +4457,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           jobName: job.jobName?.nameCode || job.jobName || '',
           legBehavior: job.legBehavior || '',
           jobType: job.jobType || '',
-          jobLocation: job?.jobType && (job?.jobType === 'NON_TRANSPORT') && job.jobLocation === 'Serving' ? servingBranchName : (job.jobLocation === 'Delivery' ? deliveryBranchName : '') || '',
+          jobLocation:   job.jobName?.jobLocation|| job?.jobLocation || '',
           sequence: jobIdx + 1,
           mandatory: job.mandatory ?? false,
           bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
@@ -4444,9 +4468,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     let sequence = 1;
     rows.forEach(b => {
       b.sequence = sequence++;
-      b.status = 'Not due';
+      b.status = 'Not_Due';
       if (b.sequence === 1) {
-        b.status = 'Pending';
+        b.status = 'Due';
       }
     });
     this.bookingJobs = rows;
@@ -5178,6 +5202,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     id: true,
                     jobCode: true,
                     sequence: true,
+                    jobLocation: true,
                     nameCode: true
                   }
                 }
@@ -5327,6 +5352,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     id: true,
                     jobCode: true,
                     sequence: true,
+                    jobLocation: true,
                     nameCode: true
                   }
                 }
