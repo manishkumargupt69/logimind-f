@@ -30,6 +30,7 @@ export class ImageToTextComponent {
   imagePreview: string | null = null;
   isLoading: boolean = false;
   ocrResponse: any = null;
+  isPdfFile: boolean = false;
   extractTyreNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_TYRE_NUMBER;
   extractContainerNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTAINER_NUMBER;
   detectPersonWithLogoUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.DETECT_PERSON_WITH_LOGO;
@@ -38,6 +39,7 @@ export class ImageToTextComponent {
   validateNumberPlateWithHumanDetectUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT;
   checkDuplicateImageUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CHECK_DUPLICATE_IMAGE;
   extractGcDetailsUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_GC_DETAILS;
+  extractContractClausesUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTRACT_CLAUSES;
 
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Tyre Number', value: 'Tyre' },
@@ -47,7 +49,8 @@ export class ImageToTextComponent {
     { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' },
     { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' },
     { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' },
-    { label: 'Extract GC Details', value: 'ExtractGcDetails' }
+    { label: 'Extract GC Details', value: 'ExtractGcDetails' },
+    { label: 'Extract Contract Clauses', value: 'ExtractContractClauses' }
   ];
   selectedDocType: string = '';
   selectedDuplicateFolder: string = '';
@@ -74,6 +77,7 @@ export class ImageToTextComponent {
     this.selectedFile = null;
     this.imagePreview = null;
     this.ocrResponse = null;
+    this.isPdfFile = false;
   }
 
   get isDuplicateImageCheck(): boolean {
@@ -142,6 +146,9 @@ export class ImageToTextComponent {
     } else if (this.selectedDocType === 'ExtractGcDetails') {
       url = this.extractGcDetailsUrl;
       formData.append('file', this.selectedFile);
+    } else if (this.selectedDocType === 'ExtractContractClauses') {
+      url = this.extractContractClausesUrl;
+      formData.append('file', this.selectedFile);
     } else {
       this.isLoading = false;
       return this.utilityService.showWarn('Invalid processing type selected');
@@ -171,6 +178,7 @@ export class ImageToTextComponent {
     this.ocrResponse = null;
     this.selectedDocType = '';
     this.selectedDuplicateFolder = '';
+    this.isPdfFile = false;
   }
 
   objectKeys(obj: any): string[] {
@@ -235,27 +243,29 @@ export class ImageToTextComponent {
   }
 
   private handleFileUpload(file: File): void {
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      this.utilityService.showWarn('Please select an image file');
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf';
+
+    if (!isImage && !isPdf) {
+      this.utilityService.showWarn('Please select an image or PDF file');
       return;
     }
-
-    // Validate file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      this.utilityService.showWarn('Image size should not exceed 10MB.');
+      this.utilityService.showWarn('File size should not exceed 10MB.');
       return;
     }
-
     this.selectedFile = file;
-    this.ocrResponse = null; // Clear previous response
-
-    // Create image preview
-    const reader = new FileReader();
-    reader.onload = (e: any) => {
-      this.imagePreview = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    this.ocrResponse = null;
+    this.isPdfFile = isPdf;
+    if (isImage) {
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.imagePreview = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      this.imagePreview = null;
+    }
 
     this.utilityService.showSuccess(`${file.name} selected successfully`);
   }
