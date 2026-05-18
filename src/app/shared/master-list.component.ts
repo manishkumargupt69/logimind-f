@@ -562,27 +562,39 @@ export class MasterListComponent implements OnInit, OnChanges {
   ) { }
 
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
+    const orderedSettings = this.withNormalizedOrder(settings);
     const columnState = this.gridApi?.getColumnState?.() || [];
 
-    return columnState.map((state, index) => {
-      const match = settings.find(s => s.field === state.colId);
-      const colDef = this.columnDefs.find(c => c.field === state.colId);
+    return orderedSettings.map((setting, index) => {
+      const state = columnState.find(s => s.colId === setting.field);
+      const match = orderedSettings.find(s => s.field === setting.field);
+      const field = setting.field;
+      const colDef = this.columnDefs.find(c => c.field === field);
 
       return {
-        field: state.colId,
-        headerName: match?.headerName || state.colId,
-        hide: state.hide ?? false,
+        field,
+        headerName: match?.headerName || field,
+        hide: state?.hide ?? !setting.visible,
         filter: true,
         sortable: true,
         directValue: null,
         order: match?.order ?? index,
-        width: this.gridApi.getColumn(state.colId)?.getActualWidth() ?? null,
+        width: this.gridApi.getColumn(field)?.getActualWidth() ?? setting.width ?? null,
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
         isDate: match?.isDate ?? false,
         isHyperLink: match?.isHyperLink ?? false
       };
     });
+  }
+
+  private withNormalizedOrder(settings: ColumnSetting[]): ColumnSetting[] {
+    return [...settings]
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((setting, index) => ({
+        ...setting,
+        order: index
+      }));
   }
 
   private finishInit() {
@@ -820,12 +832,23 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.isColumnSettingsOpen = true;
     const columnState = this.gridApi.getColumnState();
 
-    this.columnSettings = this.columnDefs.map(col => {
-      const state = columnState.find(s => s.colId === col.field);
+    this.columnSettings = columnState.map((state, index) => {
+      const col = this.columnDefs.find(c => c.field === state.colId);
+      const previousSetting = this.columnSettings.find(s => s.field === state.colId);
       return {
-        field: col.field || '',
-        headerName: col.headerName || col.field || '',
-        visible: state ? !state.hide : true
+        field: state.colId || '',
+        headerName: col?.headerName || previousSetting?.headerName || state.colId || '',
+        visible: !state.hide,
+        order: index,
+        width: state.width ?? previousSetting?.width ?? null,
+        sortable: previousSetting?.sortable ?? true,
+        filter: previousSetting?.filter ?? true,
+        filterType: previousSetting?.filterType,
+        filterValues: previousSetting?.filterValues,
+        isNested: previousSetting?.isNested ?? (col as any)?.['isNested'] ?? false,
+        isHyperLink: previousSetting?.isHyperLink ?? (col as any)?.['isHyperLink'] ?? false,
+        nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
+        isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false
       };
     });
 
@@ -839,12 +862,22 @@ export class MasterListComponent implements OnInit, OnChanges {
   applyColumnSettings(updatedSettings: ColumnSetting[]) {
     this.showColumnSettings = false;
     this.isColumnSettingsOpen = false;
+    const normalizedSettings = this.withNormalizedOrder(updatedSettings);
 
-    updatedSettings.forEach(setting => {
+    normalizedSettings.forEach(setting => {
       this.gridApi.setColumnsVisible([setting.field], setting.visible);
     });
 
-    const widthUpdates = updatedSettings
+    this.gridApi.applyColumnState({
+      state: normalizedSettings.map(setting => ({
+        colId: setting.field,
+        hide: !setting.visible,
+        width: setting.width ?? undefined
+      })),
+      applyOrder: true
+    });
+
+    const widthUpdates = normalizedSettings
       .filter(s => s.visible && s.width != null)
       .map(s => ({ key: s.field, newWidth: s.width! }));
 
@@ -852,26 +885,35 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.gridApi.setColumnWidths(widthUpdates);
     }
 
-    const updatedDefs = this.columnDefs.map(col => {
-      const match = updatedSettings.find(s => s.field === col.field);
-      return {
-        ...col,
-        headerName: match?.headerName || col.headerName,
-        hide: match ? !match.visible : col.hide,
-        isNested: match?.isNested ?? (col as any)['isNested'],
-        isHyperLink: match?.isHyperLink ?? false,
-        nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
-      };
+    const updatedDefs = normalizedSettings
+      .reduce<ColDef[]>((defs, setting) => {
+        const col = this.columnDefs.find(c => c.field === setting.field);
+        if (!col) return defs;
+
+        defs.push({
+          ...col,
+          headerName: setting.headerName || col.headerName,
+          hide: !setting.visible,
+          isNested: setting.isNested ?? (col as any)['isNested'],
+          isHyperLink: setting.isHyperLink ?? false,
+          nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders']
+        } as ColDef);
+
+        return defs;
+      }, []);
+
+    const missingDefs = this.columnDefs.filter(col => {
+      return !normalizedSettings.some(setting => setting.field === col.field);
     });
 
-    this.columnDefs = [...updatedDefs];
-    this.columnSettings = updatedSettings;
+    this.columnDefs = [...updatedDefs, ...missingDefs];
+    this.columnSettings = normalizedSettings;
     this.cdr.detectChanges();
 
     this.gridApi.refreshHeader();
     this.gridApi.refreshCells({ force: true });
 
-    this.saveSettingsToRemote(updatedSettings);
+    this.saveSettingsToRemote(normalizedSettings);
   }
 
   private saveColumnSettingsRemote() {
