@@ -3617,6 +3617,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
     payload.bookingJobs = this.fromPage === 'BR' && this.bookingJobs.length ? this.bookingJobs : [];
+
+
+    if(this.fromPage === 'BR'){
+      payload.serviceNetworkId = this.transportServiceNetwork?.id;
+    }
+
     payload.BookingService = this.bookingServiceArray.value || [];
     if (!isDraft) {
       payload.submit = true;
