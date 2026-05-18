@@ -48,7 +48,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'servingBranchId', visible: true },
   { key: 'deliveryBranchId', visible: true },
   { key: 'BookingService', visible: true },
-  { key: 'needPickup', visible: true },
+  { key: 'dropByConsignor', visible: true },
   { key: 'pickupByConsignee', visible: true },
   { key: 'remarks', visible: true },
   { key: 'riskCoverAmount', visible: true },
