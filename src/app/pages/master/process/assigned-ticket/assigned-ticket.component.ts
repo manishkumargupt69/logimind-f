@@ -22,6 +22,7 @@ import { OrgService } from '../../org/org.service';
 import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
+import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -93,8 +94,8 @@ export class AssignedTicketComponent {
   statusForm: FormGroup;
   selectedTicket: any = null;
   endpoints = {
-    quickCode: 'quick/search-generalCode',
-    user: 'users/search-user'
+    quickCode: QUICK_CODE_ENDPOINTS.GET_ALL,
+    user: USER_ENDPOINTS.GET_ALL
   };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
