@@ -101,7 +101,7 @@ export class BranchComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         branchStatus: { select: { codeValue: true } },
-        branchType: { select: { codeValue: true } },
+        branchTypes: { include: { type: { select: { codeValue: true } } } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },

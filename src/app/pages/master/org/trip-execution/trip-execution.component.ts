@@ -15,6 +15,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { DatePickerModule } from 'primeng/datepicker';
 
 @Component({
   selector: 'app-trip-execution',
@@ -29,7 +30,8 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ButtonModule,
     ReactiveFormsModule,
     CommonModule,
-    UiLabelPipe
+    UiLabelPipe,
+    DatePickerModule
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -84,6 +86,7 @@ export class TripExecutionComponent implements OnInit {
   ) {
     this.tripEventForm = this.fb.group({
       eventName: ['', Validators.required],
+      eventDate: ['', Validators.required],
       remark: ['']
     });
   }
@@ -128,50 +131,53 @@ export class TripExecutionComponent implements OnInit {
       );
       return;
     }
-
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTrip = selected;
-    // this.tripEventForm.patchValue({
-    //   eventName: '',
-    //   remark: ''
-    // });
-    this.loadEventsByStatus(selected.status?.codeValue);
+    const tripEvents = selected.tripEvents || [];
+
+    if (tripEvents.length === 0) {
+      this.loadEvents(null);
+    } else {
+      const latestEvent = tripEvents.reduce((prev: any, curr: any) => {
+        return new Date(curr.eventDate) > new Date(prev.eventDate) ? curr : prev;
+      });
+      this.loadEvents(latestEvent.eventId);
+    }
+
     this.showTripEventDialog = true;
   }
 
-  loadEventsByStatus(statusCodeValue: string): void {
-    if (!statusCodeValue) {
-      this.filteredEventOptions = [];
-      return;
-    }
-
-    const payload = {
-      prerequisite: {
-        include: {
-          event: {
-            select: {
-              nameCode: true
-            }
-          },
-          prerequisite: {
-            include: {
-              eventName: true
-            }
-          }
-        }
-      },
-      filters: {
+  loadEvents(latestEventId: string | null): void {
+    const payload: any = {
+      include: {
         prerequisite: {
-          some: {
-            prerequisite: {
-              eventName: {
-                codeValue: statusCodeValue
-              }
+          include: {
+            event: {
+              select: { nameCode: true }
             }
           }
+        },
+        eventName: {
+          select: { codeValue: true }
         }
       }
     };
+
+    if (latestEventId) {
+      payload.filters = {
+        prerequisite: {
+          some: {
+            prerequisiteId: latestEventId
+          }
+        }
+      };
+    } else {
+      payload.filters = {
+        prerequisite: {
+          none: {}
+        }
+      };
+    }
 
     this.partyService.getEvent(payload).subscribe({
       next: (response) => {
@@ -199,8 +205,9 @@ export class TripExecutionComponent implements OnInit {
     const payload = {
       tripId: this.selectedTrip.id,
       eventId: this.tripEventForm.get('eventName')?.value,
+      eventDate: this.tripEventForm.get('eventDate')?.value,
       remark: this.tripEventForm.get('remark')?.value || '',
-     };
+    };
 
     this.orgService.addTripEvent(payload).subscribe({
       next: (res: any) => {
@@ -219,6 +226,7 @@ export class TripExecutionComponent implements OnInit {
     this.showTripEventDialog = false;
     this.tripEventForm.reset();
     this.selectedTrip = null;
+    this.filteredEventOptions = [];
   }
 
   buildPayload(extra = {}): any {
@@ -233,6 +241,7 @@ export class TripExecutionComponent implements OnInit {
       //   status:{codeValue:'Released'}
       // },
       "include": {
+        "tripEvents": true,
         "status": {
           "select": {
             "codeValue": true
