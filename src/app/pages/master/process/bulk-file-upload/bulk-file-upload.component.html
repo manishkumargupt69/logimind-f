@@ -1,0 +1,128 @@
+<div class="card w-full mt-1.5 p-6">
+  <h3 class="text-xl font-semibold mb-6 border-b pb-2">Bulk File Upload</h3>
+
+  <!-- 4 Dropdowns -->
+  <div class="grid grid-cols-12 gap-4 mb-6">
+
+    <!-- Module -->
+    <div class="form-field col-span-3">
+      <label class="form-label">
+        Module <span style="color: red">*</span>
+      </label>
+      <p-dropdown
+        [(ngModel)]="selectedModuleId"
+        [options]="moduleOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Module"
+        [showClear]="true"
+        [filter]="true"
+        (onFilter)="onModuleTypeahead($event)"
+        styleClass="w-full"
+        (ngModelChange)="onModuleChange()">
+      </p-dropdown>
+    </div>
+
+    <!-- Sub Module -->
+    <div class="form-field col-span-3">
+      <label class="form-label">
+        Sub Module <span style="color: red">*</span>
+      </label>
+      <p-dropdown
+        [(ngModel)]="selectedSubModuleId"
+        [options]="subModuleOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Sub Module"
+        [showClear]="true"
+        [filter]="true"
+        (onFilter)="onSubModuleTypeahead($event)"
+        styleClass="w-full"
+        [disabled]="!selectedModuleId"
+        (ngModelChange)="onSubModuleChange()">
+      </p-dropdown>
+    </div>
+
+    <!-- Component (Optional) -->
+    <div class="form-field col-span-3">
+      <label class="form-label">Component</label>
+      <p-dropdown
+        [(ngModel)]="selectedComponentId"
+        [options]="componentOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Component"
+        [showClear]="true"
+        [filter]="true"
+        (onFilter)="onComponentTypeahead($event)"
+        styleClass="w-full"
+        [disabled]="!selectedSubModuleId"
+        (ngModelChange)="onComponentChange()">
+      </p-dropdown>
+    </div>
+
+    <!-- Sub Component (Optional) -->
+    <div class="form-field col-span-3">
+      <label class="form-label">Sub Component</label>
+      <p-dropdown
+        [(ngModel)]="selectedSubComponentId"
+        [options]="subComponentOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Sub Component"
+        [showClear]="true"
+        [filter]="true"
+        (onFilter)="onSubComponentTypeahead($event)"
+        styleClass="w-full"
+        [disabled]="!selectedComponentId">
+      </p-dropdown>
+    </div>
+
+  </div>
+
+  <!-- File Upload + Buttons -->
+  <div class="flex items-end gap-4 flex-wrap">
+
+    <!-- File Upload -->
+    <div class="flex flex-col gap-1 min-w-80">
+      <label class="form-label">Upload Excel File</label>
+      <app-simple-document-upload
+        [config]="fileUploadConfig"
+        [existingFiles]="uploadedFiles"
+        [disabled]="!isMandatorySelected()"
+        (filesChange)="onFilesChange($event)"
+        (filePreview)="onFilePreview($event)"
+        (fileDownload)="onFileDownload($event)"
+        (fileDelete)="onFileDelete($event)">
+      </app-simple-document-upload>
+      <small *ngIf="selectedFile" class="text-green-600 mt-1">
+        <i class="pi pi-check mr-1"></i>{{ selectedFile.name }}
+      </small>
+    </div>
+
+    <!-- Sample Download Button -->
+    <button
+      pButton
+      type="button"
+      label="Sample Download"
+      icon="pi pi-download"
+      class="p-button-primary"
+      [disabled]="!isMandatorySelected() || isDownloading"
+      [loading]="isDownloading"
+      (click)="onSampleDownload()">
+    </button>
+
+    <!-- Upload Excel Button -->
+    <button
+      pButton
+      type="button"
+      label="Upload Excel"
+      icon="pi pi-upload"
+      class="p-button-primary"
+      [disabled]="!isMandatorySelected() || !selectedFile || isUploading"
+      [loading]="isUploading"
+      (click)="onUploadExcel()">
+    </button>
+
+  </div>
+</div>

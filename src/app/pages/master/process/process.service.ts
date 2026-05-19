@@ -36,7 +36,19 @@ export class ProcessService {
         );
     }
 
-    // SUb process api 
+   //  sampleDownload
+    sampleDownload(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['SAMPLE_FILE']}`, data
+        );
+    }
+    bulkExcelUpload(data: any): Observable<{ status: string; data: any }> {
+        return this.http.post<{ status: string; data: any }>(
+            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['UPLOAD_EXCEL']}`, data
+        );
+    }
+
+    // SUb process api sampleDownload
 
     getSubProcess(payload: any): Observable<any> {
         return this.http.post(`${environment.baseUrls.api}${SUB_PROCESS_ENDPOINTS['GET_ALL']}`, payload);
