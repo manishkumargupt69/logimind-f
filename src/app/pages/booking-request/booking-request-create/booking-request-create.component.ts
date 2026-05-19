@@ -1782,7 +1782,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.isReadOnly = true;
         }
 
-        if(this.fromPage === 'CN' && mockBookingData?.gcId){
+        if(this.fromPage === 'CN' && mockBookingData?.gcId && options?.buildJobLegs){
           this.gcId = mockBookingData.gcId;
           delete mockBookingData.Charge;
           delete mockBookingData.articles;
@@ -1790,13 +1790,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           delete mockBookingData.shipmentDetails;
           delete mockBookingData.invoice;
           delete mockBookingData.attachments;
+          delete mockBookingData.BookingService;
+          delete mockBookingData.transportSubService;
+          delete mockBookingData.bookingJobs;
+          delete mockBookingData.transportServiceTypeId;
         }
 
         if (this.isViewMode) {
           this.isReadOnly = true;
         }
         if (!this.bookingJobs.length || options?.buildJobLegs) {
-          this.fetchJobLegs();
+            this.fetchJobLegs();
         } else {
           this.fetchJobLegs(true);
         }
