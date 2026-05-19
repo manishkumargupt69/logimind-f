@@ -19,6 +19,7 @@ export interface ColumnSetting {
   width?: number | null;
   isNested?: boolean;
   isHyperLink?: boolean;
+  isHtml?: boolean;
   nestedHeaders?: { field: string; headerName: string }[];
   isDate?: boolean;
 }
