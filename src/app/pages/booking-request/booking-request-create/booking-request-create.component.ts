@@ -174,6 +174,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   consignorId: string | null = null;
   consigneeId: string | null = null;
   bookingBranchCity: string = '';
+  gcId: string | null = null;
   canViewData: any = {
     chargeRate: false,
     chargeValue: false
@@ -1663,7 +1664,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadBookingForEdit(options?: { id?: string; forceService?: 'booking' | 'cn'; statusInclude?: 'brStatus' | 'gcStatus' }): void {
+  private loadBookingForEdit(options?: { id?: string; forceService?: 'booking' | 'cn'; statusInclude?: 'brStatus' | 'gcStatus';buildJobLegs?: boolean }): void {
     const idToLoad = options?.id ?? this.bookingId;
     if (!idToLoad) return;
     let payload: any = {
@@ -1782,6 +1783,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         }
 
         if(this.fromPage === 'CN' && mockBookingData?.gcId){
+          this.gcId = mockBookingData.gcId;
           delete mockBookingData.Charge;
           delete mockBookingData.articles;
           delete mockBookingData.instructions;
@@ -1793,7 +1795,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (this.isViewMode) {
           this.isReadOnly = true;
         }
-        if (!this.bookingJobs.length) {
+        if (!this.bookingJobs.length || options?.buildJobLegs) {
           this.fetchJobLegs();
         } else {
           this.fetchJobLegs(true);
@@ -2475,6 +2477,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       id: bookingRequestId,
       forceService: 'booking',
       statusInclude: 'brStatus',
+      buildJobLegs: true
     });
   }
 
@@ -3634,10 +3637,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
-    payload.bookingJobs = this.fromPage === 'BR' && this.bookingJobs.length ? this.bookingJobs : [];
+    payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
 
+    if(this.fromPage === 'CN' && this.gcId && this.isCnAddPrefilledFromBooking){
+      payload.bookingJobs = payload.bookingJobs.filter((job: any) => job.jobType === 'TRANSPORT');
+      payload.bookingJobs.length && (payload.bookingJobs[0].status='Due');
+    }
 
-    if(this.fromPage === 'BR'){
+    if(this.fromPage === 'CN' && !this.gcId && this.isCnAddPrefilledFromBooking){
+      delete payload.BookingService;
+      delete payload.bookingJobs;
+    }
+    
+
+    if(this.transportServiceNetwork?.id){
       payload.serviceNetworkId = this.transportServiceNetwork?.id;
     }
 

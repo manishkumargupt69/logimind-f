@@ -24,6 +24,17 @@ import { DialogModule } from 'primeng/dialog';
 ModuleRegistry.registerModules([]);
 
 @Component({
+  selector: 'app-html-tooltip',
+  standalone: true,
+  imports: [CommonModule],
+  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg);color:var(--topbar-item-text-color);border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;"></div>`,
+})
+export class HtmlTooltipComponent {
+  value: string = '';
+  agInit(params: any): void { this.value = params.value ?? ''; }
+}
+
+@Component({
   selector: 'app-master-list',
   standalone: true,
   imports: [
@@ -194,6 +205,9 @@ ModuleRegistry.registerModules([]);
     class="ag-theme-quartz"
     ></ag-grid-angular>
     </p-dialog>
+    <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '800px', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
+      <div [innerHTML]="htmlDialogContent" style="padding: 0.5rem; overflow: auto;"></div>
+    </p-dialog>
   </div>
 
   <!-- Footer -->
@@ -332,6 +346,26 @@ ModuleRegistry.registerModules([]);
   /* ✅ Ensure nested dialog tooltips work too */
   ::ng-deep .p-dialog .ag-tooltip {
     max-width: 400px;
+  }
+
+  ::ng-deep .ag-tooltip-custom {
+    max-width: unset !important;
+    max-height: unset !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    pointer-events: auto !important;
+  }
+
+  ::ng-deep .ag-tooltip-custom div ol,
+  ::ng-deep .ag-tooltip-custom div ul {
+    padding-left: 1.2rem;
+    margin: 0.25rem 0;
+  }
+
+  ::ng-deep .ag-tooltip-custom div li {
+    margin-bottom: 0.25rem;
+    white-space: normal;
+    word-break: break-word;
   }
 
   @media (max-width: 768px) {
@@ -550,6 +584,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   showNestedDialog = false;
   nestedRowData: any[] = [];
   nestedColumnDefs: ColDef[] = [];
+  showHtmlDialog = false;
+  htmlDialogContent = '';
 
   tooltipShowDelay = 500;
 
@@ -583,7 +619,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
         isDate: match?.isDate ?? false,
-        isHyperLink: match?.isHyperLink ?? false
+        isHyperLink: match?.isHyperLink ?? false,
+        isHtml: match?.isHtml ?? false,
       };
     });
   }
@@ -660,13 +697,15 @@ export class MasterListComponent implements OnInit, OnChanges {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 10000,
+      tooltipHideDelay: 30000,
+      popupParent: document.body,
       enableBrowserTooltips: false,
       enableCellTextSelection: this.gridOptions?.enableCellTextSelection ?? true,
       ensureDomOrder: this.gridOptions?.ensureDomOrder ?? true,
       components: {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,
+        htmlTooltip: HtmlTooltipComponent,
       },
     };
 
@@ -896,7 +935,8 @@ export class MasterListComponent implements OnInit, OnChanges {
           hide: !setting.visible,
           isNested: setting.isNested ?? (col as any)['isNested'],
           isHyperLink: setting.isHyperLink ?? false,
-          nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders']
+          isHtml: setting?.isHtml ?? false,
+        nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders']
         } as ColDef);
 
         return defs;
@@ -937,7 +977,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: (colDef as any)?.['isNested'] ?? false,
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
-        isHyperLink: (colDef as any)?.['isHyperLink']?? prevSetting?.isHyperLink ?? false
+        isHyperLink: (colDef as any)?.['isHyperLink']?? prevSetting?.isHyperLink ?? false,
+        isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false
       };
     });
 
@@ -954,6 +995,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         old.width !== newSetting.width ||
         old.isNested !== newSetting.isNested ||
         old.isHyperLink !== newSetting.isHyperLink ||
+        old.isHtml !== newSetting.isHtml ||
         JSON.stringify(old.nestedHeaders) !== JSON.stringify(newSetting.nestedHeaders)
       );
     });
@@ -1039,6 +1081,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         headerName: match?.headerName || col.headerName,
         isNested: match?.isNested ?? (col as any)['isNested'],
         isHyperLink: match?.isHyperLink ?? false,
+        isHtml: match?.isHtml ?? false,
         nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
       };
     });
@@ -1098,6 +1141,7 @@ export class MasterListComponent implements OnInit, OnChanges {
             filter: s.filter ?? true,
             isNested: s.isNested ?? false,
             isHyperLink: s.isHyperLink ?? false,
+            isHtml: s.isHtml ?? false,
             nestedHeaders: s.nestedHeaders ?? [],
             isDate: s.isDate ?? false,
             filterType: s.filterType,
@@ -1213,6 +1257,21 @@ export class MasterListComponent implements OnInit, OnChanges {
                 onCellClicked: (params: any) => {
                   this.openNestedDialog(params.value, { ...setting, router: this.router });
                 }
+              }),
+
+              ...(setting.isHtml && {
+                cellRenderer: (params: any) => {
+                  return `<button style="background: var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer; padding: 1px 8px; font-size: 12px;">View</button>`;
+                },
+                onCellClicked: (params: any) => {
+                  if (params.value) {
+                    this.htmlDialogContent = params.value;
+                    this.showHtmlDialog = true;
+                  }
+                },
+                tooltipField: setting.field,
+                tooltipComponent: 'htmlTooltip',
+                tooltipValueGetter: (params: any) => params.value ?? '',
               }),
 
               ...(setting.isHyperLink && {
