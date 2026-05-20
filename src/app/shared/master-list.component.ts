@@ -27,7 +27,7 @@ ModuleRegistry.registerModules([]);
   selector: 'app-html-tooltip',
   standalone: true,
   imports: [CommonModule],
-  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg);color:var(--topbar-item-text-color);border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;"></div>`,
+  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg, #ffffff);color:var(--topbar-item-text-color, #333333);border:1px solid #ddd;border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;"></div>`,
 })
 export class HtmlTooltipComponent {
   value: string = '';
@@ -321,14 +321,16 @@ export class HtmlTooltipComponent {
     max-width: 500px;
     white-space: normal;
     word-wrap: break-word;
-    background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color)!important;
-    padding: 8px 12px;
+    background-color: #f9f9f9 !important;
+    color: #333333 !important;
+    border: 1px solid #ddd !important;
+    padding: 6px 10px;
     border-radius: 4px;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.5;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     z-index: 10000;
+    opacity: 1 !important;
   }
 
   /* ✅ Ensure cells handle overflow with ellipsis */
@@ -354,6 +356,10 @@ export class HtmlTooltipComponent {
     overflow: visible !important;
     white-space: normal !important;
     pointer-events: auto !important;
+    background: var(--topbar-bg, #ffffff) !important;
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+    padding: 0 !important;
   }
 
   ::ng-deep .ag-tooltip-custom div ol,
@@ -1261,7 +1267,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
               ...(setting.isHtml && {
                 cellRenderer: (params: any) => {
-                  return `<button style="background: var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer; padding: 1px 8px; font-size: 12px;">View</button>`;
+                  return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
                 },
                 onCellClicked: (params: any) => {
                   if (params.value) {
