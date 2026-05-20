@@ -984,7 +984,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
-    let {mode, vehicleType, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate, settlementId}=this.hubLoadingForm.value;
+    let {mode, vehicleType, vehicleId, driverId, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate, settlementId}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
       this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
       return;
@@ -997,8 +997,11 @@ export class TransportJobPlanningComponent implements OnInit {
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
+      vehicleId,
+      driverId,
       ownershipType: this.vehicleOwnershipType || undefined,
       tripSheetId: this.vehicleOwnershipType === 'Own' ? settlementId : undefined,
+      loadStatus: "LOADED",
       startDate:startDate,
       routeId:routeId,
       routeName:routeName,

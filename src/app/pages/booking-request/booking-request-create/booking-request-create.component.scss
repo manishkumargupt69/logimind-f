@@ -815,6 +815,14 @@ p-progressBar {
   }
 }
 
+.br-cn-header__actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .br-cn-eyebrow {
   margin: 0 0 0.15rem 0;
   font-size: 0.72rem;

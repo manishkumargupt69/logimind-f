@@ -70,7 +70,7 @@
                   {{ 'label.customerName' | uiLabel: 'Customer Name' }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
                 <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
-                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
+                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly || isBrCnAddCnPopup" [readonly]="isReadOnly || isBrCnAddCnPopup" class="w-full"
                   (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
                   (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
                 <div class="error-message"
@@ -86,6 +86,7 @@
                 <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
                   formControlName="bookingRequestId" class="w-full" optionLabel="label" showClear="true" optionValue="value"
                   [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
+                  [disabled]="isBrCnAddCnPopup" [readonly]="isBrCnAddCnPopup" [showClear]="!isBrCnAddCnPopup"
                   (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
                 </p-dropdown>
               </div>
@@ -1400,7 +1401,13 @@
                   <p class="br-cn-eyebrow">{{ 'tabs.brCn' | uiLabel: 'BR/CN' }}</p>
                   <h4>{{ relatedBrCnListTitle }}</h4>
                 </div>
-                <span class="br-cn-count">{{ relatedBrCnItems.length }}</span>
+                <div class="br-cn-header__actions">
+                  <button *ngIf="fromPage === 'BR' && bookingId" pButton type="button"
+                    [label]="'buttons.addCn' | uiLabel: 'Add CN'" icon="pi pi-plus"
+                    class="p-button-sm p-button-primary" (click)="openAddCnDialog($event)">
+                  </button>
+                  <span class="br-cn-count">{{ relatedBrCnItems.length }}</span>
+                </div>
               </div>
 
               <div *ngIf="relatedBrCnItems.length > 0; else noRelatedBrCn" class="br-cn-list">
@@ -1766,11 +1773,26 @@
     [(visible)]="showRelatedBrCnDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}"
     [draggable]="true" [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
     <div class="dialog-body" *ngIf="selectedRelatedBrCn">
-      <app-booking-request-create [selectedData]="selectedRelatedBrCn" [fromPage]="relatedDialogFromPage" [isViewMode]="true">
+      <app-booking-request-create [selectedData]="selectedRelatedBrCn" [fromPage]="relatedDialogFromPage"
+        [isViewMode]="true" [embeddedMode]="true">
       </app-booking-request-create>
     </div>
     <ng-template pTemplate="footer">
       <p-button [label]="'buttons.close' | uiLabel: 'Close'" icon="pi pi-times" (onClick)="closeRelatedBrCnDialog()"
+        styleClass="p-button-primary"></p-button>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog *ngIf="showAddCnDialog" [header]="addCnDialogHeader" [(visible)]="showAddCnDialog" [modal]="true"
+    [style]="{width: '100vw', height: '100vh'}" [draggable]="true" [resizable]="true" [maximizable]="true"
+    styleClass="booking-dialog">
+    <div class="dialog-body" *ngIf="addCnPrefillBookingRequest">
+      <app-booking-request-create [fromPage]="'CN'" [embeddedMode]="true"
+        [prefillBookingRequest]="addCnPrefillBookingRequest" (submitSuccess)="onAddCnSubmitted($event)">
+      </app-booking-request-create>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button [label]="'buttons.close' | uiLabel: 'Close'" icon="pi pi-times" (onClick)="closeAddCnDialog()"
         styleClass="p-button-primary"></p-button>
     </ng-template>
   </p-dialog>
