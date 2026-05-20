@@ -161,6 +161,9 @@
 
     <div class="trip-table-layout" [ngClass]="{'trip-table-layout--list': tableViewMode === 'list'}">
       <div [ngClass]="getTablePanelClass('eligible')">
+        <button *ngIf="tableViewMode === 'side' && expandedTable === 'planned'" pButton type="button"
+          icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--eligible"
+          (click)="toggleTableExpansion('planned')" title="Show side by side"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
             <h3>Eligible Jobs</h3>
@@ -222,6 +225,9 @@
       </div>
 
       <div [ngClass]="getTablePanelClass('planned')">
+        <button *ngIf="tableViewMode === 'side' && expandedTable === 'eligible'" pButton type="button"
+          icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--planned"
+          (click)="toggleTableExpansion('eligible')" title="Show side by side"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
             <h3>Scanned Jobs</h3>

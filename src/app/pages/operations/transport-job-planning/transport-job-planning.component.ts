@@ -480,7 +480,7 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     return this.expandedTable === table
       ? 'trip-table-panel trip-table-panel--expanded'
-      : 'trip-table-panel trip-table-panel--minimized';
+      : 'trip-table-panel trip-table-panel--hidden';
   }
 
   private syncSharedFilterControls(): void {

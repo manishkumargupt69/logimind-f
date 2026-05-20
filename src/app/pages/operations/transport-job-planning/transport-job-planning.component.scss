@@ -862,6 +862,8 @@ form {
 	align-items: stretch;
 	gap: 0.75rem;
 	width: 100%;
+	position: relative;
+	overflow: visible;
 }
 
 .trip-table-layout--list {
@@ -874,7 +876,8 @@ form {
 	border: 1px solid #e5e7eb;
 	border-radius: 8px;
 	overflow: hidden;
-	transition: flex-basis 0.2s ease, flex-grow 0.2s ease;
+	position: relative;
+	transition: flex-basis 0.2s ease, flex-grow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
 .trip-table-panel--balanced {
@@ -882,12 +885,42 @@ form {
 }
 
 .trip-table-panel--expanded {
-	flex: 1 1 78%;
+	flex: 1 1 calc(100% - 1.75rem);
+	margin-left: 1.75rem;
+	z-index: 2;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-.trip-table-panel--minimized {
-	flex: 0 1 22%;
-	min-width: 260px;
+.trip-table-panel--hidden {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	flex: 0 0 0;
+	width: 2.25rem;
+	min-width: 2.25rem;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-right: 0;
+	border-radius: 8px 0 0 8px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+	z-index: 1;
+}
+
+.trip-table-panel--hidden > :not(.hidden-table-restore) {
+	display: none;
+}
+
+.trip-table-panel--hidden::before {
+	content: "";
+	position: absolute;
+	inset: 0.45rem 0.35rem 0.45rem 0.45rem;
+	border: 1px solid #e5e7eb;
+	border-right: 0;
+	border-radius: 6px 0 0 6px;
+	background: #f9fafb;
+	pointer-events: none;
 }
 
 .trip-table-panel--full {
@@ -936,6 +969,28 @@ form {
 	min-width: max-content;
 }
 
+.hidden-table-restore {
+	position: absolute;
+	left: 0.28rem;
+	top: 0.75rem;
+	width: 1.45rem;
+	height: 1.45rem;
+	border-radius: 50%;
+	background: #fff;
+	border: 1px solid #d1d5db;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	z-index: 4;
+}
+
+.hidden-table-restore:hover {
+	background: #f3f4f6;
+	border-color: #9ca3af;
+}
+
+:host ::ng-deep .hidden-table-restore .p-button-icon {
+	font-size: 0.75rem;
+}
+
 .scanned-row-drag-handle {
 	cursor: move;
 	color: #6b7280;
@@ -965,10 +1020,15 @@ form {
 	}
 
 	.trip-table-panel--expanded,
-	.trip-table-panel--minimized,
+	.trip-table-panel--hidden,
 	.trip-table-panel--balanced {
 		flex: 1 1 auto;
 		min-width: 0;
+		margin-left: 0;
+	}
+
+	.trip-table-panel--hidden {
+		display: none;
 	}
 	.trip-table-header {
 		align-items: flex-start;
