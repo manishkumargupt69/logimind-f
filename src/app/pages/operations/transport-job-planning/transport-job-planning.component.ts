@@ -357,6 +357,16 @@ export class TransportJobPlanningComponent implements OnInit {
     }
   }
 
+  onScannedRowsReorder(event: { dragIndex?: number; dropIndex?: number }): void {
+    const dragIndex = event?.dragIndex;
+    const dropIndex = event?.dropIndex;
+    if (dragIndex === undefined || dropIndex === undefined || dragIndex === dropIndex) {
+      return;
+    }
+    this.plannedJobs = [...this.plannedJobs];
+    this.selectedPlannedJobs = this.plannedJobs.filter(job => job.selected);
+  }
+
   ngOnInit(): void {
     this.selectedBranch = localStorage['selectedBranch']|| '';
     this.selectedBranchId = localStorage['selectBranchId'] || '';
@@ -420,6 +430,25 @@ export class TransportJobPlanningComponent implements OnInit {
     this.searchText = '';
     this.filterForm.reset();
     ['jobName', 'br', 'cn', 'customer', 'consignee'].forEach(field => this.filterForm.get(field)?.reset());
+  }
+
+  clearPlanning(): void {
+    this.hubLoadingForm.reset();
+    this.filterForm.reset();
+    this.searchText = '';
+    this.selectedMode = '';
+    this.selectedFrom = '';
+    this.selectedTo = '';
+    this.selectedVehicleType = {};
+    this.vehicleOwnershipType = '';
+    this.vehicleOptions = [];
+    this.driverOptions = [];
+    this.eligibleJobs = [];
+    this.filteredEligibleJobs = [];
+    this.plannedJobs = [];
+    this.selectedJobs = [];
+    this.selectedPlannedJobs = [];
+    this.expandedTable = null;
   }
 
   openAdvancedFilters(): void {
