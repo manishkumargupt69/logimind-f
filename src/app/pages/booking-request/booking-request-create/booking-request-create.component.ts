@@ -1782,7 +1782,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.isReadOnly = true;
         }
 
-        if(this.fromPage === 'CN' && mockBookingData?.gcId){
+        if(this.fromPage === 'CN' && mockBookingData?.gcId && options?.buildJobLegs){
           this.gcId = mockBookingData.gcId;
           delete mockBookingData.Charge;
           delete mockBookingData.articles;
@@ -1790,13 +1790,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           delete mockBookingData.shipmentDetails;
           delete mockBookingData.invoice;
           delete mockBookingData.attachments;
+          delete mockBookingData.BookingService;
+          delete mockBookingData.transportSubService;
+          delete mockBookingData.bookingJobs;
+          delete mockBookingData.transportServiceTypeId;
         }
 
         if (this.isViewMode) {
           this.isReadOnly = true;
         }
         if (!this.bookingJobs.length || options?.buildJobLegs) {
-          this.fetchJobLegs();
+            this.fetchJobLegs();
         } else {
           this.fetchJobLegs(true);
         }
@@ -3639,8 +3643,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
     payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
 
-    if(this.fromPage === 'CN' && this.gcId && this.isCnAddPrefilledFromBooking){
+    if(this.fromPage === 'CN'){
       payload.bookingJobs = payload.bookingJobs.filter((job: any) => job.jobType === 'TRANSPORT');
+      payload.bookingJobs.length && payload.bookingJobs.forEach((job: any, index: number) => job.sequence = index + 1);
       payload.bookingJobs.length && (payload.bookingJobs[0].status='Due');
     }
 
