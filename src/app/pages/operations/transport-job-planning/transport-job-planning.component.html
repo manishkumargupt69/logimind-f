@@ -152,9 +152,9 @@
       </div>
 
       <div class="view-switch">
-        <button pButton type="button" label="Side View" icon="pi pi-columns" class="p-button-sm"
+        <button pButton type="button" pTooltip="Side View" label="" icon="pi pi-th-large" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'side'" (click)="setTableViewMode('side')"></button>
-        <button pButton type="button" label="List View" icon="pi pi-list" class="p-button-sm"
+        <button pButton type="button" pTooltip="List View" label="" icon="pi pi-list" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'list'" (click)="setTableViewMode('list')"></button>
       </div>
     </div>
