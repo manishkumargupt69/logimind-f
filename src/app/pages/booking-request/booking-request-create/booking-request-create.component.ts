@@ -490,7 +490,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   get reviewStepNumber(): number {
-    return this.showBookingExecutionPlanTab ? this.bookingExecutionPlanStepNumber + 1 : this.brCnStepNumber + 1;
+    return this.brCnStepNumber + 1;
   }
 
   get relatedBrCnListTitle(): string {
