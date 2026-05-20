@@ -1392,9 +1392,41 @@
             </div>
           </div>
 
-          <!-- Step 8: Booking Execution Plan -->
+          <!-- Step 8: BR/CN -->
+          <div *ngIf="currentStep === brCnStepNumber && isTabVisible('tab_br_cn')" class="step-panel">
+            <div class="br-cn-section">
+              <div class="br-cn-header">
+                <div>
+                  <p class="br-cn-eyebrow">{{ 'tabs.brCn' | uiLabel: 'BR/CN' }}</p>
+                  <h4>{{ relatedBrCnListTitle }}</h4>
+                </div>
+                <span class="br-cn-count">{{ relatedBrCnItems.length }}</span>
+              </div>
+
+              <div *ngIf="relatedBrCnItems.length > 0; else noRelatedBrCn" class="br-cn-list">
+                <button type="button" class="br-cn-card" *ngFor="let item of relatedBrCnItems; let i = index"
+                  (click)="openRelatedBrCnDialog($event, item)">
+                  <span class="br-cn-card__index">{{ i + 1 }}</span>
+                  <span class="br-cn-card__body">
+                    <span class="br-cn-card__label">{{ item.type === 'CN' ? ('label.cnNumber' | uiLabel: 'CN Number') : ('label.bookingNumber' | uiLabel: 'Booking Number') }}</span>
+                    <span class="br-cn-card__number">{{ item.number }}</span>
+                  </span>
+                  <i class="pi pi-external-link br-cn-card__icon"></i>
+                </button>
+              </div>
+
+              <ng-template #noRelatedBrCn>
+                <div class="br-cn-empty">
+                  <i class="pi pi-link"></i>
+                  <span>{{ relatedBrCnEmptyMessage }}</span>
+                </div>
+              </ng-template>
+            </div>
+          </div>
+
+          <!-- Step 9: Booking Execution Plan -->
           <!-- UPDATED: Hidden when fromPage === 'CN' -->
-          <div *ngIf="showBookingExecutionPlanTab && currentStep === 8 && isTabVisible('tab_booking_execution')" class="step-panel">
+          <div *ngIf="showBookingExecutionPlanTab && currentStep === bookingExecutionPlanStepNumber && isTabVisible('tab_booking_execution')" class="step-panel">
             <div class="service-jobs-section">
               <p class="step-description">{{ 'tabs.bookingExecutionPlan' | uiLabel: 'Booking Execution Plan' }}</p>
               
@@ -1404,7 +1436,7 @@
             </div>
           </div>
 
-          <!-- Step 9: Review & Submit -->
+          <!-- Review & Submit -->
           <div *ngIf="currentStep === reviewStepNumber" class="step-panel">
             <!-- <h5 class="step-title">Review & Submit</h5> -->
 
@@ -1727,6 +1759,20 @@
     <app-dynamic-form [fields]="consignorConsigneeFieldConfig" [initialValue]="initialValue" [submitLabel]="submitLabel"
       [master]="master" [isAddMode]="isAddMode" [showSubmitButton]="showSubmitButton"
       (formSubmit)="submitConsignorConsignee($event)" (formCancel)="closeDialog()"></app-dynamic-form>
+  </p-dialog>
+
+  <p-dialog *ngIf="showRelatedBrCnDialog"
+    [header]="relatedDialogHeader"
+    [(visible)]="showRelatedBrCnDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}"
+    [draggable]="true" [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
+    <div class="dialog-body" *ngIf="selectedRelatedBrCn">
+      <app-booking-request-create [selectedData]="selectedRelatedBrCn" [fromPage]="relatedDialogFromPage" [isViewMode]="true">
+      </app-booking-request-create>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button [label]="'buttons.close' | uiLabel: 'Close'" icon="pi pi-times" (onClick)="closeRelatedBrCnDialog()"
+        styleClass="p-button-primary"></p-button>
+    </ng-template>
   </p-dialog>
 
   <p-toast></p-toast>
