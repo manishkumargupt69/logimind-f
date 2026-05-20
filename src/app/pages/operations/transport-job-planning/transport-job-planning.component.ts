@@ -26,7 +26,9 @@ import {
   GHU_ENDPOINTS,
   GN,
   CUSTOMER_ENDPOINTS,
-  CONSIGNOR_CONSIGNEE_ENDPOINTS
+  CONSIGNOR_CONSIGNEE_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
+  TRIPSHEET_ENDPOINTS
 } from '../../../apiEndPoint';
 
 interface bookingJob {
@@ -89,6 +91,11 @@ export class TransportJobPlanningComponent implements OnInit {
 
   fromPage: string = '';
   isFilterVisible = signal(false);
+  isAdvancedFilterVisible = false;
+  searchText = '';
+  tableViewMode: 'side' | 'list' = 'side';
+  expandedTable: 'eligible' | 'planned' | null = null;
+  filterForm!: FormGroup;
 
   toggleFilter() {
     this.isFilterVisible.update(value => !value);
@@ -111,6 +118,10 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedBranchObject:any = {};
   locationOptions: any[] = [];
   vehicleTypeOptions: any[] = [];
+  ownershipOptions: any[] = [];
+  vehicleOptions: any[] = [];
+  driverOptions: any[] = [];
+  vehicleOwnershipType = '';
   jobNameOptions:any[] = [];
   toLocationOptions: any[] = [];
   destinationOptions: any[] = [];
@@ -139,10 +150,119 @@ export class TransportJobPlanningComponent implements OnInit {
   get totalVolume(): number {
     return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalVolume || 0), 0);
   }
+  get eligibleTotalWeight(): number {
+    return this.sumJobs(this.filteredEligibleJobs, 'totalWeight');
+  }
+  get eligibleTotalVolume(): number {
+    return this.sumJobs(this.filteredEligibleJobs, 'totalVolume');
+  }
+  get eligibleTotalDistance(): number {
+    return this.sumJobs(this.filteredEligibleJobs, 'routeKm');
+  }
+  get plannedTotalDistance(): number {
+    return this.sumJobs(this.plannedJobs, 'routeKm');
+  }
+  get showOwnVehicleFields(): boolean {
+    return this.vehicleOwnershipType === 'Own';
+  }
+
+  private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
+    return (rows || []).reduce((sum: number, row: bookingJob) => sum + Number(row?.[field] || 0), 0);
+  }
 
   onVehicleTypeChange(event: any) {
     const selectedId = event?.value;
     this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.value === selectedId) || {};
+  }
+
+  onOwnershipTypeChange(event: any): void {
+    const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
+    this.vehicleOwnershipType = selectedOption?.label || '';
+    this.vehicleOptions = [];
+    this.driverOptions = [];
+    this.hubLoadingForm.patchValue({ vehicleId: null, driverId: null, settlementId: null });
+    if (this.vehicleOwnershipType === 'Own') {
+      this.loadVehicle();
+    }
+  }
+
+  onOwnershipTypeFilter(event: any): void {
+    this.loadownershipType(event?.filter ?? '');
+  }
+
+  private loadownershipType(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'OwnershipType' }
+    };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
+    }
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
+        this.ownershipOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.codeValue,
+          value: item.id,
+          data: item
+        }));
+      },
+      () => { this.ownershipOptions = []; }
+    );
+  }
+
+  onVehicleFilter(event: any): void {
+    this.loadVehicle(event?.filter ?? '');
+  }
+
+  private loadVehicle(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicle.vehicleNumber',
+      sortOrder: 'asc',
+      filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
+      include: {
+        vehicle: { select: { vehicleNumber: true } },
+        driver: { select: { nameCode: true } },
+        status: { select: { codeValue: true } },
+        branch: { select: { nameCode: true } }
+      }
+    };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, vehicle:{vehicleNumber: { contains: searchTerm } } };
+    }
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
+        this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item?.vehicle?.vehicleNumber,
+          value: item.vehicleId,
+          data: item
+        }));
+      },
+      () => { this.vehicleOptions = []; }
+    );
+  }
+
+  onVehicleChange(event: any): void {
+    this.hubLoadingForm.get('driverId')?.reset();
+    const selectedSettlement = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
+    const driverObj = selectedSettlement?.drivers?.length && selectedSettlement?.drivers[0] || {};
+    const driverId = selectedSettlement?.driverId || driverObj?.id || '';
+    const driverNameCode = selectedSettlement?.driver?.nameCode || driverObj?.nameCode || '';
+    if (selectedSettlement) {
+      this.driverOptions = [{ label: driverNameCode, value: driverId }];
+      this.hubLoadingForm.patchValue({
+        driverId,
+        settlementId: selectedSettlement?.id
+      });
+    }
   }
 
   onOpenBookingDialog(event: any, bookingRequest: any) {
@@ -261,13 +381,23 @@ export class TransportJobPlanningComponent implements OnInit {
       destination: [null, [Validators.required]],
       vehicleType: [''],
       startDate: [null, [Validators.required]],
+      ownershipType: [null],
+      vehicleId: [null],
+      driverId: [null],
+      settlementId: [null]
+    });
+    this.filterForm = this.fb.group({
+      mode: [''],
+      from: [null],
+      to: [''],
+      legBehavior: [null],
       jobName: [''],
-      ghu: [''],
       br: [''],
       cn: [''],
       customer: [''],
       consignee: ['']
     });
+    this.syncSharedFilterControls();
     this.plannedJobs = [];
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
@@ -277,6 +407,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   initializeOptions(): void {
     this.loadvehicleType();
+    this.loadownershipType();
     this.loadJobName();
     this.loadGhu();
     this.loadCustomer();
@@ -286,7 +417,68 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.hubLoadingForm.reset();
+    this.searchText = '';
+    this.filterForm.reset();
+    ['jobName', 'br', 'cn', 'customer', 'consignee'].forEach(field => this.filterForm.get(field)?.reset());
+  }
+
+  openAdvancedFilters(): void {
+    this.isAdvancedFilterVisible = true;
+  }
+
+  applyAdvancedFilters(): void {
+    this.isAdvancedFilterVisible = false;
+    this.getTransportationJobs(this.getSearchPayload());
+  }
+
+  setTableViewMode(mode: 'side' | 'list'): void {
+    this.tableViewMode = mode;
+    if (mode === 'list') {
+      this.expandedTable = null;
+    }
+  }
+
+  toggleTableExpansion(table: 'eligible' | 'planned'): void {
+    this.expandedTable = this.expandedTable === table ? null : table;
+  }
+
+  getTablePanelClass(table: 'eligible' | 'planned'): string {
+    if (this.tableViewMode === 'list') {
+      return 'trip-table-panel trip-table-panel--full';
+    }
+    if (!this.expandedTable) {
+      return 'trip-table-panel trip-table-panel--balanced';
+    }
+    return this.expandedTable === table
+      ? 'trip-table-panel trip-table-panel--expanded'
+      : 'trip-table-panel trip-table-panel--minimized';
+  }
+
+  private syncSharedFilterControls(): void {
+    ['mode', 'from', 'to', 'legBehavior'].forEach((field) => {
+      const mainControl = this.hubLoadingForm.get(field);
+      const filterControl = this.filterForm.get(field);
+      mainControl?.valueChanges.subscribe(value => {
+        if (JSON.stringify(filterControl?.value) !== JSON.stringify(value)) {
+          filterControl?.setValue(value, { emitEvent: false });
+        }
+      });
+      filterControl?.valueChanges.subscribe(value => {
+        if (JSON.stringify(mainControl?.value) !== JSON.stringify(value)) {
+          mainControl?.setValue(value, { emitEvent: false });
+        }
+      });
+    });
+  }
+
+  getSearchPayload(): any {
+    return {
+      ...this.filterForm.value,
+      mode: this.hubLoadingForm.get('mode')?.value,
+      from: this.hubLoadingForm.get('from')?.value,
+      to: this.hubLoadingForm.get('to')?.value,
+      legBehavior: this.hubLoadingForm.get('legBehavior')?.value
+    };
   }
 
   onCnFilter(event: any): void {
@@ -682,12 +874,12 @@ export class TransportJobPlanningComponent implements OnInit {
       Object.keys(filters).forEach(
         key => filters[key] === undefined && delete filters[key]
       );
-      this.searchBookingJobs(filters);
+      this.searchBookingJobs(filters, this.searchText?.trim());
 
   }
 
 
-  private searchBookingJobs(filters: any={}): void {
+  private searchBookingJobs(filters: any={}, quickSearch: string = ''): void {
       const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
       const payload: any = {
         page: 1,
@@ -700,6 +892,16 @@ export class TransportJobPlanningComponent implements OnInit {
           status:"Due"
         }
       };
+      if (quickSearch) {
+        payload.filters = {
+          ...payload.filters,
+          OR: [
+            { jobName: { contains: quickSearch } },
+            { bookingRequest: { bookingNo: { contains: quickSearch } } },
+            { bookingRequest: { gcNumber: { contains: quickSearch } } }
+          ]
+        };
+      }
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
           this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
@@ -753,14 +955,21 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
-    let {mode, vehicleType, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate}=this.hubLoadingForm.value;
+    let {mode, vehicleType, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate, settlementId}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
       this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
+      return;
+    }
+    if (this.vehicleOwnershipType === 'Own' && !settlementId) {
+      this.hubLoadingForm.get('vehicleId')?.markAsTouched();
+      this.utilityService.showWarn('Please select vehicle for Own ownership','Close');
       return;
     }
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
+      ownershipType: this.vehicleOwnershipType || undefined,
+      tripSheetId: this.vehicleOwnershipType === 'Own' ? settlementId : undefined,
       startDate:startDate,
       routeId:routeId,
       routeName:routeName,
