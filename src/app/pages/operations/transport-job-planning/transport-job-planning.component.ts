@@ -593,7 +593,7 @@ export class TransportJobPlanningComponent implements OnInit {
       if(searchTerm && searchTerm?.length<2){
         return;
       }
-      payload.filters = { jobType:'TRANSPORT',status:"Pending"};
+      payload.filters = { jobType:'TRANSPORT',status:"Due"};
       if (searchTerm) {
         payload.filters = {...payload.filters, jobName: { contains: searchTerm }};
       }
@@ -697,7 +697,7 @@ export class TransportJobPlanningComponent implements OnInit {
         filters: {
           ...filters,
           jobType:'TRANSPORT',
-          status:"Pending"
+          status:"Due"
         }
       };
       this.commonFunctionService.searchDropdown(endpoint, payload)
