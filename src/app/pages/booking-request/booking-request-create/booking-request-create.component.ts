@@ -1730,6 +1730,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       payload.include.brStatus = { select: { codeValue: true } };
     }
 
+    if(this.fromPage === 'CN'){
+      payload.include.booking={"select":{ "id": true ,"bookingNo": true }};
+    }else if(this.fromPage === 'BR'){
+      payload.include.gcs={"select":{ "id": true ,"gcNumber": true }};
+    }
+
     const forceService = options?.forceService;
     const bookingObservable = forceService === 'cn'
       ? this.cnManagementService.getBookingById(idToLoad, payload)
