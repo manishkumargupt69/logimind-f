@@ -70,7 +70,7 @@
                   {{ 'label.customerName' | uiLabel: 'Customer Name' }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
                 <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
-                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
+                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly || isBrCnAddCnPopup" [readonly]="isReadOnly || isBrCnAddCnPopup" class="w-full"
                   (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
                   (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
                 <div class="error-message"
@@ -86,6 +86,7 @@
                 <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
                   formControlName="bookingRequestId" class="w-full" optionLabel="label" showClear="true" optionValue="value"
                   [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
+                  [disabled]="isBrCnAddCnPopup" [readonly]="isBrCnAddCnPopup" [showClear]="!isBrCnAddCnPopup"
                   (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
                 </p-dropdown>
               </div>

@@ -523,6 +523,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return `${this.uiLabel.transform('buttons.addCn', 'Add CN')} - ${bookingNo}`;
   }
 
+  get isBrCnAddCnPopup(): boolean {
+    return this.fromPage === 'CN' && this.embeddedMode && Boolean(this.prefillBookingRequest?.id);
+  }
+
   private rebuildSteps(): void {
     const steps: StepItem[] = [
       { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
