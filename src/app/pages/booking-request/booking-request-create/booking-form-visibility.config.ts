@@ -117,6 +117,7 @@ export const BOOKING_FORM_TAB_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'tab_instructions',   configType: 'tab', visible: true },
   { key: 'tab_invoice',        configType: 'tab', visible: true },
   { key: 'tab_documents',      configType: 'tab', visible: true },
-  { key: 'tab_execution_plan', configType: 'tab', visible: true },
+  { key: 'tab_br_cn',          configType: 'tab', visible: true },
+  { key: 'tab_booking_execution', configType: 'tab', visible: true },
   { key: 'tab_review',         configType: 'tab', visible: true },
 ];
