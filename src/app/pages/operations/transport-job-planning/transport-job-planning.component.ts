@@ -151,7 +151,7 @@ export class TransportJobPlanningComponent implements OnInit {
   hubLoadingForm!: FormGroup;
 
   get maxWeight(): number {
-    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
+    return this.plannedMaxLoad;
   }
 
   get totalWeight(): number {
@@ -172,12 +172,34 @@ export class TransportJobPlanningComponent implements OnInit {
   get plannedTotalDistance(): number {
     return this.sumJobs(this.plannedJobs, 'routeKm');
   }
+  get plannedMaxLoad(): number {
+    return this.getPlannedLoadTimeline().reduce((maxLoad, row) => Math.max(maxLoad, row.cumulativeWeight), 0);
+  }
   get showOwnVehicleFields(): boolean {
     return this.vehicleOwnershipType === 'Own';
   }
 
   private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
     return (rows || []).reduce((sum: number, row: bookingJob) => sum + Number(row?.[field] || 0), 0);
+  }
+
+  getCumulativeWeight(rowIndex: number): number {
+    return this.getPlannedLoadTimeline()[rowIndex]?.cumulativeWeight || 0;
+  }
+
+  private getPlannedLoadTimeline(): { cumulativeWeight: number }[] {
+    let runningWeight = 0;
+    return (this.plannedJobs || []).map((job) => {
+      runningWeight += this.getPlannedJobWeightDelta(job);
+      return { cumulativeWeight: runningWeight };
+    });
+  }
+
+  private getPlannedJobWeightDelta(job: bookingJob): number {
+    const weight = Number(job?.totalWeight || 0);
+    const behavior = String(job?.legBehavior || '').toLowerCase();
+    const isDeliveryOnly = behavior.includes('delivery') && !behavior.includes('pickup');
+    return isDeliveryOnly ? -weight : weight;
   }
 
   onVehicleTypeChange(event: any) {
