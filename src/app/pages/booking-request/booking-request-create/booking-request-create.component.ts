@@ -1,6 +1,6 @@
 
 
-import { Component, OnInit, OnDestroy, inject, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -45,7 +45,7 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '../services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
-import { BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
+import { BOOKING_FORM_TAB_VISIBILITY_CONFIG, BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
 import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-management/cn-management-create/cn-management-form-visibility.config';
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
@@ -70,6 +70,12 @@ interface JobOption {
   label: string;
   value: string;
   data?: any;
+}
+
+interface RelatedBrCnItem {
+  id: string;
+  number: string;
+  type: 'BR' | 'CN';
 }
 
 export interface ExcelRow {
@@ -228,6 +234,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   @Input() selectedData: any = null;
   @Input() fromPage: any = 'BR';
   @Input() isViewMode: boolean = false;
+  @Input() embeddedMode: boolean = false;
+  @Input() prefillBookingRequest: any = null;
+  @Output() submitSuccess = new EventEmitter<any>();
 
 
   loadFormConfig(): void {
@@ -345,9 +354,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   isTabVisible(tabKey: string): boolean {
     const tabConfigs = this.formConfigs.filter(
-      c => c.configType === 'tab' && c.tabKey === tabKey
+      c => c.configType === 'tab' && (c.tabKey === tabKey || c.key === tabKey)
     );
-    if (!tabConfigs.length) return true; // no config = always visible
+    if (!tabConfigs.length) {
+      const localConfig = BOOKING_FORM_TAB_VISIBILITY_CONFIG.find(config => config.key === tabKey);
+      if (!localConfig) return true; // no config = always visible
+      if (!localConfig.condition) return localConfig.visible !== false;
+      return this.evaluateApiCondition(localConfig.condition) ? localConfig.visible !== false : (localConfig.visible ? false : true);
+    }
 
     return tabConfigs.every(config => {
       if (!config.condition) return config.visible !== false;
@@ -425,6 +439,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   bookingId: string | null = null;
   minRdd: Date | null = null;
   showAddConsignorConsigneeDialog = false;
+  relatedBrCnItems: RelatedBrCnItem[] = [];
+  showRelatedBrCnDialog = false;
+  showAddCnDialog = false;
+  relatedDialogFromPage: 'BR' | 'CN' = 'BR';
+  selectedRelatedBrCn: any = null;
+  addCnPrefillBookingRequest: any = null;
+  currentBookingNo = '';
 
   // CN (Add) only: select a Booking to prefill CN
   bookingRequestOptions: Array<{ label: string; value: string; data?: any }> = [];
@@ -466,8 +487,44 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return this.fromPage !== 'CN';
   }
 
+  get brCnStepNumber(): number {
+    return this.showBookingExecutionPlanTab ? this.bookingExecutionPlanStepNumber + 1 : 8;
+  }
+
+  get bookingExecutionPlanStepNumber(): number {
+    return 8;
+  }
+
   get reviewStepNumber(): number {
-    return this.showBookingExecutionPlanTab ? 9 : 8;
+    return this.brCnStepNumber + 1;
+  }
+
+  get relatedBrCnListTitle(): string {
+    return this.fromPage === 'BR'
+      ? this.uiLabel.transform('label.attachedCn', 'Attached CN')
+      : this.uiLabel.transform('label.attachedBr', 'Attached BR');
+  }
+
+  get relatedBrCnEmptyMessage(): string {
+    return this.fromPage === 'BR'
+      ? this.uiLabel.transform('label.noAttachedCn', 'No attached CN found')
+      : this.uiLabel.transform('label.noAttachedBr', 'No attached BR found');
+  }
+
+  get relatedDialogHeader(): string {
+    const number = this.relatedDialogFromPage === 'CN'
+      ? this.selectedRelatedBrCn?.gcNumber
+      : this.selectedRelatedBrCn?.bookingNo;
+    return `${this.relatedDialogFromPage} ${this.uiLabel.transform('label.details', 'Details')} - ${number || ''}`;
+  }
+
+  get addCnDialogHeader(): string {
+    const bookingNo = this.addCnPrefillBookingRequest?.bookingNo || this.currentBookingNo || '';
+    return `${this.uiLabel.transform('buttons.addCn', 'Add CN')} - ${bookingNo}`;
+  }
+
+  get isBrCnAddCnPopup(): boolean {
+    return this.fromPage === 'CN' && this.embeddedMode && Boolean(this.prefillBookingRequest?.id);
   }
 
   private rebuildSteps(): void {
@@ -482,11 +539,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     ];
 
     if (this.showBookingExecutionPlanTab) {
-      steps.push({ label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(8), tabKey: 'tab_booking_execution' });
-      steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(9), tabKey: 'tab_review' });
-    } else {
-      steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(8), tabKey: 'tab_review' });
+      steps.push({ label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(this.bookingExecutionPlanStepNumber), tabKey: 'tab_booking_execution' });
     }
+
+    steps.push({ label: this.uiLabel.transform('tabs.brCn', 'BR/CN'), command: () => this.goToStep(this.brCnStepNumber), tabKey: 'tab_br_cn' });
+    steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(this.reviewStepNumber), tabKey: 'tab_review' });
 
     this.steps = steps;
     this.totalSteps = steps.length;
@@ -651,6 +708,61 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   closeDialog() {
     this.showAddConsignorConsigneeDialog = false;
+  }
+
+  openRelatedBrCnDialog(event: Event, item: RelatedBrCnItem): void {
+    event.stopPropagation();
+    this.relatedDialogFromPage = item.type;
+    this.selectedRelatedBrCn = item.type === 'CN'
+      ? { id: item.id, gcNumber: item.number }
+      : { id: item.id, bookingNo: item.number };
+    this.showRelatedBrCnDialog = true;
+  }
+
+  openAddCnDialog(event: Event): void {
+    event.stopPropagation();
+    if (!this.bookingId) return;
+
+    this.addCnPrefillBookingRequest = {
+      id: this.bookingId,
+      bookingNo: this.currentBookingNo || this.selectedData?.bookingNo || '',
+      customerId: this.bookingForm?.get('customerId')?.value,
+      customerName: this.bookingForm?.get('customerName')?.value
+    };
+    this.showAddCnDialog = true;
+  }
+
+  closeAddCnDialog(): void {
+    this.showAddCnDialog = false;
+    this.addCnPrefillBookingRequest = null;
+  }
+
+  onAddCnSubmitted(response: any): void {
+    this.closeAddCnDialog();
+    if (this.bookingId) {
+      this.loadBookingForEdit({ id: this.bookingId, forceService: 'booking', statusInclude: 'brStatus' });
+    }
+  }
+
+  closeRelatedBrCnDialog(): void {
+    this.showRelatedBrCnDialog = false;
+    this.selectedRelatedBrCn = null;
+  }
+
+  private setRelatedBrCnItems(bookingData: any): void {
+    if (this.fromPage === 'BR') {
+      this.relatedBrCnItems = Array.isArray(bookingData?.gcs)
+        ? bookingData.gcs
+          .filter((gc: any) => gc?.id && gc?.gcNumber)
+          .map((gc: any) => ({ id: gc.id, number: gc.gcNumber, type: 'CN' }))
+        : [];
+      return;
+    }
+
+    const booking = bookingData?.booking;
+    this.relatedBrCnItems = booking?.id && booking?.bookingNo
+      ? [{ id: booking.id, number: booking.bookingNo, type: 'BR' }]
+      : [];
   }
 
 
@@ -1375,6 +1487,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     (() => {
       this.route.queryParams.subscribe(params => {
+        if (this.hasInputContext()) return;
         if (params['fromPage']) {
           this.fromPage = params['fromPage'];
         }
@@ -1384,6 +1497,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         }
       });
     })();
+  }
+
+  private hasInputContext(): boolean {
+    return this.embeddedMode || Boolean(this.selectedData?.id || this.prefillBookingRequest?.id);
   }
 
   isFieldVisible(fieldKey: string): boolean {
@@ -1544,20 +1661,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadWeightUomOptions();
     this.loadVolumeUomOptions();
     this.route.queryParams.subscribe(params => {
-      if (params['fromPage']) {
-        this.fromPage = params['fromPage'];
-      }
-      if (params['mode'] === 'edit' && params['id']) {
-        this.isEditMode = true;
-        this.bookingId = params['id'];
-      }
-      if (params['mode'] === 'view' && params['id']) {
-        this.isViewMode = true;
-        this.isEditMode = true;
-        this.bookingId = params['id'];
-      }
-      if (params['step']) {
-        this.currentStep = parseInt(params['step'], 10) || 1;
+      if (!this.hasInputContext()) {
+        if (params['fromPage']) {
+          this.fromPage = params['fromPage'];
+        }
+        if (params['mode'] === 'edit' && params['id']) {
+          this.isEditMode = true;
+          this.bookingId = params['id'];
+        }
+        if (params['mode'] === 'view' && params['id']) {
+          this.isViewMode = true;
+          this.isEditMode = true;
+          this.bookingId = params['id'];
+        }
+        if (params['step']) {
+          this.currentStep = parseInt(params['step'], 10) || 1;
+        }
       }
       this.rebuildSteps();
       if (this.bookingForm) {
@@ -1568,6 +1687,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (this.selectedData?.id) {
       this.isEditMode = true;
       this.bookingId = this.selectedData.id;
+    }
+
+    if (this.prefillBookingRequest?.id) {
+      this.isEditMode = false;
+      this.isViewMode = false;
+      this.fromPage = 'CN';
+      this.bookingId = null;
     }
 
     this.fieldVisibilityConfig = this.fromPage === 'CN' ? CN_MANAGEMENT_FORM_VISIBILITY_CONFIG : BOOKING_FORM_VISIBILITY_CONFIG;
@@ -1613,6 +1739,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Load booking data if in edit mode
       if (this.isEditMode && this.bookingId) {
         this.loadBookingForEdit();
+      }
+      if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode && this.prefillBookingRequest?.id) {
+        this.prefillCnAddFromInput();
       }
       // CN add-only: preload booking list for selector
       // Ensure form is properly initialized
@@ -1730,6 +1859,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       payload.include.brStatus = { select: { codeValue: true } };
     }
 
+    if(this.fromPage === 'CN' && !options?.buildJobLegs){
+      payload.include.booking={"select":{ "id": true ,"bookingNo": true }};
+    }else if(this.fromPage === 'BR' && !options?.buildJobLegs){
+      payload.include.gcs={"select":{ "id": true ,"gcNumber": true }};
+    }
+
     const forceService = options?.forceService;
     const bookingObservable = forceService === 'cn'
       ? this.cnManagementService.getBookingById(idToLoad, payload)
@@ -1743,6 +1878,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       next: (response: any) => {
         const mockBookingData = response?.data?.data;
         if (!mockBookingData) return;
+        this.currentBookingNo = mockBookingData?.bookingNo || mockBookingData?.booking?.bookingNo || this.currentBookingNo;
+        this.setRelatedBrCnItems(mockBookingData);
 
         // Patch customer, consignor, consignee first
         const { gcType, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
@@ -2483,6 +2620,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       statusInclude: 'brStatus',
       buildJobLegs: true
     });
+  }
+
+  private prefillCnAddFromInput(): void {
+    const bookingRequestId = this.prefillBookingRequest?.id;
+    if (!bookingRequestId) return;
+
+    const bookingOption = {
+      label: this.prefillBookingRequest?.bookingNo || bookingRequestId,
+      value: bookingRequestId,
+      data: this.prefillBookingRequest
+    };
+    this.bookingRequestOptions = [bookingOption];
+    if (this.prefillBookingRequest?.customerId) {
+      this.customerOptions = [{
+        label: this.prefillBookingRequest?.customerName || this.prefillBookingRequest?.customerId,
+        value: this.prefillBookingRequest.customerId,
+        data: this.prefillBookingRequest
+      }];
+      this.bookingForm.patchValue({ customerId: this.prefillBookingRequest.customerId }, { emitEvent: false });
+    }
+    this.bookingForm.patchValue({ bookingRequestId }, { emitEvent: false });
+    this.prefillCnFromBookingRequest(bookingRequestId);
   }
 
   onInstructionTypeahead(event: any): void {
@@ -3713,6 +3872,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               summary: 'Success',
               detail: `${this.fromPage} request updated successfully!`
             });
+            if (this.embeddedMode) {
+              this.submitSuccess.emit(response);
+              return;
+            }
             setTimeout(() => {
               if (this.fromPage === 'CN') {
                 if (step) {
@@ -3783,6 +3946,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
               summary: 'Success',
               detail: `${this.fromPage} request submitted successfully!`
             });
+            if (this.embeddedMode) {
+              this.submitSuccess.emit(response);
+              return;
+            }
             setTimeout(() => {
               if (this.fromPage === 'CN') {
                 if (step) {

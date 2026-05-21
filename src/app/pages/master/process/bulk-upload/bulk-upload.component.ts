@@ -16,7 +16,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   selector: 'app-bulk-upload',
   standalone: true,
   providers: [ConfirmationService, UiLabelPipe],
-  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './bulk-upload.component.html',
   styleUrl: './bulk-upload.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -73,24 +73,19 @@ export class BulkUploadComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        attachments: true,
-        application: { select: { applicationName: true } },
-        subProcess: { select: { process: true } },
-        reportedBy: { select: { nameCode: true } },
-        resolvedBy: { select: { nameCode: true } },
-        assignedTo: { select: { nameCode: true } },
-        severity: { select: { codeValue: true } },
-        priority: { select: { codeValue: true } },
-        statusQuick: { select: { codeValue: true } }
+        module: { select: { componentName: true } },
+        subModule: { select: { componentName: true } },
+        component: { select: { componentName: true } },
+        subComponent: { select: { componentName: true } },
       }
     };
   }
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.processService.getSupportTicket(finalPayload);
+    return this.processService.getBulkUpload(finalPayload);
   };
-  
+
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -122,7 +117,7 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
+    this.processService.getBulkUpload(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -158,20 +153,20 @@ export class BulkUploadComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.processService.getSupportTicket(this.buildPayload()).subscribe(response => {
+      this.processService.getBulkUpload(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/process/bulk-upload/bulkupload-form'], {
-      state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
-      }
-    });
+    // const selected = Array.isArray(row) ? row[0] : row;
+    // this.router.navigate(['/master/process/bulk-upload/bulkupload-form'], {
+    //   state: {
+    //     ...selected,
+    //     viewOnly: true,
+    //     returnUrl: this.router.url
+    //   }
+    // });
   }
 
   confirmDelete(ids: string | string[]) {
@@ -198,7 +193,7 @@ export class BulkUploadComponent implements OnDestroy {
         this.processService.deleteSupportTicket(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-             this.utilityService.showSuccess(res?.data?.message || res?.message);
+            this.utilityService.showSuccess(res?.data?.message || res?.message);
           },
           error: (err: any) => {
             this.utilityService.showError(err?.error?.message || err?.message);
