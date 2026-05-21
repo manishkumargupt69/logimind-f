@@ -60,6 +60,8 @@ export class UserComponent implements OnDestroy {
   showDelete = false;
   showView = false;
   showResetPassword = false;
+  selectedRowForStatus: any = null;
+  showToggleStatus = false;
 
   resetPasswordDialogVisible = false;
   resetPasswordSubmitting = false;
@@ -121,6 +123,7 @@ export class UserComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showResetPassword = permissions.includes('write') && this.commonFunctionService.isCurrentUserClientAdmin();
+    this.showToggleStatus = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -394,7 +397,44 @@ export class UserComponent implements OnDestroy {
     });
   }
 
+  get toggleButtonLabel(): string {
+    return this.selectedRowForStatus?.deleted
+      ? 'Activate'
+      : 'Deactivate';
+  }
 
+  get toggleButtonIcon(): string {
+    return this.selectedRowForStatus?.deleted
+      ? 'pi pi-ban'
+      : 'pi pi-check-circle';
+  }
+
+  // Selection change handler
+  onSelectionChange(row: any) {
+    this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
+  }
+
+  // Toggle status
+  toggleActiveStatus(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row.');
+      return;
+    }
+    const newStatus = !selected.deleted;
+    this.orgService.updateUserStatus(selected.id, { deleted: newStatus }).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(
+          res?.message
+        );
+        this.getData(this.lastPayload);
+        this.selectedRowForStatus = null;
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message);
+      }
+    });
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
