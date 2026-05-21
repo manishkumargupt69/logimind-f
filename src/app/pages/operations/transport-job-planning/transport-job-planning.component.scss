@@ -766,3 +766,282 @@ form {
   display: flex;
   justify-content: flex-end;
 }
+
+.trip-planning-page {
+	margin: 0.3rem;
+	border-radius: 8px;
+	padding: 0.5rem;
+}
+
+.trip-command-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	background: #fff;
+	margin-bottom: 0.5rem;
+}
+
+.trip-search-group,
+.trip-action-group,
+.view-switch {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: nowrap;
+}
+
+.trip-search-input {
+	width: 200px;
+	flex: 0 0 200px;
+}
+
+.trip-search-input input {
+	width: 100%;
+}
+
+.planning-card {
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	background: #fff;
+	margin-bottom: 0.75rem;
+	overflow: visible;
+}
+
+.planning-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid #e5e7eb;
+	background: #f9fafb;
+}
+
+.planning-card__header h3,
+.trip-table-header h3 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+	color: #374151;
+}
+
+.planning-inline-stats,
+.table-header-summary {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	font-size: 0.85rem;
+	color: #4b5563;
+}
+
+.planning-inline-stats strong {
+	color: #1f2937;
+}
+
+.planning-form-grid {
+	padding: 0.75rem;
+	margin-bottom: 0;
+}
+
+.table-header-summary span {
+	font-size: 0.8rem;
+	color: #1f2937;
+	background: #f3f4f6;
+	border-radius: 999px;
+	padding: 0.25rem 0.55rem;
+	white-space: nowrap;
+}
+
+.trip-table-layout {
+	display: flex;
+	align-items: stretch;
+	gap: 0.75rem;
+	width: 100%;
+	position: relative;
+	overflow: visible;
+}
+
+.trip-table-layout--focus {
+	flex-direction: column;
+}
+
+.trip-table-panel {
+	min-width: 0;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	overflow: hidden;
+	position: relative;
+	transition: flex-basis 0.2s ease, flex-grow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.trip-table-panel--balanced {
+	flex: 1 1 0;
+}
+
+.trip-table-panel--expanded {
+	flex: 1 1 calc(100% - 1.75rem);
+	margin-left: 1.75rem;
+	z-index: 2;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.trip-table-panel--hidden {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	flex: 0 0 0;
+	width: 2.25rem;
+	min-width: 2.25rem;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-right: 0;
+	border-radius: 8px 0 0 8px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+	z-index: 1;
+}
+
+.trip-table-panel--hidden > :not(.hidden-table-restore) {
+	display: none;
+}
+
+.trip-table-panel--hidden::before {
+	content: "";
+	position: absolute;
+	inset: 0.45rem 0.35rem 0.45rem 0.45rem;
+	border: 1px solid #e5e7eb;
+	border-right: 0;
+	border-radius: 6px 0 0 6px;
+	background: #f9fafb;
+	pointer-events: none;
+}
+
+.trip-table-panel--full {
+	width: 100%;
+	flex: 1 1 auto;
+}
+
+.trip-table-panel--focus-hidden {
+	display: none;
+}
+
+.trip-table-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid #e5e7eb;
+	background: #f9fafb;
+}
+
+.trip-table-title {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-width: 0;
+}
+
+.trip-table-title span {
+	font-size: 0.75rem;
+	font-weight: 700;
+	border-radius: 999px;
+	padding: 0.25rem 0.6rem;
+	background: #eef2ff;
+	color: #3730a3;
+	white-space: nowrap;
+}
+
+.table-header-summary {
+	flex: 1 1 auto;
+	justify-content: center;
+	min-width: 0;
+}
+
+.table-header-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.4rem;
+	min-width: max-content;
+}
+
+.hidden-table-restore {
+	position: absolute;
+	left: 0.28rem;
+	top: 0.75rem;
+	width: 1.45rem;
+	height: 1.45rem;
+	border-radius: 50%;
+	background: #fff;
+	border: 1px solid #d1d5db;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	z-index: 4;
+}
+
+.hidden-table-restore:hover {
+	background: #f3f4f6;
+	border-color: #9ca3af;
+}
+
+:host ::ng-deep .hidden-table-restore .p-button-icon {
+	font-size: 0.75rem;
+}
+
+.scanned-row-drag-handle {
+	cursor: move;
+	color: #6b7280;
+	font-size: 0.9rem;
+}
+
+.scanned-row-drag-handle:hover {
+	color: #1f2937;
+}
+
+.trip-filter-dialog .form-grid {
+	margin-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+	.planning-card__header {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.trip-command-bar {
+		overflow-x: auto;
+	}
+
+	.trip-table-layout {
+		flex-direction: column;
+	}
+
+	.trip-table-panel--expanded,
+	.trip-table-panel--hidden,
+	.trip-table-panel--balanced {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin-left: 0;
+	}
+
+	.trip-table-panel--hidden {
+		display: none;
+	}
+	.trip-table-header {
+		align-items: flex-start;
+		flex-wrap: wrap;
+	}
+
+	.table-header-summary {
+		order: 3;
+		width: 100%;
+		justify-content: flex-start;
+	}
+}

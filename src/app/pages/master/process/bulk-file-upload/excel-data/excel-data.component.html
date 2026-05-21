@@ -1,0 +1,114 @@
+<div class="card w-full mt-1.5 p-6">
+  <div class="flex justify-between items-center mb-4 border-b pb-2">
+    <h3 class="text-xl font-semibold">Upload Result</h3>
+    <button
+      pButton
+      type="button"
+      label="Submit"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isSubmitting"
+      (click)="onSubmit()">
+    </button>
+  </div>
+
+  <p-table
+    [value]="tableData"
+    [columns]="tableColumns"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    styleClass="p-datatable-gridlines p-datatable-sm"
+    [scrollable]="true"
+    scrollHeight="500px"
+    [resizableColumns]="true"
+    columnResizeMode="expand">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of tableColumns" style="min-width: 150px">
+          {{ col.header }}
+        </th>
+        <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 150px">
+          Error Message
+        </th>
+        <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 120px">
+          Actions
+        </th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-row let-i="rowIndex">
+      <tr [ngClass]="{'bg-red-50': row.errorMessage}">
+
+        <!-- Data columns -->
+        <td *ngFor="let col of tableColumns" style="min-width: 150px">
+          <ng-container *ngIf="editingRowIndex === i && row.errorMessage; else viewMode">
+            <input
+              pInputText
+              [(ngModel)]="tableData[i][col.field]"
+              class="w-full p-inputtext-sm" />
+          </ng-container>
+          <ng-template #viewMode>
+            {{ row[col.field] ?? '-' }}
+          </ng-template>
+        </td>
+
+        <!-- Error Message frozen right -->
+        <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 150px"
+          [ngClass]="{'bg-red-50': row.errorMessage}">
+          {{ row.errorMessage ?? '-' }}
+        </td>
+
+        <!-- Actions frozen right -->
+        <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 120px"
+          [ngClass]="{'bg-red-50': row.errorMessage}">
+          <ng-container *ngIf="row.errorMessage">
+            <ng-container *ngIf="editingRowIndex === i">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="p-button-sm p-button-success p-button-outlined mr-1"
+                (click)="onSave(i)">
+              </button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="p-button-sm p-button-secondary p-button-outlined mr-1"
+                (click)="onCancel(i)">
+              </button>
+            </ng-container>
+            <ng-container *ngIf="editingRowIndex !== i">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-pencil"
+                class="p-button-sm p-button-info p-button-outlined mr-1"
+                (click)="onEdit(i)">
+              </button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="p-button-sm p-button-danger p-button-outlined mr-1"
+                (click)="onDelete(i)">
+              </button>
+            </ng-container>
+          </ng-container>
+        </td>
+
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="tableColumns.length + 2" class="text-center p-4">
+          No data found
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+</div>

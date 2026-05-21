@@ -8,7 +8,7 @@ import { ProcessService } from '@/pages/master/process/process.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
 import { FileUploadConfig, SimpleDocumentUploadComponent, UploadedFile } from '@/shared/components/simple-document-upload/simple-document-upload.component';
-
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-bulk-file-upload',
   standalone: true,
@@ -45,7 +45,8 @@ export class BulkFileUploadComponent implements OnInit {
   constructor(
     private orgService: OrgService,
     private processService: ProcessService,
-    private utilityService: UtilityService
+    private utilityService: UtilityService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
@@ -274,6 +275,20 @@ export class BulkFileUploadComponent implements OnInit {
         this.utilityService.showSuccess(res?.message || 'File uploaded successfully');
         this.selectedFile = null;
         this.uploadedFiles = [];
+        const tempId = res?.data?.tempId;
+        if (tempId) {
+          this.processService.downloadTempFile(tempId).subscribe({
+            next: (batchRes: any) => {
+              const rawData = batchRes?.data?.rawData || [];
+              this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
+                state: { rawData , tempId }
+              });
+            },
+            error: (batchErr: any) => {
+              this.utilityService.showError(batchErr?.error?.message || 'Batch processing failed');
+            }
+          });
+        }
       },
       error: (err: any) => {
         this.isUploading = false;

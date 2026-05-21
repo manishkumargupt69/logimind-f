@@ -31,8 +31,8 @@
 				<button pButton type="button" [label]="'buttons.addSubProcess' | uiLabel: 'Add Sub Process'" icon="pi pi-plus" class="p-button-sm"
 					style="margin-top:1rem;" (click)="addNewSubProcessRow()"></button>
 		</div>
-		<p-table [value]="selectedProcessSubProcesses" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-			paginatorPosition="bottom" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll"
+		<p-table #dataTable [value]="selectedProcessSubProcesses" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+			paginatorPosition="bottom" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll" [scrollable]="true"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
 			[rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm"
 			[style]="{'borderRadius':'8px','overflow':'visible','border':'1px solid #ffffff'}">
