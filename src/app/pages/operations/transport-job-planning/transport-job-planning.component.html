@@ -81,8 +81,8 @@
           </div>
         </div>
 
-        <div *ngIf="showOwnVehicleFields" class="form-field">
-          <label for="vehicleId">Vehicle<span class="required">*</span></label>
+        <div *ngIf="showVehicleFields" class="form-field">
+          <label for="vehicleId">Vehicle<span *ngIf="showOwnVehicleFields" class="required">*</span></label>
           <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId" placeholder="Select Vehicle"
             optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" appendTo="body"
             class="w-full" (onChange)="onVehicleChange($event)" (onFilter)="onVehicleFilter($event)"></p-select>
@@ -91,7 +91,7 @@
           </div>
         </div>
 
-        <div *ngIf="showOwnVehicleFields" class="form-field">
+        <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
           <label for="driverId">Driver</label>
           <p-select id="driverId" [options]="driverOptions" formControlName="driverId" placeholder="Driver"
             optionLabel="label" optionValue="value" [disabled]="true" [readonly]="true" appendTo="body"
