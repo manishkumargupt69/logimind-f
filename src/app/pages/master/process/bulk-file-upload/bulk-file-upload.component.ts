@@ -275,19 +275,9 @@ export class BulkFileUploadComponent implements OnInit {
         this.utilityService.showSuccess(res?.message || 'File uploaded successfully');
         this.selectedFile = null;
         this.uploadedFiles = [];
-        const tempId = res?.data?.tempId;
-        if (tempId) {
-          this.processService.downloadTempFile(tempId).subscribe({
-            next: (batchRes: any) => {
-              const rawData = batchRes?.data?.rawData || [];
-              this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
-                state: { rawData , tempId }
-              });
-            },
-            error: (batchErr: any) => {
-              this.utilityService.showError(batchErr?.error?.message || 'Batch processing failed');
-            }
-          });
+        const tempId = res?.error;
+        if (!tempId) {
+        this.router.navigate(['/master/process/bulk-upload']);
         }
       },
       error: (err: any) => {

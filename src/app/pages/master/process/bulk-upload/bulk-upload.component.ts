@@ -77,6 +77,8 @@ export class BulkUploadComponent implements OnDestroy {
         subModule: { select: { componentName: true } },
         component: { select: { componentName: true } },
         subComponent: { select: { componentName: true } },
+        status: { select: { codeValue: true } },
+        tempRows: true
       }
     };
   }

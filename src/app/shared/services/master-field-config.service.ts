@@ -12566,12 +12566,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Department name is required',
-                  pattern: 'Department name must contain only letters and spaces'
+                  required: 'Department name is required'
                 }
               },
               transformType: 'firstLetterUpper',
