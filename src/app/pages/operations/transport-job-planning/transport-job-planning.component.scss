@@ -866,7 +866,7 @@ form {
 	overflow: visible;
 }
 
-.trip-table-layout--list {
+.trip-table-layout--focus {
 	flex-direction: column;
 }
 
@@ -926,6 +926,10 @@ form {
 .trip-table-panel--full {
 	width: 100%;
 	flex: 1 1 auto;
+}
+
+.trip-table-panel--focus-hidden {
+	display: none;
 }
 
 .trip-table-header {
