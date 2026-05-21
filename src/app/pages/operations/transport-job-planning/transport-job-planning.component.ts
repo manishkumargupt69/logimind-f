@@ -28,7 +28,8 @@ import {
   CUSTOMER_ENDPOINTS,
   CONSIGNOR_CONSIGNEE_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
-  TRIPSHEET_ENDPOINTS
+  TRIPSHEET_ENDPOINTS,
+  VEHICLE_ENDPOINTS
 } from '../../../apiEndPoint';
 
 interface bookingJob {
@@ -178,6 +179,9 @@ export class TransportJobPlanningComponent implements OnInit {
   get showOwnVehicleFields(): boolean {
     return this.vehicleOwnershipType === 'Own';
   }
+  get showVehicleFields(): boolean {
+    return !!this.vehicleOwnershipType;
+  }
 
   private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
     return (rows || []).reduce((sum: number, row: bookingJob) => sum + Number(row?.[field] || 0), 0);
@@ -213,7 +217,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.vehicleOptions = [];
     this.driverOptions = [];
     this.hubLoadingForm.patchValue({ vehicleId: null, driverId: null, settlementId: null });
-    if (this.vehicleOwnershipType === 'Own') {
+    if (this.vehicleOwnershipType) {
       this.loadVehicle();
     }
   }
@@ -252,6 +256,10 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private loadVehicle(searchTerm: string = ''): void {
+    if (this.vehicleOwnershipType !== 'Own') {
+      this.loadVehicleMaster(searchTerm);
+      return;
+    }
     const endpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1,
@@ -282,17 +290,47 @@ export class TransportJobPlanningComponent implements OnInit {
     );
   }
 
+  private loadVehicleMaster(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicleNumber',
+      sortOrder: 'asc',
+      include: {
+        drivers: { select: { id: true, nameCode: true } }
+      },
+      filters: {
+        ownershipType: this.vehicleOwnershipType
+      }
+    };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.filters = { ...payload.filters, vehicleNumber: { contains: searchTerm } };
+    }
+    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
+      (response: any) => {
+        this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item?.vehicleNumber,
+          value: item?.id,
+          data: item
+        }));
+      },
+      () => { this.vehicleOptions = []; }
+    );
+  }
+
   onVehicleChange(event: any): void {
     this.hubLoadingForm.get('driverId')?.reset();
-    const selectedSettlement = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
-    const driverObj = selectedSettlement?.drivers?.length && selectedSettlement?.drivers[0] || {};
-    const driverId = selectedSettlement?.driverId || driverObj?.id || '';
-    const driverNameCode = selectedSettlement?.driver?.nameCode || driverObj?.nameCode || '';
-    if (selectedSettlement) {
-      this.driverOptions = [{ label: driverNameCode, value: driverId }];
+    const selectedVehicle = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
+    const driverObj = selectedVehicle?.drivers?.length && selectedVehicle?.drivers[0] || {};
+    const driverId = selectedVehicle?.driverId || driverObj?.id || '';
+    const driverNameCode = selectedVehicle?.driver?.nameCode || driverObj?.nameCode || '';
+    if (selectedVehicle) {
+      this.driverOptions = driverId ? [{ label: driverNameCode, value: driverId }] : [];
       this.hubLoadingForm.patchValue({
-        driverId,
-        settlementId: selectedSettlement?.id
+        driverId: driverId || null,
+        settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
       });
     }
   }
