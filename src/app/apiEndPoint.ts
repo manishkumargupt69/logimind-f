@@ -874,7 +874,9 @@ export const SUB_PROCESS_FORM_ENDPOINTS = {
 export const BULK_UPLOAD_ENDPOINTS = {
     UPLOAD: `bulkUpload/upload-excel`,
     SAMPLE_FILE: `bulkUpload/sample-download`,
-    UPLOAD_EXCEL: `bulkUpload/upload-excel`
+    UPLOAD_EXCEL: `bulkUpload/upload-excel`,
+    DOWNLOAD_TEMP: `bulkUpload/temp`,
+    UPLOAD_DATA: `bulkUpload/process-batch`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
     ADD: `statusHandler/add-status-handler`,

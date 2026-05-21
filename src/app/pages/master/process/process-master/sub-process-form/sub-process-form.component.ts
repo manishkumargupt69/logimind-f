@@ -1,9 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { TableModule } from 'primeng/table';
+import { Table, TableModule, TablePageEvent } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +24,8 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   styleUrl: './sub-process-form.component.scss'
 })
 export class SubProcessFormComponent {
+  @ViewChild('dataTable') dataTable!: Table;
+
   public isEditMode = false;
   viewOnly = false;
 
@@ -190,8 +192,19 @@ export class SubProcessFormComponent {
         return;
       }
     }
-    this.selectedProcessSubProcesses.push({ name: '', description: '', editing: true });
-    this.editingSubProcess = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
+    const newSubProcess = { name: '', description: '', editing: true };
+    this.selectedProcessSubProcesses = [...this.selectedProcessSubProcesses, newSubProcess];
+    this.editingSubProcess = newSubProcess;
+    if (this.dataTable && this.selectedProcessSubProcesses) {
+      setTimeout(() => {
+        const totalRecords = this.selectedProcessSubProcesses.length;
+        const rows = this.dataTable.rows || 10;
+        const lastPage = Math.max(Math.ceil(totalRecords / rows) - 1, 0);
+        const event: TablePageEvent = { first: lastPage * rows, rows };
+        this.dataTable.reset();
+        setTimeout(() => { this.dataTable.onPageChange(event); }, 50);
+      }, 100);
+    }
   }
 
   editSubProcessRow(sub: any) {

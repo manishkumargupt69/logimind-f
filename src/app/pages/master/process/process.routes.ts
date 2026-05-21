@@ -90,5 +90,10 @@ export const PROCESS_ROUTES: Routes = [
         path: 'bulk-file-upload',
         data: { breadcrumb: 'Bulk File Upload' },
         loadComponent: () => import('./bulk-file-upload/bulk-file-upload.component').then((m) => m.BulkFileUploadComponent)
+    },
+    {
+        path: 'bulk-file-upload/excel-data',
+        data: { breadcrumb: 'Excel Data' },
+        loadComponent: () => import('./bulk-file-upload/excel-data/excel-data.component').then((m) => m.ExcelDataComponent)
     }
 ];
