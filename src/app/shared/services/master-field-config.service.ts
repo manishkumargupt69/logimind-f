@@ -11723,8 +11723,8 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
                 payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
-                include: { branchType: {select: {codeValue: true}}} ,
-                filters: { branchType: { codeValue: 'Hub' } }
+                include: { branchTypes: { select: { type: { select: { codeValue: true } } } } } ,
+                filters: { branchTypes: { some: { type: { codeValue: 'Hub' } } } }
               },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
