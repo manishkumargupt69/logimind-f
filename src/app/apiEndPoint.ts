@@ -235,7 +235,8 @@ export const USER_ENDPOINTS = {
     GET_ALL: `user/search-user`,
     UPDATE: `user/update-user`,
     DELETE: `user/delete-user`,
-    GET_DETAIL: `user/details-user`
+    GET_DETAIL: `user/details-user`,
+    UPDATE_STATUS: `user/status-user`
 };
 
 export const VENDOR_ENDPOINTS = {
@@ -876,7 +877,8 @@ export const BULK_UPLOAD_ENDPOINTS = {
     SAMPLE_FILE: `bulkUpload/sample-download`,
     UPLOAD_EXCEL: `bulkUpload/upload-excel`,
     DOWNLOAD_TEMP: `bulkUpload/temp`,
-    UPLOAD_DATA: `bulkUpload/process-batch`
+    UPLOAD_DATA: `bulkUpload/process-batch`,
+    GET_ALL: `bulkUpload/search-bulkUpload`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
     ADD: `statusHandler/add-status-handler`,

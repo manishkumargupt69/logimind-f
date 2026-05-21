@@ -57,6 +57,9 @@ export class ProcessService {
             `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['UPLOAD_DATA']}/${id}`, data
         );
     }
+    getBulkUpload(payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['GET_ALL']}`, payload);
+    }
 
     // SUb process api sampleDownload
 
