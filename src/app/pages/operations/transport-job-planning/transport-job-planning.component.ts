@@ -54,6 +54,7 @@ interface bookingJob {
   consignee: string;
   totalWeight: number;
   totalVolume: number;
+  maxWeight: number;
 }
 
 @Component({
@@ -93,7 +94,8 @@ export class TransportJobPlanningComponent implements OnInit {
   isFilterVisible = signal(false);
   isAdvancedFilterVisible = false;
   searchText = '';
-  tableViewMode: 'side' | 'list' = 'side';
+  tableViewMode: 'focus' | 'side' = 'focus';
+  focusedTable: 'eligible' | 'planned' = 'eligible';
   expandedTable: 'eligible' | 'planned' | null = null;
   filterForm!: FormGroup;
 
@@ -109,8 +111,10 @@ export class TransportJobPlanningComponent implements OnInit {
   legBehaviourOptions = [
     { label: 'Pickup', value: 'Pickup' },
     { label: 'Linehaul', value: 'Linehaul' },
-    { label: 'Delivery', value: 'Delivery' }
+    { label: 'Delivery', value: 'Delivery' },
+    { label: 'Pickup and Delivery', value: 'Pickup and Delivery' }
   ];
+
   selectedBranch:string = '';
   selectedBranchId:string = '';
   userCompany:any[] = [];
@@ -143,7 +147,13 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedMode: string = '';
   selectedFrom: string = '';
   selectedTo: string = '';
+  selectedRoute: string = '';
   hubLoadingForm!: FormGroup;
+
+  get maxWeight(): number {
+    return this.plannedMaxLoad;
+  }
+
   get totalWeight(): number {
     return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
   }
@@ -162,12 +172,34 @@ export class TransportJobPlanningComponent implements OnInit {
   get plannedTotalDistance(): number {
     return this.sumJobs(this.plannedJobs, 'routeKm');
   }
+  get plannedMaxLoad(): number {
+    return this.getPlannedLoadTimeline().reduce((maxLoad, row) => Math.max(maxLoad, row.cumulativeWeight), 0);
+  }
   get showOwnVehicleFields(): boolean {
     return this.vehicleOwnershipType === 'Own';
   }
 
   private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
     return (rows || []).reduce((sum: number, row: bookingJob) => sum + Number(row?.[field] || 0), 0);
+  }
+
+  getCumulativeWeight(rowIndex: number): number {
+    return this.getPlannedLoadTimeline()[rowIndex]?.cumulativeWeight || 0;
+  }
+
+  private getPlannedLoadTimeline(): { cumulativeWeight: number }[] {
+    let runningWeight = 0;
+    return (this.plannedJobs || []).map((job) => {
+      runningWeight += this.getPlannedJobWeightDelta(job);
+      return { cumulativeWeight: runningWeight };
+    });
+  }
+
+  private getPlannedJobWeightDelta(job: bookingJob): number {
+    const weight = Number(job?.totalWeight || 0);
+    const behavior = String(job?.legBehavior || '').toLowerCase();
+    const isDeliveryOnly = behavior.includes('delivery') && !behavior.includes('pickup');
+    return isDeliveryOnly ? -weight : weight;
   }
 
   onVehicleTypeChange(event: any) {
@@ -397,17 +429,12 @@ export class TransportJobPlanningComponent implements OnInit {
       settlementId: [null]
     });
     this.filterForm = this.fb.group({
-      mode: [''],
-      from: [null],
-      to: [''],
-      legBehavior: [null],
       jobName: [''],
       br: [''],
       cn: [''],
       customer: [''],
       consignee: ['']
     });
-    this.syncSharedFilterControls();
     this.plannedJobs = [];
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
@@ -418,6 +445,7 @@ export class TransportJobPlanningComponent implements OnInit {
   initializeOptions(): void {
     this.loadvehicleType();
     this.loadownershipType();
+    this.loadBranchOptions();
     this.loadJobName();
     this.loadGhu();
     this.loadCustomer();
@@ -437,6 +465,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.filterForm.reset();
     this.searchText = '';
     this.selectedMode = '';
+    this.selectedRoute = '';
     this.selectedFrom = '';
     this.selectedTo = '';
     this.selectedVehicleType = {};
@@ -449,6 +478,8 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedJobs = [];
     this.selectedPlannedJobs = [];
     this.expandedTable = null;
+    this.tableViewMode = 'focus';
+    this.focusedTable = 'eligible';
   }
 
   openAdvancedFilters(): void {
@@ -460,10 +491,11 @@ export class TransportJobPlanningComponent implements OnInit {
     this.getTransportationJobs(this.getSearchPayload());
   }
 
-  setTableViewMode(mode: 'side' | 'list'): void {
+  setTableViewMode(mode: 'focus' | 'side'): void {
     this.tableViewMode = mode;
-    if (mode === 'list') {
+    if (mode === 'focus') {
       this.expandedTable = null;
+      this.focusedTable = this.plannedJobs.length ? 'planned' : 'eligible';
     }
   }
 
@@ -472,8 +504,10 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTablePanelClass(table: 'eligible' | 'planned'): string {
-    if (this.tableViewMode === 'list') {
-      return 'trip-table-panel trip-table-panel--full';
+    if (this.tableViewMode === 'focus') {
+      return this.focusedTable === table
+        ? 'trip-table-panel trip-table-panel--full'
+        : 'trip-table-panel trip-table-panel--focus-hidden';
     }
     if (!this.expandedTable) {
       return 'trip-table-panel trip-table-panel--balanced';
@@ -481,23 +515,6 @@ export class TransportJobPlanningComponent implements OnInit {
     return this.expandedTable === table
       ? 'trip-table-panel trip-table-panel--expanded'
       : 'trip-table-panel trip-table-panel--hidden';
-  }
-
-  private syncSharedFilterControls(): void {
-    ['mode', 'from', 'to', 'legBehavior'].forEach((field) => {
-      const mainControl = this.hubLoadingForm.get(field);
-      const filterControl = this.filterForm.get(field);
-      mainControl?.valueChanges.subscribe(value => {
-        if (JSON.stringify(filterControl?.value) !== JSON.stringify(value)) {
-          filterControl?.setValue(value, { emitEvent: false });
-        }
-      });
-      filterControl?.valueChanges.subscribe(value => {
-        if (JSON.stringify(mainControl?.value) !== JSON.stringify(value)) {
-          mainControl?.setValue(value, { emitEvent: false });
-        }
-      });
-    });
   }
 
   getSearchPayload(): any {
@@ -678,11 +695,11 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onLocationFilter(event: any): void {
-   this.loadToLocation(event?.filter ?? '','location');
+   this.loadBranchOptions(event?.filter ?? '', 'location');
   }
 
   onDestinationFilter(event: any): void {
-    this.loadToLocation(event?.filter ?? '','destination');
+    this.loadBranchOptions(event?.filter ?? '', 'destination');
   }
 
   onRouteFilter(event: any): void {
@@ -691,16 +708,18 @@ export class TransportJobPlanningComponent implements OnInit {
 
   onModeChange(event: any): void {
     this.selectedMode = event.value;
-    this.loadToLocation();
+    this.loadToLocation('', 'route');
   }
 
   onSourceChange(event: any): void {
-    this.selectedFrom = event.value;
+    const selectedBranch = this.locationOptions.find(branch => branch.value === event.value);
+    this.selectedFrom = selectedBranch?.label || event.value || '';
     this.loadToLocation('','route');
   }
 
   onDestinationChange(event: any): void {
-    this.selectedTo = event.value;
+    const selectedBranch = this.destinationOptions.find(branch => branch.value === event.value);
+    this.selectedTo = selectedBranch?.label || event.value || '';
     this.loadToLocation('','route');
   }
 
@@ -716,8 +735,6 @@ export class TransportJobPlanningComponent implements OnInit {
         routeName: selectedRoute.label,
         routeKm: selectedRoute.data.routeKm,
         routeId: selectedRoute.value,
-        from: selectedRoute.data.fromGeoName,
-        destination: selectedRoute.data.toGeoName,
         to: allViaValues
       });
     }
@@ -797,6 +814,44 @@ export class TransportJobPlanningComponent implements OnInit {
             this.routeOptions = [];
           }
         });
+  }
+
+  private loadBranchOptions(searchTerm: string = '', type: 'location' | 'destination' | '' = ''): void {
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.search = { nameCode: searchTerm };
+    }
+
+    this.networkService.getLocation(payload).subscribe((response: any) => {
+      const options = (response?.data?.data || []).map((branch: any) => ({
+        label: branch.branchName || branch.nameCode || `${branch.branchName || ''} ${branch.branchCode || ''}`.trim(),
+        value: branch.branchName || branch.nameCode || '',
+        data: branch
+      }));
+      if (type === 'location') {
+        this.locationOptions = options;
+      } else if (type === 'destination') {
+        this.destinationOptions = options;
+      } else {
+        this.locationOptions = options;
+        this.destinationOptions = options;
+      }
+    }, () => {
+      if (type === 'location') {
+        this.locationOptions = [];
+      } else if (type === 'destination') {
+        this.destinationOptions = [];
+      } else {
+        this.locationOptions = [];
+        this.destinationOptions = [];
+      }
+    });
   }
 
   onJobNameFilter(event: any): void {
@@ -936,6 +991,9 @@ export class TransportJobPlanningComponent implements OnInit {
           this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
             ...item
           }));
+          this.tableViewMode = 'focus';
+          this.focusedTable = 'eligible';
+          this.expandedTable = null;
         }, (error: any) => {
           this.eligibleJobs = [];
         });
@@ -959,6 +1017,11 @@ export class TransportJobPlanningComponent implements OnInit {
     });
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
+    if (this.plannedJobs.length && this.tableViewMode !== 'side') {
+      this.tableViewMode = 'focus';
+      this.focusedTable = 'planned';
+      this.expandedTable = null;
+    }
   }
 
   onUndoScanSelected(rows: bookingJob[] | bookingJob) {
@@ -981,6 +1044,9 @@ export class TransportJobPlanningComponent implements OnInit {
     this.eligibleJobs = [...this.eligibleJobs, ...newItems];
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedPlannedJobs = [];
+    if (!this.plannedJobs.length && this.tableViewMode !== 'side') {
+      this.focusedTable = 'eligible';
+    }
   }  
 
   onFormSubmit() {
