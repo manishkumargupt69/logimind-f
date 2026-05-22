@@ -23,14 +23,14 @@ export class ClientService {
   //   );
   // }
   deleteClient(ids: string[]): Observable<{ status: string; data: any }> {
-  return this.http.request<{ status: string; data: any }>(
-    'delete',
-    `${environment.baseUrls.api}${CLIENT_ENDPOINTS['DELETE']}`,
-    {
-      body: { ids }
-    }
-  );
-}
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrls.api}${CLIENT_ENDPOINTS['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
 
 
   updateClient(id: number, data: any): Observable<{ status: string; data: any }> {
@@ -44,5 +44,13 @@ export class ClientService {
       `${environment.baseUrls.api}${CLIENT_ENDPOINTS['ADD']}`, data
     );
   }
+  clientStatus(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${CLIENT_ENDPOINTS['STATUS']}/${id}`,
+      data
+    );
+  }
+
+
 
 }

@@ -100,7 +100,7 @@ export class HtmlTooltipComponent {
       (upsert)="upsert.emit(selectedRow)"
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
-      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL'
+      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD'
       ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
@@ -115,7 +115,7 @@ export class HtmlTooltipComponent {
       [button2Enable]="!!selectedRow"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"

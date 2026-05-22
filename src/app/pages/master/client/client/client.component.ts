@@ -15,12 +15,16 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleComponentMapComponent } from '../role-component-map/role-component-map.component';
 import { OrgService } from '../../org/org.service';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { InputTextModule } from 'primeng/inputtext';
+import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-client',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, RoleComponentMapComponent],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, InputSwitchModule, ButtonModule, InputTextModule, FormsModule, RoleComponentMapComponent],
   templateUrl: './client.component.html',
   styleUrl: './client.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -55,6 +59,15 @@ export class ClientComponent implements OnDestroy {
   showApiAssignment = false;
   moduleName = '';
   componentName = '';
+  showStatusUpdate = false;
+  showStatusDialog = false;
+  isUpdatingStatus = false;
+  selectedClientForStatus: any = null;
+  statusForm = {
+    isActive: true,
+    reason: '',
+    remarks: ''
+  };
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -97,8 +110,8 @@ export class ClientComponent implements OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-    if(this.commonfunctionservice.getCurrentUserClientId() === 1000){
-        this.showMenuAccess = true;
+    if (this.commonfunctionservice.getCurrentUserClientId() === 1000) {
+      this.showMenuAccess = true;
     }
   }
 
@@ -118,7 +131,7 @@ export class ClientComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showApiAssignment = permissions.includes('write');
-
+    this.showStatusUpdate = permissions.includes('write');
   }
   buildPayload(extra = {}) {
     return {
@@ -131,8 +144,9 @@ export class ClientComponent implements OnDestroy {
       include: {
         state: { select: { name: true } },
         city: { select: { name: true } },
+        activeInactiveHistory: true,
         apiAssignments: {
-          include: { api : true }
+          include: { api: true }
         }
       },
       ...extra
@@ -293,6 +307,90 @@ export class ClientComponent implements OnDestroy {
     this.selectedClientForAssignment = null;
   }
 
+
+  openStatusDialog(row: any): void {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to update status.');
+      return;
+    }
+    if (Array.isArray(row) && row.length !== 1) {
+      this.utilityService.showWarn('Please select a single client to update status.');
+      return;
+    }
+
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    if (userData?.isSuperAdmin !== true) {
+      this.utilityService.showWarn('You do not have permission to perform this action.');
+      return;
+    }
+
+    this.selectedClientForStatus = Array.isArray(row) ? row[0] : row;
+
+    this.statusForm = {
+      isActive: this.selectedClientForStatus?.active === true ||
+        this.selectedClientForStatus?.active === 'true' ||
+        this.selectedClientForStatus?.active === 'ACTIVE',
+      reason: '',
+      remarks: ''
+    };
+
+    this.showStatusDialog = true;
+  }
+
+  confirmStatusUpdate(): void {
+    if (!this.statusForm.reason?.trim()) {
+      this.utilityService.showWarn('Reason is required.');
+      return;
+    }
+
+    const action = this.statusForm.isActive ? 'activate' : 'deactivate';
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to ${action} this client?`,
+      header: 'Confirm Status Change',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.isUpdatingStatus = true;
+
+        const payload = {
+          isActive: this.statusForm.isActive,
+          reason: this.statusForm.reason.trim(),
+          remarks: this.statusForm.remarks?.trim() || undefined
+        };
+
+        this.clientService.clientStatus(
+          this.selectedClientForStatus?.id,
+          payload
+        ).subscribe({
+          next: (res: any) => {
+            this.utilityService.showSuccess(
+              res?.message || `Client ${action}d successfully.`
+            );
+            this.isUpdatingStatus = false;
+            this.showStatusDialog = false;
+            this.selectedClientForStatus = null;
+            this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            this.isUpdatingStatus = false;
+            this.utilityService.showError(
+              err?.error?.message || `Error updating client status.`
+            );
+          }
+        });
+      },
+      reject: () => {
+        // Dialog band, form open rehti hai — user dobara try kar sakta hai
+      }
+    });
+  }
+
+  closeStatusDialog(): void {
+    if (this.isUpdatingStatus) return;
+    this.showStatusDialog = false;
+    this.selectedClientForStatus = null;
+    this.statusForm = { isActive: true, reason: '', remarks: '' };
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

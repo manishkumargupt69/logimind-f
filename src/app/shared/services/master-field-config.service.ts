@@ -37,11 +37,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]{2,50}$'
                 },
                 errorMessages: {
                   required: 'Country name is required',
-                  pattern: 'Country name must be 2-50 letters and spaces only'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -120,16 +118,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
+                 },
                 errorMessages: {
                   required: 'Continent is required',
-                  pattern: 'Continent must contain only letters and spaces'
-                }
+                 }
               },
               transformType: 'firstLetterUpper',
               placeholder: 'Continent',
-              specialCase: '/'
             },
             {
               name: 'timezone',
@@ -204,11 +199,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'State name is required',
-                  pattern: 'State name cannot contain numbers or special characters'
+                  required: 'State name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -257,12 +250,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Name is required',
-                  pattern: 'Name cannot contain numbers or special characters'
+                  required: 'Name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -276,14 +267,10 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  pattern: '^[0-9]+$',
-                  min: 0,
-                  max: 10000
+                  pattern: '^[0-9]+$'
                 },
                 errorMessages: {
-                  pattern: 'Secquence must be a positive number',
-                  min: 'Sequence must be at least 0',
-                  max: 'Sequence cannot exceed 10,000'
+                  pattern: 'Secquence must be a positive number'
                 }
               },
               placeholder: 'e.g. 4'
@@ -360,8 +347,8 @@ export class MasterFieldConfigService {
                       colClass: 'col-span-3',
                       unique: false,
                       type: 'text',
-                      validations: { required: true, pattern: '^[A-Za-z\\s]+$' },
-                      errorMessages: { required: 'Action text is required', pattern: 'Action text can only contain letters and spaces' },
+                      validations: { required: true },
+                      errorMessages: { required: 'Action text is required' },
                       placeholder: 'Enter action text',
                     },
                     {
@@ -519,11 +506,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
+                  required: true
                 },
                 errorMessages: {
                   required: 'City name is required',
-                  pattern: 'City name cannot contain numbers'
                 }
               },
               placeholder: 'Name',
@@ -652,8 +638,8 @@ export class MasterFieldConfigService {
                       colClass: 'col-span-3',
                       unique: true,
                       type: 'text',
-                      validations: { required: true, pattern: '^[A-Za-z\\s]+$' },
-                      errorMessages: { required: 'City area is required', pattern: 'City area can only contain letters and spaces' },
+                      validations: { required: true },
+                      errorMessages: { required: 'City area is required' },
                       placeholder: 'Enter city area',
                       transformType: 'allUppercase',
                     }
@@ -821,8 +807,7 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Suburb name is required',
-                  pattern: 'Suburb name cannot contain numbers'
+                  required: 'Suburb name is required'
                 }
               },
               placeholder: 'Enter Suburb Name',
@@ -864,12 +849,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{1,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Region name is required',
-                  pattern: 'Region name cannot contain numbers'
+                  required: 'Region name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -1031,12 +1014,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{1,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Zone name is required',
-                  pattern: 'Zone name cannot contain numbers'
+                  required: 'Zone name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -1156,12 +1137,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{1,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Sub Zone name is required',
-                  pattern: 'Sub Zone name cannot contain numbers'
+                  required: 'Sub Zone name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -1194,12 +1173,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]{1,50}$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Sub Zone name is required',
-                  pattern: 'Sub Zone name cannot contain numbers'
+                  required: 'Sub Zone name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -1392,12 +1369,10 @@ export class MasterFieldConfigService {
                 validations: {
                   pattern: '^[0-9]+$',
                   min: 0,
-                  max: 10000
                 },
                 errorMessages: {
                   pattern: 'Employee count must be a positive number',
-                  min: 'Employee count must be at least 0',
-                  max: 'Employee count cannot exceed 10,000'
+                  min: 'Employee count must be at least 0'
                 }
               },
               placeholder: 'e.g. 4'
@@ -1418,11 +1393,10 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                  required: 'Address line 1 is required',
                 }
               },
               placeholder: "e.g. 123 Main St, Apt 4B",
-              specialCase: "-./#&,.,:;<>{}[]\|`~!@#$%^&*()_-+=\/ ()'"
             },
             {
               name: 'address2',
@@ -1574,11 +1548,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  required: 'Company name is required',
-                  pattern: 'Company name cannot contain numbers'
+                  required: 'Company name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -1593,16 +1565,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s\\.]+$'
                 },
                 errorMessages: {
-                  required: 'Legal name is required',
-                  pattern: 'Legal name cannot contain numbers'
+                  required: 'Legal name is required'
                 }
               },
               transformType: 'firstLetterUpper',
               placeholder: 'Name',
-              specialCase: '.'
             },
             {
               name: 'phone',
@@ -1632,13 +1601,11 @@ export class MasterFieldConfigService {
                 validations: {
                   required: true,
                   email: true,
-                  pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
 
                 },
                 errorMessages: {
                   required: 'Email address is required',
-                  email: 'Please enter a valid email address',
-                  pattern: 'Please enter a valid email address format'
+                  email: 'Please enter a valid email address'
                 }
               },
               placeholder: 'e.g. user@example.com',
@@ -1657,16 +1624,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
-                },
+                 },
                 errorMessages: {
                   required: 'Address is required',
-                  pattern: 'Address must be 5-100 characters and contain valid characters only'
-                }
+                 }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
-              specialCase: "-./#&, ()'"
-            },
+             },
             {
               name: 'address2',
               label: 'label.address2',
@@ -1674,16 +1638,9 @@ export class MasterFieldConfigService {
               config: {
                 type: 'text',
                 editable: true,
-                validations: {
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                },
-                errorMessages: {
-                  pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                }
               },
               placeholder: 'e.g. 12 Main St, Apt 4C',
-              specialCase: "-./#&, ()'"
-            },
+             },
             {
               name: 'stateId',
               label: 'label.stateName',
@@ -1875,11 +1832,9 @@ export class MasterFieldConfigService {
                         editable: true,
                         validations: {
                           required: true,
-                          pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
                         },
                         errorMessages: {
                           required: 'Address is required',
-                          pattern: 'Address must be 5-100 characters and contain valid characters only'
                         }
                       },
                       placeholder: 'e.g. 123 Main St, Apt 4B',
@@ -1891,14 +1846,7 @@ export class MasterFieldConfigService {
                       colClass: 'col-span-3',
                       type: 'text',
                       config: {
-
-                        editable: true,
-                        validations: {
-                          pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                        },
-                        errorMessages: {
-                          pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                        }
+                        editable: true
                       },
                       placeholder: 'e.g. 12 Main St, Apt 4C',
                       specialCase: "-./#&, ()'"
@@ -2006,8 +1954,7 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Code value is required',
-                  pattern: 'Code value can only contain letters and spaces'
+                  required: 'Code value is required'
                 }
               },
               transformType: 'capitalizeWithNumbers',
@@ -2026,12 +1973,10 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Module name is required',
-                  pattern: 'Module name can only contain letters and spaces'
                 }
               },
               transformType: 'capitalizeWithNumbers',
               placeholder: 'Enter Module Name',
-              specialCase: '- /.:\|#$%"&'
             },
             {
               name: 'description',
@@ -2044,13 +1989,11 @@ export class MasterFieldConfigService {
                   required: true,
                 },
                 errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description cannot contain numbers'
+                  required: 'Description is required'
                 }
               },
               transformType: 'capitalizeWithNumbers',
-              placeholder: 'Enter Description',
-              specialCase: '- /.:\|#$%"&'
+              placeholder: 'Enter Description'
             }
           ]
         },
@@ -2169,12 +2112,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
-                },
+                 },
                 errorMessages: {
-                  required: 'Language name is required',
-                  pattern: 'Language name can only contain letters and spaces'
-                }
+                  required: 'Language name is required'
+                 }
               },
               placeholder: 'e.g. HINDI',
               transformType: 'firstLetterUpper'
@@ -2313,12 +2254,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Parameter name is required',
-                  pattern: 'Parameter name can only contain letters and spaces'
-                }
+                 }
               },
               placeholder: 'Enter Parameter Name',
               transformType: 'firstLetterUpper'
@@ -2337,8 +2276,7 @@ export class MasterFieldConfigService {
                   required: 'Parameter is required',
                 }
               },
-              specialCase: '-_./',
-              placeholder: 'Enter Parameter Value',
+               placeholder: 'Enter Parameter Value',
               transformType: 'capitalizeWithNumbers'
             },
             {
@@ -2350,13 +2288,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$',
-                  min: 0
 
                 },
                 errorMessages: {
                   required: 'Impact is required',
-                  pattern: 'Impact can only contain letters and spaces'
                 }
               },
               placeholder: 'Impact',
@@ -2371,11 +2306,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z0-9\\s.,\'-]*$'
                 },
                 errorMessages: {
                   required: 'Remark is required',
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
                 }
               },
               placeholder: 'Remark',
@@ -2738,7 +2671,6 @@ export class MasterFieldConfigService {
               }
             },
             {
-
               name: 'orderNo',
               label: 'label.orderNumber',
               colClass: 'col-span-3',
@@ -2746,12 +2678,10 @@ export class MasterFieldConfigService {
                 type: 'number',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^(?:[1-9]|[1-4][0-9]|50)$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Order Number is required',
-                  pattern: 'Enter a number between 1 and 50'
+                  required: 'Order Number is required'
                 }
               },
               placeholder: 'Enter Order Number',
@@ -3180,15 +3110,8 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'text',
-                editable: true,
-                validations: {
-                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
-                },
-                errorMessages: {
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
-                }
+                editable: true
               },
-              specialCase: ".,-",
               transformType: 'capitalizeWithNumbers'
             },
             {
@@ -5982,11 +5905,9 @@ export class MasterFieldConfigService {
                 editable: false,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
                 },
                 errorMessages: {
                   required: 'Name is required',
-                  pattern: 'Name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
                 }
               },
               readOnly: true,
@@ -6026,11 +5947,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\.]+$'
                 },
                 errorMessages: {
                   required: 'Name is required',
-                  pattern: 'Name can only contain letters, numbers, spaces, hyphens, underscores, and dots'
                 }
               },
               readOnly: false,
@@ -6274,9 +6193,16 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: false
+                step: 'any',
+                editable: false,
+                validations: {
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  pattern: 'Latitude must be a valid number'
+                }
               },
-              placeholder: 'Enter Latitude',
+              placeholder: 'Autofilled from location',
               specialCase: '.'
             },
             {
@@ -6285,9 +6211,16 @@ export class MasterFieldConfigService {
               colClass: 'col-span-3',
               config: {
                 type: 'number',
-                editable: false
+                step: 'any',
+                editable: false,
+                validations: {
+                  pattern: '^\\d*(\\.\\d+)?$'
+                },
+                errorMessages: {
+                  pattern: 'Longitude must be a valid number'
+                }
               },
-              placeholder: 'Longitude',
+              placeholder: 'Autofilled from location',
               specialCase: '.'
             },
             {
@@ -12566,12 +12499,10 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'Department name is required',
-                  pattern: 'Department name must contain only letters and spaces'
+                  required: 'Department name is required'
                 }
               },
               transformType: 'firstLetterUpper',
