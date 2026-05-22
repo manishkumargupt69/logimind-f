@@ -83,9 +83,9 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     formId: FormControl<string>;
     heading: FormControl<string>;
     title: FormControl<string>;
-    module: FormControl<string>;
-    subModule: FormControl<string>;
-    component: FormControl<string>;
+    moduleId: FormControl<string>;
+    subModuleId: FormControl<string>;
+    componentId: FormControl<string>;
     inspectionDate: FormControl<boolean>;
     sections: FormArray<SectionFormGroup>;
   }>;
@@ -275,9 +275,9 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       formId: this.generateFormId(),
       heading: '',
       title: '',
-      module: '',
-      subModule: '',
-      component: '',
+      moduleId: '',
+      subModuleId: '',
+      componentId: '',
       inspectionDate: true
     });
     this.selectedModuleId = null;
@@ -343,25 +343,25 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       formId: this.fb.nonNullable.control(this.generateFormId(), Validators.required),
       heading: this.fb.nonNullable.control('', Validators.required),
       title: this.fb.nonNullable.control('', Validators.required),
-      module: this.fb.nonNullable.control('', Validators.required),
-      subModule: this.fb.nonNullable.control('', Validators.required),
-      component: this.fb.nonNullable.control('', Validators.required),
+      moduleId: this.fb.nonNullable.control('', Validators.required),
+      subModuleId: this.fb.nonNullable.control('', Validators.required),
+      componentId: this.fb.nonNullable.control('', Validators.required),
       inspectionDate: this.fb.nonNullable.control(true),
       sections: this.fb.array<SectionFormGroup>([])
     });
 
-    this.form.controls.module.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((moduleId) => {
+    this.form.controls.moduleId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((moduleId) => {
       this.selectedModuleId = moduleId || null;
       if (!this.isPopulating) {
-        this.form.patchValue({ subModule: '', component: '' }, { emitEvent: false });
+        this.form.patchValue({ subModuleId: '', componentId: '' }, { emitEvent: false });
         this.loadSubModuleOptions(moduleId);
       }
     });
 
-    this.form.controls.subModule.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((subModuleId) => {
+    this.form.controls.subModuleId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((subModuleId) => {
       this.selectedSubModuleId = subModuleId || null;
       if (!this.isPopulating) {
-        this.form.patchValue({ component: '' }, { emitEvent: false });
+        this.form.patchValue({ componentId: '' }, { emitEvent: false });
         this.loadComponentOptions(subModuleId);
       }
     });
@@ -369,18 +369,22 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
 
   private populateForm(config: DynamicFormConfig): void {
     this.isPopulating = true;
+    const moduleId = config.moduleId || config.module || '';
+    const subModuleId = config.subModuleId || config.subModule || '';
+    const componentId = config.componentId || config.component || '';
+
     this.form.patchValue({
       formId: config.formId || this.generateFormId(),
       heading: config.heading || '',
       title: config.title || '',
-      module: config.module || '',
-      subModule: config.subModule || '',
-      component: config.component || '',
+      moduleId,
+      subModuleId,
+      componentId,
       inspectionDate: !!config.inspectionDate
     }, { emitEvent: false });
 
-    this.selectedModuleId = config.module || null;
-    this.selectedSubModuleId = config.subModule || null;
+    this.selectedModuleId = moduleId || null;
+    this.selectedSubModuleId = subModuleId || null;
     this.seedSelectedOptions(config);
 
     this.sections.clear();
@@ -431,9 +435,9 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       formId: raw.formId,
       heading: raw.heading,
       title: raw.title,
-      module: raw.module,
-      subModule: raw.subModule,
-      component: raw.component,
+      moduleId: raw.moduleId,
+      subModuleId: raw.subModuleId,
+      componentId: raw.componentId,
       inspectionDate: raw.inspectionDate,
       sections: raw.sections.map((section) => ({
         id: section.id,
@@ -533,9 +537,13 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   }
 
   private seedSelectedOptions(config: DynamicFormConfig & { moduleName?: string; subModuleName?: string; componentName?: string }): void {
-    this.moduleOptions = this.withSelectedOption(this.moduleOptions, config.module, config.moduleName);
-    this.subModuleOptions = this.withSelectedOption(this.subModuleOptions, config.subModule, config.subModuleName);
-    this.componentOptions = this.withSelectedOption(this.componentOptions, config.component, config.componentName);
+    const moduleId = config.moduleId || config.module;
+    const subModuleId = config.subModuleId || config.subModule;
+    const componentId = config.componentId || config.component;
+
+    this.moduleOptions = this.withSelectedOption(this.moduleOptions, moduleId, config.moduleName);
+    this.subModuleOptions = this.withSelectedOption(this.subModuleOptions, subModuleId, config.subModuleName);
+    this.componentOptions = this.withSelectedOption(this.componentOptions, componentId, config.componentName);
   }
 
   private withSelectedOption(options: SelectOption[], value?: string, label?: string): SelectOption[] {

@@ -19,9 +19,12 @@ export interface DynamicFormConfig {
   formId: string;
   heading: string;
   title: string;
-  module: string;
-  subModule: string;
-  component: string;
+  moduleId: string;
+  subModuleId: string;
+  componentId: string;
+  module?: string;
+  subModule?: string;
+  component?: string;
   inspectionDate: boolean;
   sections: FormConfigSection[];
 }
