@@ -82,13 +82,10 @@
         </div>
 
         <div *ngIf="showVehicleFields" class="form-field">
-          <label for="vehicleId">Vehicle<span *ngIf="showOwnVehicleFields" class="required">*</span></label>
+          <label for="vehicleId">Vehicle</label>
           <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId" placeholder="Select Vehicle"
             optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" appendTo="body"
             class="w-full" (onChange)="onVehicleChange($event)" (onFilter)="onVehicleFilter($event)"></p-select>
-          <div class="error-message" *ngIf="!hubLoadingForm.get('vehicleId')?.value && hubLoadingForm.get('vehicleId')?.touched">
-            Vehicle is required
-          </div>
         </div>
 
         <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
@@ -127,9 +124,9 @@
           (click)="getTransportationJobs(getSearchPayload())"></button>
         <button pButton type="button" label="" pTooltip="Advance filters" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="openAdvancedFilters()"></button>
-        <button pButton type="button" label="" pTooltip="Clear" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="clearFilters()"></button>
-        <button pButton type="button" label="" pTooltip="Reset" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
+        <button pButton type="button" label="" pTooltip="Clear Filters" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="clearFormFilters()"></button>
+        <button pButton type="button" label="" pTooltip="Reset Form" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
           (click)="clearPlanning()"></button>
       </div>
 

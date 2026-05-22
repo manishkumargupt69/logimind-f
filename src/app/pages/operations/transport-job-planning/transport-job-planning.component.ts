@@ -31,6 +31,7 @@ import {
   TRIPSHEET_ENDPOINTS,
   VEHICLE_ENDPOINTS
 } from '../../../apiEndPoint';
+import { Router } from '@angular/router';
 
 interface bookingJob {
   packageType: string;
@@ -90,6 +91,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   private networkService = inject(NetworkService);
+  private route = inject(Router);
 
   fromPage: string = '';
   isFilterVisible = signal(false);
@@ -498,6 +500,22 @@ export class TransportJobPlanningComponent implements OnInit {
     ['jobName', 'br', 'cn', 'customer', 'consignee'].forEach(field => this.filterForm.get(field)?.reset());
   }
 
+  clearFormFilters(): void {
+    this.searchText = '';
+    this.filterForm.reset();
+    this.hubLoadingForm.reset();
+    this.searchText = '';
+    this.selectedMode = '';
+    this.selectedRoute = '';
+    this.selectedFrom = '';
+    this.selectedTo = '';
+    this.selectedVehicleType = {};
+    this.vehicleOwnershipType = '';
+    this.vehicleOptions = [];
+    this.driverOptions = [];
+    ['jobName', 'br', 'cn', 'customer', 'consignee'].forEach(field => this.filterForm.get(field)?.reset());
+  }
+
   clearPlanning(): void {
     this.hubLoadingForm.reset();
     this.filterForm.reset();
@@ -863,7 +881,7 @@ export class TransportJobPlanningComponent implements OnInit {
     };
     if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) {
-      payload.search = { nameCode: searchTerm };
+      payload.filters = { nameCode: { contains: searchTerm } };
     }
 
     this.networkService.getLocation(payload).subscribe((response: any) => {
@@ -1093,11 +1111,6 @@ export class TransportJobPlanningComponent implements OnInit {
       this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
       return;
     }
-    if (this.vehicleOwnershipType === 'Own' && !settlementId) {
-      this.hubLoadingForm.get('vehicleId')?.markAsTouched();
-      this.utilityService.showWarn('Please select vehicle for Own ownership','Close');
-      return;
-    }
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
@@ -1124,8 +1137,8 @@ export class TransportJobPlanningComponent implements OnInit {
       const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
-          this.utilityService.showSuccess('Trip allocated successfully','Close');
-          window.location.reload();
+          this.utilityService.showSuccess(response?.message || 'Trip allocated successfully','Close');
+          this.route.navigate(['/master/org/trip']);
         }, (error: any) => {
           this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         });
