@@ -62,6 +62,13 @@ export class UserComponent implements OnDestroy {
   showResetPassword = false;
   selectedRowForStatus: any = null;
   showToggleStatus = false;
+  toggleStatusDialogVisible = false;
+  toggleStatusSubmitting = false;
+  toggleStatusTarget: any | null = null;
+  toggleStatusForm = this.fb.nonNullable.group({
+    reason: ['', [Validators.required]],
+    remark: ['']
+  });
 
   resetPasswordDialogVisible = false;
   resetPasswordSubmitting = false;
@@ -147,6 +154,7 @@ export class UserComponent implements OnDestroy {
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
         city: { select: { name: true } },
+        activeInactiveHistory: true,
         department: { select: { nameCode: true } },
         userVendor: { select: { vendorId: true, vendor: { select: { nameCode: true, id: true } } } },
         userCustomer: { select: { customerId: true, customer: { select: { nameCode: true, id: true } } } },
@@ -398,40 +406,88 @@ export class UserComponent implements OnDestroy {
   }
 
   get toggleButtonLabel(): string {
-    return this.selectedRowForStatus?.deleted
-      ? 'Activate'
-      : 'Deactivate';
+    return this.selectedRowForStatus?.isActive
+      ? 'Deactivate'
+      : 'Activate';
   }
 
   get toggleButtonIcon(): string {
-    return this.selectedRowForStatus?.deleted
-      ? 'pi pi-ban'
-      : 'pi pi-check-circle';
+    return this.selectedRowForStatus?.isActive
+      ? 'pi pi-check-circle'
+      : 'pi pi-ban';
   }
 
-  // Selection change handler
   onSelectionChange(row: any) {
     this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
   }
 
-  // Toggle status
   toggleActiveStatus(row: any): void {
+    const rawUserData = localStorage.getItem('userData');
+    const userData = rawUserData ? JSON.parse(rawUserData) : null;
+    if (!userData?.isAdmin) {
+      this.utilityService.showWarn('You do not have permission to perform this task.');
+      return;
+    }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected?.id) {
       this.utilityService.showWarn('Please select a row.');
       return;
     }
-    const newStatus = !selected.deleted;
-    this.orgService.updateUserStatus(selected.id, { deleted: newStatus }).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(
-          res?.message
-        );
-        this.getData(this.lastPayload);
-        this.selectedRowForStatus = null;
-      },
-      error: (err: any) => {
-        this.utilityService.showError(err?.error?.message);
+    
+    this.toggleStatusTarget = selected;
+    this.toggleStatusForm.reset({ reason: '', remark: '' });
+    this.toggleStatusForm.markAsPristine();
+    this.toggleStatusForm.markAsUntouched();
+    this.toggleStatusDialogVisible = true;
+  }
+
+  onToggleStatusDialogHide() {
+    if (this.toggleStatusSubmitting) return;
+    this.toggleStatusDialogVisible = false;
+    this.toggleStatusTarget = null;
+    this.toggleStatusForm.reset({ reason: '', remark: '' });
+    this.toggleStatusForm.markAsPristine();
+    this.toggleStatusForm.markAsUntouched();
+  }
+
+  submitToggleStatus() {
+    if (this.toggleStatusSubmitting) return;
+
+    if (this.toggleStatusForm.invalid) {
+      this.toggleStatusForm.markAllAsTouched();
+      return;
+    }
+
+    const selected = this.toggleStatusTarget;
+    const newStatus = !selected.isActive;
+    const actionLabel = newStatus ? 'activate' : 'deactivate';
+    const userName = selected?.name ||'this user';
+
+    // ── Confirmation popup ────────────────────────────────────
+    this.confirmationService.confirm({
+      message: `Are you sure you want to ${actionLabel} <strong>${userName}</strong>?`,
+      header: `${newStatus ? 'Activate' : 'Deactivate'} Confirmation`,
+      icon: newStatus ? 'pi pi-check-circle' : 'pi pi-ban',
+      accept: () => {
+        const { reason, remark } = this.toggleStatusForm.getRawValue();
+        this.toggleStatusSubmitting = true;
+        this.orgService.updateUserStatus(selected.id, {
+          isActive: newStatus,
+          reason,
+          remark
+        }).subscribe({
+          next: (res: any) => {
+            this.toggleStatusSubmitting = false;
+            this.utilityService.showSuccess(res?.message || `User ${actionLabel}d successfully.`);
+            this.getData(this.lastPayload);
+            this.selectedRowForStatus = null;
+            this.onToggleStatusDialogHide();
+          },
+          error: (err: any) => {
+            this.toggleStatusSubmitting = false;
+            this.utilityService.showError(err?.error?.message || `Failed to ${actionLabel} user.`);
+          }
+        });
       }
     });
   }

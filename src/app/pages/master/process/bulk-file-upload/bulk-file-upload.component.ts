@@ -272,7 +272,7 @@ export class BulkFileUploadComponent implements OnInit {
     this.processService.bulkExcelUpload(formData).subscribe({
       next: (res: any) => {
         this.isUploading = false;
-        this.utilityService.showSuccess(res?.message || 'File uploaded successfully');
+        this.utilityService.showSuccess(res?.message);
         this.selectedFile = null;
         this.uploadedFiles = [];
         const tempId = res?.error;
@@ -282,7 +282,7 @@ export class BulkFileUploadComponent implements OnInit {
       },
       error: (err: any) => {
         this.isUploading = false;
-        this.utilityService.showError(err?.error?.message || 'File upload failed');
+        this.utilityService.showError(err?.error?.message);
       }
     });
   }
