@@ -2799,11 +2799,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
                 }
               },
               placeholder: 'Enter Description',
@@ -3937,11 +3935,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z0-9\\s]+$'
                 },
                 errorMessages: {
                   required: 'Description is required',
-                  pattern: 'Description can only contain letters, numbers, and spaces'
                 }
               },
               placeholder: 'Enter Description',
@@ -4696,11 +4692,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z ,.\'\\-/]{3,100}$' // <-- added space after [a-zA-Z
                 },
                 errorMessages: {
-                  required: 'Description is required',
-                  pattern: 'Description must be and contain valid characters only'
+                  required: 'Description is required'
                 },
               }
             },
@@ -5256,10 +5250,8 @@ export class MasterFieldConfigService {
             type: 'textarea',
             editable: true,
             validations: {
-              pattern: '^[A-Za-z\\s.,\\-]*$'
             },
             errorMessages: {
-              pattern: 'Remark can only contain letters, spaces, dots, commas, and hyphens'
             }
           },
           transformType: 'firstLetterUpper',
@@ -5791,11 +5783,11 @@ export class MasterFieldConfigService {
         //         editable: true,
         //         validations: {
         //           required: false,
-        //           pattern: '^[A-Z0-9\\-]+$'
+        //    
         //         },
         //         errorMessages: {
         //           required: 'Bill series is required',
-        //           pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
+        //       
         //         }
         //       },
         //       transformType: 'allUppercase',
@@ -7519,10 +7511,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
                 },
                 errorMessages: {
-                  required: 'Contract Description is required'
                 }
               },
               specialCase: `.-_/`,
@@ -8925,11 +8915,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Description is required',
-                  pattern: 'Description can only contain letters and spaces'
                 }
               },
               placeholder: 'Description',
@@ -9286,11 +9274,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()%&]+$'
                 },
                 errorMessages: {
                   required: 'Description is required',
-                  pattern: 'Description can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
               placeholder: 'Enter Description',
@@ -9382,10 +9368,8 @@ export class MasterFieldConfigService {
                 type: 'textarea',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z0-9\\s,\\.\\-]*$'
                 },
                 errorMessages: {
-                  pattern: 'Only letters, numbers, commas, periods, and hyphens allowed'
                 }
               },
               placeholder: 'e.g. Lightweight Gold sheet',
@@ -10156,11 +10140,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Z0-9\\-]+$'
                 },
                 errorMessages: {
                   required: 'Bill series is required',
-                  pattern: 'Bill series must contain only uppercase letters, numbers, and hyphens'
                 }
               },
               transformType: 'allUppercase',
@@ -11268,10 +11250,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
-                  pattern: 'Previous company name cannot contain numbers'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -12635,11 +12615,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z0-9 ]+$'
                 },
                 errorMessages: {
                   required: 'Remarks are required',
-                  pattern: 'Remarks must contain only letters,numbers and spaces'
                 }
               },
               transformType: 'capitalizeWithNumbers',
@@ -14267,11 +14245,9 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                  pattern: '^[A-Za-z\\s]+$'
                 },
                 errorMessages: {
                   required: 'Purpose is required',
-                  pattern: 'Purpose cannot contain numbers or special characters'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -15719,10 +15695,8 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: false,
-                  pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
                 },
                 errorMessages: {
-                  pattern: 'Description can only contain letters, spaces, hyphens, underscores, and dots'
                 }
               },
               placeholder: 'Enter Description',
@@ -16419,10 +16393,8 @@ export class MasterFieldConfigService {
                 type: 'text',
                 editable: true,
                 validations: {
-                  pattern: '^[A-Za-z0-9\\s.,\\-]*$'
                 },
                 errorMessages: {
-                  pattern: 'Remark can only contain letters, numbers, spaces, dots, commas, and hyphens'
                 }
               },
               specialCase: ".,-",
@@ -17460,7 +17432,6 @@ export class MasterFieldConfigService {
                   required: false,
                 },
                 errorMessages: {
-                  pattern: 'Remarks can only contain letters, numbers, spaces, and common punctuation'
                 }
               },
               transformType: 'capitalizeWithNumbers',
@@ -18237,7 +18208,6 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Transaction Action is required',
-                  pattern: 'Transaction Action cannot contain numbers'
                 }
               },
               placeholder: 'Transaction Action',
