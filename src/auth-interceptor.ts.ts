@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse } from '@angular/common/http';
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { LoaderService } from './app/shared/loader/loader.service';
@@ -29,6 +29,16 @@ export class AuthInterceptor implements HttpInterceptor {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     } catch {
       return 'UTC';
+    }
+  }
+
+  private handleSuccessResponse(req: HttpRequest<any>, event: HttpResponse<any>): void {
+    const skipMethods = ['GET','POST'];
+    if (skipMethods.includes(req.method)) return;
+
+    const body = event.body;
+    if (body && body.status === 'success' && body.message) {
+      this.utilityService.showSuccess(body.message);
     }
   }
 
@@ -67,7 +77,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const language = localStorage?.getItem('selectedLanguageCode') || '';
     const branch = localStorage?.getItem('selectBranchId') || '';
     const role = JSON.parse(localStorage?.getItem('selectedRole')!!);
-    const roleId = role?.roleId || loginInfo?.userData?.defaultRoleId ||'';
+    const roleId = role?.roleId || loginInfo?.userData?.defaultRoleId || '';
     const timezone = this.getSystemTimeZone();
 
     const incomingHeaders: any = {};
@@ -77,7 +87,7 @@ export class AuthInterceptor implements HttpInterceptor {
         incomingHeaders[key] = value;
       }
     });
-    
+
     const headers = {
       ...(token && { 'Authorization': token }),
       ...(company && { 'Company': company }),
@@ -95,6 +105,11 @@ export class AuthInterceptor implements HttpInterceptor {
 
     this.loader?.show();
     return next.handle(clonedRequest).pipe(
+      tap((event) => {
+        if (event instanceof HttpResponse) {
+          this.handleSuccessResponse(req, event);
+        }
+      }),
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message || 'An error occurred';
         this.handleHttpStatusMessage(error.status, message);

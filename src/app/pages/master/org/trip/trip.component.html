@@ -191,7 +191,8 @@
                       </label>
                       <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="vendorId"
                         placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                        [filter]="true" appendTo="body" class="w-full" (onChange)="onVehicleVendorChange($event)">
+                        [filter]="true" appendTo="body" class="w-full" (onChange)="onVehicleVendorChange($event)"
+                        (onFilter)="onDedicatedVendorFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vendorId')?.value
                               && resourceAllocationForm.get('vendorId')?.touched">
@@ -207,7 +208,8 @@
                       </label>
                       <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId"
                         placeholder="Select Vehicle" optionLabel="label" optionValue="value" [showClear]="true"
-                        [filter]="true" appendTo="body" class="w-full" (onChange)="onVehicleChange($event)">
+                        [filter]="true" appendTo="body" class="w-full" (onChange)="onVehicleChange($event)"
+                        (onFilter)="vehicleOwnershipType === 'Dedicated' ? onDedicatedVehicleFilter($event) : onVehicleFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vehicleId')?.value
                               && resourceAllocationForm.get('vehicleId')?.touched">
@@ -334,7 +336,8 @@
                     </label>
                     <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="handlerVendorId"
                       placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                      [filter]="true" appendTo="body" class="w-full" (onChange)="onHandlerVendorChange($event)">
+                      [filter]="true" appendTo="body" class="w-full" (onChange)="onHandlerVendorChange($event)"
+                      (onFilter)="onDedicatedVendorFilter($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('handlerVendorId')?.value
                               && resourceAllocationForm.get('handlerVendorId')?.touched">
@@ -709,7 +712,8 @@
                     </label>
                     <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="equipmentVendorId"
                       placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                      [filter]="true" appendTo="body" class="w-full" (onChange)="onEquipmentVendorChange($event)">
+                      [filter]="true" appendTo="body" class="w-full" (onChange)="onEquipmentVendorChange($event)"
+                      (onFilter)="onDedicatedVendorFilter($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('equipmentVendorId')?.value
                               && resourceAllocationForm.get('equipmentVendorId')?.touched">
