@@ -16,7 +16,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   selector: 'app-bulk-upload',
   standalone: true,
   providers: [ConfirmationService, UiLabelPipe],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
   templateUrl: './bulk-upload.component.html',
   styleUrl: './bulk-upload.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -41,8 +41,10 @@ export class BulkUploadComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  show1Button = false;
   moduleName = '';
   componentName = '';
+  selectedRow: any = null;
   columnDefs = []
   defaultColDef = {
     resizable: true,
@@ -77,6 +79,8 @@ export class BulkUploadComponent implements OnDestroy {
         subModule: { select: { componentName: true } },
         component: { select: { componentName: true } },
         subComponent: { select: { componentName: true } },
+        status: { select: { codeValue: true } },
+        tempRows: true
       }
     };
   }
@@ -114,6 +118,7 @@ export class BulkUploadComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.show1Button = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -200,6 +205,22 @@ export class BulkUploadComponent implements OnDestroy {
           }
         });
       },
+    });
+  }
+
+  onSelectionChange(row: any) {
+    this.selectedRow = Array.isArray(row) ? row[0] : row;
+  }
+
+  get isButton1Enabled(): boolean {
+    return !!(this.selectedRow && this.selectedRow?.status?.codeValue === 'Error');
+  }
+
+  openValidRecordForm(row: any) {
+    const selected = Array.isArray(row) ? row[0] : row;
+    const tempId = selected?.tempId;
+    this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
+      state: { tempId }
     });
   }
 

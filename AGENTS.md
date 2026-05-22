@@ -78,6 +78,14 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Row actions must be permission-aware
 - Server-backed pagination when the screen already follows that pattern
 
+## List and CRUD Rules
+- For any list/table view or CRUD list page, use `src/app/shared/master-list.component.ts` (`<app-master-list>`) by default.
+- Table columns and table settings must come from the table-setting API through `app-master-list`; do not hardcode `columnDefs` in feature list components unless the task explicitly requires a special nonstandard table.
+- Use a stable `tableKey` for every list (for example `QUICK-CODE`, `FORM-CONFIG`) and ensure backend table settings exist for that key.
+- Feature list components should own only data loading, permissions, navigation, selection, delete confirmation, export payloads, and feature-specific toolbar actions.
+- Add/edit/view flows should follow the existing master pattern: list page emits toolbar actions, navigates to one shared add/edit/view form page, and passes `initialValue`, `returnUrl`, and `viewOnly` through navigation `info` when `FormAccessGuard` is used.
+- Do not build one-off PrimeNG/AG Grid tables for normal CRUD pages when `app-master-list` can support the use case.
+
 ## API and Services Rules
 - Feature services own domain APIs; shared services for cross-cutting only
 - All endpoints in `src/app/apiEndPoint.ts`
