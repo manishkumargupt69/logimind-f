@@ -1030,3 +1030,10 @@ export const MASTER_ADMIN_SKILL = {
     UPDATE: `skillMaster/update-skillMaster`,
     DELETE: `skillMaster/delete-skillMaster`
 };
+export const MASTER_MECHANIC = {
+    GET_ALL: `mechanicMaster/search-mechanicMaster`,
+    GET_DETAIL: `mechanicMaster/details-mechanicMaster`,
+    ADD: `mechanicMaster/add-mechanicMaster`,
+    UPDATE: `mechanicMaster/update-mechanicMaster`,
+    DELETE: `mechanicMaster/delete-mechanicMaster`
+};

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS, MASTER_ADMIN_SKILL } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS, MASTER_ADMIN_SKILL, MASTER_MECHANIC } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -590,5 +590,21 @@ export class ConfigService {
   }
   deleteSkill(id: string) {
     return this.http.delete<any>(`${environment.baseUrls.api}${MASTER_ADMIN_SKILL.DELETE}/${id}`);
+  }
+    // mechanic master
+  getAllMechanic(payload: any = {}) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.GET_ALL}`, payload);
+  }
+  getMechanicDetails(id: string) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.GET_DETAIL}/${id}`, {});
+  }
+  addMechanic(data: any) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.ADD}`, data);
+  }
+  updateMechanic(id: string, data: any) {
+    return this.http.put<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.UPDATE}/${id}`, data);
+  }
+  deleteMechanic(id: string) {
+    return this.http.delete<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.DELETE}/${id}`);
   }
 }

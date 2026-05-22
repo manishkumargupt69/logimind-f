@@ -3627,9 +3627,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         row.options = row.options || {};
         fieldsConfig.forEach((col: any) => {
           const optionsKey = `tabular_${fieldName}_${col.name}`;
-          const fieldValue = row[col.name];
+          let fieldValue = row[col.name];
           const idKey = col.name || 'id';
           const derivedBase = idKey.endsWith('Id') ? idKey.replace(/Id$/, '') : idKey;
+          if ((fieldValue === undefined || fieldValue === null || fieldValue === '') && row[derivedBase] && typeof row[derivedBase] === 'object' && row[derivedBase].id) {
+            row[col.name] = row[derivedBase].id;
+            fieldValue = row[col.name];
+          }
           if (fieldValue && Array.isArray(fieldValue) && fieldValue.length > 0) {
             fieldValue.forEach((v: any) => {
               v = this.flattenObject(v);
