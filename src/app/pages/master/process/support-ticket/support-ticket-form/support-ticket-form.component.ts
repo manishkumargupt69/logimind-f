@@ -84,7 +84,8 @@ export class SupportTicketFormComponent implements OnInit {
     subProcess: 'sub-process/search-sub-Process',
     process: 'process/search-process',
     department: 'department/search-department',
-    problemType: 'problem-type/search-problem-type'
+    problemType: 'problem-type/search-problem-type',
+    employee: 'employee/search-employee'
   };
 
   fileUploadConfig: FileUploadConfig = {
@@ -614,7 +615,7 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({}).subscribe((res: any) => {
+    this.configService.getEmployee({}).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((user: any) => ({
         label: user.nameCode,
         value: user.id
@@ -761,7 +762,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onUserDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.user}`;
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.employee}`;
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,

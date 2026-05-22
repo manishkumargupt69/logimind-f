@@ -24,12 +24,18 @@
 [button1Icon]="'pi pi-key'"
 [button1Tooltip]="'Reset User Password'"
 (button1Function)="openResetPasswordDialog($event)"
+[button2Show]="showToggleStatus"
+[button2Label]="toggleButtonLabel"
+[button2Icon]="toggleButtonIcon"
+[button2Tooltip]="selectedRowForStatus?.isActive ? 'Deactivate' : 'Activate'"
+(button2Function)="toggleActiveStatus($event)"
+(selectionChange)="onSelectionChange($event)"
 [showAdd]="showAdd"
 [showEdit]="showEdit"
 [showDelete]="showDelete"
 [showView]="showView"
-  [moduleName]="moduleName"
-  [componentName]="componentName">
+[moduleName]="moduleName"
+[componentName]="componentName">
   </app-master-list>
 
 <p-dialog
@@ -113,5 +119,87 @@
         [disabled]="resetPasswordSubmitting"
       ></button>
     </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Toggle Status Dialog -->
+<p-dialog
+  [(visible)]="toggleStatusDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!toggleStatusSubmitting"
+  [dismissableMask]="!toggleStatusSubmitting"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '95vw' }"
+  (onHide)="onToggleStatusDialogHide()"
+>
+  <ng-template pTemplate="header">
+    <div class="tms-reset-password-header">
+      <i [class]="toggleStatusTarget?.isActive ? 'pi pi-ban' : 'pi pi-check-circle'"></i>
+      <span>{{ toggleStatusTarget?.isActive ? 'Deactivate User' : 'Activate User' }}</span>
+    </div>
+  </ng-template>
+
+  <form class="tms-reset-password-form" [formGroup]="toggleStatusForm" (ngSubmit)="submitToggleStatus()">
+    <div class="tms-reset-password-target" *ngIf="toggleStatusTarget">
+       <label>Name :</label>  {{ toggleStatusTarget?.nameCode || '-' }}
+    </div>
+
+    <!-- Reason Field -->
+    <div class="form-field col-span-12 md:col-span-3">
+      <label for="toggleReason">
+        Reason <span style="color:red">*</span>
+      </label>
+        <input
+          pInputText
+          id="toggleReason"
+          type="text"
+          class="tms-reset-password-input"
+          formControlName="reason"
+          placeholder="Enter reason"
+          [maxlength]="200"
+        />
+      <small class="p-error" *ngIf="toggleStatusForm.controls.reason.touched && toggleStatusForm.controls.reason.invalid">
+        Reason is required.
+      </small>
+    </div>
+
+    <!-- Remark Field -->
+    <div class="form-field col-span-12 md:col-span-3">
+      <label class="tms-reset-password-label" for="toggleRemark">
+        Remark
+      </label>
+        <input
+          pInputText
+          id="toggleRemark"
+          type="text"
+          class="tms-reset-password-input"
+          formControlName="remark"
+          placeholder="Enter remark (optional)"
+          [maxlength]="300"
+        />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+      <button
+        class="p-button-primary"
+        pButton
+        type="button"
+        severity="secondary"
+        label="Cancel"
+        (click)="onToggleStatusDialogHide()"
+        [disabled]="toggleStatusSubmitting"
+      ></button>
+      <button
+        pButton
+        class="p-button-primary p-button-outlined"
+        type="button"
+        [label]="toggleStatusTarget?.isActive ? 'Deactivate' : 'Activate'"
+        [icon]="toggleStatusTarget?.isActive ? 'pi pi-ban' : 'pi pi-check-circle'"
+        (click)="submitToggleStatus()"
+        [disabled]="toggleStatusSubmitting"
+      ></button>
   </ng-template>
 </p-dialog>

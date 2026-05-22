@@ -47,6 +47,12 @@ export class OrgService {
     );
   }
 
+  updateUserStatus(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${USER_ENDPOINTS['UPDATE_STATUS']}/${id}`, data
+    );
+  }
+
   addUser(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${USER_ENDPOINTS['ADD']}`, data

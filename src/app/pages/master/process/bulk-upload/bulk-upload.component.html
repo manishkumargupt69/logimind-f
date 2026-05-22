@@ -17,11 +17,17 @@
   [showPagination]="true"
   [exportFn]="exportFn"
   (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
+  [showAdd]="false"
+  [showEdit]="false"
+  [showDelete]="false"
   [showView]="showView"
   [moduleName]="moduleName"
   [componentName]="componentName"
-></app-master-list>
+  [button1Show]="show1Button"
+  [button1Label]="'buttons.validRecords' | uiLabel: 'Valid Records'"
+  [button1Icon]="'pi pi-check-circle'"
+  [button1Tooltip]="'tooltips.validRecords' | uiLabel: 'Valid Records'"
+  (selectionChange)="onSelectionChange($event)"
+  [button1Enable]="isButton1Enabled"
+  (button1Function)="openValidRecordForm($event)"></app-master-list>
 <p-confirmDialog></p-confirmDialog>

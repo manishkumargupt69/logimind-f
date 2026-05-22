@@ -187,7 +187,8 @@ export const CLIENT_ENDPOINTS = {
     GET_ALL: `client/search-client`,
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
-    GET_DETAIL: `client/details-client`
+    GET_DETAIL: `client/details-client`,
+    STATUS: `client/active-inactive-client`
 };
 
 export const COMPANY_ENDPOINTS = {
@@ -235,7 +236,8 @@ export const USER_ENDPOINTS = {
     GET_ALL: `user/search-user`,
     UPDATE: `user/update-user`,
     DELETE: `user/delete-user`,
-    GET_DETAIL: `user/details-user`
+    GET_DETAIL: `user/details-user`,
+    UPDATE_STATUS: `user/active-inactive-user`
 };
 
 export const VENDOR_ENDPOINTS = {
@@ -874,7 +876,10 @@ export const SUB_PROCESS_FORM_ENDPOINTS = {
 export const BULK_UPLOAD_ENDPOINTS = {
     UPLOAD: `bulkUpload/upload-excel`,
     SAMPLE_FILE: `bulkUpload/sample-download`,
-    UPLOAD_EXCEL: `bulkUpload/upload-excel`
+    UPLOAD_EXCEL: `bulkUpload/upload-excel`,
+    DOWNLOAD_TEMP: `bulkUpload/temp`,
+    UPLOAD_DATA: `bulkUpload/process-batch`,
+    GET_ALL: `bulkUpload/search-bulkUpload`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
     ADD: `statusHandler/add-status-handler`,

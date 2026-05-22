@@ -1,17 +1,6 @@
 <div class="p-card trip-planning-page">
   <form [formGroup]="hubLoadingForm">
     <div class="planning-card">
-      <div class="planning-card__header">
-        <div>
-          <h3>Trip Planning</h3>
-        </div>
-        <div class="planning-inline-stats">
-          <span *ngIf="selectedVehicleType?.data?.capacity">Vehicle Cap: <strong>{{ selectedVehicleType?.data?.capacity || 0 }} {{selectedVehicleType?.data?.uom}}</strong></span>
-          <span>Mode: <strong>{{ selectedMode || '-' }}</strong></span>
-          <span>Route Km: <strong>{{ hubLoadingForm.value?.routeKm || 0 }} Km</strong></span>
-        </div>
-      </div>
-
       <div class="form-grid planning-form-grid">
         <div class="form-field">
           <label for="mode">Transport Mode<span class="required">*</span></label>
@@ -24,11 +13,21 @@
         </div>
 
         <div class="form-field">
+          <label for="legBehavior">Leg Behaviour<span class="required">*</span></label>
+          <p-multiselect id="legBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
+            placeholder="Select Leg Behaviour" class="w-full" appendTo="body" optionLabel="label"
+            [showClear]="true" optionValue="label"></p-multiselect>
+          <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
+            Leg Behaviour is required
+          </div>
+        </div>
+
+        <div class="form-field">
           <label for="from">Source<span class="required">*</span></label>
           <p-select id="from" [options]="locationOptions" formControlName="from" placeholder="Select Source"
-            class="w-full" appendTo="body" [readonly]="!selectedMode" [disabled]="!selectedMode"
+            class="w-full" appendTo="body"
             [showClear]="true" (onFilter)="onLocationFilter($event)" (onChange)="onSourceChange($event)"
-            [filter]="true" optionLabel="from" optionValue="from"></p-select>
+            [filter]="true" optionLabel="label" optionValue="value"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
             Source is required
           </div>
@@ -37,8 +36,8 @@
         <div class="form-field">
           <label for="destination">Destination<span class="required">*</span></label>
           <p-select id="destination" [options]="destinationOptions" formControlName="destination"
-            placeholder="Select Destination" class="w-full" appendTo="body" [readonly]="!selectedMode"
-            [disabled]="!selectedMode" (onChange)="onDestinationChange($event)" optionLabel="to" optionValue="to"
+            placeholder="Select Destination" class="w-full" appendTo="body"
+            (onChange)="onDestinationChange($event)" optionLabel="label" optionValue="value"
             [showClear]="true" [filter]="true" (onFilter)="onDestinationFilter($event)"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
             Destination is required
@@ -63,16 +62,6 @@
             optionValue="via" [showClear]="false" [filter]="true"></p-multiselect>
         </div>
 
-        <div class="form-field">
-          <label for="legBehavior">Leg Behaviour<span class="required">*</span></label>
-          <p-multiselect id="legBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
-            placeholder="Select Leg Behaviour" class="w-full" appendTo="body" optionLabel="label"
-            [showClear]="true" optionValue="label"></p-multiselect>
-          <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
-            Leg Behaviour is required
-          </div>
-        </div>
-
          <div class="form-field">
           <label for="ownershipType">Ownership Type</label>
           <p-select id="ownershipType" [options]="ownershipOptions" formControlName="ownershipType"
@@ -92,17 +81,14 @@
           </div>
         </div>
 
-        <div *ngIf="showOwnVehicleFields" class="form-field">
-          <label for="vehicleId">Vehicle<span class="required">*</span></label>
+        <div *ngIf="showVehicleFields" class="form-field">
+          <label for="vehicleId">Vehicle</label>
           <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId" placeholder="Select Vehicle"
             optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" appendTo="body"
             class="w-full" (onChange)="onVehicleChange($event)" (onFilter)="onVehicleFilter($event)"></p-select>
-          <div class="error-message" *ngIf="!hubLoadingForm.get('vehicleId')?.value && hubLoadingForm.get('vehicleId')?.touched">
-            Vehicle is required
-          </div>
         </div>
 
-        <div *ngIf="showOwnVehicleFields" class="form-field">
+        <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
           <label for="driverId">Driver</label>
           <p-select id="driverId" [options]="driverOptions" formControlName="driverId" placeholder="Driver"
             optionLabel="label" optionValue="value" [disabled]="true" [readonly]="true" appendTo="body"
@@ -132,16 +118,22 @@
             [(ngModel)]="searchText"
             [ngModelOptions]="{standalone: true}"
             (keydown.enter)="getTransportationJobs(getSearchPayload())"
-            placeholder="Search GC, BR, CN, Job Name" />
+            placeholder="Search GC, BR, CN, Job" />
         </span>
-        <button pButton type="button" label="Search" icon="pi pi-search" class="p-button-primary p-button-sm"
+        <button pButton type="button" label="" pTooltip="Search" icon="pi pi-search" class="p-button-primary p-button-sm"
           (click)="getTransportationJobs(getSearchPayload())"></button>
-        <button pButton type="button" label="Filters" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" label="" pTooltip="Advance filters" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="openAdvancedFilters()"></button>
-        <button pButton type="button" label="Clear" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="clearFilters()"></button>
-        <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
+        <button pButton type="button" label="" pTooltip="Clear Filters" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="clearFormFilters()"></button>
+        <button pButton type="button" label="" pTooltip="Reset Form" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
           (click)="clearPlanning()"></button>
+      </div>
+
+      <div class="planning-inline-stats">
+          <span>Vehicle Capacity: <strong>{{ selectedVehicleType?.data?.capacity || 0 }} {{selectedVehicleType?.data?.uom}}</strong></span>
+          <span>Route: <strong>{{ selectedRoute || '-' }}</strong></span>
+          <span>Route Km: <strong>{{ hubLoadingForm.value?.routeKm || 0 }} Km</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
@@ -152,30 +144,29 @@
       </div>
 
       <div class="view-switch">
+        <button pButton type="button" pTooltip="Focus View" label="" icon="pi pi-table" class="p-button-sm"
+          [class.p-button-outlined]="tableViewMode !== 'focus'" (click)="setTableViewMode('focus')"></button>
         <button pButton type="button" pTooltip="Side View" label="" icon="pi pi-th-large" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'side'" (click)="setTableViewMode('side')"></button>
-        <button pButton type="button" pTooltip="List View" label="" icon="pi pi-list" class="p-button-sm"
-          [class.p-button-outlined]="tableViewMode !== 'list'" (click)="setTableViewMode('list')"></button>
       </div>
     </div>
 
-    <div class="trip-table-layout" [ngClass]="{'trip-table-layout--list': tableViewMode === 'list'}">
+    <div class="trip-table-layout" [ngClass]="{'trip-table-layout--focus': tableViewMode === 'focus'}">
       <div [ngClass]="getTablePanelClass('eligible')">
         <button *ngIf="tableViewMode === 'side' && expandedTable === 'planned'" pButton type="button"
           icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--eligible"
           (click)="toggleTableExpansion('planned')" title="Show side by side"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
-            <h3>Eligible Jobs</h3>
-            <span>{{filteredEligibleJobs.length || 0}} Items</span>
+            <h3>Eligible Jobs ({{filteredEligibleJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
-            <span>{{ eligibleTotalWeight || 0 }} Kg</span>
+            <span>{{ eligibleTotalWeight || 0 }} Ton</span>
             <span>{{ eligibleTotalVolume || 0 }} CFT</span>
             <span>{{ eligibleTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
-            <button *ngIf="tableViewMode === 'list'" pButton type="button" label="Plan" icon="pi pi-arrow-right"
+            <button *ngIf="tableViewMode === 'focus'" pButton type="button" label="Plan" icon="pi pi-arrow-right"
               class="p-button-success p-button-sm" (click)="onScanSelected(selectedJobs)" [disabled]="!selectedJobs.length"></button>
             <button *ngIf="tableViewMode === 'side'" pButton type="button"
               [icon]="expandedTable === 'eligible' ? 'pi pi-window-minimize' : 'pi pi-window-maximize'"
@@ -230,16 +221,15 @@
           (click)="toggleTableExpansion('eligible')" title="Show side by side"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
-            <h3>Scanned Jobs</h3>
-            <span>{{plannedJobs.length || 0}} Items</span>
+            <h3>Scanned Jobs ({{plannedJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
-            <span>{{ totalWeight || 0 }} Kg</span>
+            <span>Max Load: {{ maxWeight || 0 }} Ton</span>
             <span>{{ totalVolume || 0 }} CFT</span>
             <span>{{ plannedTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
-            <button *ngIf="tableViewMode === 'list'" pButton type="button" label="Un plan" icon="pi pi-undo"
+            <button *ngIf="tableViewMode === 'focus'" pButton type="button" label="Un plan" icon="pi pi-undo"
               class="p-button-outlined p-button-secondary p-button-sm" (click)="onUndoScanSelected(selectedPlannedJobs)"
               [disabled]="!selectedPlannedJobs.length"></button>
             <button *ngIf="tableViewMode === 'side'" pButton type="button"
@@ -259,6 +249,7 @@
                 <th class="min-w-[100px]">BR #</th>
                 <th class="min-w-[100px]">CN #</th>
                 <th class="min-w-[80px]">Weight</th>
+                <th class="min-w-[120px]">Cumulative Wt</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
                 <th class="min-w-[120px]">Next Loc</th>
@@ -278,6 +269,11 @@
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenBookingDialog($event, row.bookingRequest)">{{ row.bookingRequest?.bookingNo }}</span></td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenGcDialog($event, row.bookingRequest)">{{ row.bookingRequest?.gcNumber }}</span></td>
                 <td>{{ row.totalWeight }}</td>
+                <td>
+                  <span [ngClass]="selectedVehicleType?.data?.capacity && getCumulativeWeight(index) > selectedVehicleType?.data?.capacity ? 'text-red-600 font-bold' : 'text-gray-700'">
+                    {{ getCumulativeWeight(index) }}
+                  </span>
+                </td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
                 <td>{{ row.to }}</td>
@@ -288,7 +284,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
+              <tr><td colspan="14" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -310,31 +306,6 @@
   [draggable]="false" [resizable]="false" styleClass="trip-filter-dialog">
   <form [formGroup]="filterForm">
     <div class="form-grid">
-      <div class="form-field">
-        <label for="filterMode">Transport Mode</label>
-        <p-select id="filterMode" [options]="modeOptions" formControlName="mode" placeholder="Select Mode"
-          appendTo="body" [showClear]="true" class="w-full" optionLabel="label" optionValue="value"
-          (onChange)="onModeChange($event)"></p-select>
-      </div>
-      <div class="form-field">
-        <label for="filterFrom">Source</label>
-        <p-select id="filterFrom" [options]="locationOptions" formControlName="from" placeholder="Select Source"
-          class="w-full" appendTo="body" [readonly]="!selectedMode" [disabled]="!selectedMode"
-          [showClear]="true" (onFilter)="onLocationFilter($event)" (onChange)="onSourceChange($event)"
-          [filter]="true" optionLabel="from" optionValue="from"></p-select>
-      </div>
-      <div class="form-field">
-        <label for="filterTo">Via</label>
-        <p-multiselect id="filterTo" [options]="toLocationOptions" formControlName="to" appendTo="body"
-          placeholder="Select Via" class="w-full" optionLabel="via" optionValue="via" [showClear]="true"
-          [filter]="true"></p-multiselect>
-      </div>
-      <div class="form-field">
-        <label for="filterLegBehavior">Leg Behaviour</label>
-        <p-multiselect id="filterLegBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
-          placeholder="Select Leg Behaviour" class="w-full" appendTo="body" optionLabel="label"
-          [showClear]="true" optionValue="label"></p-multiselect>
-      </div>
       <div class="form-field">
         <label for="jobName">Job Name</label>
         <p-select id="jobName" [options]="jobNameOptions" formControlName="jobName" placeholder="Select Job Name"

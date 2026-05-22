@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BulkuploadFormComponent } from './bulkupload-form.component';
+import { ExcelDataComponent } from './excel-data.component';
 
-describe('BulkuploadFormComponent', () => {
-  let component: BulkuploadFormComponent;
-  let fixture: ComponentFixture<BulkuploadFormComponent>;
+describe('ExcelDataComponent', () => {
+  let component: ExcelDataComponent;
+  let fixture: ComponentFixture<ExcelDataComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BulkuploadFormComponent]
+      imports: [ExcelDataComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BulkuploadFormComponent);
+    fixture = TestBed.createComponent(ExcelDataComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

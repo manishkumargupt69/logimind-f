@@ -193,6 +193,14 @@ export class TripComponent implements OnInit, OnDestroy {
     this.loadAllDedicatedVehicles();
   }
 
+  onDedicatedVendorFilter(event: any): void {
+    this.loadAllDedicatedVendors(undefined, event?.filter ?? '');
+  }
+
+  onDedicatedVehicleFilter(event: any): void {
+    this.loadAllDedicatedVehicles(event?.filter ?? '');
+  }
+
   onHandlerVendorChange(event: any): void {
     this.selectedDedicatedHandlerVendor = event?.value;
     this.handlerOptions = [];
@@ -243,7 +251,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
 
-  private loadAllDedicatedVehicles(): void {
+  private loadAllDedicatedVehicles(searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
     const payload: any = {
       sortBy: 'vehicleNumber', sortOrder: 'asc',
@@ -260,6 +268,13 @@ export class TripComponent implements OnInit, OnDestroy {
         ownershipType: 'Dedicated',
       },
     };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.filters = {
+        ...payload.filters,
+        vehicleNumber: { contains: searchTerm },
+      };
+    }
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
       (response: any) => {
         this.vehicleOptions = response?.data?.data?.map((item: any) => ({
@@ -271,14 +286,14 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   // ── CHANGED: added optional callback parameter ──────────────────────────────
-  private loadAllDedicatedVendors(callback?: () => void): void {
+  private loadAllDedicatedVendors(callback?: () => void, searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       sortBy: 'nameCode', sortOrder: 'asc',
       include: {
         status: { select: { codeValue: true } },
-        vendorBranches: { select: { branchId: true } },
+        associatedBranches: { select: { branchId: true } },
         vendorTeams: {
           "select": {
             "firstName": true,
@@ -291,11 +306,18 @@ export class TripComponent implements OnInit, OnDestroy {
         }
       },
       filters: {
-        vendorBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
         vendorTypes: { some: { type: { codeValue: 'Dedicated' } } },
         status: { codeValue: 'Approved' },
       },
     };
+    if (searchTerm && searchTerm.length < 2) { if (callback) callback(); return; }
+    if (searchTerm) {
+      payload.filters = {
+        ...payload.filters,
+        nameCode: { contains: searchTerm },
+      };
+    }
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
       (response: any) => {
         this.dedicatedVendorOptions = response?.data?.data?.map((item: any) => ({
@@ -1985,9 +2007,9 @@ export class TripComponent implements OnInit, OnDestroy {
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc',
-      include: { status: { select: { codeValue: true } }, vendorBranches: { select: { branchId: true } } },
+      include: { status: { select: { codeValue: true } }, associatedBranches: { select: { branchId: true } } },
       filters: {
-        vendorBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
         vendorTypes: { some: { type: { codeValue: 'Market Vehicle' } } },
         status: { codeValue: 'Approved' },
       },
@@ -2130,7 +2152,15 @@ export class TripComponent implements OnInit, OnDestroy {
       },
     };
     if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) payload.filters = { ...payload.filters, vehicleNumber: { contains: searchTerm } };
+    if (searchTerm) {
+      payload.filters = {
+        ...payload.filters,
+        vehicle: {
+          ...payload.filters.vehicle,
+          vehicleNumber: { contains: searchTerm },
+        },
+      };
+    }
     this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
       (response: any) => {
         this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
