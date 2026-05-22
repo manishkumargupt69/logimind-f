@@ -14,6 +14,12 @@ export interface FormConfigSection {
   questions: FormConfigQuestion[];
 }
 
+export interface FormConfigComponentRef {
+  id?: string;
+  componentName?: string;
+  moduleName?: string;
+}
+
 export interface DynamicFormConfig {
   id?: string;
   formId: string;
@@ -22,9 +28,9 @@ export interface DynamicFormConfig {
   moduleId: string;
   subModuleId: string;
   componentId: string;
-  module?: string;
-  subModule?: string;
-  component?: string;
+  module?: string | FormConfigComponentRef;
+  subModule?: string | FormConfigComponentRef;
+  component?: string | FormConfigComponentRef;
   inspectionDate: boolean;
   sections: FormConfigSection[];
 }

@@ -18,7 +18,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption } from './form-config.model';
+import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption, FormConfigComponentRef } from './form-config.model';
 import { FormConfigService } from './form-config.service';
 
 type QuestionFormGroup = FormGroup<{
@@ -369,9 +369,9 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
 
   private populateForm(config: DynamicFormConfig): void {
     this.isPopulating = true;
-    const moduleId = config.moduleId || config.module || '';
-    const subModuleId = config.subModuleId || config.subModule || '';
-    const componentId = config.componentId || config.component || '';
+    const moduleId = config.moduleId || this.getRelationId(config.module);
+    const subModuleId = config.subModuleId || this.getRelationId(config.subModule);
+    const componentId = config.componentId || this.getRelationId(config.component);
 
     this.form.patchValue({
       formId: config.formId || this.generateFormId(),
@@ -537,13 +537,30 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   }
 
   private seedSelectedOptions(config: DynamicFormConfig & { moduleName?: string; subModuleName?: string; componentName?: string }): void {
-    const moduleId = config.moduleId || config.module;
-    const subModuleId = config.subModuleId || config.subModule;
-    const componentId = config.componentId || config.component;
+    const moduleId = config.moduleId || this.getRelationId(config.module);
+    const subModuleId = config.subModuleId || this.getRelationId(config.subModule);
+    const componentId = config.componentId || this.getRelationId(config.component);
 
-    this.moduleOptions = this.withSelectedOption(this.moduleOptions, moduleId, config.moduleName);
-    this.subModuleOptions = this.withSelectedOption(this.subModuleOptions, subModuleId, config.subModuleName);
-    this.componentOptions = this.withSelectedOption(this.componentOptions, componentId, config.componentName);
+    this.moduleOptions = this.withSelectedOption(this.moduleOptions, moduleId, this.getRelationLabel(config.module, config.moduleName));
+    this.subModuleOptions = this.withSelectedOption(this.subModuleOptions, subModuleId, this.getRelationLabel(config.subModule, config.subModuleName));
+    this.componentOptions = this.withSelectedOption(this.componentOptions, componentId, this.getRelationLabel(config.component, config.componentName));
+  }
+
+  private getRelationId(value?: string | FormConfigComponentRef): string {
+    if (!value) {
+      return '';
+    }
+    return typeof value === 'string' ? value : value.id || '';
+  }
+
+  private getRelationLabel(value?: string | FormConfigComponentRef, fallbackLabel?: string): string | undefined {
+    if (fallbackLabel) {
+      return fallbackLabel;
+    }
+    if (!value || typeof value === 'string') {
+      return undefined;
+    }
+    return value.componentName || value.moduleName || value.id;
   }
 
   private withSelectedOption(options: SelectOption[], value?: string, label?: string): SelectOption[] {
