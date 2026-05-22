@@ -1111,11 +1111,6 @@ export class TransportJobPlanningComponent implements OnInit {
       this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
       return;
     }
-    if (this.vehicleOwnershipType === 'Own' && !settlementId) {
-      this.hubLoadingForm.get('vehicleId')?.markAsTouched();
-      this.utilityService.showWarn('Please select vehicle for Own ownership','Close');
-      return;
-    }
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
