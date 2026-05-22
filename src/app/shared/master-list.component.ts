@@ -583,6 +583,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   private hasAppliedSavedSettings = false;
   private isColumnSettingsOpen: boolean = false;
   private isApplyingSettings = false;
+  private isGridInitialized = false;
+  private resizeDebounceTimer: any = null;
+  private initGuardTimer: any = null;
   private currentUserId: string | null = null;
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
@@ -771,20 +774,21 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.payloadChange.emit(payload);
   }
   onColumnMoved(event: any) {
-    if (this.isColumnSettingsOpen || this.isApplyingSettings) {
+    if (this.isColumnSettingsOpen || this.isApplyingSettings || !this.isGridInitialized) {
       return;
     }
     this.saveColumnSettingsRemote();
   }
 
   onColumnResized(event: any) {
-    if (event.finished && !this.isColumnSettingsOpen && !this.isApplyingSettings) {
-      this.saveColumnSettingsRemote();
+    if (event.finished && !this.isColumnSettingsOpen && !this.isApplyingSettings && this.isGridInitialized) {
+      clearTimeout(this.resizeDebounceTimer);
+      this.resizeDebounceTimer = setTimeout(() => this.saveColumnSettingsRemote(), 500);
     }
   }
 
   onColumnVisible(event: any) {
-    if (this.isColumnSettingsOpen || this.isApplyingSettings) {
+    if (this.isColumnSettingsOpen || this.isApplyingSettings || !this.isGridInitialized) {
       return;
     }
     this.saveColumnSettingsRemote();
@@ -1050,6 +1054,8 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   applySettingsToGrid(settings: ColumnSetting[]) {
     this.isApplyingSettings = true;
+    this.isGridInitialized = false;
+    clearTimeout(this.initGuardTimer);
     const sortedSettings = [...settings].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
     const columnState = sortedSettings.map(setting => ({
@@ -1078,6 +1084,7 @@ export class MasterListComponent implements OnInit, OnChanges {
 
       this.gridApi.setColumnWidths(widthUpdates);
       this.isApplyingSettings = false;
+      this.initGuardTimer = setTimeout(() => { this.isGridInitialized = true; }, 500);
 
     }, 100);
     const updatedDefs = this.columnDefs.map(col => {
