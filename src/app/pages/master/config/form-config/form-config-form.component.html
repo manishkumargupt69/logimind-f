@@ -1,0 +1,278 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-config-builder">
+  <div class="card w-full mt-1.5 p-6">
+    <div class="grid grid-cols-12 gap-4">
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="formId" class="form-label">
+          {{ 'label.formId' | uiLabel: 'Form Id' }} <span class="text-red-500">*</span>
+        </label>
+        <input pInputText id="formId" formControlName="formId" class="w-full" [readonly]="isReadOnly" />
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="heading" class="form-label">
+          {{ 'label.formHeading' | uiLabel: 'Form Heading' }} <span class="text-red-500">*</span>
+        </label>
+        <input pInputText id="heading" formControlName="heading" class="w-full" [readonly]="isReadOnly" />
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-6">
+        <label for="title" class="form-label">
+          {{ 'label.formTitle' | uiLabel: 'Form Title' }} <span class="text-red-500">*</span>
+        </label>
+        <input pInputText id="title" formControlName="title" class="w-full" [readonly]="isReadOnly" />
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="module" class="form-label">
+          {{ 'label.moduleName' | uiLabel: 'Module' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          inputId="module"
+          formControlName="module"
+          [options]="moduleOptions"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          (onFilter)="onModuleDropdownTypeahead($event)"
+          [appendTo]="'body'"
+          [disabled]="isReadOnly"
+          [placeholder]="'placeholder.selectModule' | uiLabel: 'Select a module'"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="subModule" class="form-label">
+          {{ 'label.subModule' | uiLabel: 'Sub-Module' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          inputId="subModule"
+          formControlName="subModule"
+          [options]="subModuleOptions"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          (onFilter)="onSubModuleDropdownTypeahead($event)"
+          [appendTo]="'body'"
+          [disabled]="!selectedModuleId || isReadOnly"
+          [placeholder]="'placeholder.selectSubModule' | uiLabel: 'Select a sub-module'"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="component" class="form-label">
+          {{ 'label.component' | uiLabel: 'Component' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          inputId="component"
+          formControlName="component"
+          [options]="componentOptions"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          (onFilter)="onComponentDropdownTypeahead($event)"
+          [appendTo]="'body'"
+          [disabled]="!selectedSubModuleId || isReadOnly"
+          [placeholder]="'placeholder.selectComponent' | uiLabel: 'Select a component'"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="inspectionDate" class="form-label">
+          {{ 'label.inspectionDate' | uiLabel: 'Inspection Date' }}
+        </label>
+        <div class="flex items-center gap-2 min-h-[2.5rem]">
+          <p-checkbox inputId="inspectionDate" formControlName="inspectionDate" [binary]="true"></p-checkbox>
+          <span>{{ 'label.requiredOnRender' | uiLabel: 'Show in rendered form' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div formArrayName="sections" class="form-config-sections">
+    <div
+      *ngFor="let section of sections.controls; let sectionIndex = index"
+      [formGroupName]="sectionIndex"
+      class="card form-config-section">
+      <div class="section-header">
+        <div class="section-title">
+          <span>{{ 'label.section' | uiLabel: 'Section' }} {{ sectionIndex + 1 }}</span>
+        </div>
+        <div class="section-actions" *ngIf="!isReadOnly">
+          <button pButton type="button" icon="pi pi-plus"
+            [label]="'buttons.addQuestion' | uiLabel: 'Add Question'"
+            class="p-button-text section-action-button"
+            (click)="addQuestion(sectionIndex)"
+            [pTooltip]="'tooltips.addQuestionInSection' | uiLabel: 'Add question in this section'"></button>
+          <button pButton type="button" icon="pi pi-plus-circle"
+            [label]="'buttons.addSection' | uiLabel: 'Add Section'"
+            class="p-button-text section-action-button"
+            (click)="addSectionAfter(sectionIndex)"
+            [pTooltip]="'tooltips.addSectionBelow' | uiLabel: 'Add section below'"></button>
+          <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" (click)="removeSection(sectionIndex)"
+            [pTooltip]="'tooltips.removeSection' | uiLabel: 'Remove section'"></button>
+        </div>
+      </div>
+
+      <div class="form-field mb-4">
+        <label class="form-label">
+          {{ 'label.sectionTitle' | uiLabel: 'Section Title' }} <span class="text-red-500">*</span>
+        </label>
+        <input pInputText formControlName="title" class="w-full" [readonly]="isReadOnly" />
+      </div>
+
+      <div formArrayName="questions" class="question-list">
+        <div
+          *ngFor="let question of questions(sectionIndex).controls; let questionIndex = index"
+          [formGroupName]="questionIndex"
+          class="question-row">
+          <div class="question-grid">
+            <div class="form-field question-text">
+              <label class="form-label">
+                {{ 'label.question' | uiLabel: 'Question' }} {{ questionIndex + 1 }} <span class="text-red-500">*</span>
+              </label>
+              <input pInputText formControlName="question" class="w-full" [readonly]="isReadOnly" />
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">
+                {{ 'label.fieldType' | uiLabel: 'Field Type' }} <span class="text-red-500">*</span>
+              </label>
+              <p-dropdown
+                formControlName="fieldType"
+                [options]="fieldTypeOptions"
+                optionLabel="label"
+                optionValue="value"
+                [appendTo]="'body'"
+                [disabled]="isReadOnly"
+                (onChange)="onFieldTypeChange(sectionIndex, questionIndex)"
+                class="w-full">
+              </p-dropdown>
+            </div>
+
+            <div class="form-field mandatory-field">
+              <label class="form-label">
+                {{ 'label.mandatory' | uiLabel: 'Mandatory' }}
+              </label>
+              <p-checkbox formControlName="mandatory" [binary]="true"></p-checkbox>
+            </div>
+
+            <div class="question-actions" *ngIf="!isReadOnly">
+              <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" (click)="removeQuestion(sectionIndex, questionIndex)"
+                [pTooltip]="'tooltips.removeQuestion' | uiLabel: 'Remove question'"></button>
+            </div>
+          </div>
+
+          <div *ngIf="requiresOptions(sectionIndex, questionIndex)" formArrayName="options" class="option-list">
+            <div class="option-row" *ngFor="let option of optionControls(sectionIndex, questionIndex).controls; let optionIndex = index">
+              <input pInputText [formControlName]="optionIndex" class="w-full"
+                [placeholder]="'placeholder.option' | uiLabel: 'Option'" [readonly]="isReadOnly" />
+              <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger"
+                (click)="removeOption(sectionIndex, questionIndex, optionIndex)"></button>
+            </div>
+            <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+              [label]="'buttons.addOption' | uiLabel: 'Add Option'"
+              class="p-button-text" (click)="addOption(sectionIndex, questionIndex)"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2">
+    <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"></button>
+    <button pButton type="button" (click)="resetForm()" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh"></button>
+  </div>
+  <div class="sticky-actions-right flex gap-2">
+    <button pButton type="button" (click)="openPreview()" [label]="'buttons.view' | uiLabel: 'View'" icon="pi pi-eye"></button>
+    <button pButton type="button" (click)="onSubmit()"
+      [label]="formConfigId ? ('buttons.update' | uiLabel: 'Update') : ('buttons.save' | uiLabel: 'Save')"
+      icon="pi pi-save"></button>
+  </div>
+</div>
+
+<div *ngIf="isReadOnly" class="dynamic-form-sticky-actions mt-4 flex justify-end">
+  <button pButton type="button" (click)="openPreview()" [label]="'buttons.view' | uiLabel: 'View'" icon="pi pi-eye" class="mr-2"></button>
+  <button pButton type="button" (click)="onCancel()" [label]="'buttons.back' | uiLabel: 'Back'" icon="pi pi-arrow-left"></button>
+</div>
+
+<p-dialog
+  [(visible)]="showPreviewDialog"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true"
+  [style]="{ width: 'min(900px, 95vw)' }"
+  [header]="'dialogs.formPreview' | uiLabel: 'Form Preview'">
+  <div *ngIf="previewConfig" class="preview-shell">
+    <div class="preview-header">
+      <h2>{{ previewConfig.heading || ('label.formHeading' | uiLabel: 'Form Heading') }}</h2>
+      <p>{{ previewConfig.title || ('label.formTitle' | uiLabel: 'Form Title') }}</p>
+    </div>
+
+    <form [formGroup]="previewForm" class="preview-form">
+      <div *ngIf="previewConfig.inspectionDate" class="preview-section">
+        <label class="form-label">
+          {{ 'label.inspectionDate' | uiLabel: 'Inspection Date' }} <span class="text-red-500">*</span>
+        </label>
+        <p-datePicker formControlName="inspectionDate" [showIcon]="true" [appendTo]="'body'" class="w-full"></p-datePicker>
+      </div>
+
+      <div *ngFor="let section of previewConfig.sections" class="preview-section">
+        <h3>{{ section.title }}</h3>
+
+        <div *ngFor="let question of section.questions" class="preview-question">
+          <label class="form-label">
+            {{ question.question }}
+            <span *ngIf="question.mandatory" class="text-red-500">*</span>
+          </label>
+
+          <input
+            *ngIf="question.fieldType === 'text'"
+            pInputText
+            [formControlName]="previewControlName(question)"
+            class="w-full" />
+
+          <textarea
+            *ngIf="question.fieldType === 'textarea'"
+            pInputTextarea
+            [formControlName]="previewControlName(question)"
+            rows="4"
+            class="w-full">
+          </textarea>
+
+          <div *ngIf="question.fieldType === 'radio'" class="choice-list">
+            <div *ngFor="let option of question.options || []" class="choice-row">
+              <p-radioButton
+                [inputId]="previewControlName(question) + option"
+                [name]="previewControlName(question)"
+                [value]="option"
+                [formControlName]="previewControlName(question)">
+              </p-radioButton>
+              <label [for]="previewControlName(question) + option">{{ option }}</label>
+            </div>
+          </div>
+
+          <div *ngIf="question.fieldType === 'checkbox'" class="choice-list">
+            <div *ngFor="let option of question.options || []" class="choice-row">
+              <p-checkbox
+                [inputId]="previewControlName(question) + option"
+                [value]="option"
+                [formControlName]="previewControlName(question)">
+              </p-checkbox>
+              <label [for]="previewControlName(question) + option">{{ option }}</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" icon="pi pi-times" [label]="'buttons.close' | uiLabel: 'Close'" (click)="closePreview()"></button>
+  </ng-template>
+</p-dialog>

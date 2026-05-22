@@ -222,6 +222,14 @@ export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
 
 };
 
+export const FORM_CONFIG_ENDPOINTS = {
+    ADD: `inspectionFormConfig/add-inspectionFormConfig`,
+    GET_ALL: `inspectionFormConfig/search-inspectionFormConfig`,
+    UPDATE: `inspectionFormConfig/update-inspectionFormConfig`,
+    DELETE: `inspectionFormConfig/delete-inspectionFormConfig`
+
+};
+
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
     GET_ALL: `customer/search-customer`,
