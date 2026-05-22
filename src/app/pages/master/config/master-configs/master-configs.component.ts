@@ -19,6 +19,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
 import {FormulaMasterListComponent} from '../../formula-master/formula-master-list/formula-master-list.component';
 import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
+import { FormConfigComponent } from '../form-config/form-config.component';
 
 
 interface MasterTab {
@@ -48,6 +49,7 @@ interface MasterTab {
     ChangeLogConfigurationComponent,
     AccessManagementTableComponent,
     AutoMailConfigComponent,
+    FormConfigComponent,
     UiLabelPipe, // ✅ Added UiLabelPipe
     FormulaMasterListComponent
   ],
@@ -71,7 +73,7 @@ export class MasterConfigsComponent implements OnInit {
       loaded: false 
     },
     { 
-      title: 'Form Configs', 
+      title: 'Form Visibility Rules',
       titleKey: 'tabs.formConfigs',
       selector: 'config-form', 
       component: ConfigFormListComponent, 
@@ -159,6 +161,13 @@ export class MasterConfigsComponent implements OnInit {
       titleKey: 'tabs.autoMailConfig',
       selector: 'auto-mail-config',
       component: AutoMailConfigComponent,
+      loaded: false
+    },
+    {
+      title: 'Form Config',
+      titleKey: 'tabs.dynamicFormConfig',
+      selector: 'form-config',
+      component: FormConfigComponent,
       loaded: false
     }
   ];

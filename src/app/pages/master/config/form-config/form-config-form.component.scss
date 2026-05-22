@@ -1,0 +1,140 @@
+:host {
+  display: block;
+}
+
+.form-config-builder {
+  padding-bottom: 4.5rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.form-config-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.form-config-section {
+  padding: 1.25rem;
+}
+
+.section-header,
+.question-grid,
+.option-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.section-header {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-weight: 600;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.section-action-button {
+  min-width: 8.75rem;
+}
+
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.question-row {
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+.question-grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(12rem, 16rem) 8rem 3rem;
+  align-items: end;
+}
+
+.mandatory-field {
+  min-height: 4.35rem;
+}
+
+.option-list {
+  margin-top: 0.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--surface-border);
+}
+
+.option-row {
+  margin-bottom: 0.5rem;
+}
+
+.preview-shell {
+  max-height: 70vh;
+  overflow: auto;
+  padding-right: 0.25rem;
+}
+
+.preview-header {
+  margin-bottom: 1rem;
+}
+
+.preview-header h2 {
+  margin: 0 0 0.25rem;
+}
+
+.preview-header p {
+  margin: 0;
+}
+
+.preview-form,
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.preview-section {
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+.preview-section h3 {
+  margin: 0 0 1rem;
+}
+
+.preview-question {
+  margin-bottom: 1rem;
+}
+
+.choice-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .question-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .question-actions {
+    justify-self: flex-start;
+  }
+}

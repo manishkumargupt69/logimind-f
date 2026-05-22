@@ -1,0 +1,30 @@
+<app-master-list
+  [tableKey]="'FORM-CONFIG'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [exportFn]="exportFn"
+  [showPagination]="true"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (view)="viewData($event)"
+  (delete)="confirmDelete($event)"
+  (payloadChange)="onTablePayload($event)"
+  (selectionChange)="onSelectionChange($event)"
+  (hyperLinkClicked)="openRenderLink($any($event))">
+</app-master-list>
+
+<p-confirmDialog></p-confirmDialog>

@@ -293,7 +293,7 @@ export class TripComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode', sortOrder: 'asc',
       include: {
         status: { select: { codeValue: true } },
-        vendorBranches: { select: { branchId: true } },
+        associatedBranches: { select: { branchId: true } },
         vendorTeams: {
           "select": {
             "firstName": true,
@@ -306,7 +306,7 @@ export class TripComponent implements OnInit, OnDestroy {
         }
       },
       filters: {
-        vendorBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
         vendorTypes: { some: { type: { codeValue: 'Dedicated' } } },
         status: { codeValue: 'Approved' },
       },
@@ -2007,9 +2007,9 @@ export class TripComponent implements OnInit, OnDestroy {
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc',
-      include: { status: { select: { codeValue: true } }, vendorBranches: { select: { branchId: true } } },
+      include: { status: { select: { codeValue: true } }, associatedBranches: { select: { branchId: true } } },
       filters: {
-        vendorBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
         vendorTypes: { some: { type: { codeValue: 'Market Vehicle' } } },
         status: { codeValue: 'Approved' },
       },
