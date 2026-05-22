@@ -1,91 +1,56 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list
-  [tableKey]="'CLIENT'"
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  (add)="addData()"
-  (edit)="editData($event)"
-  (delete)="confirmDelete($event)"
-  (view)="viewData($event)"
-  [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-  (payloadChange)="onTablePayload($event)"
-  (selectionChange)="onSelectionChange($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
-  [showView]="showView"
-  [button1Show]="showMenuAccess"
-  [button1Enable]="enableMenuAccess"
-  [button1Label]="'Menu Access'"
-  [button1Icon]="'pi pi-sitemap'"
-  [button1Tooltip]="'Manage Menu Access'"
-  (button1Function)="openMenuAccessDialog($event)"
-  [button2Show]="showApiAssignment"
-  [button2Label]="'API Assignments'"
-  [button2Icon]="'pi pi-link'"
-  [button2Tooltip]="'View API Assignments'"
-  (button2Function)="openApiAssignmentDialog($event)"
-  [moduleName]="moduleName"
+<app-master-list [tableKey]="'CLIENT'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
+  (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)" (view)="viewData($event)"
+  [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
+  [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)"
+  [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView"
+  [button1Show]="showMenuAccess" [button1Enable]="enableMenuAccess" [button1Label]="'Menu Access'"
+  [button1Icon]="'pi pi-sitemap'" [button1Tooltip]="'Manage Menu Access'"
+  (button1Function)="openMenuAccessDialog($event)" [button2Show]="showApiAssignment" [button2Label]="'API Assignments'"
+  [button2Icon]="'pi pi-link'" [button2Tooltip]="'View API Assignments'"
+  (button2Function)="openApiAssignmentDialog($event)" [button3Show]="showStatusUpdate"
+  [button3Enable]="enableMenuAccess" [button3Label]="'Update Status'" [button3Icon]="'pi pi-power-off'"
+  [button3Tooltip]="'Update Client Status'" (button3Function)="openStatusDialog($event)" [moduleName]="moduleName"
   [componentName]="componentName">
 </app-master-list>
 
 <!-- Menu Access Dialog -->
-<p-dialog
-  [(visible)]="showMenuAccessDialog"
-  [modal]="true"
-  [dismissableMask]="!isUpdatingMenuAccess"
-  [closable]="!isUpdatingMenuAccess"
-  [showHeader]="false"
-  [style]="{ width: '70vw', height: '100vh' }"
-  [contentStyle]="{ height: '100%', padding: '0' }"
-  (onHide)="onMenuAccessCancel()">
-  <app-role-component-map
-    *ngIf="showMenuAccessDialog"
-    [embedMode]="true"
+<p-dialog [(visible)]="showMenuAccessDialog" [modal]="true" [dismissableMask]="!isUpdatingMenuAccess"
+  [closable]="!isUpdatingMenuAccess" [showHeader]="false" [style]="{ width: '70vw', height: '100vh' }"
+  [contentStyle]="{ height: '100%', padding: '0' }" (onHide)="onMenuAccessCancel()">
+  <app-role-component-map *ngIf="showMenuAccessDialog" [embedMode]="true"
     [selectedClientId]="selectedClientRow?.clientId"
     [selectedRoleId]="selectedClientForMenuAccess?.clientAdminRoleId ?? null"
-    (payloadSelected)="onMenuAccessConfirm($event)"
-    (cancel)="onMenuAccessCancel()">
+    (payloadSelected)="onMenuAccessConfirm($event)" (cancel)="onMenuAccessCancel()">
   </app-role-component-map>
 </p-dialog>
 
 <!-- API Assignments Dialog -->
-<p-dialog
-  [(visible)]="showApiAssignmentDialog"
-  [modal]="true"
-  [closable]="true"
-  [dismissableMask]="true"
-  styleClass="api-assignment-fullscreen-dialog"
-  [header]="'API Assignments'"
-  (onHide)="closeApiAssignmentDialog()">
+<p-dialog [(visible)]="showApiAssignmentDialog" [modal]="true" [closable]="true" [dismissableMask]="true"
+  styleClass="api-assignment-fullscreen-dialog" [header]="'API Assignments'" (onHide)="closeApiAssignmentDialog()">
 
   <div class="api-assignment-dialog-body">
     <div class="api-assignment-card">
 
       <div class="api-assignment-card__header">
         <div>
-          <div class="api-assignment-card__title">{{ selectedClientForAssignment?.displayName || selectedClientForAssignment?.name }}</div>
+          <div class="api-assignment-card__title">{{ selectedClientForAssignment?.displayName ||
+            selectedClientForAssignment?.name }}</div>
           <div class="api-assignment-card__subtitle">
             Client ID: {{ selectedClientForAssignment?.clientId }} &nbsp;|&nbsp;
             Code: {{ selectedClientForAssignment?.clientCode }}
           </div>
         </div>
         <span class="api-assignment-card__count">
-          {{ (selectedClientForAssignment?.apiAssignments?.length || 0) }} assignment{{ (selectedClientForAssignment?.apiAssignments?.length || 0) === 1 ? '' : 's' }}
+          {{ (selectedClientForAssignment?.apiAssignments?.length || 0) }} assignment{{
+          (selectedClientForAssignment?.apiAssignments?.length || 0) === 1 ? '' : 's' }}
         </span>
       </div>
 
-      <div class="api-assignment-table-wrapper" *ngIf="selectedClientForAssignment?.apiAssignments?.length; else emptyApiAssignments">
+      <div class="api-assignment-table-wrapper"
+        *ngIf="selectedClientForAssignment?.apiAssignments?.length; else emptyApiAssignments">
         <table class="api-assignment-table">
           <thead>
             <tr>
@@ -133,4 +98,48 @@
 
     </div>
   </div>
+</p-dialog>
+
+<!-- Status Update Dialog -->
+<p-dialog [(visible)]="showStatusDialog" [modal]="true" [closable]="!isUpdatingStatus"
+  [dismissableMask]="!isUpdatingStatus" [header]="'Update Client Status'" [style]="{ width: '460px' }"
+  (onHide)="closeStatusDialog()">
+
+  <div class="status-dialog-body" *ngIf="selectedClientForStatus">
+
+    <!-- isActive toggle row -->
+    <div class="status-toggle-row">
+      <span class="status-toggle-label">Active status</span>
+      <span class="status-badge-pill" [class.status-badge-pill--inactive]="!statusForm.isActive">
+        {{ statusForm.isActive ? 'Active' : 'Inactive' }}
+      </span>
+      <p-inputSwitch [(ngModel)]="statusForm.isActive"></p-inputSwitch>
+    </div>
+
+    <!-- Reason -->
+    <div class="status-field">
+      <label class="status-field-label">
+        Reason <span class="required-star">*</span>
+      </label>
+      <input pInputText type="text" [(ngModel)]="statusForm.reason"
+        placeholder="e.g. Account suspended, Compliance issue…" class="w-full" />
+    </div>
+
+    <!-- Remarks -->
+    <div class="status-field">
+      <label class="status-field-label">Remarks</label>
+      <input pInputText type="text" [(ngModel)]="statusForm.remarks" placeholder="Additional notes…" class="w-full" />
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton class="p-button-primary" label="Cancel" icon="pi pi-times" class="p-button-text"
+      [disabled]="isUpdatingStatus" (click)="closeStatusDialog()">
+    </button>
+    <button pButton class="p-button-primary p-button-outlined" label="Submit" icon="pi pi-check"
+      [disabled]="isUpdatingStatus || !statusForm.reason.trim()" [loading]="isUpdatingStatus"
+      (click)="confirmStatusUpdate()">
+    </button>
+  </ng-template>
 </p-dialog>

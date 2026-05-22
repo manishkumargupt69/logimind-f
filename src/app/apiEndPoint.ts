@@ -187,7 +187,8 @@ export const CLIENT_ENDPOINTS = {
     GET_ALL: `client/search-client`,
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
-    GET_DETAIL: `client/details-client`
+    GET_DETAIL: `client/details-client`,
+    STATUS: `client/active-inactive-client`
 };
 
 export const COMPANY_ENDPOINTS = {
@@ -222,6 +223,14 @@ export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
 
 };
 
+export const FORM_CONFIG_ENDPOINTS = {
+    ADD: `inspectionFormConfig/add-inspectionFormConfig`,
+    GET_ALL: `inspectionFormConfig/search-inspectionFormConfig`,
+    UPDATE: `inspectionFormConfig/update-inspectionFormConfig`,
+    DELETE: `inspectionFormConfig/delete-inspectionFormConfig`
+
+};
+
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
     GET_ALL: `customer/search-customer`,
@@ -236,7 +245,7 @@ export const USER_ENDPOINTS = {
     UPDATE: `user/update-user`,
     DELETE: `user/delete-user`,
     GET_DETAIL: `user/details-user`,
-    UPDATE_STATUS: `user/status-user`
+    UPDATE_STATUS: `user/active-inactive-user`
 };
 
 export const VENDOR_ENDPOINTS = {
