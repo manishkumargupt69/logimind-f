@@ -91,7 +91,8 @@ import {
   ODA_ENDPOINTS,
   TRAILER_ENDPOINTS,
   DRIVER_COUNSELLING_ENDPOINTS,
-  AUTO_MAIL_CONFIG_ENDPOINTS
+  AUTO_MAIL_CONFIG_ENDPOINTS,
+  MASTER_ADMIN_SKILL
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -191,7 +192,8 @@ export class MasterApiService {
       'mapping': VEHICLE_MAPPING_ENDPOINTS,
       'trailer': TRAILER_ENDPOINTS,
       'driverCounselling': DRIVER_COUNSELLING_ENDPOINTS,
-      'autoMailConfig': AUTO_MAIL_CONFIG_ENDPOINTS
+      'autoMailConfig': AUTO_MAIL_CONFIG_ENDPOINTS,
+      'skill' : MASTER_ADMIN_SKILL
     };
 
     return endpointMap[master] || null;

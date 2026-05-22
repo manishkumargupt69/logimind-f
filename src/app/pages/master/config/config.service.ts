@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS, MASTER_ADMIN_SKILL } from '@/apiEndPoint';
 
 
 @Injectable({
@@ -574,5 +574,21 @@ export class ConfigService {
       `${environment.baseUrls.api}${AUTO_MAIL_CONFIG_ENDPOINTS['STATUS']}/${id}`,
       data
     );
+  }
+  // skill master
+  getAllSkills(payload: any = {}) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_ADMIN_SKILL.GET_ALL}`, payload);
+  }
+  getSkillDetails(id: string) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_ADMIN_SKILL.GET_DETAIL}/${id}`, {});
+  }
+  addSkill(data: any) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_ADMIN_SKILL.ADD}`, data);
+  }
+  updateSkill(id: string, data: any) {
+    return this.http.put<any>(`${environment.baseUrls.api}${MASTER_ADMIN_SKILL.UPDATE}/${id}`, data);
+  }
+  deleteSkill(id: string) {
+    return this.http.delete<any>(`${environment.baseUrls.api}${MASTER_ADMIN_SKILL.DELETE}/${id}`);
   }
 }

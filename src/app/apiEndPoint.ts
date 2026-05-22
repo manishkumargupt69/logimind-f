@@ -1023,3 +1023,10 @@ export const MY_TICKETS_ENDPOINTS = {
     GET_ALL: `ticket/search-ticket-history-assigned`,
     CHAT: `ticket/ticket-chat`
 }
+export const MASTER_ADMIN_SKILL = {
+    GET_ALL: `skillMaster/search-skillMaster`,
+    GET_DETAIL: `skillMaster/details-skillMaster`,
+    ADD: `skillMaster/add-skillMaster`,
+    UPDATE: `skillMaster/update-skillMaster`,
+    DELETE: `skillMaster/delete-skillMaster`
+};
