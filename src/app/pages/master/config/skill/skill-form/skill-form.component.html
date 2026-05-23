@@ -1,0 +1,17 @@
+<div class="skill-form-container card">
+    <div class="flex justify-content-between align-items-center mb-4">
+        <h2>{{ isAddMode() ? 'Create Skill' : isViewMode() ? 'View Skill' : 'Edit Skill' }}</h2>
+    </div>
+
+    <app-dynamic-form
+        [fields]="fields()"
+        [master]="masterType"
+        [isAddMode]="isAddMode()"
+        [isEditMode]="isEditMode()"
+        [isViewMode]="isViewMode()"
+        [viewOnly]="isViewMode()"
+        [initialValue]="initialValue()"
+        returnUrl="/master/skill"
+        (formSubmit)="onFormSubmit($event)"
+    ></app-dynamic-form>
+</div>

@@ -96,7 +96,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule','api','problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate'].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate',"skill","mechanic"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -298,6 +298,23 @@ export class MasterFormComponent implements OnInit {
           }
         }
       }
+    },
+    'mechanic': {
+      endpoint: 'mechanicMaster/details-mechanicMaster',
+      payload: {
+        include: {
+          skillMatrix: {  
+            select: {
+              id: true,
+              skillLevel: { select: { id: true, codeValue: true } },
+              workGroup: { select: { id: true, codeValue: true } },
+              fromDate: true,
+              toDate: true
+            }
+          },
+          employee: { select: { id: true, nameCode: true } }
+        }
+      }
     }
   };
 
@@ -497,7 +514,9 @@ export class MasterFormComponent implements OnInit {
       'transaction': '/master/config/master-configs',
       'mapping': '/master/admin/vehicle-mapping',
       'driverCounselling': '/master/party/driverCounselling',
-      'autoMailConfig': '/master/config/auto-mail-config'
+      'autoMailConfig': '/master/config/auto-mail-config',
+      'skill': '/master/skill',
+      'mechanic': '/master/mechanic'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
