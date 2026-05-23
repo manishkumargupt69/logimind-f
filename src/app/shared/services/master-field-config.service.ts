@@ -4012,7 +4012,7 @@ export class MasterFieldConfigService {
                 type: 'dynamic',
                 endpoint: 'quick/search-generalCode',
                 payload: {
-                  filters: { codeType: 'ItemWorkGroup' },
+                  filters: { codeType: 'MechanicWorkGroup' },
                   sortBy: 'codeValue',
                   sortOrder: 'asc'
                 },
@@ -19326,6 +19326,250 @@ export class MasterFieldConfigService {
               showWhen: {
                 field: 'frequency',
                 value: 'MONTHLY'
+              }
+            }
+          ]
+        }
+      ];
+    }
+
+    if (master === 'skill') {
+      return [
+        {
+          group: 'Basic Information',
+          fields: [
+            {
+              name: 'skillSetId',
+              label: 'Skill Set',
+              colClass: 'col-span-6',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Skill Set is required' }
+              },
+              placeholder: 'Select a Skill Set',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+                payload: {}
+              }
+            },
+            {
+              name: 'workGroupId',
+              label: 'Work Group',
+              colClass: 'col-span-6',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Work Group is required' }
+              },
+              placeholder: 'Select a Work Group',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                optionLabel: 'codeValue',
+                optionValue: 'id',
+                payload: {}
+              }
+            },
+            {
+              name: 'skillDescription',
+              label: 'Skill Description',
+              colClass: 'col-span-12',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Skill Description is required' }
+              },
+              placeholder: 'Enter Skill Description'
+            }
+          ]
+        }
+      ];
+    }
+    
+    if (master === 'mechanic') {
+      return [
+        {
+          group: 'group.basicInformation',
+          fields: [
+            {
+              name: 'employeeId',
+              label: 'label.employee',
+              colClass: 'col-span-6',
+              linkKey: 'employeeId',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Employee is required'
+                }
+              },
+              placeholder: 'Select Employee',
+              options: {
+                type: 'dynamic',
+                endpoint: 'employee/search-employee',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'name',
+              label: 'label.name',
+              colClass: 'col-span-6',
+              linkedTo: 'employeeId',
+              linkedField: 'fullName',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Name is required'
+                }
+              },
+              placeholder: 'Enter Name'
+            },
+            {
+              name: 'email',
+              label: 'label.email',
+              colClass: 'col-span-6',
+              linkedTo: 'employeeId',
+              linkedField: 'email',
+              config: {
+                type: 'email',
+                editable: true,
+                validations: {
+                  required: true,
+                  email: true
+                },
+                errorMessages: {
+                  required: 'Email is required',
+                  email: 'Please enter a valid email address'
+                }
+              },
+              placeholder: 'Enter Email'
+            },
+            {
+              name: 'phone',
+              label: 'label.phone',
+              colClass: 'col-span-6',
+              linkedTo: 'employeeId',
+              linkedField: 'phoneNumber',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Phone number is required'
+                }
+              },
+              placeholder: 'Enter Phone'
+            },
+            {
+              name: 'isActive',
+              label: 'label.isActive',
+              colClass: 'col-span-3',
+              defaultValue: true,
+              config: {
+                type: 'checkbox',
+                editable: true,
+                defaultValue: true
+              }
+            },
+            {
+              name: 'skillMatrix',
+              label: 'label.skillMatrix',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'workGroupId',
+                      label: 'label.workGroup',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Work Group is required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: {
+                          filters: { codeType: 'MechanicWorkGroup' },
+                          sortBy: 'codeValue',
+                          sortOrder: 'asc'
+                        },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Work Group'
+                    },
+                    {
+                      name: 'skillLevelId',
+                      label: 'label.skillLevel',
+                      colClass: 'col-span-3',
+                      type: 'select',
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Skill Level is required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'quick/search-generalCode',
+                        payload: {
+                          filters: { codeType: 'SkillLevel' },
+                          sortBy: 'codeValue',
+                          sortOrder: 'asc'
+                        },
+                        optionLabel: 'codeValue',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Skill Level'
+                    },
+                    {
+                      name: 'fromDate',
+                      label: 'label.fromDate',
+                      type: 'date',
+                      colClass: 'col-span-3',
+                      validations: { required: true },
+                      errorMessages: { required: 'From date is required' },
+                      placeholder: 'Select From Date'
+                    },
+                    {
+                      name: 'toDate',
+                      label: 'label.toDate',
+                      type: 'date',
+                      colClass: 'col-span-3',
+                      validations: { required: true },
+                      errorMessages: { required: 'To date is required' },
+                      placeholder: 'Select To Date'
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
               }
             }
           ]
