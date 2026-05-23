@@ -94,6 +94,16 @@ export const MASTER_ROUTES: Routes = [
         path: '',
         redirectTo: '/dashboards',
         pathMatch: 'full'
+      },
+      {
+        path: 'skill',
+        data: { breadcrumb: 'SKILL' },
+        loadChildren: () => import('./config/skill/skill.routes').then((c) => c.SKILL_ROUTES)
+      },
+         {
+        path: 'mechanic',
+        data: { breadcrumb: 'MECHANIC' },
+        loadChildren: () => import('./config/mechanic/mechanic.routes').then((c) => c.MECHANIC_ROUTES)
       }
     ]
   }
