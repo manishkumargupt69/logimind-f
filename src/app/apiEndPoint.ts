@@ -1036,3 +1036,17 @@ export const MY_TICKETS_ENDPOINTS = {
     GET_ALL: `ticket/search-ticket-history-assigned`,
     CHAT: `ticket/ticket-chat`
 }
+export const MASTER_ADMIN_SKILL = {
+    GET_ALL: `skillMaster/search-skillMaster`,
+    GET_DETAIL: `skillMaster/details-skillMaster`,
+    ADD: `skillMaster/add-skillMaster`,
+    UPDATE: `skillMaster/update-skillMaster`,
+    DELETE: `skillMaster/delete-skillMaster`
+};
+export const MASTER_MECHANIC = {
+    GET_ALL: `mechanicMaster/search-mechanicMaster`,
+    GET_DETAIL: `mechanicMaster/details-mechanicMaster`,
+    ADD: `mechanicMaster/add-mechanicMaster`,
+    UPDATE: `mechanicMaster/update-mechanicMaster`,
+    DELETE: `mechanicMaster/delete-mechanicMaster`
+};
