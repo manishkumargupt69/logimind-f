@@ -231,6 +231,14 @@ export const FORM_CONFIG_ENDPOINTS = {
 
 };
 
+export const INSPECTION_FORM_ENDPOINTS = {
+    ADD: `inspectionFormResponse/add-inspectionFormResponse`,
+    GET_ALL: `inspectionFormResponse/search-inspectionFormResponse`,
+    DELETE: `inspectionFormResponse/delete-inspectionFormResponse`,
+    GET_DETAIL: `inspectionFormResponse/details-inspectionFormResponse`
+};
+
+
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
     GET_ALL: `customer/search-customer`,
@@ -667,7 +675,7 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage'
- };
+};
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'
 };
@@ -885,9 +893,11 @@ export const BULK_UPLOAD_ENDPOINTS = {
     UPLOAD: `bulkUpload/upload-excel`,
     SAMPLE_FILE: `bulkUpload/sample-download`,
     UPLOAD_EXCEL: `bulkUpload/upload-excel`,
-    DOWNLOAD_TEMP: `bulkUpload/temp`,
+    DOWNLOAD_TEMP: `bulkUpload/download/temp`,
     UPLOAD_DATA: `bulkUpload/process-batch`,
-    GET_ALL: `bulkUpload/search-bulkUpload`
+    GET_ALL: `bulkUpload/search-bulkUpload`,
+    UPDATE_TEMP_DATA: `bulkUpload/temp/update-and-process-rows`,
+    DELETE_TEMP_DATA: `bulkUpload/temp/rows`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
     ADD: `statusHandler/add-status-handler`,
@@ -1050,3 +1060,17 @@ export const MASTER_MECHANIC = {
     UPDATE: `mechanicMaster/update-mechanicMaster`,
     DELETE: `mechanicMaster/delete-mechanicMaster`
 };
+export const MASTER_MAINTENANCE = {
+    GET_ALL: `maintenanceWorkItem/search-maintenanceWorkItem`,
+    GET_DETAIL: `maintenanceWorkItem/details-maintenanceWorkItem`,
+    ADD: `maintenanceWorkItem/add-maintenanceWorkItem`,
+    UPDATE: `maintenanceWorkItem/update-maintenanceWorkItem`,
+    DELETE: `maintenanceWorkItem/delete-maintenanceWorkItem`
+}
+export const MASTER_PREVENTIVE = {
+    GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,
+    GET_DETAIL: `pmScheduleHeader/details-pmScheduleHeader`,
+    ADD: `pmScheduleHeader/add-pmScheduleHeader`,
+    UPDATE: `pmScheduleHeader/update-pmScheduleHeader`,
+    DELETE: `pmScheduleHeader/delete-pmScheduleHeader`
+}

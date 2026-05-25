@@ -5,6 +5,7 @@ export interface FormConfigQuestion {
   question: string;
   fieldType: FormConfigFieldType;
   mandatory: boolean;
+  photoRequired?: boolean;
   options?: string[];
 }
 

@@ -60,6 +60,19 @@ export class ProcessService {
     getBulkUpload(payload: any): Observable<any> {
         return this.http.post(`${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['GET_ALL']}`, payload);
     }
+    updateTempData(data: any, tempId: string): Observable<{ status: string; data: any }> {
+        return this.http.put<{ status: string; data: any }>(
+            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['UPDATE_TEMP_DATA']}/${tempId}`,
+            data
+        );
+    }
+
+    deleteTempData(tempId: string, data: any): Observable<{ status: string; data: any }> {
+        return this.http.delete<{ status: string; data: any }>(
+            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['DELETE_TEMP_DATA']}/${tempId}`,
+            { body: data }
+        );
+    }
 
     // SUb process api sampleDownload
 
