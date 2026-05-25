@@ -127,6 +127,22 @@ export const CONFIG_ROUTES: Routes = [
         loadComponent: () => import('./audit-change-log/audit-change-log.component').then((m) => m.AuditChangeLogComponent)
     },
     {
+        path: 'form-config',
+        data: { breadcrumb: 'Inspection' },
+        loadComponent: () => import('./form-config/form-config.component').then((m) => m.FormConfigComponent)
+    },
+    {
+        path: 'form-config/form',
+        data: { breadcrumb: 'Inspection Form' },
+        loadComponent: () => import('./form-config/form-config-form.component').then((m) => m.FormConfigFormComponent),
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'form-config/render/:id',
+        data: { breadcrumb: 'Form Preview' },
+        loadComponent: () => import('./form-config/form-config-render.component').then((m) => m.FormConfigRenderComponent)
+    },
+    {
         path: 'notification',
         data: { breadcrumb: 'Notification' },
         loadComponent: () => import('./notification/notification.component').then((m) => m.NotificationComponent)

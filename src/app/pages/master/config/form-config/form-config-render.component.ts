@@ -1,0 +1,149 @@
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
+import { DatePickerModule } from 'primeng/datepicker';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextarea } from 'primeng/inputtextarea';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { Subject, takeUntil } from 'rxjs';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
+import { FormConfigService } from './form-config.service';
+
+@Component({
+  selector: 'app-form-config-render',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    InputTextModule,
+    InputTextarea,
+    RadioButtonModule,
+    CheckboxModule,
+    DatePickerModule,
+    ButtonModule,
+    UiLabelPipe
+  ],
+  templateUrl: './form-config-render.component.html',
+  styleUrl: './form-config-render.component.scss',
+  providers: [UiLabelPipe]
+})
+export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  private readonly formConfigService = inject(FormConfigService);
+  private readonly utilityService = inject(UtilityService);
+  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly destroy$ = new Subject<void>();
+
+  @Input() formConfigId: string | null = null;
+  @Input() embeddedMode = false;
+  @Output() closeRequested = new EventEmitter<void>();
+
+  config: DynamicFormConfig | null = null;
+  responseForm: FormGroup<Record<string, FormControl<string | string[] | Date | null>>> = this.fb.group({});
+  submittedPayload: object | null = null;
+
+  ngOnInit(): void {
+    if (this.formConfigId) {
+      this.loadConfig(this.formConfigId);
+      return;
+    }
+
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('id') || '';
+      this.loadConfig(id);
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['formConfigId'] && !changes['formConfigId'].firstChange && this.formConfigId) {
+      this.loadConfig(this.formConfigId);
+    }
+  }
+
+  controlName(question: FormConfigQuestion): string {
+    return `question_${question.id}`;
+  }
+
+  onSubmit(): void {
+    if (this.responseForm.invalid || !this.config) {
+      this.responseForm.markAllAsTouched();
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
+      );
+      return;
+    }
+
+    this.submittedPayload = {
+      formId: this.config.formId,
+      answers: this.responseForm.getRawValue()
+    };
+    this.utilityService.showSuccess(
+      this.uiLabelPipe.transform('messages.formResponseValidated', 'Form response validated successfully.')
+    );
+  }
+
+  onBack(): void {
+    if (this.embeddedMode) {
+      this.closeRequested.emit();
+      return;
+    }
+    this.router.navigateByUrl('/master/config/master-configs');
+  }
+
+  isInvalid(question: FormConfigQuestion): boolean {
+    const control = this.responseForm.get(this.controlName(question));
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  private buildResponseForm(config: DynamicFormConfig): void {
+    const controls: Record<string, FormControl<string | string[] | Date | null>> = {};
+
+    if (config.inspectionDate) {
+      controls['inspectionDate'] = this.fb.control<Date | null>(null, Validators.required);
+    }
+
+    config.sections.forEach((section) => {
+      section.questions.forEach((question) => {
+        const validators = question.mandatory ? [Validators.required] : [];
+        const initialValue = question.fieldType === 'checkbox' ? [] : null;
+        controls[this.controlName(question)] = this.fb.control<string | string[] | null>(initialValue, validators);
+      });
+    });
+
+    this.responseForm = this.fb.group(controls);
+  }
+
+  private loadConfig(id: string): void {
+    if (!id) {
+      return;
+    }
+
+    this.formConfigService.getByIdOrFormId(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (config) => {
+        this.config = config;
+        if (!config) {
+          this.utilityService.showWarn(
+            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
+          );
+          return;
+        }
+        this.buildResponseForm(config);
+      },
+      error: (error) => {
+        this.utilityService.showError(error?.error?.message || error?.message);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}

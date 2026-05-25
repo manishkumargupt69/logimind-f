@@ -1,0 +1,70 @@
+<div *ngIf="config" class="render-shell">
+  <div class="card render-header">
+    <div>
+      <h2>{{ config.heading }}</h2>
+      <p>{{ config.title }}</p>
+    </div>
+    <span class="form-id">{{ config.formId }}</span>
+  </div>
+
+  <form [formGroup]="responseForm" (ngSubmit)="onSubmit()" class="render-form">
+    <div *ngIf="config.inspectionDate" class="card render-section">
+      <label class="form-label">
+        {{ 'label.inspectionDate' | uiLabel: 'Inspection Date' }} <span class="text-red-500">*</span>
+      </label>
+      <p-datePicker formControlName="inspectionDate" [showIcon]="true" [appendTo]="'body'" class="w-full"></p-datePicker>
+    </div>
+
+    <div *ngFor="let section of config.sections" class="card render-section">
+      <h3>{{ section.title }}</h3>
+
+      <div *ngFor="let question of section.questions" class="render-question">
+        <label class="form-label">
+          {{ question.question }}
+          <span *ngIf="question.mandatory" class="text-red-500">*</span>
+        </label>
+
+        <input
+          *ngIf="question.fieldType === 'text'"
+          pInputText
+          [formControlName]="controlName(question)"
+          class="w-full" />
+
+        <textarea
+          *ngIf="question.fieldType === 'textarea'"
+          pInputTextarea
+          [formControlName]="controlName(question)"
+          rows="4"
+          class="w-full">
+        </textarea>
+
+        <div *ngIf="question.fieldType === 'radio'" class="choice-list">
+          <div *ngFor="let option of question.options || []" class="choice-row">
+            <p-radioButton [inputId]="controlName(question) + option" [name]="controlName(question)"
+              [value]="option" [formControlName]="controlName(question)"></p-radioButton>
+            <label [for]="controlName(question) + option">{{ option }}</label>
+          </div>
+        </div>
+
+        <div *ngIf="question.fieldType === 'checkbox'" class="choice-list">
+          <div *ngFor="let option of question.options || []" class="choice-row">
+            <p-checkbox [inputId]="controlName(question) + option" [value]="option"
+              [formControlName]="controlName(question)"></p-checkbox>
+            <label [for]="controlName(question) + option">{{ option }}</label>
+          </div>
+        </div>
+
+        <small *ngIf="isInvalid(question)" class="text-red-500">
+          {{ 'errorMessages.questionRequired' | uiLabel: 'This question is required.' }}
+        </small>
+      </div>
+    </div>
+  </form>
+
+  <div class="dynamic-form-sticky-actions mt-4 flex justify-between">
+    <button pButton type="button" icon="pi pi-arrow-left"
+      [label]="embeddedMode ? ('buttons.close' | uiLabel: 'Close') : ('buttons.back' | uiLabel: 'Back')"
+      (click)="onBack()"></button>
+    <button pButton type="button" icon="pi pi-check" [label]="'buttons.submit' | uiLabel: 'Submit'" (click)="onSubmit()"></button>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<app-master-list
+  [tableKey]="'FORM-CONFIG'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [exportFn]="exportFn"
+  [showPagination]="true"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+  [button1Show]="showFormPreview"
+  [button1Label]="'Show Form'"
+  [button1Icon]="'pi pi-eye'"
+  [button1Tooltip]="'Preview Inspection Form'"
+  (button1Function)="openFormPreview($event)"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (view)="viewData($event)"
+  (delete)="confirmDelete($event)"
+  (payloadChange)="onTablePayload($event)"
+  (selectionChange)="onSelectionChange($event)"
+  (hyperLinkClicked)="openRenderLink($any($event))">
+</app-master-list>
+
+<p-confirmDialog></p-confirmDialog>
+
+<p-dialog
+  [(visible)]="showPreviewDialog"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true"
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  [header]="'Inspection Form'"
+  (onHide)="closeFormPreview()">
+  <app-form-config-render
+    *ngIf="previewFormId"
+    [formConfigId]="previewFormId"
+    [embeddedMode]="true"
+    (closeRequested)="closeFormPreview()">
+  </app-form-config-render>
+</p-dialog>
