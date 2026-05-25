@@ -19740,7 +19740,16 @@ export class MasterFieldConfigService {
                         endpoint: 'maintenanceWorkItem/search-maintenanceWorkItem',
                         payload: { sortBy: 'workItem', sortOrder: 'asc' },
                         optionLabel: 'workItem',
-                        optionValue: 'id'
+                        optionValue: 'id',
+                        responseTransform: (res: any) => {
+                          const data = res?.data?.data || res?.data || res || [];
+                          if (Array.isArray(data)) {
+                            data.forEach((item: any) => {
+                              item.codeValue = item.workItem;
+                            });
+                          }
+                          return data;
+                        }
                       },
                       placeholder: 'Select Job Item'
                     },

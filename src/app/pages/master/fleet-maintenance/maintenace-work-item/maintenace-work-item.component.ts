@@ -42,36 +42,7 @@ export class MaintenaceWorkItemComponent {
 
   generalCodeMap = new Map<string, string>();
 
-  columnDefs: any[] = [
-    {
-      field: 'workItem',
-      headerName: 'Work Item',
-      checkboxSelection: true,
-      headerCheckboxSelection: true
-    },
-    {
-      field: 'workItemDescription',
-      headerName: 'Description'
-    },
-    {
-      field: 'workGroup.codeValue',
-      headerName: 'Work Group'
-    },
-    {
-      field: 'skills',
-      headerName: 'Skills',
-      valueGetter: (params: any) => {
-        const skills = params.data?.skills || [];
-        return skills.map((s: any) => s.skill?.skillDescription || '').filter((desc: string) => !!desc).join(', ');
-      }
-    },
-    {
-      field: 'isActive',
-      headerName: 'Active',
-      editable: false,
-      valueFormatter: (params: any) => params.value ? 'Yes' : 'No'
-    }
-  ];
+  columnDefs: any[] = [];
 
   defaultColDef = {
     resizable: true,
@@ -118,7 +89,6 @@ export class MaintenaceWorkItemComponent {
   }
 
   ngOnInit() {
-    console.log('Initializing MaintenaceWorkItemComponent with moduleName:', this.moduleName, 'and componentName:', this.componentName);
     // 1. Parse route params for permission check
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -138,7 +108,6 @@ export class MaintenaceWorkItemComponent {
     });
 
     // 4. Initial API Load
-    console.log('Fetching maintenance work item data with payload:', this.lastPayload);
     this.getData(this.lastPayload);
   }
 

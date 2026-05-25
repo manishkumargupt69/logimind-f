@@ -40,28 +40,7 @@ export class PreventiveScheduleComponent {
 
   generalCodeMap = new Map<string, string>();
 
-  columnDefs: any[] = [
-    {
-      field: 'vehicleType.vehicleType',
-      headerName: 'Vehicle Type',
-      checkboxSelection: true,
-      headerCheckboxSelection: true
-    },
-    {
-      field: 'vehicleMake',
-      headerName: 'Make'
-    },
-    {
-      field: 'vehicleModel',
-      headerName: 'Model'
-    },
-    {
-      field: 'isActive',
-      headerName: 'Active',
-      editable: false,
-      valueFormatter: (params: any) => params.value ? 'Yes' : 'No'
-    }
-  ];
+  columnDefs: any[] = [];
 
 
   defaultColDef = {
