@@ -17,6 +17,7 @@ export interface InspectionFormResponseItem {
   id: string;
   inspectionFormConfigId: string;
   documentId: string;
+  documentNumber: string;
   inspectionDate?: string;
   responses?: InspectionFormSectionResponse[];
   createdAt?: string;
