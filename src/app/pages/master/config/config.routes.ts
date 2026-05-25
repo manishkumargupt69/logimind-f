@@ -128,12 +128,12 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'form-config',
-        data: { breadcrumb: 'Form Config' },
+        data: { breadcrumb: 'Inspection' },
         loadComponent: () => import('./form-config/form-config.component').then((m) => m.FormConfigComponent)
     },
     {
         path: 'form-config/form',
-        data: { breadcrumb: 'Form Config Form' },
+        data: { breadcrumb: 'Inspection Form' },
         loadComponent: () => import('./form-config/form-config-form.component').then((m) => m.FormConfigFormComponent),
         canActivate: [FormAccessGuard]
     },

@@ -72,7 +72,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
         this.moduleName = sessionStorage.getItem('currentModule') || 'Master';
-        this.componentName = sessionStorage.getItem('currentComponent') || 'Form Config';
+        this.componentName = sessionStorage.getItem('currentComponent') || 'Inspection';
       }
       this.setToolbarPermissions();
     });

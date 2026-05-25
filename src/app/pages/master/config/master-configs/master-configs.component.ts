@@ -164,7 +164,7 @@ export class MasterConfigsComponent implements OnInit {
       loaded: false
     },
     {
-      title: 'Form Config',
+      title: 'Inspection',
       titleKey: 'tabs.dynamicFormConfig',
       selector: 'form-config',
       component: FormConfigComponent,
