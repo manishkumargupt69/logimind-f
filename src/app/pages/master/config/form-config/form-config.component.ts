@@ -38,6 +38,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showFormPreview = false;
   moduleName = '';
   componentName = '';
   lastSelectedRows: DynamicFormConfig[] = [];
@@ -182,12 +183,21 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     this.router.navigate(['/master/config/form-config/render', id]);
   }
 
+  openFormPreview(row:any): void {
+    const id = row?.id || row?.formId;
+    if (!id) {
+      return;
+    }
+    this.router.navigate(['/master/config/form-config/render', id]);
+  }
+
   private setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read') || !permissions.length;
     this.showAdd = permissions.includes('write') || !permissions.length;
     this.showEdit = permissions.includes('write') || !permissions.length;
     this.showDelete = permissions.includes('delete') || !permissions.length;
+    this.showFormPreview = permissions.includes('read') || !permissions.length;
   }
 
   private getData(): void {
