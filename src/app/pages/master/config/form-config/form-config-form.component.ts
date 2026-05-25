@@ -7,7 +7,6 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { InputTextarea } from 'primeng/inputtextarea';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -21,6 +20,7 @@ import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption, FormConfigComponentRef } from './form-config.model';
 import { FormConfigService } from './form-config.service';
+import { FormConfigRenderComponent } from './form-config-render.component';
 
 type QuestionFormGroup = FormGroup<{
   id: FormControl<number>;
@@ -60,7 +60,6 @@ type ActiveQuestionEditor = {
     CommonModule,
     ReactiveFormsModule,
     InputTextModule,
-    InputTextarea,
     DropdownModule,
     DialogModule,
     DatePickerModule,
@@ -69,6 +68,7 @@ type ActiveQuestionEditor = {
     ToggleSwitchModule,
     ButtonModule,
     TooltipModule,
+    FormConfigRenderComponent,
     UiLabelPipe
   ],
   templateUrl: './form-config-form.component.html',
@@ -119,7 +119,6 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   returnUrl = '/master/config/master-configs';
   showPreviewDialog = false;
   previewConfig: DynamicFormConfig | null = null;
-  previewForm: FormGroup<Record<string, FormControl<string | string[] | Date | null>>> = this.fb.group({});
   activeQuestionEditor: ActiveQuestionEditor | null = null;
   private isPopulating = false;
   private readonly endpoints = {
@@ -365,16 +364,11 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     }
 
     this.previewConfig = this.buildPayload();
-    this.previewForm = this.buildPreviewForm(this.previewConfig);
     this.showPreviewDialog = true;
   }
 
   closePreview(): void {
     this.showPreviewDialog = false;
-  }
-
-  previewControlName(question: FormConfigQuestion): string {
-    return `preview_question_${question.id}`;
   }
 
   resetForm(): void {
@@ -611,26 +605,6 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       photoRequired: raw.photoRequired,
       options: [...raw.options]
     };
-  }
-
-  private buildPreviewForm(config: DynamicFormConfig): FormGroup<Record<string, FormControl<string | string[] | Date | null>>> {
-    const controls: Record<string, FormControl<string | string[] | Date | null>> = {};
-
-    if (config.inspectionDate) {
-      controls['inspectionDate'] = this.fb.control<Date | null>(null, Validators.required);
-    }
-
-    config.sections.forEach((section) => {
-      section.questions.forEach((question) => {
-        const initialValue = question.fieldType === 'checkbox' ? [] : null;
-        controls[this.previewControlName(question)] = this.fb.control<string | string[] | null>(
-          initialValue,
-          question.mandatory ? Validators.required : []
-        );
-      });
-    });
-
-    return this.fb.group(controls);
   }
 
   private loadModuleOptions(): void {

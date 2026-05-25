@@ -44,6 +44,8 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   @Input() formConfigId: string | null = null;
+  @Input() renderConfig: DynamicFormConfig | null = null;
+  @Input() previewMode = false;
   @Input() embeddedMode = false;
   @Output() closeRequested = new EventEmitter<void>();
 
@@ -52,6 +54,11 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   submittedPayload: object | null = null;
 
   ngOnInit(): void {
+    if (this.renderConfig) {
+      this.applyConfig(this.renderConfig);
+      return;
+    }
+
     if (this.formConfigId) {
       this.loadConfig(this.formConfigId);
       return;
@@ -64,6 +71,11 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['renderConfig'] && this.renderConfig) {
+      this.applyConfig(this.renderConfig);
+      return;
+    }
+
     if (changes['formConfigId'] && !changes['formConfigId'].firstChange && this.formConfigId) {
       this.loadConfig(this.formConfigId);
     }
@@ -74,6 +86,10 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onSubmit(): void {
+    if (this.previewMode) {
+      return;
+    }
+
     if (this.responseForm.invalid || !this.config) {
       this.responseForm.markAllAsTouched();
       this.utilityService.showWarn(
@@ -129,19 +145,23 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
     this.formConfigService.getByIdOrFormId(id).pipe(takeUntil(this.destroy$)).subscribe({
       next: (config) => {
-        this.config = config;
         if (!config) {
           this.utilityService.showWarn(
             this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
           );
           return;
         }
-        this.buildResponseForm(config);
+        this.applyConfig(config);
       },
       error: (error) => {
         this.utilityService.showError(error?.error?.message || error?.message);
       }
     });
+  }
+
+  private applyConfig(config: DynamicFormConfig): void {
+    this.config = config;
+    this.buildResponseForm(config);
   }
 
   ngOnDestroy(): void {

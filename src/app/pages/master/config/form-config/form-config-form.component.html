@@ -257,73 +257,14 @@
   [draggable]="false"
   [resizable]="false"
   [maximizable]="true"
-  [style]="{ width: 'min(900px, 95vw)' }"
-  [header]="'dialogs.formPreview' | uiLabel: 'Form Preview'">
-  <div *ngIf="previewConfig" class="preview-shell">
-    <div class="preview-header">
-      <h2>{{ previewConfig.heading || ('label.formHeading' | uiLabel: 'Form Heading') }}</h2>
-      <p>{{ previewConfig.title || ('label.formTitle' | uiLabel: 'Form Title') }}</p>
-    </div>
-
-    <form [formGroup]="previewForm" class="preview-form">
-      <div *ngIf="previewConfig.inspectionDate" class="preview-section">
-        <label class="form-label">
-          {{ 'label.inspectionDate' | uiLabel: 'Inspection Date' }} <span class="text-red-500">*</span>
-        </label>
-        <p-datePicker formControlName="inspectionDate" [showIcon]="true" [showTime]="true" hourFormat="12" [appendTo]="'body'" class="w-full"></p-datePicker>
-      </div>
-
-      <div *ngFor="let section of previewConfig.sections" class="preview-section">
-        <h3>{{ section.title }}</h3>
-
-        <div *ngFor="let question of section.questions" class="preview-question">
-          <label class="form-label">
-            {{ question.question }}
-            <span *ngIf="question.mandatory" class="text-red-500">*</span>
-          </label>
-
-          <input
-            *ngIf="question.fieldType === 'text'"
-            pInputText
-            [formControlName]="previewControlName(question)"
-            class="w-full" />
-
-          <textarea
-            *ngIf="question.fieldType === 'textarea'"
-            pInputTextarea
-            [formControlName]="previewControlName(question)"
-            rows="4"
-            class="w-full">
-          </textarea>
-
-          <div *ngIf="question.fieldType === 'radio'" class="choice-list">
-            <div *ngFor="let option of question.options || []" class="choice-row">
-              <p-radioButton
-                [inputId]="previewControlName(question) + option"
-                [name]="previewControlName(question)"
-                [value]="option"
-                [formControlName]="previewControlName(question)">
-              </p-radioButton>
-              <label [for]="previewControlName(question) + option">{{ option }}</label>
-            </div>
-          </div>
-
-          <div *ngIf="question.fieldType === 'checkbox'" class="choice-list">
-            <div *ngFor="let option of question.options || []" class="choice-row">
-              <p-checkbox
-                [inputId]="previewControlName(question) + option"
-                [value]="option"
-                [formControlName]="previewControlName(question)">
-              </p-checkbox>
-              <label [for]="previewControlName(question) + option">{{ option }}</label>
-            </div>
-          </div>
-        </div>
-      </div>
-    </form>
-  </div>
-
-  <ng-template pTemplate="footer">
-    <button pButton type="button" icon="pi pi-times" [label]="'buttons.close' | uiLabel: 'Close'" (click)="closePreview()"></button>
-  </ng-template>
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  [showHeader]="false"
+  (onHide)="closePreview()">
+  <app-form-config-render
+    *ngIf="previewConfig"
+    [renderConfig]="previewConfig"
+    [previewMode]="true"
+    [embeddedMode]="true"
+    (closeRequested)="closePreview()">
+  </app-form-config-render>
 </p-dialog>
