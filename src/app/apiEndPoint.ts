@@ -231,6 +231,14 @@ export const FORM_CONFIG_ENDPOINTS = {
 
 };
 
+export const INSPECTION_FORM_ENDPOINTS = {
+    ADD: `inspectionFormResponse/add-inspectionFormResponse`,
+    GET_ALL: `inspectionFormResponse/search-inspectionFormResponse`,
+    DELETE: `inspectionFormResponse/delete-inspectionFormResponse`,
+    GET_DETAIL: `inspectionFormResponse/details-inspectionFormResponse`
+};
+
+
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
     GET_ALL: `customer/search-customer`,
