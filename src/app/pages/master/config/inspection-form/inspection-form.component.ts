@@ -220,7 +220,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
       id: detail.inspectionFormConfigId,
       formId: detail.inspectionFormConfigId,
       heading: 'Inspection Response',
-      title: `Document: ${detail.documentId}`,
+      title: `Document: ${detail.documentNumber}`,
       moduleId: '',
       subModuleId: '',
       componentId: '',
