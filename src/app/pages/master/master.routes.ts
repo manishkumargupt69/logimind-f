@@ -100,10 +100,20 @@ export const MASTER_ROUTES: Routes = [
         data: { breadcrumb: 'SKILL' },
         loadChildren: () => import('./config/skill/skill.routes').then((c) => c.SKILL_ROUTES)
       },
-         {
+      {
         path: 'mechanic',
         data: { breadcrumb: 'MECHANIC' },
         loadChildren: () => import('./config/mechanic/mechanic.routes').then((c) => c.MECHANIC_ROUTES)
+      },
+      {
+        path: 'maintenance-work-item',
+        data: { breadcrumb: 'Maintenance work item' },
+        loadChildren: () => import('./fleet-maintenance/maintenace-work-item/maintenance-work.routes').then((c) => c.MAINTENANCE_WORK_ITEM_ROUTES)
+      },
+      {
+        path: 'preventive-schedule',
+        data: { breadcrumb: 'Preventive schedule' },
+        loadChildren: () => import('./fleet-maintenance/preventive-schedule/preventive-schedule.routes').then((c) => c.PREVENTIVE_SCHEDULE_ROUTES)
       }
     ]
   }

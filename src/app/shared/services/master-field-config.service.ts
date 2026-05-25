@@ -118,10 +118,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                 },
+                },
                 errorMessages: {
                   required: 'Continent is required',
-                 }
+                }
               },
               transformType: 'firstLetterUpper',
               placeholder: 'Continent',
@@ -1624,13 +1624,13 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                 },
+                },
                 errorMessages: {
                   required: 'Address is required',
-                 }
+                }
               },
               placeholder: 'e.g. 123 Main St, Apt 4B',
-             },
+            },
             {
               name: 'address2',
               label: 'label.address2',
@@ -1640,7 +1640,7 @@ export class MasterFieldConfigService {
                 editable: true,
               },
               placeholder: 'e.g. 12 Main St, Apt 4C',
-             },
+            },
             {
               name: 'stateId',
               label: 'label.stateName',
@@ -2112,10 +2112,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 validations: {
                   required: true,
-                 },
+                },
                 errorMessages: {
                   required: 'Language name is required'
-                 }
+                }
               },
               placeholder: 'e.g. HINDI',
               transformType: 'firstLetterUpper'
@@ -2257,7 +2257,7 @@ export class MasterFieldConfigService {
                 },
                 errorMessages: {
                   required: 'Parameter name is required',
-                 }
+                }
               },
               placeholder: 'Enter Parameter Name',
               transformType: 'firstLetterUpper'
@@ -2276,7 +2276,7 @@ export class MasterFieldConfigService {
                   required: 'Parameter is required',
                 }
               },
-               placeholder: 'Enter Parameter Value',
+              placeholder: 'Enter Parameter Value',
               transformType: 'capitalizeWithNumbers'
             },
             {
@@ -11635,10 +11635,11 @@ export class MasterFieldConfigService {
               options: {
                 type: 'dynamic',
                 endpoint: 'location/search-location',
-                payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
-                include: { branchTypes: { select: { type: { select: { codeValue: true } } } } } ,
-                filters: { branchTypes: { some: { type: { codeValue: 'Hub' } } } }
-              },
+                payload: {
+                  page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
+                  include: { branchTypes: { select: { type: { select: { codeValue: true } } } } },
+                  filters: { branchTypes: { some: { type: { codeValue: 'Hub' } } } }
+                },
                 optionLabel: 'nameCode',
                 optionValue: 'id'
               }
@@ -19392,7 +19393,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    
+
     if (master === 'mechanic') {
       return [
         {
@@ -19571,6 +19572,82 @@ export class MasterFieldConfigService {
                   allowDelete: true
                 }
               }
+            }
+          ]
+        }
+      ];
+    }
+    if (master === 'maintenance-work-item') {
+      return [
+        {
+          group: 'group.basicInformation',
+          fields: [
+            {
+              name: 'workItem',
+              label: 'label.workItem',
+              colClass: 'col-span-6',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Work Item is required' }
+              },
+              placeholder: 'e.g. Oil Change'
+            },
+            {
+              name: 'workGroupId',
+              label: 'label.workGroup',
+              colClass: 'col-span-6',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Work Group is required' }
+              },
+              placeholder: 'Select Work Group',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'MechanicWorkGroup' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'workItemDescription',
+              label: 'label.workItemDescription',
+              colClass: 'col-span-12',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Description is required' }
+              },
+              placeholder: 'e.g. Replace engine oil and filter'
+            },
+            {
+              name: 'skills',
+              label: 'label.skills',
+              colClass: 'col-span-12',
+              config: {
+                type: 'multi-select',
+                mappingIdKey: 'skillId',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'At least one skill is required' }
+              },
+              options: {
+                type: 'dynamic',
+                endpoint: 'skillMaster/search-skillMaster',
+                payload: { sortBy: 'skillDescription', sortOrder: 'asc' },
+                optionLabel: 'skillDescription',
+                optionValue: 'id'
+              },
+              placeholder: 'Select Skills'
             }
           ]
         }

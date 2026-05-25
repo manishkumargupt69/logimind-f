@@ -96,7 +96,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule','api','problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate',"skill","mechanic"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate',"skill","mechanic","maintenance-work-item"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -315,6 +315,19 @@ export class MasterFormComponent implements OnInit {
           employee: { select: { id: true, nameCode: true } }
         }
       }
+    },
+    'maintenance-work-item': {
+      endpoint: 'maintenanceWorkItem/details-maintenanceWorkItem',
+      payload: {
+        include: {
+          skills: {
+            select: {
+              id: true,
+              skillId: true
+            }
+          }
+        }
+      }
     }
   };
 
@@ -516,7 +529,8 @@ export class MasterFormComponent implements OnInit {
       'driverCounselling': '/master/party/driverCounselling',
       'autoMailConfig': '/master/config/auto-mail-config',
       'skill': '/master/skill',
-      'mechanic': '/master/mechanic'
+      'mechanic': '/master/mechanic',
+      'maintenance-work-item': '/master/maintenance-work-item'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
