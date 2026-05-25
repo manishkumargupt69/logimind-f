@@ -1,10 +1,5 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-config-builder">
   <div class="card w-full mt-1.5 p-6 builder-panel">
-    <div class="section-heading">
-      <h3>{{ 'label.formInformation' | uiLabel: 'Form Information' }}</h3>
-      <p>{{ 'label.formInformationHelp' | uiLabel: 'Define the form identity and where this inspection form should be used.' }}</p>
-    </div>
-
     <div class="grid grid-cols-12 gap-4">
       <div class="form-field col-span-12 md:col-span-3">
         <label for="formId" class="form-label">
@@ -106,7 +101,7 @@
           <div class="section-badge">{{ sectionIndex + 1 }}</div>
           <div class="section-title">
             <span>{{ 'label.section' | uiLabel: 'Section' }} {{ sectionIndex + 1 }}</span>
-            <small>{{ questions(sectionIndex).length }} {{ 'label.questions' | uiLabel: 'Questions' }}</small>
+            <small>({{ questions(sectionIndex).length }} {{ 'label.questions' | uiLabel: 'Questions' }})</small>
           </div>
         </div>
         <div class="section-actions" *ngIf="!isReadOnly">
@@ -127,58 +122,97 @@
           *ngFor="let question of questions(sectionIndex).controls; let questionIndex = index"
           [formGroupName]="questionIndex"
           class="question-row">
-          <div class="question-row-header">
-            <span class="question-index">{{ 'label.question' | uiLabel: 'Question' }} {{ questionIndex + 1 }}</span>
-          </div>
+          <ng-container *ngIf="isQuestionInEditMode(sectionIndex, questionIndex) && !isReadOnly; else readonlyQuestionCard">
+            <div class="question-grid">
+              <div class="form-field question-text">
+                <label class="form-label">
+                  {{ 'label.questionText' | uiLabel: 'Question Text' }} <span class="text-red-500">*</span>
+                </label>
+                <input pInputText formControlName="question" class="w-full" [readonly]="isReadOnly" />
+              </div>
 
-          <div class="question-grid">
-            <div class="form-field question-text">
-              <label class="form-label">
-                {{ 'label.questionText' | uiLabel: 'Question Text' }} <span class="text-red-500">*</span>
-              </label>
-              <input pInputText formControlName="question" class="w-full" [readonly]="isReadOnly" />
+              <div class="form-field">
+                <label class="form-label">
+                  {{ 'label.fieldType' | uiLabel: 'Field Type' }} <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown
+                  formControlName="fieldType"
+                  [options]="fieldTypeOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [appendTo]="'body'"
+                  [disabled]="isReadOnly"
+                  (onChange)="onFieldTypeChange(sectionIndex, questionIndex)"
+                  class="w-full">
+                </p-dropdown>
+              </div>
+
+              <div class="form-field mandatory-field">
+                <label class="form-label">
+                  {{ 'label.mandatory' | uiLabel: 'Mandatory' }}
+                </label>
+                <p-toggleswitch formControlName="mandatory"></p-toggleswitch>
+              </div>
+
+              <div class="form-field mandatory-field">
+                <label class="form-label">
+                  {{ 'label.photoRequired' | uiLabel: 'Photo Required' }}
+                </label>
+                <p-toggleswitch formControlName="photoRequired"></p-toggleswitch>
+              </div>
+
+              <div class="question-actions" *ngIf="!isReadOnly">
+                <button pButton type="button" icon="pi pi-check" class="p-button-text"
+                  (click)="updateQuestion(sectionIndex, questionIndex)"
+                  [pTooltip]="'buttons.update' | uiLabel: 'Update'"></button>
+                <button pButton type="button" icon="pi pi-times" class="p-button-text"
+                  (click)="cancelQuestionEdit(sectionIndex, questionIndex)"
+                  [pTooltip]="'buttons.cancel' | uiLabel: 'Cancel'"></button>
+                <button pButton type="button" icon="pi pi-copy" class="p-button-text"
+                  (click)="copyQuestion(sectionIndex, questionIndex)"
+                  [pTooltip]="'tooltips.copyQuestion' | uiLabel: 'Copy question'"></button>
+                <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger"
+                  (click)="removeQuestion(sectionIndex, questionIndex)"
+                  [pTooltip]="'tooltips.removeQuestion' | uiLabel: 'Remove question'"></button>
+              </div>
             </div>
 
-            <div class="form-field">
-              <label class="form-label">
-                {{ 'label.fieldType' | uiLabel: 'Field Type' }} <span class="text-red-500">*</span>
-              </label>
-              <p-dropdown
-                formControlName="fieldType"
-                [options]="fieldTypeOptions"
-                optionLabel="label"
-                optionValue="value"
-                [appendTo]="'body'"
-                [disabled]="isReadOnly"
-                (onChange)="onFieldTypeChange(sectionIndex, questionIndex)"
-                class="w-full">
-              </p-dropdown>
+            <div *ngIf="requiresOptions(sectionIndex, questionIndex)" formArrayName="options" class="option-list">
+              <div class="option-row" *ngFor="let option of optionControls(sectionIndex, questionIndex).controls; let optionIndex = index">
+                <input pInputText [formControlName]="optionIndex" class="option-input"
+                  [placeholder]="'placeholder.option' | uiLabel: 'Option'" [readonly]="isReadOnly" />
+                <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger"
+                  (click)="removeOption(sectionIndex, questionIndex, optionIndex)"></button>
+              </div>
+              <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+                class="p-button-text add-option-button"
+                [pTooltip]="'buttons.addOption' | uiLabel: 'Add Option'"
+                (click)="addOption(sectionIndex, questionIndex)"></button>
             </div>
+          </ng-container>
 
-            <div class="form-field mandatory-field">
-              <label class="form-label">
-                {{ 'label.mandatory' | uiLabel: 'Mandatory' }}
-              </label>
-              <p-checkbox formControlName="mandatory" [binary]="true"></p-checkbox>
-            </div>
+          <ng-template #readonlyQuestionCard>
+            <div class="question-readonly-layout question-clickable"
+              (click)="!isReadOnly && enterQuestionEditMode(sectionIndex, questionIndex)">
+              <div class="question-readonly-content">
+                <div class="question-readonly-title">
+                  {{ 'label.questionNo' | uiLabel: 'Q. No.' }} {{ questionIndex + 1 }} :
+                  {{ question.controls.question.value || ('label.questionText' | uiLabel: 'Question text') }}
+                  <span *ngIf="question.controls.mandatory.value" class="text-red-500">*</span>
+                </div>
 
-            <div class="question-actions" *ngIf="!isReadOnly">
-              <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" (click)="removeQuestion(sectionIndex, questionIndex)"
-                [pTooltip]="'tooltips.removeQuestion' | uiLabel: 'Remove question'"></button>
+                <div *ngIf="requiresOptions(sectionIndex, questionIndex)" class="readonly-options">
+                  <span class="readonly-option" *ngFor="let option of question.controls.options.controls">
+                    <i class="pi"
+                      [ngClass]="question.controls.fieldType.value === 'radio' ? 'pi-circle' : 'pi-check-square'"
+                      aria-hidden="true">
+                    </i>
+                    {{ option.value }}
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-
-          <div *ngIf="requiresOptions(sectionIndex, questionIndex)" formArrayName="options" class="option-list">
-            <div class="option-row" *ngFor="let option of optionControls(sectionIndex, questionIndex).controls; let optionIndex = index">
-              <input pInputText [formControlName]="optionIndex" class="w-full"
-                [placeholder]="'placeholder.option' | uiLabel: 'Option'" [readonly]="isReadOnly" />
-              <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger"
-                (click)="removeOption(sectionIndex, questionIndex, optionIndex)"></button>
-            </div>
-            <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
-              [label]="'buttons.addOption' | uiLabel: 'Add Option'"
-              class="p-button-text add-option-button" (click)="addOption(sectionIndex, questionIndex)"></button>
-          </div>
+          </ng-template>
         </div>
       </div>
 
