@@ -67,7 +67,9 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() formConfigId: string | null = null;
   @Input() renderConfig: DynamicFormConfig | null = null;
+  @Input() initialAnswers: Record<string, string | string[] | Date | null> | null = null;
   @Input() previewMode = false;
+  @Input() readOnlyMode = false;
   @Input() embeddedMode = false;
   @Output() closeRequested = new EventEmitter<void>();
   @Output() formSubmitted = new EventEmitter<InspectionFormSubmitEvent>();
@@ -102,6 +104,14 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     if (changes['formConfigId'] && !changes['formConfigId'].firstChange && this.formConfigId) {
       this.loadConfig(this.formConfigId);
     }
+
+    if (changes['initialAnswers'] && this.config) {
+      this.applyInitialAnswers();
+    }
+
+    if (changes['readOnlyMode'] && this.responseForm) {
+      this.setReadonlyState();
+    }
   }
 
   controlName(question: FormConfigQuestion): string {
@@ -109,7 +119,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onSubmit(): void {
-    if (this.previewMode) {
+    if (this.previewMode || this.readOnlyMode) {
       return;
     }
 
@@ -167,6 +177,8 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.responseForm = this.fb.group(controls);
+    this.applyInitialAnswers();
+    this.setReadonlyState();
   }
 
   private loadConfig(id: string): void {
@@ -193,6 +205,42 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private applyConfig(config: DynamicFormConfig): void {
     this.config = config;
     this.buildResponseForm(config);
+  }
+
+  private applyInitialAnswers(): void {
+    if (!this.initialAnswers || !this.responseForm) {
+      return;
+    }
+
+    const patchValue: Record<string, string | string[] | Date | null> = {};
+
+    Object.entries(this.initialAnswers).forEach(([key, value]) => {
+      if (!this.responseForm.contains(key)) {
+        return;
+      }
+
+      if (key === 'inspectionDate' && typeof value === 'string' && value) {
+        patchValue[key] = new Date(value);
+        return;
+      }
+
+      patchValue[key] = value;
+    });
+
+    this.responseForm.patchValue(patchValue);
+  }
+
+  private setReadonlyState(): void {
+    if (!this.responseForm) {
+      return;
+    }
+
+    if (this.readOnlyMode) {
+      this.responseForm.disable({ emitEvent: false });
+      return;
+    }
+
+    this.responseForm.enable({ emitEvent: false });
   }
 
   private buildSubmitEvent(): InspectionFormSubmitEvent | null {
