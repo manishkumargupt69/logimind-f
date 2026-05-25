@@ -180,6 +180,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   initForm(): void {
     this.editForm = this.fb.group({
+      referenceNumber: [''],
       reportedById: [this.currentUserId || null, Validators.required],
       appEnvironmentId: [''],
       appUrl: [''],
@@ -327,6 +328,7 @@ export class SupportTicketFormComponent implements OnInit {
 
     // Patch non-dependent fields first
     this.editForm.patchValue({
+      referenceNumber: initialValue.referenceNumber || '',
       reportedById: initialValue.reportedById || this.currentUserId || null,
       appEnvironmentId: initialValue.appEnvironmentId || '',
       appUrl: initialValue.appUrl || '',

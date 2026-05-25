@@ -183,6 +183,13 @@
           (onFilter)="onUserDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
 
+      <!-- Reference Number -->
+      <div class="form-field col-span-3">
+        <label for="referenceNumber" class="form-label">Reference Number</label>
+        <input pInputText id="referenceNumber" type="text" formControlName="referenceNumber"
+          class="w-full border rounded-md" [readonly]="isReadOnly" placeholder="Enter reference number" />
+      </div>
+
       <div class="form-field col-span-12">
         <label for="typeDetails" class="form-label">Details <span class="text-black-500">*</span></label>
         <p-editor formControlName="typeDetails" [readonly]="isReadOnly" [style]="{ height: '250px' }"></p-editor>
