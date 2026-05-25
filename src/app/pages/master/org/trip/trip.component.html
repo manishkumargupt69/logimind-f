@@ -9,6 +9,10 @@
   [button2Icon]="'pi pi-eye'" [button2Tooltip]="'Response'" (button2Function)="openViewBidResponseDialog($event)"
   [button3Show]="true" [button3Enable]="enableReleaseButton" [button3Label]="'Release'" [button3Icon]="'pi pi-send'"
   [button3Tooltip]="'Release selected record'" (button3Function)="release($event)"
+
+  [button4Show]="showInspectionForm" [button4Label]="'Inspection'" [button4Icon]="'pi pi-list-check'"
+  [button4Tooltip]="'Inspect selected record'" (button4Function)="openInspectionForm($event)"
+
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
   [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"

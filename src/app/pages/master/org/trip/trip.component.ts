@@ -75,6 +75,7 @@ export class TripComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showInspectionForm = false;
   showAllocateResource = false;
   viewBidResponse = false;
   enableReleaseButton = false;
@@ -1070,6 +1071,11 @@ export class TripComponent implements OnInit, OnDestroy {
     this.getData(this.lastPayload);
   }
 
+  openInspectionForm(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.viewTripData = selected;
+  }
+
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -1078,6 +1084,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.showDelete = permissions.includes('delete');
     this.showAllocateResource = permissions.includes('write');
     this.viewBidResponse = permissions.includes('write');
+    this.showInspectionForm = permissions.includes('write');
   }
 
   getData(payload: any): void {
