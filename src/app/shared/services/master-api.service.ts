@@ -94,7 +94,8 @@ import {
   AUTO_MAIL_CONFIG_ENDPOINTS,
   MASTER_ADMIN_SKILL,
   MASTER_MECHANIC,
-  MASTER_MAINTENANCE
+  MASTER_MAINTENANCE,
+  MASTER_PREVENTIVE
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -201,7 +202,8 @@ export class MasterApiService {
         DELETE: MASTER_ADMIN_SKILL.DELETE
       },
       'mechanic': MASTER_MECHANIC,
-      'maintenance-work-item': MASTER_MAINTENANCE
+      'maintenance-work-item': MASTER_MAINTENANCE,
+      'preventive-schedule': MASTER_PREVENTIVE
     };
 
     return endpointMap[master] || null;

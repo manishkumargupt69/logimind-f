@@ -96,7 +96,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule','api','problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate',"skill","mechanic","maintenance-work-item"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate',"skill","mechanic","maintenance-work-item","preventive-schedule"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -323,7 +323,33 @@ export class MasterFormComponent implements OnInit {
           skills: {
             select: {
               id: true,
-              skillId: true
+              skillId: true,
+              skill: {
+                select: {
+                  id: true,
+                  skillDescription: true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    'preventive-schedule': {
+      endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
+      payload: {
+        include: {
+          vehicleType: { select: { id: true, vehicleType: true } },
+          details: {
+            select: {
+              id: true,
+              jobGroupId: true,
+              jobItemId: true,
+              everyRunKm: true,
+              periodDays: true,
+              mandatory: true,
+              jobGroup: { select: { id: true, codeValue: true } },
+              jobItem: { select: { id: true, workItem: true } }
             }
           }
         }
@@ -339,6 +365,13 @@ export class MasterFormComponent implements OnInit {
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
         this.initialValue = res?.data?.data || {};
+        if (this.master === 'preventive-schedule' && Array.isArray(this.initialValue?.details)) {
+          this.initialValue.details.forEach((detail: any) => {
+            if (detail?.jobItem) {
+              detail.jobItem.codeValue = detail.jobItem.workItem;
+            }
+          });
+        }
         (this.fields as any[]).forEach((group: any) => {
           (group.fields as any[]).forEach((field: any) => {
             const idKey = field.config?.mappingIdKey || 'id';
@@ -530,7 +563,8 @@ export class MasterFormComponent implements OnInit {
       'autoMailConfig': '/master/config/auto-mail-config',
       'skill': '/master/skill',
       'mechanic': '/master/mechanic',
-      'maintenance-work-item': '/master/maintenance-work-item'
+      'maintenance-work-item': '/master/maintenance-work-item',
+      'preventive-schedule': '/master/preventive-schedule'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

@@ -40,7 +40,28 @@ export class PreventiveScheduleComponent {
 
   generalCodeMap = new Map<string, string>();
 
-  columnDefs: any[] = [];
+  columnDefs: any[] = [
+    {
+      field: 'vehicleType.vehicleType',
+      headerName: 'Vehicle Type',
+      checkboxSelection: true,
+      headerCheckboxSelection: true
+    },
+    {
+      field: 'vehicleMake',
+      headerName: 'Make'
+    },
+    {
+      field: 'vehicleModel',
+      headerName: 'Model'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Active',
+      editable: false,
+      valueFormatter: (params: any) => params.value ? 'Yes' : 'No'
+    }
+  ];
 
 
   defaultColDef = {
@@ -63,22 +84,26 @@ export class PreventiveScheduleComponent {
   };
 
   exportFn = (payload: any) => {
-    return this.config_Service.getAllMaintenanceWorkItem(this.buildPayload(payload));
+    return this.config_Service.getAllPreventiveSchedule(this.buildPayload(payload));
   };
 
   buildPayload(extra = {}) {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { workItem: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.search ? { search: { vehicleMake: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       include: {
-        workGroup: { select: { id: true, codeValue: true } },
-        skills: {
+        vehicleType: { select: { id: true, vehicleType: true } },
+        details: {
           select: {
             id: true,
-            skill: { select: { id: true, skillDescription: true } }
+            jobGroupId: true,
+            jobItemId: true,
+            everyRunKm: true,
+            periodDays: true,
+            mandatory: true
           }
         }
       },
@@ -88,7 +113,7 @@ export class PreventiveScheduleComponent {
   }
 
   ngOnInit() {
-    console.log('Initializing MaintenaceWorkItemComponent with moduleName:', this.moduleName, 'and componentName:', this.componentName);
+    console.log('Initializing PreventiveScheduleComponent with moduleName:', this.moduleName, 'and componentName:', this.componentName);
     // 1. Parse route params for permission check
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -108,7 +133,7 @@ export class PreventiveScheduleComponent {
     });
 
     // 4. Initial API Load
-    console.log('Fetching maintenance work item data with payload:', this.lastPayload);
+    console.log('Fetching preventive schedule data with payload:', this.lastPayload);
     this.getData(this.lastPayload);
   }
 
@@ -121,7 +146,7 @@ export class PreventiveScheduleComponent {
   }
 
   getData(payload: any) {
-    this.config_Service.getAllMaintenanceWorkItem(this.buildPayload(payload)).subscribe(response => {
+    this.config_Service.getAllPreventiveSchedule(this.buildPayload(payload)).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -134,9 +159,9 @@ export class PreventiveScheduleComponent {
 
   async addData() {
 
-    this.router.navigate(['/master/maintenance-work-item/maintenance-work-item-form'], {
+    this.router.navigate(['/master/preventive-schedule/preventive-schedule-form'], {
       info: {
-        master: 'maintenance-work-item',
+        master: 'preventive-schedule',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -153,9 +178,9 @@ export class PreventiveScheduleComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/maintenance-work-item/maintenance-work-item-form'], {
+    this.router.navigate(['/master/preventive-schedule/preventive-schedule-form'], {
       info: {
-        master: 'maintenance-work-item',
+        master: 'preventive-schedule',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -168,9 +193,9 @@ export class PreventiveScheduleComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/maintenance-work-item/maintenance-work-item-form'], {
+    this.router.navigate(['/master/preventive-schedule/preventive-schedule-form'], {
       info: {
-        master: 'maintenance-work-item',
+        master: 'preventive-schedule',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -182,24 +207,24 @@ export class PreventiveScheduleComponent {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one maintenance work item to delete.');
+      this.utilityService.showWarn('Please select at least one preventive schedule to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} maintenance work item(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} preventive schedule(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const deleteCalls = idArray.map((id) => this.config_Service.deleteMaintenanceWorkItem(id));
+        const deleteCalls = idArray.map((id) => this.config_Service.deletePreventiveSchedule(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Maintenance work item(s) deleted successfully.');
+            this.utilityService.showSuccess('Preventive schedule(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting maintenance work item(s).');
+            this.utilityService.showError(err?.error?.message || 'Error deleting preventive schedule(s).');
           }
         });
       }

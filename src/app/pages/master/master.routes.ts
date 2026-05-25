@@ -103,7 +103,7 @@ export const MASTER_ROUTES: Routes = [
       {
         path: 'mechanic',
         data: { breadcrumb: 'MECHANIC' },
-        loadChildren: () => import('./config/mechanic/mechanic.routes').then((c) => c.MECHANIC_ROUTES)
+        loadChildren: () => import('./fleet-maintenance/mechanic/mechanic.routes').then((c) => c.MECHANIC_ROUTES)
       },
       {
         path: 'maintenance-work-item',
