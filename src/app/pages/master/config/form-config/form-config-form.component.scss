@@ -6,6 +6,26 @@
   padding-bottom: 4.5rem;
 }
 
+.builder-panel {
+  border: 1px solid var(--surface-border);
+}
+
+.section-heading {
+  margin-bottom: 1rem;
+}
+
+.section-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.section-heading p {
+  margin: 0.4rem 0 0;
+  color: var(--text-color-secondary);
+  font-size: 0.9rem;
+}
+
 .form-label {
   display: block;
   margin-bottom: 0.5rem;
@@ -20,7 +40,8 @@
 }
 
 .form-config-section {
-  padding: 1.25rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--surface-border);
 }
 
 .section-header,
@@ -34,10 +55,40 @@
 .section-header {
   justify-content: space-between;
   margin-bottom: 1rem;
+  border-bottom: 1px dashed var(--surface-border);
+  padding-bottom: 0.8rem;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-100);
+  font-weight: 700;
+  color: var(--text-color);
 }
 
 .section-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   font-weight: 600;
+}
+
+.section-title small {
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
+  font-weight: 500;
 }
 
 .section-actions {
@@ -60,8 +111,24 @@
 
 .question-row {
   border: 1px solid var(--surface-border);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 1rem;
+  background: var(--surface-0);
+}
+
+.question-row-header {
+  margin-bottom: 0.75rem;
+}
+
+.question-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-100);
+  color: var(--text-color-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .question-grid {
@@ -76,12 +143,16 @@
 
 .option-list {
   margin-top: 0.75rem;
-  padding-left: 1rem;
+  padding: 0.85rem 0 0 1rem;
   border-left: 2px solid var(--surface-border);
 }
 
 .option-row {
   margin-bottom: 0.5rem;
+}
+
+.add-option-button {
+  margin-top: 0.25rem;
 }
 
 .preview-shell {
@@ -109,6 +180,12 @@
   gap: 0.75rem;
 }
 
+.choice-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
 .preview-section {
   border: 1px solid var(--surface-border);
   border-radius: 6px;
@@ -127,6 +204,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: max-content;
 }
 
 @media (max-width: 900px) {

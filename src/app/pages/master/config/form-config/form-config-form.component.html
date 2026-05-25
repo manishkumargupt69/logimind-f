@@ -1,5 +1,10 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-config-builder">
-  <div class="card w-full mt-1.5 p-6">
+  <div class="card w-full mt-1.5 p-6 builder-panel">
+    <div class="section-heading">
+      <h3>{{ 'label.formInformation' | uiLabel: 'Form Information' }}</h3>
+      <p>{{ 'label.formInformationHelp' | uiLabel: 'Define the form identity and where this inspection form should be used.' }}</p>
+    </div>
+
     <div class="grid grid-cols-12 gap-4">
       <div class="form-field col-span-12 md:col-span-3">
         <label for="formId" class="form-label">
@@ -97,8 +102,12 @@
       [formGroupName]="sectionIndex"
       class="card form-config-section">
       <div class="section-header">
-        <div class="section-title">
-          <span>{{ 'label.section' | uiLabel: 'Section' }} {{ sectionIndex + 1 }}</span>
+        <div class="section-title-wrap">
+          <div class="section-badge">{{ sectionIndex + 1 }}</div>
+          <div class="section-title">
+            <span>{{ 'label.section' | uiLabel: 'Section' }} {{ sectionIndex + 1 }}</span>
+            <small>{{ questions(sectionIndex).length }} {{ 'label.questions' | uiLabel: 'Questions' }}</small>
+          </div>
         </div>
         <div class="section-actions" *ngIf="!isReadOnly">
           <button pButton type="button" icon="pi pi-plus"
@@ -128,10 +137,14 @@
           *ngFor="let question of questions(sectionIndex).controls; let questionIndex = index"
           [formGroupName]="questionIndex"
           class="question-row">
+          <div class="question-row-header">
+            <span class="question-index">{{ 'label.question' | uiLabel: 'Question' }} {{ questionIndex + 1 }}</span>
+          </div>
+
           <div class="question-grid">
             <div class="form-field question-text">
               <label class="form-label">
-                {{ 'label.question' | uiLabel: 'Question' }} {{ questionIndex + 1 }} <span class="text-red-500">*</span>
+                {{ 'label.questionText' | uiLabel: 'Question Text' }} <span class="text-red-500">*</span>
               </label>
               <input pInputText formControlName="question" class="w-full" [readonly]="isReadOnly" />
             </div>
@@ -174,7 +187,7 @@
             </div>
             <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
               [label]="'buttons.addOption' | uiLabel: 'Add Option'"
-              class="p-button-text" (click)="addOption(sectionIndex, questionIndex)"></button>
+              class="p-button-text add-option-button" (click)="addOption(sectionIndex, questionIndex)"></button>
           </div>
         </div>
       </div>
@@ -219,7 +232,7 @@
         <label class="form-label">
           {{ 'label.inspectionDate' | uiLabel: 'Inspection Date' }} <span class="text-red-500">*</span>
         </label>
-        <p-datePicker formControlName="inspectionDate" [showIcon]="true" [appendTo]="'body'" class="w-full"></p-datePicker>
+        <p-datePicker formControlName="inspectionDate" [showIcon]="true" [showTime]="true" hourFormat="12" [appendTo]="'body'" class="w-full"></p-datePicker>
       </div>
 
       <div *ngFor="let section of previewConfig.sections" class="preview-section">

@@ -43,6 +43,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   showFormPreview = false;
   showPreviewDialog = false;
   previewFormId: string | null = null;
+  previewFormNumber: string | null = null;
   moduleName = '';
   componentName = '';
   lastSelectedRows: DynamicFormConfig[] = [];
@@ -197,12 +198,14 @@ export class FormConfigComponent implements OnInit, OnDestroy {
       return;
     }
     this.previewFormId = id;
+    this.previewFormNumber = selected?.formId || id;
     this.showPreviewDialog = true;
   }
 
   closeFormPreview(): void {
     this.showPreviewDialog = false;
     this.previewFormId = null;
+    this.previewFormNumber = null;
   }
 
   private setToolbarPermissions(): void {

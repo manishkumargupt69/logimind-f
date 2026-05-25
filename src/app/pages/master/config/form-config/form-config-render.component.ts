@@ -8,6 +8,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextarea } from 'primeng/inputtextarea';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from 'src/app/layout/service/utility.service';
@@ -26,6 +27,7 @@ import { FormConfigService } from './form-config.service';
     CheckboxModule,
     DatePickerModule,
     ButtonModule,
+    TooltipModule,
     UiLabelPipe
   ],
   templateUrl: './form-config-render.component.html',
