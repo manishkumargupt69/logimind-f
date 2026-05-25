@@ -19,6 +19,29 @@
   [componentName]="componentName">
 </app-master-list>
 
+<p-dialog
+  [(visible)]="showInspectionDialog"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true"
+  [showHeader]="false"
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  (onHide)="closeInspectionDialog()">
+  <div *ngIf="inspectionFormLoading" class="p-6 text-center text-sm text-gray-600">
+    Loading inspection form...
+  </div>
+
+  <app-form-config-render
+    *ngIf="!inspectionFormLoading && inspectionFormConfig"
+    [renderConfig]="inspectionFormConfig"
+    [previewMode]="inspectionFormSaving"
+    [embeddedMode]="true"
+    (closeRequested)="closeInspectionDialog()"
+    (formSubmitted)="onInspectionFormSubmit($event)">
+  </app-form-config-render>
+</p-dialog>
+
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <!--  Resource Allocation Dialog                                                -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
