@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -8,7 +8,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextarea } from 'primeng/inputtextarea';
 import { RadioButtonModule } from 'primeng/radiobutton';
-import { Subject, switchMap, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
@@ -32,7 +32,7 @@ import { FormConfigService } from './form-config.service';
   styleUrl: './form-config-render.component.scss',
   providers: [UiLabelPipe]
 })
-export class FormConfigRenderComponent implements OnInit, OnDestroy {
+export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -41,29 +41,30 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
   private readonly uiLabelPipe = inject(UiLabelPipe);
   private readonly destroy$ = new Subject<void>();
 
+  @Input() formConfigId: string | null = null;
+  @Input() embeddedMode = false;
+  @Output() closeRequested = new EventEmitter<void>();
+
   config: DynamicFormConfig | null = null;
   responseForm: FormGroup<Record<string, FormControl<string | string[] | Date | null>>> = this.fb.group({});
   submittedPayload: object | null = null;
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
-      switchMap((params) => this.formConfigService.getByIdOrFormId(params.get('id') || '')),
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (config) => {
-        this.config = config;
-        if (!config) {
-          this.utilityService.showWarn(
-            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
-          );
-          return;
-        }
-        this.buildResponseForm(config);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.error?.message || error?.message);
-      }
+    if (this.formConfigId) {
+      this.loadConfig(this.formConfigId);
+      return;
+    }
+
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('id') || '';
+      this.loadConfig(id);
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['formConfigId'] && !changes['formConfigId'].firstChange && this.formConfigId) {
+      this.loadConfig(this.formConfigId);
+    }
   }
 
   controlName(question: FormConfigQuestion): string {
@@ -89,6 +90,10 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
   }
 
   onBack(): void {
+    if (this.embeddedMode) {
+      this.closeRequested.emit();
+      return;
+    }
     this.router.navigateByUrl('/master/config/master-configs');
   }
 
@@ -113,6 +118,28 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
     });
 
     this.responseForm = this.fb.group(controls);
+  }
+
+  private loadConfig(id: string): void {
+    if (!id) {
+      return;
+    }
+
+    this.formConfigService.getByIdOrFormId(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (config) => {
+        this.config = config;
+        if (!config) {
+          this.utilityService.showWarn(
+            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
+          );
+          return;
+        }
+        this.buildResponseForm(config);
+      },
+      error: (error) => {
+        this.utilityService.showError(error?.error?.message || error?.message);
+      }
+    });
   }
 
   ngOnDestroy(): void {
