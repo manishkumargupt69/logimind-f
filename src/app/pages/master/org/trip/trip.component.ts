@@ -36,14 +36,18 @@ import {
   TRIPSHEET_ENDPOINTS,
   VENDOR_ENDPOINTS,
   ROLE_ENDPOINTS,
-  VENDOR_PORTAL_ENDPOINTS
+  VENDOR_PORTAL_ENDPOINTS,
+  FORM_CONFIG_ENDPOINTS,
+  INSPECTION_FORM_ENDPOINTS
 } from '../../../../apiEndPoint';
+import { FormConfigRenderComponent, InspectionFormSubmitEvent } from '../../config/form-config/form-config-render.component';
+import { DynamicFormConfig } from '../../config/form-config/form-config.model';
 
 @Component({
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -75,6 +79,12 @@ export class TripComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showInspectionForm = false;
+  showInspectionDialog = false;
+  inspectionFormLoading = false;
+  inspectionFormSaving = false;
+  inspectionFormConfig: DynamicFormConfig | null = null;
+  inspectionSelectedRow: any = null;
   showAllocateResource = false;
   viewBidResponse = false;
   enableReleaseButton = false;
@@ -1070,6 +1080,95 @@ export class TripComponent implements OnInit, OnDestroy {
     this.getData(this.lastPayload);
   }
 
+  openInspectionForm(row: any): void {
+    const selected = (Array.isArray(row) ? row[0] : row) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row to inspect.');
+      return;
+    }
+
+    this.inspectionSelectedRow = selected;
+    this.inspectionFormConfig = null;
+    this.showInspectionDialog = true;
+    this.loadInspectionFormConfig();
+  }
+
+  closeInspectionDialog(): void {
+    this.showInspectionDialog = false;
+    this.inspectionFormLoading = false;
+    this.inspectionFormSaving = false;
+    this.inspectionFormConfig = null;
+    this.inspectionSelectedRow = null;
+  }
+
+  onInspectionFormSubmit(event: InspectionFormSubmitEvent): void {
+    const configId = event?.config?.id || this.inspectionFormConfig?.id;
+    const documentId = this.inspectionSelectedRow?.id;
+
+    if (!configId || !documentId) {
+      this.utilityService.showWarn('Inspection configuration or selected document is missing.');
+      return;
+    }
+
+    const payload = {
+      inspectionFormConfigId: configId,
+      documentId,
+      inspectionDate: event.inspectionDate || new Date().toISOString(),
+      responses: event.responses
+    };
+
+    const endpoint = environment.baseUrls.api + INSPECTION_FORM_ENDPOINTS.ADD;
+    this.inspectionFormSaving = true;
+    this.commonFunctionService.postApi(endpoint, payload).subscribe({
+      next: () => {
+        this.inspectionFormSaving = false;
+        this.utilityService.showSuccess('Inspection saved successfully.');
+        this.closeInspectionDialog();
+      },
+      error: (error: any) => {
+        this.inspectionFormSaving = false;
+        this.utilityService.showError(error?.error?.message || error?.message || 'Failed to save inspection.');
+      }
+    });
+  }
+
+  private loadInspectionFormConfig(): void {
+    const endpoint = environment.baseUrls.api + FORM_CONFIG_ENDPOINTS.GET_ALL;
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        module: true,
+        subModule: true,
+        component: true
+      },
+      filters: {
+        module: { componentName: 'Operations' },
+        subModule: { componentName: 'Planning' },
+        component: { componentName: 'Trip Planning' }
+      }
+    };
+
+    this.inspectionFormLoading = true;
+    this.commonFunctionService.postApi(endpoint, payload).subscribe({
+      next: (response: any) => {
+        this.inspectionFormLoading = false;
+        this.inspectionFormConfig = response?.data?.data?.[0] || null;
+        if (!this.inspectionFormConfig) {
+          this.utilityService.showWarn('No inspection form configuration found for Trip Planning.');
+          this.closeInspectionDialog();
+        }
+      },
+      error: (error: any) => {
+        this.inspectionFormLoading = false;
+        this.utilityService.showError(error?.error?.message || error?.message || 'Failed to load inspection form.');
+        this.closeInspectionDialog();
+      }
+    });
+  }
+
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -1078,6 +1177,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.showDelete = permissions.includes('delete');
     this.showAllocateResource = permissions.includes('write');
     this.viewBidResponse = permissions.includes('write');
+    this.showInspectionForm = permissions.includes('write');
   }
 
   getData(payload: any): void {
