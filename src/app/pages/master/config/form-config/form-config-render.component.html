@@ -62,7 +62,9 @@
   </form>
 
   <div class="dynamic-form-sticky-actions mt-4 flex justify-between">
-    <button pButton type="button" icon="pi pi-arrow-left" [label]="'buttons.back' | uiLabel: 'Back'" (click)="onBack()"></button>
+    <button pButton type="button" icon="pi pi-arrow-left"
+      [label]="embeddedMode ? ('buttons.close' | uiLabel: 'Close') : ('buttons.back' | uiLabel: 'Back')"
+      (click)="onBack()"></button>
     <button pButton type="button" icon="pi pi-check" [label]="'buttons.submit' | uiLabel: 'Submit'" (click)="onSubmit()"></button>
   </div>
 </div>

@@ -197,11 +197,9 @@ export class MyTicketComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/process/problem-type/problem-type-form'], {
-      info: {
-        master: 'problem-type',
-        initialValue: selected,
-        returnUrl: this.router.url,
+    this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
+      state: {
+        row: selected,
         viewOnly: true
       }
     });
