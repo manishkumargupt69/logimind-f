@@ -885,9 +885,11 @@ export const BULK_UPLOAD_ENDPOINTS = {
     UPLOAD: `bulkUpload/upload-excel`,
     SAMPLE_FILE: `bulkUpload/sample-download`,
     UPLOAD_EXCEL: `bulkUpload/upload-excel`,
-    DOWNLOAD_TEMP: `bulkUpload/temp`,
+    DOWNLOAD_TEMP: `bulkUpload/download/temp`,
     UPLOAD_DATA: `bulkUpload/process-batch`,
-    GET_ALL: `bulkUpload/search-bulkUpload`
+    GET_ALL: `bulkUpload/search-bulkUpload`,
+    UPDATE_TEMP_DATA: `bulkUpload/temp/update-and-process-rows`,
+    DELETE_TEMP_DATA: `bulkUpload/temp/rows`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
     ADD: `statusHandler/add-status-handler`,

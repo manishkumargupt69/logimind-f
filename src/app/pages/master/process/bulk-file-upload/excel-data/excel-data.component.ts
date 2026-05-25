@@ -24,16 +24,16 @@ export class ExcelDataComponent implements OnInit {
   isSubmitting: boolean = false;
   tempId: string = '';
 
-constructor(
-  private router: Router, 
-  private processService: ProcessService,
-private utilityService: UtilityService) {
-  const nav = this.router.getCurrentNavigation();
-  const state = nav?.extras?.state;
-  const rawData = state?.['rawData'] || [];
-  this.tempId = state?.['tempId'] || '';
-  this.parseTableData(rawData);
-}
+  constructor(
+    private router: Router,
+    private processService: ProcessService,
+    private utilityService: UtilityService) {
+    const nav = this.router.getCurrentNavigation();
+    const state = nav?.extras?.state;
+    const rawData = state?.['rawData'] || [];
+    this.tempId = state?.['tempId'] || '';
+    this.parseTableData(rawData);
+  }
 
   ngOnInit(): void { }
 
@@ -47,7 +47,8 @@ private utilityService: UtilityService) {
 
     const allRows = rawData.map(item => ({
       ...item.data,
-      errorMessage: item.errorMessage
+      errorMessage: item.errorMessage,
+      rowIndex: item.rowIndex
     }));
     // Errors rows should come first, followed by valid rows
     this.tableData = [
@@ -62,8 +63,24 @@ private utilityService: UtilityService) {
   }
 
   onSave(index: number): void {
-    this.editingRowIndex = null;
-    this.editingRowBackup = null;
+    const row = this.tableData[index];
+    const { errorMessage, rowIndex, ...data } = row;
+    const payload = {
+      rows: [{ rowIndex, data }]
+    };
+    this.processService.updateTempData(payload, this.tempId).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message);
+        this.editingRowIndex = null;
+        this.editingRowBackup = null;
+      },
+      error: (err: any) => {
+        this.tableData[index] = { ...this.editingRowBackup };
+        this.editingRowIndex = null;
+        this.editingRowBackup = null;
+        this.utilityService.showError(err?.error?.message);
+      }
+    });
   }
 
   onCancel(index: number): void {
@@ -73,26 +90,21 @@ private utilityService: UtilityService) {
   }
 
   onDelete(index: number): void {
-    this.tableData.splice(index, 1);
-  }
-
-  onSubmit(): void {
-    this.isSubmitting = true;
+    const row = this.tableData[index];
+    const rowIndex = row.rowIndex;
     const payload = {
-      data: this.tableData.map(row => {
-        const { errorMessage, ...rest } = row;
-        return rest;
-      })
+      rowIndexes: [rowIndex]
     };
-    this.processService.uploadData(payload, this.tempId).subscribe({
-      next: (response: any) => {
-        this.isSubmitting = false;
-        this.utilityService.showSuccess(response?.message);
-        this.router.navigate(['/master/process/bulk-file-upload']);
+
+    this.processService.deleteTempData(this.tempId, payload).subscribe({
+      next: (res: any) => {
+        this.tableData.splice(index, 1);
+        this.utilityService.showSuccess(res?.message);
       },
       error: (err: any) => {
-        this.isSubmitting = false;
+        this.utilityService.showError(err?.error?.message);
       }
     });
   }
+
 }
