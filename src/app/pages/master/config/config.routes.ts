@@ -143,6 +143,11 @@ export const CONFIG_ROUTES: Routes = [
         loadComponent: () => import('./form-config/form-config-render.component').then((m) => m.FormConfigRenderComponent)
     },
     {
+        path: 'inspection-form',
+        data: { breadcrumb: 'Inspection Form Responses' },
+        loadComponent: () => import('./inspection-form/inspection-form.component').then((m) => m.InspectionFormComponent)
+    },
+    {
         path: 'notification',
         data: { breadcrumb: 'Notification' },
         loadComponent: () => import('./notification/notification.component').then((m) => m.NotificationComponent)

@@ -9,11 +9,38 @@
   [button2Icon]="'pi pi-eye'" [button2Tooltip]="'Response'" (button2Function)="openViewBidResponseDialog($event)"
   [button3Show]="true" [button3Enable]="enableReleaseButton" [button3Label]="'Release'" [button3Icon]="'pi pi-send'"
   [button3Tooltip]="'Release selected record'" (button3Function)="release($event)"
+
+  [button4Show]="showInspectionForm" [button4Label]="'Inspection'" [button4Icon]="'pi pi-list-check'"
+  [button4Tooltip]="'Inspect selected record'" (button4Function)="openInspectionForm($event)"
+
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
   [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
   [componentName]="componentName">
 </app-master-list>
+
+<p-dialog
+  [(visible)]="showInspectionDialog"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true"
+  [showHeader]="false"
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  (onHide)="closeInspectionDialog()">
+  <div *ngIf="inspectionFormLoading" class="p-6 text-center text-sm text-gray-600">
+    Loading inspection form...
+  </div>
+
+  <app-form-config-render
+    *ngIf="!inspectionFormLoading && inspectionFormConfig"
+    [renderConfig]="inspectionFormConfig"
+    [previewMode]="inspectionFormSaving"
+    [embeddedMode]="true"
+    (closeRequested)="closeInspectionDialog()"
+    (formSubmitted)="onInspectionFormSubmit($event)">
+  </app-form-config-render>
+</p-dialog>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <!--  Resource Allocation Dialog                                                -->
