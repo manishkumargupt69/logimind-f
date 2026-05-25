@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -8,11 +8,34 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextarea } from 'primeng/inputtextarea';
 import { RadioButtonModule } from 'primeng/radiobutton';
-import { Subject, switchMap, takeUntil } from 'rxjs';
+import { TooltipModule } from 'primeng/tooltip';
+import { Subject, takeUntil } from 'rxjs';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
 import { FormConfigService } from './form-config.service';
+
+export interface InspectionQuestionResponse {
+  questionId: number;
+  question: string;
+  fieldType: string;
+  mandatory: boolean;
+  photoRequired: boolean;
+  answer: string | string[] | Date | null;
+}
+
+export interface InspectionSectionResponse {
+  sectionId: number;
+  sectionTitle: string;
+  questions: InspectionQuestionResponse[];
+}
+
+export interface InspectionFormSubmitEvent {
+  config: DynamicFormConfig;
+  inspectionDate: string | null;
+  responses: InspectionSectionResponse[];
+  answers: Record<string, string | string[] | Date | null>;
+}
 
 @Component({
   selector: 'app-form-config-render',
@@ -26,13 +49,14 @@ import { FormConfigService } from './form-config.service';
     CheckboxModule,
     DatePickerModule,
     ButtonModule,
+    TooltipModule,
     UiLabelPipe
   ],
   templateUrl: './form-config-render.component.html',
   styleUrl: './form-config-render.component.scss',
   providers: [UiLabelPipe]
 })
-export class FormConfigRenderComponent implements OnInit, OnDestroy {
+export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -41,29 +65,53 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
   private readonly uiLabelPipe = inject(UiLabelPipe);
   private readonly destroy$ = new Subject<void>();
 
+  @Input() formConfigId: string | null = null;
+  @Input() renderConfig: DynamicFormConfig | null = null;
+  @Input() initialAnswers: Record<string, string | string[] | Date | null> | null = null;
+  @Input() previewMode = false;
+  @Input() readOnlyMode = false;
+  @Input() embeddedMode = false;
+  @Output() closeRequested = new EventEmitter<void>();
+  @Output() formSubmitted = new EventEmitter<InspectionFormSubmitEvent>();
+
   config: DynamicFormConfig | null = null;
   responseForm: FormGroup<Record<string, FormControl<string | string[] | Date | null>>> = this.fb.group({});
   submittedPayload: object | null = null;
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
-      switchMap((params) => this.formConfigService.getByIdOrFormId(params.get('id') || '')),
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (config) => {
-        this.config = config;
-        if (!config) {
-          this.utilityService.showWarn(
-            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
-          );
-          return;
-        }
-        this.buildResponseForm(config);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.error?.message || error?.message);
-      }
+    if (this.renderConfig) {
+      this.applyConfig(this.renderConfig);
+      return;
+    }
+
+    if (this.formConfigId) {
+      this.loadConfig(this.formConfigId);
+      return;
+    }
+
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('id') || '';
+      this.loadConfig(id);
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['renderConfig'] && this.renderConfig) {
+      this.applyConfig(this.renderConfig);
+      return;
+    }
+
+    if (changes['formConfigId'] && !changes['formConfigId'].firstChange && this.formConfigId) {
+      this.loadConfig(this.formConfigId);
+    }
+
+    if (changes['initialAnswers'] && this.config) {
+      this.applyInitialAnswers();
+    }
+
+    if (changes['readOnlyMode'] && this.responseForm) {
+      this.setReadonlyState();
+    }
   }
 
   controlName(question: FormConfigQuestion): string {
@@ -71,6 +119,10 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    if (this.previewMode || this.readOnlyMode) {
+      return;
+    }
+
     if (this.responseForm.invalid || !this.config) {
       this.responseForm.markAllAsTouched();
       this.utilityService.showWarn(
@@ -83,12 +135,24 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
       formId: this.config.formId,
       answers: this.responseForm.getRawValue()
     };
-    this.utilityService.showSuccess(
-      this.uiLabelPipe.transform('messages.formResponseValidated', 'Form response validated successfully.')
-    );
+
+    const submitEvent = this.buildSubmitEvent();
+    if (submitEvent) {
+      this.formSubmitted.emit(submitEvent);
+    }
+
+    if (!this.formSubmitted.observers.length) {
+      this.utilityService.showSuccess(
+        this.uiLabelPipe.transform('messages.formResponseValidated', 'Form response validated successfully.')
+      );
+    }
   }
 
   onBack(): void {
+    if (this.embeddedMode) {
+      this.closeRequested.emit();
+      return;
+    }
     this.router.navigateByUrl('/master/config/master-configs');
   }
 
@@ -113,6 +177,100 @@ export class FormConfigRenderComponent implements OnInit, OnDestroy {
     });
 
     this.responseForm = this.fb.group(controls);
+    this.applyInitialAnswers();
+    this.setReadonlyState();
+  }
+
+  private loadConfig(id: string): void {
+    if (!id) {
+      return;
+    }
+
+    this.formConfigService.getByIdOrFormId(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (config) => {
+        if (!config) {
+          this.utilityService.showWarn(
+            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
+          );
+          return;
+        }
+        this.applyConfig(config);
+      },
+      error: (error) => {
+        this.utilityService.showError(error?.error?.message || error?.message);
+      }
+    });
+  }
+
+  private applyConfig(config: DynamicFormConfig): void {
+    this.config = config;
+    this.buildResponseForm(config);
+  }
+
+  private applyInitialAnswers(): void {
+    if (!this.initialAnswers || !this.responseForm) {
+      return;
+    }
+
+    const patchValue: Record<string, string | string[] | Date | null> = {};
+
+    Object.entries(this.initialAnswers).forEach(([key, value]) => {
+      if (!this.responseForm.contains(key)) {
+        return;
+      }
+
+      if (key === 'inspectionDate' && typeof value === 'string' && value) {
+        patchValue[key] = new Date(value);
+        return;
+      }
+
+      patchValue[key] = value;
+    });
+
+    this.responseForm.patchValue(patchValue);
+  }
+
+  private setReadonlyState(): void {
+    if (!this.responseForm) {
+      return;
+    }
+
+    if (this.readOnlyMode) {
+      this.responseForm.disable({ emitEvent: false });
+      return;
+    }
+
+    this.responseForm.enable({ emitEvent: false });
+  }
+
+  private buildSubmitEvent(): InspectionFormSubmitEvent | null {
+    if (!this.config) {
+      return null;
+    }
+
+    const answers = this.responseForm.getRawValue();
+    const inspectionDateRaw = this.config.inspectionDate ? answers['inspectionDate'] : null;
+    const inspectionDate = inspectionDateRaw instanceof Date ? inspectionDateRaw.toISOString() : null;
+
+    const responses: InspectionSectionResponse[] = this.config.sections.map((section) => ({
+      sectionId: section.id,
+      sectionTitle: section.title,
+      questions: section.questions.map((question) => ({
+        questionId: question.id,
+        question: question.question,
+        fieldType: question.fieldType,
+        mandatory: question.mandatory,
+        photoRequired: !!question.photoRequired,
+        answer: answers[this.controlName(question)] ?? null
+      }))
+    }));
+
+    return {
+      config: this.config,
+      inspectionDate,
+      responses,
+      answers
+    };
   }
 
   ngOnDestroy(): void {

@@ -5,11 +5,11 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
-import { ConfigService } from '../config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { FleetMaintenanceService } from '../fleet-maintenance.service';
 
 @Component({
   selector: 'app-mechanic',
@@ -24,7 +24,7 @@ export class MechanicComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private config_Service = inject(ConfigService);
+  private config_Service = inject(FleetMaintenanceService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
@@ -81,14 +81,15 @@ export class MechanicComponent implements OnInit, OnDestroy {
         // skillMatrix : true,
         skillMatrix: {
           select:
-            { id: true,
-              skillLevel: { select: { id: true, codeValue: true } },
-              workGroup: { select: { id: true, codeValue: true} } ,
-               fromDate: true, toDate: true
-            
-            },
+          {
+            id: true,
+            skillLevel: { select: { id: true, codeValue: true } },
+            workGroup: { select: { id: true, codeValue: true } },
+            fromDate: true, toDate: true
+
           },
-          employee: { select: { id: true, nameCode: true } },
+        },
+        employee: { select: { id: true, nameCode: true } },
 
       },
       ...extra,

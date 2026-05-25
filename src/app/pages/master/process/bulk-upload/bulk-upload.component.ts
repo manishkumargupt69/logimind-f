@@ -11,6 +11,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import * as XLSX from 'xlsx';
+import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-bulk-upload',
@@ -80,7 +82,7 @@ export class BulkUploadComponent implements OnDestroy {
         component: { select: { componentName: true } },
         subComponent: { select: { componentName: true } },
         status: { select: { codeValue: true } },
-        tempRows: true
+        tempRow: { select: { id: true } }
       }
     };
   }
@@ -218,9 +220,38 @@ export class BulkUploadComponent implements OnDestroy {
 
   openValidRecordForm(row: any) {
     const selected = Array.isArray(row) ? row[0] : row;
-    const tempId = selected?.tempId;
+    const tempId = selected?.tempRow?.id || selected?.id;
+
+    this.processService.downloadTempFile(tempId).subscribe({
+      next: (response: any) => {
+        const downloadUrl = response?.data?.downloadUrl;
+        const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
+        const fileUrl = baseUrl + (downloadUrl.startsWith('/') ? downloadUrl : '/' + downloadUrl);
+
+        fetch(fileUrl)
+          .then(res => res.arrayBuffer())
+          .then(buffer => {
+            const workbook = XLSX.read(buffer, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData: any[] = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+            const rawData = jsonData.map((row: any, index: number) => {
+              const { Error, ...rest } = row;
+              return {
+                data: rest,
+                errorMessage: Error || null,
+                rowIndex: index + 2
+              };
+            });
+
     this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
-      state: { tempId }
+              state: { rawData, tempId }
+            });
+          });
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Failed');
+      }
     });
   }
 

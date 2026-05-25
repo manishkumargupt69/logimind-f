@@ -18,6 +18,11 @@
   [showView]="showView"
   [moduleName]="moduleName"
   [componentName]="componentName"
+  [button1Show]="showFormPreview"
+  [button1Label]="'Show Form'"
+  [button1Icon]="'pi pi-eye'"
+  [button1Tooltip]="'Preview Inspection Form'"
+  (button1Function)="openFormPreview($event)"
   (add)="addData()"
   (edit)="editData($event)"
   (view)="viewData($event)"
@@ -28,3 +33,21 @@
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
+
+<p-dialog
+  [(visible)]="showPreviewDialog"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true"
+  [showHeader]="false"
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  (onHide)="closeFormPreview()">
+  <app-form-config-render
+    *ngIf="previewConfig"
+    [renderConfig]="previewConfig"
+    [previewMode]="true"
+    [embeddedMode]="true"
+    (closeRequested)="closeFormPreview()">
+  </app-form-config-render>
+</p-dialog>

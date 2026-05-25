@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import type { ColDef } from 'ag-grid-community';
 import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
@@ -11,12 +12,13 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { FormConfigService } from './form-config.service';
 import { DynamicFormConfig, FormConfigSearchResponse } from './form-config.model';
+import { FormConfigRenderComponent } from './form-config-render.component';
 
 @Component({
   selector: 'app-form-config',
   standalone: true,
   providers: [ConfirmationService, UiLabelPipe],
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
   templateUrl: './form-config.component.html',
   styleUrl: './form-config.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -38,6 +40,9 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showFormPreview = false;
+  showPreviewDialog = false;
+  previewConfig: DynamicFormConfig | null = null;
   moduleName = '';
   componentName = '';
   lastSelectedRows: DynamicFormConfig[] = [];
@@ -72,7 +77,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
         this.moduleName = sessionStorage.getItem('currentModule') || 'Master';
-        this.componentName = sessionStorage.getItem('currentComponent') || 'Form Config';
+        this.componentName = sessionStorage.getItem('currentComponent') || 'Inspection';
       }
       this.setToolbarPermissions();
     });
@@ -182,12 +187,31 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     this.router.navigate(['/master/config/form-config/render', id]);
   }
 
+  openFormPreview(row?: DynamicFormConfig | DynamicFormConfig[] | null | void): void {
+    const selected = this.getSingleRow((row as DynamicFormConfig | DynamicFormConfig[] | null) ?? this.lastSelectedRows);
+    const id = selected?.id || selected?.formId;
+    if (!id) {
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
+      );
+      return;
+    }
+    this.previewConfig = selected;
+    this.showPreviewDialog = true;
+  }
+
+  closeFormPreview(): void {
+    this.showPreviewDialog = false;
+    this.previewConfig = null;
+  }
+
   private setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read') || !permissions.length;
     this.showAdd = permissions.includes('write') || !permissions.length;
     this.showEdit = permissions.includes('write') || !permissions.length;
     this.showDelete = permissions.includes('delete') || !permissions.length;
+    this.showFormPreview = permissions.includes('read') || !permissions.length;
   }
 
   private getData(): void {
