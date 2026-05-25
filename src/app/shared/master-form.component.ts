@@ -90,13 +90,13 @@ export class MasterFormComponent implements OnInit {
 
       const masterIndex = urlSegments.findIndex(segment =>
         ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch', 'mapping',
-          'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap','status','transaction',
-          'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process','vehicle-event',
-          'language', 'financialYear','activityMaster', 'processLevel','roleBasedDataSecurity','oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver','carrier','schedule','api','problem-type',
+          'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
+          'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
+          'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate',"skill","mechanic"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -303,7 +303,7 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'mechanicMaster/details-mechanicMaster',
       payload: {
         include: {
-          skillMatrix: {  
+          skillMatrix: {
             select: {
               id: true,
               skillLevel: { select: { id: true, codeValue: true } },
@@ -313,6 +313,45 @@ export class MasterFormComponent implements OnInit {
             }
           },
           employee: { select: { id: true, nameCode: true } }
+        }
+      }
+    },
+    'maintenance-work-item': {
+      endpoint: 'maintenanceWorkItem/details-maintenanceWorkItem',
+      payload: {
+        include: {
+          skills: {
+            select: {
+              id: true,
+              skillId: true,
+              skill: {
+                select: {
+                  id: true,
+                  skillDescription: true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    'preventive-schedule': {
+      endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
+      payload: {
+        include: {
+          vehicleType: { select: { id: true, vehicleType: true } },
+          details: {
+            select: {
+              id: true,
+              jobGroupId: true,
+              jobItemId: true,
+              everyRunKm: true,
+              periodDays: true,
+              mandatory: true,
+              jobGroup: { select: { id: true, codeValue: true } },
+              jobItem: { select: { id: true, workItem: true } }
+            }
+          }
         }
       }
     }
@@ -516,7 +555,9 @@ export class MasterFormComponent implements OnInit {
       'driverCounselling': '/master/party/driverCounselling',
       'autoMailConfig': '/master/config/auto-mail-config',
       'skill': '/master/skill',
-      'mechanic': '/master/mechanic'
+      'mechanic': '/master/mechanic',
+      'maintenance-work-item': '/master/maintenance-work-item',
+      'preventive-schedule': '/master/preventive-schedule'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

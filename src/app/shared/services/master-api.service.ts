@@ -93,7 +93,9 @@ import {
   DRIVER_COUNSELLING_ENDPOINTS,
   AUTO_MAIL_CONFIG_ENDPOINTS,
   MASTER_ADMIN_SKILL,
-  MASTER_MECHANIC
+  MASTER_MECHANIC,
+  MASTER_MAINTENANCE,
+  MASTER_PREVENTIVE
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -199,7 +201,9 @@ export class MasterApiService {
         UPDATE: MASTER_ADMIN_SKILL.UPDATE,
         DELETE: MASTER_ADMIN_SKILL.DELETE
       },
-      'mechanic': MASTER_MECHANIC
+      'mechanic': MASTER_MECHANIC,
+      'maintenance-work-item': MASTER_MAINTENANCE,
+      'preventive-schedule': MASTER_PREVENTIVE
     };
 
     return endpointMap[master] || null;

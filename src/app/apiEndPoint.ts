@@ -667,7 +667,7 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage'
- };
+};
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'
 };
@@ -1052,3 +1052,17 @@ export const MASTER_MECHANIC = {
     UPDATE: `mechanicMaster/update-mechanicMaster`,
     DELETE: `mechanicMaster/delete-mechanicMaster`
 };
+export const MASTER_MAINTENANCE = {
+    GET_ALL: `maintenanceWorkItem/search-maintenanceWorkItem`,
+    GET_DETAIL: `maintenanceWorkItem/details-maintenanceWorkItem`,
+    ADD: `maintenanceWorkItem/add-maintenanceWorkItem`,
+    UPDATE: `maintenanceWorkItem/update-maintenanceWorkItem`,
+    DELETE: `maintenanceWorkItem/delete-maintenanceWorkItem`
+}
+export const MASTER_PREVENTIVE = {
+    GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,
+    GET_DETAIL: `pmScheduleHeader/details-pmScheduleHeader`,
+    ADD: `pmScheduleHeader/add-pmScheduleHeader`,
+    UPDATE: `pmScheduleHeader/update-pmScheduleHeader`,
+    DELETE: `pmScheduleHeader/delete-pmScheduleHeader`
+}
