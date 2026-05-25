@@ -103,6 +103,16 @@
   min-width: 8.75rem;
 }
 
+.section-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--surface-border);
+}
+
 .question-list {
   display: flex;
   flex-direction: column;
@@ -135,6 +145,12 @@
   display: grid;
   grid-template-columns: minmax(16rem, 1fr) minmax(12rem, 16rem) 8rem 3rem;
   align-items: end;
+}
+
+.question-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .mandatory-field {

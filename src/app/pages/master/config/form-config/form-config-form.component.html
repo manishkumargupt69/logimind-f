@@ -110,16 +110,6 @@
           </div>
         </div>
         <div class="section-actions" *ngIf="!isReadOnly">
-          <button pButton type="button" icon="pi pi-plus"
-            [label]="'buttons.addQuestion' | uiLabel: 'Add Question'"
-            class="p-button-text section-action-button"
-            (click)="addQuestion(sectionIndex)"
-            [pTooltip]="'tooltips.addQuestionInSection' | uiLabel: 'Add question in this section'"></button>
-          <button pButton type="button" icon="pi pi-plus-circle"
-            [label]="'buttons.addSection' | uiLabel: 'Add Section'"
-            class="p-button-text section-action-button"
-            (click)="addSectionAfter(sectionIndex)"
-            [pTooltip]="'tooltips.addSectionBelow' | uiLabel: 'Add section below'"></button>
           <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" (click)="removeSection(sectionIndex)"
             [pTooltip]="'tooltips.removeSection' | uiLabel: 'Remove section'"></button>
         </div>
@@ -190,6 +180,20 @@
               class="p-button-text add-option-button" (click)="addOption(sectionIndex, questionIndex)"></button>
           </div>
         </div>
+      </div>
+
+      <div class="section-footer-actions" *ngIf="!isReadOnly">
+        <button pButton type="button" icon="pi pi-plus"
+          [label]="'buttons.addQuestion' | uiLabel: 'Add Question'"
+          class="p-button-text"
+          (click)="addQuestion(sectionIndex)"
+          [pTooltip]="'tooltips.addQuestionInSection' | uiLabel: 'Add question in this section'"></button>
+
+        <button pButton type="button" icon="pi pi-plus-circle"
+          [label]="'buttons.addSection' | uiLabel: 'Add Section'"
+          class="p-button-text"
+          (click)="addSectionAfter(sectionIndex)"
+          [pTooltip]="'tooltips.addSectionBelow' | uiLabel: 'Add section below'"></button>
       </div>
     </div>
   </div>
