@@ -19376,7 +19376,10 @@ export class MasterFieldConfigService {
                 endpoint: 'quick/search-generalCode',
                 optionLabel: 'codeValue',
                 optionValue: 'id',
-                payload: {}
+                payload: {
+                  filters: { codeType: 'MechanicWorkGroup' }
+
+                }
               }
             },
             {
