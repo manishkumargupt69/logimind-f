@@ -10,12 +10,17 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { DialogModule } from 'primeng/dialog';
+import { CalendarModule } from 'primeng/calendar';
+import { InputTextModule } from 'primeng/inputtext';
+import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-empty-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, CalendarModule, InputTextModule, FormsModule, ButtonModule],
   templateUrl: './empty-trip.component.html',
   styleUrl: './empty-trip.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -40,6 +45,12 @@ export class EmptyTripComponent implements OnInit, OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
+  selectedRow: any = null;
+  showCancelDialog = false;
+  showEndDateDialog = false;
+  cancelReason = '';
+  selectedEndDate: Date | null = null;
+  isProcessing = false;
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -68,10 +79,6 @@ export class EmptyTripComponent implements OnInit, OnDestroy {
     const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
     return this.orgService.getEmptyTrip(finalPayload);
   };
-
-  onSelectionChange(event: any) {
-    this.lastSelectedRows = Array.isArray(event) ? event : [];
-  }
 
   constructor(private route: ActivatedRoute) { }
 
@@ -161,6 +168,84 @@ export class EmptyTripComponent implements OnInit, OnDestroy {
       state: { row: selected, viewOnly: true }
     });
   }
+
+  get isCancelEnabled(): boolean {
+    return !!(this.selectedRow && this.selectedRow?.status?.codeValue !== 'Cancelled');
+  }
+
+  get isEndDateEnabled(): boolean {
+    return !!this.selectedRow;
+  }
+
+  onSelectionChange(event: any) {
+    this.lastSelectedRows = Array.isArray(event) ? event : [];
+    this.selectedRow = Array.isArray(event) ? event[0] : event;
+  }
+
+  openCancelDialog(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+    this.selectedRow = selected;
+    this.cancelReason = '';
+    this.showCancelDialog = true;
+  }
+
+  onCancelConfirm(): void {
+    if (!this.cancelReason.trim()) {
+      this.utilityService.showWarn('Please enter a reason');
+      return;
+    }
+    this.isProcessing = true;
+    this.orgService.cancelEmptyTrip(this.selectedRow.id, { reason: this.cancelReason }).subscribe({
+      next: (res: any) => {
+        this.isProcessing = false;
+        this.showCancelDialog = false;
+        this.cancelReason = '';
+        this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isProcessing = false;
+        this.utilityService.showError(err?.error?.message || 'Cancel failed');
+      }
+    });
+  }
+
+  openEndDateDialog(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+    this.selectedRow = selected;
+    this.selectedEndDate = null;
+    this.showEndDateDialog = true;
+  }
+
+  onEndDateConfirm(): void {
+    if (!this.selectedEndDate) {
+      this.utilityService.showWarn('Please select an end date');
+      return;
+    }
+    this.isProcessing = true;
+    this.orgService.updateEmptyTrip(this.selectedRow.id, { endDate: this.selectedEndDate }).subscribe({
+      next: (res: any) => {
+        this.isProcessing = false;
+        this.showEndDateDialog = false;
+        this.selectedEndDate = null;
+        this.utilityService.showSuccess(res?.message || 'End date updated successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isProcessing = false;
+        this.utilityService.showError(err?.error?.message || 'Update failed');
+      }
+    });
+  }
+
 
   ngOnDestroy(): void {
     this.destroy$.next();
