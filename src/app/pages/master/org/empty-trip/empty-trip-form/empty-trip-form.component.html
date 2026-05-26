@@ -1,0 +1,133 @@
+<div class="card w-full mt-1.5 p-6">
+  <form [formGroup]="emptyTripForm">
+    <div class="grid grid-cols-12 gap-4 mb-6">
+
+      <!-- Source -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Source <span class="text-red-500">*</span></label>
+        <p-dropdown
+          formControlName="source"
+          [options]="sourceOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select Source"
+          [showClear]="true"
+          [filter]="true"
+          (onFilter)="onSourceFilter($event)"
+          (onChange)="onSourceChange($event.value)"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Destination -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Destination <span class="text-red-500">*</span></label>
+        <p-dropdown
+          formControlName="destination"
+          [options]="destinationOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select Destination"
+          [showClear]="true"
+          [filter]="true"
+          (onFilter)="onDestinationFilter($event)"
+          (onChange)="onDestinationChange($event.value)"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Route -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Route <span class="text-red-500">*</span></label>
+        <p-dropdown
+          formControlName="routeId"
+          [options]="routeOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select Route"
+          [showClear]="true"
+          [filter]="true"
+          (onFilter)="onRouteFilter($event)"
+          (onChange)="onRouteChange($event.value)"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Route KM readonly -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Route KM</label>
+        <input
+          placeholder="Autofilled from route"
+          pInputText
+          [value]="routeKm ?? '-'"
+          readonly
+          class="w-full" />
+      </div>
+
+      <!-- Vehicle -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Vehicle <span class="text-red-500">*</span></label>
+        <p-dropdown
+          formControlName="vehicleId"
+          [options]="vehicleOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select Vehicle"
+          [showClear]="true"
+          [filter]="true"
+          (onFilter)="onVehicleFilter($event)"
+          (onChange)="onVehicleChange($event.value)"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Driver readonly -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Driver</label>
+        <input
+          placeholder="Autofilled from vehicle"
+          pInputText
+          [value]="driverName || '-'"
+          readonly
+          class="w-full" />
+      </div>
+
+      <!-- Start Date -->
+      <div class="form-field col-span-3">
+        <label class="form-label">Start Date <span class="text-red-500">*</span></label>
+        <p-calendar
+          formControlName="startDate"
+          [showTime]="true"
+          [showIcon]="true"
+          placeholder="Select Start Date"
+          styleClass="w-full">
+        </p-calendar>
+      </div>
+
+      <!-- End Date -->
+      <div class="form-field col-span-3">
+        <label class="form-label">End Date</label>
+        <p-calendar
+          formControlName="endDate"
+          [showTime]="true"
+          [showIcon]="true"
+          placeholder="Select End Date"
+          styleClass="w-full">
+        </p-calendar>
+      </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+      <div class="sticky-actions-left flex gap-2">
+        <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times" class="p-button-primary"></button>
+        <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" label="Reset" icon="pi pi-refresh" class="p-button-primary"></button>
+      </div>
+      <div class="sticky-actions-right flex gap-2">
+        <button pButton type="button" (click)="onSubmit()" [label]="isEditMode ? 'Update' : 'Save'" icon="pi pi-save" class="p-button-primary" [disabled]="emptyTripForm.invalid || isSubmitting"></button>
+      </div>
+    </div>
+
+  </form>
+</div>
