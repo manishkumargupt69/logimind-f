@@ -628,6 +628,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
         isDate: match?.isDate ?? false,
+        isDateTime: match?.isDateTime ?? false,
         isHyperLink: match?.isHyperLink ?? false,
         isHtml: match?.isHtml ?? false,
       };
@@ -897,7 +898,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: previousSetting?.isNested ?? (col as any)?.['isNested'] ?? false,
         isHyperLink: previousSetting?.isHyperLink ?? (col as any)?.['isHyperLink'] ?? false,
         nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
-        isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false
+        isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
+        isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
       };
     });
 
@@ -987,6 +989,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         isNested: (colDef as any)?.['isNested'] ?? false,
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
+        isDateTime: (colDef as any)?.['isDateTime'] ?? prevSetting?.isDateTime ?? false,
         isHyperLink: (colDef as any)?.['isHyperLink']?? prevSetting?.isHyperLink ?? false,
         isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false
       };
@@ -1157,6 +1160,7 @@ export class MasterListComponent implements OnInit, OnChanges {
             isHtml: s.isHtml ?? false,
             nestedHeaders: s.nestedHeaders ?? [],
             isDate: s.isDate ?? false,
+            isDateTime: s.isDateTime ?? false,
             filterType: s.filterType,
             filterValues: s.filterValues
           }));
@@ -1184,7 +1188,41 @@ export class MasterListComponent implements OnInit, OnChanges {
                   : '';
               };
             }
-            if (setting.isDate) {
+            if (setting.isDateTime) {
+              valueFormatter = (params: any) => {
+                if (!params.value) {
+                  return '';
+                }
+                const date = new Date(params.value);
+                if (isNaN(date.getTime())) {
+                  return params.value;
+                }
+                const day = date
+                  .getDate()
+                  .toString()
+                  .padStart(2, '0');
+
+                const month = date.toLocaleString(
+                  'en-US',
+                  { month: 'short' }
+                );
+                const year = date
+                  .getFullYear()
+                  .toString()
+                  .slice(-2);
+
+                // Time in AM/PM
+                const time = date.toLocaleString(
+                  'en-US',
+                  {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                  }
+                );
+                return `${day}-${month}-${year} ${time}`;
+              };
+            }else if (setting.isDate) {
               valueFormatter = (params: any) => {
                 if (!params.value) return '';
                 const date = new Date(params.value);
