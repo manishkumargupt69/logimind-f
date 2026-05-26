@@ -1140,7 +1140,7 @@ export class TransportJobPlanningComponent implements OnInit {
           this.utilityService.showSuccess(response?.message || 'Trip allocated successfully','Close');
           this.route.navigate(['/master/org/trip']);
         }, (error: any) => {
-          this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
+          // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         });
   }
 
