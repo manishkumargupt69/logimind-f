@@ -283,7 +283,7 @@ export class OrgService {
   }
   updateEmptyTrip(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${EMPTY_TRIP_ENDPOINTS['UPDATE']}/${id}`, data
+      `${environment.baseUrls.api}${EMPTY_TRIP_ENDPOINTS['UPDATE_EMPTY_TRIP']}/${id}`, data
     );
   }
   getEmptyTrip(payload: any): Observable<any> {
