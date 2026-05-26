@@ -181,7 +181,7 @@ export class RfqComponent implements OnInit, OnDestroy {
       rfqId: this.selectedRfq.id,
       itemGroupId: this.selectedRfq.itemGroupId,
       poAmount,
-      itemNatureId: allItems[0]?.item?.goodsServiceId || '',
+      // itemNatureId: allItems[0]?.item?.goodsServiceId || '',
       PODetails
     };
 
