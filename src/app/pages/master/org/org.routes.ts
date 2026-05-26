@@ -174,5 +174,15 @@ export const ORG_ROUTES: Routes = [
         path: 'tripsheet/tripsheet-form',
         data: { breadcrumb: 'TripSheet Form' },
         loadComponent: () => import('./tripsheet/tripsheet-form/tripsheet-form.component').then((m) => m.TripsheetFormComponent)
+    },
+    {
+        path: 'empty-trip',
+        data: { breadcrumb: 'Empty Trip' },
+        loadComponent: () => import('./empty-trip/empty-trip.component').then((m) => m.EmptyTripComponent)
+    },
+    {
+        path: 'empty-trip/empty-trip-form',
+        data: { breadcrumb: 'Empty Trip Form' },
+        loadComponent: () => import('./empty-trip/empty-trip-form/empty-trip-form.component').then((m) => m.EmptyTripFormComponent),
     }
 ];

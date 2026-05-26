@@ -667,7 +667,7 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage'
- };
+};
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'
 };
@@ -735,6 +735,10 @@ export const TRIP_ENDPOINTS = {
     UPDATE: 'trip/update-trip',
     DELETE: 'trip/delete-trip',
     ADD_EVENT: `trip/add-tripEvent`
+}
+export const EMPTY_TRIP_ENDPOINTS = {
+    ADD: `bookingJob/allocateTrip`,
+    UPDATE: `bookingJob/update-allocateTrip`,
 }
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',
