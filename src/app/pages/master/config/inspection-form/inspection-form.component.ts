@@ -90,6 +90,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { documentId: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
+      include:{inspectionFormConfig:{select:{heading:true,title:true, module:{select:{componentName:true}},subModule:{select:{componentName:true}},component:{select:{componentName:true}}}}},
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra
@@ -219,8 +220,8 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
     return {
       id: detail.inspectionFormConfigId,
       formId: detail.inspectionFormConfigId,
-      heading: 'Inspection Response',
-      title: `Document: ${detail.documentNumber}`,
+      heading: detail.inspectionFormConfig.heading || '',
+      title: detail.inspectionFormConfig.title || '',
       moduleId: '',
       subModuleId: '',
       componentId: '',

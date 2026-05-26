@@ -1417,7 +1417,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.gridApi.onFilterChanged();
       this.lastFilterModel = {};
       this.page = 1;
-      this.emitPayload();
+      // this.emitPayload();
     }
   }
   emitSelectedIdsForDelete() {
