@@ -20,6 +20,7 @@ import { AccessManagementTableComponent } from '../acess-management/access-manag
 import {FormulaMasterListComponent} from '../../formula-master/formula-master-list/formula-master-list.component';
 import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
 import { FormConfigComponent } from '../form-config/form-config.component';
+import { InspectionFormComponent } from '../inspection-form/inspection-form.component';
 
 
 interface MasterTab {
@@ -50,6 +51,7 @@ interface MasterTab {
     AccessManagementTableComponent,
     AutoMailConfigComponent,
     FormConfigComponent,
+    InspectionFormComponent,
     UiLabelPipe, // ✅ Added UiLabelPipe
     FormulaMasterListComponent
   ],
@@ -164,10 +166,17 @@ export class MasterConfigsComponent implements OnInit {
       loaded: false
     },
     {
-      title: 'Inspection',
+      title: 'Inspection Form',
       titleKey: 'tabs.dynamicFormConfig',
       selector: 'form-config',
       component: FormConfigComponent,
+      loaded: false
+    },
+    {
+      title: 'Inspection Form Responses',
+      titleKey: 'tabs.inspectionForm',
+      selector: 'inspection-form',
+      component: InspectionFormComponent,
       loaded: false
     }
   ];

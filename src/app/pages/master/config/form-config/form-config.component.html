@@ -40,12 +40,13 @@
   [draggable]="false"
   [resizable]="false"
   [maximizable]="true"
+  [showHeader]="false"
   [style]="{ width: 'min(1100px, 96vw)' }"
-  [header]="'Inspection Form'"
   (onHide)="closeFormPreview()">
   <app-form-config-render
-    *ngIf="previewFormId"
-    [formConfigId]="previewFormId"
+    *ngIf="previewConfig"
+    [renderConfig]="previewConfig"
+    [previewMode]="true"
     [embeddedMode]="true"
     (closeRequested)="closeFormPreview()">
   </app-form-config-render>

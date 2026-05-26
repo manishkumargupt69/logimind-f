@@ -128,6 +128,8 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
             "nameCode": true
           }
         },
+        serviceNetwork:{select:{name:true}},
+        vehicleType:{select:{vehicleType:true}},
         "shipmentDetails": {
           "select": {
             "ghuName": true, "ghuDescription": true, "quantity": true, "goodsValue": true, "weight": true

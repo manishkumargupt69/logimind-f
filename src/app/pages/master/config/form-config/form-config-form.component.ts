@@ -7,9 +7,9 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { InputTextarea } from 'primeng/inputtextarea';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
@@ -20,12 +20,14 @@ import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption, FormConfigComponentRef } from './form-config.model';
 import { FormConfigService } from './form-config.service';
+import { FormConfigRenderComponent } from './form-config-render.component';
 
 type QuestionFormGroup = FormGroup<{
   id: FormControl<number>;
   question: FormControl<string>;
   fieldType: FormControl<FormConfigFieldType>;
   mandatory: FormControl<boolean>;
+  photoRequired: FormControl<boolean>;
   options: FormArray<FormControl<string>>;
 }>;
 
@@ -35,6 +37,22 @@ type SectionFormGroup = FormGroup<{
   questions: FormArray<QuestionFormGroup>;
 }>;
 
+type QuestionEditorValue = {
+  id: number;
+  question: string;
+  fieldType: FormConfigFieldType;
+  mandatory: boolean;
+  photoRequired: boolean;
+  options: string[];
+};
+
+type ActiveQuestionEditor = {
+  sectionIndex: number;
+  questionIndex: number;
+  isNew: boolean;
+  initialValue: QuestionEditorValue | null;
+};
+
 @Component({
   selector: 'app-form-config-form',
   standalone: true,
@@ -42,14 +60,15 @@ type SectionFormGroup = FormGroup<{
     CommonModule,
     ReactiveFormsModule,
     InputTextModule,
-    InputTextarea,
     DropdownModule,
     DialogModule,
     DatePickerModule,
     RadioButtonModule,
     CheckboxModule,
+    ToggleSwitchModule,
     ButtonModule,
     TooltipModule,
+    FormConfigRenderComponent,
     UiLabelPipe
   ],
   templateUrl: './form-config-form.component.html',
@@ -74,9 +93,9 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
 
   readonly fieldTypeOptions: SelectOption[] = [
     { label: this.uiLabelPipe.transform('label.text', 'Text'), value: 'text' },
-    { label: this.uiLabelPipe.transform('label.textarea', 'Textarea'), value: 'textarea' },
-    { label: this.uiLabelPipe.transform('label.radioButton', 'Radio Button'), value: 'radio' },
-    { label: this.uiLabelPipe.transform('label.checkbox', 'Checkbox'), value: 'checkbox' }
+    { label: this.uiLabelPipe.transform('label.paragraph', 'Paragraph'), value: 'textarea' },
+    { label: this.uiLabelPipe.transform('label.singleChoice', 'Single Choice'), value: 'radio' },
+    { label: this.uiLabelPipe.transform('label.multiChoice', 'Multi Choice'), value: 'checkbox' }
   ];
 
   form!: FormGroup<{
@@ -100,7 +119,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   returnUrl = '/master/config/master-configs';
   showPreviewDialog = false;
   previewConfig: DynamicFormConfig | null = null;
-  previewForm: FormGroup<Record<string, FormControl<string | string[] | Date | null>>> = this.fb.group({});
+  activeQuestionEditor: ActiveQuestionEditor | null = null;
   private isPopulating = false;
   private readonly endpoints = {
     component: COMPONENT_ENDPOINTS.GET_ALL
@@ -119,6 +138,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       this.populateForm(selectedConfig);
     } else {
       this.addSection();
+      this.enterQuestionEditMode(0, 0, { isNew: true });
     }
 
     if (this.navigationInfo?.viewOnly || state?.viewOnly) {
@@ -158,6 +178,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       title: '',
       questions: [this.createDefaultQuestion()]
     }));
+    this.enterQuestionEditMode(sectionIndex + 1, 0, { isNew: true });
   }
 
   removeSection(sectionIndex: number): void {
@@ -172,6 +193,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
 
   addQuestion(sectionIndex: number): void {
     this.questions(sectionIndex).push(this.createQuestionGroup(this.createDefaultQuestion()));
+    this.enterQuestionEditMode(sectionIndex, this.questions(sectionIndex).length - 1, { isNew: true });
   }
 
   removeQuestion(sectionIndex: number, questionIndex: number): void {
@@ -183,6 +205,93 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       return;
     }
     questions.removeAt(questionIndex);
+    this.realignActiveEditorAfterRemove(sectionIndex, questionIndex);
+  }
+
+  copyQuestion(sectionIndex: number, questionIndex: number): void {
+    const source = this.questions(sectionIndex).at(questionIndex).getRawValue();
+    const copiedQuestion = {
+      id: this.nextQuestionId(),
+      question: source.question,
+      fieldType: source.fieldType,
+      mandatory: source.mandatory,
+      photoRequired: !!source.photoRequired,
+      options: [...(source.options || [])]
+    };
+
+    this.questions(sectionIndex).insert(questionIndex + 1, this.createQuestionGroup(copiedQuestion));
+    this.enterQuestionEditMode(sectionIndex, questionIndex + 1, { isNew: true });
+  }
+
+  enterQuestionEditMode(sectionIndex: number, questionIndex: number, options?: { isNew?: boolean }): void {
+    const isNew = !!options?.isNew;
+    const question = this.questions(sectionIndex).at(questionIndex);
+
+    this.activeQuestionEditor = {
+      sectionIndex,
+      questionIndex,
+      isNew,
+      initialValue: isNew ? null : this.getQuestionEditorValue(question)
+    };
+  }
+
+  cancelQuestionEdit(sectionIndex: number, questionIndex: number): void {
+    if (!this.isQuestionInEditMode(sectionIndex, questionIndex)) {
+      return;
+    }
+
+    if (this.activeQuestionEditor?.isNew) {
+      const sectionQuestions = this.questions(sectionIndex);
+      if (sectionQuestions.length > 1) {
+        sectionQuestions.removeAt(questionIndex);
+      } else {
+        const question = sectionQuestions.at(questionIndex);
+        question.patchValue(this.createDefaultQuestion(), { emitEvent: false });
+        question.controls.options.clear();
+      }
+      this.activeQuestionEditor = null;
+      return;
+    }
+
+    if (this.activeQuestionEditor?.initialValue) {
+      const question = this.questions(sectionIndex).at(questionIndex);
+      const previous = this.activeQuestionEditor.initialValue;
+      question.patchValue({
+        id: previous.id,
+        question: previous.question,
+        fieldType: previous.fieldType,
+        mandatory: previous.mandatory,
+        photoRequired: previous.photoRequired
+      }, { emitEvent: false });
+
+      question.controls.options.clear();
+      previous.options.forEach((option) => {
+        question.controls.options.push(this.fb.nonNullable.control(option, Validators.required));
+      });
+    }
+
+    this.activeQuestionEditor = null;
+  }
+
+  updateQuestion(sectionIndex: number, questionIndex: number): void {
+    const questionForm = this.questions(sectionIndex).at(questionIndex);
+    const requiresOptions = this.requiresOptions(sectionIndex, questionIndex);
+    const hasValidOptions = !requiresOptions ||
+      questionForm.controls.options.controls.some((option) => option.value.trim());
+
+    if (questionForm.invalid || !hasValidOptions) {
+      questionForm.markAllAsTouched();
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.questionRequired', 'Please complete question details before updating.')
+      );
+      return;
+    }
+
+    this.activeQuestionEditor = null;
+  }
+
+  isQuestionInEditMode(sectionIndex: number, questionIndex: number): boolean {
+    return this.activeQuestionEditor?.sectionIndex === sectionIndex && this.activeQuestionEditor?.questionIndex === questionIndex;
   }
 
   addOption(sectionIndex: number, questionIndex: number): void {
@@ -255,16 +364,11 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     }
 
     this.previewConfig = this.buildPayload();
-    this.previewForm = this.buildPreviewForm(this.previewConfig);
     this.showPreviewDialog = true;
   }
 
   closePreview(): void {
     this.showPreviewDialog = false;
-  }
-
-  previewControlName(question: FormConfigQuestion): string {
-    return `preview_question_${question.id}`;
   }
 
   resetForm(): void {
@@ -286,6 +390,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     this.componentOptions = [];
     this.sections.clear();
     this.addSection();
+    this.enterQuestionEditMode(0, 0, { isNew: true });
   }
 
   onModuleDropdownTypeahead(event: { filter?: string }): void {
@@ -413,6 +518,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       question: this.fb.nonNullable.control(question.question || '', Validators.required),
       fieldType: this.fb.nonNullable.control(question.fieldType || 'text', Validators.required),
       mandatory: this.fb.nonNullable.control(!!question.mandatory),
+      photoRequired: this.fb.nonNullable.control(!!question.photoRequired),
       options: this.fb.array<FormControl<string>>(
         (question.options || []).map((option) => this.fb.nonNullable.control(option, Validators.required))
       )
@@ -425,6 +531,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       question: '',
       fieldType: 'text' as FormConfigFieldType,
       mandatory: false,
+      photoRequired: false,
       options: []
     };
   }
@@ -447,7 +554,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
             id: question.id,
             question: question.question,
             fieldType: question.fieldType,
-            mandatory: question.mandatory
+            mandatory: question.mandatory,
+            photoRequired: question.photoRequired
           };
           const options = question.options.map((option) => option.trim()).filter(Boolean);
           return options.length ? { ...baseQuestion, options } : baseQuestion;
@@ -468,24 +576,35 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     );
   }
 
-  private buildPreviewForm(config: DynamicFormConfig): FormGroup<Record<string, FormControl<string | string[] | Date | null>>> {
-    const controls: Record<string, FormControl<string | string[] | Date | null>> = {};
-
-    if (config.inspectionDate) {
-      controls['inspectionDate'] = this.fb.control<Date | null>(null, Validators.required);
+  private realignActiveEditorAfterRemove(sectionIndex: number, questionIndex: number): void {
+    if (!this.activeQuestionEditor || this.activeQuestionEditor.sectionIndex !== sectionIndex) {
+      return;
     }
 
-    config.sections.forEach((section) => {
-      section.questions.forEach((question) => {
-        const initialValue = question.fieldType === 'checkbox' ? [] : null;
-        controls[this.previewControlName(question)] = this.fb.control<string | string[] | null>(
-          initialValue,
-          question.mandatory ? Validators.required : []
-        );
-      });
-    });
+    if (this.activeQuestionEditor.questionIndex === questionIndex) {
+      this.activeQuestionEditor = null;
+      return;
+    }
 
-    return this.fb.group(controls);
+    if (this.activeQuestionEditor.questionIndex > questionIndex) {
+      this.activeQuestionEditor = {
+        ...this.activeQuestionEditor,
+        sectionIndex,
+        questionIndex: this.activeQuestionEditor.questionIndex - 1
+      };
+    }
+  }
+
+  private getQuestionEditorValue(question: QuestionFormGroup): QuestionEditorValue {
+    const raw = question.getRawValue();
+    return {
+      id: raw.id,
+      question: raw.question,
+      fieldType: raw.fieldType,
+      mandatory: raw.mandatory,
+      photoRequired: raw.photoRequired,
+      options: [...raw.options]
+    };
   }
 
   private loadModuleOptions(): void {

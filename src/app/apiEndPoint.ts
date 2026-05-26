@@ -231,6 +231,14 @@ export const FORM_CONFIG_ENDPOINTS = {
 
 };
 
+export const INSPECTION_FORM_ENDPOINTS = {
+    ADD: `inspectionFormResponse/add-inspectionFormResponse`,
+    GET_ALL: `inspectionFormResponse/search-inspectionFormResponse`,
+    DELETE: `inspectionFormResponse/delete-inspectionFormResponse`,
+    GET_DETAIL: `inspectionFormResponse/details-inspectionFormResponse`
+};
+
+
 export const CUSTOMER_ENDPOINTS = {
     ADD: `customer/add-customer`,
     GET_ALL: `customer/search-customer`,
@@ -458,7 +466,7 @@ export const BOOKING_ENDPOINTS = {
     INPROGRESS: 'bookingJob/inProgress',
     COMPLETE: 'bookingJob/complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
-    ALLOCATE_BOOKINGJOBS: 'bookingJob/allocateTrip'
+    ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
@@ -740,7 +748,8 @@ export const TRIP_ENDPOINTS = {
 }
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,
-    UPDATE: `trip/edit-trip`,
+    UPDATE_EMPTY_TRIP: `trip/edit-trip`,
+    UPDATE: `bookingJob/update-allocateTrip`,
 }
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',
@@ -1058,3 +1067,17 @@ export const MASTER_MECHANIC = {
     UPDATE: `mechanicMaster/update-mechanicMaster`,
     DELETE: `mechanicMaster/delete-mechanicMaster`
 };
+export const MASTER_MAINTENANCE = {
+    GET_ALL: `maintenanceWorkItem/search-maintenanceWorkItem`,
+    GET_DETAIL: `maintenanceWorkItem/details-maintenanceWorkItem`,
+    ADD: `maintenanceWorkItem/add-maintenanceWorkItem`,
+    UPDATE: `maintenanceWorkItem/update-maintenanceWorkItem`,
+    DELETE: `maintenanceWorkItem/delete-maintenanceWorkItem`
+}
+export const MASTER_PREVENTIVE = {
+    GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,
+    GET_DETAIL: `pmScheduleHeader/details-pmScheduleHeader`,
+    ADD: `pmScheduleHeader/add-pmScheduleHeader`,
+    UPDATE: `pmScheduleHeader/update-pmScheduleHeader`,
+    DELETE: `pmScheduleHeader/delete-pmScheduleHeader`
+}

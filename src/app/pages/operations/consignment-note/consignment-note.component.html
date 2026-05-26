@@ -14,6 +14,7 @@
     [showPagination]="true"
     [exportFn]="exportFn"
     (payloadChange)="onTablePayload($event)"
+    (selectionChange)="onSelectionChange($event)"
     [showView]="showView"
     [showAdd]="showAdd"
     [showEdit]="showEdit"
@@ -23,7 +24,12 @@
     (add)="addData()"
     (edit)="editData($event)"
     (delete)="confirmDelete($event)"
-     [showConfirmCn]="true"
-  (confirmCn)="confirmCn($event)">
+    [button1Show]="showConfirmCn"
+    [button1Enable]="enableConfirm"
+    [button1Label]="'Confirm CN'"
+    [button1Icon]="'pi pi-check'"
+    [button1Tooltip]="'Confirm CN'"
+    (button1Function)="confirmCn($event)"
+    >
   </app-master-list>
 </div>
