@@ -744,6 +744,10 @@ export const TRIP_ENDPOINTS = {
     DELETE: 'trip/delete-trip',
     ADD_EVENT: `trip/add-tripEvent`
 }
+export const EMPTY_TRIP_ENDPOINTS = {
+    ADD: `bookingJob/allocateTrip`,
+    UPDATE: `bookingJob/update-allocateTrip`,
+}
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',
     GET_ALL: 'codeType/search-codeType',

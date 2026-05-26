@@ -6,6 +6,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
+import { _isValidDateTime } from 'node_modules/ag-grid-community/dist/types/src/utils/date';
 
 export interface ColumnSetting {
   field: string;
@@ -22,6 +23,7 @@ export interface ColumnSetting {
   isHtml?: boolean;
   nestedHeaders?: { field: string; headerName: string }[];
   isDate?: boolean;
+  isDateTime?: boolean;
 }
 
 @Component({
