@@ -46,7 +46,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showAdd = false;
   showEdit = false;
   showDelete = false;
-   showConfirmCn = true;
+  showConfirmCn = true;
+  enableConfirm = false;
   moduleName = '';
   componentName = '';
   columnDefs: ColDef[] = []
@@ -184,6 +185,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showConfirmCn = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -191,6 +193,14 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+   onSelectionChange(selected: any) {
+    this.selectedRow = selected;
+    if (Array.isArray(selected) && selected.length > 1) {
+      return this.utilityService.showWarn('Please Select Single record only.');
+    }
+    this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted'? true : false;
   }
 
   async addData() {

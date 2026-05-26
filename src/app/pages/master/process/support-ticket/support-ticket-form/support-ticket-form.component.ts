@@ -288,6 +288,7 @@ export class SupportTicketFormComponent implements OnInit {
         subProcess: { select: { nameCode: true } },
         department: { select: { nameCode: true } },
         problemType: { select: { name: true } },
+        resolvedBy: { select: { id: true, nameCode: true, email: true} },
         reportedBy: { select: { id: true, nameCode: true } },
         history: {
           include: {

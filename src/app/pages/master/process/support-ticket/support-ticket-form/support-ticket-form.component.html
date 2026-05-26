@@ -52,7 +52,7 @@
     <!-- Resolved By -->
     <div class="col-span-3" *ngIf="ticketDetails?.resolvedById">
       <label class="form-label font-semibold text-gray-600">Resolved By</label>
-      <p class="mt-1 text-gray-900">{{ ticketDetails.resolvedById }}</p>
+      <p class="mt-1 text-gray-900">{{ ticketDetails?.resolvedBy?.nameCode }}</p>
     </div>
 
     <!-- Resolved At -->
