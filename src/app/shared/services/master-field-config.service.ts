@@ -19342,7 +19342,7 @@ export class MasterFieldConfigService {
             {
               name: 'skillSetId',
               label: 'Skill Set',
-              colClass: 'col-span-6',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'select',
                 editable: true,
@@ -19363,7 +19363,7 @@ export class MasterFieldConfigService {
             {
               name: 'workGroupId',
               label: 'Work Group',
-              colClass: 'col-span-6',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'select',
                 editable: true,
@@ -19377,7 +19377,7 @@ export class MasterFieldConfigService {
                 optionLabel: 'codeValue',
                 optionValue: 'id',
                 payload: {
-                  filters: { codeType: 'MechanicWorkGroup' }
+                  filters: { codeType: 'ItemWorkGroup' }
 
                 }
               }
@@ -19385,7 +19385,7 @@ export class MasterFieldConfigService {
             {
               name: 'skillDescription',
               label: 'Skill Description',
-              colClass: 'col-span-12',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'text',
                 editable: true,
@@ -19579,7 +19579,7 @@ export class MasterFieldConfigService {
             {
               name: 'workItem',
               label: 'label.workItem',
-              colClass: 'col-span-6',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'text',
                 editable: true,
@@ -19591,7 +19591,7 @@ export class MasterFieldConfigService {
             {
               name: 'workGroupId',
               label: 'label.workGroup',
-              colClass: 'col-span-6',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'select',
                 editable: true,
@@ -19612,21 +19612,9 @@ export class MasterFieldConfigService {
               }
             },
             {
-              name: 'workItemDescription',
-              label: 'label.workItemDescription',
-              colClass: 'col-span-12',
-              config: {
-                type: 'text',
-                editable: true,
-                validations: { required: true },
-                errorMessages: { required: 'Description is required' }
-              },
-              placeholder: 'e.g. Replace engine oil and filter'
-            },
-            {
               name: 'skills',
               label: 'label.skills',
-              colClass: 'col-span-12',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'multi-select',
                 mappingIdKey: 'skillId',
@@ -19643,6 +19631,20 @@ export class MasterFieldConfigService {
               },
               placeholder: 'Select Skills'
             }
+            ,
+            {
+              name: 'workItemDescription',
+              label: 'label.workItemDescription',
+              colClass: 'col-span-12',
+              config: {
+                type: 'text',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Description is required' }
+              },
+              placeholder: 'e.g. Replace engine oil and filter'
+            },
+
           ]
         }
       ];
@@ -19655,7 +19657,7 @@ export class MasterFieldConfigService {
             {
               name: 'vehicleTypeId',
               label: 'label.vehicleType',
-              colClass: 'col-span-4',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'select',
                 editable: true,
@@ -19674,7 +19676,7 @@ export class MasterFieldConfigService {
             {
               name: 'vehicleMake',
               label: 'label.vehicleMake',
-              colClass: 'col-span-4',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'text',
                 editable: true,
@@ -19686,7 +19688,7 @@ export class MasterFieldConfigService {
             {
               name: 'vehicleModel',
               label: 'label.vehicleModel',
-              colClass: 'col-span-4',
+              colClass: 'col-span-12 md:col-span-4',
               config: {
                 type: 'text',
                 editable: true,
