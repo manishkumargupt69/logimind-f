@@ -80,7 +80,6 @@ export class TripsheetFormComponent {
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
-        console.log('Tripsheet detail data:', data , data.vehicle?.vehicleNumber);
         this.editForm.patchValue({
           vehicleId: data.vehicle?.id || null,
           driverId: data.driver?.id || null,
@@ -175,7 +174,8 @@ export class TripsheetFormComponent {
   loadVehicleOptions() {
     this.partyService.getVehicle({
       sortBy: 'nameCode',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      filters: { OwnershipType: 'OWN'}
     }).subscribe((res: any) => {
       this.vehicleOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,

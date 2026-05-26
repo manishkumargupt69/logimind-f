@@ -60,9 +60,9 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
 
   updateBookingJobs() {
     this.bookingJobsTable.forEach((job) => {
-      job.status = 'Not due';
+      job.status = 'Not_Due';
       if(job.sequence === 1){
-        job.status = 'Pending';
+        job.status = 'Due';
       }
     });
     const updated = [...this.bookingJobsTable];

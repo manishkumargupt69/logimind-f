@@ -21,34 +21,36 @@ import { TRIPSHEET_ENDPOINTS } from '@/apiEndPoint';
   styleUrl: './empty-trip-form.component.scss'
 })
 export class EmptyTripFormComponent implements OnInit {
-
-  private fb = inject(FormBuilder);
-  private router = inject(Router);
-  private commonFunctionService = inject(CommonFunctionService);
-  private utilityService = inject(UtilityService);
-  private networkService = inject(NetworkService);
-  private orgService = inject(OrgService);
-
   emptyTripForm!: FormGroup;
   isSubmitting = false;
   isEditMode = false;
   editId: string = '';
-
   sourceOptions: any[] = [];
   destinationOptions: any[] = [];
   routeOptions: any[] = [];
   vehicleOptions: any[] = [];
-
   selectedFrom = '';
   selectedTo = '';
   driverName = '';
   routeKm: number | null = null;
+  isViewOnly = false;
+  private rowData: any = null;
 
-  ngOnInit(): void {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private commonFunctionService: CommonFunctionService,
+    private utilityService: UtilityService,
+    private networkService: NetworkService,
+    private orgService: OrgService
+  ) {
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras?.state;
-    const row = state?.['row'];
+    this.rowData = state?.['row'] || null;
+    this.isViewOnly = state?.['viewOnly'] || false;
+  }
 
+  ngOnInit(): void {
     this.emptyTripForm = this.fb.group({
       source: [null, Validators.required],
       destination: [null, Validators.required],
@@ -57,29 +59,54 @@ export class EmptyTripFormComponent implements OnInit {
       endDate: [null],
       vehicleId: [null, Validators.required]
     });
-
-    this.loadSourceOptions();
-    this.loadDestinationOptions();
-    this.loadVehicleOptions();
-
-    if (row) {
+    if (!this.rowData) {
+      this.loadSourceOptions();
+      this.loadDestinationOptions();
+      this.loadVehicleOptions();
+    } else {
       this.isEditMode = true;
-      this.editId = row.id;
-      this.selectedFrom = row.source || '';
-      this.selectedTo = row.destination || '';
-      this.driverName = row.driver?.nameCode || '';
-      this.routeKm = row.routeKm || null;
+      this.editId = this.rowData.id;
+      this.orgService.detailTrip(this.rowData.id, {
+        include: {
+          vehicle: { select: { vehicleNumber: true, id: true } },
+          driver: { select: { nameCode: true, id: true } },
+          status: { select: { codeValue: true } },
+          route: { select: { name: true, id: true, routeKm: true } }
+        }
+      }).subscribe({
+        next: (res: any) => {
+          const data = res?.data?.data;
+          this.selectedFrom = data?.source || '';
+          this.selectedTo = data?.destination || '';
+          this.driverName = data?.driver?.nameCode || '';
+          this.routeKm = data?.routeKm || null;
+          this.sourceOptions = [{ label: data?.source, value: data?.source }];
+          this.destinationOptions = [{ label: data?.destination, value: data?.destination }];
+          this.routeOptions = [{
+            label: data?.routeName,
+            value: data?.routeId,
+            data: { routeKm: data?.routeKm, name: data?.routeName }
+          }];
+          this.vehicleOptions = [{
+            label: data?.vehicle?.vehicleNumber,
+            value: data?.vehicleId,
+            data: data
+          }];
 
-      this.emptyTripForm.patchValue({
-        source: row.source,
-        destination: row.destination,
-        routeId: row.routeId,
-        startDate: row.startDate ? new Date(row.startDate) : null,
-        endDate: row.endDate ? new Date(row.endDate) : null,
-        vehicleId: row.vehicleId
+          this.emptyTripForm.patchValue({
+            source: data?.source,
+            destination: data?.destination,
+            routeId: data?.routeId,
+            startDate: data?.startDate ? new Date(data.startDate) : null,
+            endDate: data?.endDate ? new Date(data.endDate) : null,
+            vehicleId: data?.vehicleId
+          });
+
+          if (this.isViewOnly) {
+            this.emptyTripForm.disable();
+          }
+        }
       });
-
-      this.loadRouteOptions();
     }
   }
 
