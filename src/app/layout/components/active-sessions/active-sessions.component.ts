@@ -116,9 +116,7 @@ export class ActiveSessionsComponent {
                 this.fetchSessions();
             },
             error: (error) => {
-                this.utilityService.showError(
-                    error?.error?.message || error?.message || this.uiLabelPipe.transform('common.logoutSessionFailed', 'Failed to logout session.')
-                );
+                
             }
         });
     }
@@ -150,9 +148,7 @@ export class ActiveSessionsComponent {
                 this.router.navigate(['auth/login']);
             },
             error: (error) => {
-                this.utilityService.showError(
-                    error?.error?.message || error?.message || this.uiLabelPipe.transform('common.logoutAllSessionsFailed', 'Failed to logout all sessions.')
-                );
+                
             }
         });
     }
@@ -176,9 +172,6 @@ export class ActiveSessionsComponent {
             error: (error) => {
                 this.sessions = [];
                 this.selectedSessionIds.clear();
-                this.utilityService.showError(
-                    error?.error?.message || error?.message || this.uiLabelPipe.transform('common.loadActiveSessionsFailed', 'Failed to load active sessions.')
-                );
             }
         });
     }
