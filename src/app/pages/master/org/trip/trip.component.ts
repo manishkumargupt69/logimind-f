@@ -1748,6 +1748,11 @@ export class TripComponent implements OnInit, OnDestroy {
           driverId: data.driverId,
         });
       }
+      if(this.vehicleOptions.length === 0 || this.dedicatedVendorOptions.length === 0 || this.vendors.length === 0) {
+          if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
+          if (this.vehicleOwnershipType === 'Market') this.loadAllVendorsInto(this.vendors);
+          if (this.vehicleOwnershipType === 'Dedicated') this.loadAllDedicatedVendors();
+      }
     }
 
     // ══════════════════════════════════════════════════════════════════════════
