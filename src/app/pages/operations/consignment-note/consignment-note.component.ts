@@ -194,7 +194,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['operations/booking-request/create'], {
+    this.router.navigate(['operations/cn-management/create'], {
       info: {
         master: 'CN',
         initialValue: {},
@@ -223,7 +223,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['operations/booking-request/create'], {
+    this.router.navigate(['operations/cn-management/create'], {
       info: {
         master: 'CN',
         initialValue: selected,
