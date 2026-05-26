@@ -466,7 +466,7 @@ export const BOOKING_ENDPOINTS = {
     INPROGRESS: 'bookingJob/inProgress',
     COMPLETE: 'bookingJob/complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
-    ALLOCATE_BOOKINGJOBS: 'bookingJob/allocateTrip'
+    ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
@@ -745,7 +745,7 @@ export const TRIP_ENDPOINTS = {
     ADD_EVENT: `trip/add-tripEvent`
 }
 export const EMPTY_TRIP_ENDPOINTS = {
-    ADD: `bookingJob/allocateTrip`,
+    ADD: `trip/allocateTrip`,
     UPDATE: `bookingJob/update-allocateTrip`,
 }
 export const CODETYPE_ENDPOINTS = {

@@ -5,6 +5,7 @@ import { catchError, finalize, tap } from 'rxjs/operators';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { LoaderService } from './app/shared/loader/loader.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 const HTTP_STATUS = Object.freeze({
   OK: 200,
@@ -22,7 +23,12 @@ const HTTP_STATUS = Object.freeze({
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  constructor(private utilityService: UtilityService, private auth: AuthService, private loader: LoaderService) { }
+  constructor(
+    private utilityService: UtilityService,
+    private auth: AuthService,
+    private loader: LoaderService,
+    private uiLabelPipe: UiLabelPipe
+  ) { }
 
   private getSystemTimeZone(): string {
     try {
@@ -33,7 +39,7 @@ export class AuthInterceptor implements HttpInterceptor {
   }
 
   private handleSuccessResponse(req: HttpRequest<any>, event: HttpResponse<any>): void {
-    const skipMethods = ['GET','POST'];
+    const skipMethods = ['GET', 'POST'];
     if (skipMethods.includes(req.method)) return;
 
     const body = event.body;
@@ -43,28 +49,43 @@ export class AuthInterceptor implements HttpInterceptor {
   }
 
   private handleHttpStatusMessage(status: number, message: string): void {
+    const t = (key: string, fallback: string) =>
+      message || this.uiLabelPipe.transform(key, fallback);
+
     switch (status) {
       case HTTP_STATUS.OK:
       case HTTP_STATUS.CREATED:
-        this.utilityService.showSuccess(message);
+        this.utilityService.showSuccess(t('http.success', message));
         break;
       case HTTP_STATUS.BAD_REQUEST:
+        this.utilityService.showWarn(t('http.badRequest', message));
+        break;
       case HTTP_STATUS.UNPROCESSABLE_ENTITY:
-        this.utilityService.showWarn(message);
+        this.utilityService.showWarn(t('http.unprocessableEntity', message));
         break;
       case HTTP_STATUS.NOT_FOUND:
-        this.utilityService.showInfo(message);
+        this.utilityService.showInfo(t('http.notFound', message));
         break;
       case HTTP_STATUS.UNAUTHORIZED:
+        this.utilityService.showError(t('http.unauthorized', message));
+        break;
       case HTTP_STATUS.FORBIDDEN:
-      case HTTP_STATUS.INTERNAL_SERVER_ERROR:
-      case HTTP_STATUS.SERVICE_UNAVAILABLE:
-      case HTTP_STATUS.GATEWAY_TIMEOUT:
+        this.utilityService.showError(t('http.forbidden', message));
+        break;
       case HTTP_STATUS.TOO_MANY_REQUESTS:
-        this.utilityService.showError(message);
+        this.utilityService.showError(t('http.tooManyRequests', message));
+        break;
+      case HTTP_STATUS.INTERNAL_SERVER_ERROR:
+        this.utilityService.showError(t('http.internalServerError', message));
+        break;
+      case HTTP_STATUS.SERVICE_UNAVAILABLE:
+        this.utilityService.showError(t('http.serviceUnavailable', message));
+        break;
+      case HTTP_STATUS.GATEWAY_TIMEOUT:
+        this.utilityService.showError(t('http.gatewayTimeout', message));
         break;
       default:
-        this.utilityService.showError(message);
+        this.utilityService.showError(t('http.unknownError', message));
         break;
     }
   }
@@ -111,7 +132,8 @@ export class AuthInterceptor implements HttpInterceptor {
         }
       }),
       catchError((error: HttpErrorResponse) => {
-        const message = error?.error?.message || error?.message || 'An error occurred';
+        const message = error?.error?.message || error?.message
+          || this.uiLabelPipe.transform('http.unknownError', 'An error occurred');
         this.handleHttpStatusMessage(error.status, message);
 
         if (error.status === HTTP_STATUS.UNAUTHORIZED && this.auth.isLoggedIn()) {
