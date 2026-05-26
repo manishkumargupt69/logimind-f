@@ -734,11 +734,13 @@ export const TRIP_ENDPOINTS = {
     ADD: 'trip/add-trip',
     UPDATE: 'trip/update-trip',
     DELETE: 'trip/delete-trip',
-    ADD_EVENT: `trip/add-tripEvent`
+    ADD_EVENT: `trip/add-tripEvent`,
+    GET_DETAIL: `trip/details-trip`,
+    CANCEL: `trip/cancel-trip`,
 }
 export const EMPTY_TRIP_ENDPOINTS = {
-    ADD: `bookingJob/allocateTrip`,
-    UPDATE: `bookingJob/update-allocateTrip`,
+    ADD: `trip/allocateTrip`,
+    UPDATE: `trip/edit-trip`,
 }
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',
