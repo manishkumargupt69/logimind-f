@@ -7,7 +7,8 @@ import {
   DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, TRIP_ENDPOINTS, GET_TABLE_SETTINGS,
   CHANGE_LOG_CONFIG_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
-  LOGIN_ENDPOINTS
+  LOGIN_ENDPOINTS,
+  EMPTY_TRIP_ENDPOINTS
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -273,6 +274,20 @@ export class OrgService {
       `${environment.baseUrls.api}${TRIP_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
+  }
+
+  addEmptyTrip(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${EMPTY_TRIP_ENDPOINTS['ADD']}`, data
+    );
+  }
+  updateEmptyTrip(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${EMPTY_TRIP_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+  getEmptyTrip(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${TRIP_ENDPOINTS['GET_ALL']}`, payload);
   }
 
   // changelog congif api 

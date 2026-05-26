@@ -36,7 +36,7 @@ const routes = [
   {
     path: 'create',
     data: { breadcrumb: 'CN Management Form' },
-    loadComponent: () => import('./cn-management-create/cn-management-create.component').then(m => m.CnManagementCreateComponent)
+    loadComponent: () => import('@/pages/booking-request').then(m => m.BookingRequestCreateComponent)
   },
   {
     path: 'edit',
