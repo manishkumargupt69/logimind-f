@@ -222,15 +222,15 @@ export class OrmFormComponent implements OnInit {
         fields: [
           {
             name: 'tripSheetId',
-            label: 'label.tripSheet',
+            label: 'label.vehicle',
             colClass: 'col-span-12 md:col-span-4',
             config: {
               type: 'select',
               editable: true,
               validations: { required: true },
-              errorMessages: { required: 'Trip Sheet is required' }
+              errorMessages: { required: 'Vehicle selection is required' }
             },
-            placeholder: 'Select Trip Sheet',
+            placeholder: 'Select Vehicle',
             options: {
               type: 'dynamic',
               endpoint: 'tripSheet/search-tripSheet',
@@ -244,9 +244,35 @@ export class OrmFormComponent implements OnInit {
                   vehicle: { select: { vehicleNumber: true, vehicleTypeId: true } },
                   driver: { select: { nameCode: true, id: true } },
                   status: { select: { codeValue: true } }
+                },
+                toJSON(): any {
+                  const serialized: any = {
+                    sortBy: this.sortBy,
+                    sortOrder: this.sortOrder,
+                    include: this.include
+                  };
+                  if (this.filters) {
+                    const newFilters = { ...this.filters } as any;
+                    if (newFilters.vehicleNumberDisplay) {
+                      const searchTerm = newFilters.vehicleNumberDisplay.contains;
+                      delete newFilters.vehicleNumberDisplay;
+                      newFilters.vehicle = {
+                        vehicleNumber: { contains: searchTerm }
+                      };
+                    }
+                    serialized.filters = newFilters;
+                  }
+                  return serialized;
                 }
               },
-              optionLabel: 'tripSheetNumber',
+              responseTransform: (res: any) => {
+                const data = res?.data?.data || res?.data || res || [];
+                return data.map((item: any) => ({
+                  ...item,
+                  vehicleNumberDisplay: item.vehicle?.vehicleNumber || item.vehicleNumber || 'Unknown Vehicle'
+                }));
+              },
+              optionLabel: 'vehicleNumberDisplay',
               optionValue: 'id'
             }
           },
