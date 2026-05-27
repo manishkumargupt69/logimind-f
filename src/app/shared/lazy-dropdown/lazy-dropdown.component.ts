@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
-// import { ClickOutsideDirective } from '../directives/click-outside.directive';  
+import { ClickOutsideDirective } from '../directives/click-outside.directive';  
 
 @Component({
   selector: 'app-lazy-dropdown',
@@ -196,4 +196,3 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
     return this.selectedOption?.[this.optionLabel] || this.selectedOption?.[this.optionValue] || '';
   }
 }
-import { ClickOutsideDirective } from '../directives/click-outside.directive';
