@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, Input, Output, EventEmitter} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -35,6 +35,9 @@ export class EmptyTripFormComponent implements OnInit {
   routeKm: number | null = null;
   isViewOnly = false;
   private rowData: any = null;
+  @Input() selectedTrip: any = null;
+  @Input() viewOnly = false;
+  @Output() formSubmitted = new EventEmitter<any>();
 
   constructor(
     private fb: FormBuilder,
@@ -55,11 +58,17 @@ export class EmptyTripFormComponent implements OnInit {
       source: [null, Validators.required],
       destination: [null, Validators.required],
       routeId: [null, Validators.required],
-      startDate: [null, Validators.required],
+      startDate: [null],
       endDate: [null],
       vehicleId: [null, Validators.required]
     });
+
+    this.rowData = this.selectedTrip || this.rowData;
+    this.isViewOnly = this.viewOnly || this.isViewOnly;
+
     if (!this.rowData) {
+      this.isEditMode = false;
+      this.editId = '';
       this.loadSourceOptions();
       this.loadDestinationOptions();
       this.loadVehicleOptions();
@@ -246,7 +255,6 @@ export class EmptyTripFormComponent implements OnInit {
       ownershipType: 'Own',
       loadStatus: 'EMPTY',
       tripSheetId: selectedVehicle?.data?.id,
-      startDate,
       routeId,
       routeName: selectedRoute?.data?.name,
       routeKm: selectedRoute?.data?.routeKm,
@@ -254,11 +262,16 @@ export class EmptyTripFormComponent implements OnInit {
       destination
     };
 
+    if (startDate) payload.startDate = startDate;
     if (endDate) payload.endDate = endDate;
     return payload;
   }
 
   onSubmit(): void {
+    if (this.isViewOnly) {
+      return;
+    }
+
     if (this.emptyTripForm.invalid) {
       this.emptyTripForm.markAllAsTouched();
       return;
@@ -272,7 +285,7 @@ export class EmptyTripFormComponent implements OnInit {
         next: (res: any) => {
           this.isSubmitting = false;
           this.utilityService.showSuccess(res?.message || 'Empty trip updated successfully');
-          this.router.navigate(['/master/org/empty-trip']);
+          this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
@@ -284,7 +297,7 @@ export class EmptyTripFormComponent implements OnInit {
         next: (res: any) => {
           this.isSubmitting = false;
           this.utilityService.showSuccess(res?.message || 'Empty trip created successfully');
-          this.router.navigate(['/master/org/empty-trip']);
+          this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
@@ -292,9 +305,5 @@ export class EmptyTripFormComponent implements OnInit {
         }
       });
     }
-  }
-
-  onCancel(): void {
-    this.router.navigate(['/master/org/empty-trip']);
   }
 }

@@ -94,6 +94,11 @@ export const appRoutes: Routes = [
                 path: 'tracking',
                 redirectTo: 'gps-data/tracking',
                 pathMatch: 'full'
+            },
+            {
+                path: 'fleet-maintenance',
+                data: { breadcrumb: 'Fleet Maintenance' },
+                loadChildren: () => import('@/pages/fleet-maintenance/index.routes').then(m => m.FLEET_MAINTENANCE_ROUTES)
             }
         ]
     },
