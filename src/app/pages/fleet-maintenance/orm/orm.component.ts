@@ -1,0 +1,120 @@
+import { MasterListComponent } from '@/shared/master-list.component';
+import { Component, inject, OnInit } from '@angular/core';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FleetMaintenanceService } from '../fleet-maintenance.service';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { UtilityService } from '@/layout/service/utility.service';
+
+@Component({
+  selector: 'app-orm',
+  standalone: true,
+  imports: [MasterListComponent, ConfirmDialogModule],
+  providers: [ConfirmationService, MessageService],
+  templateUrl: './orm.component.html',
+  styleUrl: './orm.component.scss'
+})
+export class OrmComponent implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private fleetService = inject(FleetMaintenanceService);
+  private confirmationService = inject(ConfirmationService);
+  private utilityService = inject(UtilityService);
+
+  readonly tableKey = 'ORM';
+  
+  rowData: any[] = [];
+  totalItems = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+
+  ngOnInit(): void {
+    this.getData(this.lastPayload);
+  }
+
+  onTablePayload(payload: any): void {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  getData(payload: any): void {
+    const finalPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
+      search: payload.search ? { ormNumber: payload.search } : undefined,
+      filters: payload.filters || undefined
+    };
+
+    this.fleetService.getOrmList(finalPayload).subscribe({
+      next: (response) => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      },
+      error: () => {
+        this.utilityService.showError('Failed to load ORM data');
+      }
+    });
+  }
+
+  onAddAction(): void {
+    this.router.navigate(['/fleet-maintenance/orm/orm-form'], {
+      info: {
+        master: 'orm',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  onEditAction(item: any): void {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+    this.router.navigate(['/fleet-maintenance/orm/orm-form'], {
+      info: {
+        master: 'orm',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  onViewAction(item: any): void {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+    this.router.navigate(['/fleet-maintenance/orm/orm-form'], {
+      info: {
+        master: 'orm',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
+
+  onDeleteAction(item: any): void {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item : [item];
+    const ids = selected.map(i => i.id).filter(Boolean);
+    if (ids.length === 0) return;
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${ids.length} ORM record(s)?`,
+      header: 'Confirm Deletion',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.fleetService.deleteOrm(ids).subscribe({
+          next: () => {
+            this.utilityService.showSuccess('ORM deleted successfully');
+            this.getData(this.lastPayload);
+          },
+          error: () => {
+            this.utilityService.showError('Failed to delete ORM');
+          }
+        });
+      }
+    });
+  }
+}

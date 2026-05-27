@@ -12,6 +12,7 @@ import {
   FormArray,
   Validators,
   FormBuilder,
+  FormsModule,
 } from '@angular/forms';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -25,6 +26,7 @@ import { Subject } from 'rxjs';
 import { primeNgModules } from '@/importPrimeNg';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
+import {EmptyTripFormComponent} from "../empty-trip/empty-trip-form/empty-trip-form.component";
 import {
   QUICK_CODE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
@@ -47,7 +49,7 @@ import { DynamicFormConfig } from '../../config/form-config/form-config.model';
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent,EmptyTripFormComponent, FormsModule],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -65,7 +67,8 @@ export class TripComponent implements OnInit, OnDestroy {
   private commonFunctionService = inject(CommonFunctionService);
   private destroy$ = new Subject<void>();
 
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { }
+  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { 
+  }
 
   // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
@@ -83,12 +86,30 @@ export class TripComponent implements OnInit, OnDestroy {
   showInspectionDialog = false;
   inspectionFormLoading = false;
   inspectionFormSaving = false;
+  showEmptyTripCreate = false;
+  showCancelTrip = false;
+  showStartTrip = false;
+  showEndTrip = false;
+  showCancelTripFilter = false;
   inspectionFormConfig: DynamicFormConfig | null = null;
   inspectionSelectedRow: any = null;
   showAllocateResource = false;
   viewBidResponse = false;
   enableReleaseButton = false;
   selectedRow: any;
+  openEmptyTripDialog = false;
+  emptyTripViewOnly = false;
+  showCancelTripDialog = false;
+  cancelTripReason = '';
+  isCancellingTrip = false;
+  showStartTripDialog = false;
+  showEndTripDialog = false;
+  startTripDate: Date | null = null;
+  endTripDate: Date | null = null;
+  startTripRemark = '';
+  endTripRemark = '';
+  isStartingTrip = false;
+  isEndingTrip = false;
 
   // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
   showHandlerDetailPopup = false;
@@ -192,8 +213,211 @@ export class TripComponent implements OnInit, OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    this.getData(this.lastPayload);
     this.setToolbarPermissions();
+    this.getData(this.lastPayload);
+  }
+
+  viewCancelledTrips(event: any): void {
+    const payload = {filters:{isCancelled: true}};
+    this.getData(payload);
+  }
+
+  setToolbarPermissions(): void {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+    this.showAllocateResource = permissions.includes('write');
+    this.viewBidResponse = permissions.includes('write');
+    this.showInspectionForm = permissions.includes('write');
+    this.showEmptyTripCreate = permissions.includes('write');
+    this.showCancelTrip = permissions.includes('write');
+    this.showStartTrip = permissions.includes('write');
+    this.showEndTrip = permissions.includes('write');
+    this.showCancelTripFilter = permissions.includes('write');
+  }
+
+
+  createEmptyTrip(event: any): void {
+    this.selectedTrip = null;
+    this.emptyTripViewOnly = false;
+    this.openEmptyTripDialog = true;
+  }
+
+  closeEmptyTripDialog(): void {
+    this.openEmptyTripDialog = false;
+    this.emptyTripViewOnly = false;
+    this.selectedTrip = null;
+  }
+
+  onEmptyTripFormSubmit(event: any): void {
+    this.closeEmptyTripDialog();
+    this.getData(this.lastPayload);
+  }
+
+  private toOptionalDate(value: any): Date | null {
+    if (!value) return null;
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  startTrip(event: any): void {
+    const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedRow = selected;
+    this.startTripDate = this.toOptionalDate(selected?.startDate);
+    this.startTripRemark = '';
+    this.showStartTripDialog = true;
+  }
+
+  endTrip(event: any): void {
+    const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedRow = selected;
+    this.endTripDate = this.toOptionalDate(selected?.endDate);
+    this.endTripRemark = '';
+    this.showEndTripDialog = true;
+  }
+
+  closeStartTripDialog(): void {
+    this.showStartTripDialog = false;
+    this.startTripDate = null;
+    this.startTripRemark = '';
+    this.isStartingTrip = false;
+  }
+
+  closeEndTripDialog(): void {
+    this.showEndTripDialog = false;
+    this.endTripDate = null;
+    this.endTripRemark = '';
+    this.isEndingTrip = false;
+  }
+
+  confirmStartTrip(): void {
+    if (!this.startTripDate) {
+      this.utilityService.showWarn('Please select start date');
+      return;
+    }
+
+    const tripId = this.selectedRow?.id;
+    if (!tripId) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    const payload: { startDate: string; remark?: string } = {
+      startDate: this.startTripDate.toISOString()
+    };
+    const remark = this.startTripRemark?.trim();
+    if (remark) payload.remark = remark;
+
+    this.isStartingTrip = true;
+    this.orgService.startTrip(tripId, payload).subscribe({
+      next: (res: any) => {
+        this.isStartingTrip = false;
+        this.showStartTripDialog = false;
+        this.startTripDate = null;
+        this.startTripRemark = '';
+        this.utilityService.showSuccess(res?.message || 'Trip started successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isStartingTrip = false;
+        this.utilityService.showError(err?.error?.message || 'Start trip failed');
+      }
+    });
+  }
+
+  confirmEndTrip(): void {
+    if (!this.endTripDate) {
+      this.utilityService.showWarn('Please select end date');
+      return;
+    }
+
+    const tripId = this.selectedRow?.id;
+    if (!tripId) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    const payload: { endDate: string; remark?: string } = {
+      endDate: this.endTripDate.toISOString()
+    };
+    const remark = this.endTripRemark?.trim();
+    if (remark) payload.remark = remark;
+
+    this.isEndingTrip = true;
+    this.orgService.endTrip(tripId, payload).subscribe({
+      next: (res: any) => {
+        this.isEndingTrip = false;
+        this.showEndTripDialog = false;
+        this.endTripDate = null;
+        this.endTripRemark = '';
+        this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isEndingTrip = false;
+        this.utilityService.showError(err?.error?.message || 'End trip failed');
+      }
+    });
+  }
+
+
+  cancelTrip(event: any): void {
+    const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedRow = selected;
+    this.cancelTripReason = '';
+    this.showCancelTripDialog = true;
+  }
+
+  closeCancelTripDialog(): void {
+    this.showCancelTripDialog = false;
+    this.cancelTripReason = '';
+    this.isCancellingTrip = false;
+  }
+
+  confirmCancelTrip(): void {
+    const reason = this.cancelTripReason?.trim();
+    if (!reason) {
+      this.utilityService.showWarn('Please enter a reason');
+      return;
+    }
+
+    const tripId = this.selectedRow?.id;
+    if (!tripId) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.isCancellingTrip = true;
+    this.orgService.cancelTrip(tripId, { reason }).subscribe({
+      next: (res: any) => {
+        this.isCancellingTrip = false;
+        this.showCancelTripDialog = false;
+        this.cancelTripReason = '';
+        this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isCancellingTrip = false;
+        this.utilityService.showError(err?.error?.message || 'Cancel failed');
+      }
+    });
   }
 
 
@@ -1169,19 +1393,11 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  setToolbarPermissions(): void {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
-    this.showAllocateResource = permissions.includes('write');
-    this.viewBidResponse = permissions.includes('write');
-    this.showInspectionForm = permissions.includes('write');
-  }
 
   getData(payload: any): void {
-    this.orgService.getTrip(this.buildPayload()).subscribe({
+    const payloadObj = this.buildPayload();
+    payloadObj.filters={...payloadObj.filters,...payload.filters};
+    this.orgService.getTrip(payloadObj).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
@@ -1193,7 +1409,7 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  buildPayload(extra = {}): any {
+  buildPayload(extra = {}, iscancelled: boolean = false): any {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
@@ -1203,12 +1419,13 @@ export class TripComponent implements OnInit, OnDestroy {
       ...extra,
       filters: {
         status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received'] } },
-        loadStatus: 'LOADED'
+        isCancelled: iscancelled,
       },
       include: {
         hubLoadings: true,
         hubReceivings: true,
         hubScanSessions: true,
+        bookingJobs: true,
         tripEvents: { select: { eventName: true, eventDate: true } },
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
@@ -1296,6 +1513,14 @@ export class TripComponent implements OnInit, OnDestroy {
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+
+    if (selected?.loadStatus === 'EMPTY') {
+      this.selectedTrip = selected;
+      this.emptyTripViewOnly = true;
+      this.openEmptyTripDialog = true;
+      return;
+    }
+
     this.openViewTripDialog(selected);
   }
 
@@ -1410,16 +1635,34 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
   async addData(): Promise<void> {
+    const navInfo = { master: 'trip', initialValue: {}, returnUrl: this.router.url };
     this.router.navigate(['/operations/transport-job-planning'], {
-      info: { master: 'trip', initialValue: {}, returnUrl: this.router.url },
+      info: navInfo,
+      state: { info: navInfo }
     });
   }
 
   async editData(row: any): Promise<void> {
     if (!row) { this.utilityService.showWarn('Please select a row to edit.'); return; }
     const selected = Array.isArray(row) ? row[0] : row;
+
+    if (selected?.loadStatus === 'EMPTY') {
+      this.selectedTrip = selected;
+      this.emptyTripViewOnly = false;
+      this.openEmptyTripDialog = true;
+      return;
+    }
+
+    const navInfo = {
+      master: 'trip',
+      initialValue: selected,
+      tripId: selected?.id,
+      returnUrl: this.router.url
+    };
+
     this.router.navigate(['/operations/transport-job-planning'], {
-      info: { master: 'trip', initialValue: selected, returnUrl: this.router.url },
+      info: navInfo,
+      state: { info: navInfo, tripId: selected?.id }
     });
   }
 
