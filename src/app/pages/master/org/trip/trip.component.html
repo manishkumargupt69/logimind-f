@@ -17,7 +17,7 @@
   [button5Tooltip]="'Create empty trip'" (button5Function)="createEmptyTrip($event)"
 
   [button6Show]="showCancelTrip" [button6Label]="'Cancel Trip'" [button6Icon]="'pi pi-times'"
-  [button6Tooltip]="'Cancel empty trip creation'" (button6Function)="cancelEmptyTrip($event)"
+  [button6Tooltip]="'Cancel selected trip'" (button6Function)="cancelTrip($event)"
 
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
@@ -66,6 +66,45 @@
     [selectedTrip]="selectedTrip"
     (formSubmitted)="onEmptyTripFormSubmit($event)">
   </app-empty-trip-form>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showCancelTripDialog"
+  [modal]="true"
+  header="Cancel Trip"
+  [style]="{ width: '420px' }"
+  (onHide)="closeCancelTripDialog()">
+  <div class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">Reason <span class="text-red-500">*</span></label>
+      <textarea
+        pInputText
+        [(ngModel)]="cancelTripReason"
+        rows="3"
+        placeholder="Enter reason for cancellation"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeCancelTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isCancellingTrip"
+      (click)="confirmCancelTrip()">
+    </button>
+  </ng-template>
 </p-dialog>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->

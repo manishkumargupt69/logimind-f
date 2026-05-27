@@ -292,8 +292,13 @@ export class OrgService {
   detailTrip(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${TRIP_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
+
+  cancelTrip(id: string, payload: { reason: string }): Observable<any> {
+    return this.http.put(`${environment.baseUrls.api}${TRIP_ENDPOINTS['CANCEL_TRIP']}/${id}`, payload);
+  }
+
   cancelEmptyTrip(id: string, payload: any): Observable<any> {
-    return this.http.put(`${environment.baseUrls.api}${TRIP_ENDPOINTS['CANCEL']}/${id}`, payload);
+    return this.http.put(`${environment.baseUrls.api}${TRIP_ENDPOINTS['CANCEL_TRIP']}/${id}`, payload);
   }
 
   // changelog congif api 

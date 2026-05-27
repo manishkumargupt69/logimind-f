@@ -12,6 +12,7 @@ import {
   FormArray,
   Validators,
   FormBuilder,
+  FormsModule,
 } from '@angular/forms';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -48,7 +49,7 @@ import { DynamicFormConfig } from '../../config/form-config/form-config.model';
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent,EmptyTripFormComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent,EmptyTripFormComponent, FormsModule],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -94,6 +95,9 @@ export class TripComponent implements OnInit, OnDestroy {
   enableReleaseButton = false;
   selectedRow: any;
   openEmptyTripDialog = false;
+  showCancelTripDialog = false;
+  cancelTripReason = '';
+  isCancellingTrip = false;
 
   // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
   showHandlerDetailPopup = false;
@@ -229,8 +233,51 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
 
-  cancelEmptyTrip(event: any): void {
-    
+  cancelTrip(event: any): void {
+    const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedRow = selected;
+    this.cancelTripReason = '';
+    this.showCancelTripDialog = true;
+  }
+
+  closeCancelTripDialog(): void {
+    this.showCancelTripDialog = false;
+    this.cancelTripReason = '';
+    this.isCancellingTrip = false;
+  }
+
+  confirmCancelTrip(): void {
+    const reason = this.cancelTripReason?.trim();
+    if (!reason) {
+      this.utilityService.showWarn('Please enter a reason');
+      return;
+    }
+
+    const tripId = this.selectedRow?.id;
+    if (!tripId) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.isCancellingTrip = true;
+    this.orgService.cancelTrip(tripId, { reason }).subscribe({
+      next: (res: any) => {
+        this.isCancellingTrip = false;
+        this.showCancelTripDialog = false;
+        this.cancelTripReason = '';
+        this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isCancellingTrip = false;
+        this.utilityService.showError(err?.error?.message || 'Cancel failed');
+      }
+    });
   }
 
 
