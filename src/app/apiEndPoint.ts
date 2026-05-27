@@ -745,6 +745,8 @@ export const TRIP_ENDPOINTS = {
     ADD_EVENT: `trip/add-tripEvent`,
     GET_DETAIL: `trip/details-trip`,
     CANCEL_TRIP: `trip/cancel-trip`,
+    START_TRIP: `trip/start-date`,
+    END_TRIP: `trip/end-date`,
 }
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,
