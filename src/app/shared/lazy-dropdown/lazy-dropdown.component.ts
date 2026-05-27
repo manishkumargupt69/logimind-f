@@ -1,0 +1,199 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+// import { ClickOutsideDirective } from '../directives/click-outside.directive';  
+
+@Component({
+  selector: 'app-lazy-dropdown',
+  standalone: true,
+  imports: [CommonModule, FormsModule, ClickOutsideDirective],
+  templateUrl: './lazy-dropdown.component.html',
+  styleUrl: './lazy-dropdown.component.scss'
+})
+export class LazyDropdownComponent implements OnInit, OnChanges {
+
+  @Input() endpoint: string = '';
+  @Input() payload: any = {};
+  @Input() optionLabel: string = 'label';
+  @Input() optionValue: string = 'value';
+  @Input() placeholder: string = 'Select';
+  @Input() disabled: boolean = false;
+  @Input() value: any = null;
+  @Input() labelField: string = '';
+  @Input() selectedOptionData: any = null;
+  @Output() valueChange = new EventEmitter<any>();
+  @Output() optionSelect = new EventEmitter<any>();
+
+  options: any[] = [];
+  selectedOption: any = null;
+  isOpen: boolean = false;
+  searchText: string = '';
+  isLoading: boolean = false;
+  page: number = 1;
+  limit: number = 10;
+  totalRecords: number = 0;
+  hasMore: boolean = true;
+
+  private searchSubject = new Subject<string>();
+  private previousPayload: string = '';
+
+  constructor(private http: HttpClient) { }
+
+  ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(searchTerm => {
+      this.resetAndLoad(searchTerm);
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['disabled'] && this.disabled) {
+      this.isOpen = false;
+      this.searchText = '';
+      this.options = [];
+      this.page = 1;
+      this.hasMore = true;
+    }
+
+    if (changes['payload']) {
+      const newPayload = JSON.stringify(this.payload);
+      if (newPayload !== this.previousPayload) {
+        this.previousPayload = newPayload;
+        this.options = [];
+        this.selectedOption = null;
+        this.page = 1;
+        this.hasMore = true;
+      }
+    }
+
+    if (changes['value']) {
+      if (this.value && this.options.length) {
+        this.setSelectedFromValue();
+      } else if (this.value && !this.options.length) {
+        this.selectedOption = this.getSelectedOptionData() || { [this.optionValue]: this.value };
+      } else if (!this.value) {
+        this.selectedOption = null;
+      }
+    }
+
+    if (changes['selectedOptionData'] && this.value) {
+      const selectedData = this.getSelectedOptionData();
+      if (selectedData) {
+        this.selectedOption = selectedData;
+      }
+    }
+  }
+
+  setSelectedFromValue(): void {
+    const found = this.options.find(o => o[this.optionValue] === this.value);
+    if (found) {
+      this.selectedOption = found;
+      return;
+    }
+
+    const selectedData = this.getSelectedOptionData();
+    if (selectedData) {
+      this.selectedOption = selectedData;
+    }
+  }
+
+  private getSelectedOptionData(): any {
+    return this.selectedOptionData?.[this.optionValue] === this.value ? this.selectedOptionData : null;
+  }
+
+  toggleDropdown(): void {
+    if (this.disabled) return;
+    this.isOpen = !this.isOpen;
+    if (this.isOpen && !this.options.length) {
+      this.resetAndLoad('');
+    }
+  }
+
+  closeDropdown(): void {
+    this.isOpen = false;
+  }
+
+  onSearch(event: any): void {
+    this.searchText = event.target.value;
+    this.searchSubject.next(this.searchText);
+  }
+
+  resetAndLoad(searchTerm: string = ''): void {
+    this.page = 1;
+    this.options = [];
+    this.hasMore = true;
+    this.loadData(searchTerm);
+  }
+
+  loadData(searchTerm: string = ''): void {
+    if (this.isLoading || !this.hasMore || !this.endpoint) return;
+
+    this.isLoading = true;
+    const filters = {
+      ...(this.payload?.filters || {}),
+      ...(searchTerm ? { [this.labelField]: { contains: searchTerm } } : {})
+    };
+    const requestPayload = {
+      ...this.payload,
+      page: this.page,
+      limit: this.limit,
+      ...(Object.keys(filters).length ? { filters } : {})
+    };
+
+    this.http.post<any>(this.endpoint, requestPayload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || [];
+        this.totalRecords = res?.data?.totalRecords || 0;
+        this.options = [...this.options, ...data];
+        this.hasMore = this.options.length < this.totalRecords;
+        this.page++;
+        this.isLoading = false;
+
+        if (this.value) {
+          this.setSelectedFromValue();
+        }
+      },
+      error: () => {
+        this.isLoading = false;
+      }
+    });
+  }
+
+  onScroll(event: any): void {
+    const element = event.target;
+    const atBottom = element.scrollHeight - element.scrollTop <= element.clientHeight + 50;
+    if (atBottom && !this.isLoading && this.hasMore) {
+      this.loadData(this.searchText);
+    }
+  }
+
+  selectOption(option: any): void {
+    this.selectedOption = option;
+    this.value = option[this.optionValue];
+    this.valueChange.emit(this.value);
+    this.optionSelect.emit(option);
+    this.isOpen = false;
+    this.searchText = '';
+  }
+
+  clearSelection(event: Event): void {
+    event.stopPropagation();
+    this.selectedOption = null;
+    this.value = null;
+    this.valueChange.emit(null);
+    this.optionSelect.emit(null);
+  }
+
+  getLabel(option: any): string {
+    return option?.[this.optionLabel] || '';
+  }
+
+  getSelectedLabel(): string {
+    return this.selectedOption?.[this.optionLabel] || this.selectedOption?.[this.optionValue] || '';
+  }
+}
+import { ClickOutsideDirective } from '../directives/click-outside.directive';
