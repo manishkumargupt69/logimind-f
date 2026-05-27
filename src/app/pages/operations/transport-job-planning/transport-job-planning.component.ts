@@ -157,6 +157,21 @@ export class TransportJobPlanningComponent implements OnInit {
   editTripId = '';
   returnUrl = '/master/org/trip';
   isSaving = false;
+  private prefillSelectionMeta: {
+    sourceLabel: string;
+    destinationLabel: string;
+    viaLabels: string[];
+    ownershipLabel: string;
+    vehicleLabel: string;
+    driverLabel: string;
+  } = {
+    sourceLabel: '',
+    destinationLabel: '',
+    viaLabels: [],
+    ownershipLabel: '',
+    vehicleLabel: '',
+    driverLabel: ''
+  };
 
   get maxWeight(): number {
     return this.plannedMaxLoad;
@@ -261,6 +276,16 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item.id,
           data: item
         }));
+
+        const currentOwnership = this.hubLoadingForm?.get('ownershipType')?.value;
+        if (currentOwnership) {
+          const matched = this.ownershipOptions.find((option: any) => option.value === currentOwnership || option.label === currentOwnership);
+          if (matched) {
+            this.hubLoadingForm.patchValue({ ownershipType: matched.value }, { emitEvent: false });
+            this.vehicleOwnershipType = matched.label || this.vehicleOwnershipType;
+          }
+        }
+        this.ensurePrefillSelectionsInOptions();
       },
       () => { this.ownershipOptions = []; }
     );
@@ -300,6 +325,7 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item.vehicleId,
           data: item
         }));
+        this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
     );
@@ -330,6 +356,7 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item?.id,
           data: item
         }));
+        this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
     );
@@ -524,25 +551,53 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private patchTripPlanningForm(tripData: any): void {
+    const ownershipRaw = tripData?.ownershipType;
+    const ownershipFallbackRaw = tripData?.ownershipTypeId;
+    const sourceValue = this.normalizeToLabelString(tripData?.source || tripData?.from);
+    const destinationValue = this.normalizeToLabelString(tripData?.destination);
     const legBehaviorValue = Array.isArray(tripData?.legBehavior)
       ? tripData.legBehavior
       : (tripData?.legBehavior ? [tripData.legBehavior] : []);
-    const viaValue = Array.isArray(tripData?.via)
-      ? tripData.via
-      : (tripData?.via ? [tripData.via] : []);
+    const viaValue = this.normalizeToLabelArray(tripData?.via);
+    const ownershipLabel = this.normalizeToLabelString(
+      ownershipRaw?.codeValue || ownershipRaw?.label || ownershipRaw
+    );
+    const ownershipValue =
+      (ownershipRaw && typeof ownershipRaw === 'object'
+        ? (ownershipRaw?.id || ownershipRaw?.value || ownershipRaw?.codeValue)
+        : ownershipRaw) ||
+      ownershipFallbackRaw ||
+      null;
+    const vehicleValue = tripData?.vehicleId || tripData?.vehicle?.id || null;
+    const driverValue = tripData?.driverId || tripData?.driver?.id || null;
+    const vehicleLabel = this.normalizeToLabelString(tripData?.vehicle?.vehicleNumber || tripData?.vehicleNumber);
+    const driverLabel = this.normalizeToLabelString(tripData?.driver?.nameCode || tripData?.driverName);
+
+    this.prefillSelectionMeta = {
+      sourceLabel: sourceValue,
+      destinationLabel: destinationValue,
+      viaLabels: viaValue,
+      ownershipLabel,
+      vehicleLabel,
+      driverLabel
+    };
+
+    this.vehicleOwnershipType = ownershipLabel || this.vehicleOwnershipType;
 
     this.hubLoadingForm.patchValue({
       mode: tripData?.transportMode || tripData?.mode || null,
-      from: tripData?.source || tripData?.from || null,
-      destination: tripData?.destination || null,
+      from: sourceValue || null,
+      destination: destinationValue || null,
       to: viaValue,
       legBehavior: legBehaviorValue,
       vehicleType: tripData?.vehicleTypeId || tripData?.vehicleType?.id || null,
-      ownershipType: tripData?.ownershipTypeId || tripData?.ownershipType || null,
-      vehicleId: tripData?.vehicleId || tripData?.vehicle?.id || null,
-      driverId: tripData?.driverId || tripData?.driver?.id || null,
+      ownershipType: ownershipValue,
+      vehicleId: vehicleValue,
+      driverId: driverValue,
       settlementId: tripData?.tripSheetId || null
     }, { emitEvent: false });
+
+    this.ensurePrefillSelectionsInOptions();
 
     const viaStops: string[] = this.hubLoadingForm.get('to')?.value || [];
     this.selectedMode = this.hubLoadingForm.get('mode')?.value || '';
@@ -570,6 +625,87 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!viaStops.length && this.selectedFrom && this.selectedTo) {
       this.routeSegments = [{ from: this.selectedFrom, to: this.selectedTo }];
     }
+
+    if (this.vehicleOwnershipType) {
+      this.loadVehicle();
+    }
+  }
+
+  private normalizeToLabelString(value: any): string {
+    if (typeof value === 'string') {
+      return value.trim();
+    }
+    if (!value || typeof value !== 'object') {
+      return '';
+    }
+    return String(
+      value?.label ||
+      value?.value ||
+      value?.branchName ||
+      value?.nameCode ||
+      value?.name ||
+      value?.codeValue ||
+      ''
+    ).trim();
+  }
+
+  private normalizeToLabelArray(value: any): string[] {
+    if (Array.isArray(value)) {
+      return Array.from(new Set(value.map((entry) => this.normalizeToLabelString(entry)).filter(Boolean)));
+    }
+    if (typeof value === 'string') {
+      return Array.from(new Set(value.split(',').map((entry) => entry.trim()).filter(Boolean)));
+    }
+    if (!value) {
+      return [];
+    }
+    const oneValue = this.normalizeToLabelString(value);
+    return oneValue ? [oneValue] : [];
+  }
+
+  private ensureOption(options: any[], value: any, label: string): any[] {
+    if (!value) {
+      return options;
+    }
+    const exists = (options || []).some((option: any) => option?.value === value || option?.label === label || option?.label === value);
+    if (exists) {
+      return options;
+    }
+    return [...(options || []), { label: label || String(value), value }];
+  }
+
+  private ensurePrefillSelectionsInOptions(): void {
+    const sourceValue = this.hubLoadingForm?.get('from')?.value;
+    const destinationValue = this.hubLoadingForm?.get('destination')?.value;
+    const viaValues: string[] = this.hubLoadingForm?.get('to')?.value || [];
+    const ownershipValue = this.hubLoadingForm?.get('ownershipType')?.value;
+    const vehicleValue = this.hubLoadingForm?.get('vehicleId')?.value;
+    const driverValue = this.hubLoadingForm?.get('driverId')?.value;
+
+    this.locationOptions = this.ensureOption(this.locationOptions, sourceValue, this.prefillSelectionMeta.sourceLabel || String(sourceValue || ''));
+    this.destinationOptions = this.ensureOption(this.destinationOptions, destinationValue, this.prefillSelectionMeta.destinationLabel || String(destinationValue || ''));
+
+    (viaValues || []).forEach((via) => {
+      this.viaOptions = this.ensureOption(this.viaOptions, via, via);
+    });
+
+    this.ownershipOptions = this.ensureOption(
+      this.ownershipOptions,
+      ownershipValue,
+      this.prefillSelectionMeta.ownershipLabel || String(ownershipValue || '')
+    );
+
+    this.vehicleOptions = this.ensureOption(
+      this.vehicleOptions,
+      vehicleValue,
+      this.prefillSelectionMeta.vehicleLabel || String(vehicleValue || '')
+    );
+
+    this.driverOptions = this.ensureOption(
+      this.driverOptions,
+      driverValue,
+      this.prefillSelectionMeta.driverLabel || String(driverValue || '')
+    );
   }
 
 
@@ -938,6 +1074,7 @@ export class TransportJobPlanningComponent implements OnInit {
         this.destinationOptions = options;
         this.viaOptions = options;
       }
+      this.ensurePrefillSelectionsInOptions();
       this.updateViaOptionState();
     }, () => {
       if (type === 'location') {
