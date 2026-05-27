@@ -1415,6 +1415,7 @@ export class TripComponent implements OnInit, OnDestroy {
         hubLoadings: true,
         hubReceivings: true,
         hubScanSessions: true,
+        bookingJobs: true,
         tripEvents: { select: { eventName: true, eventDate: true } },
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
