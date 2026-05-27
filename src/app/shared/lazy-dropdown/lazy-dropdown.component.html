@@ -1,0 +1,63 @@
+<div class="lazy-dropdown-wrapper" (clickOutside)="closeDropdown()">
+
+  <!-- Selected Value Display -->
+  <div
+    class="lazy-dropdown-trigger"
+    [class.disabled]="disabled"
+    [class.open]="isOpen"
+    (click)="toggleDropdown()">
+
+    <span class="lazy-dropdown-value" [class.placeholder]="!selectedOption">
+      {{ selectedOption ? getSelectedLabel() : placeholder }}
+    </span>
+
+    <div class="lazy-dropdown-icons">
+      <i *ngIf="selectedOption" class="pi pi-times clear-icon" (click)="clearSelection($event)"></i>
+      <i class="pi pi-chevron-down arrow-icon" [class.rotated]="isOpen"></i>
+    </div>
+  </div>
+
+  <!-- Dropdown Panel -->
+  <div *ngIf="isOpen" class="lazy-dropdown-panel">
+
+    <!-- Search -->
+    <div class="lazy-dropdown-search">
+      <i class="pi pi-search search-icon"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="onSearch($event)"
+        placeholder="Search..."
+        class="lazy-dropdown-search-input"
+        (click)="$event.stopPropagation()">
+    </div>
+
+    <!-- Options List -->
+    <div class="lazy-dropdown-list" (scroll)="onScroll($event)">
+
+      <div
+        *ngFor="let option of options"
+        class="lazy-dropdown-item"
+        [class.selected]="option[optionValue] === value"
+        (click)="selectOption(option)">
+        {{ getLabel(option) }}
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="isLoading" class="lazy-dropdown-loading">
+        <i class="pi pi-spin pi-spinner"></i> Loading...
+      </div>
+
+      <!-- No Data -->
+      <div *ngIf="!isLoading && !options.length" class="lazy-dropdown-empty">
+        No records found
+      </div>
+
+      <!-- Load More indicator -->
+      <div *ngIf="!isLoading && hasMore && options.length" class="lazy-dropdown-load-more">
+        Scroll for more...
+      </div>
+
+    </div>
+  </div>
+</div>

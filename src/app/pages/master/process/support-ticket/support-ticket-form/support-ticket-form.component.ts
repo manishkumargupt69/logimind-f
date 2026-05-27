@@ -1,31 +1,24 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
-import { ConfigService } from '@/pages/master/config/config.service';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
-import { NetworkService } from '@/pages/master/network/network.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '../../process.service';
 import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
-import { combineLatest } from 'rxjs';
-import { distinctUntilChanged, debounceTime } from 'rxjs/operators';
 import { TextareaModule } from 'primeng/textarea';
 import { EditorModule } from 'primeng/editor';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-support-ticket-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SimpleDocumentUploadComponent, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, TextareaModule, EditorModule],
+  imports: [LazyDropdownComponent, CommonModule, ReactiveFormsModule, SimpleDocumentUploadComponent, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, TextareaModule, EditorModule],
   templateUrl: './support-ticket-form.component.html',
   styleUrl: './support-ticket-form.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -33,16 +26,6 @@ import { EditorModule } from 'primeng/editor';
 export class SupportTicketFormComponent implements OnInit {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
-  private readonly currentUserId: string = this.resolveCurrentUserId();
-  priorityOptions: any[] = [];
-  severityOptions: any[] = [];
-  envOptions: any[] = [];
-  userOptions: any[] = [];
-  applicationOptions: any[] = [];
-  departmentOptions: any[] = [];
-  subProcessOptions: any[] = [];
-  processOptions: any[] = [];
-  problemOptions: any[] = [];
   typeOptions: any[] = [
     { label: 'Bug', value: 'BUG' },
     { label: 'Enhancement', value: 'ENHANCEMENT' },
@@ -50,7 +33,6 @@ export class SupportTicketFormComponent implements OnInit {
     { label: 'Other', value: 'OTHER' }
   ];
   addEditType: 'Save' | 'Update' = 'Save';
-  tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
   isEditMode = false;
   ticketId: string | null = null;
@@ -66,17 +48,22 @@ export class SupportTicketFormComponent implements OnInit {
   ticketNumber: string = '';
   showHistoryDialog: boolean = false;
   selectedHistoryChanges: any[] = [];
-
-  endpoints = {
-    quickCode: 'quick/search-generalCode',
-    user: 'user/search-user',
-    application: 'applicationMaster/search-applicationMaster',
-    subProcess: 'sub-process/search-sub-Process',
-    process: 'process/search-process',
-    department: 'department/search-department',
-    problemType: 'problem-type/search-problem-type',
-    employee: 'employee/search-employee'
-  };
+  selectedReportedByOption: any = null;
+  selectedDepartmentOption: any = null;
+  selectedProcessOption: any = null;
+  selectedSubProcessOption: any = null;
+  selectedProblemTypeOption: any = null;
+  selectedApplicationOption: any = null;
+  selectedAppEnvironmentOption: any = null;
+  selectedPriorityOption: any = null;
+  selectedSeverityOption: any = null;
+  quickCodeEndpoint = environment.baseUrls.api + 'quick/search-generalCode';
+  employeeEndpoint = environment.baseUrls.api + 'employee/search-employee';
+  applicationEndpoint = environment.baseUrls.api + 'applicationMaster/search-applicationMaster';
+  departmentEndpoint = environment.baseUrls.api + 'department/search-department';
+  processEndpoint = environment.baseUrls.api + 'process/search-process';
+  subProcessEndpoint = environment.baseUrls.api + 'sub-Process/search-sub-Process';
+  problemTypeEndpoint = environment.baseUrls.api + 'problemType/search-problemType';
 
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 25, // in MB
@@ -102,52 +89,13 @@ export class SupportTicketFormComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private route: ActivatedRoute,
     private router: Router,
-    private configService: ConfigService,
-    private http: HttpClient,
-    private commonFunctionService: CommonFunctionService,
-    private processService: ProcessService,
-    private quickService: QuickCodeService,
-    private networkService: NetworkService,
-    private orgService: OrgService
+    private processService: ProcessService
   ) { }
 
   ngOnInit(): void {
     this.initForm();
-    this.loadPriorityOptions();
-    this.loadSeverityOptions();
-    this.loadDepartmentOptions();
-    this.loadEnvOptions();
-    this.initializeReportedByField();
-    this.loadApplicationOptions();
     this.setupConditionalValidations();
-
-    this.editForm.get('departmentId')?.valueChanges.subscribe((departmentId) => {
-      if (departmentId) {
-        this.loadProcessOptions(departmentId);
-        this.editForm.get('processId')?.setValue(null);
-      } else {
-        this.processOptions = [];
-        this.editForm.get('processId')?.setValue(null);
-      }
-    });
-    // Listen to processId changes
-    this.editForm.get('processId')?.valueChanges.subscribe((processId) => {
-      if (processId) {
-        this.loadSubProcessOptions(processId);
-        this.editForm.get('subProcessId')?.setValue(null);
-      } else {
-        this.subProcessOptions = [];
-        this.editForm.get('subProcessId')?.setValue(null);
-      }
-    });
-    combineLatest([this.editForm.get('departmentId')!.valueChanges, this.editForm.get('processId')!.valueChanges]).subscribe(([departmentId, processId]) => {
-      if (departmentId && processId) {
-        this.loadProblemTypeOptions();
-      }
-    });
-
     this.setupAppUrlAutoPopulation();
 
     const state = window.history.state;
@@ -168,7 +116,7 @@ export class SupportTicketFormComponent implements OnInit {
   initForm(): void {
     this.editForm = this.fb.group({
       referenceNumber: [''],
-      reportedById: [this.currentUserId || null, Validators.required],
+      reportedById: [null, Validators.required],
       appEnvironmentId: [''],
       appUrl: [''],
       applicationId: [''],
@@ -206,6 +154,46 @@ export class SupportTicketFormComponent implements OnInit {
     });
   }
 
+  get processPayload(): any {
+    const departmentId = this.editForm?.get('departmentId')?.value;
+    return {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(departmentId ? { filters: { departmentId: { equals: departmentId } } } : {})
+    };
+  }
+
+  get subProcessPayload(): any {
+    const processId = this.editForm?.get('processId')?.value;
+    return {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(processId ? { filters: { processId: { equals: processId } } } : {})
+    };
+  }
+
+  get problemTypePayload(): any {
+    const departmentId = this.editForm?.get('departmentId')?.value;
+    const processId = this.editForm?.get('processId')?.value;
+    return {
+      sortBy: 'name',
+      sortOrder: 'asc',
+      ...(departmentId && processId ? { filters: { departmentId, processId } } : {})
+    };
+  }
+
+  get priorityPayload(): any {
+    return { filters: { codeType: 'Priority' }, sortBy: 'codeValue', sortOrder: 'asc' };
+  }
+
+  get severityPayload(): any {
+    return { filters: { codeType: 'SupportTicketSeverity' }, sortBy: 'codeValue', sortOrder: 'asc' };
+  }
+
+  get appEnvironmentPayload(): any {
+    return { filters: { codeType: 'AppEnv' }, sortBy: 'codeValue', sortOrder: 'asc' };
+  }
+
   setupConditionalValidations(): void {
     // Listen to applicationId changes to make appEnvironmentId and appUrl mandatory
     this.editForm.get('applicationId')?.valueChanges.subscribe((applicationId) => {
@@ -225,8 +213,7 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   populateAppUrl(envId: string, appId: string): void {
-    // First, get the environment codeValue
-    const selectedEnv = this.envOptions.find((env) => env.value === envId);
+    const selectedEnv = this.selectedAppEnvironmentOption;
 
     if (!selectedEnv) {
       console.warn('Environment not found in options');
@@ -254,7 +241,7 @@ export class SupportTicketFormComponent implements OnInit {
           let urlToSet = '';
 
           // Map environment codeValue to corresponding URL field
-          const envCodeValue = selectedEnv.label?.toLowerCase().trim();
+          const envCodeValue = (selectedEnv.codeValue || selectedEnv.label || '').toLowerCase().trim();
 
           if (envCodeValue === 'dev' || envCodeValue === 'development') {
             urlToSet = appData.applicationDevURL || '';
@@ -288,7 +275,8 @@ export class SupportTicketFormComponent implements OnInit {
         subProcess: { select: { nameCode: true } },
         department: { select: { nameCode: true } },
         problemType: { select: { name: true } },
-        resolvedBy: { select: { id: true, nameCode: true, email: true} },
+        appEnvironment: { select: { codeValue: true } },
+        resolvedBy: { select: { id: true, nameCode: true, email: true } },
         reportedBy: { select: { id: true, nameCode: true } },
         history: {
           include: {
@@ -315,104 +303,59 @@ export class SupportTicketFormComponent implements OnInit {
 
   patchFormWithInitialValue(initialValue: any): void {
     if (!initialValue) return;
+    this.selectedReportedByOption = initialValue.reportedBy
+      ? { ...initialValue.reportedBy, id: initialValue.reportedById }
+      : null;
 
-    if (initialValue.reportedBy) {
-      this.userOptions = [
-        {
-          label: initialValue.reportedBy.nameCode,
-          value: initialValue.reportedBy.id
-        }
-      ];
-    } else if (initialValue.reportedById) {
-      this.configService
-        .getEmployee({
-          filters: { id: { equals: initialValue.reportedById } },
-          limit: 1,
-          page: 1
-        })
-        .subscribe((res: any) => {
-          const user = res?.data?.data?.[0];
-          if (user) {
-            this.userOptions = [
-              {
-                label: user.nameCode,
-                value: user.id
-              }
-            ];
-          }
-        });
-    }
+    this.selectedDepartmentOption = initialValue.department
+      ? { ...initialValue.department, id: initialValue.departmentId }
+      : null;
 
-    // Patch non-dependent fields first
-    this.editForm.patchValue(
-      {
-        referenceNumber: initialValue.referenceNumber || '',
-        reportedById: initialValue.reportedById || this.currentUserId || null,
-        appEnvironmentId: initialValue.appEnvironmentId || '',
-        appUrl: initialValue.appUrl || '',
-        applicationId: initialValue.applicationId || '',
-        type: initialValue.type || '',
-        typeSummary: initialValue.typeSummary || '',
-        typeDetails: initialValue.typeDetails || '',
-        priorityId: initialValue.priorityId || null,
-        severityId: initialValue.severityId || null,
-        remarks: initialValue.remarks || ''
-      },
-      { emitEvent: false }
-    );
+    this.selectedProcessOption = initialValue.process
+      ? { ...initialValue.process, id: initialValue.processId }
+      : null;
 
-    // Handle cascading dropdowns
-    if (initialValue.departmentId) {
-      this.processService
-        .getProcess({
-          filters: { departmentId: { equals: initialValue.departmentId } },
-          sortBy: 'nameCode',
-          sortOrder: 'asc'
-        })
-        .subscribe((res: any) => {
-          this.processOptions = (res?.data?.data || []).map((process: any) => ({
-            label: process.nameCode,
-            value: process.id
-          }));
+    this.selectedSubProcessOption = initialValue.subProcess
+      ? { ...initialValue.subProcess, id: initialValue.subProcessId }
+      : null;
 
-          // Now patch department and process
-          this.editForm.patchValue(
-            {
-              departmentId: initialValue.departmentId,
-              processId: initialValue.processId
-            },
-            { emitEvent: false }
-          );
+    this.selectedPriorityOption = initialValue.priority
+      ? { ...initialValue.priority, id: initialValue.priorityId }
+      : null;
 
-          // Load sub-processes if processId exists
-          if (initialValue.processId) {
-            this.processService
-              .getSubProcessForm({
-                filters: { processId: { equals: initialValue.processId } },
-                sortBy: 'nameCode',
-                sortOrder: 'asc'
-              })
-              .subscribe((subRes: any) => {
-                this.subProcessOptions = (subRes?.data?.data || []).map((item: any) => ({
-                  label: item.nameCode,
-                  value: item.id
-                }));
+    this.selectedSeverityOption = initialValue.severity
+      ? { ...initialValue.severity, id: initialValue.severityId }
+      : null;
 
-                // Patch sub-process
-                this.editForm.patchValue(
-                  {
-                    subProcessId: initialValue.subProcessId,
-                    problemTypeId: initialValue.problemTypeId
-                  },
-                  { emitEvent: false }
-                );
+    this.selectedApplicationOption = initialValue.application
+      ? { ...initialValue.application, id: initialValue.applicationId }
+      : null;
 
-                // Load problem types
-                this.loadProblemTypeOptions();
-              });
-          }
-        });
-    }
+    this.selectedProblemTypeOption = initialValue.problemType
+      ? { ...initialValue.problemType, id: initialValue.problemTypeId }
+      : null;
+
+    this.selectedAppEnvironmentOption = initialValue.appEnvironment
+      ? { ...initialValue.appEnvironment, id: initialValue.appEnvironmentId }
+      : null;
+
+    this.editForm.patchValue({
+      referenceNumber: initialValue.referenceNumber || '',
+      reportedById: initialValue.reportedById || null,
+      appEnvironmentId: initialValue.appEnvironmentId || '',
+      appUrl: initialValue.appUrl || '',
+      applicationId: initialValue.applicationId || '',
+      type: initialValue.type || '',
+      typeSummary: initialValue.typeSummary || '',
+      typeDetails: initialValue.typeDetails || '',
+      departmentId: initialValue.departmentId || null,
+      processId: initialValue.processId || null,
+      subProcessId: initialValue.subProcessId || null,
+      priorityId: initialValue.priorityId || null,
+      severityId: initialValue.severityId || null,
+      remarks: initialValue.remarks || '',
+      problemTypeId: initialValue.problemTypeId || null
+    }, { emitEvent: false });
 
     if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
       this.displayDocumentArray = initialValue.attachments;
@@ -421,17 +364,6 @@ export class SupportTicketFormComponent implements OnInit {
     this.editForm.updateValueAndValidity();
   }
 
-  convertToDate(value: any): Date | null {
-    if (value instanceof Date) {
-      return value;
-    } else if (typeof value === 'string' || typeof value === 'number') {
-      const parsedDate = new Date(value);
-      return isNaN(parsedDate.getTime()) ? null : parsedDate;
-    }
-    return null;
-  }
-
-  // In your support-ticket-form.component.ts
   onFilesChange(files: any[]): void {
     const newFiles = files.filter((f) => f && f.originalFile);
     if (newFiles && newFiles.length) {
@@ -483,18 +415,12 @@ export class SupportTicketFormComponent implements OnInit {
         formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
         formData.append(`filesMeta`, JSON.stringify(meta));
       });
-
-    // Submit
     const request$ = this.isEditMode && this.ticketId ? this.processService.updateSupportTicket(this.ticketId, formData) : this.processService.addSupportTicket(formData);
-
     request$.subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.isEditMode ? 'Data updated successfully' : 'Data added successfully');
         this.router.navigate(['/master/process/support-ticket']);
       },
       error: (err: any) => {
-        const errorMessage = err?.error?.message || `Failed to ${this.isEditMode ? 'update' : 'add'} support ticket.`;
-        this.utilityService.showError(errorMessage);
       }
     });
   }
@@ -505,11 +431,103 @@ export class SupportTicketFormComponent implements OnInit {
 
   onReset(): void {
     this.editForm.reset();
-    if (!this.isEditMode && this.currentUserId) {
-      this.editForm.patchValue({ reportedById: this.currentUserId }, { emitEvent: false });
+    if (!this.isEditMode ) {
+      this.editForm.patchValue({ emitEvent: false });
     }
+    this.selectedDepartmentOption = null;
+    this.selectedProcessOption = null;
+    this.selectedSubProcessOption = null;
+    this.selectedProblemTypeOption = null;
+    this.selectedApplicationOption = null;
+    this.selectedAppEnvironmentOption = null;
+    this.selectedPriorityOption = null;
+    this.selectedSeverityOption = null;
     this.uploadedFiles = [];
     this.displayDocumentArray = [];
+  }
+
+  onDepartmentValueChange(departmentId: any): void {
+    this.editForm.get('departmentId')?.setValue(departmentId);
+    this.editForm.patchValue({ processId: null, subProcessId: null, problemTypeId: null });
+    this.selectedProcessOption = null;
+    this.selectedSubProcessOption = null;
+    this.selectedProblemTypeOption = null;
+  }
+
+  onDepartmentSelect(option: any): void {
+    this.selectedDepartmentOption = option;
+  }
+
+  onProcessValueChange(processId: any): void {
+    this.editForm.get('processId')?.setValue(processId);
+    this.editForm.patchValue({ subProcessId: null, problemTypeId: null });
+    this.selectedSubProcessOption = null;
+    this.selectedProblemTypeOption = null;
+  }
+
+  onProcessSelect(option: any): void {
+    this.selectedProcessOption = option;
+  }
+
+  onSubProcessValueChange(subProcessId: any): void {
+    this.editForm.get('subProcessId')?.setValue(subProcessId);
+  }
+
+  onSubProcessSelect(option: any): void {
+    this.selectedSubProcessOption = option;
+  }
+
+  onProblemTypeValueChange(problemTypeId: any): void {
+    this.editForm.get('problemTypeId')?.setValue(problemTypeId);
+  }
+
+  onProblemTypeSelect(option: any): void {
+    this.selectedProblemTypeOption = option;
+  }
+
+  onApplicationValueChange(applicationId: any): void {
+    this.editForm.get('applicationId')?.setValue(applicationId);
+  }
+
+  onApplicationSelect(option: any): void {
+    this.selectedApplicationOption = option;
+  }
+
+  onAppEnvironmentValueChange(appEnvironmentId: any): void {
+    this.editForm.get('appEnvironmentId')?.setValue(appEnvironmentId);
+  }
+
+  onAppEnvironmentSelect(option: any): void {
+    this.selectedAppEnvironmentOption = option;
+    const appId = this.editForm.get('applicationId')?.value;
+    const envId = this.editForm.get('appEnvironmentId')?.value;
+    if (appId && envId && option) {
+      this.populateAppUrl(envId, appId);
+    }
+  }
+
+  onPriorityValueChange(priorityId: any): void {
+    this.editForm.get('priorityId')?.setValue(priorityId);
+  }
+
+  onPrioritySelect(option: any): void {
+    this.selectedPriorityOption = option;
+  }
+
+  onSeverityValueChange(severityId: any): void {
+    this.editForm.get('severityId')?.setValue(severityId);
+  }
+
+  onSeveritySelect(option: any): void {
+    this.selectedSeverityOption = option;
+  }
+
+  onReportedByValueChange(reportedById: any): void {
+    this.editForm.get('reportedById')?.setValue(reportedById);
+  }
+
+  onReportedBySelect(option: any): void {
+    this.selectedReportedByOption = option;
   }
 
   formatDate(dateString: string): string {
@@ -575,306 +593,5 @@ export class SupportTicketFormComponent implements OnInit {
   closeHistoryDialog(): void {
     this.showHistoryDialog = false;
     this.selectedHistoryChanges = [];
-  }
-
-  loadProblemTypeOptions(): void {
-    const processId = this.editForm.get('processId')?.value;
-    const departmentId = this.editForm.get('departmentId')?.value;
-
-    if (!processId || !departmentId) {
-      this.problemOptions = [];
-      return;
-    }
-
-    this.processService
-      .getProblemType({
-        filters: { processId, departmentId }
-      })
-      .subscribe((res: any) => {
-        const data = res?.data?.data || [];
-
-        this.problemOptions = data.map((item: any) => ({
-          label: item.name,
-          value: item.id
-        }));
-      });
-  }
-
-  loadPriorityOptions(): void {
-    this.quickService
-      .getQuickCode({
-        filters: { codeType: 'Priority' },
-        sortBy: 'codeValue',
-        sortOrder: 'asc'
-      })
-      .subscribe((res: any) => {
-        this.priorityOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.codeValue,
-          value: item.id
-        }));
-      });
-  }
-
-  loadSeverityOptions(): void {
-    this.quickService
-      .getQuickCode({
-        filters: { codeType: 'SupportTicketSeverity' },
-        sortBy: 'codeValue',
-        sortOrder: 'asc'
-      })
-      .subscribe((res: any) => {
-        this.severityOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.codeValue,
-          value: item.id
-        }));
-      });
-  }
-
-  loadEnvOptions(): void {
-    this.quickService
-      .getQuickCode({
-        filters: { codeType: 'AppEnv' },
-        sortBy: 'codeValue',
-        sortOrder: 'asc'
-      })
-      .subscribe((res: any) => {
-        this.envOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.codeValue,
-          value: item.id
-        }));
-      });
-  }
-
-  initializeReportedByField(): void {
-    const state = window.history.state;
-    const isEdit = !!(state && state.row && state.row.id);
-
-    if (!isEdit && this.currentUserId) {
-      this.configService
-        .getEmployee({
-          page: 1,
-          limit: 10,
-          sortBy: 'nameCode',
-          sortOrder: 'asc'
-        })
-        .subscribe((res: any) => {
-          this.userOptions = (res?.data?.data || []).map((user: any) => ({
-            label: user.nameCode,
-            value: user.id
-          }));
-          this.editForm.patchValue({ reportedById: this.currentUserId }, { emitEvent: false });
-        });
-    }
-  }
-
-  private resolveCurrentUserId(): string {
-    try {
-      const loginInfoRaw = localStorage.getItem('loginInfo');
-      const loginInfo = loginInfoRaw ? JSON.parse(loginInfoRaw) : {};
-      return loginInfo?.userData?.id || loginInfo?.userData?.userId || loginInfo?.userData?.username || '';
-    } catch {
-      return '';
-    }
-  }
-
-  loadApplicationOptions(): void {
-    this.processService.getApplication({}).subscribe((res: any) => {
-      this.applicationOptions = (res?.data?.data || []).map((application: any) => ({
-        label: application.applicationName,
-        value: application.id
-      }));
-    });
-  }
-
-  loadDepartmentOptions(): void {
-    this.orgService.getDepartment({}).subscribe((res: any) => {
-      this.departmentOptions = (res?.data?.data || []).map((department: any) => ({
-        label: department.nameCode,
-        value: department.id
-      }));
-    });
-  }
-
-  loadProcessOptions(departmentId?: string) {
-    const payload: any = {
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    };
-    if (departmentId) {
-      payload.filters = { departmentId: { equals: departmentId } };
-    }
-    this.processService.getProcess(payload).subscribe((res: any) => {
-      this.processOptions = (res?.data?.data || []).map((process: any) => ({
-        label: process.nameCode,
-        value: process.id
-      }));
-    });
-  }
-
-  loadSubProcessOptions(processId?: string) {
-    const params: any = {
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    };
-    if (processId) {
-      params.filters = { processId: { equals: processId } };
-    }
-    this.processService.getSubProcessForm(params).subscribe((res: any) => {
-      this.subProcessOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.nameCode,
-        value: item.id
-      }));
-    });
-  }
-
-  onProblemTypeDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.problemType}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'name', { sortBy: 'name', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.subProcessOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.name
-      }));
-    });
-  }
-
-  onPriorityDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filters: { codeType: 'Priority' }, sortBy: 'codeValue', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.priorityOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue
-      }));
-    });
-  }
-
-  onSeverityDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filters: { codeType: 'SupportTicketSeverity' }, sortBy: 'codeValue', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.severityOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue
-      }));
-    });
-  }
-
-  onEnvDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', { filters: { codeType: 'AppEnv' }, sortBy: 'codeValue', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.envOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue
-      }));
-    });
-  }
-
-  onUserDropdownShow(): void {
-    this.configService
-      .getEmployee({
-        page: 1,
-        limit: 10,
-        sortBy: 'nameCode',
-        sortOrder: 'asc'
-      })
-      .subscribe((res: any) => {
-        const arr = res?.data?.data || [];
-        const loadedOptions = arr.map((user: any) => ({
-          label: user.nameCode,
-          value: user.id
-        }));
-
-        const selectedId = this.editForm.get('reportedById')?.value;
-        if (selectedId) {
-          const exists = loadedOptions.some((opt: any) => opt.value === selectedId);
-          if (!exists) {
-            const prefilledOpt = this.userOptions.find((opt: any) => opt.value === selectedId);
-            if (prefilledOpt) {
-              this.userOptions = [prefilledOpt, ...loadedOptions];
-              return;
-            }
-          }
-        }
-        this.userOptions = loadedOptions;
-      });
-  }
-
-  onUserDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.employee}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      const newOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode
-      }));
-
-      const selectedId = this.editForm.get('reportedById')?.value;
-      if (selectedId) {
-        const exists = newOptions.some((opt: any) => opt.value === selectedId);
-        if (!exists) {
-          const prefilledOpt = this.userOptions.find((opt: any) => opt.value === selectedId);
-          if (prefilledOpt) {
-            this.userOptions = [prefilledOpt, ...newOptions];
-            return;
-          }
-        }
-      }
-      this.userOptions = newOptions;
-    });
-  }
-
-  onApplicationDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.application}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'applicationName', { sortBy: 'applicationName', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.applicationOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.applicationName
-      }));
-    });
-  }
-
-  onDepartmentDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.department}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.departmentOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode
-      }));
-    });
-  }
-
-  onSubProcessDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.subProcess}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.subProcessOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode
-      }));
-    });
-  }
-
-  onProcessDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.process}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.processOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode
-      }));
-    });
   }
 }
