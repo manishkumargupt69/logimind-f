@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { EmptyTripComponent } from './empty-trip.component';
+import { OrmComponent } from './orm.component';
 
-describe('EmptyTripComponent', () => {
-  let component: EmptyTripComponent;
-  let fixture: ComponentFixture<EmptyTripComponent>;
+describe('OrmComponent', () => {
+  let component: OrmComponent;
+  let fixture: ComponentFixture<OrmComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EmptyTripComponent]
+      imports: [OrmComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(EmptyTripComponent);
+    fixture = TestBed.createComponent(OrmComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

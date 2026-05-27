@@ -45,21 +45,12 @@
         </div>
 
         <div class="form-field">
-          <label for="routeId">Route<span class="required">*</span></label>
-          <p-select id="routeId" [options]="routeOptions" formControlName="routeId" placeholder="Select Route"
-            class="w-full" appendTo="body" [showClear]="true" [readonly]="!selectedMode" [disabled]="!selectedMode"
-            (onFilter)="onRouteFilter($event)" (onChange)="onRouteChange($event)" [filter]="true"
-            optionLabel="label" optionValue="value"></p-select>
-          <div class="error-message" *ngIf="hubLoadingForm.get('routeId')?.value===null && hubLoadingForm.get('routeId')?.touched">
-            Route is required
-          </div>
-        </div>
-
-        <div class="form-field">
           <label for="to">Via</label>
-          <p-multiselect id="to" [options]="toLocationOptions" formControlName="to" appendTo="body"
-            placeholder="Select Via" class="w-full" optionLabel="via" [readonly]="true" [disabled]="true"
-            optionValue="via" [showClear]="false" [filter]="true"></p-multiselect>
+          <p-multiselect id="to" [options]="viaOptions" formControlName="to" appendTo="body"
+            placeholder="Select Via" class="w-full" optionLabel="label" optionValue="value"
+            [showClear]="true" [filter]="true" [optionDisabled]="'disabled'"
+            (onFilter)="onViaFilter($event)" (onChange)="onViaChange($event)">
+          </p-multiselect>
         </div>
 
          <div class="form-field">
@@ -95,17 +86,34 @@
             class="w-full"></p-select>
         </div>
 
-        <div class="form-field">
-          <label for="startDate">Start Date<span class="required">*</span></label>
-          <p-datePicker formControlName="startDate" [showTime]="true" [showSeconds]="false" dateFormat="dd/mm/yy"
-            hourFormat="24" placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]"
-            [ngClass]="{ 'ng-invalid ng-dirty': hubLoadingForm.get('startDate')?.invalid && hubLoadingForm.get('startDate')?.touched }">
-          </p-datePicker>
-          <div class="error-message" *ngIf="hubLoadingForm.get('startDate')?.invalid && hubLoadingForm.get('startDate')?.touched">
-            Start Date is required
-          </div>
-        </div>
+      </div>
 
+      <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value">
+        <div class="route-segment-card__header">
+          <h4>Route :- &nbsp;</h4>
+          <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
+        </div>
+        <div class="overflow-x-auto w-full">
+          <p-table [value]="routeSegments" dataKey="from" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            (onRowReorder)="onRouteSegmentsReorder($event)">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="w-12 text-center"></th>
+                <th>From</th>
+                <th>To</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row let-index="rowIndex">
+              <tr [pReorderableRow]="index" class="text-sm text-gray-700">
+                <td class="text-center">
+                  <span class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
+                </td>
+                <td>{{ row.from }}</td>
+                <td>{{ row.to }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
       </div>
     </div>
 
@@ -132,8 +140,7 @@
 
       <div class="planning-inline-stats">
           <span>Vehicle Capacity: <strong>{{ selectedVehicleType?.data?.capacity || 0 }} {{selectedVehicleType?.data?.uom}}</strong></span>
-          <span>Route: <strong>{{ selectedRoute || '-' }}</strong></span>
-          <span>Route Km: <strong>{{ hubLoadingForm.value?.routeKm || 0 }} Km</strong></span>
+          <span>Total Distance: <strong>{{ plannedTotalDistance || 0 }} Km</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
