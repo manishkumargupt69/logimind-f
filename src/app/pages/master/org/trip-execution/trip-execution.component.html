@@ -121,95 +121,146 @@
 <p-dialog
   [(visible)]="showStartTripDialog"
   [modal]="true"
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{width: '500px'}"
   header="Start Trip"
+  [style]="{ width: '440px' }"
   (onHide)="closeStartTripDialog()">
 
-  <form [formGroup]="startTripForm">
-    <div class="flex flex-col gap-4 p-4">
-      <div class="form-field">
-        <label class="form-label">Start Date <span style="color: black">*</span></label>
-        <p-datepicker appendTo="body" formControlName="startDate" [showTime]="true" hourFormat="24" class="w-full"
-          [style]="{'width': '100%'}" placeholder="Select Start Date">
-        </p-datepicker>
-      </div>
+  <form [formGroup]="startTripForm" class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">Start Date <span class="text-red-500">*</span></label>
+      <p-calendar
+        formControlName="startDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        placeholder="Select Start Date"
+        styleClass="w-full">
+      </p-calendar>
+    </div>
 
-      <div class="form-field">
-        <label class="form-label">Remark</label>
-        <input pInputText type="text" formControlName="remark" placeholder="Enter remark" class="w-full border rounded-md" />
-      </div>
+    <div class="form-field">
+      <label class="form-label">Remark</label>
+      <textarea
+        pInputText
+        formControlName="remark"
+        rows="3"
+        placeholder="Enter remark (optional)"
+        class="w-full">
+      </textarea>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-2">
-      <p-button label="No" icon="pi pi-times" (onClick)="closeStartTripDialog()" styleClass="p-button-text"></p-button>
-      <p-button label="Yes" icon="pi pi-check" (onClick)="confirmStartTrip()"></p-button>
-    </div>
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeStartTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isStartingTrip"
+      (click)="confirmStartTrip()">
+    </button>
   </ng-template>
 </p-dialog>
 
 <p-dialog
   [(visible)]="showEndTripDialog"
   [modal]="true"
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{width: '500px'}"
   header="End Trip"
+  [style]="{ width: '440px' }"
   (onHide)="closeEndTripDialog()">
 
-  <form [formGroup]="endTripForm">
-    <div class="flex flex-col gap-4 p-4">
-      <div class="form-field">
-        <label class="form-label">End Date <span style="color: black">*</span></label>
-        <p-datepicker appendTo="body" formControlName="endDate" [showTime]="true" hourFormat="24" class="w-full"
-          [style]="{'width': '100%'}" placeholder="Select End Date">
-        </p-datepicker>
-      </div>
+  <form [formGroup]="endTripForm" class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">End Date <span class="text-red-500">*</span></label>
+      <p-calendar
+        formControlName="endDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        placeholder="Select End Date"
+        styleClass="w-full">
+      </p-calendar>
+    </div>
 
-      <div class="form-field">
-        <label class="form-label">Remark</label>
-        <input pInputText type="text" formControlName="remark" placeholder="Enter remark" class="w-full border rounded-md" />
-      </div>
+    <div class="form-field">
+      <label class="form-label">Remark</label>
+      <textarea
+        pInputText
+        formControlName="remark"
+        rows="3"
+        placeholder="Enter remark (optional)"
+        class="w-full">
+      </textarea>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-2">
-      <p-button label="No" icon="pi pi-times" (onClick)="closeEndTripDialog()" styleClass="p-button-text"></p-button>
-      <p-button label="Yes" icon="pi pi-check" (onClick)="confirmEndTrip()"></p-button>
-    </div>
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeEndTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isEndingTrip"
+      (click)="confirmEndTrip()">
+    </button>
   </ng-template>
 </p-dialog>
 
 <p-dialog
   [(visible)]="showCancelTripDialog"
   [modal]="true"
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{width: '460px'}"
   header="Cancel Trip"
+  [style]="{ width: '420px' }"
   (onHide)="closeCancelTripDialog()">
 
-  <form [formGroup]="cancelTripForm">
-    <div class="flex flex-col gap-4 p-4">
-      <div class="form-field">
-        <label class="form-label">Reason <span style="color: black">*</span></label>
-        <input pInputText type="text" formControlName="reason" placeholder="Enter reason for cancellation"
-          class="w-full border rounded-md" />
-      </div>
+  <form [formGroup]="cancelTripForm" class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">Reason <span class="text-red-500">*</span></label>
+      <textarea
+        pInputText
+        formControlName="reason"
+        rows="3"
+        placeholder="Enter reason for cancellation"
+        class="w-full">
+      </textarea>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-2">
-      <p-button label="No" icon="pi pi-times" (onClick)="closeCancelTripDialog()" styleClass="p-button-text"></p-button>
-      <p-button label="Yes" icon="pi pi-check" (onClick)="confirmCancelTrip()"></p-button>
-    </div>
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeCancelTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isCancellingTrip"
+      (click)="confirmCancelTrip()">
+    </button>
   </ng-template>
 </p-dialog>

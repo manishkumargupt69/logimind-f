@@ -16,6 +16,7 @@ import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { DatePickerModule } from 'primeng/datepicker';
+import { CalendarModule } from 'primeng/calendar';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
@@ -32,7 +33,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
     ReactiveFormsModule,
     CommonModule,
     UiLabelPipe,
-    DatePickerModule
+    DatePickerModule,
+    CalendarModule
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -81,6 +83,9 @@ export class TripExecutionComponent implements OnInit {
   showStartTrip = false;
   showEndTrip = false;
   showCancelTrip = false;
+  isStartingTrip = false;
+  isEndingTrip = false;
+  isCancellingTrip = false;
   startTripForm: FormGroup;
   endTripForm: FormGroup;
   cancelTripForm: FormGroup;
@@ -189,6 +194,7 @@ export class TripExecutionComponent implements OnInit {
 
   closeStartTripDialog(): void {
     this.showStartTripDialog = false;
+    this.isStartingTrip = false;
     this.startTripForm.reset({ startDate: null, remark: '' });
   }
 
@@ -206,13 +212,16 @@ export class TripExecutionComponent implements OnInit {
     const remark = payloadValue.remark?.trim();
     if (remark) payload.remark = remark;
 
+    this.isStartingTrip = true;
     this.orgService.startTrip(this.selectedTrip.id, payload).subscribe({
       next: (res: any) => {
+        this.isStartingTrip = false;
         this.utilityService.showSuccess(res?.message || 'Trip started successfully');
         this.closeStartTripDialog();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
+        this.isStartingTrip = false;
         this.utilityService.showError(err?.error?.message || 'Start trip failed');
       }
     });
@@ -235,6 +244,7 @@ export class TripExecutionComponent implements OnInit {
 
   closeEndTripDialog(): void {
     this.showEndTripDialog = false;
+    this.isEndingTrip = false;
     this.endTripForm.reset({ endDate: null, remark: '' });
   }
 
@@ -252,13 +262,16 @@ export class TripExecutionComponent implements OnInit {
     const remark = payloadValue.remark?.trim();
     if (remark) payload.remark = remark;
 
+    this.isEndingTrip = true;
     this.orgService.endTrip(this.selectedTrip.id, payload).subscribe({
       next: (res: any) => {
+        this.isEndingTrip = false;
         this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
         this.closeEndTripDialog();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
+        this.isEndingTrip = false;
         this.utilityService.showError(err?.error?.message || 'End trip failed');
       }
     });
@@ -278,6 +291,7 @@ export class TripExecutionComponent implements OnInit {
 
   closeCancelTripDialog(): void {
     this.showCancelTripDialog = false;
+    this.isCancellingTrip = false;
     this.cancelTripForm.reset({ reason: '' });
   }
 
@@ -289,13 +303,16 @@ export class TripExecutionComponent implements OnInit {
     }
 
     const reason = this.cancelTripForm.get('reason')?.value?.trim();
+    this.isCancellingTrip = true;
     this.orgService.cancelTrip(this.selectedTrip.id, { reason }).subscribe({
       next: (res: any) => {
+        this.isCancellingTrip = false;
         this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
         this.closeCancelTripDialog();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
+        this.isCancellingTrip = false;
         this.utilityService.showError(err?.error?.message || 'Cancel failed');
       }
     });
