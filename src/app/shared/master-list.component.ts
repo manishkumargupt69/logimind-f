@@ -129,12 +129,33 @@ export class HtmlTooltipComponent {
       [button4Enable]="button4Enable||!!selectedRow"
       (button4Function)="button4Function.emit(selectedRow)"
 
-      [button5Show]="button5Show"
+      [button5Show]="(tableKey === 'TRIP') && button5Show"
       [button5Label]="button5Label"
       [button5Icon]="button5Icon"
       [button5Tooltip]="button5Tooltip"
       [button5Enable]="button5Enable||!!selectedRow"
       (button5Function)="button5Function.emit(selectedRow)"
+
+      [button6Show]="(tableKey === 'TRIP') && button6Show"
+      [button6Label]="button6Label"
+      [button6Icon]="button6Icon"
+      [button6Tooltip]="button6Tooltip"
+      [button6Enable]="button6Enable||!!selectedRow"
+      (button6Function)="button6Function.emit(selectedRow)"
+
+      [button7Show]="(tableKey === 'TRIP') && button7Show"
+      [button7Label]="button7Label"
+      [button7Icon]="button7Icon"
+      [button7Tooltip]="button7Tooltip"
+      [button7Enable]="button7Enable||!!selectedRow"
+      (button7Function)="button7Function.emit(selectedRow)"
+
+      [button8Show]="(tableKey === 'TRIP') && button8Show"
+      [button8Label]="button8Label"
+      [button8Icon]="button8Icon"
+      [button8Tooltip]="button8Tooltip"
+      [button8Enable]="button8Enable||!!selectedRow"
+      (button8Function)="button8Function.emit(selectedRow)"
 
       (edit)="edit.emit(selectedRow)"
       (view)="view.emit(selectedRow)"
@@ -517,6 +538,33 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() button5Icon: string = '';
   @Input() button5Tooltip: string = '';
   @Output() button5Function = new EventEmitter<void>();
+
+
+  // --- button6 ---
+  @Input() button6Enable: boolean = false;
+  @Input() button6Show: boolean = false;
+  @Input() button6Label: string = '';
+  @Input() button6Icon: string = '';
+  @Input() button6Tooltip: string = '';
+  @Output() button6Function = new EventEmitter<void>();
+
+
+  // --- button7 ---
+  @Input() button7Enable: boolean = false;
+  @Input() button7Show: boolean = false;
+  @Input() button7Label: string = '';
+  @Input() button7Icon: string = '';
+  @Input() button7Tooltip: string = '';
+  @Output() button7Function = new EventEmitter<void>();
+
+
+  // --- button8 --- 
+  @Input() button8Enable: boolean = false;
+  @Input() button8Show: boolean = false;
+  @Input() button8Label: string = '';
+  @Input() button8Icon: string = '';
+  @Input() button8Tooltip: string = '';
+  @Output() button8Function = new EventEmitter<void>();
 
   @Input() showAddCodeType = false;
   @Input() showEdit = true;
