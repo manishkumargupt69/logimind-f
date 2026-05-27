@@ -16,6 +16,7 @@ import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { DatePickerModule } from 'primeng/datepicker';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-trip-execution',
@@ -37,6 +38,8 @@ import { DatePickerModule } from 'primeng/datepicker';
   styleUrl: './trip-execution.component.scss',
 })
 export class TripExecutionComponent implements OnInit {
+
+  private roleManagementService = inject(RoleManagementService);
 
   // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
@@ -70,6 +73,18 @@ export class TripExecutionComponent implements OnInit {
   tripEventForm: FormGroup;
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
+
+  // ─── Start / End / Cancel Dialogs ───────────────────────────────────────────
+  showStartTripDialog = false;
+  showEndTripDialog = false;
+  showCancelTripDialog = false;
+  showStartTrip = false;
+  showEndTrip = false;
+  showCancelTrip = false;
+  startTripForm: FormGroup;
+  endTripForm: FormGroup;
+  cancelTripForm: FormGroup;
+
   private uiLabelPipe = inject(UiLabelPipe);
 
   exportFn = (payload: any) => {
@@ -89,6 +104,20 @@ export class TripExecutionComponent implements OnInit {
       eventDate: ['', Validators.required],
       remark: ['']
     });
+
+    this.startTripForm = this.fb.group({
+      startDate: [null, Validators.required],
+      remark: ['']
+    });
+
+    this.endTripForm = this.fb.group({
+      endDate: [null, Validators.required],
+      remark: ['']
+    });
+
+    this.cancelTripForm = this.fb.group({
+      reason: ['', Validators.required]
+    });
   }
 
   ngOnInit(): void {
@@ -103,7 +132,16 @@ export class TripExecutionComponent implements OnInit {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    this.setToolbarPermissions();
     this.getData(this.lastPayload);
+  }
+
+
+  setToolbarPermissions(): void {
+      const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+      this.showStartTrip = permissions.includes('write');
+      this.showEndTrip = permissions.includes('write');
+      this.showCancelTrip = permissions.includes('write');
   }
 
   onTablePayload(payload: any): void {
@@ -121,6 +159,145 @@ export class TripExecutionComponent implements OnInit {
         console.error('Error fetching trip execution data:', err);
         this.utilityService.showError('Error fetching trip data.');
       },
+    });
+  }
+
+  private resolveSelectedRow(row: any): any {
+    return Array.isArray(row) ? row[0] : row;
+  }
+
+  private toOptionalDate(value: any): Date | null {
+    if (!value) return null;
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  openStartTripDialog(row: any): void {
+    const selected = this.resolveSelectedRow(row);
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedTrip = selected;
+    this.startTripForm.reset({
+      startDate: this.toOptionalDate(selected?.startDate),
+      remark: ''
+    });
+    this.showStartTripDialog = true;
+  }
+
+  closeStartTripDialog(): void {
+    this.showStartTripDialog = false;
+    this.startTripForm.reset({ startDate: null, remark: '' });
+  }
+
+  confirmStartTrip(): void {
+    if (this.startTripForm.invalid) {
+      this.startTripForm.markAllAsTouched();
+      this.utilityService.showWarn('Please select start date');
+      return;
+    }
+
+    const payloadValue = this.startTripForm.value;
+    const payload: { startDate: string; remark?: string } = {
+      startDate: new Date(payloadValue.startDate).toISOString()
+    };
+    const remark = payloadValue.remark?.trim();
+    if (remark) payload.remark = remark;
+
+    this.orgService.startTrip(this.selectedTrip.id, payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Trip started successfully');
+        this.closeStartTripDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Start trip failed');
+      }
+    });
+  }
+
+  openEndTripDialog(row: any): void {
+    const selected = this.resolveSelectedRow(row);
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedTrip = selected;
+    this.endTripForm.reset({
+      endDate: this.toOptionalDate(selected?.endDate),
+      remark: ''
+    });
+    this.showEndTripDialog = true;
+  }
+
+  closeEndTripDialog(): void {
+    this.showEndTripDialog = false;
+    this.endTripForm.reset({ endDate: null, remark: '' });
+  }
+
+  confirmEndTrip(): void {
+    if (this.endTripForm.invalid) {
+      this.endTripForm.markAllAsTouched();
+      this.utilityService.showWarn('Please select end date');
+      return;
+    }
+
+    const payloadValue = this.endTripForm.value;
+    const payload: { endDate: string; remark?: string } = {
+      endDate: new Date(payloadValue.endDate).toISOString()
+    };
+    const remark = payloadValue.remark?.trim();
+    if (remark) payload.remark = remark;
+
+    this.orgService.endTrip(this.selectedTrip.id, payload).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
+        this.closeEndTripDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'End trip failed');
+      }
+    });
+  }
+
+  openCancelTripDialog(row: any): void {
+    const selected = this.resolveSelectedRow(row);
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedTrip = selected;
+    this.cancelTripForm.reset({ reason: '' });
+    this.showCancelTripDialog = true;
+  }
+
+  closeCancelTripDialog(): void {
+    this.showCancelTripDialog = false;
+    this.cancelTripForm.reset({ reason: '' });
+  }
+
+  confirmCancelTrip(): void {
+    if (this.cancelTripForm.invalid) {
+      this.cancelTripForm.markAllAsTouched();
+      this.utilityService.showWarn('Please enter a reason');
+      return;
+    }
+
+    const reason = this.cancelTripForm.get('reason')?.value?.trim();
+    this.orgService.cancelTrip(this.selectedTrip.id, { reason }).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
+        this.closeCancelTripDialog();
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Cancel failed');
+      }
     });
   }
 
