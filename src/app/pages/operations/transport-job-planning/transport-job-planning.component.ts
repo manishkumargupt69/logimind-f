@@ -29,7 +29,8 @@ import {
   CONSIGNOR_CONSIGNEE_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
-  VEHICLE_ENDPOINTS
+  VEHICLE_ENDPOINTS,
+  TRIP_ENDPOINTS
 } from '../../../apiEndPoint';
 import { Router } from '@angular/router';
 
@@ -152,6 +153,10 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedTo: string = '';
   selectedRouteSummary = '';
   hubLoadingForm!: FormGroup;
+  isEditMode = false;
+  editTripId = '';
+  returnUrl = '/master/org/trip';
+  isSaving = false;
 
   get maxWeight(): number {
     return this.plannedMaxLoad;
@@ -482,7 +487,89 @@ export class TransportJobPlanningComponent implements OnInit {
     this.plannedJobs = [];
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
+    this.initializeNavigationContext();
     this.initializeOptions();
+  }
+
+  private initializeNavigationContext(): void {
+    const nav = this.route.getCurrentNavigation();
+    const navState: any = nav?.extras?.state || window.history.state || {};
+    const navInfo: any = navState?.['info'] || nav?.extras?.info || {};
+    const initialValue = navInfo?.initialValue || {};
+
+    this.returnUrl = navInfo?.returnUrl || this.returnUrl;
+    this.editTripId = navInfo?.tripId || initialValue?.id || navState?.tripId || '';
+    this.isEditMode = !!this.editTripId;
+
+    if (this.isEditMode) {
+      this.prefillFromTripDetails(this.editTripId);
+    }
+  }
+
+  private prefillFromTripDetails(tripId: string): void {
+    const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`;
+    this.commonFunctionService.postApi(endpoint, {}).subscribe({
+      next: (res: any) => {
+        const tripData = res?.data?.data || res?.data || {};
+        if (!tripData || Object.keys(tripData).length === 0) {
+          this.utilityService.showWarn('Unable to prefill trip details');
+          return;
+        }
+        this.patchTripPlanningForm(tripData);
+      },
+      error: () => {
+        this.utilityService.showError('Failed to load trip details for edit');
+      }
+    });
+  }
+
+  private patchTripPlanningForm(tripData: any): void {
+    const legBehaviorValue = Array.isArray(tripData?.legBehavior)
+      ? tripData.legBehavior
+      : (tripData?.legBehavior ? [tripData.legBehavior] : []);
+    const viaValue = Array.isArray(tripData?.via)
+      ? tripData.via
+      : (tripData?.via ? [tripData.via] : []);
+
+    this.hubLoadingForm.patchValue({
+      mode: tripData?.transportMode || tripData?.mode || null,
+      from: tripData?.source || tripData?.from || null,
+      destination: tripData?.destination || null,
+      to: viaValue,
+      legBehavior: legBehaviorValue,
+      vehicleType: tripData?.vehicleTypeId || tripData?.vehicleType?.id || null,
+      ownershipType: tripData?.ownershipTypeId || tripData?.ownershipType || null,
+      vehicleId: tripData?.vehicleId || tripData?.vehicle?.id || null,
+      driverId: tripData?.driverId || tripData?.driver?.id || null,
+      settlementId: tripData?.tripSheetId || null
+    }, { emitEvent: false });
+
+    const viaStops: string[] = this.hubLoadingForm.get('to')?.value || [];
+    this.selectedMode = this.hubLoadingForm.get('mode')?.value || '';
+    this.selectedFrom = this.hubLoadingForm.get('from')?.value || '';
+    this.selectedTo = this.hubLoadingForm.get('destination')?.value || '';
+    this.enforceViaSelectionConstraints();
+    this.updateViaOptionState();
+    this.updateRouteSegments();
+
+    const existingJobs = tripData?.bookingJobs || tripData?.jobs || tripData?.tripJobs || [];
+    if (Array.isArray(existingJobs) && existingJobs.length > 0) {
+      this.plannedJobs = existingJobs.map((job: any) => ({
+        ...job,
+        id: job?.id || job?.bookingJobId || job?.jobId,
+        selected: false,
+        jobName: job?.jobName || job?.bookingJob?.jobName || job?.bookingRequest?.jobName || '-',
+        mode: job?.mode || tripData?.transportMode || '-',
+        to: job?.to || job?.destination || this.selectedTo || '-',
+        legBehavior: job?.legBehavior || tripData?.legBehavior || []
+      }));
+      this.selectedPlannedJobs = [];
+      this.focusedTable = 'planned';
+    }
+
+    if (!viaStops.length && this.selectedFrom && this.selectedTo) {
+      this.routeSegments = [{ from: this.selectedFrom, to: this.selectedTo }];
+    }
   }
 
 
@@ -1097,6 +1184,9 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
+    if (this.isSaving) {
+      return;
+    }
     let {mode, vehicleType, vehicleId, driverId, from, to, legBehavior, destination, settlementId}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
       this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
@@ -1123,16 +1213,36 @@ export class TransportJobPlanningComponent implements OnInit {
       jobIds:this.plannedJobs.map(j=>j.id)
     }
     Payload = this.cleanObject(Payload);
+    if (this.isEditMode && this.editTripId) {
+      this.updateTripPlanning(this.editTripId, Payload);
+      return;
+    }
     this.allocate(Payload);
+  }
+
+  private updateTripPlanning(tripId: string, payload: any = {}): void {
+      const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.UPDATE}/${tripId}`;
+      this.isSaving = true;
+      this.commonFunctionService.putApi(endpoint, payload)
+        .subscribe((response: any) => {
+          this.isSaving = false;
+          this.utilityService.showSuccess(response?.message || 'Trip updated successfully','Close');
+          this.route.navigate([this.returnUrl]);
+        }, () => {
+          this.isSaving = false;
+        });
   }
 
   private allocate(payload: any={}): void {
       const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
+      this.isSaving = true;
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
+          this.isSaving = false;
           this.utilityService.showSuccess(response?.message || 'Trip allocated successfully','Close');
           this.route.navigate(['/master/org/trip']);
         }, (error: any) => {
+          this.isSaving = false;
           // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         });
   }

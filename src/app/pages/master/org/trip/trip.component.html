@@ -30,6 +30,9 @@
   [button6Show]="showCancelTrip" [button6Label]="'Cancel'" [button6Icon]="'pi pi-times'"
   [button6Tooltip]="'Cancel selected trip'" (button6Function)="cancelTrip($event)"
 
+  [button9Show]="showCancelTripFilter" [button9Enable]="true" [button9Label]="'View Cancelled'" [button9Icon]="'pi pi-eye'"
+  [button9Tooltip]="'View cancelled trips'" (button9Function)="viewCancelledTrips($event)"
+
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
   [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
