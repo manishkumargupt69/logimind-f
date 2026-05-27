@@ -125,7 +125,7 @@
     </div>
 
     <!-- Buttons -->
-    <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+    <div *ngIf="!isViewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
       <div class="sticky-actions-left flex gap-2">
         <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" label="Reset" icon="pi pi-refresh" class="p-button-primary"></button>
       </div>

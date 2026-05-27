@@ -75,6 +75,7 @@
   <app-empty-trip-form
     *ngIf="openEmptyTripDialog"
     [selectedTrip]="selectedTrip"
+    [viewOnly]="emptyTripViewOnly"
     (formSubmitted)="onEmptyTripFormSubmit($event)">
   </app-empty-trip-form>
 </p-dialog>
@@ -137,12 +138,12 @@
       </p-calendar>
     </div>
     <div class="form-field">
-      <label class="form-label">Reason</label>
+      <label class="form-label">Remark</label>
       <textarea
         pInputText
-        [(ngModel)]="startTripReason"
+        [(ngModel)]="startTripRemark"
         rows="3"
-        placeholder="Enter reason (optional)"
+        placeholder="Enter remark (optional)"
         class="w-full">
       </textarea>
     </div>
@@ -187,12 +188,12 @@
       </p-calendar>
     </div>
     <div class="form-field">
-      <label class="form-label">Reason</label>
+      <label class="form-label">Remark</label>
       <textarea
         pInputText
-        [(ngModel)]="endTripReason"
+        [(ngModel)]="endTripRemark"
         rows="3"
-        placeholder="Enter reason (optional)"
+        placeholder="Enter remark (optional)"
         class="w-full">
       </textarea>
     </div>

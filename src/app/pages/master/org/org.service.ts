@@ -297,11 +297,11 @@ export class OrgService {
     return this.http.put(`${environment.baseUrls.api}${TRIP_ENDPOINTS['CANCEL_TRIP']}/${id}`, payload);
   }
 
-  startTrip(id: string, payload: { startDate: string; reason?: string }): Observable<any> {
+  startTrip(id: string, payload: { startDate: string; remark?: string }): Observable<any> {
     return this.http.put(`${environment.baseUrls.api}${TRIP_ENDPOINTS['START_TRIP']}/${id}`, payload);
   }
 
-  endTrip(id: string, payload: { endDate: string; reason?: string }): Observable<any> {
+  endTrip(id: string, payload: { endDate: string; remark?: string }): Observable<any> {
     return this.http.put(`${environment.baseUrls.api}${TRIP_ENDPOINTS['END_TRIP']}/${id}`, payload);
   }
 

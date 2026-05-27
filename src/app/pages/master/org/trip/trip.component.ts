@@ -97,6 +97,7 @@ export class TripComponent implements OnInit, OnDestroy {
   enableReleaseButton = false;
   selectedRow: any;
   openEmptyTripDialog = false;
+  emptyTripViewOnly = false;
   showCancelTripDialog = false;
   cancelTripReason = '';
   isCancellingTrip = false;
@@ -104,8 +105,8 @@ export class TripComponent implements OnInit, OnDestroy {
   showEndTripDialog = false;
   startTripDate: Date | null = null;
   endTripDate: Date | null = null;
-  startTripReason = '';
-  endTripReason = '';
+  startTripRemark = '';
+  endTripRemark = '';
   isStartingTrip = false;
   isEndingTrip = false;
 
@@ -232,11 +233,15 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
   createEmptyTrip(event: any): void {
+    this.selectedTrip = null;
+    this.emptyTripViewOnly = false;
     this.openEmptyTripDialog = true;
   }
 
   closeEmptyTripDialog(): void {
     this.openEmptyTripDialog = false;
+    this.emptyTripViewOnly = false;
+    this.selectedTrip = null;
   }
 
   onEmptyTripFormSubmit(event: any): void {
@@ -259,7 +264,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
     this.selectedRow = selected;
     this.startTripDate = this.toOptionalDate(selected?.startDate);
-    this.startTripReason = '';
+    this.startTripRemark = '';
     this.showStartTripDialog = true;
   }
 
@@ -272,21 +277,21 @@ export class TripComponent implements OnInit, OnDestroy {
 
     this.selectedRow = selected;
     this.endTripDate = this.toOptionalDate(selected?.endDate);
-    this.endTripReason = '';
+    this.endTripRemark = '';
     this.showEndTripDialog = true;
   }
 
   closeStartTripDialog(): void {
     this.showStartTripDialog = false;
     this.startTripDate = null;
-    this.startTripReason = '';
+    this.startTripRemark = '';
     this.isStartingTrip = false;
   }
 
   closeEndTripDialog(): void {
     this.showEndTripDialog = false;
     this.endTripDate = null;
-    this.endTripReason = '';
+    this.endTripRemark = '';
     this.isEndingTrip = false;
   }
 
@@ -302,11 +307,11 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload: { startDate: string; reason?: string } = {
+    const payload: { startDate: string; remark?: string } = {
       startDate: this.startTripDate.toISOString()
     };
-    const reason = this.startTripReason?.trim();
-    if (reason) payload.reason = reason;
+    const remark = this.startTripRemark?.trim();
+    if (remark) payload.remark = remark;
 
     this.isStartingTrip = true;
     this.orgService.startTrip(tripId, payload).subscribe({
@@ -314,7 +319,7 @@ export class TripComponent implements OnInit, OnDestroy {
         this.isStartingTrip = false;
         this.showStartTripDialog = false;
         this.startTripDate = null;
-        this.startTripReason = '';
+        this.startTripRemark = '';
         this.utilityService.showSuccess(res?.message || 'Trip started successfully');
         this.getData(this.lastPayload);
       },
@@ -337,11 +342,11 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload: { endDate: string; reason?: string } = {
+    const payload: { endDate: string; remark?: string } = {
       endDate: this.endTripDate.toISOString()
     };
-    const reason = this.endTripReason?.trim();
-    if (reason) payload.reason = reason;
+    const remark = this.endTripRemark?.trim();
+    if (remark) payload.remark = remark;
 
     this.isEndingTrip = true;
     this.orgService.endTrip(tripId, payload).subscribe({
@@ -349,7 +354,7 @@ export class TripComponent implements OnInit, OnDestroy {
         this.isEndingTrip = false;
         this.showEndTripDialog = false;
         this.endTripDate = null;
-        this.endTripReason = '';
+        this.endTripRemark = '';
         this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
         this.getData(this.lastPayload);
       },
@@ -1497,6 +1502,14 @@ export class TripComponent implements OnInit, OnDestroy {
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+
+    if (selected?.loadStatus === 'EMPTY') {
+      this.selectedTrip = selected;
+      this.emptyTripViewOnly = true;
+      this.openEmptyTripDialog = true;
+      return;
+    }
+
     this.openViewTripDialog(selected);
   }
 
@@ -1619,6 +1632,14 @@ export class TripComponent implements OnInit, OnDestroy {
   async editData(row: any): Promise<void> {
     if (!row) { this.utilityService.showWarn('Please select a row to edit.'); return; }
     const selected = Array.isArray(row) ? row[0] : row;
+
+    if (selected?.loadStatus === 'EMPTY') {
+      this.selectedTrip = selected;
+      this.emptyTripViewOnly = false;
+      this.openEmptyTripDialog = true;
+      return;
+    }
+
     this.router.navigate(['/operations/transport-job-planning'], {
       info: { master: 'trip', initialValue: selected, returnUrl: this.router.url },
     });

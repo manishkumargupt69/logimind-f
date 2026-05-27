@@ -36,6 +36,7 @@ export class EmptyTripFormComponent implements OnInit {
   isViewOnly = false;
   private rowData: any = null;
   @Input() selectedTrip: any = null;
+  @Input() viewOnly = false;
   @Output() formSubmitted = new EventEmitter<any>();
 
   constructor(
@@ -48,7 +49,7 @@ export class EmptyTripFormComponent implements OnInit {
   ) {
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras?.state;
-    this.rowData = state?.['row'] || this.selectedTrip || null;
+    this.rowData = state?.['row'] || null;
     this.isViewOnly = state?.['viewOnly'] || false;
   }
 
@@ -61,7 +62,13 @@ export class EmptyTripFormComponent implements OnInit {
       endDate: [null],
       vehicleId: [null, Validators.required]
     });
+
+    this.rowData = this.selectedTrip || this.rowData;
+    this.isViewOnly = this.viewOnly || this.isViewOnly;
+
     if (!this.rowData) {
+      this.isEditMode = false;
+      this.editId = '';
       this.loadSourceOptions();
       this.loadDestinationOptions();
       this.loadVehicleOptions();
@@ -261,6 +268,10 @@ export class EmptyTripFormComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.isViewOnly) {
+      return;
+    }
+
     if (this.emptyTripForm.invalid) {
       this.emptyTripForm.markAllAsTouched();
       return;
