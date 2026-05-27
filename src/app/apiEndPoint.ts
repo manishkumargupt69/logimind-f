@@ -800,6 +800,14 @@ export const GET_TABLE_SETTINGS = {
     GET_ALL: `tableSetting/search-tableSetting`,
     GET_DETAIL: `tableSetting/get-effective-setting`
 }
+
+export const ORM_ENDPOINTS = {
+    GET_ALL: 'orm/search-orm',
+    ADD: 'orm/add-orm',
+    UPDATE: 'orm/update-orm',
+    DELETE: 'orm/delete-orm',
+    GET_DETAIL: 'orm/details-orm'
+};
 export const DAILY_FUEL_RATE_ENDPOINTS = {
     GET_ALL: 'dailyFuelRate/search-dailyFuelRate',
     ADD: 'dailyFuelRate/add-dailyFuelRate',
@@ -1082,4 +1090,12 @@ export const MASTER_PREVENTIVE = {
     ADD: `pmScheduleHeader/add-pmScheduleHeader`,
     UPDATE: `pmScheduleHeader/update-pmScheduleHeader`,
     DELETE: `pmScheduleHeader/delete-pmScheduleHeader`
+}
+export const ORM_FLEET_MAINTENANCE = {
+    GET_ALL: `onRoadMaintenance/search-onRoadMaintenance`,
+    GET_DETAIL: `onRoadMaintenance/details-onRoadMaintenance`,
+    ADD: `onRoadMaintenance/add-onRoadMaintenance`,
+    UPDATE: `onRoadMaintenance/update-onRoadMaintenance`,
+    DELETE: `onRoadMaintenance/delete-onRoadMaintenance`
+
 }
