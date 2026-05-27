@@ -13,6 +13,12 @@
   [button4Show]="showInspectionForm" [button4Label]="'Inspection'" [button4Icon]="'pi pi-list-check'"
   [button4Tooltip]="'Inspect selected record'" (button4Function)="openInspectionForm($event)"
 
+  [button5Show]="showEmptyTripCreate" [button5Enable]="true" [button5Label]="'Empty Trip'" [button5Icon]="'pi pi-plus'"
+  [button5Tooltip]="'Create empty trip'" (button5Function)="createEmptyTrip($event)"
+
+  [button6Show]="showCancelTrip" [button6Label]="'Cancel Trip'" [button6Icon]="'pi pi-times'"
+  [button6Tooltip]="'Cancel empty trip creation'" (button6Function)="cancelEmptyTrip($event)"
+
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
   [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
@@ -40,6 +46,26 @@
     (closeRequested)="closeInspectionDialog()"
     (formSubmitted)="onInspectionFormSubmit($event)">
   </app-form-config-render>
+</p-dialog>
+
+
+<p-dialog
+  [(visible)]="openEmptyTripDialog"
+  [modal]="true"
+  header="Empty Trip"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [maximizable]="true"
+  [showHeader]="true"
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  (onHide)="closeEmptyTripDialog()">
+
+  <app-empty-trip-form
+    *ngIf="openEmptyTripDialog"
+    [selectedTrip]="selectedTrip"
+    (formSubmitted)="onEmptyTripFormSubmit($event)">
+  </app-empty-trip-form>
 </p-dialog>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->

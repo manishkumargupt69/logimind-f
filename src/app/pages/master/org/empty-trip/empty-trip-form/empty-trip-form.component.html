@@ -10,6 +10,7 @@
           [options]="sourceOptions"
           optionLabel="label"
           optionValue="value"
+          [appendTo]="'body'"
           placeholder="Select Source"
           [showClear]="true"
           [filter]="true"
@@ -27,6 +28,7 @@
           [options]="destinationOptions"
           optionLabel="label"
           optionValue="value"
+          [appendTo]="'body'"
           placeholder="Select Destination"
           [showClear]="true"
           [filter]="true"
@@ -44,6 +46,7 @@
           [options]="routeOptions"
           optionLabel="label"
           optionValue="value"
+          [appendTo]="'body'"
           placeholder="Select Route"
           [showClear]="true"
           [filter]="true"
@@ -72,6 +75,7 @@
           [options]="vehicleOptions"
           optionLabel="label"
           optionValue="value"
+          [appendTo]="'body'"
           placeholder="Select Vehicle"
           [showClear]="true"
           [filter]="true"
@@ -99,6 +103,7 @@
           formControlName="startDate"
           [showTime]="true"
           [showIcon]="true"
+          [appendTo]="'body'"
           placeholder="Select Start Date"
           styleClass="w-full">
         </p-calendar>
@@ -111,6 +116,7 @@
           formControlName="endDate"
           [showTime]="true"
           [showIcon]="true"
+          [appendTo]="'body'"
           placeholder="Select End Date"
           styleClass="w-full">
         </p-calendar>
@@ -121,7 +127,6 @@
     <!-- Buttons -->
     <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
       <div class="sticky-actions-left flex gap-2">
-        <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times" class="p-button-primary"></button>
         <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" label="Reset" icon="pi pi-refresh" class="p-button-primary"></button>
       </div>
       <div class="sticky-actions-right flex gap-2">

@@ -62,6 +62,9 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
         <button *ngIf="button5Show" [label]="button5Label" [icon]="button5Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button5Tooltip" tooltipPosition="top" [disabled]="!button5Enable" (click)="button5Function.emit()">
         </button>
 
+        <button *ngIf="button6Show" [label]="button6Label" [icon]="button6Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button6Tooltip" tooltipPosition="top" [disabled]="!button6Enable" (click)="button6Function.emit()">
+        </button>
+
         <button *ngIf="showResponse" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
         </button>
@@ -198,6 +201,14 @@ export class ActionToolbarComponent {
   @Input() button5Tooltip: string = '';
   @Input() button5Enable = false;
   @Output() button5Function = new EventEmitter<void>();
+
+  // --- button6 ---
+  @Input() button6Show = false;
+  @Input() button6Label: string = '';
+  @Input() button6Icon: string = 'pi pi-plus';
+  @Input() button6Tooltip: string = '';
+  @Input() button6Enable = false;
+  @Output() button6Function = new EventEmitter<void>();
 
   @Input() showResponse = false;
   @Input() enableResponse = false;

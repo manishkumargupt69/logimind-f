@@ -25,6 +25,7 @@ import { Subject } from 'rxjs';
 import { primeNgModules } from '@/importPrimeNg';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
+import {EmptyTripFormComponent} from "../empty-trip/empty-trip-form/empty-trip-form.component";
 import {
   QUICK_CODE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
@@ -47,7 +48,7 @@ import { DynamicFormConfig } from '../../config/form-config/form-config.model';
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent,EmptyTripFormComponent],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -65,7 +66,8 @@ export class TripComponent implements OnInit, OnDestroy {
   private commonFunctionService = inject(CommonFunctionService);
   private destroy$ = new Subject<void>();
 
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { }
+  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { 
+  }
 
   // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
@@ -83,12 +85,15 @@ export class TripComponent implements OnInit, OnDestroy {
   showInspectionDialog = false;
   inspectionFormLoading = false;
   inspectionFormSaving = false;
+  showEmptyTripCreate = false;
+  showCancelTrip = false;
   inspectionFormConfig: DynamicFormConfig | null = null;
   inspectionSelectedRow: any = null;
   showAllocateResource = false;
   viewBidResponse = false;
   enableReleaseButton = false;
   selectedRow: any;
+  openEmptyTripDialog = false;
 
   // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
   showHandlerDetailPopup = false;
@@ -192,8 +197,40 @@ export class TripComponent implements OnInit, OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-    this.getData(this.lastPayload);
     this.setToolbarPermissions();
+    this.getData(this.lastPayload);
+  }
+
+  setToolbarPermissions(): void {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+    this.showAllocateResource = permissions.includes('write');
+    this.viewBidResponse = permissions.includes('write');
+    this.showInspectionForm = permissions.includes('write');
+    this.showEmptyTripCreate = permissions.includes('write');
+    this.showCancelTrip = permissions.includes('write');
+  }
+
+
+  createEmptyTrip(event: any): void {
+    this.openEmptyTripDialog = true;
+  }
+
+  closeEmptyTripDialog(): void {
+    this.openEmptyTripDialog = false;
+  }
+
+  onEmptyTripFormSubmit(event: any): void {
+    this.closeEmptyTripDialog();
+    this.getData(this.lastPayload);
+  }
+
+
+  cancelEmptyTrip(event: any): void {
+    
   }
 
 
@@ -1169,16 +1206,6 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  setToolbarPermissions(): void {
-    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
-    this.showAllocateResource = permissions.includes('write');
-    this.viewBidResponse = permissions.includes('write');
-    this.showInspectionForm = permissions.includes('write');
-  }
 
   getData(payload: any): void {
     this.orgService.getTrip(this.buildPayload()).subscribe({
@@ -1203,7 +1230,6 @@ export class TripComponent implements OnInit, OnDestroy {
       ...extra,
       filters: {
         status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received'] } },
-        loadStatus: 'LOADED'
       },
       include: {
         hubLoadings: true,

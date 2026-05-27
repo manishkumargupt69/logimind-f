@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, Input, Output, EventEmitter} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -35,6 +35,8 @@ export class EmptyTripFormComponent implements OnInit {
   routeKm: number | null = null;
   isViewOnly = false;
   private rowData: any = null;
+  @Input() selectedTrip: any = null;
+  @Output() formSubmitted = new EventEmitter<any>();
 
   constructor(
     private fb: FormBuilder,
@@ -46,7 +48,7 @@ export class EmptyTripFormComponent implements OnInit {
   ) {
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras?.state;
-    this.rowData = state?.['row'] || null;
+    this.rowData = state?.['row'] || this.selectedTrip || null;
     this.isViewOnly = state?.['viewOnly'] || false;
   }
 
@@ -272,7 +274,7 @@ export class EmptyTripFormComponent implements OnInit {
         next: (res: any) => {
           this.isSubmitting = false;
           this.utilityService.showSuccess(res?.message || 'Empty trip updated successfully');
-          this.router.navigate(['/master/org/empty-trip']);
+          this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
@@ -284,7 +286,7 @@ export class EmptyTripFormComponent implements OnInit {
         next: (res: any) => {
           this.isSubmitting = false;
           this.utilityService.showSuccess(res?.message || 'Empty trip created successfully');
-          this.router.navigate(['/master/org/empty-trip']);
+          this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
@@ -292,9 +294,5 @@ export class EmptyTripFormComponent implements OnInit {
         }
       });
     }
-  }
-
-  onCancel(): void {
-    this.router.navigate(['/master/org/empty-trip']);
   }
 }
