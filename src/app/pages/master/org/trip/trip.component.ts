@@ -100,6 +100,14 @@ export class TripComponent implements OnInit, OnDestroy {
   showCancelTripDialog = false;
   cancelTripReason = '';
   isCancellingTrip = false;
+  showStartTripDialog = false;
+  showEndTripDialog = false;
+  startTripDate: Date | null = null;
+  endTripDate: Date | null = null;
+  startTripReason = '';
+  endTripReason = '';
+  isStartingTrip = false;
+  isEndingTrip = false;
 
   // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
   showHandlerDetailPopup = false;
@@ -236,12 +244,120 @@ export class TripComponent implements OnInit, OnDestroy {
     this.getData(this.lastPayload);
   }
 
-  startTrip(event: any): void {
+  private toOptionalDate(value: any): Date | null {
+    if (!value) return null;
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
 
+  startTrip(event: any): void {
+    const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedRow = selected;
+    this.startTripDate = this.toOptionalDate(selected?.startDate);
+    this.startTripReason = '';
+    this.showStartTripDialog = true;
   }
 
   endTrip(event: any): void {
-    
+    const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    this.selectedRow = selected;
+    this.endTripDate = this.toOptionalDate(selected?.endDate);
+    this.endTripReason = '';
+    this.showEndTripDialog = true;
+  }
+
+  closeStartTripDialog(): void {
+    this.showStartTripDialog = false;
+    this.startTripDate = null;
+    this.startTripReason = '';
+    this.isStartingTrip = false;
+  }
+
+  closeEndTripDialog(): void {
+    this.showEndTripDialog = false;
+    this.endTripDate = null;
+    this.endTripReason = '';
+    this.isEndingTrip = false;
+  }
+
+  confirmStartTrip(): void {
+    if (!this.startTripDate) {
+      this.utilityService.showWarn('Please select start date');
+      return;
+    }
+
+    const tripId = this.selectedRow?.id;
+    if (!tripId) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    const payload: { startDate: string; reason?: string } = {
+      startDate: this.startTripDate.toISOString()
+    };
+    const reason = this.startTripReason?.trim();
+    if (reason) payload.reason = reason;
+
+    this.isStartingTrip = true;
+    this.orgService.startTrip(tripId, payload).subscribe({
+      next: (res: any) => {
+        this.isStartingTrip = false;
+        this.showStartTripDialog = false;
+        this.startTripDate = null;
+        this.startTripReason = '';
+        this.utilityService.showSuccess(res?.message || 'Trip started successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isStartingTrip = false;
+        this.utilityService.showError(err?.error?.message || 'Start trip failed');
+      }
+    });
+  }
+
+  confirmEndTrip(): void {
+    if (!this.endTripDate) {
+      this.utilityService.showWarn('Please select end date');
+      return;
+    }
+
+    const tripId = this.selectedRow?.id;
+    if (!tripId) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+
+    const payload: { endDate: string; reason?: string } = {
+      endDate: this.endTripDate.toISOString()
+    };
+    const reason = this.endTripReason?.trim();
+    if (reason) payload.reason = reason;
+
+    this.isEndingTrip = true;
+    this.orgService.endTrip(tripId, payload).subscribe({
+      next: (res: any) => {
+        this.isEndingTrip = false;
+        this.showEndTripDialog = false;
+        this.endTripDate = null;
+        this.endTripReason = '';
+        this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isEndingTrip = false;
+        this.utilityService.showError(err?.error?.message || 'End trip failed');
+      }
+    });
   }
 
 

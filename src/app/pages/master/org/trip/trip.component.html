@@ -118,6 +118,106 @@
   </ng-template>
 </p-dialog>
 
+<p-dialog
+  [(visible)]="showStartTripDialog"
+  [modal]="true"
+  header="Start Trip"
+  [style]="{ width: '440px' }"
+  (onHide)="closeStartTripDialog()">
+  <div class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">Start Date <span class="text-red-500">*</span></label>
+      <p-calendar
+        [(ngModel)]="startTripDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        placeholder="Select Start Date"
+        styleClass="w-full">
+      </p-calendar>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Reason</label>
+      <textarea
+        pInputText
+        [(ngModel)]="startTripReason"
+        rows="3"
+        placeholder="Enter reason (optional)"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeStartTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isStartingTrip"
+      (click)="confirmStartTrip()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showEndTripDialog"
+  [modal]="true"
+  header="End Trip"
+  [style]="{ width: '440px' }"
+  (onHide)="closeEndTripDialog()">
+  <div class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">End Date <span class="text-red-500">*</span></label>
+      <p-calendar
+        [(ngModel)]="endTripDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        placeholder="Select End Date"
+        styleClass="w-full">
+      </p-calendar>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Reason</label>
+      <textarea
+        pInputText
+        [(ngModel)]="endTripReason"
+        rows="3"
+        placeholder="Enter reason (optional)"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeEndTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isEndingTrip"
+      (click)="confirmEndTrip()">
+    </button>
+  </ng-template>
+</p-dialog>
+
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <!--  Resource Allocation Dialog                                                -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
