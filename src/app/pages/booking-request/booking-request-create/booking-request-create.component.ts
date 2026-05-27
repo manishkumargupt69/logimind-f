@@ -3161,7 +3161,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['instructionType'];
+    const requiredFields = ['instructionType', 'instructionName'];
     if (this.isDuplicateEntry(this.instructionsArray, requiredFields, this.tempInstructionForm.value, this.editingInstructionIndex)) {
       this.showErrorMessage('Duplicate instruction entry not allowed.');
       return;
