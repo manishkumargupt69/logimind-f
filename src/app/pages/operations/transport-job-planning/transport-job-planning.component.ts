@@ -29,7 +29,8 @@ import {
   CONSIGNOR_CONSIGNEE_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
-  VEHICLE_ENDPOINTS
+  VEHICLE_ENDPOINTS,
+  TRIP_ENDPOINTS
 } from '../../../apiEndPoint';
 import { Router } from '@angular/router';
 
@@ -130,9 +131,9 @@ export class TransportJobPlanningComponent implements OnInit {
   driverOptions: any[] = [];
   vehicleOwnershipType = '';
   jobNameOptions:any[] = [];
-  toLocationOptions: any[] = [];
+  viaOptions: any[] = [];
   destinationOptions: any[] = [];
-  routeOptions: any[] = [];
+  routeSegments: { from: string; to: string }[] = [];
   ghuOptions: any[] = [];
   brOptions: any[] = [];
   cnOptions: any[] = [];
@@ -150,8 +151,27 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedMode: string = '';
   selectedFrom: string = '';
   selectedTo: string = '';
-  selectedRoute: string = '';
+  selectedRouteSummary = '';
   hubLoadingForm!: FormGroup;
+  isEditMode = false;
+  editTripId = '';
+  returnUrl = '/master/org/trip';
+  isSaving = false;
+  private prefillSelectionMeta: {
+    sourceLabel: string;
+    destinationLabel: string;
+    viaLabels: string[];
+    ownershipLabel: string;
+    vehicleLabel: string;
+    driverLabel: string;
+  } = {
+    sourceLabel: '',
+    destinationLabel: '',
+    viaLabels: [],
+    ownershipLabel: '',
+    vehicleLabel: '',
+    driverLabel: ''
+  };
 
   get maxWeight(): number {
     return this.plannedMaxLoad;
@@ -174,6 +194,14 @@ export class TransportJobPlanningComponent implements OnInit {
   }
   get plannedTotalDistance(): number {
     return this.sumJobs(this.plannedJobs, 'routeKm');
+  }
+  get routeSummaryText(): string {
+    const from = this.hubLoadingForm?.get('from')?.value;
+    const destination = this.hubLoadingForm?.get('destination')?.value;
+    const vias: string[] = this.hubLoadingForm?.get('to')?.value || [];
+    if (!from || !destination) return '-';
+    if (!vias.length) return `${from} to ${destination}`;
+    return `${from} to ${destination} via ${vias.join(', ')}`;
   }
   get plannedMaxLoad(): number {
     return this.getPlannedLoadTimeline().reduce((maxLoad, row) => Math.max(maxLoad, row.cumulativeWeight), 0);
@@ -248,6 +276,16 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item.id,
           data: item
         }));
+
+        const currentOwnership = this.hubLoadingForm?.get('ownershipType')?.value;
+        if (currentOwnership) {
+          const matched = this.ownershipOptions.find((option: any) => option.value === currentOwnership || option.label === currentOwnership);
+          if (matched) {
+            this.hubLoadingForm.patchValue({ ownershipType: matched.value }, { emitEvent: false });
+            this.vehicleOwnershipType = matched.label || this.vehicleOwnershipType;
+          }
+        }
+        this.ensurePrefillSelectionsInOptions();
       },
       () => { this.ownershipOptions = []; }
     );
@@ -287,6 +325,7 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item.vehicleId,
           data: item
         }));
+        this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
     );
@@ -317,6 +356,7 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item?.id,
           data: item
         }));
+        this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
     );
@@ -455,14 +495,10 @@ export class TransportJobPlanningComponent implements OnInit {
     this.hubLoadingForm = this.fb.group({
       mode: ['', [Validators.required]],
       from: [null, [Validators.required]],
-      routeName: [null, [Validators.required]],
-      routeId: [null, [Validators.required]],
-      routeKm: [null, [Validators.required]],
       legBehavior: [null, [Validators.required]],
       to: [''],
       destination: [null, [Validators.required]],
       vehicleType: [''],
-      startDate: [null, [Validators.required]],
       ownershipType: [null],
       vehicleId: [null],
       driverId: [null],
@@ -478,7 +514,198 @@ export class TransportJobPlanningComponent implements OnInit {
     this.plannedJobs = [];
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
+    this.initializeNavigationContext();
     this.initializeOptions();
+  }
+
+  private initializeNavigationContext(): void {
+    const nav = this.route.getCurrentNavigation();
+    const navState: any = nav?.extras?.state || window.history.state || {};
+    const navInfo: any = navState?.['info'] || nav?.extras?.info || {};
+    const initialValue = navInfo?.initialValue || {};
+
+    this.returnUrl = navInfo?.returnUrl || this.returnUrl;
+    this.editTripId = navInfo?.tripId || initialValue?.id || navState?.tripId || '';
+    this.isEditMode = !!this.editTripId;
+
+    if (this.isEditMode) {
+      this.prefillFromTripDetails(this.editTripId);
+    }
+  }
+
+  private prefillFromTripDetails(tripId: string): void {
+    const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`;
+    this.commonFunctionService.postApi(endpoint, {}).subscribe({
+      next: (res: any) => {
+        const tripData = res?.data?.data || res?.data || {};
+        if (!tripData || Object.keys(tripData).length === 0) {
+          this.utilityService.showWarn('Unable to prefill trip details');
+          return;
+        }
+        this.patchTripPlanningForm(tripData);
+      },
+      error: () => {
+        this.utilityService.showError('Failed to load trip details for edit');
+      }
+    });
+  }
+
+  private patchTripPlanningForm(tripData: any): void {
+    const ownershipRaw = tripData?.ownershipType;
+    const ownershipFallbackRaw = tripData?.ownershipTypeId;
+    const sourceValue = this.normalizeToLabelString(tripData?.source || tripData?.from);
+    const destinationValue = this.normalizeToLabelString(tripData?.destination);
+    const legBehaviorValue = Array.isArray(tripData?.legBehavior)
+      ? tripData.legBehavior
+      : (tripData?.legBehavior ? [tripData.legBehavior] : []);
+    const viaValue = this.normalizeToLabelArray(tripData?.via);
+    const ownershipLabel = this.normalizeToLabelString(
+      ownershipRaw?.codeValue || ownershipRaw?.label || ownershipRaw
+    );
+    const ownershipValue =
+      (ownershipRaw && typeof ownershipRaw === 'object'
+        ? (ownershipRaw?.id || ownershipRaw?.value || ownershipRaw?.codeValue)
+        : ownershipRaw) ||
+      ownershipFallbackRaw ||
+      null;
+    const vehicleValue = tripData?.vehicleId || tripData?.vehicle?.id || null;
+    const driverValue = tripData?.driverId || tripData?.driver?.id || null;
+    const vehicleLabel = this.normalizeToLabelString(tripData?.vehicle?.vehicleNumber || tripData?.vehicleNumber);
+    const driverLabel = this.normalizeToLabelString(tripData?.driver?.nameCode || tripData?.driverName);
+
+    this.prefillSelectionMeta = {
+      sourceLabel: sourceValue,
+      destinationLabel: destinationValue,
+      viaLabels: viaValue,
+      ownershipLabel,
+      vehicleLabel,
+      driverLabel
+    };
+
+    this.vehicleOwnershipType = ownershipLabel || this.vehicleOwnershipType;
+
+    this.hubLoadingForm.patchValue({
+      mode: tripData?.transportMode || tripData?.mode || null,
+      from: sourceValue || null,
+      destination: destinationValue || null,
+      to: viaValue,
+      legBehavior: legBehaviorValue,
+      vehicleType: tripData?.vehicleTypeId || tripData?.vehicleType?.id || null,
+      ownershipType: ownershipValue,
+      vehicleId: vehicleValue,
+      driverId: driverValue,
+      settlementId: tripData?.tripSheetId || null
+    }, { emitEvent: false });
+
+    this.ensurePrefillSelectionsInOptions();
+
+    const viaStops: string[] = this.hubLoadingForm.get('to')?.value || [];
+    this.selectedMode = this.hubLoadingForm.get('mode')?.value || '';
+    this.selectedFrom = this.hubLoadingForm.get('from')?.value || '';
+    this.selectedTo = this.hubLoadingForm.get('destination')?.value || '';
+    this.enforceViaSelectionConstraints();
+    this.updateViaOptionState();
+    this.updateRouteSegments();
+
+    const existingJobs = tripData?.bookingJobs || tripData?.jobs || tripData?.tripJobs || [];
+    if (Array.isArray(existingJobs) && existingJobs.length > 0) {
+      this.plannedJobs = existingJobs.map((job: any) => ({
+        ...job,
+        id: job?.id || job?.bookingJobId || job?.jobId,
+        selected: false,
+        jobName: job?.jobName || job?.bookingJob?.jobName || job?.bookingRequest?.jobName || '-',
+        mode: job?.mode || tripData?.transportMode || '-',
+        to: job?.to || job?.destination || this.selectedTo || '-',
+        legBehavior: job?.legBehavior || tripData?.legBehavior || []
+      }));
+      this.selectedPlannedJobs = [];
+      this.focusedTable = 'planned';
+    }
+
+    if (!viaStops.length && this.selectedFrom && this.selectedTo) {
+      this.routeSegments = [{ from: this.selectedFrom, to: this.selectedTo }];
+    }
+
+    if (this.vehicleOwnershipType) {
+      this.loadVehicle();
+    }
+  }
+
+  private normalizeToLabelString(value: any): string {
+    if (typeof value === 'string') {
+      return value.trim();
+    }
+    if (!value || typeof value !== 'object') {
+      return '';
+    }
+    return String(
+      value?.label ||
+      value?.value ||
+      value?.branchName ||
+      value?.nameCode ||
+      value?.name ||
+      value?.codeValue ||
+      ''
+    ).trim();
+  }
+
+  private normalizeToLabelArray(value: any): string[] {
+    if (Array.isArray(value)) {
+      return Array.from(new Set(value.map((entry) => this.normalizeToLabelString(entry)).filter(Boolean)));
+    }
+    if (typeof value === 'string') {
+      return Array.from(new Set(value.split(',').map((entry) => entry.trim()).filter(Boolean)));
+    }
+    if (!value) {
+      return [];
+    }
+    const oneValue = this.normalizeToLabelString(value);
+    return oneValue ? [oneValue] : [];
+  }
+
+  private ensureOption(options: any[], value: any, label: string): any[] {
+    if (!value) {
+      return options;
+    }
+    const exists = (options || []).some((option: any) => option?.value === value || option?.label === label || option?.label === value);
+    if (exists) {
+      return options;
+    }
+    return [...(options || []), { label: label || String(value), value }];
+  }
+
+  private ensurePrefillSelectionsInOptions(): void {
+    const sourceValue = this.hubLoadingForm?.get('from')?.value;
+    const destinationValue = this.hubLoadingForm?.get('destination')?.value;
+    const viaValues: string[] = this.hubLoadingForm?.get('to')?.value || [];
+    const ownershipValue = this.hubLoadingForm?.get('ownershipType')?.value;
+    const vehicleValue = this.hubLoadingForm?.get('vehicleId')?.value;
+    const driverValue = this.hubLoadingForm?.get('driverId')?.value;
+
+    this.locationOptions = this.ensureOption(this.locationOptions, sourceValue, this.prefillSelectionMeta.sourceLabel || String(sourceValue || ''));
+    this.destinationOptions = this.ensureOption(this.destinationOptions, destinationValue, this.prefillSelectionMeta.destinationLabel || String(destinationValue || ''));
+
+    (viaValues || []).forEach((via) => {
+      this.viaOptions = this.ensureOption(this.viaOptions, via, via);
+    });
+
+    this.ownershipOptions = this.ensureOption(
+      this.ownershipOptions,
+      ownershipValue,
+      this.prefillSelectionMeta.ownershipLabel || String(ownershipValue || '')
+    );
+
+    this.vehicleOptions = this.ensureOption(
+      this.vehicleOptions,
+      vehicleValue,
+      this.prefillSelectionMeta.vehicleLabel || String(vehicleValue || '')
+    );
+
+    this.driverOptions = this.ensureOption(
+      this.driverOptions,
+      driverValue,
+      this.prefillSelectionMeta.driverLabel || String(driverValue || '')
+    );
   }
 
 
@@ -506,9 +733,10 @@ export class TransportJobPlanningComponent implements OnInit {
     this.hubLoadingForm.reset();
     this.searchText = '';
     this.selectedMode = '';
-    this.selectedRoute = '';
+    this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
+    this.routeSegments = [];
     this.selectedVehicleType = {};
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
@@ -521,9 +749,10 @@ export class TransportJobPlanningComponent implements OnInit {
     this.filterForm.reset();
     this.searchText = '';
     this.selectedMode = '';
-    this.selectedRoute = '';
+    this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
+    this.routeSegments = [];
     this.selectedVehicleType = {};
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
@@ -574,11 +803,15 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getSearchPayload(): any {
+    const viaValues: string[] = this.hubLoadingForm.get('to')?.value || [];
+    const destination = this.hubLoadingForm.get('destination')?.value;
+    const toFilters = Array.from(new Set([...(viaValues || []), ...(destination ? [destination] : [])]));
+
     return {
       ...this.filterForm.value,
       mode: this.hubLoadingForm.get('mode')?.value,
       from: this.hubLoadingForm.get('from')?.value,
-      to: this.hubLoadingForm.get('to')?.value,
+      to: toFilters.length ? toFilters : undefined,
       legBehavior: this.hubLoadingForm.get('legBehavior')?.value
     };
   }
@@ -758,121 +991,61 @@ export class TransportJobPlanningComponent implements OnInit {
     this.loadBranchOptions(event?.filter ?? '', 'destination');
   }
 
-  onRouteFilter(event: any): void {
-   this.loadToLocation(event?.filter ?? '','route');
+  onViaFilter(event: any): void {
+    this.loadBranchOptions(event?.filter ?? '', 'via');
   }
 
   onModeChange(event: any): void {
     this.selectedMode = event.value;
-    this.loadToLocation('', 'route');
   }
 
   onSourceChange(event: any): void {
     const selectedBranch = this.locationOptions.find(branch => branch.value === event.value);
     this.selectedFrom = selectedBranch?.label || event.value || '';
-    this.loadToLocation('','route');
+    this.enforceViaSelectionConstraints();
+    this.updateViaOptionState();
+    this.updateRouteSegments();
   }
 
   onDestinationChange(event: any): void {
     const selectedBranch = this.destinationOptions.find(branch => branch.value === event.value);
     this.selectedTo = selectedBranch?.label || event.value || '';
-    this.loadToLocation('','route');
+    this.enforceViaSelectionConstraints();
+    this.updateViaOptionState();
+    this.updateRouteSegments();
   }
 
-  onRouteChange(event: any): void {
-    const selectedRoute = this.routeOptions.find(route => route.value === event.value);
-    this.hubLoadingForm.get('to')?.reset();
-    this.toLocationOptions = [];
+  onViaChange(event: any): void {
+    const selectedVia = event?.value || [];
+    this.hubLoadingForm.patchValue({ to: selectedVia }, { emitEvent: false });
+    this.enforceViaSelectionConstraints(true);
+    this.updateRouteSegments();
+  }
 
-    if (selectedRoute) {
-      this.toLocationOptions = selectedRoute.via || [];
-      const allViaValues = this.toLocationOptions.map((v: { via: string }) => v.via);
-      this.hubLoadingForm.patchValue({
-        routeName: selectedRoute.label,
-        routeKm: selectedRoute.data.routeKm,
-        routeId: selectedRoute.value,
-        to: allViaValues
-      });
+  private enforceViaSelectionConstraints(showWarn: boolean = false): void {
+    const from = this.hubLoadingForm.get('from')?.value;
+    const destination = this.hubLoadingForm.get('destination')?.value;
+    const selectedVia: string[] = this.hubLoadingForm.get('to')?.value || [];
+
+    const sanitizedVia = selectedVia.filter((via) => via && via !== from && via !== destination);
+    if (sanitizedVia.length !== selectedVia.length) {
+      this.hubLoadingForm.patchValue({ to: sanitizedVia }, { emitEvent: false });
+      if (showWarn) {
+        this.utilityService.showWarn('Source and Destination cannot be selected in Via', 'Close');
+      }
     }
   }
 
-  getViaTos(via: { to: string }[]): { via: string }[] {
-    return [...via].slice(0, -1).map((item) => ({ via: item.to }));
+  private updateViaOptionState(): void {
+    const from = this.hubLoadingForm.get('from')?.value;
+    const destination = this.hubLoadingForm.get('destination')?.value;
+    this.viaOptions = (this.viaOptions || []).map((option) => ({
+      ...option,
+      disabled: !!option?.value && (option.value === from || option.value === destination)
+    }));
   }
 
-  private loadToLocation(searchTerm: string = '', type: string=''): void {
-      const payload: any = {
-        page: 1,
-        limit: 25,
-        "filters": {
-          "transportMode": {
-            "codeValue": this.selectedMode||''
-          }
-        },
-        include:{
-          via:true
-        },
-        sortBy: 'name',
-        sortOrder: 'asc',
-      };
-      if(searchTerm && searchTerm?.length<2){
-        return;
-      }
-      if (searchTerm) {
-        payload.filters = {...payload.filters, name: { contains: searchTerm } };
-      }
-      if(this.selectedFrom){
-        payload.filters = {...payload.filters, fromGeoName: { equals: this.selectedFrom } };
-      }
-      if(this.selectedTo){
-        payload.filters = {...payload.filters, toGeoName: { equals: this.selectedTo } };
-      }
-      if (payload.filter) {
-        delete payload.filter;
-      }
-      this.networkService.getNetworkLeg(payload)
-        .subscribe((response: any) => {
-          const options = (response?.data?.data || []).map((item: any) => ({
-            label: item.name,
-            value: item.id,
-            from: item.fromGeoName,
-            to: item.toGeoName,
-            via:this.getViaTos(item.via),
-            data: item
-          }));
-          if(type === 'location'){
-            this.locationOptions = options;
-          }else if(type === 'destination'){
-            this.destinationOptions = options;
-          }else if(type === 'toLocation'){
-            this.toLocationOptions = [];
-          }else if(type === 'route'){
-            this.routeOptions = options;
-          }else{
-            this.toLocationOptions = [];
-            this.destinationOptions = options;
-            this.locationOptions = options;
-            this.routeOptions = options;
-          }
-        }, (error: any) => {
-          if(type === 'location'){
-            this.locationOptions = [];
-          }else if(type === 'destination'){
-            this.destinationOptions = [];
-          }else if(type === 'toLocation'){
-            this.toLocationOptions = [];
-          }else if(type === 'route'){
-            this.routeOptions = [];
-          }else{
-            this.toLocationOptions = [];
-            this.destinationOptions = [];
-            this.locationOptions = [];
-            this.routeOptions = [];
-          }
-        });
-  }
-
-  private loadBranchOptions(searchTerm: string = '', type: 'location' | 'destination' | '' = ''): void {
+  private loadBranchOptions(searchTerm: string = '', type: 'location' | 'destination' | 'via' | '' = ''): void {
     const payload: any = {
       page: 1,
       limit: 25,
@@ -894,20 +1067,61 @@ export class TransportJobPlanningComponent implements OnInit {
         this.locationOptions = options;
       } else if (type === 'destination') {
         this.destinationOptions = options;
+      } else if (type === 'via') {
+        this.viaOptions = options;
       } else {
         this.locationOptions = options;
         this.destinationOptions = options;
+        this.viaOptions = options;
       }
+      this.ensurePrefillSelectionsInOptions();
+      this.updateViaOptionState();
     }, () => {
       if (type === 'location') {
         this.locationOptions = [];
       } else if (type === 'destination') {
         this.destinationOptions = [];
+      } else if (type === 'via') {
+        this.viaOptions = [];
       } else {
         this.locationOptions = [];
         this.destinationOptions = [];
+        this.viaOptions = [];
       }
     });
+  }
+
+  private updateRouteSegments(): void {
+    const from = this.hubLoadingForm.get('from')?.value;
+    const destination = this.hubLoadingForm.get('destination')?.value;
+    const viaStops: string[] = this.hubLoadingForm.get('to')?.value || [];
+
+    if (!from || !destination) {
+      this.routeSegments = [];
+      this.selectedRouteSummary = '';
+      return;
+    }
+
+    const path = [from, ...viaStops, destination];
+    const segments: { from: string; to: string }[] = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      segments.push({ from: path[i], to: path[i + 1] });
+    }
+    this.routeSegments = segments;
+    this.selectedRouteSummary = this.routeSummaryText;
+  }
+
+  onRouteSegmentsReorder(event: { dragIndex?: number; dropIndex?: number }): void {
+    const dragIndex = event?.dragIndex;
+    const dropIndex = event?.dropIndex;
+    if (dragIndex === undefined || dropIndex === undefined || dragIndex === dropIndex) {
+      return;
+    }
+
+    this.routeSegments = [...this.routeSegments];
+    const reorderedVia = this.routeSegments.slice(0, -1).map((segment) => segment.to);
+    this.hubLoadingForm.patchValue({ to: reorderedVia }, { emitEvent: false });
+    this.updateRouteSegments();
   }
 
   onJobNameFilter(event: any): void {
@@ -987,11 +1201,12 @@ export class TransportJobPlanningComponent implements OnInit {
 
   getTransportationJobs(f: any) {
     const {jobName, mode, from, to, legBehavior, br, cn, consignee, customer} = this.cleanObject(f);
+    const hasToFilters = Array.isArray(to) && to.length > 0;
     let filters: any = {
         jobName: jobName ? { equals: jobName } : undefined,
         mode: mode ? { equals: mode } : undefined,
         from: from ? { equals: from } : undefined,
-        to: to ? { in: to } : undefined,
+        to: hasToFilters ? { in: to } : undefined,
         legBehavior: legBehavior ? { in: legBehavior } : undefined
       };
       
@@ -1106,11 +1321,18 @@ export class TransportJobPlanningComponent implements OnInit {
   }  
 
   onFormSubmit() {
-    let {mode, vehicleType, vehicleId, driverId, from, routeName, routeId, routeKm, to, legBehavior, destination, startDate, settlementId}=this.hubLoadingForm.value;
+    if (this.isSaving) {
+      return;
+    }
+    let {mode, vehicleType, vehicleId, driverId, from, to, legBehavior, destination, settlementId}=this.hubLoadingForm.value;
     if(mode && mode==='Road' && !vehicleType){
       this.utilityService.showWarn('Please select vehicle type for Road transport mode','Close');
       return;
     }
+    const routeSegment = [...(this.routeSegments || [])].map((segment) => ({
+      from: segment.from,
+      to: segment.to
+    }));
     let Payload={
       transportMode:mode,
       vehicleTypeId:vehicleType,
@@ -1119,27 +1341,45 @@ export class TransportJobPlanningComponent implements OnInit {
       ownershipType: this.vehicleOwnershipType || undefined,
       tripSheetId: this.vehicleOwnershipType === 'Own' ? settlementId : undefined,
       loadStatus: "LOADED",
-      startDate:startDate,
-      routeId:routeId,
-      routeName:routeName,
-      routeKm:routeKm,
       source:from,
       destination:destination,
+      routeName: this.routeSummaryText,
+      routeSegment,
       via:to,
       legBehavior,
       jobIds:this.plannedJobs.map(j=>j.id)
     }
     Payload = this.cleanObject(Payload);
+    if (this.isEditMode && this.editTripId) {
+      this.updateTripPlanning(this.editTripId, Payload);
+      return;
+    }
     this.allocate(Payload);
+  }
+
+  private updateTripPlanning(tripId: string, payload: any = {}): void {
+      const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.UPDATE}/${tripId}`;
+      this.isSaving = true;
+      this.commonFunctionService.putApi(endpoint, payload)
+        .subscribe((response: any) => {
+          this.isSaving = false;
+          this.utilityService.showSuccess(response?.message || 'Trip updated successfully','Close');
+          this.route.navigate([this.returnUrl]);
+        }, () => {
+          this.isSaving = false;
+        });
   }
 
   private allocate(payload: any={}): void {
       const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
+      this.isSaving = true;
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
+          this.isSaving = false;
           this.utilityService.showSuccess(response?.message || 'Trip allocated successfully','Close');
           this.route.navigate(['/master/org/trip']);
         }, (error: any) => {
+          this.isSaving = false;
           // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         });
   }
