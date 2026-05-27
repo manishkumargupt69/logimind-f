@@ -5,7 +5,7 @@
   (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)" (view)="viewData($event)"
   [rowSelection]="'single'" 
   
-  [button1Show]="showAllocateResource" [button1Label]="'Resource'"
+  [button1Show]="showAllocateResource" [button1Label]="''"
   [button1Icon]="'pi pi-sitemap'" [button1Tooltip]="'Allocate Resource'"
   (button1Function)="openAllocateResourceDialog($event)" 
   
@@ -18,17 +18,20 @@
   [button4Show]="showInspectionForm" [button4Label]="''" [button4Icon]="'pi pi-list-check'"
   [button4Tooltip]="'Inspection Form'" (button4Function)="openInspectionForm($event)"
 
-  [button5Show]="showEmptyTripCreate" [button5Enable]="true" [button5Label]="'Empty'" [button5Icon]="'pi pi-plus'"
+  [button5Show]="showEmptyTripCreate" [button5Enable]="true" [button5Label]="''" [button5Icon]="'pi pi-truck'"
   [button5Tooltip]="'Create empty trip'" (button5Function)="createEmptyTrip($event)"
 
-  [button7Show]="showStartTrip" [button7Label]="'Start'" [button7Icon]="'pi pi-play'"
+  [button7Show]="showStartTrip" [button7Label]="''" [button7Icon]="'pi pi-play'"
   [button7Tooltip]="'Start selected trip'" (button7Function)="startTrip($event)"
 
-  [button8Show]="showEndTrip" [button8Label]="'End'" [button8Icon]="'pi pi-stop'"
+  [button8Show]="showEndTrip" [button8Label]="''" [button8Icon]="'pi pi-stop'"
   [button8Tooltip]="'End selected trip'" (button8Function)="endTrip($event)"
 
-  [button6Show]="showCancelTrip" [button6Label]="'Cancel'" [button6Icon]="'pi pi-times'"
+  [button6Show]="showCancelTrip" [button6Label]="''" [button6Icon]="'pi pi-times'"
   [button6Tooltip]="'Cancel selected trip'" (button6Function)="cancelTrip($event)"
+
+  [button9Show]="showCancelTripFilter" [button9Enable]="true" [button9Label]="'View Cancelled'" [button9Icon]="'pi pi-eye'"
+  [button9Tooltip]="'View cancelled trips'" (button9Function)="viewCancelledTrips($event)"
 
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"

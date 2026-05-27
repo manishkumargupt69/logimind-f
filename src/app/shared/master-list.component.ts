@@ -157,6 +157,20 @@ export class HtmlTooltipComponent {
       [button8Enable]="button8Enable||!!selectedRow"
       (button8Function)="button8Function.emit(selectedRow)"
 
+      [button9Show]="(tableKey === 'TRIP') && button9Show"
+      [button9Label]="button9Label"
+      [button9Icon]="button9Icon"
+      [button9Tooltip]="button9Tooltip"
+      [button9Enable]="button9Enable||!!selectedRow"
+      (button9Function)="button9Function.emit(selectedRow)"
+
+      [button10Show]="(tableKey === 'TEST') && button10Show"
+      [button10Label]="button10Label"
+      [button10Icon]="button10Icon"
+      [button10Tooltip]="button10Tooltip"
+      [button10Enable]="button10Enable||!!selectedRow"
+      (button10Function)="button10Function.emit(selectedRow)"
+
       (edit)="edit.emit(selectedRow)"
       (view)="view.emit(selectedRow)"
       (customize)="openColumnSettings()"
@@ -565,6 +579,23 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() button8Icon: string = '';
   @Input() button8Tooltip: string = '';
   @Output() button8Function = new EventEmitter<void>();
+
+   // --- button9 --- 
+  @Input() button9Enable: boolean = false;
+  @Input() button9Show: boolean = false;
+  @Input() button9Label: string = '';
+  @Input() button9Icon: string = '';
+  @Input() button9Tooltip: string = '';
+  @Output() button9Function = new EventEmitter<void>();
+
+
+   // --- button10 --- 
+  @Input() button10Enable: boolean = false;
+  @Input() button10Show: boolean = false;
+  @Input() button10Label: string = '';
+  @Input() button10Icon: string = '';
+  @Input() button10Tooltip: string = '';
+  @Output() button10Function = new EventEmitter<void>();
 
   @Input() showAddCodeType = false;
   @Input() showEdit = true;

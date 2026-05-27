@@ -90,6 +90,7 @@ export class TripComponent implements OnInit, OnDestroy {
   showCancelTrip = false;
   showStartTrip = false;
   showEndTrip = false;
+  showCancelTripFilter = false;
   inspectionFormConfig: DynamicFormConfig | null = null;
   inspectionSelectedRow: any = null;
   showAllocateResource = false;
@@ -216,6 +217,11 @@ export class TripComponent implements OnInit, OnDestroy {
     this.getData(this.lastPayload);
   }
 
+  viewCancelledTrips(event: any): void {
+    const payload = {filters:{isCancelled: true}};
+    this.getData(payload);
+  }
+
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -229,6 +235,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.showCancelTrip = permissions.includes('write');
     this.showStartTrip = permissions.includes('write');
     this.showEndTrip = permissions.includes('write');
+    this.showCancelTripFilter = permissions.includes('write');
   }
 
 
@@ -1388,7 +1395,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
   getData(payload: any): void {
-    this.orgService.getTrip(this.buildPayload()).subscribe({
+    const payloadObj = this.buildPayload();
+    payloadObj.filters={...payloadObj.filters,...payload.filters};
+    this.orgService.getTrip(payloadObj).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
@@ -1400,7 +1409,7 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  buildPayload(extra = {}): any {
+  buildPayload(extra = {}, iscancelled: boolean = false): any {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
@@ -1410,11 +1419,13 @@ export class TripComponent implements OnInit, OnDestroy {
       ...extra,
       filters: {
         status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received'] } },
+        isCancelled: iscancelled,
       },
       include: {
         hubLoadings: true,
         hubReceivings: true,
         hubScanSessions: true,
+        bookingJobs: true,
         tripEvents: { select: { eventName: true, eventDate: true } },
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
@@ -1624,8 +1635,10 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
   async addData(): Promise<void> {
+    const navInfo = { master: 'trip', initialValue: {}, returnUrl: this.router.url };
     this.router.navigate(['/operations/transport-job-planning'], {
-      info: { master: 'trip', initialValue: {}, returnUrl: this.router.url },
+      info: navInfo,
+      state: { info: navInfo }
     });
   }
 
@@ -1640,8 +1653,16 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const navInfo = {
+      master: 'trip',
+      initialValue: selected,
+      tripId: selected?.id,
+      returnUrl: this.router.url
+    };
+
     this.router.navigate(['/operations/transport-job-planning'], {
-      info: { master: 'trip', initialValue: selected, returnUrl: this.router.url },
+      info: navInfo,
+      state: { info: navInfo, tripId: selected?.id }
     });
   }
 
