@@ -88,6 +88,8 @@ export class TripComponent implements OnInit, OnDestroy {
   inspectionFormSaving = false;
   showEmptyTripCreate = false;
   showCancelTrip = false;
+  showStartTrip = false;
+  showEndTrip = false;
   inspectionFormConfig: DynamicFormConfig | null = null;
   inspectionSelectedRow: any = null;
   showAllocateResource = false;
@@ -216,6 +218,8 @@ export class TripComponent implements OnInit, OnDestroy {
     this.showInspectionForm = permissions.includes('write');
     this.showEmptyTripCreate = permissions.includes('write');
     this.showCancelTrip = permissions.includes('write');
+    this.showStartTrip = permissions.includes('write');
+    this.showEndTrip = permissions.includes('write');
   }
 
 
@@ -230,6 +234,14 @@ export class TripComponent implements OnInit, OnDestroy {
   onEmptyTripFormSubmit(event: any): void {
     this.closeEmptyTripDialog();
     this.getData(this.lastPayload);
+  }
+
+  startTrip(event: any): void {
+
+  }
+
+  endTrip(event: any): void {
+    
   }
 
 

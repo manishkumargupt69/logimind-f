@@ -65,6 +65,12 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
         <button *ngIf="button6Show" [label]="button6Label" [icon]="button6Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button6Tooltip" tooltipPosition="top" [disabled]="!button6Enable" (click)="button6Function.emit()">
         </button>
 
+        <button *ngIf="button7Show" [label]="button7Label" [icon]="button7Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button7Tooltip" tooltipPosition="top" [disabled]="!button7Enable" (click)="button7Function.emit()">
+        </button>
+
+        <button *ngIf="button8Show" [label]="button8Label" [icon]="button8Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button8Tooltip" tooltipPosition="top" [disabled]="!button8Enable" (click)="button8Function.emit()">
+        </button>
+
         <button *ngIf="showResponse" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Response" tooltipPosition="top" [disabled]="!enableResponse" (click)="response.emit()">
           <i class="pi pi-reply" style="margin-right: 8px;"></i> Response
         </button>
@@ -209,6 +215,22 @@ export class ActionToolbarComponent {
   @Input() button6Tooltip: string = '';
   @Input() button6Enable = false;
   @Output() button6Function = new EventEmitter<void>();
+
+  // --- button7 ---
+  @Input() button7Show = false;
+  @Input() button7Label: string = '';
+  @Input() button7Icon: string = 'pi pi-plus';
+  @Input() button7Tooltip: string = '';
+  @Input() button7Enable = false;
+  @Output() button7Function = new EventEmitter<void>();
+
+  // --- button8 ---  
+  @Input() button8Show = false;
+  @Input() button8Label: string = '';
+  @Input() button8Icon: string = 'pi pi-plus';
+  @Input() button8Tooltip: string = '';
+  @Input() button8Enable = false;
+  @Output() button8Function = new EventEmitter<void>();
 
   @Input() showResponse = false;
   @Input() enableResponse = false;

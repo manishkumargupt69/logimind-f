@@ -57,7 +57,7 @@ export class EmptyTripFormComponent implements OnInit {
       source: [null, Validators.required],
       destination: [null, Validators.required],
       routeId: [null, Validators.required],
-      startDate: [null, Validators.required],
+      startDate: [null],
       endDate: [null],
       vehicleId: [null, Validators.required]
     });
@@ -248,7 +248,6 @@ export class EmptyTripFormComponent implements OnInit {
       ownershipType: 'Own',
       loadStatus: 'EMPTY',
       tripSheetId: selectedVehicle?.data?.id,
-      startDate,
       routeId,
       routeName: selectedRoute?.data?.name,
       routeKm: selectedRoute?.data?.routeKm,
@@ -256,6 +255,7 @@ export class EmptyTripFormComponent implements OnInit {
       destination
     };
 
+    if (startDate) payload.startDate = startDate;
     if (endDate) payload.endDate = endDate;
     return payload;
   }
