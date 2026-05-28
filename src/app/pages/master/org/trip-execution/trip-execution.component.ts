@@ -431,9 +431,10 @@ export class TripExecutionComponent implements OnInit {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      // filters:{
-      //   status:{codeValue:'Released'}
-      // },
+      filters:{
+        status:{codeValue:'Released'},
+        isCancelled: false,
+      },
       "include": {
         "tripEvents": true,
         "status": {
