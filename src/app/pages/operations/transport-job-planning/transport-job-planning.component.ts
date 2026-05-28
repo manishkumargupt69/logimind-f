@@ -162,6 +162,7 @@ export class TransportJobPlanningComponent implements OnInit {
     destinationLabel: string;
     viaLabels: string[];
     ownershipLabel: string;
+    vehicleTypeLabel: string;
     vehicleLabel: string;
     driverLabel: string;
   } = {
@@ -169,6 +170,7 @@ export class TransportJobPlanningComponent implements OnInit {
     destinationLabel: '',
     viaLabels: [],
     ownershipLabel: '',
+    vehicleTypeLabel: '',
     vehicleLabel: '',
     driverLabel: ''
   };
@@ -271,19 +273,15 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
       (response: any) => {
-        this.ownershipOptions = (response?.data?.data || []).map((item: any) => ({
+        this.ownershipOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
           label: item.codeValue,
           value: item.id,
           data: item
-        }));
+        })));
 
-        const currentOwnership = this.hubLoadingForm?.get('ownershipType')?.value;
-        if (currentOwnership) {
-          const matched = this.ownershipOptions.find((option: any) => option.value === currentOwnership || option.label === currentOwnership);
-          if (matched) {
-            this.hubLoadingForm.patchValue({ ownershipType: matched.value }, { emitEvent: false });
-            this.vehicleOwnershipType = matched.label || this.vehicleOwnershipType;
-          }
+        const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
+        if (matchedOwnership) {
+          this.vehicleOwnershipType = matchedOwnership.label || this.vehicleOwnershipType;
         }
         this.ensurePrefillSelectionsInOptions();
       },
@@ -320,11 +318,12 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
       (response: any) => {
-        this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
+        this.vehicleOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
           label: item?.vehicle?.vehicleNumber,
           value: item.vehicleId,
           data: item
-        }));
+        })));
+        this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
         this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
@@ -351,11 +350,12 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
       (response: any) => {
-        this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
+        this.vehicleOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
           label: item?.vehicleNumber,
           value: item?.id,
           data: item
-        }));
+        })));
+        this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
         this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
@@ -568,16 +568,23 @@ export class TransportJobPlanningComponent implements OnInit {
         : ownershipRaw) ||
       ownershipFallbackRaw ||
       null;
-    const vehicleValue = tripData?.vehicleId || tripData?.vehicle?.id || null;
-    const driverValue = tripData?.driverId || tripData?.driver?.id || null;
+    const vehicleTypeLabel = this.normalizeToLabelString(tripData?.vehicleType?.vehicleType || tripData?.vehicleType);
+    const vehicleTypeValue =
+      tripData?.vehicleTypeId ||
+      tripData?.vehicleType?.id ||
+      vehicleTypeLabel ||
+      null;
     const vehicleLabel = this.normalizeToLabelString(tripData?.vehicle?.vehicleNumber || tripData?.vehicleNumber);
+    const vehicleValue = tripData?.vehicleId || tripData?.vehicle?.id || vehicleLabel || null;
     const driverLabel = this.normalizeToLabelString(tripData?.driver?.nameCode || tripData?.driverName);
+    const driverValue = tripData?.driverId || tripData?.driver?.id || driverLabel || null;
 
     this.prefillSelectionMeta = {
       sourceLabel: sourceValue,
       destinationLabel: destinationValue,
       viaLabels: viaValue,
       ownershipLabel,
+      vehicleTypeLabel,
       vehicleLabel,
       driverLabel
     };
@@ -590,7 +597,7 @@ export class TransportJobPlanningComponent implements OnInit {
       destination: destinationValue || null,
       to: viaValue,
       legBehavior: legBehaviorValue,
-      vehicleType: tripData?.vehicleTypeId || tripData?.vehicleType?.id || null,
+      vehicleType: vehicleTypeValue,
       ownershipType: ownershipValue,
       vehicleId: vehicleValue,
       driverId: driverValue,
@@ -635,6 +642,9 @@ export class TransportJobPlanningComponent implements OnInit {
     if (typeof value === 'string') {
       return value.trim();
     }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value).trim();
+    }
     if (!value || typeof value !== 'object') {
       return '';
     }
@@ -665,19 +675,110 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private ensureOption(options: any[], value: any, label: string): any[] {
     if (!value) {
-      return options;
+      return this.dedupeOptions(options || []);
     }
-    const exists = (options || []).some((option: any) => option?.value === value || option?.label === label || option?.label === value);
+    const normalizedValue = this.normalizeOptionToken(value);
+    const normalizedLabel = this.normalizeOptionToken(label);
+    const optionList = this.dedupeOptions(options || []);
+    const exists = optionList.some((option: any) => {
+      const optionValue = this.normalizeOptionToken(option?.value);
+      const optionLabel = this.normalizeOptionToken(option?.label);
+      return !!(
+        (normalizedValue && (optionValue === normalizedValue || optionLabel === normalizedValue)) ||
+        (normalizedLabel && (optionValue === normalizedLabel || optionLabel === normalizedLabel))
+      );
+    });
     if (exists) {
-      return options;
+      return optionList;
     }
-    return [...(options || []), { label: label || String(value), value }];
+    return this.dedupeOptions([
+      ...optionList,
+      { label: label || String(value), value, __prefillFallback: true }
+    ]);
+  }
+
+  private normalizeOptionToken(value: any): string {
+    if (value === null || value === undefined) {
+      return '';
+    }
+    return String(value).trim().toLowerCase();
+  }
+
+  private hasOptionIdentity(option: any): boolean {
+    return !!this.normalizeOptionToken(option?.value) || !!this.normalizeOptionToken(option?.label);
+  }
+
+  private isSameOption(a: any, b: any): boolean {
+    const aValue = this.normalizeOptionToken(a?.value);
+    const aLabel = this.normalizeOptionToken(a?.label);
+    const bValue = this.normalizeOptionToken(b?.value);
+    const bLabel = this.normalizeOptionToken(b?.label);
+    if (!aValue && !aLabel) {
+      return false;
+    }
+    return !!(
+      (aValue && (aValue === bValue || aValue === bLabel)) ||
+      (aLabel && (aLabel === bValue || aLabel === bLabel))
+    );
+  }
+
+  private optionQuality(option: any): number {
+    const valueToken = this.normalizeOptionToken(option?.value);
+    const labelToken = this.normalizeOptionToken(option?.label);
+    const hasDistinctValue = !!valueToken && !!labelToken && valueToken !== labelToken;
+    const isFallback = !!option?.__prefillFallback;
+    return (hasDistinctValue ? 2 : 0) + (isFallback ? 0 : 1);
+  }
+
+  private dedupeOptions(options: any[]): any[] {
+    const deduped: any[] = [];
+    for (const rawOption of options || []) {
+      const option = {
+        ...rawOption,
+        label: this.normalizeToLabelString(rawOption?.label || rawOption?.value),
+        value: rawOption?.value ?? rawOption?.label
+      };
+      if (!this.hasOptionIdentity(option)) {
+        continue;
+      }
+      const existingIndex = deduped.findIndex((existing) => this.isSameOption(existing, option));
+      if (existingIndex === -1) {
+        deduped.push(option);
+        continue;
+      }
+      if (this.optionQuality(option) > this.optionQuality(deduped[existingIndex])) {
+        deduped[existingIndex] = option;
+      }
+    }
+    return deduped.map(({ __prefillFallback, ...option }) => option);
+  }
+
+  private reconcileControlValueWithOptions(controlName: string, options: any[]): any | null {
+    const control = this.hubLoadingForm?.get(controlName);
+    const currentValue = control?.value;
+    if (!control || currentValue === null || currentValue === undefined || currentValue === '') {
+      return null;
+    }
+    const currentToken = this.normalizeOptionToken(currentValue);
+    const matchedOption = (options || []).find((option: any) => {
+      const optionValue = this.normalizeOptionToken(option?.value);
+      const optionLabel = this.normalizeOptionToken(option?.label);
+      return currentToken === optionValue || currentToken === optionLabel;
+    });
+    if (!matchedOption) {
+      return null;
+    }
+    if (matchedOption.value !== currentValue) {
+      control.patchValue(matchedOption.value, { emitEvent: false });
+    }
+    return matchedOption;
   }
 
   private ensurePrefillSelectionsInOptions(): void {
     const sourceValue = this.hubLoadingForm?.get('from')?.value;
     const destinationValue = this.hubLoadingForm?.get('destination')?.value;
     const viaValues: string[] = this.hubLoadingForm?.get('to')?.value || [];
+    const vehicleTypeValue = this.hubLoadingForm?.get('vehicleType')?.value;
     const ownershipValue = this.hubLoadingForm?.get('ownershipType')?.value;
     const vehicleValue = this.hubLoadingForm?.get('vehicleId')?.value;
     const driverValue = this.hubLoadingForm?.get('driverId')?.value;
@@ -688,6 +789,12 @@ export class TransportJobPlanningComponent implements OnInit {
     (viaValues || []).forEach((via) => {
       this.viaOptions = this.ensureOption(this.viaOptions, via, via);
     });
+
+    this.vehicleTypeOptions = this.ensureOption(
+      this.vehicleTypeOptions,
+      vehicleTypeValue,
+      this.prefillSelectionMeta.vehicleTypeLabel || String(vehicleTypeValue || '')
+    );
 
     this.ownershipOptions = this.ensureOption(
       this.ownershipOptions,
@@ -706,6 +813,17 @@ export class TransportJobPlanningComponent implements OnInit {
       driverValue,
       this.prefillSelectionMeta.driverLabel || String(driverValue || '')
     );
+
+    const matchedVehicleType = this.reconcileControlValueWithOptions('vehicleType', this.vehicleTypeOptions);
+    if (matchedVehicleType) {
+      this.selectedVehicleType = matchedVehicleType;
+    }
+    const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
+    if (matchedOwnership) {
+      this.vehicleOwnershipType = matchedOwnership.label || this.vehicleOwnershipType;
+    }
+    this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
+    this.reconcileControlValueWithOptions('driverId', this.driverOptions);
   }
 
 
@@ -1058,11 +1176,11 @@ export class TransportJobPlanningComponent implements OnInit {
     }
 
     this.networkService.getLocation(payload).subscribe((response: any) => {
-      const options = (response?.data?.data || []).map((branch: any) => ({
+      const options = this.dedupeOptions((response?.data?.data || []).map((branch: any) => ({
         label: branch.branchName || branch.nameCode || `${branch.branchName || ''} ${branch.branchCode || ''}`.trim(),
         value: branch.branchName || branch.nameCode || '',
         data: branch
-      }));
+      })));
       if (type === 'location') {
         this.locationOptions = options;
       } else if (type === 'destination') {
@@ -1182,11 +1300,14 @@ export class TransportJobPlanningComponent implements OnInit {
       }
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
-          this.vehicleTypeOptions = (response?.data?.data || []).map((item: any) => ({
+          this.vehicleTypeOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
             label: item.vehicleType,
             value: item.id,
             data: item
-          }));
+          })));
+          this.reconcileControlValueWithOptions('vehicleType', this.vehicleTypeOptions);
+          const selectedTypeId = this.hubLoadingForm.get('vehicleType')?.value;
+          this.selectedVehicleType = this.vehicleTypeOptions.find((v) => v.value === selectedTypeId) || this.selectedVehicleType;
         }, (error: any) => {
           console.error('Error loading vehicle types:', error);
           this.vehicleTypeOptions = [];
@@ -1364,7 +1485,7 @@ export class TransportJobPlanningComponent implements OnInit {
         .subscribe((response: any) => {
           this.isSaving = false;
           this.utilityService.showSuccess(response?.message || 'Trip updated successfully','Close');
-          this.route.navigate([this.returnUrl]);
+          this.route.navigate(['/master/org/trip']);
         }, () => {
           this.isSaving = false;
         });
@@ -1373,7 +1494,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private allocate(payload: any={}): void {
       const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
       this.isSaving = true;
-      this.commonFunctionService.searchDropdown(endpoint, payload)
+      this.commonFunctionService.postApi(endpoint, payload)
         .subscribe((response: any) => {
           this.isSaving = false;
           this.utilityService.showSuccess(response?.message || 'Trip allocated successfully','Close');
