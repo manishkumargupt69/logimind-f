@@ -305,7 +305,7 @@
   <div class="flex gap-2 justify-center flex-grow"></div>
   <div class="flex gap-2 justify-end flex-grow">
     <button pButton type="button" [disabled]="hubLoadingForm.invalid || !plannedJobs.length"
-      (click)="onFormSubmit()" label="Save planning" icon="pi pi-save" class="p-button-primary"></button>
+      (click)="onFormSubmit()" [label]="isEditMode ? 'Update planning' : 'Save planning'" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
 
