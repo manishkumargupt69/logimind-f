@@ -83,6 +83,7 @@ export class TripExecutionComponent implements OnInit {
   showStartTrip = false;
   showEndTrip = false;
   showCancelTrip = false;
+  showCancelTripFilter = false;
   isStartingTrip = false;
   isEndingTrip = false;
   isCancellingTrip = false;
@@ -147,6 +148,12 @@ export class TripExecutionComponent implements OnInit {
       this.showStartTrip = permissions.includes('write');
       this.showEndTrip = permissions.includes('write');
       this.showCancelTrip = permissions.includes('write');
+      this.showCancelTripFilter = permissions.includes('write');
+  }
+
+  viewCancelledTrips(event: any): void {
+    const payload = { filters: { isCancelled: true } };
+    this.getData(payload);
   }
 
   onTablePayload(payload: any): void {
@@ -155,7 +162,10 @@ export class TripExecutionComponent implements OnInit {
   }
 
   getData(payload: any): void {
-    this.orgService.getTrip(this.buildPayload()).subscribe({
+    const payloadObj = this.buildPayload();
+    payloadObj.filters = { ...payloadObj.filters, ...(payload?.filters || {}) };
+
+    this.orgService.getTrip(payloadObj).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
