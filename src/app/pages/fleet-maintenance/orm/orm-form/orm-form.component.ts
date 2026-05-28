@@ -56,25 +56,30 @@ export class OrmFormComponent implements OnInit {
   }
 
   private resolveNavigationState(): void {
+    const routeId = this.route.snapshot.paramMap.get('id');
+    const queryId = this.route.snapshot.queryParams['id'];
+
     if (this.navInfo) {
       // Navigated via OrmComponent table buttons
       this.initialValue = this.navInfo.initialValue || {};
-      this.returnUrl = this.navInfo.returnUrl || '/fleet-maintenance/orm';
+      this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/orm';
       this.viewOnly = !!this.navInfo.viewOnly;
       this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
       this.submitLabel = this.isAddMode ? 'Save' : 'Update';
 
-      // If we have an initialValue, load details to ensure full nested data (parts list) is loaded
-      if (this.initialValue?.id) {
-        this.loadDetail(this.initialValue.id);
+      const id = this.initialValue?.id || routeId || queryId;
+      if (id) {
+        this.loadDetail(id);
       } else {
         this.showPage = true;
       }
     } else {
-      // Direct access via URL
+      // Direct access via URL or query parameters
+      this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/orm';
       const urlSegments = this.router.url.split('/');
-      this.viewOnly = urlSegments.includes('view');
-      this.ormId = this.route.snapshot.paramMap.get('id');
+      const queryMode = this.route.snapshot.queryParams['mode'];
+      this.viewOnly = urlSegments.includes('view') || queryMode === 'view' || this.route.snapshot.queryParams['viewOnly'] === 'true';
+      this.ormId = routeId || queryId;
       this.isAddMode = !this.ormId;
       this.submitLabel = this.isAddMode ? 'Save' : 'Update';
 
@@ -88,7 +93,25 @@ export class OrmFormComponent implements OnInit {
 
   private loadDetail(id: string): void {
     this.showPage = false;
-    this.fleetService.getOrmDetail(id).subscribe({
+    const payload = {
+      include: {
+        parts: {
+          include: {
+            item: {
+              include: {
+                itemSubGroup: true
+              }
+            }
+          }
+        },
+        ormNature: true,
+        vehicle: true,
+        ormType: true,
+        status: true,
+        jobGroup: true
+      }
+    };
+    this.fleetService.getOrmDetail(id, payload).subscribe({
       next: (res) => {
         const rawDetail = res?.data?.data || res?.data || res || {};
         // Robust mapping of nested/flat keys to align form controls
@@ -98,6 +121,12 @@ export class OrmFormComponent implements OnInit {
         }
         if (detail.ormNature && !detail.ormNatureId) {
           detail.ormNatureId = typeof detail.ormNature === 'object' ? detail.ormNature.id : detail.ormNature;
+        }
+        if (detail.jobGroup && !detail.jobGroupId) {
+          detail.jobGroupId = typeof detail.jobGroup === 'object' ? detail.jobGroup.id : detail.jobGroup;
+        }
+        if (detail.status && !detail.statusId) {
+          detail.statusId = typeof detail.status === 'object' ? detail.status.id : detail.status;
         }
         if (detail.vehicle && !detail.vehicleNumber) {
           detail.vehicleNumber = detail.vehicle.vehicleNumber;
@@ -111,6 +140,26 @@ export class OrmFormComponent implements OnInit {
         if (detail.driver && !detail.driverId) {
           detail.driverId = detail.driver.id || detail.driverId;
         }
+        if (detail.tripSheet && !detail.tripsheetNo) {
+          detail.tripsheetNo = detail.tripSheet.tripSheetNumber;
+        }
+        if (detail.parts && Array.isArray(detail.parts)) {
+          detail.parts = detail.parts.map((part: any) => {
+            const mapped = { ...part };
+            if (part.item) {
+              if (!mapped.itemId) mapped.itemId = part.item.id;
+              if (!mapped.itemName) mapped.itemName = part.item.name || part.item.nameCode || part.item.itemName;
+              if (part.item.itemSubGroup) {
+                if (!mapped.itemSubGroupId) mapped.itemSubGroupId = part.item.itemSubGroup.id;
+                mapped.itemSubGroup = part.item.itemSubGroup;
+                if (part.item.itemSubGroup.itemGroupId && !mapped.itemGroupId) {
+                  mapped.itemGroupId = part.item.itemSubGroup.itemGroupId;
+                }
+              }
+            }
+            return mapped;
+          });
+        }
 
         this.initialValue = detail;
         this.showPage = true;
@@ -122,6 +171,23 @@ export class OrmFormComponent implements OnInit {
     });
   }
 
+  private formatDateToStandard(dateInput: any): string {
+    if (!dateInput) return '';
+    const date = new Date(dateInput);
+    if (isNaN(date.getTime())) return String(dateInput);
+
+    const pad = (num: number) => String(num).padStart(2, '0');
+
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDate());
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    const seconds = pad(date.getSeconds());
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
+
   formSubmit(value: any): void {
     const id = this.initialValue?.id || this.ormId;
 
@@ -130,6 +196,14 @@ export class OrmFormComponent implements OnInit {
       ...this.initialValue,
       ...value
     };
+
+    // Format dates to "YYYY-MM-DD HH:mm:ss" format for backend compatibility
+    if (payload.ormDate) {
+      payload.ormDate = this.formatDateToStandard(payload.ormDate);
+    }
+    if (payload.ormCreationDateTime) {
+      payload.ormCreationDateTime = this.formatDateToStandard(payload.ormCreationDateTime);
+    }
 
     // Clean parts array to remove the options key from each item before sending to API
     if (payload.parts && Array.isArray(payload.parts)) {
@@ -256,23 +330,6 @@ export class OrmFormComponent implements OnInit {
 
   private setupFieldsConfig(): void {
     this.fields = [
-      // {
-      //   group: 'group.basicInformation',
-      //   fields: [
-      //     {
-      //       name: 'ormDate',
-      //       label: 'label.ormDate',
-      //       colClass: 'col-span-12 md:col-span-4',
-      //       config: {
-      //         type: 'date',
-      //         editable: true,
-      //         validations: { required: true },
-      //         errorMessages: { required: 'ORM Date is required' }
-      //       },
-      //       placeholder: 'Select Date'
-      //     }
-      //   ]
-      // },
       {
         group: 'group.vehicleDetails',
         fields: [
