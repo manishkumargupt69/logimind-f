@@ -3,19 +3,39 @@
 <app-master-list [tableKey]="'TRIP'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
   [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
   (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)" (view)="viewData($event)"
-  [rowSelection]="'single'" [button1Show]="showAllocateResource" [button1Label]="'Allocate Resource'"
+  [rowSelection]="'single'" 
+  
+  [button1Show]="showAllocateResource && !isSelectedRowCancelled" [button1Label]="''"
   [button1Icon]="'pi pi-sitemap'" [button1Tooltip]="'Allocate Resource'"
-  (button1Function)="openAllocateResourceDialog($event)" [button2Show]="viewBidResponse" [button2Label]="'Response'"
-  [button2Icon]="'pi pi-eye'" [button2Tooltip]="'Response'" (button2Function)="openViewBidResponseDialog($event)"
-  [button3Show]="true" [button3Enable]="enableReleaseButton" [button3Label]="'Release'" [button3Icon]="'pi pi-send'"
-  [button3Tooltip]="'Release selected record'" (button3Function)="release($event)"
+  (button1Function)="openAllocateResourceDialog($event)" 
+  
+  [button2Show]="viewBidResponse && !isSelectedRowCancelled" [button2Label]="''"
+  [button2Icon]="'pi pi-send'" [button2Tooltip]="'Response'" (button2Function)="openViewBidResponseDialog($event)"
+  
+  [button3Show]="!isSelectedRowCancelled" [button3Enable]="enableReleaseButton && !isSelectedRowCancelled" [button3Label]="''" [button3Icon]="'pi pi-check-circle'"
+  [button3Tooltip]="'Release'" (button3Function)="release($event)"
 
-  [button4Show]="showInspectionForm" [button4Label]="'Inspection'" [button4Icon]="'pi pi-list-check'"
-  [button4Tooltip]="'Inspect selected record'" (button4Function)="openInspectionForm($event)"
+  [button4Show]="showInspectionForm && !isSelectedRowCancelled" [button4Label]="''" [button4Icon]="'pi pi-list-check'"
+  [button4Tooltip]="'Inspection Form'" (button4Function)="openInspectionForm($event)"
+
+  [button5Show]="showEmptyTripCreate" [button5Enable]="true" [button5Label]="''" [button5Icon]="'pi pi-truck'"
+  [button5Tooltip]="'Create empty trip'" (button5Function)="createEmptyTrip($event)"
+
+  [button7Show]="showStartTrip && !isSelectedRowCancelled" [button7Label]="''" [button7Icon]="'pi pi-play'"
+  [button7Tooltip]="'Start selected trip'" (button7Function)="startTrip($event)"
+
+  [button8Show]="showEndTrip && !isSelectedRowCancelled" [button8Label]="''" [button8Icon]="'pi pi-stop'"
+  [button8Tooltip]="'End selected trip'" (button8Function)="endTrip($event)"
+
+  [button6Show]="showCancelTrip && !isSelectedRowCancelled" [button6Label]="''" [button6Icon]="'pi pi-times'"
+  [button6Tooltip]="'Cancel selected trip'" (button6Function)="cancelTrip($event)"
+
+  [button9Show]="showCancelTripFilter" [button9Enable]="true" [button9Label]="'View Cancelled'" [button9Icon]="'pi pi-eye'"
+  [button9Tooltip]="'View cancelled trips'" (button9Function)="viewCancelledTrips($event)"
 
   (selectionChange)="onSelectionChange($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
   [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
+  [showAdd]="showAdd" [showEdit]="showEdit && !isSelectedRowCancelled" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
   [componentName]="componentName">
 </app-master-list>
 
@@ -40,6 +60,166 @@
     (closeRequested)="closeInspectionDialog()"
     (formSubmitted)="onInspectionFormSubmit($event)">
   </app-form-config-render>
+</p-dialog>
+
+
+<p-dialog
+  [(visible)]="openEmptyTripDialog"
+  [modal]="true"
+  header="Empty Trip"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [maximizable]="true"
+  [showHeader]="true"
+  [style]="{ width: 'min(1100px, 96vw)' }"
+  (onHide)="closeEmptyTripDialog()">
+
+  <app-empty-trip-form
+    *ngIf="openEmptyTripDialog"
+    [selectedTrip]="selectedTrip"
+    [viewOnly]="emptyTripViewOnly"
+    (formSubmitted)="onEmptyTripFormSubmit($event)">
+  </app-empty-trip-form>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showCancelTripDialog"
+  [modal]="true"
+  header="Cancel Trip"
+  [style]="{ width: '420px' }"
+  (onHide)="closeCancelTripDialog()">
+  <div class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">Reason <span class="text-red-500">*</span></label>
+      <textarea
+        pInputText
+        [(ngModel)]="cancelTripReason"
+        rows="3"
+        placeholder="Enter reason for cancellation"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeCancelTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isCancellingTrip"
+      (click)="confirmCancelTrip()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showStartTripDialog"
+  [modal]="true"
+  header="Start Trip"
+  [style]="{ width: '440px' }"
+  (onHide)="closeStartTripDialog()">
+  <div class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">Start Date <span class="text-red-500">*</span></label>
+      <p-calendar
+        [(ngModel)]="startTripDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        placeholder="Select Start Date"
+        styleClass="w-full">
+      </p-calendar>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Remark</label>
+      <textarea
+        pInputText
+        [(ngModel)]="startTripRemark"
+        rows="3"
+        placeholder="Enter remark (optional)"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeStartTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isStartingTrip"
+      (click)="confirmStartTrip()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showEndTripDialog"
+  [modal]="true"
+  header="End Trip"
+  [style]="{ width: '440px' }"
+  (onHide)="closeEndTripDialog()">
+  <div class="flex flex-col gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">End Date <span class="text-red-500">*</span></label>
+      <p-calendar
+        [(ngModel)]="endTripDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        placeholder="Select End Date"
+        styleClass="w-full">
+      </p-calendar>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Remark</label>
+      <textarea
+        pInputText
+        [(ngModel)]="endTripRemark"
+        rows="3"
+        placeholder="Enter remark (optional)"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="No"
+      icon="pi pi-times"
+      class="p-button-secondary"
+      (click)="closeEndTripDialog()">
+    </button>
+    <button
+      pButton
+      type="button"
+      label="Yes"
+      icon="pi pi-check"
+      class="p-button-primary"
+      [loading]="isEndingTrip"
+      (click)="confirmEndTrip()">
+    </button>
+  </ng-template>
 </p-dialog>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->

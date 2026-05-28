@@ -740,11 +740,14 @@ export const APPROVAL_ENDPOINTS = {
 export const TRIP_ENDPOINTS = {
     GET_ALL: 'trip/search-trip',
     ADD: 'trip/add-trip',
-    UPDATE: 'trip/update-trip',
+    UPDATE: 'trip/edit-trip',
     DELETE: 'trip/delete-trip',
     ADD_EVENT: `trip/add-tripEvent`,
     GET_DETAIL: `trip/details-trip`,
-    CANCEL: `trip/cancel-trip`,
+    CANCEL_TRIP: `trip/cancel-trip`,
+    START_TRIP: `trip/start-date`,
+    END_TRIP: `trip/end-date`,
+    FETCH_TRIP_JOBS: `trip/fetch-jobs`
 }
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,

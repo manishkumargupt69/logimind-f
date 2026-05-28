@@ -45,21 +45,12 @@
         </div>
 
         <div class="form-field">
-          <label for="routeId">Route<span class="required">*</span></label>
-          <p-select id="routeId" [options]="routeOptions" formControlName="routeId" placeholder="Select Route"
-            class="w-full" appendTo="body" [showClear]="true" [readonly]="!selectedMode" [disabled]="!selectedMode"
-            (onFilter)="onRouteFilter($event)" (onChange)="onRouteChange($event)" [filter]="true"
-            optionLabel="label" optionValue="value"></p-select>
-          <div class="error-message" *ngIf="hubLoadingForm.get('routeId')?.value===null && hubLoadingForm.get('routeId')?.touched">
-            Route is required
-          </div>
-        </div>
-
-        <div class="form-field">
           <label for="to">Via</label>
-          <p-multiselect id="to" [options]="toLocationOptions" formControlName="to" appendTo="body"
-            placeholder="Select Via" class="w-full" optionLabel="via" [readonly]="true" [disabled]="true"
-            optionValue="via" [showClear]="false" [filter]="true"></p-multiselect>
+          <p-multiselect id="to" [options]="viaOptions" formControlName="to" appendTo="body"
+            placeholder="Select Via" class="w-full" optionLabel="label" optionValue="value"
+            [showClear]="true" [filter]="true" [optionDisabled]="'disabled'"
+            (onFilter)="onViaFilter($event)" (onChange)="onViaChange($event)">
+          </p-multiselect>
         </div>
 
          <div class="form-field">
@@ -95,17 +86,34 @@
             class="w-full"></p-select>
         </div>
 
-        <div class="form-field">
-          <label for="startDate">Start Date<span class="required">*</span></label>
-          <p-datePicker formControlName="startDate" [showTime]="true" [showSeconds]="false" dateFormat="dd/mm/yy"
-            hourFormat="24" placeholder="Select Date & Time" appendTo="body" styleClass="w-full min-w-[180px]"
-            [ngClass]="{ 'ng-invalid ng-dirty': hubLoadingForm.get('startDate')?.invalid && hubLoadingForm.get('startDate')?.touched }">
-          </p-datePicker>
-          <div class="error-message" *ngIf="hubLoadingForm.get('startDate')?.invalid && hubLoadingForm.get('startDate')?.touched">
-            Start Date is required
-          </div>
-        </div>
+      </div>
 
+      <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value">
+        <div class="route-segment-card__header">
+          <h4>Route :- &nbsp;</h4>
+          <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
+        </div>
+        <div class="overflow-x-auto w-full">
+          <p-table [value]="routeSegments" dataKey="from" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            (onRowReorder)="onRouteSegmentsReorder($event)">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="w-12 text-center"></th>
+                <th>From</th>
+                <th>To</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row let-index="rowIndex">
+              <tr [pReorderableRow]="index" class="text-sm text-gray-700">
+                <td class="text-center">
+                  <span class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
+                </td>
+                <td>{{ row.from }}</td>
+                <td>{{ row.to }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
       </div>
     </div>
 
@@ -117,23 +125,22 @@
             type="text"
             [(ngModel)]="searchText"
             [ngModelOptions]="{standalone: true}"
-            (keydown.enter)="getTransportationJobs(getSearchPayload())"
+            (keydown.enter)="triggerTransportationSearch()"
             placeholder="Search GC, BR, CN, Job" />
         </span>
         <button pButton type="button" label="" pTooltip="Search" icon="pi pi-search" class="p-button-primary p-button-sm"
-          (click)="getTransportationJobs(getSearchPayload())"></button>
+          [disabled]="!canSearchTransportationJobs" (click)="triggerTransportationSearch()"></button>
         <button pButton type="button" label="" pTooltip="Advance filters" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="openAdvancedFilters()"></button>
         <button pButton type="button" label="" pTooltip="Clear Filters" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="clearFormFilters()"></button>
-        <button pButton type="button" label="" pTooltip="Reset Form" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
+        <button *ngIf="!isEditMode" pButton type="button" label="" pTooltip="Reset Form" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
           (click)="clearPlanning()"></button>
       </div>
 
       <div class="planning-inline-stats">
           <span>Vehicle Capacity: <strong>{{ selectedVehicleType?.data?.capacity || 0 }} {{selectedVehicleType?.data?.uom}}</strong></span>
-          <span>Route: <strong>{{ selectedRoute || '-' }}</strong></span>
-          <span>Route Km: <strong>{{ hubLoadingForm.value?.routeKm || 0 }} Km</strong></span>
+          <span>Total Distance: <strong>{{ plannedTotalDistance || 0 }} Km</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
@@ -185,7 +192,7 @@
                 <th class="min-w-[80px]">Weight</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
-                <th class="min-w-[120px]">Next Loc</th>
+                <th class="min-w-[120px]">Source</th>
                 <th class="min-w-[120px]">Destination</th>
                 <th class="min-w-[150px]">Consignee</th>
                 <th class="min-w-[80px]">Ageing</th>
@@ -201,7 +208,7 @@
                 <td>{{ row.totalWeight }}</td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
-                <td>{{ row.to }}</td>
+                <td>{{ row.from }}</td>
                 <td>{{ row.to }}</td>
                 <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">{{ row.bookingRequest?.consignee?.nameCode }}</td>
                 <td><span [ngClass]="row.ageingDays > 5 ? 'text-red-600 font-bold' : 'text-gray-700'">{{ row.ageingDays }}</span></td>
@@ -252,7 +259,7 @@
                 <th class="min-w-[120px]">Cumulative Wt</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
-                <th class="min-w-[120px]">Next Loc</th>
+                <th class="min-w-[120px]">Source</th>
                 <th class="min-w-[120px]">Destination</th>
                 <th class="min-w-[150px]">Consignee</th>
                 <th class="min-w-[80px]">Ageing</th>
@@ -276,7 +283,7 @@
                 </td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
-                <td>{{ row.to }}</td>
+                <td>{{ row.from }}</td>
                 <td>{{ row.to }}</td>
                 <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">{{ row.bookingRequest?.consignee?.nameCode }}</td>
                 <td>{{ row.ageingDays }}</td>
@@ -298,7 +305,7 @@
   <div class="flex gap-2 justify-center flex-grow"></div>
   <div class="flex gap-2 justify-end flex-grow">
     <button pButton type="button" [disabled]="hubLoadingForm.invalid || !plannedJobs.length"
-      (click)="onFormSubmit()" label="Save planning" icon="pi pi-save" class="p-button-primary"></button>
+      (click)="onFormSubmit()" [label]="isEditMode ? 'Update planning' : 'Save planning'" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
 
@@ -342,7 +349,7 @@
     <button pButton type="button" label="Clear" icon="pi pi-times" class="p-button-outlined p-button-secondary"
       (click)="clearFilters()"></button>
     <button pButton type="button" label="Apply" icon="pi pi-check" class="p-button-primary"
-      (click)="applyAdvancedFilters()"></button>
+      [disabled]="!canSearchTransportationJobs" (click)="applyAdvancedFilters()"></button>
   </ng-template>
 </p-dialog>
 

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { EmptyTripComponent } from './empty-trip.component';
+import { LazyDropdownComponent } from './lazy-dropdown.component';
 
-describe('EmptyTripComponent', () => {
-  let component: EmptyTripComponent;
-  let fixture: ComponentFixture<EmptyTripComponent>;
+describe('LazyDropdownComponent', () => {
+  let component: LazyDropdownComponent;
+  let fixture: ComponentFixture<LazyDropdownComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EmptyTripComponent]
+      imports: [LazyDropdownComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(EmptyTripComponent);
+    fixture = TestBed.createComponent(LazyDropdownComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
