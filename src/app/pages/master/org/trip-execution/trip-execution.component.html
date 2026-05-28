@@ -40,7 +40,13 @@
   [button8Label]="'End'"
   [button8Icon]="'pi pi-stop'"
   [button8Tooltip]="'End selected trip'"
-  (button8Function)="openEndTripDialog($event)">
+  (button8Function)="openEndTripDialog($event)"
+  [button9Show]="showCancelTripFilter"
+  [button9Enable]="true"
+  [button9Label]="'View Cancelled'"
+  [button9Icon]="'pi pi-eye'"
+  [button9Tooltip]="'View cancelled trips'"
+  (button9Function)="viewCancelledTrips($event)">
 </app-master-list>
 
 <p-dialog 

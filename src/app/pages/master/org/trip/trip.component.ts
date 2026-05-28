@@ -111,6 +111,10 @@ export class TripComponent implements OnInit, OnDestroy {
   isStartingTrip = false;
   isEndingTrip = false;
 
+  get isSelectedRowCancelled(): boolean {
+    return this.isTripCancelled(this.selectedRow);
+  }
+
   // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
   showHandlerDetailPopup = false;
   handlerDetailRowIndex = -1;
@@ -222,6 +226,27 @@ export class TripComponent implements OnInit, OnDestroy {
     this.getData(payload);
   }
 
+  private normalizeSelectedRow(row: any): any {
+    return Array.isArray(row) ? row[0] : row;
+  }
+
+  private isTripCancelled(row: any): boolean {
+    const selected = this.normalizeSelectedRow(row);
+    if (!selected) {
+      return false;
+    }
+    return selected?.isCancelled === true || selected?.isCancelled === 'true';
+  }
+
+  private canExecuteTripAction(row: any, actionLabel: string): boolean {
+    const selected = this.normalizeSelectedRow(row) || this.selectedRow;
+    if (this.isTripCancelled(selected)) {
+      this.utilityService.showWarn(`Cannot ${actionLabel} on a cancelled trip.`);
+      return false;
+    }
+    return true;
+  }
+
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -264,6 +289,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   startTrip(event: any): void {
     const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!this.canExecuteTripAction(selected, 'start trip')) {
+      return;
+    }
     if (!selected?.id) {
       this.utilityService.showWarn('Please select a row first');
       return;
@@ -277,6 +305,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   endTrip(event: any): void {
     const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!this.canExecuteTripAction(selected, 'end trip')) {
+      return;
+    }
     if (!selected?.id) {
       this.utilityService.showWarn('Please select a row first');
       return;
@@ -375,6 +406,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   cancelTrip(event: any): void {
     const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
+    if (!this.canExecuteTripAction(selected, 'cancel trip')) {
+      return;
+    }
     if (!selected?.id) {
       this.utilityService.showWarn('Please select a row first');
       return;
@@ -1306,6 +1340,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   openInspectionForm(row: any): void {
     const selected = (Array.isArray(row) ? row[0] : row) || this.selectedRow;
+    if (!this.canExecuteTripAction(selected, 'open inspection form')) {
+      return;
+    }
     if (!selected?.id) {
       this.utilityService.showWarn('Please select a row to inspect.');
       return;
@@ -1418,7 +1455,7 @@ export class TripComponent implements OnInit, OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       filters: {
-        status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received'] } },
+        status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received','Started', 'Ended', 'Released','Cancelled'] } },
         isCancelled: iscancelled,
       },
       include: {
@@ -1646,6 +1683,10 @@ export class TripComponent implements OnInit, OnDestroy {
     if (!row) { this.utilityService.showWarn('Please select a row to edit.'); return; }
     const selected = Array.isArray(row) ? row[0] : row;
 
+    if (!this.canExecuteTripAction(selected, 'edit')) {
+      return;
+    }
+
     if (selected?.loadStatus === 'EMPTY') {
       this.selectedTrip = selected;
       this.emptyTripViewOnly = false;
@@ -1860,6 +1901,9 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Resource Allocation Dialog ───────────────────────────────────────────────
 
   openAllocateResourceDialog(row: any): void {
+    if (!this.canExecuteTripAction(row, 'allocate resources')) {
+      return;
+    }
     this.resetAllocationState();
     this.selectedTrip = row;
     if (this.selectedTrip?.status?.codeValue === 'Quotation Received' || this.selectedTrip?.status?.codeValue === 'Quotation Confirmed') {
@@ -3061,8 +3105,8 @@ export class TripComponent implements OnInit, OnDestroy {
 
 
   onSelectionChange(event: any): void {
-    this.selectedRow = event;
-    if (this.selectedRow?.status?.codeValue) {
+    this.selectedRow = this.normalizeSelectedRow(event);
+    if (this.selectedRow?.status?.codeValue && !this.isSelectedRowCancelled) {
       this.enableReleaseButton = true;
     } else {
       this.enableReleaseButton = false;
@@ -3071,6 +3115,9 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   release(row: any) {
+    if (!this.canExecuteTripAction(row, 'release')) {
+      return;
+    }
     const id = row?.id;
 
     if (!id) {
@@ -3102,6 +3149,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   openViewBidResponseDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.canExecuteTripAction(selected, 'view response')) {
+      return;
+    }
     this.selectedTrip = selected;
     this.readOnly = false;
     // if (this.selectedTrip?.status?.codeValue === 'Quotation Confirmed' || this.selectedTrip?.status?.codeValue === 'Quotation Received') {
