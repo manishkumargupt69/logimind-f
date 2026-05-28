@@ -13,8 +13,8 @@ export class FleetMaintenanceService {
     return this.apiClient.post<any>(ORM_FLEET_MAINTENANCE.GET_ALL, payload);
   }
 
-  getOrmDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${ORM_FLEET_MAINTENANCE.GET_DETAIL}/${id}`, {});
+  getOrmDetail(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post<any>(`${ORM_FLEET_MAINTENANCE.GET_DETAIL}/${id}`, payload);
   }
 
   addOrm(data: any): Observable<any> {

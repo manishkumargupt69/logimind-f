@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
+import type { ColDef } from 'ag-grid-community';
 
 @Component({
   selector: 'app-orm',
@@ -22,10 +23,14 @@ export class OrmComponent implements OnInit {
   private utilityService = inject(UtilityService);
 
   readonly tableKey = 'ORM';
-  
+
   rowData: any[] = [];
   totalItems = 0;
-  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = {
+    page: 1, limit: 10, search: '', sortBy: '', sortOrder: ''
+  };
+
+  columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = []
 
   ngOnInit(): void {
     this.getData(this.lastPayload);
@@ -43,7 +48,14 @@ export class OrmComponent implements OnInit {
       sortBy: payload.sortBy || 'createdAt',
       sortOrder: payload.sortOrder || 'desc',
       search: payload.search ? { ormNumber: payload.search } : undefined,
-      filters: payload.filters || undefined
+      filters: payload.filters || undefined,
+      include: {
+        ormNature: true,
+        vehicle: true,
+        ormType: true,
+        status: true,
+        jobGroup: true,
+      }
     };
 
     this.fleetService.getOrmList(finalPayload).subscribe({
@@ -62,7 +74,10 @@ export class OrmComponent implements OnInit {
       info: {
         master: 'orm',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: {
+          showSubmitButton: true,
+        }
       }
     });
   }
@@ -75,7 +90,10 @@ export class OrmComponent implements OnInit {
       info: {
         master: 'orm',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: {
+          showSubmitButton: true,
+        }
       }
     });
   }

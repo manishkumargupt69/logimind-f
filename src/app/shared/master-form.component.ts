@@ -96,7 +96,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule", "orm"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -354,7 +354,31 @@ export class MasterFormComponent implements OnInit {
           }
         }
       }
+    },
+    'orm': {
+      endpoint: 'onRoadMaintenance/details-onRoadMaintenance',
+
+      payload: {
+        "parts": {
+          "include": {
+            "item": {
+              "include": {
+                "itemSubGroup": true
+              }
+            }
+          }
+        },
+        include: {
+          ormNature: true,
+          vehicle: true,
+          ormType: true,
+          status: true,
+          jobGroup: true
+
+        }
+      }
     }
+
   };
 
   getMasterData(master: any) {

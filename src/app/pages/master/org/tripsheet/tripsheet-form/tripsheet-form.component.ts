@@ -16,7 +16,7 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
-import {primeNgModules} from '@/importPrimeNg';
+import { primeNgModules } from '@/importPrimeNg';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 
@@ -175,7 +175,7 @@ export class TripsheetFormComponent {
     this.partyService.getVehicle({
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { OwnershipType: 'OWN'}
+      filters: { ownershipType: 'Own' }
     }).subscribe((res: any) => {
       this.vehicleOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
@@ -247,7 +247,7 @@ export class TripsheetFormComponent {
     });
   }
 
-    onStatusDropdownTypeahead(event: any) {
+  onStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
     this.commonFunctionService.typeaheadDropdown(
