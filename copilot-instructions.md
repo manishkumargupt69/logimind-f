@@ -1,0 +1,127 @@
+# Copilot Instructions - TMS Frontend
+
+This file defines implementation guidelines for AI-assisted development in this repository.
+Source of truth: AGENTS.md, existing code patterns, and current project structure.
+
+## Project Context
+
+- Framework: Angular 19 (standalone-first)
+- UI: PrimeNG 19 with Ultima/Aura theme
+- Tables: AG Grid 34 and shared master-list where applicable
+- Forms: Reactive Forms + shared Dynamic Form engine
+- Language: TypeScript strict mode
+- Path alias: `@/*` -> `src/app/*`
+
+## Required Commands
+
+- Install: `npm install`
+- Dev: `npm start`
+- Build: `npm run build`
+- Test: `npm test`
+- Format: `npm run format`
+
+Before finalizing any task:
+1. Build must pass.
+2. No new TypeScript/template errors.
+3. No behavior regressions in touched flows.
+
+## Key Paths To Follow
+
+- Feature pages: `src/app/pages`
+- Shared reusable UI/utilities: `src/app/shared`
+- Core facades/services/auth/session: `src/app/core`
+- Routes: `src/app.routes.ts`
+- API endpoint constants: `src/app/apiEndPoint.ts`
+- App config/theme/providers: `src/app.config.ts`
+- PrimeNG import aggregation: `src/app/importPrimeNg.ts`
+- Dynamic form engine: `src/app/shared/dynamic-form/dynamic-form.component.ts`
+- Architecture docs: `docs/architecture.md`
+
+## Coding Rules
+
+1. Preserve existing business behavior unless task explicitly asks to change it.
+2. Prefer minimal, localized changes over broad refactors.
+3. Reuse existing shared helpers/components before creating new ones.
+4. Do not add new `any` types unless unavoidable.
+5. Keep code consistent with surrounding naming and structure.
+6. Do not hardcode backend URLs; use `environment.baseUrls` and `apiEndPoint.ts`.
+7. Do not bypass auth/permission/guard flow.
+8. Keep all user-facing strings localization-ready (no hardcoded feature text).
+
+## Angular Rules
+
+- Follow Angular 19 patterns used in this repo.
+- Prefer standalone components for new UI.
+- Use `inject()` where it matches local style.
+- Use `ChangeDetectionStrategy.OnPush` for new presentational components when practical.
+- Keep lazy-route, feature-oriented structure.
+
+## Form Rules
+
+- Use Reactive Forms for all new forms.
+- Use one source of truth for form state.
+- Use `FormArray` for nested collections.
+- Mark controls touched on failed submit.
+- Keep create/edit/view in one shared form structure with mode toggling where existing pattern uses it.
+
+### Dynamic Form Specific
+
+- Reuse shared dynamic form engine.
+- Route config-driven form changes through `MasterFieldConfigService`.
+- Make dynamic-form changes backward-compatible.
+- If touching shared dynamic form behavior, validate add/edit/view/dependent dropdown/tabular flows.
+
+## List and CRUD Rules
+
+For list/table CRUD pages, default to shared master list:
+
+- Use `src/app/shared/master-list.component.ts` (`<app-master-list>`) unless task explicitly requires a nonstandard table.
+- Keep feature list components focused on:
+  - data loading
+  - permissions
+  - row selection
+  - navigation/actions
+  - delete confirmation
+  - export payload
+- Prefer table settings from backend table-setting API via `tableKey`; avoid hardcoded column defs when shared pattern supports it.
+
+## Service and API Rules
+
+- Keep domain APIs in feature services.
+- Use shared services only for cross-cutting concerns.
+- Define/consume endpoints from `apiEndPoint.ts`.
+- Prefer typed request/response interfaces close to feature.
+- Prefer `ApiClientService` for new service work.
+- Avoid direct `HttpClient` calls in components.
+
+## UI/Theme Rules
+
+- PrimeNG is the default input/dialog/table/action layer.
+- Keep compatibility with Ultima/Aura theme.
+- Do not override theme-owned fonts, table headers, or global visual tokens for feature fixes.
+- Avoid global styles for local feature issues.
+
+## Do Not
+
+- Do not create parallel form frameworks.
+- Do not bypass shared permission handling.
+- Do not hardcode auth/company/branch headers in features.
+- Do not introduce untyped API payloads for new work.
+- Do not refactor unrelated legacy code in focused tasks.
+
+## Definition of Done
+
+A task is complete only when:
+
+1. Requested behavior is implemented and verified in relevant flows.
+2. `npm run build` passes.
+3. No new TS/template errors.
+4. Permission visibility and read-only behavior remain correct.
+5. Localization-readiness is maintained.
+6. Shared infrastructure changes (if any) are backward-safe.
+
+## Notes For AI Assistants
+
+- Prefer small, reviewable diffs.
+- When adding logic to shared components, document assumptions in code comments only where needed.
+- If requirements conflict with existing shared patterns, follow AGENTS.md and existing project architecture.
