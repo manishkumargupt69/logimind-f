@@ -74,7 +74,10 @@ export class OrmComponent implements OnInit {
       info: {
         master: 'orm',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: {
+          showSubmitButton: true,
+        }
       }
     });
   }
@@ -87,7 +90,10 @@ export class OrmComponent implements OnInit {
       info: {
         master: 'orm',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: {
+          showSubmitButton: true,
+        }
       }
     });
   }
