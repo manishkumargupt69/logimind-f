@@ -155,7 +155,6 @@ export class TransportJobPlanningComponent implements OnInit {
   hubLoadingForm!: FormGroup;
   isEditMode = false;
   editTripId = '';
-  returnUrl = '/master/org/trip';
   isSaving = false;
   private prefillSelectionMeta: {
     sourceLabel: string;
@@ -523,8 +522,6 @@ export class TransportJobPlanningComponent implements OnInit {
     const navState: any = nav?.extras?.state || window.history.state || {};
     const navInfo: any = navState?.['info'] || nav?.extras?.info || {};
     const initialValue = navInfo?.initialValue || {};
-
-    this.returnUrl = navInfo?.returnUrl || this.returnUrl;
     this.editTripId = navInfo?.tripId || initialValue?.id || navState?.tripId || '';
     this.isEditMode = !!this.editTripId;
 
