@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
   getFields(master: string) {
-    if (master === 'country') {
+    switch (master) {
+    case 'country': {
       return [
         {
           group: 'group.basicInformation',
@@ -147,7 +148,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'state') {
+    case 'state': {
       return [
         {
           group: 'Basic Information',
@@ -237,7 +238,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'activityMaster') {
+    case 'activityMaster': {
       return [
         {
           group: 'Basic Information',
@@ -439,7 +440,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'city') {
+    case 'city': {
       return [
         {
           group: 'Basic Information',
@@ -519,7 +520,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'postalCode') {
+    case 'postalCode': {
       return [
         {
           group: 'Basic Information',
@@ -658,7 +659,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'suburb') {
+    case 'suburb': {
       return [
         {
           group: 'Basic Information',
@@ -817,7 +818,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'region') {
+    case 'region': {
       return [
         {
           group: 'Basic Information',
@@ -959,7 +960,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'zone') {
+    case 'zone': {
       return [
         {
           group: 'Basic Information',
@@ -1124,7 +1125,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'subzone') {
+    case 'subzone': {
       return [
         {
           group: 'Basic Information',
@@ -1283,7 +1284,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'client') {
+    case 'client': {
       return [
         {
           group: 'Basic Information',
@@ -1534,7 +1535,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'company') {
+    case 'company': {
       return [
         {
           group: 'Basic Information',
@@ -1919,7 +1920,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'quickCode') {
+    case 'quickCode': {
       return [
         {
           group: 'group.basicInformation',
@@ -2000,7 +2001,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'financialYear') {
+    case 'financialYear': {
       return [
         {
           group: 'group.basicInformation',
@@ -2098,7 +2099,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'language') {
+    case 'language': {
       return [
         {
           group: 'group.basicInformation',
@@ -2162,7 +2163,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'processLevel') {
+    case 'processLevel': {
       return [
         {
           group: 'group.basicInformation',
@@ -2319,7 +2320,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'roleBasedDataSecurity') {
+    case 'roleBasedDataSecurity': {
       return [
         {
           group: 'group.basicInformation',
@@ -2433,7 +2434,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'systemLevel') {
+    case 'systemLevel': {
       return [
         {
           group: 'group.basicInformation',
@@ -2527,7 +2528,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'component') {
+    case 'component': {
       return [
         {
           group: 'group.basicInformation',
@@ -2868,7 +2869,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'role') {
+    case 'role': {
       return [
         {
           group: 'group.basicInformation',
@@ -2910,7 +2911,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'roleComponent') {
+    case 'roleComponent': {
       return [
         {
           group: 'group.roleComponentInformation',
@@ -2971,7 +2972,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'article') {
+    case 'article': {
       return [
         {
           group: 'group.basicInformation',
@@ -3562,7 +3563,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'item') {
+    case 'item': {
       return [
         {
           group: 'group.basicInformation',
@@ -4587,7 +4588,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'ghu') {
+    case 'ghu': {
       return [
         {
           group: 'Basic Information',
@@ -5100,7 +5101,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'cusGhuMap') {
+    case 'cusGhuMap': {
       return [
         {
           name: 'customerGHUCode',
@@ -5258,7 +5259,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'oem') {
+    case 'oem': {
       return [
         {
           group: 'group.basicInformation',
@@ -5309,7 +5310,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'defaultComponent') {
+    case 'defaultComponent': {
       return [
         {
           group: 'group.basicInformation',
@@ -5363,7 +5364,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'branch') {
+    case 'branch': {
       return [
         {
           group: 'group.basicInformation',
@@ -5883,7 +5884,7 @@ export class MasterFieldConfigService {
         // }
       ];
     }
-    if (master === 'ship-point') {
+    case 'ship-point': {
       return [
         {
           group: 'group.basicInformation',
@@ -6300,7 +6301,7 @@ export class MasterFieldConfigService {
 
       ];
     }
-    if (master === 'customer') {
+    case 'customer': {
       return [
         {
           group: 'group.basicInformation',
@@ -7479,7 +7480,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'customerContract') {
+    case 'customerContract': {
       return [
         {
           group: 'group.basicInformation',
@@ -8186,7 +8187,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'vendor') {
+    case 'vendor': {
       return [
         {
           group: 'group.basicInformation',
@@ -8882,7 +8883,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'equipment') {
+    case 'equipment': {
       return [
         {
           group: 'group.basicInformation',
@@ -8928,7 +8929,7 @@ export class MasterFieldConfigService {
 
       ]
     }
-    if (master === 'consignor-consignee') {
+    case 'consignor-consignee': {
       return [
         {
           group: 'group.basicInformation',
@@ -9222,7 +9223,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'payment-terms') {
+    case 'payment-terms': {
       return [
         {
           group: 'group.basicInformation',
@@ -9287,7 +9288,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'material') {
+    case 'material': {
       return [
         {
           group: 'group.basicInformation',
@@ -9379,7 +9380,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'stationary') {
+    case 'stationary': {
       return [
         {
           group: 'group.basicInformation',
@@ -9712,7 +9713,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'billing-party') {
+    case 'billing-party': {
       return [
         {
           group: 'group.basicInformation',
@@ -10239,7 +10240,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'prefix') {
+    case 'prefix': {
       return [
         {
           group: 'group.basicInformation',
@@ -10432,7 +10433,7 @@ export class MasterFieldConfigService {
         },
       ];
     }
-    if (master === 'vehicle-type') {
+    case 'vehicle-type': {
       return [
         {
           group: 'group.basicInformation',
@@ -10524,7 +10525,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'driver') {
+    case 'driver': {
       return [
         {
           group: 'group.basicInformation',
@@ -11420,7 +11421,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'vehicle') {
+    case 'vehicle': {
       return [
         {
           group: 'group.basicInformation',
@@ -12180,7 +12181,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'instruction') {
+    case 'instruction': {
       return [
         {
           group: 'group.basicInformation',
@@ -12246,7 +12247,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'itemGroup') {
+    case 'itemGroup': {
       return [
         {
           group: 'group.basicInformation',
@@ -12323,7 +12324,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'itemSubGroup') {
+    case 'itemSubGroup': {
       return [
         {
           group: 'group.basicInformation',
@@ -12441,7 +12442,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'department') {
+    case 'department': {
       return [
         {
           group: 'group.basicInformation',
@@ -12511,7 +12512,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'PR') {
+    case 'PR': {
       return [
         {
           group: 'group.basicInformation',
@@ -12836,7 +12837,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'rfq') {
+    case 'rfq': {
       return [
         {
           group: 'group.basicInformation',
@@ -13320,7 +13321,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'istnDispatch') {
+    case 'istnDispatch': {
       return [
         {
           group: 'group.basicInformation',
@@ -13680,7 +13681,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'account-head') {
+    case 'account-head': {
       return [
         {
           group: 'group.basicInformation',
@@ -13750,7 +13751,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'account-group') {
+    case 'account-group': {
       return [
         {
           group: 'group.basicInformation',
@@ -13821,7 +13822,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'account-sub-group') {
+    case 'account-sub-group': {
       return [
         {
           group: 'group.basicInformation',
@@ -13895,7 +13896,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'account') {
+    case 'account': {
       return [
         {
           group: 'group.basicInformation',
@@ -14167,7 +14168,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'store') {
+    case 'store': {
       return [
         {
           group: 'group.basicInformation',
@@ -14258,7 +14259,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'workEngine') {
+    case 'workEngine': {
       return [
         {
           group: 'group.basicInformation',
@@ -14395,7 +14396,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'po') {
+    case 'po': {
       return [
         {
           group: 'group.basicInformation',
@@ -15019,7 +15020,7 @@ export class MasterFieldConfigService {
     //     }
     //   ]
     // }
-    if (master === 'onHand') {
+    case 'onHand': {
       return [
         {
           group: 'group.basicInformation',
@@ -15219,7 +15220,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'trip') {
+    case 'trip': {
       return [
         {
           group: 'group.basicInformation',
@@ -15414,7 +15415,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'oda') {
+    case 'oda': {
       return [
         {
           group: 'group.basicInformation',
@@ -15513,7 +15514,7 @@ export class MasterFieldConfigService {
       ]
     }
 
-    if (master === 'codeType') {
+    case 'codeType': {
       return [
         {
           group: 'group.basicInformation',
@@ -15560,7 +15561,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'fleet Traffic') {
+    case 'fleet Traffic': {
       return [
         {
           group: 'group.basicInformation',
@@ -15652,7 +15653,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'HSN Code') {
+    case 'HSN Code': {
       return [
         {
           group: 'group.basicInformation',
@@ -15708,7 +15709,7 @@ export class MasterFieldConfigService {
       ]
     }
 
-    if (master === 'employee') {
+    case 'employee': {
       return [
         {
           group: 'group.basicInformation',
@@ -15968,8 +15969,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    {
-      if (master === 'dailyFuelRate') {
+    case 'dailyFuelRate': {
         return [
           {
             group: 'group.basicInformation',
@@ -16094,8 +16094,7 @@ export class MasterFieldConfigService {
           }
         ]
       }
-    }
-    if (master === 'tripAdvanceBudgetMatrix') {
+    case 'tripAdvanceBudgetMatrix': {
       return [
         {
           group: 'group.basicInformation',
@@ -16405,7 +16404,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'carrier') {
+    case 'carrier': {
       return [
         {
           group: 'group.basicInformation',
@@ -16541,7 +16540,7 @@ export class MasterFieldConfigService {
       ]
     }
 
-    if (master === 'schedule') {
+    case 'schedule': {
       return [
         {
           group: 'group.basicInformation',
@@ -16976,7 +16975,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'application') {
+    case 'application': {
       return [
         {
           group: 'group.basicInformation',
@@ -17175,7 +17174,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'sub-process') {
+    case 'sub-process': {
       return [
         {
           group: 'group.basicInformation',
@@ -17443,7 +17442,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'status') {
+    case 'status': {
       return [
         {
           group: 'group.basicInformation',
@@ -17524,7 +17523,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'api') {
+    case 'api': {
       return [
         {
           group: 'group.basicInformation',
@@ -17898,7 +17897,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'problem-type') {
+    case 'problem-type': {
       return [
         {
           group: 'group.basicInformation',
@@ -18038,7 +18037,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'vehicle-event') {
+    case 'vehicle-event': {
       return [
         {
           group: 'group.basicInformation',
@@ -18121,7 +18120,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'transaction') {
+    case 'transaction': {
       return [
         {
           group: 'group.basicInformation',
@@ -18405,7 +18404,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'mapping') {
+    case 'mapping': {
       return [
         {
           group: 'group.basicInformation',
@@ -18575,7 +18574,7 @@ export class MasterFieldConfigService {
         }
       ]
     }
-    if (master === 'trailer') {
+    case 'trailer': {
       return [
         {
           group: 'group.basicInformation',
@@ -18836,7 +18835,6 @@ export class MasterFieldConfigService {
                 defaultValue: false
               }
             },
-            // ─── Horse History Tabular ───────────────────────
             {
               name: 'horseHistory',
               label: 'label.horseHistory',
@@ -18884,7 +18882,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'driverCounselling') {
+    case 'driverCounselling': {
       return [
         {
           group: 'group.basicInformation',
@@ -19157,7 +19155,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'autoMailConfig') {
+    case 'autoMailConfig': {
       return [
         {
           group: 'group.basicInformation',
@@ -19334,7 +19332,7 @@ export class MasterFieldConfigService {
       ];
     }
 
-    if (master === 'skill') {
+    case 'skill': {
       return [
         {
           group: 'Basic Information',
@@ -19399,7 +19397,7 @@ export class MasterFieldConfigService {
       ];
     }
 
-    if (master === 'mechanic') {
+    case 'mechanic': {
       return [
         {
           group: 'group.basicInformation',
@@ -19571,7 +19569,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'maintenance-work-item') {
+    case 'maintenance-work-item': {
       return [
         {
           group: 'group.basicInformation',
@@ -19649,7 +19647,7 @@ export class MasterFieldConfigService {
         }
       ];
     }
-    if (master === 'preventive-schedule') {
+    case 'preventive-schedule': {
       return [
         {
           group: 'group.basicInformation',
@@ -19697,7 +19695,6 @@ export class MasterFieldConfigService {
               },
               placeholder: 'e.g. Signa'
             },
-            // ─── Details Tabular ───────────────────────
             {
               name: 'details',
               label: 'label.scheduleDetails',
@@ -19795,7 +19792,8 @@ export class MasterFieldConfigService {
       ];
     }
     // Add more master configs as needed
-    return [];
-
+    default:
+      return [];
+    }
   }
 }
