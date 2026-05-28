@@ -19791,6 +19791,412 @@ export class MasterFieldConfigService {
         }
       ];
     }
+    case 'orm': {
+      return [
+        {
+          group: 'group.basicInformation',
+          fields: [
+            {
+              name: 'tripSheetId',
+              label: 'label.vehicle',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Vehicle selection is required' }
+              },
+              placeholder: 'Select Vehicle',
+              linkKey: 'vehicle',
+              options: {
+                type: 'dynamic',
+                endpoint: 'tripSheet/search-tripSheet',
+                payload: {
+                  sortBy: 'vehicle.vehicleNumber',
+                  sortOrder: 'asc',
+                  filters: {
+                    toDate: null
+                  },
+                  include: {
+                    vehicle: { select: { id: true, vehicleNumber: true, vehicleTypeId: true } },
+                    driver: { select: { nameCode: true, id: true } },
+                    status: { select: { codeValue: true } },
+                    trips: { select: { id: true, endDate: true, startDate: true } }
+                  },
+                },
+                responseTransform: (res: any) => {
+                  const data = res?.data?.data || res?.data || res || [];
+                  return data.map((item: any) => {
+                    const activeTrip = item.trips?.find((t: any) => t.endDate === null || t.endDate === undefined);
+                    return {
+                      ...item,
+                      vehicleNumber: item.vehicle?.vehicleNumber || item.vehicleNumber || 'Unknown Vehicle',
+                      tripId: activeTrip ? activeTrip.id : null
+                    };
+                  });
+                },
+                optionLabel: 'vehicleNumber',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'tripsheetNo',
+              label: 'label.tripsheetNo',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: "tripSheetNumber",
+              linkedTo: 'vehicle',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from Trip Sheet'
+            },
+            {
+              name: 'vehicleNumber',
+              label: 'label.vehicle',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: 'vehicle.vehicleNumber',
+              linkedTo: 'vehicle',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from Trip Sheet'
+            },
+            {
+              name: 'vehicleId',
+              label: 'label.vehicle',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: 'vehicleId',
+              linkedTo: 'vehicle',
+              hide: true,
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from Trip Sheet'
+            },
+            {
+              name: 'tripId',
+              label: 'label.trip',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: 'tripId',
+              linkedTo: 'vehicle',
+              hide: true,
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from Trip Sheet'
+            },
+            {
+              name: 'driverId',
+              label: 'label.driver',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: "driverId",
+              linkedTo: 'vehicle',
+              hide: true,
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from Trip Sheet'
+            },
+            {
+              name: 'driverName',
+              label: 'label.driverName',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: "driver.nameCode",
+              linkedTo: 'vehicle',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from Trip Sheet'
+            },
+            {
+              name: 'vehicleSupervisorId',
+              label: 'label.vehicleSupervisor',
+              colClass: 'col-span-12 md:col-span-4',
+              linkKey: "supervisor",
+              config: {
+                type: 'select',
+                editable: true
+              },
+              placeholder: 'Select Vehicle Supervisor',
+              options: {
+                type: 'dynamic',
+                endpoint: 'employee/search-employee',
+                payload: {
+                  sortBy: 'nameCode',
+                  sortOrder: 'asc',
+                  filters: { designation: { codeValue: 'MaintainanceSuperviser' } }
+                },
+                optionLabel: 'nameCode',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'vehicleSupervisorName',
+              label: 'label.vehicleSupervisorName',
+              colClass: 'col-span-12 md:col-span-4',
+              linkedField: "nameCode",
+              linkedTo: 'supervisor',
+              config: {
+                type: 'text',
+                editable: false
+              },
+              placeholder: 'Auto-filled from SuperVisor'
+            }
+          ]
+        },
+        {
+          group: 'group.ormDetails',
+          fields: [
+            {
+              name: 'ormDate',
+              label: 'label.ormDate',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'date',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'ORM Date is required' }
+              },
+              placeholder: 'Select Date'
+            },
+            {
+              name: 'ormTypeId',
+              label: 'label.ormType',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'ORM Type is required' }
+              },
+              placeholder: 'Select ORM Type',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'ORMType' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'jobGroupId',
+              label: 'label.jobGroup',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'select',
+                editable: true,
+                validations: { required: true },
+                errorMessages: { required: 'Job Group is required' }
+              },
+              placeholder: 'Select Job Group',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'MechanicWorkGroup' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'ormNatureId',
+              label: 'label.ormNature',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'select',
+                editable: true
+              },
+              placeholder: 'Select ORM Nature',
+              options: {
+                type: 'dynamic',
+                endpoint: 'quick/search-generalCode',
+                payload: {
+                  filters: { codeType: 'ORMNature' },
+                  sortBy: 'codeValue',
+                  sortOrder: 'asc'
+                },
+                optionLabel: 'codeValue',
+                optionValue: 'id'
+              }
+            },
+            {
+              name: 'ormPlace',
+              label: 'label.ormPlace',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'ORM Place'
+            },
+            {
+              name: 'approxAmount',
+              label: 'label.approxAmount',
+              colClass: 'col-span-12 md:col-span-4',
+              config: {
+                type: 'number',
+                editable: true,
+                validations: {
+                  required: true
+                },
+                errorMessages: {
+                  required: 'Approx Amount is required'
+                }
+              },
+              placeholder: 'Approx Amount',
+
+            },
+            {
+              name: 'driverComments',
+              label: 'label.driverComments',
+              colClass: 'col-span-12',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Driver Comments'
+            },
+            {
+              name: 'fleetSupervisorRemarks',
+              label: 'label.fleetSupervisorRemarks',
+              colClass: 'col-span-12 md:col-span-6',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Fleet Supervisor Remarks'
+            },
+            {
+              name: 'maintenanceSupervisorRemarks',
+              label: 'label.maintenanceSupervisorRemarks',
+              colClass: 'col-span-12 md:col-span-6',
+              config: {
+                type: 'text',
+                editable: true
+              },
+              placeholder: 'Maintenance Supervisor Remarks'
+            },
+            {
+              name: 'remark',
+              label: 'label.remarks',
+              colClass: 'col-span-12',
+              config: {
+                type: 'textarea',
+                editable: true
+              },
+              placeholder: 'Remarks'
+            },
+            {
+              name: 'parts',
+              label: 'label.partsList',
+              colClass: 'col-span-12',
+              config: {
+                type: 'tabular',
+                editable: true,
+                tabular: {
+                  columns: [
+                    {
+                      name: 'itemGroupId',
+                      label: 'label.itemGroup',
+                      colClass: 'col-span-4',
+                      type: 'select',
+                      unique: true,
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Item Group is required' }
+                      },
+                      options: {
+                        type: 'dynamic',
+                        endpoint: 'itemGroup/search-itemGroup',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Item Group'
+                    },
+                    {
+                      name: 'itemSubGroupId',
+                      label: 'label.itemSubGroup',
+                      colClass: 'col-span-4',
+                      type: 'select',
+                      unique: true,
+                      config: {
+                        editable: true
+                      },
+                      options: {
+                        type: 'dependent',
+                        endpoint: 'itemSubGroup/search-itemSubGroup',
+                        parentField: 'itemGroupId',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Item Sub Group'
+                    },
+                    {
+                      name: 'itemId',
+                      label: 'label.item',
+                      colClass: 'col-span-4',
+                      type: 'select',
+                      unique: true,
+                      config: {
+                        editable: true,
+                        validations: { required: true },
+                        errorMessages: { required: 'Item is required' }
+                      },
+                      options: {
+                        type: 'dependent',
+                        endpoint: 'item/search-item',
+                        parentField: 'itemSubGroupId',
+                        payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                        optionLabel: 'nameCode',
+                        optionValue: 'id'
+                      },
+                      placeholder: 'Select Item'
+                    },
+                    {
+                      name: 'qty',
+                      label: 'label.qty',
+                      colClass: 'col-span-4',
+                      type: 'number',
+                      validations: { required: true, min: 1 },
+                      errorMessages: { required: 'Qty is required' },
+                      placeholder: 'e.g. 1'
+                    },
+                    {
+                      name: 'oldPartsRequired',
+                      label: 'label.oldPartsRequired',
+                      type: 'checkbox',
+                      hidden: true,
+                      config: {
+                        defaultValue: true
+                      }
+                    }
+                  ],
+                  allowAdd: true,
+                  allowEdit: true,
+                  allowDelete: true
+                }
+              }
+            }
+          ]
+        }
+      ];
+    }
     // Add more master configs as needed
     default:
       return [];
