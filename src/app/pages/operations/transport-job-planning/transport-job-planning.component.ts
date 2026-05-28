@@ -148,7 +148,7 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedVehicleType: any = {};
   openBookingDialog: boolean = false;
   selectedBookingRequest: any = null;
-  selectedMode: string = '';
+  selectedMode: string = 'Road';
   selectedFrom: string = '';
   selectedTo: string = '';
   selectedRouteSummary = '';
@@ -492,7 +492,7 @@ export class TransportJobPlanningComponent implements OnInit {
     // }    
 
     this.hubLoadingForm = this.fb.group({
-      mode: ['', [Validators.required]],
+      mode: ['Road', [Validators.required]],
       from: [null, [Validators.required]],
       legBehavior: [null, [Validators.required]],
       to: [''],
@@ -845,9 +845,20 @@ export class TransportJobPlanningComponent implements OnInit {
   clearFormFilters(): void {
     this.searchText = '';
     this.filterForm.reset();
-    this.hubLoadingForm.reset();
+    this.hubLoadingForm.reset({
+      mode: 'Road',
+      from: null,
+      legBehavior: null,
+      to: [],
+      destination: null,
+      vehicleType: '',
+      ownershipType: null,
+      vehicleId: null,
+      driverId: null,
+      settlementId: null
+    });
     this.searchText = '';
-    this.selectedMode = '';
+    this.selectedMode = 'Road';
     this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
@@ -860,10 +871,21 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   clearPlanning(): void {
-    this.hubLoadingForm.reset();
+    this.hubLoadingForm.reset({
+      mode: 'Road',
+      from: null,
+      legBehavior: null,
+      to: [],
+      destination: null,
+      vehicleType: '',
+      ownershipType: null,
+      vehicleId: null,
+      driverId: null,
+      settlementId: null
+    });
     this.filterForm.reset();
     this.searchText = '';
-    this.selectedMode = '';
+    this.selectedMode = 'Road';
     this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
@@ -887,7 +909,29 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   applyAdvancedFilters(): void {
+    if (!this.canSearchTransportationJobs) {
+      return;
+    }
     this.isAdvancedFilterVisible = false;
+    this.getTransportationJobs(this.getSearchPayload());
+  }
+
+  get canSearchTransportationJobs(): boolean {
+    const mode = this.hubLoadingForm?.get('mode')?.value;
+    const from = this.hubLoadingForm?.get('from')?.value;
+    const destination = this.hubLoadingForm?.get('destination')?.value;
+    const legBehavior = this.hubLoadingForm?.get('legBehavior')?.value;
+    const hasLegBehavior = Array.isArray(legBehavior)
+      ? legBehavior.length > 0
+      : !!legBehavior;
+
+    return !!(mode && from && destination && hasLegBehavior);
+  }
+
+  triggerTransportationSearch(): void {
+    if (!this.canSearchTransportationJobs) {
+      return;
+    }
     this.getTransportationJobs(this.getSearchPayload());
   }
 
@@ -919,14 +963,12 @@ export class TransportJobPlanningComponent implements OnInit {
 
   getSearchPayload(): any {
     const viaValues: string[] = this.hubLoadingForm.get('to')?.value || [];
-    const destination = this.hubLoadingForm.get('destination')?.value;
-    const toFilters = Array.from(new Set([...(viaValues || []), ...(destination ? [destination] : [])]));
-
     return {
       ...this.filterForm.value,
       mode: this.hubLoadingForm.get('mode')?.value,
       from: this.hubLoadingForm.get('from')?.value,
-      to: toFilters.length ? toFilters : undefined,
+      to: this.hubLoadingForm.get('destination')?.value,
+      via: viaValues.length ? viaValues : undefined,
       legBehavior: this.hubLoadingForm.get('legBehavior')?.value
     };
   }
@@ -1318,14 +1360,18 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   getTransportationJobs(f: any) {
-    const {jobName, mode, from, to, legBehavior, br, cn, consignee, customer} = this.cleanObject(f);
+    if (!this.canSearchTransportationJobs) {
+      return;
+    }
+    const {jobName, mode, from, to, via, legBehavior, br, cn, consignee, customer} = this.cleanObject(f);
     const hasToFilters = Array.isArray(to) && to.length > 0;
     let filters: any = {
-        jobName: jobName ? { equals: jobName } : undefined,
-        mode: mode ? { equals: mode } : undefined,
-        from: from ? { equals: from } : undefined,
-        to: hasToFilters ? { in: to } : undefined,
-        legBehavior: legBehavior ? { in: legBehavior } : undefined
+        jobName: jobName,
+        mode: mode,
+        source: from,
+        destination: to,
+        via: via,
+        legBehavior: legBehavior
       };
       
       if (br) {
@@ -1353,21 +1399,13 @@ export class TransportJobPlanningComponent implements OnInit {
 
 
   private searchBookingJobs(filters: any={}, quickSearch: string = ''): void {
-      const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
-      const payload: any = {
-        page: 1,
-        limit: 50,
-        sortBy: 'jobName',
-        sortOrder: 'asc',
-        filters: {
-          ...filters,
-          jobType:'TRANSPORT',
-          status:"Due"
-        }
+      const endpoint = environment.baseUrls.api + TRIP_ENDPOINTS.FETCH_TRIP_JOBS;
+      let payload: any = {
+        ...filters
       };
       if (quickSearch) {
-        payload.filters = {
-          ...payload.filters,
+        payload = {
+          ...payload,
           OR: [
             { jobName: { contains: quickSearch } },
             { bookingRequest: { bookingNo: { contains: quickSearch } } },

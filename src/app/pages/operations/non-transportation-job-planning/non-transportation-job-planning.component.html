@@ -121,7 +121,7 @@
                                 <th class="min-w-[80px]">Weight</th>
                                 <th class="min-w-[80px]">Volume</th>
                                 <th class="min-w-[100px]">Mode</th>
-                                <th class="min-w-[120px]">Next Loc</th>
+                                <th class="min-w-[120px]">Source</th>
                                 <th class="min-w-[120px]">Destination</th>
                                 <th class="min-w-[150px]">Consignee</th>
                                 <th class="min-w-[80px]">Ageing</th>
@@ -155,7 +155,7 @@
                                 <td>
                                     <span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span>
                                 </td>
-                                <td>{{ row.to }}</td>
+                                <td>{{ row.from }}</td>
                                 <td>{{ row.to }}</td>
                                 <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">
                                     {{ row.bookingRequest?.consignee?.nameCode }}
@@ -201,7 +201,7 @@
                                 <th class="min-w-[80px]">Weight</th>
                                 <th class="min-w-[80px]">Volume</th>
                                 <th class="min-w-[100px]">Mode</th>
-                                <th class="min-w-[120px]">Next Loc</th>
+                                <th class="min-w-[120px]">Source</th>
                                 <th class="min-w-[120px]">Destination</th>
                                 <th class="min-w-[150px]">Consignee</th>
                                 <th class="min-w-[80px]">Ageing</th>
@@ -234,7 +234,7 @@
                                 <td>
                                     <span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span>
                                 </td>
-                                <td>{{ row.to }}</td>
+                                <td>{{ row.from }}</td>
                                 <td>{{ row.to }}</td>
                                 <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">
                                     {{ row.bookingRequest?.consignee?.nameCode }}
