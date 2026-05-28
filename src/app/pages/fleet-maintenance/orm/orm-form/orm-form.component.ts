@@ -24,7 +24,10 @@ export class OrmFormComponent implements OnInit {
     if (ref && !this._dynamicFormInitialized) {
       this._dynamicFormInitialized = true;
       // Defer one tick so the child's ngOnInit (form build + option load) runs first
-      setTimeout(() => this.setupTripSheetAutoFill(ref), 0);
+      setTimeout(() => {
+        this.setupTripSheetAutoFill(ref);
+        this.setupSupervisorAutoFill(ref);
+      }, 0);
     }
   }
 
@@ -93,6 +96,9 @@ export class OrmFormComponent implements OnInit {
         if (detail.ormType && !detail.ormTypeId) {
           detail.ormTypeId = typeof detail.ormType === 'object' ? detail.ormType.id : detail.ormType;
         }
+        if (detail.ormNature && !detail.ormNatureId) {
+          detail.ormNatureId = typeof detail.ormNature === 'object' ? detail.ormNature.id : detail.ormNature;
+        }
         if (detail.vehicle && !detail.vehicleNumber) {
           detail.vehicleNumber = detail.vehicle.vehicleNumber;
         }
@@ -124,6 +130,15 @@ export class OrmFormComponent implements OnInit {
       ...this.initialValue,
       ...value
     };
+
+    // Clean parts array to remove the options key from each item before sending to API
+    if (payload.parts && Array.isArray(payload.parts)) {
+      payload.parts = payload.parts.map((part: any) => {
+        const cleanedPart = { ...part };
+        delete cleanedPart.options;
+        return cleanedPart;
+      });
+    }
 
     if (id) {
       this.fleetService.updateOrm(id, payload).subscribe({
@@ -172,6 +187,14 @@ export class OrmFormComponent implements OnInit {
       // Store driver UUID in driverId control (for API payload) and show name in driverName
       dynForm.form?.get('driverId')?.setValue(selected.driverId || selected.driver?.id || '', { emitEvent: false });
       dynForm.form?.get('driverName')?.setValue(selected.driver?.nameCode || '', { emitEvent: false });
+      // Auto-fill tripId from ongoing trip (where endDate is null or undefined)
+      const ongoingTrip = (selected.trips || []).find((trip: any) => !trip.endDate);
+      const tripId = ongoingTrip?.id || selected.tripId || '';
+      dynForm.form?.get('tripId')?.setValue(tripId, { emitEvent: false });
+
+      if (!tripId) {
+        this.utilityService.showWarn('The selected vehicle does not have an active/ongoing trip. ORM requires a trip.');
+      }
       return true;
     };
 
@@ -182,6 +205,7 @@ export class OrmFormComponent implements OnInit {
         dynForm.form?.get('tripsheetNo')?.setValue('', { emitEvent: false });
         dynForm.form?.get('driverId')?.setValue('', { emitEvent: false });
         dynForm.form?.get('driverName')?.setValue('', { emitEvent: false });
+        dynForm.form?.get('tripId')?.setValue('', { emitEvent: false });
         return;
       }
       if (!applyFill(tripSheetId) && retries > 0) {
@@ -193,6 +217,38 @@ export class OrmFormComponent implements OnInit {
 
     // Edit mode: re-apply after options have loaded
     const initialId = tripSheetCtrl.value;
+    if (initialId) {
+      fillWithRetry(initialId);
+    }
+  }
+
+  private setupSupervisorAutoFill(dynForm: DynamicFormComponent): void {
+    const supervisorCtrl = dynForm.form?.get('vehicleSupervisorId');
+    if (!supervisorCtrl) return;
+
+    const applySupervisorFill = (supervisorId: string) => {
+      const options: any[] = dynForm.fieldOptions['vehicleSupervisorId'] || [];
+      const selected = options.find((opt: any) => opt.id === supervisorId);
+      if (!selected) return false;
+
+      dynForm.form?.get('vehicleSupervisorName')?.setValue(selected.nameCode || selected.name || '', { emitEvent: false });
+      return true;
+    };
+
+    const fillWithRetry = (supervisorId: string, retries = 5, delay = 300) => {
+      if (!supervisorId) {
+        dynForm.form?.get('vehicleSupervisorName')?.setValue('', { emitEvent: false });
+        return;
+      }
+      if (!applySupervisorFill(supervisorId) && retries > 0) {
+        setTimeout(() => fillWithRetry(supervisorId, retries - 1, delay), delay);
+      }
+    };
+
+    supervisorCtrl.valueChanges.subscribe((val: string) => fillWithRetry(val));
+
+    // Edit mode: re-apply after options have loaded
+    const initialId = supervisorCtrl.value;
     if (initialId) {
       fillWithRetry(initialId);
     }
@@ -238,12 +294,13 @@ export class OrmFormComponent implements OnInit {
                 sortBy: 'vehicle.vehicleNumber',
                 sortOrder: 'asc',
                 filters: {
-                  status: { codeValue: 'Created' }
+                  toDate: null
                 },
                 include: {
                   vehicle: { select: { vehicleNumber: true, vehicleTypeId: true } },
                   driver: { select: { nameCode: true, id: true } },
-                  status: { select: { codeValue: true } }
+                  status: { select: { codeValue: true } },
+                  trips: { select: { id: true, endDate: true, startDate: true } }
                 },
                 toJSON(): any {
                   const serialized: any = {
@@ -308,6 +365,17 @@ export class OrmFormComponent implements OnInit {
             placeholder: 'Auto-filled from Trip Sheet'
           },
           {
+            name: 'tripId',
+            label: 'label.trip',
+            colClass: 'col-span-12 md:col-span-4',
+            hide: true,
+            config: {
+              type: 'text',
+              editable: false
+            },
+            placeholder: 'Auto-filled from Trip Sheet'
+          },
+          {
             name: 'driverId',
             label: 'label.driver',
             colClass: 'col-span-12 md:col-span-4',
@@ -348,6 +416,17 @@ export class OrmFormComponent implements OnInit {
               optionLabel: 'nameCode',
               optionValue: 'id'
             }
+          },
+          {
+            name: 'vehicleSupervisorName',
+            label: 'label.vehicleSupervisorName',
+            colClass: 'col-span-12 md:col-span-4',
+            hide: true,
+            config: {
+              type: 'text',
+              editable: false
+            },
+            placeholder: 'Auto-filled'
           }
         ]
       },
@@ -413,7 +492,7 @@ export class OrmFormComponent implements OnInit {
             }
           },
           {
-            name: 'ormNature',
+            name: 'ormNatureId',
             label: 'label.ormNature',
             colClass: 'col-span-12 md:col-span-4',
             config: {
@@ -482,6 +561,16 @@ export class OrmFormComponent implements OnInit {
               editable: true
             },
             placeholder: 'Maintenance Supervisor Remarks'
+          },
+          {
+            name: 'remark',
+            label: 'label.remarks',
+            colClass: 'col-span-12',
+            config: {
+              type: 'textarea',
+              editable: true
+            },
+            placeholder: 'Remarks'
           }
         ]
       },
