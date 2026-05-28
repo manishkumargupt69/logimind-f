@@ -125,11 +125,11 @@
             type="text"
             [(ngModel)]="searchText"
             [ngModelOptions]="{standalone: true}"
-            (keydown.enter)="getTransportationJobs(getSearchPayload())"
+            (keydown.enter)="triggerTransportationSearch()"
             placeholder="Search GC, BR, CN, Job" />
         </span>
         <button pButton type="button" label="" pTooltip="Search" icon="pi pi-search" class="p-button-primary p-button-sm"
-          (click)="getTransportationJobs(getSearchPayload())"></button>
+          [disabled]="!canSearchTransportationJobs" (click)="triggerTransportationSearch()"></button>
         <button pButton type="button" label="" pTooltip="Advance filters" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="openAdvancedFilters()"></button>
         <button pButton type="button" label="" pTooltip="Clear Filters" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
@@ -192,7 +192,7 @@
                 <th class="min-w-[80px]">Weight</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
-                <th class="min-w-[120px]">Next Loc</th>
+                <th class="min-w-[120px]">Source</th>
                 <th class="min-w-[120px]">Destination</th>
                 <th class="min-w-[150px]">Consignee</th>
                 <th class="min-w-[80px]">Ageing</th>
@@ -208,7 +208,7 @@
                 <td>{{ row.totalWeight }}</td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
-                <td>{{ row.to }}</td>
+                <td>{{ row.from }}</td>
                 <td>{{ row.to }}</td>
                 <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">{{ row.bookingRequest?.consignee?.nameCode }}</td>
                 <td><span [ngClass]="row.ageingDays > 5 ? 'text-red-600 font-bold' : 'text-gray-700'">{{ row.ageingDays }}</span></td>
@@ -259,7 +259,7 @@
                 <th class="min-w-[120px]">Cumulative Wt</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
-                <th class="min-w-[120px]">Next Loc</th>
+                <th class="min-w-[120px]">Source</th>
                 <th class="min-w-[120px]">Destination</th>
                 <th class="min-w-[150px]">Consignee</th>
                 <th class="min-w-[80px]">Ageing</th>
@@ -283,7 +283,7 @@
                 </td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
-                <td>{{ row.to }}</td>
+                <td>{{ row.from }}</td>
                 <td>{{ row.to }}</td>
                 <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">{{ row.bookingRequest?.consignee?.nameCode }}</td>
                 <td>{{ row.ageingDays }}</td>
@@ -349,7 +349,7 @@
     <button pButton type="button" label="Clear" icon="pi pi-times" class="p-button-outlined p-button-secondary"
       (click)="clearFilters()"></button>
     <button pButton type="button" label="Apply" icon="pi pi-check" class="p-button-primary"
-      (click)="applyAdvancedFilters()"></button>
+      [disabled]="!canSearchTransportationJobs" (click)="applyAdvancedFilters()"></button>
   </ng-template>
 </p-dialog>
 

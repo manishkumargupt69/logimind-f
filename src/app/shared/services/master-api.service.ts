@@ -95,7 +95,9 @@ import {
   MASTER_ADMIN_SKILL,
   MASTER_MECHANIC,
   MASTER_MAINTENANCE,
-  MASTER_PREVENTIVE
+  MASTER_PREVENTIVE,
+  ORM_ENDPOINTS,
+  ORM_FLEET_MAINTENANCE
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -121,7 +123,7 @@ export class MasterApiService {
       'component': COMPONENT_ENDPOINTS,
       'defaultComponent': DEFAULT_COMPONENT_ENDPOINTS,
       'systemLevel': SYSTEM_LEVEL_ENDPOINTS,
-      'oda':ODA_ENDPOINTS,
+      'oda': ODA_ENDPOINTS,
       'processLevel': PROCESS_LEVEL_ENDPOINTS,
       'language': LANGUAGE_ENDPOINTS,
       'financialYear': FINANCIAL_YEAR,
@@ -196,7 +198,8 @@ export class MasterApiService {
       'trailer': TRAILER_ENDPOINTS,
       'driverCounselling': DRIVER_COUNSELLING_ENDPOINTS,
       'autoMailConfig': AUTO_MAIL_CONFIG_ENDPOINTS,
-      'skill' : {
+      'orm': ORM_FLEET_MAINTENANCE,
+      'skill': {
         ADD: MASTER_ADMIN_SKILL.ADD,
         UPDATE: MASTER_ADMIN_SKILL.UPDATE,
         DELETE: MASTER_ADMIN_SKILL.DELETE
