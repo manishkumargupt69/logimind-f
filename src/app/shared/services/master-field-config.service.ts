@@ -19811,6 +19811,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'tripSheet/search-tripSheet',
+                  searchKey: "vehicle.vehicleNumber",
                   payload: {
                     sortBy: 'vehicle.vehicleNumber',
                     sortOrder: 'asc',
@@ -20197,10 +20198,10 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      
 
-      default:  return [];
-      
+
+      default: return [];
+
     }
   }
 }
