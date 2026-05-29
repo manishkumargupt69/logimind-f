@@ -88,8 +88,11 @@ For list/table CRUD pages, default to shared master list:
 ## Service and API Rules
 
 - Keep domain APIs in feature services.
+- Follow API call flow strictly: controller/component -> feature service -> `ApiClientService`.
+- No direct API calls from controllers/components (no direct `ApiClientService` or `HttpClient` usage there).
 - Use shared services only for cross-cutting concerns.
 - Define/consume endpoints from `apiEndPoint.ts`.
+- Import endpoint constants in services only; controllers/components must use service methods.
 - Prefer typed request/response interfaces close to feature.
 - Prefer `ApiClientService` for new service work.
 - Avoid direct `HttpClient` calls in components.
