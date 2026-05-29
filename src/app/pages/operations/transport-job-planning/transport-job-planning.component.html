@@ -94,8 +94,12 @@
             <h4>Route :- &nbsp;</h4>
             <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
           </div>
-          <button pButton type="button" label="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
-            [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
+          <div class="route-segment-card__header-actions">
+            <button pButton type="button" label="View Map" icon="pi pi-map" class="p-button-sm p-button-outlined"
+              [disabled]="!routeSegments.length" (click)="onOpenRouteMap()"></button>
+            <button pButton type="button" label="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
+              [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
+          </div>
         </div>
         <div *ngIf="isRouteLoading" class="route-loading">
           Optimizing route...
@@ -109,7 +113,7 @@
                 <th>Location</th>
                 <th class="text-right">Pickup Weight</th>
                 <th class="text-right">Delivery Weight</th>
-                <th class="text-right">Balance Weight ({{ maxWeight || 0 }} max)</th>
+                <th class="text-right">Balance Weight ({{ maxWeight || 0 }} Ton Max)</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row let-index="rowIndex">
@@ -300,6 +304,15 @@
     </div>
   </form>
 </div>
+
+<app-dynamic-map-viewer
+  [(visible)]="routeMapVisible"
+  [title]="'Route Map'"
+  [routeName]="routeSummaryText"
+  [mode]="'route'"
+  [points]="routeMapPoints"
+  (pointsReordered)="onRouteMapPointsReordered($event)">
+</app-dynamic-map-viewer>
 
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions mt-8 flex justify-end gap-2">
   <div class="flex gap-2 flex-grow justify-start"></div>

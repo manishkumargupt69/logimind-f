@@ -19,6 +19,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { UtilityService } from '@/layout/service/utility.service';
 import { primeNgModules } from '@/importPrimeNg';
 import {NetworkService} from '@/pages/master/network/network.service';
+import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -126,6 +127,7 @@ interface RouteSegmentRow extends RouteLocationPoint {
     CheckboxModule,
     SelectModule,
     MultiSelectModule,
+    DynamicMapViewerComponent,
     BookingRequestCreateComponent,
     primeNgModules
   ],
@@ -205,6 +207,8 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedFrom: string = '';
   selectedTo: string = '';
   selectedRouteSummary = '';
+  routeMapVisible = false;
+  routeMapPoints: DynamicMapPoint[] = [];
   hubLoadingForm!: FormGroup;
   isEditMode = false;
   editTripId = '';
@@ -883,6 +887,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedTo = '';
     this.routeSegments = [];
     this.routePath = [];
+    this.routeMapPoints = [];
     this.hasOptimizedRoute = false;
     this.isRouteLoading = false;
     this.selectedVehicleType = {};
@@ -913,6 +918,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedTo = '';
     this.routeSegments = [];
     this.routePath = [];
+    this.routeMapPoints = [];
     this.hasOptimizedRoute = false;
     this.isRouteLoading = false;
     this.selectedVehicleType = {};
@@ -1287,8 +1293,34 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
-    const reordered = (event?.value || this.routeSegments || []).map((row: RouteSegmentRow) => ({
-      location: row.location,
+    this.applyRouteOrder((event?.value || this.routeSegments || []));
+  }
+
+  onOpenRouteMap(): void {
+    if (!this.routeSegments.length) {
+      this.utilityService.showWarn('No route locations available to show on map.', 'Close');
+      return;
+    }
+    this.routeMapVisible = true;
+  }
+
+  onRouteMapPointsReordered(points: DynamicMapPoint[]): void {
+    if (!(points || []).length) {
+      return;
+    }
+    this.applyRouteOrder(points);
+  }
+
+  private applyRouteOrder(rows: Array<{
+    location?: string;
+    label?: string;
+    lat: number;
+    lng: number;
+    pickupWeight?: number;
+    deliveryWeight?: number;
+  }>): void {
+    const reordered = (rows || []).map((row) => ({
+      location: (row.location || row.label || '').toString(),
       lat: Number(row.lat),
       lng: Number(row.lng),
       pickupWeight: Number(row.pickupWeight || 0),
@@ -1330,6 +1362,7 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!sourcePoint || !destinationPoint || !(this.plannedJobs || []).length) {
       this.routePath = [];
       this.routeSegments = [];
+      this.routeMapPoints = [];
       this.selectedRouteSummary = '';
       this.hasOptimizedRoute = false;
       this.isRouteLoading = false;
@@ -1448,6 +1481,16 @@ export class TransportJobPlanningComponent implements OnInit {
         balanceWeight: runningBalance
       };
     });
+
+    this.routeMapPoints = this.routeSegments.map((segment, index) => ({
+      id: `${index}-${segment.location}`,
+      label: segment.location,
+      lat: Number(segment.lat),
+      lng: Number(segment.lng),
+      pickupWeight: Number(segment.pickupWeight || 0),
+      deliveryWeight: Number(segment.deliveryWeight || 0),
+      balanceWeight: Number(segment.balanceWeight || 0)
+    }));
 
     this.selectedRouteSummary = this.routeSummaryText;
   }
