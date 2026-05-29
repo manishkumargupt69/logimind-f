@@ -5,42 +5,34 @@ import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ProcessService } from '../../process.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-process-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, CheckboxModule, UiLabelPipe, LazyDropdownComponent],
   templateUrl: './process-form.component.html',
   styleUrl: './process-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ProcessFormComponent {
+export class ProcessFormComponent implements OnInit {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
-  eventsOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
-  departmentOptions: any[] = [];
-  endpoints : any = {
-    department: 'department/search-department'
-  }; 
+  selectedDepartmentOption: any = null;
+  departmentEndpoint = environment.baseUrls.api + 'department/search-department';
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private http: HttpClient,
-    private processService: ProcessService,
-    private orgService: OrgService,
-    private commonFunctionService: CommonFunctionService
+    private processService: ProcessService
   ) { }
 
   ngOnInit(): void {
@@ -49,19 +41,10 @@ export class ProcessFormComponent {
       departmentId: ['', Validators.required],
       description: ['', Validators.required]
     });
-    this.loadDepartmentOptions();
     const state = window.history.state;
     if (state && state.row) {
       this.addEditType = 'Update';
-      // If editing, fetch detail and patch form
-      this.processService.detailProcess(state.row.id, {}).subscribe((res: any) => {
-        const data = res?.data?.data || {};
-        this.editForm.patchValue({
-          name: data.name || '',
-          departmentId: data.departmentId || '',
-          description: data.description || ''
-        });
-      });
+      this.getProcessDetails(state.row.id);
     } else {
       this.addEditType = 'Save';
     }
@@ -71,6 +54,38 @@ export class ProcessFormComponent {
     }
   }
 
+  get departmentPayload(): any {
+    return { sortBy: 'nameCode', sortOrder: 'asc' };
+  }
+
+  getProcessDetails(id: string): void {
+    const payload = {
+      include: {
+        department: { select: { id: true, nameCode: true } }
+      }
+    };
+
+    this.processService.detailProcess(id, payload).subscribe((res: any) => {
+      const data = res?.data?.data || res?.data || {};
+      this.patchFormWithInitialValue(data);
+    });
+  }
+
+  patchFormWithInitialValue(initialValue: any): void {
+    if (!initialValue) return;
+
+    this.selectedDepartmentOption = initialValue.department
+      ? { ...initialValue.department, id: initialValue.departmentId || initialValue.department.id }
+      : null;
+
+    this.editForm.patchValue({
+      name: initialValue.name || '',
+      departmentId: initialValue.departmentId || initialValue.department?.id || null,
+      description: initialValue.description || ''
+    }, { emitEvent: false });
+
+    this.editForm.updateValueAndValidity();
+  }
 
   onSubmit() {
     if (this.editForm.valid) {
@@ -80,6 +95,15 @@ export class ProcessFormComponent {
 
   onCancel() {
     this.router.navigate(['/master/process/process']);
+  }
+
+  onReset(): void {
+    this.editForm.reset({
+      name: '',
+      departmentId: null,
+      description: ''
+    });
+    this.selectedDepartmentOption = null;
   }
 
   onUpdateProcess() {
@@ -116,33 +140,12 @@ export class ProcessFormComponent {
     }
   }
 
-  loadDepartmentOptions() {
-    this.orgService.getDepartment({
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.departmentOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.nameCode,
-        value: item.id
-      }));
-    });
+  onDepartmentValueChange(departmentId: any): void {
+    this.editForm.get('departmentId')?.setValue(departmentId);
   }
 
-  onDepartmentDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.department}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.departmentOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode,
-      }));
-    });
+  onDepartmentSelect(option: any): void {
+    this.selectedDepartmentOption = option;
   }
 
 }
