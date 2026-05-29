@@ -35,6 +35,7 @@ export const REGION_ENDPOINTS = {
 export const UTILITIES_ENDPOINTS = {
     AI_API_LOGS: `aiApiLog/search-aiApiLog`,
     AI_API_LOGS_DETAILS: `aiApiLog/details-aiApiLog`,
+    ROUTE_OPTIMIZE: `ai/route-optimize`,
     API_DOCS: `public/api-docs/elogistics`,
     // API_DOCS_DOWNLOAD: `public/api-docs/elogistics/download`,
     EXTRACT_TYRE_NUMBER: `ai/extract-tyre-number`,

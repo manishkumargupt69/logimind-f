@@ -88,28 +88,40 @@
 
       </div>
 
-      <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value">
+      <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
         <div class="route-segment-card__header">
-          <h4>Route :- &nbsp;</h4>
-          <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
+          <div class="route-segment-card__header-left">
+            <h4>Route :- &nbsp;</h4>
+            <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
+          </div>
+          <button pButton type="button" label="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
+            [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
         </div>
-        <div class="overflow-x-auto w-full">
-          <p-table [value]="routeSegments" dataKey="from" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
-            (onRowReorder)="onRouteSegmentsReorder($event)">
+        <div *ngIf="isRouteLoading" class="route-loading">
+          Optimizing route...
+        </div>
+        <div class="overflow-x-auto w-full" *ngIf="!isRouteLoading && hasOptimizedRoute">
+          <p-table [value]="routeSegments" dataKey="location" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            (onRowReorder)="onRouteLocationsReorder($event)">
             <ng-template pTemplate="header">
               <tr>
                 <th class="w-12 text-center"></th>
-                <th>From</th>
-                <th>To</th>
+                <th>Location</th>
+                <th class="text-right">Pickup Weight</th>
+                <th class="text-right">Delivery Weight</th>
+                <th class="text-right">Balance Weight ({{ maxWeight || 0 }} max)</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row let-index="rowIndex">
               <tr [pReorderableRow]="index" class="text-sm text-gray-700">
                 <td class="text-center">
-                  <span class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
+                  <span *ngIf="index === 0 || index === routeSegments.length - 1" class="pi pi-lock text-gray-400"></span>
+                  <span *ngIf="index !== 0 && index !== routeSegments.length - 1" class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
                 </td>
-                <td>{{ row.from }}</td>
-                <td>{{ row.to }}</td>
+                <td>{{ row.location }}</td>
+                <td class="text-right">{{ row.pickupWeight }}</td>
+                <td class="text-right">{{ row.deliveryWeight }}</td>
+                <td class="text-right">{{ row.balanceWeight }}</td>
               </tr>
             </ng-template>
           </p-table>
@@ -246,17 +258,14 @@
         </div>
         <div class="overflow-x-auto w-full">
           <p-table [value]="plannedJobs" dataKey="id" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
-            [selection]="selectedPlannedJobs" (onHeaderCheckboxToggle)="onSelectAllScanned($event)"
-            (onRowReorder)="onScannedRowsReorder($event)">
+            [selection]="selectedPlannedJobs" (onHeaderCheckboxToggle)="onSelectAllScanned($event)">
             <ng-template pTemplate="header">
               <tr>
-                <th class="w-12 text-center"></th>
                 <th class="w-12 text-center"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
                 <th class="min-w-[150px]">Job Name</th>
                 <th class="min-w-[100px]">BR #</th>
                 <th class="min-w-[100px]">CN #</th>
                 <th class="min-w-[80px]">Weight</th>
-                <th class="min-w-[120px]">Cumulative Wt</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
                 <th class="min-w-[120px]">Source</th>
@@ -266,21 +275,13 @@
                 <th class="min-w-[100px]">Exp. Delivery</th>
               </tr>
             </ng-template>
-            <ng-template pTemplate="body" let-row let-index="rowIndex">
-              <tr [pReorderableRow]="index" [ngClass]="{'bg-green-50': row.selected}" class="hover:bg-gray-100 transition-colors text-sm text-gray-700">
-                <td class="text-center">
-                  <span class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
-                </td>
+            <ng-template pTemplate="body" let-row>
+              <tr [ngClass]="{'bg-green-50': row.selected}" class="hover:bg-gray-100 transition-colors text-sm text-gray-700">
                 <td class="text-center"><p-checkbox (onChange)="onRowSelectScanned($event, row)" [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}"></p-checkbox></td>
                 <td class="font-medium">{{ row.jobName }}</td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenBookingDialog($event, row.bookingRequest)">{{ row.bookingRequest?.bookingNo }}</span></td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenGcDialog($event, row.bookingRequest)">{{ row.bookingRequest?.gcNumber }}</span></td>
                 <td>{{ row.totalWeight }}</td>
-                <td>
-                  <span [ngClass]="selectedVehicleType?.data?.capacity && getCumulativeWeight(index) > selectedVehicleType?.data?.capacity ? 'text-red-600 font-bold' : 'text-gray-700'">
-                    {{ getCumulativeWeight(index) }}
-                  </span>
-                </td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
                 <td>{{ row.from }}</td>
@@ -291,7 +292,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="14" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
+              <tr><td colspan="12" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -304,7 +305,7 @@
   <div class="flex gap-2 flex-grow justify-start"></div>
   <div class="flex gap-2 justify-center flex-grow"></div>
   <div class="flex gap-2 justify-end flex-grow">
-    <button pButton type="button" [disabled]="hubLoadingForm.invalid || !plannedJobs.length"
+    <button pButton type="button" [disabled]="hubLoadingForm.invalid || !plannedJobs.length || isRouteLoading || !routeSegments.length"
       (click)="onFormSubmit()" [label]="isEditMode ? 'Update planning' : 'Save planning'" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
