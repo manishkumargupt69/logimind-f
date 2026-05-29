@@ -127,12 +127,12 @@ export const CONFIG_ROUTES: Routes = [
         loadComponent: () => import('./audit-change-log/audit-change-log.component').then((m) => m.AuditChangeLogComponent)
     },
     {
-        path: 'form-config',
+        path: 'inspection',
         data: { breadcrumb: 'Inspection' },
         loadComponent: () => import('./form-config/form-config.component').then((m) => m.FormConfigComponent)
     },
     {
-        path: 'form-config/form',
+        path: 'inspection/form',
         data: { breadcrumb: 'Inspection Form' },
         loadComponent: () => import('./form-config/form-config-form.component').then((m) => m.FormConfigFormComponent),
         canActivate: [FormAccessGuard]
@@ -143,7 +143,7 @@ export const CONFIG_ROUTES: Routes = [
         loadComponent: () => import('./form-config/form-config-render.component').then((m) => m.FormConfigRenderComponent)
     },
     {
-        path: 'inspection-form',
+        path: 'inspection-response',
         data: { breadcrumb: 'Inspection Form Responses' },
         loadComponent: () => import('./inspection-form/inspection-form.component').then((m) => m.InspectionFormComponent)
     },

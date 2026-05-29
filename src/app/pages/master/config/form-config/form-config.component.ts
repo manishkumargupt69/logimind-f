@@ -112,7 +112,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   }
 
   addData(): void {
-    this.router.navigate(['/master/config/form-config/form'], {
+    this.router.navigate(['/master/config/inspection/form'], {
       info: { initialValue: {}, returnUrl: this.router.url }
     });
   }
@@ -126,7 +126,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.router.navigate(['/master/config/form-config/form'], {
+    this.router.navigate(['/master/config/inspection/form'], {
       info: { initialValue: selected, returnUrl: this.router.url }
     });
   }
@@ -138,7 +138,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.router.navigate(['/master/config/form-config/form'], {
+    this.router.navigate(['/master/config/inspection/form'], {
       info: { initialValue: selected, viewOnly: true, returnUrl: this.router.url }
     });
   }
