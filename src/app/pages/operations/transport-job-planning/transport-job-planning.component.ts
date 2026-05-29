@@ -1415,7 +1415,7 @@ export class TransportJobPlanningComponent implements OnInit {
       }
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
-          this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
+          this.eligibleJobs = this.filteredEligibleJobs = (response?.data || []).map((item: any) => ({
             ...item
           }));
           this.tableViewMode = 'focus';
