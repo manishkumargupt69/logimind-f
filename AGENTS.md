@@ -88,7 +88,10 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 
 ## API and Services Rules
 - Feature services own domain APIs; shared services for cross-cutting only
+- Follow API call flow strictly: controller/component -> feature service -> `ApiClientService`
+- No direct API calls from controllers/components (no direct `ApiClientService` or `HttpClient` usage there)
 - All endpoints in `src/app/apiEndPoint.ts`
+- Import endpoint constants in services only; controllers/components must call service methods
 - Typed request/response interfaces close to the feature
 - Prefer `ApiClientService` for new service work
 - No direct `HttpClient` calls in components
