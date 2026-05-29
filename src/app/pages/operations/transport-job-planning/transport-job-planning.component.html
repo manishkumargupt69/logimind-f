@@ -210,7 +210,7 @@
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
                 <td>{{ row.from }}</td>
                 <td>{{ row.to }}</td>
-                <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">{{ row.bookingRequest?.consignee?.nameCode }}</td>
+                <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consigneeName}}">{{ row.bookingRequest?.consigneeName }}</td>
                 <td><span [ngClass]="row.ageingDays > 5 ? 'text-red-600 font-bold' : 'text-gray-700'">{{ row.ageingDays }}</span></td>
                 <td>{{ row.expectedDeliveryDate ? (row.expectedDeliveryDate | date: 'dd-MMM-yy') : '-' }}</td>
               </tr>
@@ -285,7 +285,7 @@
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
                 <td>{{ row.from }}</td>
                 <td>{{ row.to }}</td>
-                <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consignee?.nameCode}}">{{ row.bookingRequest?.consignee?.nameCode }}</td>
+                <td class="truncate max-w-[150px]" title="{{row.bookingRequest?.consigneeName}}">{{ row.bookingRequest?.consigneeName }}</td>
                 <td>{{ row.ageingDays }}</td>
                 <td>{{ row.expectedDeliveryDate ? (row.expectedDeliveryDate | date: 'dd-MMM-yy') : '-' }}</td>
               </tr>
