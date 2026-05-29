@@ -1,27 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
-import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '@/pages/master/process/process.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
 import { FileUploadConfig, SimpleDocumentUploadComponent, UploadedFile } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { Router } from '@angular/router';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
+
 @Component({
   selector: 'app-bulk-file-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ButtonModule, SimpleDocumentUploadComponent],
+  imports: [CommonModule, FormsModule, ButtonModule, SimpleDocumentUploadComponent, LazyDropdownComponent],
   templateUrl: './bulk-file-upload.component.html',
   styleUrl: './bulk-file-upload.component.scss'
 })
-export class BulkFileUploadComponent implements OnInit {
+export class BulkFileUploadComponent {
 
-  moduleOptions: any[] = [];
-  subModuleOptions: any[] = [];
-  componentOptions: any[] = [];
-  subComponentOptions: any[] = [];
   selectedModuleId: string = '';
   selectedSubModuleId: string = '';
   selectedComponentId: string = '';
@@ -30,6 +27,7 @@ export class BulkFileUploadComponent implements OnInit {
   uploadedFiles: UploadedFile[] = [];
   isUploading: boolean = false;
   isDownloading: boolean = false;
+  componentEndpoint = environment.baseUrls.api + COMPONENT_ENDPOINTS.GET_ALL;
 
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 10,
@@ -43,110 +41,75 @@ export class BulkFileUploadComponent implements OnInit {
   };
 
   constructor(
-    private orgService: OrgService,
     private processService: ProcessService,
     private utilityService: UtilityService,
     private router: Router
   ) { }
 
-  ngOnInit(): void {
-    this.loadModules();
-  }
-
-  loadModules(): void {
-    this.orgService.getComponent({
+  get modulePayload(): any {
+    return {
       filters: {
         componentType: { equals: 'Module' },
         parentId: null
       },
       sortBy: 'moduleName',
       sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.moduleName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading modules')
-    });
+    };
   }
 
-  onModuleChange(): void {
-    this.selectedSubModuleId = '';
-    this.selectedComponentId = '';
-    this.selectedSubComponentId = '';
-    this.subModuleOptions = [];
-    this.componentOptions = [];
-    this.subComponentOptions = [];
-
-    if (!this.selectedModuleId) return;
-    this.orgService.getComponent({
+  get subModulePayload(): any {
+    return {
       filters: {
         componentType: { equals: 'Sub-Module' },
         parentId: { equals: this.selectedModuleId }
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.subModuleOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading sub-modules')
-    });
+    };
   }
 
-  onSubModuleChange(): void {
-    this.selectedComponentId = '';
-    this.selectedSubComponentId = '';
-    this.componentOptions = [];
-    this.subComponentOptions = [];
-
-    if (!this.selectedSubModuleId) return;
-
-    this.orgService.getComponent({
+  get componentPayload(): any {
+    return {
       filters: {
         componentType: { equals: 'Component' },
         parentId: { equals: this.selectedSubModuleId }
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.componentOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading components')
-    });
+    };
   }
 
-  onComponentChange(): void {
-    this.selectedSubComponentId = '';
-    this.subComponentOptions = [];
-
-    if (!this.selectedComponentId) return;
-
-    this.orgService.getComponent({
+  get subComponentPayload(): any {
+    return {
       filters: {
         componentType: { equals: 'Sub-Component' },
         parentId: { equals: this.selectedComponentId }
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.subComponentOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading sub-components')
-    });
+    };
+  }
+
+  onModuleValueChange(moduleId: string | null): void {
+    this.selectedModuleId = moduleId || '';
+    this.selectedSubModuleId = '';
+    this.selectedComponentId = '';
+    this.selectedSubComponentId = '';
+  }
+
+  onSubModuleValueChange(subModuleId: string | null): void {
+    this.selectedSubModuleId = subModuleId || '';
+    this.selectedComponentId = '';
+    this.selectedSubComponentId = '';
+  }
+
+  onComponentValueChange(componentId: string | null): void {
+    this.selectedComponentId = componentId || '';
+    this.selectedSubComponentId = '';
+  }
+
+  onSubComponentValueChange(subComponentId: string | null): void {
+    this.selectedSubComponentId = subComponentId || '';
   }
 
   buildPayload(): any {
@@ -287,91 +250,4 @@ export class BulkFileUploadComponent implements OnInit {
     });
   }
 
-  // Typeahead handlers
-  onModuleTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    this.orgService.getComponent({
-      filters: {
-        componentType: { equals: 'Module' },
-        parentId: null,
-        ...(searchTerm ? { moduleName: { contains: searchTerm } } : {})
-      },
-      sortBy: 'moduleName',
-      sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.moduleName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading modules')
-    });
-  }
-
-  onSubModuleTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    if (!this.selectedModuleId) return;
-    this.orgService.getComponent({
-      filters: {
-        componentType: { equals: 'Sub-Module' },
-        parentId: { equals: this.selectedModuleId },
-        ...(searchTerm ? { componentName: { contains: searchTerm } } : {})
-      },
-      sortBy: 'componentName',
-      sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.subModuleOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading sub-modules')
-    });
-  }
-
-  onComponentTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    if (!this.selectedSubModuleId) return;
-    this.orgService.getComponent({
-      filters: {
-        componentType: { equals: 'Component' },
-        parentId: { equals: this.selectedSubModuleId },
-        ...(searchTerm ? { componentName: { contains: searchTerm } } : {})
-      },
-      sortBy: 'componentName',
-      sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.componentOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading components')
-    });
-  }
-
-  onSubComponentTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    if (!this.selectedComponentId) return;
-    this.orgService.getComponent({
-      filters: {
-        componentType: { equals: 'Sub-Component' },
-        parentId: { equals: this.selectedComponentId },
-        ...(searchTerm ? { componentName: { contains: searchTerm } } : {})
-      },
-      sortBy: 'componentName',
-      sortOrder: 'asc'
-    }).subscribe({
-      next: (res: any) => {
-        this.subComponentOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => this.utilityService.showError('Error loading sub-components')
-    });
-  }
 }
