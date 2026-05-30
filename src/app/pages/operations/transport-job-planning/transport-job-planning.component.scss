@@ -931,6 +931,64 @@ form {
 	background: #eff6ff;
 }
 
+.route-segment-table-wrapper {
+	width: 100%;
+	overflow: hidden;
+}
+
+:host ::ng-deep .route-segment-table .p-datatable-table {
+	width: 100%;
+	table-layout: fixed;
+}
+
+:host ::ng-deep .route-segment-table th,
+:host ::ng-deep .route-segment-table td {
+	max-width: 0;
+	padding-left: 0.45rem;
+	padding-right: 0.45rem;
+}
+
+:host ::ng-deep .route-segment-table .route-col-location {
+	width: 10rem;
+}
+
+:host ::ng-deep .route-segment-table .route-col-reorder {
+	width: 2.1rem;
+	min-width: 2.1rem;
+	max-width: 2.1rem;
+}
+
+:host ::ng-deep .route-segment-table .route-col-weight {
+	width: 6.75rem;
+}
+
+:host ::ng-deep .route-segment-table .route-col-cns {
+	width: 11.5rem;
+}
+
+:host ::ng-deep .route-segment-table .route-col-balance {
+	width: 8.5rem;
+}
+
+.route-cell-scroll {
+	display: block;
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	white-space: nowrap;
+	line-height: 1.2;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.route-cell-scroll::-webkit-scrollbar {
+	display: none;
+}
+
+.route-cell-scroll--right {
+	text-align: right;
+}
+
 .table-header-summary span {
 	font-size: 0.8rem;
 	color: #1f2937;

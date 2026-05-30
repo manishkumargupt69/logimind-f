@@ -92,40 +92,47 @@
         <div class="route-segment-card__header">
           <div class="route-segment-card__header-left">
             <h3>Route Planning :- &nbsp;</h3>
-            <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
+            <span class="route-segment-card__summary-text">{{ routePlanningSummaryText }}</span>
           </div>
           <div class="route-segment-card__header-actions">
+            <button pButton type="button" [label]="routeSegmentCollapsed ? 'Expand' : 'Collapse'"
+              [icon]="routeSegmentCollapsed ? 'pi pi-angle-down' : 'pi pi-angle-up'" class="p-button-sm p-button-outlined"
+              (click)="routeSegmentCollapsed = !routeSegmentCollapsed"></button>
             <button pButton type="button" label="View Map" icon="pi pi-map" class="p-button-sm p-button-outlined"
               [disabled]="!routeSegments.length" (click)="onOpenRouteMap()"></button>
             <button pButton type="button" label="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
               [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
           </div>
         </div>
-        <div *ngIf="isRouteLoading" class="route-loading">
+        <div *ngIf="!routeSegmentCollapsed && isRouteLoading" class="route-loading">
           Optimizing route...
         </div>
-        <div class="overflow-x-auto w-full" *ngIf="!isRouteLoading && hasOptimizedRoute">
-          <p-table [value]="routeSegments" dataKey="location" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+        <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
+          <p-table [value]="routeSegments" dataKey="location" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
             (onRowReorder)="onRouteLocationsReorder($event)">
             <ng-template pTemplate="header">
               <tr>
-                <th class="w-12 text-center"></th>
-                <th>Location</th>
-                <th class="text-right">Load Weight</th>
-                <th class="text-right">Unload Weight</th>
-                <th class="text-right">Balance Weight ({{ maxWeight || 0 }} Ton Max)</th>
+                <th class="route-col-reorder text-center">#</th>
+                <th class="route-col-location">Location</th>
+                <th class="text-right route-col-weight">Load Weight</th>
+                <th class="route-col-cns">Load CNs</th>
+                <th class="text-right route-col-weight">Unload Weight</th>
+                <th class="route-col-cns">Unload CNs</th>
+                <th class="text-right route-col-balance">Balance Weight ({{ maxWeight || 0 }} Ton Max)</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row let-index="rowIndex">
               <tr [pReorderableRow]="index" class="text-sm text-gray-700">
-                <td class="text-center">
+                <td class="route-col-reorder text-center">
                   <span *ngIf="index === 0 || index === routeSegments.length - 1" class="pi pi-lock text-gray-400"></span>
                   <span *ngIf="index !== 0 && index !== routeSegments.length - 1" class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
                 </td>
-                <td>{{ row.location }}</td>
-                <td class="text-right">{{ row.pickupWeight }}</td>
-                <td class="text-right">{{ row.deliveryWeight }}</td>
-                <td class="text-right">{{ row.balanceWeight }}</td>
+                <td class="route-col-location"><div class="route-cell-scroll">{{ row.location }}</div></td>
+                <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.pickupWeight }}</div></td>
+                <td class="route-col-cns"><div class="route-cell-scroll">{{ (row.loadCns || []).length ? row.loadCns.join(', ') : '-' }}</div></td>
+                <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.deliveryWeight }}</div></td>
+                <td class="route-col-cns"><div class="route-cell-scroll">{{ (row.unloadCns || []).length ? row.unloadCns.join(', ') : '-' }}</div></td>
+                <td class="text-right route-col-balance"><div class="route-cell-scroll route-cell-scroll--right">{{ row.balanceWeight }}</div></td>
               </tr>
             </ng-template>
           </p-table>
@@ -309,6 +316,7 @@
   [(visible)]="routeMapVisible"
   [title]="'Route Map'"
   [routeName]="routeSummaryText"
+  [routeKm]="routeKm"
   [mode]="'route'"
   [points]="routeMapPoints"
   (pointsReordered)="onRouteMapPointsReordered($event)">

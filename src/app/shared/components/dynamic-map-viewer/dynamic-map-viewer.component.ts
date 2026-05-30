@@ -30,6 +30,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Input() visible = false;
   @Input() title = 'Map View';
   @Input() routeName = '';
+  @Input() routeKm: number | null = null;
   @Input() mode: 'single' | 'route' | 'cluster' = 'route';
   @Input() points: DynamicMapPoint[] = [];
 
@@ -158,7 +159,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     }
 
     const validPoints = (this.displayPoints || []).filter((point) =>
-      Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng))
+      this.isValidCoordinatePair(point?.lat, point?.lng)
     );
 
     if (!validPoints.length) {
@@ -270,7 +271,11 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   get formattedRouteKm(): string {
-    return this.totalRouteKm > 0 ? this.totalRouteKm.toFixed(2) : '0.00';
+    const sourceKm = Number(this.routeKm);
+    const effectiveKm = Number.isFinite(sourceKm) && sourceKm > 0
+      ? sourceKm
+      : this.totalRouteKm;
+    return effectiveKm > 0 ? effectiveKm.toFixed(2) : '0.00';
   }
 
   private calculateStraightLineKm(points: DynamicMapPoint[]): number {
@@ -294,6 +299,17 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       Math.sin(dLng / 2) * Math.sin(dLng / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return earthRadiusKm * c;
+  }
+
+  private isValidCoordinatePair(lat: number, lng: number): boolean {
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return false;
+    }
+    const inRange = latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+    const isZeroCoordinate = latitude === 0 && longitude === 0;
+    return inRange && !isZeroCoordinate;
   }
 
   private roundKm(value: number): number {
