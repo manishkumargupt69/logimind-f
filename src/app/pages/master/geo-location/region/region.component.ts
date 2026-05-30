@@ -224,11 +224,6 @@ export class RegionListComponent implements OnDestroy {
         this.geoService.deleteRegion(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Region(s) deleted successfully.');
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting region(s).');
           }
         });
       },

@@ -185,10 +185,6 @@ export class InventoryTransactionComponent implements OnDestroy {
         this.itemService.deleteInventoryTransaction(idArray).subscribe({  // service method same
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Transaction(s) deleted successfully.');  // message updated
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       }

@@ -359,16 +359,12 @@ export class AssignedTicketComponent {
     formData.append('data', JSON.stringify(dataObject));
 
     this.processService.updateSupportTicket(ticketId, formData).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message);
+      next: () => {
         this.closeStatusDialog();
         this.activeStatusFilter = null;
         this.statusFilterOptions = [{ label: 'All', value: null }];
         this.lastPayload = { ...this.lastPayload, page: 1 };
         this.getData(this.lastPayload);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.message);
       }
     });
   }

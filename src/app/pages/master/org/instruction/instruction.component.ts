@@ -191,13 +191,8 @@ export class InstructionComponent implements OnDestroy {
       accept: () => {
         this.orgService.deleteInstruction(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Instruction(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting instruction(s).');
-          },
+          }
         });
       },
     });

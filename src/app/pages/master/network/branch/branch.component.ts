@@ -182,11 +182,6 @@ export class BranchComponent {
         this.NetworkService.deleteLocation(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Branch(es) deleted successfully.');
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting branch(es).');
           }
         });
       }

@@ -177,11 +177,7 @@ export class StoreComponent {
       accept: () => {
         this.partyService.deleteStore(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Store (s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

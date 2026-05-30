@@ -357,10 +357,6 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         this.processService.deleteSupportTicket(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Support ticket(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting support ticket(s).');
           }
         });
       },
@@ -458,13 +454,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       remarks: formValue.remarks
     }));
     this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.message);
+      next: () => {
         this.closeStatusDialog();
         this.getData(this.lastPayload);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.error?.message);
       }
     });
   }
@@ -483,16 +475,12 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     formData.append('data', JSON.stringify(dataObject));
 
     this.processService.updateSupportTicket(this.selectedTicket.id, formData).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message);
+      next: () => {
         this.closeUpdateStatusDialog();
         this.activeStatusFilter = null;
         this.statusFilterOptions = [{ label: 'All', value: null }];
         this.lastPayload = { ...this.lastPayload, page: 1 };
         this.getData(this.lastPayload);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.message);
       }
     });
   }

@@ -192,11 +192,7 @@ export class MaterialComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteMaterials(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Material(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

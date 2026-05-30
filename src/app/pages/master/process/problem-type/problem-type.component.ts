@@ -179,11 +179,7 @@ export class ProblemTypeComponent {
       accept: () => {
         this.processService.deleteProblemType(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Problem type(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

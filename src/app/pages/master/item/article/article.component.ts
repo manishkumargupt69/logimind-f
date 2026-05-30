@@ -233,11 +233,6 @@ export class ArticleComponent implements OnDestroy {
         this.itemService.deleteArticle(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Article(s) deleted successfully.');
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting article(s).');
           }
         });
       }
