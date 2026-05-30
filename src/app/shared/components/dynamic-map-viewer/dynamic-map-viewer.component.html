@@ -1,0 +1,47 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="title"
+  [style]="{ width: '95vw', maxWidth: '1200px' }"
+  [maximizable]="true"
+  [resizable]="true"
+  (onShow)="onShow()"
+  (onHide)="onHide()"
+  styleClass="dynamic-map-viewer-dialog">
+
+  <div class="dynamic-map-viewer-summary" *ngIf="mode === 'route'">
+    <div><span class="dynamic-map-viewer-summary__label">Route Name:</span> {{ routeName || '-' }}</div>
+    <div><span class="dynamic-map-viewer-summary__label">Total Route:</span> {{ formattedRouteKm }} Km</div>
+  </div>
+
+  <div class="dynamic-map-viewer-layout">
+    <div class="dynamic-map-viewer-list" *ngIf="mode === 'route' && displayPoints.length">
+      <h4>Locations</h4>
+      <div class="dynamic-map-list-scroll">
+        <p-table
+          [value]="displayPoints"
+          dataKey="id"
+          styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+          (onRowReorder)="onRouteRowsReorder($event)">
+          <ng-template pTemplate="body" let-row let-index="rowIndex">
+            <tr [pReorderableRow]="index">
+              <td class="text-center">
+                <span *ngIf="index === 0 || index === displayPoints.length - 1" class="pi pi-lock text-gray-400"></span>
+                <span *ngIf="index !== 0 && index !== displayPoints.length - 1" class="pi pi-bars dynamic-map-drag-handle" pReorderableRowHandle></span>
+              </td>
+              <td class="dynamic-map-location-text">{{ row.label }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <div class="dynamic-map-viewer-map">
+      <div #mapContainer class="dynamic-map-canvas"></div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Close" icon="pi pi-times" (click)="onClose()"></button>
+  </ng-template>
+</p-dialog>

@@ -9,18 +9,16 @@
       <label class="form-label">
         Module <span style="color: red">*</span>
       </label>
-      <p-dropdown
-        [(ngModel)]="selectedModuleId"
-        [options]="moduleOptions"
-        optionLabel="label"
-        optionValue="value"
+      <app-lazy-dropdown
+        [endpoint]="componentEndpoint"
+        [payload]="modulePayload"
+        [optionLabel]="'moduleName'"
+        [optionValue]="'id'"
+        [labelField]="'moduleName'"
+        [value]="selectedModuleId"
         placeholder="Select Module"
-        [showClear]="true"
-        [filter]="true"
-        (onFilter)="onModuleTypeahead($event)"
-        styleClass="w-full"
-        (ngModelChange)="onModuleChange()">
-      </p-dropdown>
+        (valueChange)="onModuleValueChange($event)">
+      </app-lazy-dropdown>
     </div>
 
     <!-- Sub Module -->
@@ -28,54 +26,49 @@
       <label class="form-label">
         Sub Module <span style="color: red">*</span>
       </label>
-      <p-dropdown
-        [(ngModel)]="selectedSubModuleId"
-        [options]="subModuleOptions"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Select Sub Module"
-        [showClear]="true"
-        [filter]="true"
-        (onFilter)="onSubModuleTypeahead($event)"
-        styleClass="w-full"
+      <app-lazy-dropdown
+        [endpoint]="componentEndpoint"
+        [payload]="subModulePayload"
+        [optionLabel]="'componentName'"
+        [optionValue]="'id'"
+        [labelField]="'componentName'"
+        [value]="selectedSubModuleId"
         [disabled]="!selectedModuleId"
-        (ngModelChange)="onSubModuleChange()">
-      </p-dropdown>
+        placeholder="Select Sub Module"
+        (valueChange)="onSubModuleValueChange($event)">
+      </app-lazy-dropdown>
     </div>
 
     <!-- Component (Optional) -->
     <div class="form-field col-span-3">
       <label class="form-label">Component</label>
-      <p-dropdown
-        [(ngModel)]="selectedComponentId"
-        [options]="componentOptions"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Select Component"
-        [showClear]="true"
-        [filter]="true"
-        (onFilter)="onComponentTypeahead($event)"
-        styleClass="w-full"
+      <app-lazy-dropdown
+        [endpoint]="componentEndpoint"
+        [payload]="componentPayload"
+        [optionLabel]="'componentName'"
+        [optionValue]="'id'"
+        [labelField]="'componentName'"
+        [value]="selectedComponentId"
         [disabled]="!selectedSubModuleId"
-        (ngModelChange)="onComponentChange()">
-      </p-dropdown>
+        placeholder="Select Component"
+        (valueChange)="onComponentValueChange($event)">
+      </app-lazy-dropdown>
     </div>
 
     <!-- Sub Component (Optional) -->
     <div class="form-field col-span-3">
       <label class="form-label">Sub Component</label>
-      <p-dropdown
-        [(ngModel)]="selectedSubComponentId"
-        [options]="subComponentOptions"
-        optionLabel="label"
-        optionValue="value"
+      <app-lazy-dropdown
+        [endpoint]="componentEndpoint"
+        [payload]="subComponentPayload"
+        [optionLabel]="'componentName'"
+        [optionValue]="'id'"
+        [labelField]="'componentName'"
+        [value]="selectedSubComponentId"
+        [disabled]="!selectedComponentId"
         placeholder="Select Sub Component"
-        [showClear]="true"
-        [filter]="true"
-        (onFilter)="onSubComponentTypeahead($event)"
-        styleClass="w-full"
-        [disabled]="!selectedComponentId">
-      </p-dropdown>
+        (valueChange)="onSubComponentValueChange($event)">
+      </app-lazy-dropdown>
     </div>
 
   </div>

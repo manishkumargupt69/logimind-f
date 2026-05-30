@@ -860,9 +860,24 @@ form {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	gap: 0.5rem;
 	padding: 0.5rem 0.75rem;
 	border-bottom: 1px solid #e5e7eb;
 	background: #f9fafb;
+}
+
+.route-segment-card__header-left {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-width: 0;
+	flex: 1;
+}
+
+.route-segment-card__header-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 .route-segment-card__header h4 {
@@ -905,6 +920,15 @@ form {
 	word-break: break-word;
 	flex: 1;
 	min-width: 0;
+}
+
+.route-loading {
+	padding: 0.75rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #1d4ed8;
+	border-bottom: 1px solid #e5e7eb;
+	background: #eff6ff;
 }
 
 .table-header-summary span {
