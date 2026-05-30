@@ -91,7 +91,7 @@
       <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
         <div class="route-segment-card__header">
           <div class="route-segment-card__header-left">
-            <h4>Route :- &nbsp;</h4>
+            <h3>Route Planning :- &nbsp;</h3>
             <span class="route-segment-card__summary-text">{{ routeSummaryText }}</span>
           </div>
           <div class="route-segment-card__header-actions">
@@ -111,8 +111,8 @@
               <tr>
                 <th class="w-12 text-center"></th>
                 <th>Location</th>
-                <th class="text-right">Pickup Weight</th>
-                <th class="text-right">Delivery Weight</th>
+                <th class="text-right">Load Weight</th>
+                <th class="text-right">Unload Weight</th>
                 <th class="text-right">Balance Weight ({{ maxWeight || 0 }} Ton Max)</th>
               </tr>
             </ng-template>
