@@ -72,7 +72,8 @@ export class EventFormComponent {
         include: {
           eventName: { select: { id: true, codeValue: true } },
           documentType: { select: { id: true, codeValue: true } },
-          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } }
+          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } },
+          questionnaire: { select: { id: true, heading: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
