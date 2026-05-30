@@ -20,7 +20,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { UtilityService } from '@/layout/service/utility.service';
 import { primeNgModules } from '@/importPrimeNg';
 import {NetworkService} from '@/pages/master/network/network.service';
-import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
+import { DynamicMapPoint, DynamicMapViewerComponent, getRoutedDistanceKm } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -1816,31 +1816,22 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
-    const coordinates = validPath
-      .map((point) => `${Number(point.lng)},${Number(point.lat)}`)
-      .join(';');
-    const endpoint = `https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=false&steps=false&alternatives=false`;
     const requestId = ++this.waypointRequestId;
-    this.http.get(endpoint).subscribe({
-      next: (response: any) => {
+    getRoutedDistanceKm(validPath)
+      .then((kilometers) => {
         if (requestId !== this.waypointRequestId) {
           return;
         }
-        const kilometers = Number(
-          response?.routes?.[0]?.distance ? Number(response.routes[0].distance) / 1000 :
-          0
-        );
         this.routeKm = Number.isFinite(kilometers) && kilometers >= 0
-          ? Math.round(kilometers * 100) / 100
+          ? kilometers
           : this.calculateStraightLineKm(validPath);
-      },
-      error: () => {
+      })
+      .catch(() => {
         if (requestId !== this.waypointRequestId) {
           return;
         }
         this.routeKm = this.calculateStraightLineKm(validPath);
-      }
-    });
+      });
   }
 
   private calculateStraightLineKm(points: RouteLocationPoint[]): number {
