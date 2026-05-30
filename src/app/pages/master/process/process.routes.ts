@@ -30,6 +30,11 @@ export const PROCESS_ROUTES: Routes = [
         loadComponent: () => import('./support-ticket/support-ticket.component').then((m) => m.SupportTicketComponent)
     },
     {
+        path: 'support-ticket-grid',
+        data: { breadcrumb: 'Support Ticket' },
+        loadComponent: () => import('./support-ticket/support-ticket-grid/support-ticket-grid.component').then((m) => m.SupportTicketGridComponent)
+    },
+    {
         path: 'support-ticket/dashboard',
         data: { breadcrumb: 'Support Ticket Dashboard' },
         loadComponent: () => import('./support-ticket/support-ticket-dashboard.component').then((m) => m.SupportTicketDashboardComponent)

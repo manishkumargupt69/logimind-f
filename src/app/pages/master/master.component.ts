@@ -5,6 +5,9 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-master',
   template: `<router-outlet></router-outlet>`,
   standalone: true,
-  imports: [RouterOutlet]
+  imports: [RouterOutlet],
+  host: {
+    class: 'block h-full'
+  }
 })
-export class MasterComponent {} 
+export class MasterComponent { } 
