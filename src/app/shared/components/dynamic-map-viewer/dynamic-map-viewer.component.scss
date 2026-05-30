@@ -77,6 +77,18 @@
   vertical-align: top;
 }
 
+:host ::ng-deep .dynamic-map-list-scroll .dynamic-map-reorder-col {
+  width: 1.75rem;
+  min-width: 1.75rem;
+  max-width: 1.75rem;
+  padding-left: 0.2rem;
+  padding-right: 0.2rem;
+}
+
+:host ::ng-deep .dynamic-map-list-scroll .dynamic-map-location-col {
+  width: calc(100% - 1.75rem);
+}
+
 :host ::ng-deep .dynamic-map-route-arrow-icon {
   display: flex;
   align-items: center;

@@ -17,6 +17,56 @@ export interface DynamicMapPoint {
   balanceWeight?: number;
 }
 
+interface RoutedDistancePoint {
+  label?: string;
+  lat: number;
+  lng: number;
+}
+
+interface LeafletRoutingRoute {
+  summary?: {
+    totalDistance?: number;
+    distance?: number;
+  };
+}
+
+interface LeafletRoutingApi {
+  osrmv1: (options: { serviceUrl: string }) => {
+    route: (waypoints: unknown[], callback: (error: unknown, routes?: LeafletRoutingRoute[]) => void) => void;
+  };
+  waypoint: (latLng: L.LatLng, name?: string) => unknown;
+}
+
+export function getRoutedDistanceKm(points: RoutedDistancePoint[]): Promise<number> {
+  const routing = (L as unknown as { Routing?: LeafletRoutingApi }).Routing;
+  if (!routing || points.length < 2) {
+    return Promise.reject(new Error('Routing service is not available.'));
+  }
+
+  const router = routing.osrmv1({
+    serviceUrl: 'https://router.project-osrm.org/route/v1'
+  });
+  const waypoints = points.map((point) => routing.waypoint(L.latLng(point.lat, point.lng), point.label));
+
+  return new Promise((resolve, reject) => {
+    router.route(waypoints, (error, routes) => {
+      if (error || !routes?.length) {
+        reject(error || new Error('No routed distance returned.'));
+        return;
+      }
+
+      const routeSummary = routes[0]?.summary || {};
+      const totalDistanceMeters = Number(routeSummary.totalDistance ?? routeSummary.distance ?? 0);
+      if (!Number.isFinite(totalDistanceMeters) || totalDistanceMeters <= 0) {
+        reject(new Error('Invalid routed distance returned.'));
+        return;
+      }
+
+      resolve(Math.round((totalDistanceMeters / 1000) * 100) / 100);
+    });
+  });
+}
+
 @Component({
   selector: 'app-dynamic-map-viewer',
   standalone: true,
@@ -30,6 +80,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Input() visible = false;
   @Input() title = 'Map View';
   @Input() routeName = '';
+  @Input() routeKm: number | null = null;
   @Input() mode: 'single' | 'route' | 'cluster' = 'route';
   @Input() points: DynamicMapPoint[] = [];
 
@@ -158,7 +209,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     }
 
     const validPoints = (this.displayPoints || []).filter((point) =>
-      Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng))
+      this.isValidCoordinatePair(point?.lat, point?.lng)
     );
 
     if (!validPoints.length) {
@@ -270,7 +321,11 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   get formattedRouteKm(): string {
-    return this.totalRouteKm > 0 ? this.totalRouteKm.toFixed(2) : '0.00';
+    const sourceKm = Number(this.routeKm);
+    const effectiveKm = Number.isFinite(sourceKm) && sourceKm > 0
+      ? sourceKm
+      : this.totalRouteKm;
+    return effectiveKm > 0 ? effectiveKm.toFixed(2) : '0.00';
   }
 
   private calculateStraightLineKm(points: DynamicMapPoint[]): number {
@@ -294,6 +349,17 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       Math.sin(dLng / 2) * Math.sin(dLng / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return earthRadiusKm * c;
+  }
+
+  private isValidCoordinatePair(lat: number, lng: number): boolean {
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return false;
+    }
+    const inRange = latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+    const isZeroCoordinate = latitude === 0 && longitude === 0;
+    return inRange && !isZeroCoordinate;
   }
 
   private roundKm(value: number): number {
