@@ -27,6 +27,7 @@
                         "allowedCommonJsDependencies": [
                             "crypto-js",
                             "exceljs",
+                            "mammoth",
                             "quill-delta",
                             "canvg",
                             "html2canvas",
