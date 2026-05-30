@@ -948,36 +948,46 @@ form {
 	table-layout: fixed;
 }
 
-:host ::ng-deep .route-segment-table th,
+:host ::ng-deep .route-segment-table th {
+	padding-left: 0.35rem;
+	padding-right: 0.35rem;
+	white-space: normal;
+	line-height: 1.2;
+	text-align: center !important;
+	vertical-align: middle;
+	overflow: hidden;
+}
+
 :host ::ng-deep .route-segment-table td {
 	max-width: 0;
 	padding-left: 0.35rem;
 	padding-right: 0.35rem;
 	overflow: hidden;
+	vertical-align: middle;
 }
 
 :host ::ng-deep .route-segment-table .route-col-location {
-	width: 18%;
+	width: 17%;
 }
 
 :host ::ng-deep .route-segment-table .route-col-reorder {
-	width: 2rem;
+	width: 3%;
 	min-width: 2rem;
-	max-width: 2rem;
+	max-width: 2.35rem;
 	padding-left: 0.2rem;
 	padding-right: 0.2rem;
 }
 
 :host ::ng-deep .route-segment-table .route-col-weight {
-	width: 13%;
+	width: 11.5%;
 }
 
 :host ::ng-deep .route-segment-table .route-col-cns {
-	width: 20%;
+	width: 17%;
 }
 
 :host ::ng-deep .route-segment-table .route-col-balance {
-	width: 16%;
+	width: 23%;
 }
 
 .route-cell-scroll {
