@@ -653,7 +653,6 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedTo = this.hubLoadingForm.get('destination')?.value || '';
     this.enforceViaSelectionConstraints();
     this.updateViaOptionState();
-    this.rebuildRoutePlan();
 
     const existingJobs = tripData?.bookingJobs || tripData?.jobs || tripData?.tripJobs || [];
     if (Array.isArray(existingJobs) && existingJobs.length > 0) {
@@ -668,12 +667,53 @@ export class TransportJobPlanningComponent implements OnInit {
       }));
       this.selectedPlannedJobs = [];
       this.focusedTable = 'planned';
-      this.rebuildRoutePlan();
+      if (!this.prefillSavedRoutePlan(tripData)) {
+        this.rebuildRoutePlan();
+      }
+    } else {
+      this.prefillSavedRoutePlan(tripData);
     }
 
     if (this.vehicleOwnershipType) {
       this.loadVehicle();
     }
+  }
+
+  private prefillSavedRoutePlan(tripData: any): boolean {
+    const routeSegments = Array.isArray(tripData?.routeSegment) ? tripData.routeSegment : [];
+    const savedRouteKm = Number(tripData?.routeKm);
+
+    if (!routeSegments.length) {
+      if (Number.isFinite(savedRouteKm) && savedRouteKm >= 0) {
+        this.routeKm = Math.round(savedRouteKm * 100) / 100;
+      }
+      return false;
+    }
+
+    const savedPath = routeSegments
+      .map((segment: any, index: number) => ({
+        ...segment,
+        sequence: Number(segment?.sequence ?? index + 1)
+      }))
+      .sort((a: any, b: any) => a.sequence - b.sequence)
+      .map((segment: any): RouteLocationPoint => ({
+        location: this.normalizeToLabelString(segment?.location),
+        lat: Number(segment?.lat ?? segment?.latitude),
+        lng: Number(segment?.lng ?? segment?.longitude),
+        pickupWeight: Number(segment?.pickupWeight || 0),
+        deliveryWeight: Number(segment?.deliveryWeight || 0),
+        loadCns: this.normalizeCnList(segment?.loadCns),
+        unloadCns: this.normalizeCnList(segment?.unloadCns)
+      }));
+
+    this.setRoutePathAndSegments(savedPath);
+    this.routeKm = Number.isFinite(savedRouteKm) && savedRouteKm >= 0
+      ? Math.round(savedRouteKm * 100) / 100
+      : this.calculateStraightLineKm(this.routePath);
+    this.hasOptimizedRoute = this.routeSegments.length > 0;
+    this.isRouteLoading = false;
+    this.routeSegmentCollapsed = false;
+    return this.routeSegments.length > 0;
   }
 
   private normalizeToLabelString(value: any): string {
