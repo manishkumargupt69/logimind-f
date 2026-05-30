@@ -159,11 +159,6 @@ export class PrefixComponent implements OnDestroy {
         this.NetworkService.deletePrefix(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Prefix(s) deleted successfully.');
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting prefix(s).');
           }
         });
       }

@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { environment } from '../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -19340,7 +19340,7 @@ export class MasterFieldConfigService {
               {
                 name: 'skillSetId',
                 label: 'Skill Set',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-3',
                 config: {
                   type: 'select',
                   editable: true,
@@ -19361,7 +19361,7 @@ export class MasterFieldConfigService {
               {
                 name: 'workGroupId',
                 label: 'Work Group',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-3',
                 config: {
                   type: 'select',
                   editable: true,
@@ -19383,7 +19383,7 @@ export class MasterFieldConfigService {
               {
                 name: 'skillDescription',
                 label: 'Skill Description',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-3',
                 config: {
                   type: 'text',
                   editable: true,
@@ -19799,7 +19799,7 @@ export class MasterFieldConfigService {
               {
                 name: 'tripSheetId',
                 label: 'label.vehicle',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-3',
                 config: {
                   type: 'select',
                   editable: true,
@@ -19811,6 +19811,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'tripSheet/search-tripSheet',
+                  searchKey: "vehicle.vehicleNumber",
                   payload: {
                     sortBy: 'vehicle.vehicleNumber',
                     sortOrder: 'asc',
@@ -19822,6 +19823,9 @@ export class MasterFieldConfigService {
                       driver: { select: { nameCode: true, id: true } },
                       status: { select: { codeValue: true } },
                       trips: { select: { id: true, endDate: true, startDate: true } }
+                      // trips: true
+                      //  { select: { id: true, endDate: true, startDate: true } }
+
                     },
                   },
                   responseTransform: (res: any) => {
@@ -19842,7 +19846,7 @@ export class MasterFieldConfigService {
               {
                 name: 'tripsheetNo',
                 label: 'label.tripsheetNo',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-3',
                 linkedField: "tripSheetNumber",
                 linkedTo: 'vehicle',
                 config: {
@@ -19854,7 +19858,7 @@ export class MasterFieldConfigService {
               {
                 name: 'vehicleNumber',
                 label: 'label.vehicle',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-3',
                 linkedField: 'vehicle.vehicleNumber',
                 linkedTo: 'vehicle',
                 config: {
@@ -19866,7 +19870,7 @@ export class MasterFieldConfigService {
               {
                 name: 'vehicleId',
                 label: 'label.vehicle',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-3',
                 linkedField: 'vehicleId',
                 linkedTo: 'vehicle',
                 hide: true,
@@ -19879,20 +19883,21 @@ export class MasterFieldConfigService {
               {
                 name: 'tripId',
                 label: 'label.trip',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-3',
                 linkedField: 'tripId',
                 linkedTo: 'vehicle',
-                hide: true,
+                // hide: true,
                 config: {
                   type: 'text',
                   editable: false
                 },
                 placeholder: 'Auto-filled from Trip Sheet'
               },
+
               {
                 name: 'driverId',
                 label: 'label.driver',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-3',
                 linkedField: "driverId",
                 linkedTo: 'vehicle',
                 hide: true,
@@ -19930,7 +19935,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    filters: { designation: { codeValue: 'MaintainanceSuperviser' } }
+                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -19955,7 +19960,7 @@ export class MasterFieldConfigService {
             fields: [
               {
                 name: 'ormDate',
-                label: 'label.ormDate',
+                label: 'label.ORMDate',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'date',
@@ -19967,7 +19972,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'ormTypeId',
-                label: 'label.ormType',
+                label: 'label.ORMType',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'select',
@@ -19990,15 +19995,15 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'jobGroupId',
-                label: 'label.jobGroup',
+                label: 'label.workGroup',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Job Group is required' }
+                  errorMessages: { required: 'work Group is required' }
                 },
-                placeholder: 'Select Job Group',
+                placeholder: 'Select work Group',
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
@@ -20013,7 +20018,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'ormNatureId',
-                label: 'label.ormNature',
+                label: 'label.ORMNature',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'select',
@@ -20034,7 +20039,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'ormPlace',
-                label: 'label.ormPlace',
+                label: 'label.ORMPlace',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'text',
@@ -20044,7 +20049,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'approxAmount',
-                label: 'label.approxAmount',
+                label: 'label.requestedAmount',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'number',
@@ -20099,6 +20104,64 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Remarks'
               },
+              {
+                name: 'attachments',                  // The database key for files/attachments
+                label: 'label.attachments',
+                colClass: 'col-span-12',              // Displays spanning the full width
+                config: {
+                  type: 'file-upload',               // Activates FileUploadComponent and triggers FormData
+                  editable: true,
+                  multipleFiles: true,               // Allow uploading multiple files
+                  allowedFileTypes: ['.pdf', '.jpg', '.jpeg', '.png'],
+                  showDownload: true,
+                  showDelete: true,
+                  viewMode: 'both',
+                  groupByDocumentType: true,
+                  documentTypeOptionsConfig: {
+                    apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
+                    payload: {
+                      "sortBy": "createdAt",
+                      "sortOrder": "desc",
+                      "filters": {
+                        "documentType": {
+                          "codeValue": {
+                            "equals": "ORM"
+                          }
+                        }
+                      }
+
+                    },
+                    labelField: 'codeValue',
+                    valueField: 'id',
+                    get mapFn() {
+                      const originalMap = Array.prototype.map;
+                      Array.prototype.map = function (callback: any) {
+                        Array.prototype.map = originalMap;
+                        const firstItem = this[0];
+                        if (firstItem && Array.isArray(firstItem.category)) {
+                          return firstItem.category;
+                        }
+                        return originalMap.call(this, callback);
+                      };
+                      return () => { };
+                    }
+                  },
+                  // Automatically fetches existing attachments when loading in Edit/View modes
+                  fetchEndpoint: 'documentType/search-documentType',
+                  fetchPayload: {
+
+
+                    "documentType": {
+                      "codeValue": {
+                        "equals": "ORM"
+                      }
+
+                    }
+                  }
+                }
+              }
+
+              ,
               {
                 name: 'parts',
                 label: 'label.partsList',
@@ -20197,10 +20260,10 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      
 
-      default:  return [];
-      
+
+      default: return [];
+
     }
   }
 }

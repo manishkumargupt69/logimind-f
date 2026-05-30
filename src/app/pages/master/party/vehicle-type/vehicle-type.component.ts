@@ -174,11 +174,9 @@ export class VehicleTypeComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteVehicleType(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Vendor type(s) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

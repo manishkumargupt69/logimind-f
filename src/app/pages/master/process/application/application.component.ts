@@ -175,11 +175,7 @@ export class ApplicationComponent {
       accept: () => {
         this.processService.deleteApplication(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Application(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

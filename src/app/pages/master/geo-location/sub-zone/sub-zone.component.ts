@@ -235,12 +235,7 @@ export class SubZoneComponent implements OnDestroy {
       accept: () => {
         this.geoService.deleteSubZone(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Subzone(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting subzone(s).');
           }
         });
       }

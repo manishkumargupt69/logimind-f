@@ -239,10 +239,6 @@ export class JobComponent implements OnDestroy {
         this.config_Service.deleteJob(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Job(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting job(s).');
           }
         });
       },

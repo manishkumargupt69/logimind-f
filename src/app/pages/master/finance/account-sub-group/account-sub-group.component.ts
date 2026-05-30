@@ -181,10 +181,6 @@ export class AccountSubGroupComponent {
         this.finance_Service.deleteAccountSubGroup(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Account sub group(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting account sub group(s).');
           }
         });
       },

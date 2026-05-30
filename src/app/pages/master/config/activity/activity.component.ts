@@ -188,10 +188,8 @@ export class ActivityComponent implements OnDestroy {
         this.config_Service.deleteActivity(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Activity(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Error deleting activity(s).');
           }
         });
       },

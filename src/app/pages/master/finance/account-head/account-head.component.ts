@@ -179,10 +179,6 @@ export class AccountHeadComponent {
         this.finance_Service.deleteAccountHead(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Account head(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting account head(s).');
           }
         });
       },
