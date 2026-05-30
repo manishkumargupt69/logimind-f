@@ -184,12 +184,10 @@ export class CarrierComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteCarrier(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Carrier(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting carrier(s).');
           },
         });
       },

@@ -200,13 +200,8 @@ export class CompanyComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteCompany(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.showSuccess('Company(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting company(s).');
-          },
+          }
         });
       },
     });

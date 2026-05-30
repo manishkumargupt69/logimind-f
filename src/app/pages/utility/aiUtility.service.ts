@@ -16,6 +16,18 @@ export interface ApiDocsResponse {
   data: ApiDocsPayload;
 }
 
+export interface UserGuidePayload {
+  fileName: string;
+  contentType: string;
+  url: string;
+}
+
+export interface UserGuideResponse {
+  status: string;
+  message: string;
+  data: UserGuidePayload;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,7 +40,7 @@ export class AiUtilityService {
 
   getDetailAiApiLog(id: any): Observable<any> {
     return this.http.post<{ status: string; data: any }>(
-    `${environment.baseUrls.api}${UTILITIES_ENDPOINTS['AI_API_LOGS_DETAILS']}/${id}`,{});
+      `${environment.baseUrls.api}${UTILITIES_ENDPOINTS['AI_API_LOGS_DETAILS']}/${id}`, {});
   }
 
   getApiDocs(): Observable<ApiDocsResponse> {
@@ -51,5 +63,24 @@ export class AiUtilityService {
   //     responseType: 'blob'
   //   });
   // }
+  
+  getUserGuide(): Observable<UserGuideResponse> {
+    return this.http.get<UserGuideResponse>(
+      `${environment.baseUrls.api}${UTILITIES_ENDPOINTS.USER_GUIDE}`,
+      {
+        headers: new HttpHeaders({
+          accept: 'application/json'
+        })
+      }
+    );
+  }
+
+  downloadUserGuide(url: string): Observable<HttpResponse<Blob>> {
+    return this.http.get(url, {
+      observe: 'response',
+      responseType: 'blob'
+    });
+  }
+
 
 }

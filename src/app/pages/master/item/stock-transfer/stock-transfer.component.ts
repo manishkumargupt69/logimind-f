@@ -157,10 +157,6 @@ export class StockTransferComponent implements OnDestroy {
         this.itemService.deleteStockTransfers(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('stock transfer(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       }

@@ -18,6 +18,7 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { FormConfigService } from '@/pages/master/config/form-config/form-config.service';
 
 @Component({
   selector: 'app-event-form',
@@ -31,6 +32,7 @@ export class EventFormComponent {
   editForm!: FormGroup;
   eventsOptions: any[] = [];
   prerequisiteOptions: any[] = [];
+  questionnaireOptions: any[] = [];
   docOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
@@ -48,6 +50,7 @@ export class EventFormComponent {
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
     private partyService: PartyService,
+    private FormConfigService: FormConfigService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
@@ -57,6 +60,7 @@ export class EventFormComponent {
     this.editForm = this.fb.group({
       documentTypeId: [null, Validators.required],
       eventNameId: [null, Validators.required],
+      questionnaireId: [null],
       prerequisiteIds: [[]],
       description: ['', Validators.required]
     });
@@ -68,7 +72,8 @@ export class EventFormComponent {
         include: {
           eventName: { select: { id: true, codeValue: true } },
           documentType: { select: { id: true, codeValue: true } },
-          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } }
+          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } },
+          questionnaire: { select: { id: true, heading: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
@@ -76,6 +81,7 @@ export class EventFormComponent {
         this.editForm.patchValue({
           documentTypeId: data.documentType?.id || null,
           eventNameId: data.eventName?.id || null,
+          questionnaireId: data.questionnaire.id || null,
           prerequisiteIds: prerequisiteIds || [],
           description: data.description || ''
         });
@@ -89,6 +95,7 @@ export class EventFormComponent {
     }
     this.loadEventNameOptions();
     this.loadDocTypeOptions();
+    this.loadQuestionnaireOptions();
     this.loadPrerequisiteOptions();
   }
 
@@ -110,17 +117,13 @@ export class EventFormComponent {
         documentTypeId: this.editForm.value.documentTypeId,
         eventNameId: this.editForm.value.eventNameId,
         prerequisiteIds: this.editForm.value.prerequisiteIds,
+        questionnaireId: this.editForm.value.questionnaireId,
         description: this.editForm.value.description
       };
       if (id) {
         this.partyService.updateEvent(id, data).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(res?.message);
+          next: () => {
             this.router.navigate(['/master/party/event']);
-          },
-          error: (err: any) => {
-            const errorMessage = err?.message;
-            this.utilityService.showError(errorMessage);
           }
         });
       } else {
@@ -128,10 +131,6 @@ export class EventFormComponent {
           next: (res: any) => {
             this.utilityService.showSuccess(res?.message);
             this.router.navigate(['/master/party/event']);
-          },
-          error: (err: any) => {
-            const errorMessage = err?.message;
-            this.utilityService.showError(errorMessage);
           }
         });
       }
@@ -145,6 +144,17 @@ export class EventFormComponent {
     }).subscribe((res: any) => {
       this.eventsOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  loadQuestionnaireOptions() {
+    this.FormConfigService.search({
+      sortBy: 'heading', sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.questionnaireOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.heading,
         value: item.id
       }));
     });
@@ -207,7 +217,24 @@ export class EventFormComponent {
     });
   }
 
-    onPrerequisiteDropdownTypeahead(event: any) {
+  onQuestionnaireDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.event}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'heading',
+      { sortBy: 'heading', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.questionnaireOptions = arr.map((s: any) => ({
+        value: s.id,
+        label: s.heading,
+      }));
+    });
+  }
+
+  onPrerequisiteDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
     const endpoint = `${environment.baseUrls.api}${this.endpoints.event}`;
     this.commonFunctionService.typeaheadDropdown(

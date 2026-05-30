@@ -116,13 +116,8 @@ export class ProcessFormComponent implements OnInit {
       };
       if (id) {
         this.processService.updateProcess(id, data).subscribe({
-          next: (response: any) => {
-            this.utilityService.showSuccess(response?.message);
+          next: () => {
             this.router.navigate(['/master/process/process']);
-          },
-          error: (err: any) => {
-            const errorMessage = err?.message;
-            this.utilityService.showError(errorMessage);
           }
         });
       } else {
@@ -130,10 +125,6 @@ export class ProcessFormComponent implements OnInit {
           next: (response: any) => {
             this.utilityService.showSuccess(response?.message);
             this.router.navigate(['/master/process/process']);
-          },
-          error: (err: any) => {
-            const errorMessage = err?.message;
-            this.utilityService.showError(errorMessage);
           }
         });
       }

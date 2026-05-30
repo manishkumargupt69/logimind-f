@@ -180,10 +180,6 @@ export class AccountGroupComponent {
         this.finance_Service.deleteAccountGroup(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Account group(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting account group(s).');
           }
         });
       },

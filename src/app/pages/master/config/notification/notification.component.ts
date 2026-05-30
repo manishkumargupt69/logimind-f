@@ -104,10 +104,6 @@ export class NotificationComponent {
         this.config_Service.deleteNotifications(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Notification(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting notification(s).');
           }
         });
       },

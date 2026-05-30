@@ -201,10 +201,6 @@ export class EventComponent implements OnDestroy {
         this.partyService.deleteEvent(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Event(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting event(s).');
           }
         });
       },

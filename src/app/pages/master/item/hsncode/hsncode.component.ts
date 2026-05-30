@@ -177,10 +177,6 @@ export class HSNCodeComponent {
         this.itemService.deletehsnCode(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('HSN Code(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting HSN Code(s).');
           }
         });
       },

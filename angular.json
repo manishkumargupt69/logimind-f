@@ -27,6 +27,7 @@
                         "allowedCommonJsDependencies": [
                             "crypto-js",
                             "exceljs",
+                            "mammoth",
                             "leaflet",
                             "leaflet.markercluster",
                             "leaflet-routing-machine",

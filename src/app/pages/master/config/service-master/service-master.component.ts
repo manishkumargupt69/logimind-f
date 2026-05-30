@@ -196,10 +196,6 @@ export class ServiceMasterComponent implements OnDestroy {
         this.configService.deleteService(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Service(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting service(s).');
           }
         });
       },

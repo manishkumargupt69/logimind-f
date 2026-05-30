@@ -226,10 +226,6 @@ export class JobFormComponent implements OnDestroy {
         this.config_Service.deleteJobMaster(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Job(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting job(s).');
           }
         });
       },
