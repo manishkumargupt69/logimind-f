@@ -175,10 +175,6 @@ export class ServiceJobMappingComponent implements OnDestroy {
         this.configService.deleteServiceJobMapping(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Mapping(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting mapping(s).');
           }
         });
       }

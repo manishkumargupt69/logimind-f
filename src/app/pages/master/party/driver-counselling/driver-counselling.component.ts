@@ -191,11 +191,7 @@ export class DriverCounsellingComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteDriverCounselling(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Driver counselling(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

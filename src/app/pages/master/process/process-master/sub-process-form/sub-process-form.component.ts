@@ -253,7 +253,6 @@ export class SubProcessFormComponent {
       this.processService.updateSubProcessForm(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubProcess = null;
-        this.utilityService.showSuccess(response?.message);
       });
     }
   }
@@ -278,11 +277,10 @@ export class SubProcessFormComponent {
       }
     };
     if (sub.id) {
-      this.processService.deleteSubProcessForm([sub.id]).subscribe((response: any) => {
+      this.processService.deleteSubProcessForm([sub.id]).subscribe(() => {
         this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
         updateTabularFromField();
         this.loadProcessOptions();
-        this.utilityService.showSuccess(response?.message);
       });
     } else {
       this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);

@@ -193,12 +193,7 @@ export class MaintenaceWorkItemComponent {
         const deleteCalls = idArray.map((id) => this.config_Service.deleteMaintenanceWorkItem(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Maintenance work item(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting maintenance work item(s).');
           }
         });
       }

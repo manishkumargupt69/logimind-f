@@ -208,11 +208,7 @@ export class VehicleComponent {
       accept: () => {
         this.partyService.deleteVehicle(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Vehicle(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

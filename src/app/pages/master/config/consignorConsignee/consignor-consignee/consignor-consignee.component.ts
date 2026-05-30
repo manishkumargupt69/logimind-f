@@ -185,10 +185,8 @@ export class ConsignorConsigneeComponent implements OnDestroy {
         this.config_Service.deleteConsignorConsignee(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Consignor consignee(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting consignor consignee(s).');
           }
         });
       },

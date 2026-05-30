@@ -326,12 +326,7 @@ export class UserComponent implements OnDestroy {
       accept: () => {
         this.orgService.deleteUser(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('User(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting user(s).');
           }
         });
       },

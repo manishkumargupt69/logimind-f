@@ -191,10 +191,8 @@ export class VehicleMappingComponent {
         this.adminService.deleteVehMap(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess( res?.message || 'Vehicle Mapping(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError( err?.message || 'Error deleting vehicle mapping(s).');
           }
         });
       },

@@ -187,12 +187,7 @@ export class StateListComponent implements OnDestroy {
       accept: () => {
         this.geoService.deleteState(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('State(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting state(s).');
           }
         });
       },

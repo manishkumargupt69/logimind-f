@@ -178,11 +178,7 @@ export class FleetTrafficComponent {
       accept: () => {
         this.partyService.deleteFleetTraffic(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Fleet traffic(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

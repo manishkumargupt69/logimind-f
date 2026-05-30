@@ -199,12 +199,10 @@ export class AutoMailConfigComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteAutoMailConfig(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Auto mail config(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting auto mail config(s).');
           }
         });
       }

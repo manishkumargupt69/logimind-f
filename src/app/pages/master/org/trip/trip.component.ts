@@ -1724,13 +1724,8 @@ export class TripComponent implements OnInit, OnDestroy {
       accept: () => {
         this.orgService.deleteTrip(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Trip(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting trip(s).');
-          },
+          }
         });
       },
     });

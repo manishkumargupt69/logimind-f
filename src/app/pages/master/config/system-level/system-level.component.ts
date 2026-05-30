@@ -196,10 +196,6 @@ export class SystemLevelComponent implements OnDestroy {
         this.config_Service.deleteSystemLevel(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('System Level(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting system level(s).');
           }
         });
       }

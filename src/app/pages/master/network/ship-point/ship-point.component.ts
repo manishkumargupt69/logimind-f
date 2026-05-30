@@ -180,11 +180,6 @@ export class ShipPointComponent implements OnDestroy {
         this.networkService.deleteShipPoint(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Ship point(s) deleted successfully.');
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting ship point(s).');
           }
         });
       }
