@@ -477,11 +477,19 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
       // ...existing code...
-      const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      console.log("field", field.options.searchKey);
+
+
+
+
+      // const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      const filter = this.resolveNestedPath(field.options.searchKey ?? (field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name'), { contains: searchTerm });
       const basePayload = field.options.payload || {};
       const mergedFilters = {
         ...(basePayload.filters || {}),
-        [filterKey]: { contains: searchTerm }
+        ...filter
+        // [filterKey]: { contains: searchTerm }
+
       };
       const optionsConfig = {
         ...field.options,
@@ -595,6 +603,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
+  resolveNestedPath(path: string, value: any) {
+    const keys = path.split(".");
+
+    return keys.reduceRight((acc, key) => {
+      return { [key]: acc };
+    }, value);
+  }
+
   /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
    * If config has function, fallback to a default property (e.g. 'name' or 'code')
@@ -4471,7 +4487,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (column.options?.type === 'dynamic' || column.options?.type === 'dependent') {
         const fieldName = this.findTabularFieldNameForColumn(column);
         const optionsKey = `tabular_${fieldName}_${column.name}`;
-        options = (column.type==='multi-select'||column.type==='select') ? this.fieldOptions[optionsKey] || item?.options?.[optionsKey] || [] : item?.options?.[optionsKey] || this.fieldOptions[optionsKey] || [];
+        options = (column.type === 'multi-select' || column.type === 'select') ? this.fieldOptions[optionsKey] || item?.options?.[optionsKey] || [] : item?.options?.[optionsKey] || this.fieldOptions[optionsKey] || [];
       } else if (Array.isArray(column.options?.data)) {
         options = column.options.data;
       }
@@ -4872,7 +4888,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
               if (column.type === 'multi-select' && Array.isArray(formFieldValue)) {
                 convertedValue.options = convertedValue.options || {};
-                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue.includes(item.id||item.value||item.label)));
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue.includes(item.id || item.value || item.label)));
                 // Map each selected display value to its actual value
                 convertedValue[column.name] = formFieldValue.map((displayVal: any) => {
                   const matchingOption = cachedOptions.find((opt: any) =>
@@ -4883,7 +4899,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               } else {
                 // Single select
                 convertedValue.options = convertedValue.options || {};
-                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue === item.id||item.value||item.label));
+                convertedValue.options[optionsKey] = structuredClone(cachedOptions.filter(item => formFieldValue === item.id || item.value || item.label));
                 const matchingOption = cachedOptions.find((opt: any) =>
                   opt[optionLabel] === formFieldValue || opt.label === formFieldValue || opt.name === formFieldValue || opt[optionValue] === formFieldValue
                 );

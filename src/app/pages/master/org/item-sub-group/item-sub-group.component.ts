@@ -198,13 +198,8 @@ export class ItemSubGroupComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteItemSubGroup(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Item sub group(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting item sub group(s).');
-          },
+          }
         });
       },
     });

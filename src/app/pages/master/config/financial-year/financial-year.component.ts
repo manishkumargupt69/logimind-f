@@ -191,12 +191,7 @@ export class FinancialYearComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteFinancialYear(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Financial year(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting financial year(s).');
           }
         });
       }

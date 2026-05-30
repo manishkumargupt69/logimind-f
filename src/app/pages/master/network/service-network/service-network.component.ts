@@ -193,12 +193,7 @@ export class ServiceNetworkComponent implements OnDestroy {
         this.networkService.deleteServiceNetwork(idArray).subscribe({
           next: (res: any) => {
             // ✅ API response as-is
-            this.utilityService.showSuccess(res?.data?.message || res?.message || 'Service network(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err: any) => {
-            // ✅ API error as-is
-            this.utilityService.showError(err?.error?.message || err?.message || 'Error deleting service network(s).');
           }
         });
       },

@@ -191,10 +191,6 @@ export class AccountComponent {
         this.finance_Service.deleteAccount(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Account(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting account(s).');
           }
         });
       },

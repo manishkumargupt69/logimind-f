@@ -178,10 +178,6 @@ export class ProcessMasterComponent implements OnDestroy {
         this.processService.deleteProcess(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Service(s) deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting service(s).');
           }
         });
       },

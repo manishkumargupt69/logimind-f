@@ -177,11 +177,6 @@ export class CountryComponent implements OnDestroy {
         this.geoService.deleteCountry(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Country(ies) deleted successfully.');
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting country(ies).');
           }
         });
       }

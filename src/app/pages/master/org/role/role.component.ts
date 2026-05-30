@@ -193,12 +193,7 @@ export class RoleComponent implements OnDestroy {
       accept: () => {
         this.orgService.deleteRole(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('role(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting city(s).');
           }
         });
       },

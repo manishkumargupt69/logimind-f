@@ -183,10 +183,6 @@ export class OdaComponent implements OnDestroy {
         this.config_Service.deleteOda(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('ODA deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting ODA.');
           }
         });
       },
