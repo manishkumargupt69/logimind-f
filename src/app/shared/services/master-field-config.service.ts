@@ -19811,6 +19811,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'tripSheet/search-tripSheet',
+                  searchKey: "vehicle.vehicleNumber",
                   payload: {
                     sortBy: 'vehicle.vehicleNumber',
                     sortOrder: 'asc',
@@ -19930,7 +19931,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    filters: { designation: { codeValue: 'MaintainanceSuperviser' } }
+                    filters: { role: { nameCode: 'MaintainanceSuperviser' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -19996,14 +19997,14 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Job Group is required' }
+                  errorMessages: { required: 'work Group is required' }
                 },
-                placeholder: 'Select Job Group',
+                placeholder: 'Select work Group',
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: { codeType: 'MechanicWorkGroup' },
+                    filters: { codeType: 'ItemWorkGroup' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
@@ -20197,10 +20198,10 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      
 
-      default:  return [];
-      
+
+      default: return [];
+
     }
   }
 }
