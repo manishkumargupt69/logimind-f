@@ -184,11 +184,9 @@ export class SubProcessComponent implements OnDestroy {
       accept: () => {
         this.processService.deleteSubProcess(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Sub-process(es) deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

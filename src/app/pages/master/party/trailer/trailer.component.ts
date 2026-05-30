@@ -181,11 +181,7 @@ export class TrailerComponent {
       accept: () => {
         this.partyService.deleteTrailer(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Trailer(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

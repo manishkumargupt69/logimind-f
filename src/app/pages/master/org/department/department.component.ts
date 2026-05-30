@@ -195,13 +195,8 @@ export class DepartmentComponent implements OnDestroy {
       accept: () => {
         this.orgService?.deleteDepartment(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.showSuccess('Department(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting department(s).');
-          },
+          }
         });
       },
     });

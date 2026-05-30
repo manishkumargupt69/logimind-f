@@ -166,11 +166,7 @@ export class StationaryComponent implements OnDestroy {
       accept: () => {
         this.config_Service.deleteStationaries(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Stationary item(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

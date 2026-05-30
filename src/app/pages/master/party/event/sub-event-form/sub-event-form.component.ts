@@ -300,7 +300,6 @@ export class SubEventFormComponent {
       this.partyService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubService = null;
-        this.utilityService.showSuccess(response?.message);
       });
     }
   }
@@ -321,13 +320,11 @@ export class SubEventFormComponent {
 
   deleteSubServiceRow(sub: any) {
     if (sub.id) {
-      this.partyService.deleteSubEvent([sub.id]).subscribe((response: any) => {
+      this.partyService.deleteSubEvent([sub.id]).subscribe(() => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
-        this.utilityService.showSuccess(response?.message);
       });
     } else {
       this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
-      this.utilityService.showSuccess('Sub event deleted successfully');
     }
   }
   loadSubEventOptions() {

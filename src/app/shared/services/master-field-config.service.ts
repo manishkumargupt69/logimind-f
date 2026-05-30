@@ -19340,7 +19340,7 @@ export class MasterFieldConfigService {
               {
                 name: 'skillSetId',
                 label: 'Skill Set',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-3',
                 config: {
                   type: 'select',
                   editable: true,
@@ -19361,7 +19361,7 @@ export class MasterFieldConfigService {
               {
                 name: 'workGroupId',
                 label: 'Work Group',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-3',
                 config: {
                   type: 'select',
                   editable: true,
@@ -19383,7 +19383,7 @@ export class MasterFieldConfigService {
               {
                 name: 'skillDescription',
                 label: 'Skill Description',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-3',
                 config: {
                   type: 'text',
                   editable: true,

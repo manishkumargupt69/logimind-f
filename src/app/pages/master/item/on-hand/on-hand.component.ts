@@ -221,10 +221,6 @@ export class OnHandComponent implements OnDestroy {
         this.itemService.deleteOnHandInventory(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Inventory record(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       }

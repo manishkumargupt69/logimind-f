@@ -214,12 +214,8 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
       accept: () => {
         this.orgService?.deleteWorkEngine(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.showSuccess('Work engine(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Error deleting work engine(s).');
-          },
+          }
         });
       },
     });

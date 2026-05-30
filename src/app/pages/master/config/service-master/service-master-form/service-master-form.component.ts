@@ -343,12 +343,10 @@ export class ServiceMasterFormComponent implements OnInit {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
         updateTabularFromField();
         this.loadServiceOptions();
-        this.utilityService.showSuccess('Subservice deleted successfully');
       });
     } else {
       this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
       updateTabularFromField();
-      this.utilityService.showSuccess('Subservice deleted successfully');
     }
   }
 
