@@ -191,11 +191,7 @@ export class FormulaMasterListComponent implements OnDestroy {
       accept: () => {
         this.formulaService.delete(idArray).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(res?.message || 'Deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || 'Delete failed.');
           }
         });
       }

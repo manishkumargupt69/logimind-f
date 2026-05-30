@@ -37,6 +37,7 @@ export const UTILITIES_ENDPOINTS = {
     AI_API_LOGS_DETAILS: `aiApiLog/details-aiApiLog`,
     ROUTE_OPTIMIZE: `ai/route-optimize`,
     API_DOCS: `public/api-docs/elogistics`,
+    USER_GUIDE: `public/api-docs/userGuide`,
     // API_DOCS_DOWNLOAD: `public/api-docs/elogistics/download`,
     EXTRACT_TYRE_NUMBER: `ai/extract-tyre-number`,
     DETECT_PERSON_WITH_LOGO: `ai/detect-person-with-logo-and-uniform`,

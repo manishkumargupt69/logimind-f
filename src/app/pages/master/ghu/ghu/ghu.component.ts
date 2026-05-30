@@ -191,12 +191,7 @@ export class GhuComponent implements OnDestroy {
       accept: () => {
         this.ghuService.deleteGHU(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('GHU(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting ghu(s).');
           }
         });
       },

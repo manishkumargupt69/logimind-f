@@ -39,11 +39,26 @@
         <label for="prerequisiteIds" class="block text-gray-700 font-medium mb-2">
           {{ 'label.prerequisite' | uiLabel: 'Prerequisite' }}
         </label>
-        <p-multiselect id="prerequisiteIds" formControlName="prerequisiteIds" [options]="prerequisiteOptions" optionLabel="label"
-          optionValue="value" filter="true" (onFilter)="onPrerequisiteDropdownTypeahead($event)"
+        <p-multiselect id="prerequisiteIds" formControlName="prerequisiteIds" [options]="prerequisiteOptions"
+          optionLabel="label" optionValue="value" filter="true" (onFilter)="onPrerequisiteDropdownTypeahead($event)"
           [placeholder]="'placeholder.selectEventName' | uiLabel: 'Select event name'" type="multiselect"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'"></p-multiselect>
+      </div>
+
+      <div class="form-field col-span-3">
+        <label for="questionnaireId" class="block text-gray-700 font-medium mb-2">
+          {{ 'label.questionnaire' | uiLabel: 'Questionnaire' }}
+        </label>
+        <p-dropdown id="questionnaireId" formControlName="questionnaireId" [options]="questionnaireOptions" optionLabel="label"
+          optionValue="value" filter="true" (onFilter)="onQuestionnaireDropdownTypeahead($event)"
+          [placeholder]="'placeholder.selectQuestionnaire' | uiLabel: 'Select questionnaire'"
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
+          [appendTo]="'body'"></p-dropdown>
+        <div *ngIf="editForm.get('questionnaireId')?.invalid && editForm.get('questionnaireId')?.touched"
+          class="text-red-500 text-sm mt-1">
+          {{ 'errorMessages.questionnaireRequired' | uiLabel: 'Questionnaire is required.' }}
+        </div>
       </div>
 
       <!-- Description Input -->
@@ -64,7 +79,8 @@
   </div>
 </form>
 
-<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+<div *ngIf="!isReadOnly"
+  class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
     <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
       class="p-button-primary"></button>

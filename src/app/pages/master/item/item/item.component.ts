@@ -193,10 +193,6 @@ export class ItemsComponent implements OnDestroy {
         this.itemService.deleteItem(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Item(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       }

@@ -191,10 +191,6 @@ export class ProcessLevelComponent implements OnDestroy {
         this.config_Service.deleteProcessLevel(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Process Level(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting process level(s).');
           }
         });
       },

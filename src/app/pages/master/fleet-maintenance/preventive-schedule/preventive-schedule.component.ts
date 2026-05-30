@@ -198,12 +198,7 @@ export class PreventiveScheduleComponent {
         const deleteCalls = idArray.map((id) => this.config_Service.deletePreventiveSchedule(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Preventive schedule(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting preventive schedule(s).');
           }
         });
       }

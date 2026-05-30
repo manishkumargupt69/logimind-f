@@ -2,7 +2,7 @@
   [(visible)]="visible"
   [modal]="true"
   [header]="title"
-  [style]="{ width: '95vw', maxWidth: '1200px' }"
+  [style]="{ width: '99vw', height: '99vh' }"
   [maximizable]="true"
   [resizable]="true"
   (onShow)="onShow()"
@@ -25,11 +25,11 @@
           (onRowReorder)="onRouteRowsReorder($event)">
           <ng-template pTemplate="body" let-row let-index="rowIndex">
             <tr [pReorderableRow]="index">
-              <td class="text-center">
+              <td class="dynamic-map-reorder-col text-center">
                 <span *ngIf="index === 0 || index === displayPoints.length - 1" class="pi pi-lock text-gray-400"></span>
                 <span *ngIf="index !== 0 && index !== displayPoints.length - 1" class="pi pi-bars dynamic-map-drag-handle" pReorderableRowHandle></span>
               </td>
-              <td class="dynamic-map-location-text">{{ row.label }}</td>
+              <td class="dynamic-map-location-col dynamic-map-location-text">{{ row.label }}</td>
             </tr>
           </ng-template>
         </p-table>

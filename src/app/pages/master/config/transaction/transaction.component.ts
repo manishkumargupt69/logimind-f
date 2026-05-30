@@ -186,10 +186,6 @@ export class TransactionComponent {
         this.config_Service.deleteTransaction(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Transaction(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting transaction(s).');
           }
         });
       },

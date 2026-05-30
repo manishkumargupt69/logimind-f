@@ -155,10 +155,6 @@ export class RoleComponentComponent implements OnDestroy {
         this.orgService.deleteRoleComponent(idArray).subscribe({
           next: (response) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Role component(s) deleted successfully');
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

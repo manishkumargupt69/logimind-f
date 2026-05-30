@@ -36,6 +36,7 @@
         "leaflet": "^1.9.4",
         "leaflet-routing-machine": "^3.2.12",
         "leaflet.markercluster": "^1.5.3",
+        "mammoth": "^1.12.0",
         "ngx-infinite-scroll": "^19.0.0",
         "primeclt": "^0.1.5",
         "primeicons": "^7.0.0",

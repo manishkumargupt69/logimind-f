@@ -224,10 +224,8 @@ export class ClientComponent implements OnDestroy {
         this.clientService.deleteClient(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(res?.message || 'Client(s) deleted successfully.');
           },
           error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Error deleting client(s).');
           }
         });
       },

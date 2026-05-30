@@ -648,7 +648,6 @@ export class ApiListFormComponent implements OnDestroy {
       accept: () => {
         this.api_service.deleteClientApiAssignment([assignmentId]).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(res?.message || 'Assignment deleted successfully.');
             this.getData(this.lastPayload);
             if (this.selectedAssignmentRow?.id) {
               setTimeout(() => {
@@ -659,7 +658,6 @@ export class ApiListFormComponent implements OnDestroy {
             }
           },
           error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Error deleting assignment.');
           }
         });
       }
@@ -736,12 +734,10 @@ export class ApiListFormComponent implements OnDestroy {
       accept: () => {
         this.api_service.deleteApi(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('API(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
           error: (err) => {
             console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting API(s).');
           },
         });
       },

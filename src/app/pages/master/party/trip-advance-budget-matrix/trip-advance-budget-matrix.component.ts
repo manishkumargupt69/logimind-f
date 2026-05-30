@@ -180,11 +180,7 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
       accept: () => {
         this.partyService.deleteTripAdvanceBudgetMatrix(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Trip advance budget matrix(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

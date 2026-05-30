@@ -195,11 +195,7 @@ export class DriverComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteDriver(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Driver(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

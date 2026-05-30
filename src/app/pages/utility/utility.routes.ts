@@ -20,6 +20,10 @@ export const UTILITY_ROUTES: Routes = [
       {
         path: 'api-docs',
         loadComponent: () => import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent)
+      },
+      {
+        path: 'user-guidance',
+        loadComponent: () => import('./user-guidance/user-guidance.component').then((m) => m.UserGuidanceComponent)
       }
     ]
   }

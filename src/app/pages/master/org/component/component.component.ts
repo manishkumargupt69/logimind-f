@@ -200,12 +200,7 @@ export class ComponentComponent implements OnDestroy {
       accept: () => {
         this.orgService.deleteComponent(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Component(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError('Error deleting component(s).');
           }
         });
       },
