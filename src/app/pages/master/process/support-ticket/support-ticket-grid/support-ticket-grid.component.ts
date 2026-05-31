@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal, computed, WritableSignal, Signal } from '@angular/core';
+import { Component, signal, computed, WritableSignal, Signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TicketCardComponent } from './ticket-card/ticket-card.component';
+import { TicketDetailsComponent } from './ticket-details/ticket-details.component';
+import { TicketChatComponent } from './ticket-chat/ticket-chat.component';
 
 export interface TicketAttachment {
   id: string;
@@ -216,7 +218,7 @@ export class TicketManagerService {
 @Component({
   // changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-support-ticket-grid',
-  imports: [CommonModule, ReactiveFormsModule, TicketCardComponent],
+  imports: [CommonModule, ReactiveFormsModule, TicketCardComponent, TicketDetailsComponent, TicketChatComponent],
   templateUrl: './support-ticket-grid.component.html',
   styleUrl: './support-ticket-grid.component.scss'
 })
@@ -228,11 +230,6 @@ export class SupportTicketGridComponent {
   filterPriority = signal<string>('all');
   searchQuery = signal<string>('');
 
-  // UI interaction states
-  isAssignDropdownOpen = signal<boolean>(false);
-  isStatusDropdownOpen = signal<boolean>(false);
-  isFileDragging = signal<boolean>(false);
-
   // Localization / Aria text labels
   aria = {
     appTitle: 'JIRA Operations Diagnostic Center',
@@ -241,15 +238,6 @@ export class SupportTicketGridComponent {
     searchPlaceholder: 'Search JIRA tickets by title, number, or system...',
     chatInputPlaceholder: 'Type a technical update or diagnostic report...'
   };
-
-  // Static options
-  assignees = [
-    { name: 'Ashish Aggarwal', short: 'Ashish A.', avatar: 'AA', color: 'bg-indigo-500' },
-    { name: 'Sourav Sharma', short: 'Sourav S.', avatar: 'SS', color: 'bg-teal-500' },
-    { name: 'John Doe', short: 'John D.', avatar: 'JD', color: 'bg-orange-500' }
-  ];
-
-  statuses = ['Draft', 'Assigned', 'InProgress', 'Testing', 'Resolved', 'Closed'];
 
   // Ticket Manager Service instance
   ticketManager = new TicketManagerService();
@@ -277,16 +265,6 @@ export class SupportTicketGridComponent {
   // Action methods
   selectTicket(id: string): void {
     this.ticketManager.selectedTicketId.set(id);
-    this.isAssignDropdownOpen.set(false);
-    this.isStatusDropdownOpen.set(false);
-  }
-
-  openEditDrawer(): void {
-    console.log('Open Edit Drawer for:', this.ticketManager.selectedTicketId());
-  }
-
-  openCreateDrawer(): void {
-    console.log('Open Create Drawer clicked');
   }
 
   clearFilters(): void {
@@ -294,75 +272,6 @@ export class SupportTicketGridComponent {
     this.filterStatus.set('all');
     this.filterPriority.set('all');
     this.searchQuery.set('');
-  }
-
-  onFileSelected(event: any): void {
-    const files = event.target.files;
-    if (files && files.length > 0) {
-      this.attachMockFile(files[0].name);
-    }
-  }
-
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-    this.isFileDragging.set(true);
-  }
-
-  onDragLeave(event: DragEvent): void {
-    event.preventDefault();
-    this.isFileDragging.set(false);
-  }
-
-  onDrop(event: DragEvent): void {
-    event.preventDefault();
-    this.isFileDragging.set(false);
-    const files = event.dataTransfer?.files;
-    if (files && files.length > 0) {
-      this.attachMockFile(files[0].name);
-    }
-  }
-
-  private attachMockFile(fileName: string): void {
-    const selectedId = this.ticketManager.selectedTicketId();
-    if (!selectedId) return;
-    this.ticketManager.tickets.update((list: Ticket[]) => list.map((t: Ticket) => {
-      if (t.id === selectedId) {
-        const newAttachment: TicketAttachment = {
-          id: 'att-' + Date.now(),
-          attachmentUrl: fileName,
-          createdByRole: 'Operator'
-        };
-        return {
-          ...t,
-          attachments: [...(t.attachments || []), newAttachment]
-        };
-      }
-      return t;
-    }));
-  }
-
-  formatChanges(changesJson: string): string {
-    try {
-      const parsed = JSON.parse(changesJson);
-      const labelMap: Record<string, string> = {
-        action: 'Action',
-        ticketNumber: 'Ticket No.',
-        statusId: 'Status',
-        assignedToId: 'Assigned To',
-        RCA: 'RCA',
-        solutionProvide: 'Solution',
-        repeat: 'Repeat',
-      };
-
-      return Object.entries(parsed).map(([key, val]: [string, any]) => {
-        const label = labelMap[key] ?? key;
-        const from = val?.from !== undefined ? String(val.from) : '';
-        const to = val?.to !== undefined ? String(val.to) : String(val);
-        return `${label}: Changed from "${from}" to "${to}"`;
-      }).join(', ');
-    } catch {
-      return changesJson || 'Modified properties';
-    }
   }
 }
 

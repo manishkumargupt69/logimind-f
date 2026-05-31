@@ -1,1 +1,18 @@
-/* Relying purely on Tailwind dynamic theme color classes */
+/* Relying purely on Tailwind dynamic theme color classes and custom theme variables */
+
+.theme-solid-box {
+    background-color: var(--topbar-bg);
+    color: var(--topbar-item-text-color);
+    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+                color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-accent-box {
+    border-color: var(--topbar-bg) !important;
+    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    h1, h2, h3, h4 {
+        color: var(--topbar-bg) !important;
+        transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+}
