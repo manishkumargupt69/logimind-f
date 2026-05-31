@@ -241,13 +241,8 @@ export class StatusManagementComponent {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteStatus(idArray).subscribe({
-          next: (res: any) => {
+          next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(res?.message || res?.message);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.message);
           }
         });
       }
@@ -535,12 +530,13 @@ export class StatusManagementComponent {
 
     this.commonFunctionService[apiMethod](url, payload)
       .subscribe((response: any) => {
-        this.utilityService.showSuccess(response?.message);
+        if (apiMethod === 'postApi') {
+          this.utilityService.showSuccess(response?.message);
+        }
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       }, (error: any) => {
         console.log(error);
-        this.utilityService.showError(error?.message);
       });
   }
 

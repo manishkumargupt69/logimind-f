@@ -237,11 +237,7 @@ export class VendorComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteVendor(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Vendor(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

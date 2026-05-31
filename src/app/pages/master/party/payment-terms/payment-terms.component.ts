@@ -183,11 +183,7 @@ export class PaymentTermsComponent implements OnDestroy {
       accept: () => {
         this.partyService.deletePaymentTerms(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Item(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

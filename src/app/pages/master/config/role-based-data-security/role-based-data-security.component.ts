@@ -184,10 +184,6 @@ export class RoleBasedDataSecurityComponent implements OnDestroy {
         this.config_Service.deleteRoleBasedDataSecurity(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Data deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting record.');
           }
         });
       },

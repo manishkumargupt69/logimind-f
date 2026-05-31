@@ -192,7 +192,6 @@ export class EmployeeComponent {
         this.config_Service.deleteEmployee(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(this.uiLabelPipe.transform('label.employee', 'Employee') + '(s) deleted successfully.');
           },
           error: (err) => {
             this.utilityService.showError(this.uiLabelPipe.transform('errorMessages.operationFailed', 'Failed'));

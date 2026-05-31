@@ -931,6 +931,84 @@ form {
 	background: #eff6ff;
 }
 
+.route-segment-table-wrapper {
+	width: 100%;
+	overflow: hidden;
+}
+
+:host ::ng-deep .route-segment-table .p-datatable-wrapper {
+	width: 100%;
+	overflow-x: hidden;
+	border: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .route-segment-table .p-datatable-table {
+	width: 100%;
+	min-width: 0;
+	table-layout: fixed;
+}
+
+:host ::ng-deep .route-segment-table th {
+	padding-left: 0.35rem;
+	padding-right: 0.35rem;
+	white-space: normal;
+	line-height: 1.2;
+	text-align: center !important;
+	vertical-align: middle;
+	overflow: hidden;
+}
+
+:host ::ng-deep .route-segment-table td {
+	max-width: 0;
+	padding-left: 0.35rem;
+	padding-right: 0.35rem;
+	overflow: hidden;
+	vertical-align: middle;
+}
+
+:host ::ng-deep .route-segment-table .route-col-location {
+	width: 17%;
+}
+
+:host ::ng-deep .route-segment-table .route-col-reorder {
+	width: 3%;
+	min-width: 2rem;
+	max-width: 2.35rem;
+	padding-left: 0.2rem;
+	padding-right: 0.2rem;
+}
+
+:host ::ng-deep .route-segment-table .route-col-weight {
+	width: 11.5%;
+}
+
+:host ::ng-deep .route-segment-table .route-col-cns {
+	width: 17%;
+}
+
+:host ::ng-deep .route-segment-table .route-col-balance {
+	width: 23%;
+}
+
+.route-cell-scroll {
+	display: block;
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	white-space: nowrap;
+	line-height: 1.2;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.route-cell-scroll::-webkit-scrollbar {
+	display: none;
+}
+
+.route-cell-scroll--right {
+	text-align: right;
+}
+
 .table-header-summary span {
 	font-size: 0.8rem;
 	color: #1f2937;

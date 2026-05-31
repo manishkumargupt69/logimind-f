@@ -193,11 +193,7 @@ export class BillingPartyComponent implements OnDestroy {
       accept: () => {
         this.partyService.deleteBillingParty(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Billing Party(s) deleted successfully');
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
       },

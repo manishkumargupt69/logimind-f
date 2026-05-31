@@ -27,6 +27,10 @@
                         "allowedCommonJsDependencies": [
                             "crypto-js",
                             "exceljs",
+                            "mammoth",
+                            "leaflet",
+                            "leaflet.markercluster",
+                            "leaflet-routing-machine",
                             "quill-delta",
                             "canvg",
                             "html2canvas",

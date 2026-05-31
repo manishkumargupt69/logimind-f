@@ -180,10 +180,6 @@ export class OemComponent implements OnDestroy {
         this.itemService.deleteOem(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('OEM(s) deleted successfully.');
-          },
-          error: (err) => {
-            this.utilityService.showError('Error deleting OEM(s).');
           }
         });
       },
