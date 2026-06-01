@@ -1,4 +1,4 @@
-<div class="border border-slate-200/80 h-full flex flex-col bg-slate-100 font-sans text-slate-800 overflow-y-scroll overflow-x-hidden"
+<div class="h-full flex flex-col bg-slate-100 font-sans text-slate-800 overflow-y-scroll overflow-x-hidden"
     [attr.aria-label]="aria.appTitle">
     <!-- Minimalist, Elevated Google-style Top Navigation Header -->
     <!-- <header id="jira-main-header"
@@ -36,8 +36,7 @@
     <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden bg-slate-100 animate-fade-in max-h-full">
 
         <!-- COLUMN 1 (Left 3 cols): Differentiated Issue Navigator Sidebar with popover filters -->
-        <section id="jira-issue-navigator"
-            class="lg:col-span-3 border-r border-slate-200/70 bg-[#f8f9fa] flex flex-col min-h-0">
+        <section class="lg:col-span-4 border-r border-slate-200/70 bg-[#f8f9fa] flex flex-col min-h-0">
             <!-- Subheader Area with integrated Search and local Filter popover trigger -->
             <div class="p-3 bg-white border-b border-slate-200/60 space-y-2 shrink-0">
                 <div class="flex items-center justify-between">
@@ -52,79 +51,79 @@
                         </button>
 
                         <!-- Filter Trigger Popover Button -->
-                        <div class="relative">
-                        <button id="filter-popover-trigger" type="button"
-                            (click)="isFilterDropdownOpen.set(!isFilterDropdownOpen())"
-                            [attr.aria-label]="aria.openFiltersBtn"
-                            class="w-7 h-7 flex items-center justify-center rounded-full border border-slate-200 transition bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 cursor-pointer text-xs"
-                            [ngClass]="{ 'bg-primary-50 border-primary-200 text-primary': filterType() !== 'all' || filterStatus() !== 'all' || filterPriority() !== 'all' }">
-                            <span class="pi pi-filter text-xs"></span>
-                        </button>
+                        <div class="relative hidden">
+                            <button id="filter-popover-trigger" type="button"
+                                (click)="isFilterDropdownOpen.set(!isFilterDropdownOpen())"
+                                [attr.aria-label]="aria.openFiltersBtn"
+                                class="w-7 h-7 flex items-center justify-center rounded-full border border-slate-200 transition bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 cursor-pointer text-xs"
+                                [ngClass]="{ 'bg-primary-50 border-primary-200 text-primary': filterType() !== 'all' || filterStatus() !== 'all' || filterPriority() !== 'all' }">
+                                <span class="pi pi-filter text-xs"></span>
+                            </button>
 
-                        <!-- Floating Filter Popover Dropdown (Google Style) -->
-                        @if (isFilterDropdownOpen()) {
-                        <div id="filter-dropdown-popover"
-                            class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200/90 p-4 z-40 space-y-3.5">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <span class="text-xs font-bold text-slate-700">Filter Tickets</span>
-                                <button type="button" (click)="clearFilters()"
-                                    class="text-[10px] text-primary hover:text-primary-600 font-semibold">
-                                    Reset All
-                                </button>
-                            </div>
+                            <!-- Floating Filter Popover Dropdown (Google Style) -->
+                            @if (isFilterDropdownOpen()) {
+                            <div id="filter-dropdown-popover"
+                                class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200/90 p-4 z-40 space-y-3.5">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-bold text-slate-700">Filter Tickets</span>
+                                    <button type="button" (click)="clearFilters()"
+                                        class="text-[10px] text-primary hover:text-primary-600 font-semibold">
+                                        Reset All
+                                    </button>
+                                </div>
 
-                            <!-- Type Selector -->
-                            <div class="space-y-1">
-                                <span class="block text-[10px] font-bold text-slate-400 uppercase">Issue Type</span>
-                                <select id="popover-filter-type" [value]="filterType()"
-                                    (change)="onFilterTypeChange($any($event.target).value)"
-                                    class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
-                                    <option value="all">All Types</option>
-                                    <option value="BUG">Bug Report</option>
-                                    <option value="ENHANCEMENT">Enhancement</option>
-                                    <option value="DATA_REQUEST">Data Request</option>
-                                </select>
-                            </div>
+                                <!-- Type Selector -->
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] font-bold text-slate-400 uppercase">Issue Type</span>
+                                    <select id="popover-filter-type" [value]="filterType()"
+                                        (change)="onFilterTypeChange($any($event.target).value)"
+                                        class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                        <option value="all">All Types</option>
+                                        <option value="BUG">Bug Report</option>
+                                        <option value="ENHANCEMENT">Enhancement</option>
+                                        <option value="DATA_REQUEST">Data Request</option>
+                                    </select>
+                                </div>
 
-                            <!-- Status Selector -->
-                            <div class="space-y-1">
-                                <span class="block text-[10px] font-bold text-slate-400 uppercase">Status</span>
-                                <select id="popover-filter-status" [value]="filterStatus()"
-                                    (change)="onFilterStatusChange($any($event.target).value)"
-                                    class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
-                                    <option value="all">All Statuses</option>
-                                    <option value="Draft">Draft</option>
-                                    <option value="Assigned">Assigned</option>
-                                    <option value="InProgress">In Progress</option>
-                                    <option value="Testing">Testing</option>
-                                </select>
-                            </div>
+                                <!-- Status Selector -->
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] font-bold text-slate-400 uppercase">Status</span>
+                                    <select id="popover-filter-status" [value]="filterStatus()"
+                                        (change)="onFilterStatusChange($any($event.target).value)"
+                                        class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                        <option value="all">All Statuses</option>
+                                        <option value="Draft">Draft</option>
+                                        <option value="Assigned">Assigned</option>
+                                        <option value="InProgress">In Progress</option>
+                                        <option value="Testing">Testing</option>
+                                    </select>
+                                </div>
 
-                            <!-- Priority Selector -->
-                            <div class="space-y-1">
-                                <span class="block text-[10px] font-bold text-slate-400 uppercase">Priority</span>
-                                <select id="popover-filter-priority" [value]="filterPriority()"
-                                    (change)="onFilterPriorityChange($any($event.target).value)"
-                                    class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
-                                    <option value="all">All Priorities</option>
-                                    <option value="High">High</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="Low">Low</option>
-                                    <option value="NTH">Nice to Have</option>
-                                </select>
-                            </div>
+                                <!-- Priority Selector -->
+                                <div class="space-y-1">
+                                    <span class="block text-[10px] font-bold text-slate-400 uppercase">Priority</span>
+                                    <select id="popover-filter-priority" [value]="filterPriority()"
+                                        (change)="onFilterPriorityChange($any($event.target).value)"
+                                        class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                        <option value="all">All Priorities</option>
+                                        <option value="High">High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                        <option value="NTH">Nice to Have</option>
+                                    </select>
+                                </div>
 
-                            <div class="pt-1 text-right">
-                                <button type="button" (click)="isFilterDropdownOpen.set(false)"
-                                    class="bg-primary hover:bg-primary-600 text-primary-contrast text-[11px] font-semibold px-3 py-1 rounded transition cursor-pointer">
-                                    Done
-                                </button>
+                                <div class="pt-1 text-right">
+                                    <button type="button" (click)="isFilterDropdownOpen.set(false)"
+                                        class="bg-primary hover:bg-primary-600 text-primary-contrast text-[11px] font-semibold px-3 py-1 rounded transition cursor-pointer">
+                                        Done
+                                    </button>
+                                </div>
                             </div>
+                            }
                         </div>
-                        }
                     </div>
                 </div>
-            </div>
 
                 <!-- Integrated Search Bar -->
                 <div class="relative">
@@ -165,9 +164,11 @@
         </section>
 
         <!-- COLUMN 2 (Left 5 cols): Detailed Diagnostic Workspace -->
-        <app-ticket-details [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()" class="lg:col-span-6 flex flex-col min-h-0" />
+        <app-ticket-details [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()"
+            class="lg:col-span-5 flex flex-col min-h-0" />
         <!-- COLUMN 3 (Left 4 cols): Persistent Support Chats & Thread Feed Column -->
-        <app-ticket-chat [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()" class="lg:col-span-3 flex flex-col min-h-0" />
+        <app-ticket-chat [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()"
+            class="lg:col-span-3 flex flex-col min-h-0" />
 
     </main>
 

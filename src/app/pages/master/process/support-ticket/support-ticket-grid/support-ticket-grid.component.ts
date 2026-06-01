@@ -41,6 +41,10 @@ export interface Ticket {
   attachments?: TicketAttachment[];
   history?: TicketHistory[];
   clientId?: string | number | null;
+  createdAt?: string;
+  reportedBy?: { nameCode: string };
+  assignedToId?: string;
+  statusId?: string;
 }
 
 export interface ChatMessage {
