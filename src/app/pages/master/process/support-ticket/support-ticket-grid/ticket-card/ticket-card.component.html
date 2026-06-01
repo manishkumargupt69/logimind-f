@@ -3,16 +3,16 @@
        'bg-white hover:bg-slate-50 border-slate-200/80 shadow-xs': !isSelected(),
        'bg-primary-50/50 shadow-sm ring-1 ring-primary-100/50 theme-accent-box': isSelected()
      }"
-     class="group p-3.5 border rounded-xl transition-all duration-200 cursor-pointer flex flex-col gap-2.5 min-w-0 relative">
-    
+     class="group p-3.5 border rounded-xl transition-all duration-200 cursor-pointer flex flex-col gap-2 min-w-0 relative">
+
     <!-- Top Row: ID, App & Environment -->
     <div class="flex items-center justify-between gap-2 text-[10px] font-bold tracking-tight uppercase">
         <div class="flex items-center gap-1.5 truncate">
-            <span class="text-primary font-mono text-[11px]">{{ ticket().ticketNumber }}</span>
+            <span class="text-primary text-[11px]">{{ ticket().ticketNumber }}</span>
             <span class="text-slate-300">•</span>
             <span class="text-slate-500 truncate max-w-[100px]">{{ ticket().application?.applicationName || 'Default System' }}</span>
         </div>
-        <span class="text-[9px] bg-slate-200/60 text-slate-650 px-1.5 py-0.5 rounded font-mono font-medium tracking-wide">
+        <span class="text-[9px] bg-slate-200/60 text-slate-650 px-1.5 py-0.5 rounded font-medium tracking-wide">
             {{ ticket().appEnvironment?.codeValue || 'Dev' }}
         </span>
     </div>
@@ -23,26 +23,57 @@
         {{ ticket().typeSummary }}
     </h3>
 
-    <!-- Bottom Row: Type, Priority and Assignee Avatar -->
-    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100/60 mt-0.5">
+    <!-- Meta Row: Status + Severity + Created At -->
+    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+        <!-- Status Badge -->
+        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border"
+              [ngClass]="getStatusStyle(ticket().status?.codeValue)">
+            {{ ticket().status?.codeValue || 'Draft' }}
+        </span>
+        <!-- Severity -->
+        @if (ticket().severity?.codeValue) {
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border"
+                  [ngClass]="getSeverityStyle(ticket().severity.codeValue)">
+                {{ ticket().severity.codeValue }}
+            </span>
+        }
+        <!-- Created At -->
+        @if (ticket().createdAt) {
+            <span class="text-[9px] text-slate-400 font-medium flex items-center gap-0.5 ml-auto">
+                <span class="pi pi-clock text-[9px]"></span>
+                {{ ticket().createdAt | date:'dd MMM yy' }}
+            </span>
+        }
+    </div>
+
+    <!-- Bottom Row: Type, Priority, Reported By & Assignee Avatar -->
+    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100/60">
         <div class="flex items-center gap-1.5">
             <!-- Type Pill -->
-            <span class="text-[9px] font-mono tracking-wider font-bold px-1.5 py-0.5 border rounded"
+            <span class="text-[9px] tracking-wider font-bold px-1.5 py-0.5 border rounded"
                   [ngClass]="[getTypeStyle(ticket().type).bg, getTypeStyle(ticket().type).text, getTypeStyle(ticket().type).border]">
                 {{ ticket().type }}
             </span>
             <!-- Priority Indicator -->
             <span class="text-[10px] font-bold text-slate-400 flex items-center gap-0.5">
-                <span class="pi pi-exclamation-circle text-[12px]" [ngClass]="getPriorityColor(ticket().priority.codeValue)"></span>
-                <span class="text-slate-550">{{ ticket().priority.codeValue }}</span>
+                <span class="pi pi-exclamation-circle text-[12px]" [ngClass]="getPriorityColor(ticket().priority?.codeValue)"></span>
+                <span class="text-slate-550">{{ ticket().priority?.codeValue }}</span>
             </span>
         </div>
 
-        <!-- Assignee Avatar -->
-        <div class="flex items-center">
+        <!-- Right: Reported By initial + Assignee Avatar -->
+        <div class="flex items-center gap-1">
+            <!-- Reported By (creator) -->
+            @if (ticket().reportedBy?.nameCode || ticket().createdBy) {
+                <div class="w-5 h-5 rounded-full bg-slate-400 text-white font-bold text-[9px] flex items-center justify-center shadow-3xs select-none border border-white"
+                     [title]="'Reported by: ' + (ticket().reportedBy?.nameCode || ticket().createdBy || '')">
+                    {{ (ticket().reportedBy?.nameCode || ticket().createdBy || '?').charAt(0).toUpperCase() }}
+                </div>
+            }
+            <!-- Assignee Avatar -->
             @if (ticket().assignedTo) {
                 <div class="w-5 h-5 rounded-full bg-indigo-500 text-white font-bold text-[9px] flex items-center justify-center shadow-3xs select-none border border-white"
-                     [title]="ticket().assignedTo.nameCode">
+                     [title]="'Assigned to: ' + ticket().assignedTo.nameCode">
                     {{ ticket().assignedTo.nameCode.charAt(0) }}
                 </div>
             } @else {

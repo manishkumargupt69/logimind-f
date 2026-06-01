@@ -42,6 +42,26 @@
   [closable]="false">
 
   <div class="form-field">
+    <label for="approvalAmount">
+      {{ 'label.approvalAmount' | uiLabel: 'Approval Amount' }} <span class="required">*</span>
+    </label>
+    <p-inputNumber
+      inputId="approvalAmount"
+      [(ngModel)]="approvalAmount"
+      mode="decimal"
+      [min]="0"
+      [minFractionDigits]="0"
+      [maxFractionDigits]="2"
+      [placeholder]="('placeholder.enterApprovalAmount' | uiLabel: ('Enter approval amount'))"
+      styleClass="w-full"
+      inputStyleClass="w-full"
+    />
+    <div class="error-message" *ngIf="isApprovalAmountInvalid()" style="color: red; font-size: 12px; margin-top: 4px;">
+      {{ 'errorMessages.approvalAmountRequired' | uiLabel: 'Approval amount is required' }}
+    </div>
+  </div>
+
+  <div class="form-field">
     <label for="remarks">
       {{ 'label.remarks' | uiLabel: 'Remarks' }} <span class="required">*</span>
     </label>
@@ -68,7 +88,7 @@
     <button 
       pButton 
       [label]="'buttons.submit' | uiLabel: 'Submit'" 
-      [disabled]="!remarks"
+      [disabled]="!remarks || remarks.trim() === '' || isApprovalAmountInvalid()"
       icon="pi pi-check" 
       (click)="submitRemarks()">
     </button>

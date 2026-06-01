@@ -1,333 +1,440 @@
-<!-- COLUMN 2 (Left 5 cols): Detailed Diagnostic Workspace -->
+<!-- COLUMN 2: Detailed Diagnostic Workspace -->
 <section id="jira-issue-details-pane"
-    class="lg:col-span-6 flex flex-col bg-white overflow-hidden min-h-0 border-r border-slate-200/70">
+    class="h-full flex-1 lg:col-span-6 flex flex-col bg-white overflow-hidden min-h-0 border-r border-slate-200/70">
     @if (ticketManager.selectedTicket(); as ticket) {
 
-    <!-- Main ticket view container -->
     <div class="flex-1 flex flex-col overflow-hidden">
+        <div class="flex-1 overflow-y-auto space-y-0">
 
-        <!-- Solid Scrollable Details panel with everything inline -->
-        <div class="flex-1 overflow-y-auto p-5 space-y-6">
-            <!-- Sticky Detail Header -->
-            <div class="p-5 border-slate-200 bg-[#fafbfc] shrink-0 theme-accent-box">
-                <!-- Main Title and Actions Row -->
-                <div class="flex md:flex-col sm:flex-row justify-between sm:items-start gap-3">
-                    <h2 class="text-base font-bold text-slate-900 leading-snug tracking-tight">
+            <!-- ═══════════════════════════════════════════════════
+                 STICKY HEADER — Title + Actions
+            ════════════════════════════════════════════════════════ -->
+            <div class="sticky top-0 z-10 px-5 pt-4 pb-3 bg-white border-b border-slate-200/70 theme-accent-box shrink-0">
+
+                <!-- Ticket Number + App breadcrumb -->
+                <div class="flex items-center gap-1.5 mb-2 text-[10px] text-slate-400 font-medium">
+                    <span class="pi pi-ticket text-[10px]"></span>
+                    <span class="text-primary font-bold">{{ ticket.ticketNumber }}</span>
+                    @if (ticket.application?.applicationName) {
+                        <span class="text-slate-300">›</span>
+                        <span>{{ ticket.application?.applicationName }}</span>
+                    }
+                </div>
+
+                <!-- Title Row -->
+                <div class="flex items-start justify-between gap-3">
+                    <h2 class="text-sm font-bold text-slate-900 leading-snug tracking-tight flex-1">
                         {{ ticket.typeSummary }}
                     </h2>
-
-                    <!-- Actions Controls -->
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-auto">
-
-                        <!-- Edit button -->
-                        <button id="action-edit-issue" type="button" (click)="openEditDrawer()"
+                    <!-- Actions -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="action-edit-issue" type="button" (click)="onEdit()"
                             class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer"
-                            title="Prepare external payload redirect">
+                            title="Edit ticket">
                             <span class="pi pi-pencil text-sm text-slate-500"></span>
                             <span>Edit</span>
                         </button>
-
-                        <!-- Assignee Selection Trigger Dropdown -->
-                        <div class="relative">
-                            <button id="action-toggle-assign" type="button"
-                                (click)="isAssignDropdownOpen.set(!isAssignDropdownOpen()); isStatusDropdownOpen.set(false)"
-                                class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition select-none">
-                                <span class="pi pi-user text-sm text-slate-500"></span>
-                                <span class="truncate max-w-[120px]">
-                                    {{ ticketManager.getAssignedCode(ticket) }}
-                                </span>
-                                <span class="pi pi-chevron-down text-[14px]"></span>
-                            </button>
-
-                            <!-- Assignee Select menu -->
-                            @if (isAssignDropdownOpen()) {
-                            <div id="assignee-selection-dropdown"
-                                class="absolute right-0 mt-1 pb-1 w-56 bg-white rounded-lg shadow-xl border border-slate-200 z-50 divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                                <div
-                                    class="px-2.5 py-1.5 bg-slate-50 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                                    Assign to Expert Specialist</div>
-                                <div class="p-1 space-y-0.5">
-                                    <!-- Unassigned Option -->
-                                    <button type="button" (click)="ticketManager.assignAgent('', 'Unassigned')"
-                                        class="flex items-center gap-2 w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-slate-50 font-semibold transition cursor-pointer"
-                                        [ngClass]="{ 'bg-primary-50 text-primary': !ticket.assignedTo }">
-                                        <div
-                                            class="w-5 h-5 rounded-full flex items-center justify-center bg-slate-100 text-slate-400 shrink-0">
-                                            <span class="pi pi-user-minus text-xs"></span>
-                                        </div>
-                                        <span>Unassigned</span>
-                                    </button>
-
-                                    @for (agent of assignees; track agent.name) {
-                                    <button type="button" (click)="ticketManager.assignAgent(agent.name, agent.short)"
-                                        class="flex items-center gap-2 w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-slate-50 font-semibold transition cursor-pointer"
-                                        [ngClass]="{ 'bg-primary-50 text-primary': ticket.assignedTo?.nameCode === agent.name }">
-                                        <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] text-white font-bold shrink-0"
-                                            [ngClass]="agent.color">
-                                            {{ agent.avatar }}
-                                        </div>
-                                        <span class="truncate">{{ agent.short }}</span>
-                                    </button>
-                                    }
-                                </div>
-                            </div>
-                            }
-                        </div>
-
-                        <!-- Status Select Trigger Dropdown -->
-                        <div class="relative">
-                            <button id="action-toggle-status" type="button"
-                                (click)="isStatusDropdownOpen.set(!isStatusDropdownOpen()); isAssignDropdownOpen.set(false)"
-                                class="theme-solid-box hover:opacity-90 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition select-none">
-                                <span>Status: {{ ticket.status.codeValue }}</span>
-                                <span class="pi pi-chevron-down text-[14px]"></span>
-                            </button>
-
-                            <!-- Status Select menu -->
-                            @if (isStatusDropdownOpen()) {
-                            <div id="status-selection-dropdown"
-                                class="absolute right-0 mt-1 pb-1 w-44 bg-white rounded-lg shadow-xl border border-slate-200 z-50 divide-y divide-slate-100">
-                                <div
-                                    class="px-2.5 py-1.5 bg-slate-50 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                                    Transition workflow</div>
-                                <div class="p-1 space-y-0.5">
-                                    @for (opt of statuses; track opt) {
-                                    <button type="button" (click)="ticketManager.updateStatus(opt)"
-                                        class="flex items-center justify-between w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-slate-50 font-semibold transition cursor-pointer border border-transparent"
-                                        [ngClass]="{ 'bg-primary-50 text-primary': ticket.status.codeValue === opt }">
-                                        <span>{{ opt }}</span>
-                                        <span class="w-1.5 h-1.5 rounded-full"
-                                            [ngClass]="ticketManager.getStatusStyle(opt).dot"></span>
-                                    </button>
-                                    }
-                                </div>
-                            </div>
-                            }
-                        </div>
-
+                        <button id="action-toggle-assign" type="button" (click)="openAssignModal(ticket)"
+                            class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition select-none">
+                            <span class="pi pi-user text-sm text-slate-500"></span>
+                            <span class="truncate max-w-[100px]">{{ ticketManager.getAssignedCode(ticket) }}</span>
+                        </button>
+                        <button id="action-toggle-status" type="button" (click)="openStatusModal(ticket)"
+                            class="theme-solid-box hover:opacity-90 text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition select-none">
+                            <span>{{ ticket.status.codeValue }}</span>
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Description Block -->
-            <div class="space-y-1.5">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Issue
-                    Description</span>
-                <div
-                    class="text-xs text-slate-700 bg-slate-50/50 border border-slate-200 p-4 rounded-xl leading-relaxed">
-                    <div class="prose max-w-none prose-sm" [innerHTML]="ticket.typeDetails"></div>
-                </div>
-            </div>
+            <!-- ═══════════════════════════════════════════════════
+                 CONTEXT STRIP — Process path + key badges
+                 First-eye: tells WHO, WHAT PROCESS, HOW SEVERE
+            ════════════════════════════════════════════════════════ -->
+            <div class="px-5 py-3 bg-slate-50/60 border-b border-slate-200/60">
 
-            <!-- RCA and Solution Remedies Block -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- RCA -->
-                <div class="bg-amber-50/40 border border-amber-200/50 p-4 rounded-xl space-y-1">
-                    <div class="flex items-center gap-1.5 text-amber-800 font-bold uppercase tracking-wider text-[9px]">
-                        <span class="pi pi-search text-sm text-amber-600"></span>
-                        <span>Root Cause (RCA)</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-normal">
-                        {{ ticket.RCA || 'RCA diagnostic inspection under assessment' }}
-                    </p>
-                </div>
-
-                <!-- Remediation Solution -->
-                <div class="bg-emerald-50/40 border border-emerald-200/50 p-4 rounded-xl space-y-1">
-                    <div
-                        class="flex items-center gap-1.5 text-emerald-800 font-bold uppercase tracking-wider text-[9px]">
-                        <span class="pi pi-shield text-sm text-emerald-600"></span>
-                        <span>Remediation Solution</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-normal">
-                        {{ ticket.solutionProvide || 'Formulating resolution steps' }}
-                    </p>
-                </div>
-            </div>
-
-            <!-- Parameter Coordinates Grid -->
-            <div
-                class="bg-slate-50/50 border border-slate-200/80 rounded-xl p-4 space-y-3.5 theme-accent-box border-l-4">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Operational
-                    Diagnostics &amp; Metadata</span>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-3.5 gap-x-4 text-xs">
-
-                    <!-- Severity Indicator -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Severity</span>
-                        <span class="px-2 py-0.5 rounded font-mono text-[9px] border font-bold"
-                            [ngClass]="[ticketManager.getTypeStyle(ticket.type).bg, ticketManager.getTypeStyle(ticket.type).text, ticketManager.getTypeStyle(ticket.type).border]">
-                            {{ ticket.severity.codeValue }}
+                <!-- Process Breadcrumb row -->
+                @if (ticket.process?.nameCode || ticket.subProcess?.nameCode) {
+                <div class="flex items-center gap-1.5 mb-2.5 flex-wrap">
+                    <span class="pi pi-sitemap text-[10px] text-slate-400"></span>
+                    @if (ticket.process?.nameCode) {
+                        <span class="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                            {{ ticket.process?.nameCode }}
                         </span>
-                    </div>
-
-                    <!-- Priority -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Priority</span>
-                        <span class="font-bold text-slate-700 leading-none">
-                            {{ ticket.priority.codeValue }}
+                    }
+                    @if (ticket.subProcess?.nameCode) {
+                        <span class="text-slate-400 pi pi-angle-right text-[10px]"></span>
+                        <span class="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                            {{ ticket.subProcess?.nameCode }}
                         </span>
-                    </div>
-
-                    <!-- Allocated Department -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Department</span>
-                        <span class="font-medium text-slate-600 truncate block text-[11px]"
-                            [title]="ticket.department?.nameCode">
-                            {{ ticket.department?.nameCode || 'Operations general' }}
-                        </span>
-                    </div>
-
-                    <!-- Environment -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Target
-                            Workspace</span>
-                        <span class="font-bold text-slate-700 text-[11px]">
-                            {{ ticket.appEnvironment?.codeValue || 'N/A' }}
-                        </span>
-                    </div>
-
-                    <!-- App URL -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Live
-                            Endpoint</span>
-                        @if (ticket.appUrl) {
-                        <a [href]="ticket.appUrl" target="_blank"
-                            class="text-primary hover:text-primary-600 hover:underline flex items-center gap-0.5 text-[11px] font-medium truncate max-w-[120px]"
-                            referrerpolicy="no-referrer">
-                            <span>Launch app</span>
-                            <span class="pi pi-external-link text-[10px]"></span>
-                        </a>
-                        } @else {
-                        <span class="text-slate-400 italic">No URL provided</span>
-                        }
-                    </div>
-
-                    <!-- Registered By -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Registered
-                            By</span>
-                        <span class="font-medium text-slate-600 text-[11px] block truncate">
-                            {{ ticket.createdBy || 'Client Admin' }}
-                        </span>
-                    </div>
-
-                    <!-- Assignee Parameter -->
-                    <div>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase block mb-0.5">Assigned
-                            Expert</span>
-                        <div class="flex items-center gap-1.5 pt-0.5">
-                            @if (ticket.assignedTo) {
-                            <div
-                                class="w-4 h-4 rounded-full bg-indigo-500 text-white font-bold text-[8px] flex items-center justify-center select-none">
-                                {{ ticket.assignedTo.nameCode.charAt(0) }}
-                            </div>
-                            <span class="font-semibold text-slate-700 text-[11px] truncate max-w-[120px]"
-                                [title]="ticket.assignedTo.nameCode">
-                                {{ ticket.assignedTo.nameCode.split(' ')[0] }}
-                            </span>
-                            } @else {
-                            <span class="text-slate-400 italic text-[11px]">Unassigned</span>
-                            }
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Workflow processes -->
-                <div
-                    class="pt-3 border-t border-slate-200/50 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-650">
-                    <div><span class="font-bold text-slate-400 uppercase text-[9px] mr-1">Major process:</span>
-                        {{ ticket.process?.nameCode || 'N/A' }}</div>
-                    <div><span class="font-bold text-slate-400 uppercase text-[9px] mr-1">Sub-process:</span> {{
-                        ticket.subProcess?.nameCode || 'N/A' }}</div>
-                </div>
-            </div>
-
-            <!-- Diagnostic Proof and Screen Attachments Block -->
-            <div class="space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reference
-                        Evidences</span>
-
-                    <label for="diag-evidence-uploader"
-                        class="text-xs font-bold text-primary hover:text-primary-600 hover:underline flex items-center gap-0.5 cursor-pointer">
-                        <span class="pi pi-upload text-xs"></span>
-                        <span>Upload diagnostic file</span>
-                    </label>
-                    <input id="diag-evidence-uploader" type="file" (change)="onFileSelected($event)" class="hidden" />
-                </div>
-
-                <!-- Interactive Drag & Drop Box -->
-                <div (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-                    [ngClass]="{ 'bg-primary-50 border-primary-400 ring-2 ring-primary-100': isFileDragging() }"
-                    class="border border-dashed border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition rounded-xl p-4 text-center cursor-pointer flex flex-col items-center justify-center gap-1 text-slate-400">
-                    <span class="pi pi-file text-xl text-slate-400"></span>
-                    <p class="text-[11px] font-medium text-slate-700">Drag &amp; drop logs, diagnostic spreadsheets
-                        or raw files to attach</p>
-                </div>
-
-                <!-- List of uploaded reference files -->
-                @if (ticket.attachments && ticket.attachments.length > 0) {
-                <div
-                    class="border border-slate-200 rounded-xl overflow-hidden text-xs divide-y divide-slate-100 bg-white">
-                    @for (file of ticket.attachments; track file.id) {
-                    <div class="flex items-center justify-between p-2 px-3 hover:bg-slate-50 transition">
-                        <div class="flex items-center gap-2 truncate">
-                            <span class="pi pi-file text-slate-400 text-sm"></span>
-                            <div class="truncate">
-                                <span class="font-medium text-slate-700 truncate block text-[11px]">{{
-                                    file.attachmentUrl }}</span>
-                                <span class="text-[8px] text-slate-400 block">Uploaded by {{ file.createdByRole
-                                    }}</span>
-                            </div>
-                        </div>
-                        <span
-                            class="text-[8px] tracking-wide uppercase bg-slate-100 px-1.5 py-0.5 rounded text-slate-500 font-mono select-none">
-                            Proof
-                        </span>
-                    </div>
                     }
                 </div>
                 }
-            </div>
 
-            <!-- Integrated Chronological Audited Timeline -->
-            <div class="pt-5 border-t border-slate-200 space-y-3">
-                <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Audited
-                    History &amp; Status Transitions</span>
+                <!-- Status / Severity / Priority / Type pills row -->
+                <div class="flex items-center gap-1.5 flex-wrap">
 
-                <div class="relative pl-4 border-l border-slate-200 space-y-4">
-                    @for (h of ticket.history; track h.id) {
-                    <div class="relative">
-                        <!-- timeline bullet marker -->
-                        <span
-                            class="absolute -left-[21px] top-1.5 w-1.5 h-1.5 rounded-full border border-primary bg-white ring-2 ring-primary-50"></span>
+                    <!-- Status -->
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border"
+                          [ngClass]="getStatusBadgeClass(ticket.status.codeValue)">
+                        <span class="w-1.5 h-1.5 rounded-full inline-block"
+                              [ngClass]="getStatusDotClass(ticket.status.codeValue)"></span>
+                        {{ ticket.status.codeValue }}
+                    </span>
 
-                        <div class="text-[11px]">
-                            <div class="flex items-center gap-2 text-[10px] text-slate-400 mb-0.5">
-                                <span class="font-bold text-slate-600">{{ h.changedByName }}</span>
-                                <span>•</span>
-                                <span>{{ h.changedAt }}</span>
-                            </div>
-                            <div
-                                class="text-slate-700 leading-relaxed font-mono text-[10px] bg-slate-50/50 p-2 rounded-lg border border-slate-100 inline-block">
-                                {{ formatChanges(h.changes) }}
-                            </div>
+                    <!-- Severity -->
+                    @if (ticket.severity.codeValue) {
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border"
+                          [ngClass]="getSeverityBadgeClass(ticket.severity.codeValue)">
+                        {{ ticket.severity.codeValue }}
+                    </span>
+                    }
+
+                    <!-- Priority -->
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 bg-white border-slate-200 text-slate-600">
+                        <span class="pi pi-exclamation-circle text-[10px]"
+                              [ngClass]="getPriorityDotClass(ticket.priority.codeValue)"></span>
+                        {{ ticket.priority.codeValue }}
+                    </span>
+
+                    <!-- Type -->
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border"
+                          [ngClass]="[ticketManager.getTypeStyle(ticket.type).bg, ticketManager.getTypeStyle(ticket.type).text, ticketManager.getTypeStyle(ticket.type).border]">
+                        {{ ticket.type }}
+                    </span>
+
+                    <!-- Environment -->
+                    @if (ticket.appEnvironment?.codeValue) {
+                    <span class="text-[10px] font-medium px-2.5 py-1 rounded-full border bg-slate-100 border-slate-200 text-slate-600 ml-auto">
+                        {{ ticket.appEnvironment?.codeValue }}
+                    </span>
+                    }
+
+                </div>
+
+                <!-- People mini-row -->
+                <div class="flex items-center gap-3 mt-2.5 flex-wrap">
+                    <!-- Created By -->
+                    <div class="flex items-center gap-1 text-[10px] text-slate-500">
+                        <div class="w-4 h-4 rounded-full bg-slate-500 text-white text-[8px] font-bold flex items-center justify-center">
+                            {{ (ticket.createdBy || '?').charAt(0).toUpperCase() }}
                         </div>
+                        <span class="font-medium">{{ ticket.createdBy || '—' }}</span>
+                        <span class="text-slate-300">created</span>
                     </div>
-                    } @empty {
-                    <p class="text-slate-400 italic text-[11px]">No modification history recorded for this
-                        ticket.</p>
+
+                    @if (ticket.reportedBy?.nameCode) {
+                    <span class="text-slate-300">·</span>
+                    <div class="flex items-center gap-1 text-[10px] text-slate-500">
+                        <div class="w-4 h-4 rounded-full bg-teal-500 text-white text-[8px] font-bold flex items-center justify-center">
+                            {{ ticket.reportedBy?.nameCode?.charAt(0) }}
+                        </div>
+                        <span class="font-medium">{{ ticket.reportedBy?.nameCode }}</span>
+                        <span class="text-slate-300">reported</span>
+                    </div>
+                    }
+
+                    @if (ticket.assignedTo) {
+                    <span class="text-slate-300">·</span>
+                    <div class="flex items-center gap-1 text-[10px] text-slate-500">
+                        <div class="w-4 h-4 rounded-full bg-indigo-500 text-white text-[8px] font-bold flex items-center justify-center">
+                            {{ ticket.assignedTo.nameCode.charAt(0) }}
+                        </div>
+                        <span class="font-medium">{{ ticket.assignedTo.nameCode }}</span>
+                        <span class="text-slate-300">assigned</span>
+                    </div>
+                    }
+
+                    @if (ticket.createdAt) {
+                    <span class="text-slate-300 ml-auto">·</span>
+                    <span class="text-[10px] text-slate-400 flex items-center gap-0.5">
+                        <span class="pi pi-clock text-[9px]"></span>
+                        {{ ticket.createdAt | date:'dd MMM yyyy' }}
+                    </span>
                     }
                 </div>
             </div>
 
+            <!-- ═══════════════════════════════════════════════════
+                 CONTENT BODY — scrollable detail sections
+            ════════════════════════════════════════════════════════ -->
+            <div class="p-5 space-y-5">
+
+                <!-- Description -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="pi pi-align-left text-[10px] text-slate-400"></span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Description</span>
+                    </div>
+                    <div class="text-xs text-slate-700 bg-slate-50/60 border border-slate-200 p-4 rounded-xl leading-relaxed">
+                        <div class="prose max-w-none prose-sm" [innerHTML]="ticket.typeDetails"></div>
+                    </div>
+                </div>
+
+                <!-- RCA + Solution side-by-side -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <!-- RCA -->
+                    <div class="bg-amber-50/50 border border-amber-200/60 p-4 rounded-xl space-y-2">
+                        <div class="flex items-center gap-1.5 text-amber-700 font-bold uppercase tracking-wider text-[9px]">
+                            <span class="pi pi-search text-xs text-amber-500"></span>
+                            <span>Root Cause (RCA)</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            {{ ticket.RCA || '—' }}
+                        </p>
+                    </div>
+
+                    <!-- Solution -->
+                    <div class="bg-emerald-50/50 border border-emerald-200/60 p-4 rounded-xl space-y-2">
+                        <div class="flex items-center gap-1.5 text-emerald-700 font-bold uppercase tracking-wider text-[9px]">
+                            <span class="pi pi-shield text-xs text-emerald-500"></span>
+                            <span>Remediation Solution</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            {{ ticket.solutionProvide || '—' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ticket Info Rail -->
+                <div class="border border-slate-200/80 rounded-xl overflow-hidden">
+                    <div class="flex items-center gap-1.5 px-3.5 py-2 bg-slate-50 border-b border-slate-200/80">
+                        <span class="pi pi-info-circle text-[10px] text-slate-400"></span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ticket Details</span>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+
+                        <!-- Department -->
+                        @if (ticket.department?.nameCode) {
+                        <div class="flex items-center justify-between px-3.5 py-2.5">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Department</span>
+                            <span class="text-[11px] text-slate-700 font-medium truncate max-w-[180px]"
+                                  [title]="ticket.department?.nameCode || ''">
+                                {{ ticket.department?.nameCode }}
+                            </span>
+                        </div>
+                        }
+
+                        <!-- Environment -->
+                        @if (ticket.appEnvironment?.codeValue) {
+                        <div class="flex items-center justify-between px-3.5 py-2.5">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Environment</span>
+                            <span class="text-[11px] font-bold text-slate-700">{{ ticket.appEnvironment?.codeValue }}</span>
+                        </div>
+                        }
+
+                        <!-- Created At -->
+                        @if (ticket.createdAt) {
+                        <div class="flex items-center justify-between px-3.5 py-2.5">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Created At</span>
+                            <span class="text-[11px] text-slate-600 font-medium">
+                                {{ ticket.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+                            </span>
+                        </div>
+                        }
+
+                        <!-- App URL -->
+                        @if (ticket.appUrl) {
+                        <div class="flex items-center justify-between px-3.5 py-2.5">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">App URL</span>
+                            <a [href]="ticket.appUrl" target="_blank" referrerpolicy="no-referrer"
+                                class="text-primary hover:text-primary-600 hover:underline flex items-center gap-0.5 text-[11px] font-medium">
+                                <span>Launch</span>
+                                <span class="pi pi-external-link text-[10px]"></span>
+                            </a>
+                        </div>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- Reference Evidences / Attachments -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="pi pi-paperclip text-[10px] text-slate-400"></span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Attachments</span>
+                        </div>
+                        <label for="diag-evidence-uploader"
+                            class="text-xs font-bold text-primary hover:text-primary-600 hover:underline flex items-center gap-0.5 cursor-pointer">
+                            <span class="pi pi-upload text-xs"></span>
+                            <span>Upload</span>
+                        </label>
+                        <input id="diag-evidence-uploader" type="file" (change)="onFileSelected($event)" class="hidden" />
+                    </div>
+
+                    <!-- Drag & Drop -->
+                    <div (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
+                        [ngClass]="{ 'bg-primary-50 border-primary-400 ring-2 ring-primary-100': isFileDragging() }"
+                        class="border border-dashed border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition rounded-xl p-4 text-center cursor-pointer flex flex-col items-center justify-center gap-1 text-slate-400">
+                        <span class="pi pi-cloud-upload text-xl text-slate-300"></span>
+                        <p class="text-[11px] font-medium text-slate-500">Drag &amp; drop logs or diagnostic files here</p>
+                    </div>
+
+                    @if (ticket.attachments && ticket.attachments.length > 0) {
+                    <div class="border border-slate-200 rounded-xl overflow-hidden text-xs divide-y divide-slate-100 bg-white">
+                        @for (file of ticket.attachments; track file.id) {
+                        <div class="flex items-center justify-between p-2 px-3 hover:bg-slate-50 transition">
+                            <div class="flex items-center gap-2 truncate">
+                                <span class="pi pi-file text-slate-400 text-sm"></span>
+                                <div class="truncate">
+                                    <span class="font-medium text-slate-700 truncate block text-[11px]">{{ file.attachmentUrl }}</span>
+                                    <span class="text-[8px] text-slate-400 block">Uploaded by {{ file.createdByRole }}</span>
+                                </div>
+                            </div>
+                            <span class="text-[8px] tracking-wide uppercase bg-slate-100 px-1.5 py-0.5 rounded text-slate-500 select-none">Proof</span>
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <!-- Audited History Table -->
+                <div class="space-y-3 pt-2 border-t border-slate-200">
+                    <div class="flex items-center gap-1.5">
+                        <span class="pi pi-history text-[10px] text-slate-400"></span>
+                        <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Audit History</span>
+                    </div>
+                    <div class="p-history-table-container">
+                        <p-table [value]="ticket.history || []" [scrollable]="true" scrollHeight="260px"
+                            styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th style="min-width: 130px; font-size: 10px;">Changed At</th>
+                                    <th style="min-width: 140px; font-size: 10px;">Changed By</th>
+                                    <th style="min-width: 90px; font-size: 10px;">Status</th>
+                                    <th style="min-width: 130px; font-size: 10px;">Assigned To</th>
+                                    <th style="min-width: 180px; font-size: 10px;">Changes</th>
+                                    <th style="min-width: 130px; font-size: 10px;">Remarks</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record>
+                                <tr class="text-xs">
+                                    <td>{{ record.changedAt | date: 'dd MMM yy, hh:mm a' }}</td>
+                                    <td>{{ record.changedByUser?.nameCode || record.changedByName || '—' }}</td>
+                                    <td>
+                                        <p-tag *ngIf="record.status; else noStatus" [value]="record.status"
+                                            [severity]="getStatusSeverity(record.status)">
+                                        </p-tag>
+                                        <ng-template #noStatus>—</ng-template>
+                                    </td>
+                                    <td>{{ record.assignedTo || '—' }}</td>
+                                    <td>
+                                        <div *ngFor="let change of parseChanges(record.changes)" class="change-item">
+                                            <span class="change-key">{{ change.label }}:</span>
+                                            <span *ngIf="change.from" class="change-from">{{ change.from }}</span>
+                                            <span *ngIf="change.from" class="change-arrow"> → </span>
+                                            <span class="change-to">{{ change.to }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ record.remarks || '—' }}</td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage">
+                                <tr>
+                                    <td colspan="6" class="text-center p-4 text-xs text-slate-400 italic">No history records found.</td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </div>
+
+            </div><!-- /content body -->
         </div>
     </div>
 
+    <!-- ═══════════════════════════════════════════════════
+         Assign To Dialog
+    ════════════════════════════════════════════════════════ -->
+    <p-dialog [(visible)]="showAssignDialog" [modal]="true" [closable]="true" [draggable]="false"
+        [resizable]="false" [style]="{width: '500px'}" header="Assign To" [appendTo]="'body'">
+        <form [formGroup]="assignForm">
+            <div class="flex flex-col gap-4 p-4">
+                <div class="form-field">
+                    <label for="assignedToId" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                        Assigned To <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="assignedToId" formControlName="assignedToId" [appendTo]="'body'"
+                        [options]="userOptions" optionLabel="label" optionValue="value"
+                        placeholder="Select Assigned To" class="w-full" [filter]="true"
+                        (onFilter)="onUserDropdownTypeahead($event)">
+                    </p-dropdown>
+                    <small class="text-red-500 mt-1 block text-xs"
+                        *ngIf="assignForm.get('assignedToId')?.invalid && assignForm.get('assignedToId')?.touched">
+                        Assigned To is required
+                    </small>
+                </div>
+                <div class="form-field">
+                    <label for="remarks" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                        Remarks <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="remarks" pInputTextarea formControlName="remarks" rows="4"
+                        placeholder="Enter remarks"
+                        class="w-full border border-slate-200 rounded p-2 focus:outline-none focus:border-primary text-xs">
+                    </textarea>
+                    <small class="text-red-500 mt-1 block text-xs"
+                        *ngIf="assignForm.get('remarks')?.invalid && assignForm.get('remarks')?.touched">
+                        Remarks are required
+                    </small>
+                </div>
+            </div>
+        </form>
+        <ng-template pTemplate="footer">
+            <div class="flex justify-end gap-2 p-2">
+                <p-button label="Cancel" icon="pi pi-times" (onClick)="closeAssignDialog()" styleClass="p-button-text"></p-button>
+                <p-button label="Assign" icon="pi pi-check" (onClick)="submitAssignTo()" [disabled]="assignForm.invalid"></p-button>
+            </div>
+        </ng-template>
+    </p-dialog>
+
+    <!-- ═══════════════════════════════════════════════════
+         Update Status Dialog
+    ════════════════════════════════════════════════════════ -->
+    <p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="false"
+        [resizable]="false" [style]="{width: '500px'}" header="Update Status" [appendTo]="'body'">
+        <form [formGroup]="updateStatusForm">
+            <div class="flex flex-col gap-4 p-4">
+                <div class="form-field">
+                    <label for="statusId" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                        Status <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="statusId" formControlName="statusId" [appendTo]="'body'"
+                        [options]="statusOptions" optionLabel="label" optionValue="value"
+                        placeholder="Select Status" class="w-full" [showClear]="true" [filter]="true"
+                        (onFilter)="onStatusDropdownTypeahead($event)">
+                    </p-dropdown>
+                    <small class="text-red-500 mt-1 block text-xs"
+                        *ngIf="updateStatusForm.get('statusId')?.invalid && updateStatusForm.get('statusId')?.touched">
+                        Status is required
+                    </small>
+                </div>
+                <div class="form-field">
+                    <label for="remarksUpdate" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                        Remarks <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="remarksUpdate" pInputTextarea formControlName="remarks" rows="4"
+                        placeholder="Enter remarks"
+                        class="w-full border border-slate-200 rounded p-2 focus:outline-none focus:border-primary text-xs">
+                    </textarea>
+                    <small class="text-red-500 mt-1 block text-xs"
+                        *ngIf="updateStatusForm.get('remarks')?.invalid && updateStatusForm.get('remarks')?.touched">
+                        Remarks are required
+                    </small>
+                </div>
+            </div>
+        </form>
+        <ng-template pTemplate="footer">
+            <div class="flex justify-end gap-2 p-2">
+                <p-button label="Cancel" icon="pi pi-times" (onClick)="closeUpdateStatusDialog()" styleClass="p-button-text"></p-button>
+                <p-button label="Update" icon="pi pi-check" (onClick)="submitUpdateStatus()" [disabled]="updateStatusForm.invalid"></p-button>
+            </div>
+        </ng-template>
+    </p-dialog>
+
     } @else {
 
-    <!-- Dashboard Fallback Placeholder panel -->
+    <!-- Placeholder when no ticket selected -->
     <article id="no-issue-selection-placeholder"
         class="flex-1 flex flex-col items-center justify-center p-12 text-slate-400 bg-white">
         <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4 border border-slate-100">
@@ -335,8 +442,7 @@
         </div>
         <h3 class="text-sm font-bold text-slate-700 tracking-tight">No Ticket Selected</h3>
         <p class="text-xs text-slate-400 mt-1.5 max-w-[280px] text-center leading-normal">
-            Select any JIRA support ticket on the left queue to inspect detailed diagnostic RCA, attachments,
-            diagnostics and operational process logs.
+            Select a ticket from the queue to inspect its details, RCA, attachments, and audit history.
         </p>
         <button id="placeholder-create-drawer-trigger" type="button" (click)="openCreateDrawer()"
             class="mt-5 bg-primary hover:bg-primary-600 active:bg-primary-700 text-primary-contrast px-5 py-1.5 rounded-full text-xs font-semibold shadow-xs hover:shadow-md transition cursor-pointer">
@@ -345,4 +451,5 @@
     </article>
 
     }
+
 </section>

@@ -195,6 +195,38 @@ export class HtmlTooltipComponent {
 
 
     <app-global-search class="master-list-search" *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
+    <div
+      class="master-list-sort-hint"
+      pTooltip="Switch between multi and single sort mode. Changing mode clears current sorting."
+      tooltipPosition="left"
+      aria-label="Sort mode toggle">
+      <i class="pi pi-sort-alt" aria-hidden="true"></i>
+      <span>Sort: {{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
+      <button
+        type="button"
+        class="master-list-sort-toggle"
+        role="switch"
+        [attr.aria-checked]="isMultiSortEnabled"
+        [attr.aria-label]="isMultiSortEnabled ? 'Switch to single sort' : 'Switch to multi sort'"
+        [class.master-list-sort-toggle--on]="isMultiSortEnabled"
+        (click)="onSortModeToggle()">
+        <span class="master-list-sort-toggle__track">
+          <span class="master-list-sort-toggle__thumb"></span>
+        </span>
+        <span class="master-list-sort-toggle__label">{{ isMultiSortEnabled ? 'ON' : 'OFF' }}</span>
+      </button>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-filter-slash"
+        class="p-button-text p-button-sm master-list-sort-clear"
+        [disabled]="!sortModel"
+        pTooltip="Clear all sorting"
+        tooltipPosition="left"
+        (click)="clearAllSorting()"
+        aria-label="Clear all sorting">
+      </button>
+    </div>
   </div>
 
   <!-- Column settings modal -->
@@ -325,6 +357,94 @@ export class HtmlTooltipComponent {
     flex-shrink: 0;
   }
 
+  .master-list-sort-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid #dbe3ef;
+    background: #f8fbff;
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .master-list-sort-hint i {
+    font-size: 0.72rem;
+    color: #2563eb;
+  }
+
+  .master-list-sort-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #334155;
+    user-select: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .master-list-sort-toggle__track {
+    position: relative;
+    width: 1.7rem;
+    height: 0.95rem;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem;
+    box-sizing: border-box;
+  }
+
+  .master-list-sort-toggle__thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transform: translateX(0);
+    transition: transform 0.15s ease;
+  }
+
+  .master-list-sort-toggle--on .master-list-sort-toggle__track {
+    background: #2563eb;
+  }
+
+  .master-list-sort-toggle--on .master-list-sort-toggle__thumb {
+    transform: translateX(0.75rem);
+  }
+
+  .master-list-sort-toggle__label {
+    min-width: 1.4rem;
+    text-align: left;
+  }
+
+  :host ::ng-deep .master-list-sort-clear.p-button {
+    width: 1.35rem;
+    height: 1.35rem;
+    min-width: 1.35rem;
+    padding: 0;
+    color: #334155;
+    border-radius: 999px;
+  }
+
+  :host ::ng-deep .master-list-sort-clear.p-button:enabled:hover {
+    background: #e6eef8;
+    color: #0f172a;
+  }
+
+  :host ::ng-deep .master-list-sort-clear .p-button-icon {
+    font-size: 0.72rem;
+  }
+
   .master-list-grid {
     flex: 1 1 auto;
     min-height: 0;
@@ -423,6 +543,10 @@ export class HtmlTooltipComponent {
 
     .master-list-search {
       width: 100%;
+    }
+
+    .master-list-sort-hint {
+      margin-left: auto;
     }
   }
   `]
@@ -655,6 +779,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   public sortModel: any;
   public lastFilterModel: any = {};
   private gridApi!: GridApi;
+  isMultiSortEnabled = true;
+  private suppressSortEmit = false;
   showColumnSettings = false;
   columnSettings: ColumnSetting[] = [];
   isSettingsLoaded: boolean = false;
@@ -788,6 +914,8 @@ export class MasterListComponent implements OnInit, OnChanges {
       tooltipShowDelay: this.tooltipShowDelay,
       tooltipHideDelay: 30000,
       popupParent: document.body,
+      alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
+      suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
       enableBrowserTooltips: false,
       enableCellTextSelection: this.gridOptions?.enableCellTextSelection ?? true,
       ensureDomOrder: this.gridOptions?.ensureDomOrder ?? true,
@@ -797,6 +925,8 @@ export class MasterListComponent implements OnInit, OnChanges {
         htmlTooltip: HtmlTooltipComponent,
       },
     };
+
+    this.isMultiSortEnabled = (this.gridOptions?.alwaysMultiSort ?? true) && !(this.gridOptions?.suppressMultiSort ?? false);
 
     this.loadTableSettings();
   }
@@ -935,12 +1065,49 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onSortChanged(event: any) {
+    if (this.suppressSortEmit) {
+      return;
+    }
+
     const sortedColumns = event.columns.filter((col: any) => col.sort);
     this.sortModel = sortedColumns.length
       ? { colId: sortedColumns[0].colId, sort: sortedColumns[0].sort }
       : null;
     this.page = 1;
     this.emitPayload();
+  }
+
+  clearAllSorting(): void {
+    if (!this.gridApi) {
+      return;
+    }
+
+    this.suppressSortEmit = true;
+    this.gridApi.applyColumnState({ defaultState: { sort: null } });
+    this.sortModel = null;
+    this.page = 1;
+    this.emitPayload();
+    setTimeout(() => {
+      this.suppressSortEmit = false;
+    }, 0);
+  }
+
+  onSortModeToggle(): void {
+    const enableMultiSort = !this.isMultiSortEnabled;
+
+    this.isMultiSortEnabled = enableMultiSort;
+    this.gridOptions = {
+      ...this.gridOptions,
+      alwaysMultiSort: enableMultiSort,
+      suppressMultiSort: !enableMultiSort
+    };
+
+    if (this.gridApi) {
+      (this.gridApi as any).setGridOption?.('alwaysMultiSort', enableMultiSort);
+      (this.gridApi as any).setGridOption?.('suppressMultiSort', !enableMultiSort);
+    }
+
+    this.clearAllSorting();
   }
 
   onFilterChanged(event: any) {
