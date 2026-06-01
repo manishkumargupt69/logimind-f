@@ -55,10 +55,18 @@
 }
 
 .dynamic-map-location-text {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  line-height: 1.35;
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  line-height: 1.2;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.dynamic-map-location-text::-webkit-scrollbar {
+  display: none;
 }
 
 :host ::ng-deep .dynamic-map-list-scroll .p-datatable-wrapper {
@@ -71,22 +79,74 @@
 }
 
 :host ::ng-deep .dynamic-map-list-scroll .p-datatable-tbody > tr > td {
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  vertical-align: top;
+  white-space: nowrap;
+  vertical-align: middle;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
 }
 
 :host ::ng-deep .dynamic-map-list-scroll .dynamic-map-reorder-col {
-  width: 1.75rem;
-  min-width: 1.75rem;
-  max-width: 1.75rem;
+  width: 2.4rem;
+  min-width: 2.4rem;
+  max-width: 2.4rem;
   padding-left: 0.2rem;
   padding-right: 0.2rem;
 }
 
 :host ::ng-deep .dynamic-map-list-scroll .dynamic-map-location-col {
-  width: calc(100% - 1.75rem);
+  width: calc(100% - 2.4rem);
+}
+
+.dynamic-map-flow-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  height: 100%;
+  width: 100%;
+}
+
+.dynamic-map-flow-indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.72rem;
+  height: 100%;
+  min-height: 0;
+  padding: 0.08rem 0;
+  color: #0f5ad6;
+  margin: 0 auto;
+}
+
+.dynamic-map-flow-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  background: #ffffff;
+  display: inline-block;
+  position: relative;
+}
+
+.dynamic-map-flow-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 0.16rem;
+  height: 0.16rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.dynamic-map-flow-indicator--first {
+  color: #16a34a;
+}
+
+.dynamic-map-flow-indicator--last {
+  color: #dc2626;
 }
 
 :host ::ng-deep .dynamic-map-route-arrow-icon {

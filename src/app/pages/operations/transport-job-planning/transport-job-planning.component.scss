@@ -1182,6 +1182,58 @@ form {
 	font-size: 0.9rem;
 }
 
+.route-flow-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.2rem;
+	height: 100%;
+	width: 100%;
+}
+
+.route-flow-indicator {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 0.75rem;
+	height: 100%;
+	min-height: 0;
+	padding: 0.1rem 0;
+	color: #0f5ad6;
+	margin: 0 auto;
+}
+
+.route-flow-dot {
+	width: 0.42rem;
+	height: 0.42rem;
+	border-radius: 999px;
+	border: 1.5px solid currentColor;
+	background: #ffffff;
+	display: inline-block;
+	position: relative;
+}
+
+.route-flow-dot::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 0.16rem;
+	height: 0.16rem;
+	border-radius: 999px;
+	background: currentColor;
+}
+
+.route-flow-indicator--first {
+	color: #16a34a;
+}
+
+.route-flow-indicator--last {
+	color: #dc2626;
+}
+
 .scanned-row-drag-handle:hover {
 	color: #1f2937;
 }

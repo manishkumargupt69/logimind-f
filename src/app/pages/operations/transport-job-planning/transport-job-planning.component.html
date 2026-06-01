@@ -126,8 +126,13 @@
             <ng-template pTemplate="body" let-row let-index="rowIndex">
               <tr [pReorderableRow]="index" class="text-sm text-gray-700">
                 <td class="route-col-reorder text-center">
-                  <span *ngIf="index === 0 || index === routeSegments.length - 1" class="pi pi-lock text-gray-400"></span>
-                  <span *ngIf="index !== 0 && index !== routeSegments.length - 1" class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
+                  <div class="route-flow-wrap">
+                    <div class="route-flow-indicator" [class.route-flow-indicator--first]="index === 0" [class.route-flow-indicator--last]="index === routeSegments.length - 1">
+                        <span class="route-flow-dot" aria-hidden="true"></span>
+                    </div>
+                    <span *ngIf="index === 0 || index === routeSegments.length - 1" class="pi pi-lock text-gray-400"></span>
+                    <span *ngIf="index !== 0 && index !== routeSegments.length - 1" class="pi pi-bars scanned-row-drag-handle" pReorderableRowHandle></span>
+                  </div>
                 </td>
                 <td class="route-col-location"><div class="route-cell-scroll">{{ row.location }}</div></td>
                 <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.pickupWeight }}</div></td>
