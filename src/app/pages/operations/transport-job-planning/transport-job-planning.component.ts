@@ -3,7 +3,7 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
 import {BookingRequestCreateComponent} from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -113,6 +113,22 @@ interface RouteSegmentRow extends RouteLocationPoint {
   balanceWeight: number;
 }
 
+interface RouteOrderRow {
+  location?: string;
+  label?: string;
+  lat: number;
+  lng: number;
+  pickupWeight?: number;
+  deliveryWeight?: number;
+  loadCns?: string[];
+  unloadCns?: string[];
+}
+
+interface RouteSegmentViewRow extends RouteSegmentRow {
+  loadCnsText: string;
+  unloadCnsText: string;
+}
+
 @Component({
   selector: 'app-transport-job-planning',
   standalone: true,
@@ -189,6 +205,14 @@ export class TransportJobPlanningComponent implements OnInit {
   viaOptions: any[] = [];
   destinationOptions: any[] = [];
   routeSegments: RouteSegmentRow[] = [];
+  readonly routeSegmentsSignal = signal<RouteSegmentRow[]>([]);
+  readonly routeSegmentView = computed<RouteSegmentViewRow[]>(() =>
+    this.routeSegmentsSignal().map((segment) => ({
+      ...segment,
+      loadCnsText: this.formatCnList(segment.loadCns),
+      unloadCnsText: this.formatCnList(segment.unloadCns)
+    }))
+  );
   routePath: RouteLocationPoint[] = [];
   hasOptimizedRoute = false;
   isRouteLoading = false;
@@ -264,16 +288,17 @@ export class TransportJobPlanningComponent implements OnInit {
     const labels = (this.routePath || []).map((point) => point.location).filter(Boolean);
     return labels.length ? labels.join(' -> ') : '-';
   }
-  get routePlanningSummaryText(): string {
-    const summary = this.routeSummaryText;
-    if (summary === '-' || !(Number(this.routeKm) > 0)) {
-      return summary;
-    }
+  get routeKmLabel(): string {
     const kmValue = Number(this.routeKm);
-    const kmLabel = Number.isInteger(kmValue)
+    if (!(kmValue > 0)) {
+      return '0';
+    }
+    return Number.isInteger(kmValue)
       ? `${kmValue}`
       : kmValue.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
-    return `${summary} (${kmLabel} Km)`;
+  }
+  get routePlanningSummaryText(): string {
+    return this.routeSummaryText;
   }
   get plannedMaxLoad(): number {
     return (this.routeSegments || []).reduce(
@@ -940,15 +965,9 @@ export class TransportJobPlanningComponent implements OnInit {
     });
     this.searchText = '';
     this.selectedMode = 'Road';
-    this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
-    this.routeSegments = [];
-    this.routePath = [];
-    this.routeMapPoints = [];
-    this.routeKm = 0;
-    this.hasOptimizedRoute = false;
-    this.isRouteLoading = false;
+    this.clearRouteState();
     this.selectedVehicleType = {};
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
@@ -972,15 +991,9 @@ export class TransportJobPlanningComponent implements OnInit {
     this.filterForm.reset();
     this.searchText = '';
     this.selectedMode = 'Road';
-    this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
-    this.routeSegments = [];
-    this.routePath = [];
-    this.routeMapPoints = [];
-    this.routeKm = 0;
-    this.hasOptimizedRoute = false;
-    this.isRouteLoading = false;
+    this.clearRouteState();
     this.selectedVehicleType = {};
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
@@ -1377,25 +1390,21 @@ export class TransportJobPlanningComponent implements OnInit {
     }
   }
 
-  private applyRouteOrder(rows: Array<{
-    location?: string;
-    label?: string;
-    lat: number;
-    lng: number;
-    pickupWeight?: number;
-    deliveryWeight?: number;
-    loadCns?: string[];
-    unloadCns?: string[];
-  }>): boolean {
-    const reordered = (rows || []).map((row) => ({
-      location: (row.location || row.label || '').toString(),
-      lat: Number(row.lat),
-      lng: Number(row.lng),
-      pickupWeight: Number(row.pickupWeight || 0),
-      deliveryWeight: Number(row.deliveryWeight || 0),
-      loadCns: this.normalizeCnList(row.loadCns),
-      unloadCns: this.normalizeCnList(row.unloadCns)
-    }));
+  private applyRouteOrder(rows: RouteOrderRow[]): boolean {
+    const existingByCoordinate = new Map<string, RouteLocationPoint>();
+    const existingByLocation = new Map<string, RouteLocationPoint>();
+
+    (this.routePath || []).forEach((point) => {
+      existingByCoordinate.set(this.buildCoordinateKey(point.lat, point.lng), point);
+      const locationKey = this.normalizeToLabelString(point.location).toLowerCase();
+      if (locationKey && !existingByLocation.has(locationKey)) {
+        existingByLocation.set(locationKey, point);
+      }
+    });
+
+    const reordered = (rows || []).map((row) =>
+      this.normalizeRouteOrderRow(row, existingByCoordinate, existingByLocation)
+    );
 
     const validation = this.validateRouteSequence(reordered);
     if (!validation.valid) {
@@ -1440,12 +1449,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const destinationPoint = this.getBoundaryPoint('destination');
 
     if (!sourcePoint || !destinationPoint || !(this.plannedJobs || []).length) {
-      this.routePath = [];
-      this.routeSegments = [];
-      this.routeMapPoints = [];
-      this.selectedRouteSummary = '';
-      this.hasOptimizedRoute = false;
-      this.isRouteLoading = false;
+      this.clearRouteState();
       return;
     }
 
@@ -1640,6 +1644,7 @@ export class TransportJobPlanningComponent implements OnInit {
         balanceWeight: runningBalance
       };
     });
+    this.routeSegmentsSignal.set(this.routeSegments);
 
     this.routeMapPoints = this.routeSegments.map((segment, index) => ({
       id: `${index}-${segment.location}`,
@@ -1653,6 +1658,75 @@ export class TransportJobPlanningComponent implements OnInit {
 
     this.selectedRouteSummary = this.routeSummaryText;
 
+  }
+
+  private clearRouteState(): void {
+    this.selectedRouteSummary = '';
+    this.routeSegments = [];
+    this.routeSegmentsSignal.set([]);
+    this.routePath = [];
+    this.routeMapPoints = [];
+    this.routeKm = 0;
+    this.hasOptimizedRoute = false;
+    this.isRouteLoading = false;
+  }
+
+  private normalizeRouteOrderRow(
+    row: RouteOrderRow,
+    existingByCoordinate: Map<string, RouteLocationPoint>,
+    existingByLocation: Map<string, RouteLocationPoint>
+  ): RouteLocationPoint {
+    const location = this.normalizeToLabelString(row?.location || row?.label);
+    const lat = Number(row?.lat);
+    const lng = Number(row?.lng);
+    const existing = this.findExistingRoutePoint(location, lat, lng, existingByCoordinate, existingByLocation);
+
+    return {
+      location,
+      lat,
+      lng,
+      pickupWeight: this.resolveNumericRouteValue(row?.pickupWeight, existing?.pickupWeight),
+      deliveryWeight: this.resolveNumericRouteValue(row?.deliveryWeight, existing?.deliveryWeight),
+      loadCns: this.resolveCnListWithFallback(row?.loadCns, existing?.loadCns),
+      unloadCns: this.resolveCnListWithFallback(row?.unloadCns, existing?.unloadCns)
+    };
+  }
+
+  private findExistingRoutePoint(
+    location: string,
+    lat: number,
+    lng: number,
+    existingByCoordinate: Map<string, RouteLocationPoint>,
+    existingByLocation: Map<string, RouteLocationPoint>
+  ): RouteLocationPoint | undefined {
+    const coordinateMatch = existingByCoordinate.get(this.buildCoordinateKey(lat, lng));
+    if (coordinateMatch) {
+      return coordinateMatch;
+    }
+    const locationKey = this.normalizeToLabelString(location).toLowerCase();
+    return locationKey ? existingByLocation.get(locationKey) : undefined;
+  }
+
+  private resolveNumericRouteValue(value: number | undefined, fallback: number | undefined): number {
+    const numericValue = Number(value);
+    if (Number.isFinite(numericValue)) {
+      return numericValue;
+    }
+    const fallbackValue = Number(fallback);
+    return Number.isFinite(fallbackValue) ? fallbackValue : 0;
+  }
+
+  private resolveCnListWithFallback(primary: string[] | undefined, fallback: string[] | undefined): string[] {
+    const normalizedPrimary = this.normalizeCnList(primary);
+    if (normalizedPrimary.length) {
+      return normalizedPrimary;
+    }
+    return this.normalizeCnList(fallback);
+  }
+
+  private formatCnList(cns: string[] | undefined): string {
+    const normalized = this.normalizeCnList(cns);
+    return normalized.length ? normalized.join(', ') : '-';
   }
 
   private mergeIntermediateRoutePoints(path: RouteLocationPoint[]): RouteLocationPoint[] {
