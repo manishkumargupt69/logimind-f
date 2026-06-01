@@ -95,12 +95,12 @@
             <span class="route-segment-card__summary-text">{{ routePlanningSummaryText }}</span>
           </div>
           <div class="route-segment-card__header-actions">
-            <button pButton type="button" [label]="routeSegmentCollapsed ? 'Expand' : 'Collapse'"
+            <button pButton type="button" [pTooltip]="routeSegmentCollapsed ? 'Expand' : 'Collapse'"
               [icon]="routeSegmentCollapsed ? 'pi pi-angle-down' : 'pi pi-angle-up'" class="p-button-sm p-button-outlined"
               (click)="routeSegmentCollapsed = !routeSegmentCollapsed"></button>
-            <button pButton type="button" label="View Map" icon="pi pi-map" class="p-button-sm p-button-outlined"
+            <button pButton type="button" pTooltip="View Map" icon="pi pi-map" class="p-button-sm p-button-outlined"
               [disabled]="!routeSegments.length" (click)="onOpenRouteMap()"></button>
-            <button pButton type="button" label="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
+            <button pButton type="button" pTooltip="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
               [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
           </div>
         </div>
