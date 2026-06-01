@@ -110,7 +110,7 @@
           Optimizing route...
         </div>
         <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
-          <p-table [value]="routeSegmentView()" dataKey="location" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
+          <p-table [value]="routeSegments" dataKey="rowKey" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
             (onRowReorder)="onRouteLocationsReorder($event)">
             <ng-template pTemplate="header">
               <tr>
@@ -136,9 +136,9 @@
                 </td>
                 <td class="route-col-location"><div class="route-cell-scroll">{{ row.location }}</div></td>
                 <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.pickupWeight }}</div></td>
-                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.loadCnsText }}</div></td>
+                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.loadCns?.length ? row.loadCns.join(', ') : '-' }}</div></td>
                 <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.deliveryWeight }}</div></td>
-                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.unloadCnsText }}</div></td>
+                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.unloadCns?.length ? row.unloadCns.join(', ') : '-' }}</div></td>
                 <td class="text-right route-col-balance"><div class="route-cell-scroll route-cell-scroll--right">{{ row.balanceWeight }}</div></td>
               </tr>
             </ng-template>
@@ -326,7 +326,8 @@
   [routeKm]="routeKm"
   [mode]="'route'"
   [points]="routeMapPoints"
-  (pointsReordered)="onRouteMapPointsReordered($event)">
+  (pointsReordered)="onRouteMapPointsReordered($event)"
+  (reorderError)="onRouteReorderError($event)">
 </app-dynamic-map-viewer>
 
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions mt-8 flex justify-end gap-2">
