@@ -116,11 +116,11 @@
               <tr>
                 <th class="route-col-reorder text-center">#</th>
                 <th class="route-col-location">Location</th>
-                <th class="text-right route-col-weight">Load Weight</th>
+                <th class="text-right route-col-weight">Load Weight ({{ weightUomLabel }})</th>
                 <th class="route-col-cns">Load CNs</th>
-                <th class="text-right route-col-weight">Unload Weight</th>
+                <th class="text-right route-col-weight">Unload Weight ({{ weightUomLabel }})</th>
                 <th class="route-col-cns">Unload CNs</th>
-                <th class="text-right route-col-balance">Balance Weight ({{ maxWeight || 0 }} Ton Max)</th>
+                <th class="text-right route-col-balance">Balance Weight ({{ maxWeight || 0 }} {{ weightUomLabel }} Max)</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row let-index="rowIndex">
@@ -169,7 +169,7 @@
       </div>
 
       <div class="planning-inline-stats">
-          <span>Vehicle Capacity: <strong>{{ selectedVehicleType?.data?.capacity || 0 }} {{selectedVehicleType?.data?.uom}}</strong></span>
+          <span>Vehicle Capacity: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
           <span>Route Km: <strong>{{ routeKmLabel }} Km</strong></span>
       </div>
 
@@ -198,8 +198,8 @@
             <h3>Eligible Jobs ({{filteredEligibleJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
-            <span>{{ eligibleTotalWeight || 0 }} Ton</span>
-            <span>{{ eligibleTotalVolume || 0 }} CFT</span>
+            <span>{{ eligibleTotalWeight || 0 }} {{ weightUomLabel }}</span>
+            <span>{{ eligibleTotalVolume || 0 }} {{ volumeUomLabel }}</span>
             <span>{{ eligibleTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
@@ -219,8 +219,9 @@
                 <th class="min-w-[150px]">Job Name</th>
                 <th class="min-w-[100px]">BR #</th>
                 <th class="min-w-[100px]">CN #</th>
-                <th class="min-w-[80px]">Weight</th>
-                <th class="min-w-[80px]">Volume</th>
+                <th class="min-w-[90px]">CN Type</th>
+                <th class="min-w-[80px]">Weight ({{ weightUomLabel }})</th>
+                <th class="min-w-[80px]">Volume ({{ volumeUomLabel }})</th>
                 <th class="min-w-[100px]">Mode</th>
                 <th class="min-w-[120px]">Source</th>
                 <th class="min-w-[120px]">Destination</th>
@@ -235,6 +236,7 @@
                 <td class="font-medium">{{ row.jobName }}</td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenBookingDialog($event, row.bookingRequest)">{{ row.bookingRequest?.bookingNo }}</span></td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenGcDialog($event, row.bookingRequest)">{{ row.bookingRequest?.gcNumber }}</span></td>
+                <td>{{ resolveJobCnType(row) }}</td>
                 <td>{{ row.totalWeight }}</td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
@@ -246,7 +248,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="12" class="text-center p-6 text-gray-500 italic">No eligible jobs found.</td></tr>
+              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">No eligible jobs found.</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -261,8 +263,8 @@
             <h3>Scanned Jobs ({{plannedJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
-            <span>Max Load: {{ maxWeight || 0 }} Ton</span>
-            <span>{{ totalVolume || 0 }} CFT</span>
+            <span>Max Load: {{ maxWeight || 0 }} {{ weightUomLabel }}</span>
+            <span>{{ totalVolume || 0 }} {{ volumeUomLabel }}</span>
             <span>{{ plannedTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
@@ -283,8 +285,9 @@
                 <th class="min-w-[150px]">Job Name</th>
                 <th class="min-w-[100px]">BR #</th>
                 <th class="min-w-[100px]">CN #</th>
-                <th class="min-w-[80px]">Weight</th>
-                <th class="min-w-[80px]">Volume</th>
+                <th class="min-w-[90px]">CN Type</th>
+                <th class="min-w-[80px]">Weight ({{ weightUomLabel }})</th>
+                <th class="min-w-[80px]">Volume ({{ volumeUomLabel }})</th>
                 <th class="min-w-[100px]">Mode</th>
                 <th class="min-w-[120px]">Source</th>
                 <th class="min-w-[120px]">Destination</th>
@@ -299,6 +302,7 @@
                 <td class="font-medium">{{ row.jobName }}</td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenBookingDialog($event, row.bookingRequest)">{{ row.bookingRequest?.bookingNo }}</span></td>
                 <td><span class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors" (click)="onOpenGcDialog($event, row.bookingRequest)">{{ row.bookingRequest?.gcNumber }}</span></td>
+                <td>{{ resolveJobCnType(row) }}</td>
                 <td>{{ row.totalWeight }}</td>
                 <td>{{ row.totalVolume }}</td>
                 <td><span class="px-2 py-0.5 rounded text-xs border border-gray-300 bg-gray-50">{{ row.mode }}</span></td>
@@ -310,7 +314,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="12" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
+              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
             </ng-template>
           </p-table>
         </div>
