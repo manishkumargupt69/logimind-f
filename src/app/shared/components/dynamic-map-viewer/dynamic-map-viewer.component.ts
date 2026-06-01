@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, isDevMode } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
@@ -15,6 +15,8 @@ export interface DynamicMapPoint {
   pickupWeight?: number;
   deliveryWeight?: number;
   balanceWeight?: number;
+  loadCns?: string[];
+  unloadCns?: string[];
 }
 
 interface RoutedDistancePoint {
@@ -24,6 +26,7 @@ interface RoutedDistancePoint {
 }
 
 interface LeafletRoutingRoute {
+  coordinates?: Array<{ lat: number; lng: number }>;
   summary?: {
     totalDistance?: number;
     distance?: number;
@@ -37,8 +40,27 @@ interface LeafletRoutingApi {
   waypoint: (latLng: L.LatLng, name?: string) => unknown;
 }
 
+let hasLoggedLeafletRoutingSource = false;
+
+function resolveLeafletRoutingApi(): LeafletRoutingApi | undefined {
+  const moduleLeafletRouting = (L as unknown as { Routing?: LeafletRoutingApi }).Routing;
+  if (isDevMode() && !hasLoggedLeafletRoutingSource) {
+    const globalLeafletRoutingForLog = (globalThis as { L?: { Routing?: LeafletRoutingApi } }).L?.Routing;
+    const source = moduleLeafletRouting ? 'module' : (globalLeafletRoutingForLog ? 'global' : 'unavailable');
+    console.debug('[dynamic-map-viewer] Leaflet routing source:', source);
+    hasLoggedLeafletRoutingSource = true;
+  }
+
+  if (moduleLeafletRouting) {
+    return moduleLeafletRouting;
+  }
+
+  const globalLeafletRouting = (globalThis as { L?: { Routing?: LeafletRoutingApi } }).L?.Routing;
+  return globalLeafletRouting;
+}
+
 export function getRoutedDistanceKm(points: RoutedDistancePoint[]): Promise<number> {
-  const routing = (L as unknown as { Routing?: LeafletRoutingApi }).Routing;
+  const routing = resolveLeafletRoutingApi();
   if (!routing || points.length < 2) {
     return Promise.reject(new Error('Routing service is not available.'));
   }
@@ -87,9 +109,11 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() close = new EventEmitter<void>();
   @Output() pointsReordered = new EventEmitter<DynamicMapPoint[]>();
+  @Output() reorderError = new EventEmitter<string>();
 
   displayPoints: DynamicMapPoint[] = [];
   totalRouteKm = 0;
+  private committedDisplayPoints: DynamicMapPoint[] = [];
 
   private map?: any;
   private markersLayer?: any;
@@ -104,6 +128,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       if (nextSignature !== this.lastPointsSignature) {
         this.lastPointsSignature = nextSignature;
         this.displayPoints = [...(this.points || [])];
+        this.committedDisplayPoints = [...this.displayPoints];
         if (this.visible) {
           setTimeout(() => this.renderMap(), 0);
         }
@@ -122,6 +147,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
 
   onShow(): void {
     this.displayPoints = [...(this.points || [])];
+    this.committedDisplayPoints = [...this.displayPoints];
     this.lastPointsSignature = this.getPointsSignature(this.displayPoints);
     setTimeout(() => this.initMap(), 120);
   }
@@ -146,14 +172,73 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     const lastIndex = (this.displayPoints?.length || 0) - 1;
     const touchesBoundary = [dragIndex, dropIndex].some((index) => index === 0 || index === lastIndex);
     if (touchesBoundary) {
-      this.displayPoints = [...this.displayPoints];
+      this.displayPoints = [...this.committedDisplayPoints];
+      this.lastPointsSignature = this.getPointsSignature(this.displayPoints);
+      this.reorderError.emit('Source and destination cannot be reordered.');
       return;
     }
 
-    this.displayPoints = [...(event?.value || this.displayPoints)];
+    const reorderedPoints = [...(event?.value || this.displayPoints)];
+    const validation = this.validateRouteSequence(reorderedPoints);
+    if (!validation.valid) {
+      this.displayPoints = [...this.committedDisplayPoints];
+      this.lastPointsSignature = this.getPointsSignature(this.displayPoints);
+      this.reorderError.emit(validation.message);
+      return;
+    }
+
+    this.displayPoints = reorderedPoints;
+    this.committedDisplayPoints = [...this.displayPoints];
     this.lastPointsSignature = this.getPointsSignature(this.displayPoints);
     this.pointsReordered.emit([...this.displayPoints]);
     this.renderMap();
+  }
+
+  private validateRouteSequence(points: DynamicMapPoint[]): { valid: boolean; message: string } {
+    let runningBalance = 0;
+    const loadedCns = new Set<string>();
+
+    for (const point of points || []) {
+      const loadCns = this.normalizeCnList(point.loadCns);
+      const unloadCns = this.normalizeCnList(point.unloadCns);
+
+      loadCns.forEach((cn) => loadedCns.add(cn));
+
+      for (const cn of unloadCns) {
+        if (!loadedCns.has(cn)) {
+          return {
+            valid: false,
+            message: `Invalid route sequence: CN ${cn} cannot be unloaded before it is loaded.`
+          };
+        }
+      }
+
+      runningBalance += this.normalizeWeightValue(point.pickupWeight) - this.normalizeWeightValue(point.deliveryWeight);
+      if (runningBalance < 0) {
+        return {
+          valid: false,
+          message: 'Without loading, unloading cannot be done. Balance weight cannot be negative.'
+        };
+      }
+    }
+
+    return { valid: true, message: '' };
+  }
+
+  private normalizeCnList(cns: string[] | string | undefined | null): string[] {
+    const values = Array.isArray(cns)
+      ? cns
+      : String(cns || '')
+          .split(',')
+          .map((entry) => entry.trim())
+          .filter(Boolean);
+
+    return Array.from(new Set(values.map((cn) => String(cn || '').trim()).filter(Boolean)));
+  }
+
+  private normalizeWeightValue(value: number | string | undefined): number {
+    const numeric = Number(value ?? 0);
+    return Number.isFinite(numeric) ? numeric : 0;
   }
 
   private initMap(): void {
@@ -250,19 +335,19 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   private drawRoutedPolyline(points: DynamicMapPoint[]): void {
-    if (!this.map || !(L as any).Routing) {
+    const routing = resolveLeafletRoutingApi();
+    if (!this.map || !routing) {
       this.drawFallbackPolyline(points);
       return;
     }
 
     const requestId = ++this.routeRequestId;
-    const routing = (L as any).Routing;
     const router = routing.osrmv1({
       serviceUrl: 'https://router.project-osrm.org/route/v1'
     });
     const waypoints = points.map((point) => routing.waypoint(L.latLng(point.lat, point.lng), point.label));
 
-    router.route(waypoints, (error: any, routes: any[]) => {
+    router.route(waypoints, (error: unknown, routes?: LeafletRoutingRoute[]) => {
       if (requestId !== this.routeRequestId || !this.map) {
         return;
       }
@@ -272,7 +357,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         return;
       }
 
-      const coordinates = (routes[0]?.coordinates || []).map((coord: any) => [coord.lat, coord.lng]);
+      const coordinates = (routes[0]?.coordinates || []).map((coord) => [coord.lat, coord.lng]);
       if (!coordinates.length) {
         this.drawFallbackPolyline(points);
         return;

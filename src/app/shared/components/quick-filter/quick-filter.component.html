@@ -1,11 +1,6 @@
-<div class="quick-filter-bar">
-  <button
-    *ngFor="let option of options"
-    class="quick-filter-pill"
-    [class.active]="isActive(option)"
-    (click)="select(option)"
-    type="button"
-  >
+<div class="quick-filter-bar  flex-1 min-w-0 overflow-x-auto">
+  <button *ngFor="let option of options" class="quick-filter-pill" [class.active]="isActive(option)"
+    (click)="select(option)" type="button">
     {{ option.label }}
   </button>
 </div>
