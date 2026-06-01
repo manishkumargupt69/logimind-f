@@ -64,6 +64,9 @@ interface bookingJob {
   cnType?: string;
   loadWeightUom?: string;
   sourceWeightUom?: string;
+  loadVolumeUom?: string;
+  sourceVolumeUom?: string;
+  volumeUom?: string;
   sourceLatitude?: number;
   sourceLongitude?: number;
   destinationLatitude?: number;
@@ -82,14 +85,24 @@ interface bookingJob {
     latitude?: number;
     longitude?: number;
   };
+  goodsConsignment?: {
+    cnType?: string;
+    loadWeightUom?: string;
+    loadVolumeUom?: string;
+    volumeUom?: string;
+  };
   bookingRequest?: {
     bookingNo?: string;
     gcNumber?: string;
     cnType?: string;
     loadWeightUom?: string;
+    loadVolumeUom?: string;
+    volumeUom?: string;
     gc?: {
       cnType?: string;
       loadWeightUom?: string;
+      loadVolumeUom?: string;
+      volumeUom?: string;
     };
     consignor?: {
       name?: string;
@@ -105,10 +118,6 @@ interface bookingJob {
       latitude?: number;
       longitude?: number;
     };
-  };
-  goodsConsignment?: {
-    cnType?: string;
-    loadWeightUom?: string;
   };
 }
 
@@ -324,6 +333,11 @@ export class TransportJobPlanningComponent implements OnInit {
   get weightUomLabel(): string {
     return 'KG';
   }
+
+  get volumeUomLabel(): string {
+    return 'CFT';
+  }
+
   get plannedMaxLoad(): number {
     return (this.routeSegments || []).reduce(
       (maxLoad, row) => Math.max(maxLoad, Number(row?.balanceWeight || 0)),
@@ -418,15 +432,70 @@ export class TransportJobPlanningComponent implements OnInit {
     return this.convertWeightToKg(job?.totalWeight || 0, sourceUom);
   }
 
+  private extractJobVolumeUom(job: bookingJob): string {
+    return this.normalizeToLabelString(
+      job?.loadVolumeUom
+      || job?.volumeUom
+      || job?.goodsConsignment?.loadVolumeUom
+      || job?.goodsConsignment?.volumeUom
+      || job?.bookingRequest?.loadVolumeUom
+      || job?.bookingRequest?.volumeUom
+      || job?.bookingRequest?.gc?.loadVolumeUom
+      || job?.bookingRequest?.gc?.volumeUom
+    );
+  }
+
+  private normalizeVolumeUom(uom: string | undefined): string {
+    const normalized = this.normalizeToLabelString(uom).toUpperCase();
+    if (!normalized) {
+      return 'CFT';
+    }
+
+    if (['CFT', 'FT3', 'CUFT', 'CUBIC FEET', 'CUBIC FEET.'].includes(normalized)) {
+      return 'CFT';
+    }
+    if (['CM', 'CBM', 'M3', 'CUM', 'CUBIC METER', 'CUBIC METERS'].includes(normalized)) {
+      return 'CM';
+    }
+    if (['CCM', 'CM3', 'CC', 'CUBIC CENTIMETER', 'CUBIC CENTIMETERS'].includes(normalized)) {
+      return 'CCM';
+    }
+    return 'CFT';
+  }
+
+  private convertVolumeToCft(value: number | string | undefined, uom: string | undefined): number {
+    const numericValue = Number(value || 0);
+    if (!Number.isFinite(numericValue)) {
+      return 0;
+    }
+
+    const normalizedUom = this.normalizeVolumeUom(uom);
+    switch (normalizedUom) {
+      case 'CM':
+        return numericValue * 35.3146667215;
+      case 'CCM':
+        return numericValue / 28_316.846592;
+      case 'CFT':
+      default:
+        return numericValue;
+    }
+  }
+
   private normalizeJobToKg(job: bookingJob): bookingJob {
     const sourceUom = this.extractJobWeightUom(job) || job?.loadWeightUom || 'KG';
     const totalWeightInKg = this.convertWeightToKg(job?.totalWeight || 0, sourceUom);
+    const sourceVolumeUom = this.extractJobVolumeUom(job) || job?.sourceVolumeUom || job?.loadVolumeUom || job?.volumeUom || 'CFT';
+    const totalVolumeInCft = this.convertVolumeToCft(job?.totalVolume || 0, sourceVolumeUom);
 
     return {
       ...job,
       sourceWeightUom: this.normalizeWeightUom(sourceUom),
       loadWeightUom: 'KG',
-      totalWeight: totalWeightInKg
+      sourceVolumeUom: this.normalizeVolumeUom(sourceVolumeUom),
+      loadVolumeUom: 'CFT',
+      volumeUom: 'CFT',
+      totalWeight: totalWeightInKg,
+      totalVolume: totalVolumeInCft
     };
   }
 
