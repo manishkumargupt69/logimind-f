@@ -14,7 +14,7 @@
   border-radius: 14px;
   background: linear-gradient(135deg, #ffffff 0%, #f2f7ff 100%);
   padding: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   box-shadow: 0 10px 26px rgba(14, 30, 80, 0.08);
 }
 
@@ -134,7 +134,7 @@
   background: #ffffff;
   padding: 0.65rem;
   position: relative;
-  margin-bottom: 1.2rem;
+  margin-bottom: 0.8rem;
   box-shadow: 0 10px 22px rgba(14, 30, 80, 0.06);
 }
 
@@ -262,13 +262,6 @@
   color: #1f2937;
   line-height: 1.12;
   min-height: 1.35rem;
-}
-
-.milestone-status {
-  font-size: 0.57rem;
-  color: #64748b;
-  text-align: center;
-  line-height: 1.1;
 }
 
 .milestone-node.completed .point {
