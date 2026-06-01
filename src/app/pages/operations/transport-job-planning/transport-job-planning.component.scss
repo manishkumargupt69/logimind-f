@@ -473,10 +473,10 @@
 }
 
 .p-card {
-	margin: 0.3rem;
+	margin: 0.15rem;
 	border-radius: 16px;
 	box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-	padding: 0.1rem;
+	padding: 0;
 	background: #fff;
 }
 
@@ -489,8 +489,8 @@ form {
 .form-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-	gap: 0.2rem;
-	margin-bottom: 1rem;
+	gap: 0.05rem;
+	margin-bottom: 0.45rem;
 }
 
  .required {
@@ -528,14 +528,14 @@ form {
 .form-field {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
-	padding: 0.45rem 0.7rem 0.45rem 0.7rem;
+	gap: 0.18rem;
+	padding: 0.3rem 0.45rem;
 	font-size: 0.97rem;
 }
 
 .form-field label {
-	font-size: 0.97rem;
-	margin-bottom: 0.1rem;
+	font-size: 0.92rem;
+	margin-bottom: 0;
 }
 
 .scan-section {
@@ -732,13 +732,21 @@ form {
 }
 
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
-    padding: 0 0.5rem;
+	padding: 0 0.35rem;
     white-space: nowrap;
 }
 
 :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
     white-space: nowrap;
-    padding: 0.5rem 1rem;
+	padding: 0.35rem 0.7rem;
+}
+
+:host ::ng-deep .form-field .p-inputtext,
+:host ::ng-deep .form-field .p-select-label,
+:host ::ng-deep .form-field .p-multiselect-label {
+	padding-top: 0.34rem;
+	padding-bottom: 0.34rem;
+	font-size: 0.9rem;
 }
 
 /* Custom scrollbar for better aesthetics */
@@ -768,22 +776,22 @@ form {
 }
 
 .trip-planning-page {
-	margin: 0.3rem;
+	margin: 0.15rem;
 	border-radius: 8px;
-	padding: 0.5rem;
+	padding: 0.25rem;
 }
 
 .trip-command-bar {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
-	padding: 0.7rem 0.85rem;
+	gap: 0.45rem;
+	padding: 0.45rem 0.55rem;
 	border: 1px solid #d8e2f0;
 	border-radius: 8px;
 	background: #ffffff;
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-	margin-bottom: 0.75rem;
+	margin-bottom: 0.4rem;
 }
 
 .trip-search-group,
@@ -796,8 +804,8 @@ form {
 }
 
 .trip-search-input {
-	width: 250px;
-	flex: 0 0 250px;
+	width: 220px;
+	flex: 0 0 220px;
 }
 
 .trip-search-input input {
@@ -808,7 +816,7 @@ form {
 	border: 1px solid #dbe4ef;
 	border-radius: 8px;
 	background: #ffffff;
-	margin-bottom: 0.75rem;
+	margin-bottom: 0.4rem;
 	overflow: visible;
 	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
@@ -818,7 +826,7 @@ form {
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: 0.75rem 1rem;
+	padding: 0.45rem 0.6rem;
 	border-bottom: 1px solid #e5e7eb;
 	background: #f9fafb;
 }
@@ -846,12 +854,12 @@ form {
 }
 
 .planning-form-grid {
-	padding: 0.75rem;
+	padding: 0.35rem;
 	margin-bottom: 0;
 }
 
 .route-segment-card {
-	margin: 0 0.75rem 0.75rem;
+	margin: 0 0.35rem 0.35rem;
 	border: 1px solid #cbdaf0;
 	border-radius: 8px;
 	overflow: hidden;
@@ -863,8 +871,8 @@ form {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
-	padding: 0.8rem 0.95rem;
+	gap: 0.45rem;
+	padding: 0.45rem 0.55rem;
 	border-bottom: 1px solid #d8e2f0;
 	background: #ffffff;
 }
@@ -939,7 +947,7 @@ form {
 }
 
 .route-loading {
-	padding: 0.75rem;
+	padding: 0.45rem 0.55rem;
 	font-size: 0.85rem;
 	font-weight: 600;
 	color: #1d4ed8;
@@ -950,7 +958,7 @@ form {
 .route-segment-table-wrapper {
 	width: 100%;
 	overflow: hidden;
-	padding: 0.55rem;
+	padding: 0.25rem;
 	background: #ffffff;
 }
 
@@ -1117,8 +1125,8 @@ form {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem;
-	padding: 0.5rem 0.75rem;
+	gap: 0.35rem;
+	padding: 0.35rem 0.5rem;
 	border-bottom: 1px solid #e5e7eb;
 	background: #f9fafb;
 }
@@ -1205,8 +1213,8 @@ form {
 }
 
 .route-flow-dot {
-	width: 0.42rem;
-	height: 0.42rem;
+	width: 0.56rem;
+	height: 0.56rem;
 	border-radius: 999px;
 	border: 1.5px solid currentColor;
 	background: #ffffff;
@@ -1220,8 +1228,8 @@ form {
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
-	width: 0.16rem;
-	height: 0.16rem;
+	width: 0.2rem;
+	height: 0.2rem;
 	border-radius: 999px;
 	background: currentColor;
 }
