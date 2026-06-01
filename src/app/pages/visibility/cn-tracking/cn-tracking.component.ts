@@ -5,12 +5,66 @@ import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { VisibilityService } from '../cn-tracking.service';
 import { ButtonModule } from 'primeng/button';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { PartyService } from '@/pages/master/party/party.service';
 import { environment } from 'src/environment/environment';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+
+type MilestoneKey =
+  | 'orderReceived'
+  | 'orderConfirmed'
+  | 'packingAndLoading'
+  | 'tripStarted'
+  | 'inTransit'
+  | 'outForDelivery'
+  | 'delivered';
+
+interface BasicInfoCard {
+  customerName: string;
+  customerCode: string;
+  consignorName: string;
+  consigneeName: string;
+  customerAddress: string;
+  customerContact: string;
+  cnNumber: string;
+  bookingNumber: string;
+  packageCount: string;
+  totalWeight: string;
+  bookingId: string;
+  gcId: string;
+}
+
+interface MilestoneItem {
+  key: MilestoneKey;
+  label: string;
+  completed: boolean;
+  status: string;
+  timeStamp: string | null;
+}
+
+interface TripSummary {
+  tripNumber: string;
+  driverName: string;
+  vehicleNumber: string;
+  startTime: string | null;
+  endTime: string | null;
+  startHub: string;
+  endHub: string;
+}
+
+interface RouteSegment {
+  sequence: number;
+  fromHub: string;
+  toHub: string;
+  departureTime: string | null;
+  arrivalTime: string | null;
+  status: string;
+}
+
+interface RouteTrip extends TripSummary {
+  segments: RouteSegment[];
+}
 
 @Component({
   selector: 'app-cn-tracking',
@@ -21,163 +75,155 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   styleUrls: ['./cn-tracking.component.scss']
 })
 export class CnTrackingComponent implements OnInit {
-  showAllDetails: boolean = false;
-  gcNumber: string = '';
+  gcNumber = '';
   trackingTimeline: any[] = [];
   loading = false;
   searched = false;
-  selectedStep: number | null = null;
-  allStatuses: any[] = [];
   showInfo = false;
 
-  // ✅ Filter fields
   customerOptions: any[] = [];
   bookingOptions: any[] = [];
   selectedCustomerId: string | null = null;
   selectedBookingId: string | null = null;
   bookingLoading = false;
 
+  basicInfo: BasicInfoCard = this.getEmptyBasicInfo();
+  milestoneTimeline: MilestoneItem[] = [];
+  selectedMilestoneKey: MilestoneKey | null = null;
+
+  routeTrips: RouteTrip[] = [];
+  useMockResponse = true;
+
   constructor(
     private trackingService: VisibilityService,
-    private quickService: QuickCodeService,
     private partyService: PartyService,
     private commonFunctionService: CommonFunctionService
-  ) { }
+  ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadCustomers();
   }
 
-  // ✅ Load customers via PartyService
-  loadCustomers() {
-    this.partyService.getCustomer({
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.customerOptions = arr.map((item: any) => ({
-        label: item.nameCode || `${item.name} (${item.code})`,
-        value: item.id
-      }));
-    });
+  loadCustomers(): void {
+    this.partyService
+      .getCustomer({
+        sortBy: 'nameCode',
+        sortOrder: 'asc'
+      })
+      .subscribe((res: any) => {
+        const rows = res?.data?.data || [];
+        this.customerOptions = rows.map((item: any) => ({
+          label: item.nameCode || `${item.name} (${item.code})`,
+          value: item.id
+        }));
+      });
   }
 
-  // ✅ Customer select → fetch that customer's bookings
-  onCustomerSelect(customerId: string) {
+  onCustomerSelect(customerId: string): void {
     this.selectedCustomerId = customerId;
     this.selectedBookingId = null;
     this.bookingOptions = [];
     this.gcNumber = '';
-    this.trackingTimeline = [];
-    this.showInfo = false;
-    this.searched = false;
+    this.resetTrackingView();
 
-    if (!customerId) return;
+    if (!customerId) {
+      return;
+    }
 
     this.bookingLoading = true;
-    this.trackingService.searchBooking({
-      filters: { customerId: { equals: customerId } },
-      sortBy: 'brDateTime',
-      sortOrder: 'desc'
-    }).subscribe({
-      next: (res: any) => {
-        const arr = res?.data?.data || [];
-        this.bookingOptions = arr.map((item: any) => ({
-          label: `${item.bookingNo} ${item.gcNumber ? '- ' + item.gcNumber : ''}`,
-          value: item.id,
-          gcNumber: item.gcNumber
-        }));
-        this.bookingLoading = false;
-      },
-      error: () => {
-        this.bookingOptions = [];
-        this.bookingLoading = false;
-      }
-    });
+    this.trackingService
+      .searchBooking({
+        filters: { customerId: { equals: customerId } },
+        sortBy: 'brDateTime',
+        sortOrder: 'desc'
+      })
+      .subscribe({
+        next: (res: any) => {
+          const rows = res?.data?.data || [];
+          this.bookingOptions = rows.map((item: any) => ({
+            label: `${item.bookingNo} ${item.gcNumber ? '- ' + item.gcNumber : ''}`,
+            value: item.id,
+            gcNumber: item.gcNumber
+          }));
+          this.bookingLoading = false;
+        },
+        error: () => {
+          this.bookingLoading = false;
+          this.bookingOptions = [];
+        }
+      });
   }
 
-  // ✅ Booking select → auto-fill gcNumber
-  onBookingSelect(bookingId: string) {
+  onBookingSelect(bookingId: string): void {
     this.selectedBookingId = bookingId;
-    const selected = this.bookingOptions.find(b => b.value === bookingId);
-    if (selected?.gcNumber) {
-      this.gcNumber = selected.gcNumber;
-    } else {
-      this.gcNumber = '';
-    }
-    this.trackingTimeline = [];
-    this.showInfo = false;
-    this.searched = false;
+    const selected = this.bookingOptions.find((b) => b.value === bookingId);
+    this.gcNumber = selected?.gcNumber || '';
+    this.resetTrackingView();
   }
 
-  onViewDetail() {
-    this.showAllDetails = !this.showAllDetails;
-  }
-
-  onGcInput() {
-    // Manual input → clear filter selections
+  onGcInput(): void {
     this.selectedCustomerId = null;
     this.selectedBookingId = null;
     this.bookingOptions = [];
-    this.trackingTimeline = [];
-    this.searched = false;
+    this.resetTrackingView();
   }
 
-  onStepHover(index: number) { this.selectedStep = index; }
-  onStepLeave() { this.selectedStep = null; }
+  onGcSearch(): void {
+    if (!this.gcNumber) {
+      return;
+    }
 
-  onGcSearch() {
-    if (!this.gcNumber) return;
-    this.searched = false;
-    this.trackingTimeline = [];
     this.loading = true;
-    this.selectedStep = null;
+    this.resetTrackingView();
 
-    const statusPayload = {
-      filters: { codeType: 'CNStatus' },
-      sortBy: 'moduleName',
-      sortOrder: 'asc'
+    if (this.useMockResponse) {
+      const mockResponse = this.getMockTrackingResponse(this.gcNumber);
+      this.applyTrackingResponse(mockResponse);
+      this.loading = false;
+      this.searched = true;
+      this.showInfo = true;
+      return;
+    }
+
+    const gcPayload = {
+      page: 1,
+      limit: 25,
+      filters: { cnNumber: this.gcNumber },
+      include: {
+        fromBranch: true,
+        toLocation: true,
+        trip: {
+          include: {
+            vehicle: true,
+            driver: true
+          }
+        },
+        gc: {
+          include: {
+            bookingBranch: true,
+            deliveryBranch: true
+          }
+        }
+      }
     };
 
-    this.quickService.getQuickCode(statusPayload).subscribe({
-      next: (statusRes: any) => {
-        this.allStatuses = Array.isArray(statusRes?.data?.data)
-          ? statusRes.data.data.sort((a: any, b: any) => Number(a.moduleName) - Number(b.moduleName))
-          : [];
+    this.trackingService.getCnTrackingInfo(gcPayload).subscribe({
+      next: (res: any) => {
+        const rows = Array.isArray(res?.data?.data) ? res.data.data : [];
+        if (!rows.length) {
+          this.loading = false;
+          this.searched = true;
+          this.showInfo = false;
+          return;
+        }
 
-        const gcPayload = {
-          page: 1,
-          limit: 25,
-          filters: { cnNumber: this.gcNumber },
-          include: {
-            fromBranch: true,
-            toLocation: true,
-            gc: {
-              include: {
-                bookingBranch: true,
-                deliveryBranch: true
-              }
-            }
-          }
-        };
-
-        this.trackingService.getCnTrackingInfo(gcPayload).subscribe({
-          next: (res: any) => {
-            this.trackingTimeline = Array.isArray(res?.data?.data) ? res.data.data : [];
-            this.loading = false;
-            this.searched = true;
-            this.showInfo = !!(this.trackingTimeline?.length);
-          },
-          error: () => {
-            this.trackingTimeline = [];
-            this.loading = false;
-            this.searched = true;
-            this.showInfo = false;
-          }
-        });
+        const mergedResponse = this.buildResponseFromApi(rows);
+        this.applyTrackingResponse(mergedResponse);
+        this.loading = false;
+        this.searched = true;
+        this.showInfo = true;
       },
       error: () => {
-        this.allStatuses = [];
         this.loading = false;
         this.searched = true;
         this.showInfo = false;
@@ -185,62 +231,332 @@ export class CnTrackingComponent implements OnInit {
     });
   }
 
-  getTrackingForStatus(statusValue: string) {
-    return (this.trackingTimeline || []).find(
-      (t: any) => t.status?.toLowerCase() === statusValue?.toLowerCase()
-    );
+  onMilestoneClick(milestone: MilestoneItem): void {
+    this.selectedMilestoneKey = milestone.key;
   }
 
-  getLastCompletedStatusIndex(): number {
-    if (!this.trackingTimeline?.length || !this.allStatuses?.length) return -1;
-    let lastIndex = -1;
-    for (let i = 0; i < this.allStatuses.length; i++) {
-      const codeValue = this.allStatuses[i].codeValue?.toLowerCase();
-      if (this.trackingTimeline.some((t: any) => t.status?.toLowerCase() === codeValue)) {
-        lastIndex = i;
-      }
-    }
-    return lastIndex;
-  }
-
-  onCustomerDropdownTypeahead(event: any) {
+  onCustomerDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['GET_ALL']}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.customerOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.nameCode,
-      }));
-    });
+    const endpoint = `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS.GET_ALL}`;
+
+    this.commonFunctionService
+      .typeaheadDropdown(endpoint, searchTerm, 'nameCode', {
+        sortBy: 'nameCode',
+        sortOrder: 'asc'
+      })
+      .subscribe((res: any) => {
+        const rows = res?.data?.data || [];
+        this.customerOptions = rows.map((item: any) => ({
+          value: item.id,
+          label: item.nameCode
+        }));
+      });
   }
 
-  onCNDropdownTypeahead(event: any) {
+  onCNDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${BOOKING_ENDPOINTS['GET_ALL']}`;
-
+    const endpoint = `${environment.baseUrls.api}${BOOKING_ENDPOINTS.GET_ALL}`;
     const payload: any = { sortBy: 'brDateTime', sortOrder: 'desc' };
+
     if (this.selectedCustomerId) {
       payload.filters = { customerId: { equals: this.selectedCustomerId } };
     }
 
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'bookingNo',
-      payload
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.bookingOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: `${s.bookingNo}${s.gcNumber ? ' - ' + s.gcNumber : ''}`,
-        gcNumber: s.gcNumber
+    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'bookingNo', payload).subscribe((res: any) => {
+      const rows = res?.data?.data || [];
+      this.bookingOptions = rows.map((item: any) => ({
+        value: item.id,
+        label: `${item.bookingNo}${item.gcNumber ? ' - ' + item.gcNumber : ''}`,
+        gcNumber: item.gcNumber
       }));
     });
+  }
+
+  getDisplayValue(value: unknown, fallback = '-'): string {
+    if (value === null || value === undefined) {
+      return fallback;
+    }
+    const normalized = String(value).trim();
+    if (!normalized || normalized.toLowerCase() === 'null' || normalized.toLowerCase() === 'undefined') {
+      return fallback;
+    }
+    return normalized;
+  }
+
+  private resetTrackingView(): void {
+    this.showInfo = false;
+    this.trackingTimeline = [];
+    this.basicInfo = this.getEmptyBasicInfo();
+    this.milestoneTimeline = [];
+    this.selectedMilestoneKey = null;
+    this.routeTrips = [];
+  }
+
+  private getEmptyBasicInfo(): BasicInfoCard {
+    return {
+      customerName: '-',
+      customerCode: '-',
+      consignorName: '-',
+      consigneeName: '-',
+      customerAddress: '-',
+      customerContact: '-',
+      cnNumber: '-',
+      bookingNumber: '-',
+      packageCount: '-',
+      totalWeight: '-',
+      bookingId: '',
+      gcId: ''
+    };
+  }
+
+  private applyTrackingResponse(payload: any): void {
+    this.trackingTimeline = payload?.trackingTimeline || [];
+
+    this.basicInfo = {
+      customerName: this.getDisplayValue(payload?.basicInfo?.customerName),
+      customerCode: this.getDisplayValue(payload?.basicInfo?.customerCode),
+      consignorName: this.getDisplayValue(payload?.basicInfo?.consignorName),
+      consigneeName: this.getDisplayValue(payload?.basicInfo?.consigneeName),
+      customerAddress: this.getDisplayValue(payload?.basicInfo?.customerAddress),
+      customerContact: this.getDisplayValue(payload?.basicInfo?.customerContact),
+      cnNumber: this.getDisplayValue(payload?.basicInfo?.cnNumber),
+      bookingNumber: this.getDisplayValue(payload?.basicInfo?.bookingNumber),
+      packageCount: this.getDisplayValue(payload?.basicInfo?.packageCount),
+      totalWeight: this.getDisplayValue(payload?.basicInfo?.totalWeight),
+      bookingId: this.getDisplayValue(payload?.basicInfo?.bookingId, ''),
+      gcId: this.getDisplayValue(payload?.basicInfo?.gcId, '')
+    };
+
+    this.milestoneTimeline = this.buildFixedMilestones(payload?.milestoneEvents || this.trackingTimeline);
+    this.routeTrips = Array.isArray(payload?.routeTrips) ? payload.routeTrips : [];
+  }
+
+  private buildFixedMilestones(events: any[]): MilestoneItem[] {
+    const definitions: Array<{ key: MilestoneKey; label: string; aliases: string[] }> = [
+      { key: 'orderReceived', label: 'Order Received', aliases: ['draft', 'order received', 'created'] },
+      { key: 'orderConfirmed', label: 'Order Confirmed', aliases: ['order confirmed', 'confirmed'] },
+      { key: 'packingAndLoading', label: 'Packing and Loading', aliases: ['packing', 'loading', 'packed', 'loaded'] },
+      { key: 'tripStarted', label: 'Trip Started', aliases: ['trip started', 'dispatched', 'departed'] },
+      { key: 'inTransit', label: 'In Transit', aliases: ['in transit', 'running', 'en route'] },
+      { key: 'outForDelivery', label: 'Out For Delivery', aliases: ['out for delivery'] },
+      { key: 'delivered', label: 'Delivered', aliases: ['delivered', 'completed'] }
+    ];
+
+    return definitions.map((definition) => {
+      const match = (events || []).find((item: any) => {
+        const status = String(item?.status || '').toLowerCase();
+        return definition.aliases.some((alias) => status.includes(alias));
+      });
+
+      return {
+        key: definition.key,
+        label: definition.label,
+        completed: !!match,
+        status: this.getDisplayValue(match?.status, 'Pending'),
+        timeStamp: match?.timeStamp || match?.createdAt || null
+      };
+    });
+  }
+
+  private buildResponseFromApi(rows: any[]): any {
+    const sorted = [...rows].sort((a, b) => this.getDateValue(a?.timeStamp || a?.createdAt) - this.getDateValue(b?.timeStamp || b?.createdAt));
+    const latest = sorted[sorted.length - 1] || {};
+    const gc = latest?.gc || sorted[0]?.gc || {};
+
+    const packageCount = gc?.noOfPackages ?? gc?.packageCount ?? gc?.totalPackages ?? latest?.noOfPackages;
+    const totalWeightRaw = gc?.totalWeight ?? latest?.totalWeight;
+    const weightUom = gc?.loadWeightUom ?? gc?.weightUom ?? latest?.loadWeightUom ?? latest?.weightUom ?? 'KG';
+
+    const basicInfo = {
+      customerName: gc?.customerName,
+      customerCode: gc?.customerCode,
+      consignorName: gc?.consignorName,
+      consigneeName: gc?.consigneeName,
+      customerAddress: gc?.customerAddress,
+      customerContact: gc?.customerMobile,
+      cnNumber: latest?.cnNumber || latest?.gcNumber || gc?.gcNumber,
+      bookingNumber: gc?.bookingNo || latest?.bookingNo,
+      packageCount,
+      totalWeight:
+        totalWeightRaw !== null && totalWeightRaw !== undefined && totalWeightRaw !== ''
+          ? `${totalWeightRaw} ${weightUom}`
+          : '-',
+      bookingId: gc?.id || latest?.bookingId || '',
+      gcId: latest?.gcId || latest?.id || ''
+    };
+
+    const routeTrips = this.buildRouteTripsFromTimeline(sorted);
+
+    return {
+      trackingTimeline: sorted,
+      basicInfo,
+      milestoneEvents: sorted,
+      routeTrips
+    };
+  }
+
+  private mapTripSummary(item: any): TripSummary {
+    return {
+      tripNumber: this.getDisplayValue(item?.tripNumber || item?.tripNo || item?.trip?.tripNumber),
+      driverName: this.getDisplayValue(item?.driverName || item?.trip?.driver?.nameCode || item?.trip?.driver?.name),
+      vehicleNumber: this.getDisplayValue(item?.vehicleNumber || item?.trip?.vehicle?.vehicleNumber),
+      startTime: item?.departureTime || item?.timeStamp || item?.createdAt || null,
+      endTime: item?.arrivalTime || item?.timeStamp || item?.createdAt || null,
+      startHub: this.getDisplayValue(item?.fromBranch?.nameCode || item?.fromBranch?.branchName),
+      endHub: this.getDisplayValue(item?.toLocation?.nameCode || item?.toLocation?.branchName)
+    };
+  }
+
+  private buildRouteTripsFromTimeline(rows: any[]): RouteTrip[] {
+    const map = new Map<string, RouteTrip>();
+
+    rows.forEach((item: any, index: number) => {
+      const tripNumber = this.getDisplayValue(item?.tripNumber || item?.tripNo || item?.trip?.tripNumber, '');
+      if (!tripNumber) {
+        return;
+      }
+
+      const base: RouteTrip = map.get(tripNumber) || {
+        ...this.mapTripSummary(item),
+        segments: []
+      };
+
+      base.segments.push({
+        sequence: base.segments.length + 1,
+        fromHub: this.getDisplayValue(item?.fromBranch?.nameCode || item?.fromBranch?.branchName),
+        toHub: this.getDisplayValue(item?.toLocation?.nameCode || item?.toLocation?.branchName),
+        departureTime: item?.departureTime || item?.timeStamp || item?.createdAt || null,
+        arrivalTime: item?.arrivalTime || item?.timeStamp || item?.createdAt || null,
+        status: this.getDisplayValue(item?.status, `Segment ${index + 1}`)
+      });
+
+      base.startTime = base.segments[0]?.departureTime || base.startTime;
+      base.endTime = base.segments[base.segments.length - 1]?.arrivalTime || base.endTime;
+      base.startHub = base.segments[0]?.fromHub || base.startHub;
+      base.endHub = base.segments[base.segments.length - 1]?.toHub || base.endHub;
+
+      map.set(tripNumber, base);
+    });
+
+    return Array.from(map.values());
+  }
+
+  private getDateValue(value: unknown): number {
+    if (!value) {
+      return 0;
+    }
+    const parsed = new Date(String(value)).getTime();
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private getMockTrackingResponse(gcNumber: string): any {
+    const cn = gcNumber || 'CN-2025-00071';
+    return {
+      basicInfo: {
+        customerName: 'Apex Retail Distribution Pvt. Ltd. - East Zone Priority Account',
+        customerCode: 'CUST-0019',
+        consignorName: 'Apex Jaipur Warehouse',
+        consigneeName: 'Metro Retail Indore DC',
+        customerAddress: 'Plot 47, Logistics Park, NH-48, Jaipur, Rajasthan 302013',
+        customerContact: '+91-9876543210',
+        cnNumber: cn,
+        bookingNumber: 'BR-2025-00423',
+        packageCount: '62',
+        totalWeight: '1520 KG',
+        bookingId: 'br_423',
+        gcId: 'gc_71'
+      },
+      milestoneEvents: [
+        { status: 'Draft', timeStamp: '2025-01-15T08:20:00.000Z' },
+        { status: 'Order Confirmed', timeStamp: '2025-01-15T09:10:00.000Z' },
+        { status: 'Packing and Loading', timeStamp: '2025-01-15T11:25:00.000Z' },
+        { status: 'Trip Started', timeStamp: '2025-01-15T12:40:00.000Z' },
+        { status: 'In Transit', timeStamp: '2025-01-15T15:15:00.000Z' }
+      ],
+      routeTrips: [
+        {
+          tripNumber: 'TRIP-1001',
+          driverName: 'Ravi Sharma',
+          vehicleNumber: 'RJ14-GC-9088',
+          startTime: '2025-01-15T12:40:00.000Z',
+          endTime: '2025-01-15T16:00:00.000Z',
+          startHub: 'Jaipur Hub',
+          endHub: 'Kota Hub',
+          segments: [
+            {
+              sequence: 1,
+              fromHub: 'Jaipur Hub',
+              toHub: 'Tonk Checkpoint',
+              departureTime: '2025-01-15T12:40:00.000Z',
+              arrivalTime: '2025-01-15T13:55:00.000Z',
+              status: 'Completed'
+            },
+            {
+              sequence: 2,
+              fromHub: 'Tonk Checkpoint',
+              toHub: 'Kota Hub',
+              departureTime: '2025-01-15T14:05:00.000Z',
+              arrivalTime: '2025-01-15T16:00:00.000Z',
+              status: 'Completed'
+            }
+          ]
+        },
+        {
+          tripNumber: 'TRIP-1002',
+          driverName: 'Mukesh Patel',
+          vehicleNumber: 'MP09-TR-1122',
+          startTime: '2025-01-15T17:00:00.000Z',
+          endTime: '2025-01-15T22:30:00.000Z',
+          startHub: 'Kota Hub',
+          endHub: 'Indore Hub',
+          segments: [
+            {
+              sequence: 1,
+              fromHub: 'Kota Hub',
+              toHub: 'Ratlam Transit',
+              departureTime: '2025-01-15T17:00:00.000Z',
+              arrivalTime: '2025-01-15T19:50:00.000Z',
+              status: 'Completed'
+            },
+            {
+              sequence: 2,
+              fromHub: 'Ratlam Transit',
+              toHub: 'Indore Hub',
+              departureTime: '2025-01-15T20:10:00.000Z',
+              arrivalTime: '2025-01-15T22:30:00.000Z',
+              status: 'In Transit'
+            }
+          ]
+        },
+        {
+          tripNumber: 'TRIP-1004',
+          driverName: 'Arun Singh',
+          vehicleNumber: 'MP10-ZX-7711',
+          startTime: '2025-01-16T06:30:00.000Z',
+          endTime: null,
+          startHub: 'Indore Hub',
+          endHub: 'Bhopal Delivery Point',
+          segments: [
+            {
+              sequence: 1,
+              fromHub: 'Indore Hub',
+              toHub: 'Dewas Route',
+              departureTime: '2025-01-16T06:30:00.000Z',
+              arrivalTime: '2025-01-16T07:40:00.000Z',
+              status: 'Planned'
+            },
+            {
+              sequence: 2,
+              fromHub: 'Dewas Route',
+              toHub: 'Bhopal Delivery Point',
+              departureTime: '2025-01-16T07:55:00.000Z',
+              arrivalTime: null,
+              status: 'Pending'
+            }
+          ]
+        }
+      ],
+      trackingTimeline: []
+    };
   }
 }

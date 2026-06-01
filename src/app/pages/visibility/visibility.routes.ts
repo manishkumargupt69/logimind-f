@@ -4,7 +4,7 @@ export const VISIBILITY_ROUTES: Routes = [
   {
     path: 'cn-tracking',
     data: { breadcrumb: 'CN Tracking' },
-    loadComponent: () => import('./cn-tracking/cn-tracking.component').then((m) => m.CnTrackingComponent)
+    loadComponent: () => import('@/pages/visibility/cn-tracking/cn-tracking.component').then((m) => m.CnTrackingComponent)
   },
   {
     path: 'order',
