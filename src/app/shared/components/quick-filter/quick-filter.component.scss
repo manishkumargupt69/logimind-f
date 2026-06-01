@@ -1,5 +1,6 @@
 .quick-filter-bar {
     display: flex;
+    flex-wrap: nowrap;
     gap: 0.3rem;
 }
 
@@ -9,6 +10,7 @@
     /* fully rounded */
     padding: 0.2rem 0.4rem;
     border: none;
+    white-space: nowrap;
     color: var(--topbar-item-text-color);
     background-color: var(--topbar-bg);
     font-weight: 400;
