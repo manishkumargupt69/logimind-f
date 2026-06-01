@@ -12,6 +12,7 @@ import { ProcurementService } from '../procurement.service';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
 import { ContractFormComponent } from '../../master/party/customer-contract/contract-form/contract-form.component';
 import { MasterFormComponent } from '@/shared/master-form.component';
@@ -23,7 +24,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   selector: 'app-approval',
   standalone: true,
   providers: [ConfirmationService, UiLabelPipe],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent, MasterFormComponent, FormsModule, InputTextModule, GsrnFormComponent, UiLabelPipe],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, ButtonModule, CommonModule, ContractFormComponent, MasterFormComponent, FormsModule, InputTextModule, InputNumberModule, GsrnFormComponent, UiLabelPipe],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -52,6 +53,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   returnUrl = this.router.url;
   showRemarksDialog = false;
   remarks = '';
+  approvalAmount: number | null = null;
   dialogType: 'approve' | 'reject' = 'approve';
   private selectedId = '';
 
@@ -112,14 +114,17 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   onAddApproval() {
     let id = '';
+    let row: any = null;
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length !== 1) {
         this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.'));
         return;
       }
-      id = this.selectedRow[0]?.id;
+      row = this.selectedRow[0];
+      id = row?.id;
     } else {
-      id = this.selectedRow?.id;
+      row = this.selectedRow;
+      id = row?.id;
     }
     if (!id) {
       this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.'));
@@ -127,20 +132,24 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     }
 
     this.selectedId = id;
+    this.approvalAmount = this.getApprovalAmount(row);
     this.dialogType = 'approve';
     this.showRemarksDialog = true;
   }
 
   onRejectApproval() {
     let id = '';
+    let row: any = null;
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length !== 1) {
         this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.'));
         return;
       }
-      id = this.selectedRow[0]?.id;
+      row = this.selectedRow[0];
+      id = row?.id;
     } else {
-      id = this.selectedRow?.id;
+      row = this.selectedRow;
+      id = row?.id;
     }
     if (!id) {
       this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.'));
@@ -148,6 +157,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     }
 
     this.selectedId = id;
+    this.approvalAmount = this.getApprovalAmount(row);
     this.dialogType = 'reject';
     this.showRemarksDialog = true;
   }
@@ -159,7 +169,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload = { remarks: this.remarks };
+    if (this.isApprovalAmountInvalid()) {
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.approvalAmountRequired', 'Approval amount is mandatory.'));
+      return;
+    }
+
+    const payload = { remarks: this.remarks, approvedAmount: this.approvalAmount };
 
     if (this.dialogType === 'approve') {
       this.process_Service.approveById(this.selectedId, payload).subscribe({
@@ -201,11 +216,21 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   closeRemarksDialog() {
     this.showRemarksDialog = false;
     this.remarks = '';
+    this.approvalAmount = null;
     this.selectedId = '';
   }
 
   getDialogHeader(): string {
     return this.dialogType === 'approve' ? 'Approval Remarks' : 'Rejection Remarks';
+  }
+
+  isApprovalAmountInvalid(): boolean {
+    return this.approvalAmount === null || this.approvalAmount === undefined || Number.isNaN(Number(this.approvalAmount));
+  }
+
+  private getApprovalAmount(row: any): number | null {
+    const amount = Number(row?.amount);
+    return Number.isNaN(amount) ? null : amount;
   }
 
   // Table & Data Properties
