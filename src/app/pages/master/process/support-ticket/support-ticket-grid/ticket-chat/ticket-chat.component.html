@@ -18,7 +18,7 @@
 
         <!-- Diagnostic Conversation Stream list -->
         <div class="flex-1 p-3.5 space-y-3.5 overflow-y-auto bg-slate-50/20">
-            @for (msg of ticketManager.chatMessagesMap()[ticket.id]; track $index) {
+            @for (msg of (ticketManager.chatMessagesMap()[ticket.id] || []); track $index) {
             <div class="flex gap-2">
                 <!-- User Avatar initials -->
                 <div

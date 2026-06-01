@@ -43,8 +43,16 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tickets Queue</span>
 
-                    <!-- Filter Trigger Popover Button -->
-                    <div class="relative">
+                    <div class="flex items-center gap-1.5">
+                        <!-- Add Ticket Button -->
+                        <button id="add-ticket-button" type="button" (click)="onAdd()"
+                            class="w-7 h-7 flex items-center justify-center rounded-full border border-slate-200 transition bg-white text-slate-500 hover:text-primary hover:border-primary cursor-pointer text-xs animate-scale-in"
+                            title="Add Support Ticket">
+                            <span class="pi pi-plus text-xs"></span>
+                        </button>
+
+                        <!-- Filter Trigger Popover Button -->
+                        <div class="relative">
                         <button id="filter-popover-trigger" type="button"
                             (click)="isFilterDropdownOpen.set(!isFilterDropdownOpen())"
                             [attr.aria-label]="aria.openFiltersBtn"
@@ -69,7 +77,7 @@
                             <div class="space-y-1">
                                 <span class="block text-[10px] font-bold text-slate-400 uppercase">Issue Type</span>
                                 <select id="popover-filter-type" [value]="filterType()"
-                                    (change)="filterType.set($any($event.target).value)"
+                                    (change)="onFilterTypeChange($any($event.target).value)"
                                     class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     <option value="all">All Types</option>
                                     <option value="BUG">Bug Report</option>
@@ -82,7 +90,7 @@
                             <div class="space-y-1">
                                 <span class="block text-[10px] font-bold text-slate-400 uppercase">Status</span>
                                 <select id="popover-filter-status" [value]="filterStatus()"
-                                    (change)="filterStatus.set($any($event.target).value)"
+                                    (change)="onFilterStatusChange($any($event.target).value)"
                                     class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     <option value="all">All Statuses</option>
                                     <option value="Draft">Draft</option>
@@ -96,7 +104,7 @@
                             <div class="space-y-1">
                                 <span class="block text-[10px] font-bold text-slate-400 uppercase">Priority</span>
                                 <select id="popover-filter-priority" [value]="filterPriority()"
-                                    (change)="filterPriority.set($any($event.target).value)"
+                                    (change)="onFilterPriorityChange($any($event.target).value)"
                                     class="w-full bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1 text-xs cursor-pointer text-slate-700 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     <option value="all">All Priorities</option>
                                     <option value="High">High</option>
@@ -116,12 +124,13 @@
                         }
                     </div>
                 </div>
+            </div>
 
                 <!-- Integrated Search Bar -->
                 <div class="relative">
                     <span class="pi pi-search absolute left-2 top-2.5 text-slate-400 text-[14px]"></span>
                     <input id="navigator-search-input" type="text" [value]="searchQuery()"
-                        (input)="searchQuery.set($any($event.target).value)" [placeholder]="aria.searchPlaceholder"
+                        (input)="onSearchInput($any($event.target).value)" [placeholder]="aria.searchPlaceholder"
                         class="pl-7 pr-3 py-1.5 bg-slate-100 hover:bg-slate-200/60 border border-slate-200 rounded-lg text-xs w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition" />
                 </div>
 
@@ -156,7 +165,7 @@
         </section>
 
         <!-- COLUMN 2 (Left 5 cols): Detailed Diagnostic Workspace -->
-        <app-ticket-details [ticketManager]="ticketManager" class="lg:col-span-6 flex flex-col min-h-0" />
+        <app-ticket-details [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()" class="lg:col-span-6 flex flex-col min-h-0" />
         <!-- COLUMN 3 (Left 4 cols): Persistent Support Chats & Thread Feed Column -->
         <app-ticket-chat [ticketManager]="ticketManager" class="lg:col-span-3 flex flex-col min-h-0" />
 

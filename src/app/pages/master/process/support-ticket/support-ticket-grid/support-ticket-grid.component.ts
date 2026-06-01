@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, signal, computed, WritableSignal, Signal } from '@angular/core';
+import { Component, Input, signal, computed, WritableSignal, Signal, inject, Output, EventEmitter, effect } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TicketCardComponent } from './ticket-card/ticket-card.component';
 import { TicketDetailsComponent } from './ticket-details/ticket-details.component';
 import { TicketChatComponent } from './ticket-chat/ticket-chat.component';
-
+import { ProcessService } from '../../process.service';
 export interface TicketAttachment {
   id: string;
   attachmentUrl: string;
@@ -39,6 +40,7 @@ export interface Ticket {
   subProcess?: { nameCode: string };
   attachments?: TicketAttachment[];
   history?: TicketHistory[];
+  clientId?: string | number | null;
 }
 
 export interface ChatMessage {
@@ -140,16 +142,41 @@ export class TicketManagerService {
   styleUrl: './support-ticket-grid.component.scss'
 })
 export class SupportTicketGridComponent {
+  private router = inject(Router);
+  private processService = inject(ProcessService);
+
   // Ticket Manager Service instance (state holder)
   ticketManager = new TicketManagerService();
+
+  @Output() refresh = new EventEmitter<void>();
+  @Output() payloadChange = new EventEmitter<any>();
+
+  constructor() {
+    effect(() => {
+      const id = this.ticketManager.selectedTicketId();
+      // Track the tickets queue state to automatically refetch chat when queue is updated
+      const tickets = this.ticketManager.tickets();
+      if (id) {
+        this.refreshChat(id);
+      }
+    });
+  }
+
+  onTicketUpdated(): void {
+    this.refresh.emit();
+  }
 
   /** Receives real ticket data from the parent SupportTicketComponent */
   @Input() set tickets(data: Ticket[]) {
     this.ticketManager.tickets.set(data ?? []);
-    // Auto-select the first ticket whenever data changes
-    const first = data?.[0];
-    if (first) {
-      this.ticketManager.selectedTicketId.set(first.id);
+
+    // Maintain selection if the selected ticket still exists in the new dataset.
+    // Otherwise, or if no ticket is selected, keep it null by default.
+    const currentId = this.ticketManager.selectedTicketId();
+    if (currentId && data?.some(t => t.id === currentId)) {
+      // Keep current selection - declarative effect handles the refetch automatically!
+    } else {
+      this.ticketManager.selectedTicketId.set(null);
     }
   }
 
@@ -170,22 +197,7 @@ export class SupportTicketGridComponent {
   // Computed signal for filtered tickets to support full local search and filtering!
 
   filteredTickets = computed<Ticket[]>(() => {
-    const list = this.ticketManager.tickets();
-    const type = this.filterType().toLowerCase();
-    const status = this.filterStatus().toLowerCase();
-    const priority = this.filterPriority().toLowerCase();
-    const query = this.searchQuery().toLowerCase().trim();
-
-    return list.filter((t: Ticket) => {
-      const matchesType = type === 'all' || t.type.toLowerCase() === type;
-      const matchesStatus = status === 'all' || t.status.codeValue.toLowerCase() === status;
-      const matchesPriority = priority === 'all' || t.priority.codeValue.toLowerCase() === priority;
-
-      const searchStr = `${t.ticketNumber} ${t.typeSummary} ${t.application?.applicationName || ''}`.toLowerCase();
-      const matchesQuery = !query || searchStr.includes(query);
-
-      return matchesType && matchesStatus && matchesPriority && matchesQuery;
-    });
+    return this.ticketManager.tickets();
   });
 
   // Action methods
@@ -193,12 +205,88 @@ export class SupportTicketGridComponent {
     this.ticketManager.selectedTicketId.set(id);
   }
 
+  refreshChat(id: string): void {
+    if (!id) return;
+    this.processService.getTicketChat(id).subscribe({
+      next: (res: any) => {
+        const msgs = res?.data || [];
+        this.ticketManager.chatMessagesMap.update(map => ({
+          ...map,
+          [id]: msgs
+        }));
+      },
+      error: (err: unknown) => {
+        console.error('Error fetching chat messages', err);
+      }
+    });
+  }
+
+  private searchTimeout: any;
+
+  onSearchInput(value: string): void {
+    this.searchQuery.set(value);
+    
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout);
+    }
+    
+    this.searchTimeout = setTimeout(() => {
+      this.emitPayload();
+    }, 400);
+  }
+
+  onFilterTypeChange(value: string): void {
+    this.filterType.set(value);
+    this.emitPayload();
+  }
+
+  onFilterStatusChange(value: string): void {
+    this.filterStatus.set(value);
+    this.emitPayload();
+  }
+
+  onFilterPriorityChange(value: string): void {
+    this.filterPriority.set(value);
+    this.emitPayload();
+  }
+
+  emitPayload(): void {
+    const filters: Record<string, any> = {};
+
+    const type = this.filterType();
+    if (type !== 'all') {
+      filters['type'] = { equals: type };
+    }
+
+    const status = this.filterStatus();
+    if (status !== 'all') {
+      filters['status'] = { codeValue: { equals: status } };
+    }
+
+    const priority = this.filterPriority();
+    if (priority !== 'all') {
+      filters['priority'] = { codeValue: { equals: priority } };
+    }
+
+    const search = this.searchQuery() ? this.searchQuery().trim() : '';
+
+    this.payloadChange.emit({
+      filters,
+      search
+    });
+  }
+
   clearFilters(): void {
     this.filterType.set('all');
     this.filterStatus.set('all');
     this.filterPriority.set('all');
     this.searchQuery.set('');
+    this.emitPayload();
+  }
+
+  onAdd(): void {
+    this.router.navigate(['/master/process/support-ticket/support-ticket-form'], {
+      queryParams: { mode: 'add', returnUrl: this.router.url }
+    });
   }
 }
-
-

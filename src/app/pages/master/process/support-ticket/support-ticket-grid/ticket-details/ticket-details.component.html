@@ -20,89 +20,32 @@
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-auto">
 
                         <!-- Edit button -->
-                        <button id="action-edit-issue" type="button" (click)="openEditDrawer()"
+                        <button id="action-edit-issue" type="button" (click)="onEdit()"
                             class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer"
                             title="Prepare external payload redirect">
                             <span class="pi pi-pencil text-sm text-slate-500"></span>
                             <span>Edit</span>
                         </button>
 
-                        <!-- Assignee Selection Trigger Dropdown -->
-                        <div class="relative">
+                        <!-- Assignee Selection Trigger (Opens Modal) -->
+                        <div>
                             <button id="action-toggle-assign" type="button"
-                                (click)="isAssignDropdownOpen.set(!isAssignDropdownOpen()); isStatusDropdownOpen.set(false)"
+                                (click)="openAssignModal(ticket)"
                                 class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition select-none">
                                 <span class="pi pi-user text-sm text-slate-500"></span>
                                 <span class="truncate max-w-[120px]">
                                     {{ ticketManager.getAssignedCode(ticket) }}
                                 </span>
-                                <span class="pi pi-chevron-down text-[14px]"></span>
                             </button>
-
-                            <!-- Assignee Select menu -->
-                            @if (isAssignDropdownOpen()) {
-                            <div id="assignee-selection-dropdown"
-                                class="absolute right-0 mt-1 pb-1 w-56 bg-white rounded-lg shadow-xl border border-slate-200 z-50 divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                                <div
-                                    class="px-2.5 py-1.5 bg-slate-50 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                                    Assign to Expert Specialist</div>
-                                <div class="p-1 space-y-0.5">
-                                    <!-- Unassigned Option -->
-                                    <button type="button" (click)="ticketManager.assignAgent('', 'Unassigned')"
-                                        class="flex items-center gap-2 w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-slate-50 font-semibold transition cursor-pointer"
-                                        [ngClass]="{ 'bg-primary-50 text-primary': !ticket.assignedTo }">
-                                        <div
-                                            class="w-5 h-5 rounded-full flex items-center justify-center bg-slate-100 text-slate-400 shrink-0">
-                                            <span class="pi pi-user-minus text-xs"></span>
-                                        </div>
-                                        <span>Unassigned</span>
-                                    </button>
-
-                                    @for (agent of assignees; track agent.name) {
-                                    <button type="button" (click)="ticketManager.assignAgent(agent.name, agent.short)"
-                                        class="flex items-center gap-2 w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-slate-50 font-semibold transition cursor-pointer"
-                                        [ngClass]="{ 'bg-primary-50 text-primary': ticket.assignedTo?.nameCode === agent.name }">
-                                        <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] text-white font-bold shrink-0"
-                                            [ngClass]="agent.color">
-                                            {{ agent.avatar }}
-                                        </div>
-                                        <span class="truncate">{{ agent.short }}</span>
-                                    </button>
-                                    }
-                                </div>
-                            </div>
-                            }
                         </div>
 
-                        <!-- Status Select Trigger Dropdown -->
-                        <div class="relative">
+                        <!-- Status Select Trigger (Opens Modal) -->
+                        <div>
                             <button id="action-toggle-status" type="button"
-                                (click)="isStatusDropdownOpen.set(!isStatusDropdownOpen()); isAssignDropdownOpen.set(false)"
+                                (click)="openStatusModal(ticket)"
                                 class="theme-solid-box hover:opacity-90 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition select-none">
                                 <span>Status: {{ ticket.status.codeValue }}</span>
-                                <span class="pi pi-chevron-down text-[14px]"></span>
                             </button>
-
-                            <!-- Status Select menu -->
-                            @if (isStatusDropdownOpen()) {
-                            <div id="status-selection-dropdown"
-                                class="absolute right-0 mt-1 pb-1 w-44 bg-white rounded-lg shadow-xl border border-slate-200 z-50 divide-y divide-slate-100">
-                                <div
-                                    class="px-2.5 py-1.5 bg-slate-50 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                                    Transition workflow</div>
-                                <div class="p-1 space-y-0.5">
-                                    @for (opt of statuses; track opt) {
-                                    <button type="button" (click)="ticketManager.updateStatus(opt)"
-                                        class="flex items-center justify-between w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-slate-50 font-semibold transition cursor-pointer border border-transparent"
-                                        [ngClass]="{ 'bg-primary-50 text-primary': ticket.status.codeValue === opt }">
-                                        <span>{{ opt }}</span>
-                                        <span class="w-1.5 h-1.5 rounded-full"
-                                            [ngClass]="ticketManager.getStatusStyle(opt).dot"></span>
-                                    </button>
-                                    }
-                                </div>
-                            </div>
-                            }
                         </div>
 
                     </div>
@@ -291,36 +234,138 @@
                 }
             </div>
 
-            <!-- Integrated Chronological Audited Timeline -->
+            <!-- Integrated Audited History Table -->
             <div class="pt-5 border-t border-slate-200 space-y-3">
                 <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Audited
                     History &amp; Status Transitions</span>
 
-                <div class="relative pl-4 border-l border-slate-200 space-y-4">
-                    @for (h of ticket.history; track h.id) {
-                    <div class="relative">
-                        <!-- timeline bullet marker -->
-                        <span
-                            class="absolute -left-[21px] top-1.5 w-1.5 h-1.5 rounded-full border border-primary bg-white ring-2 ring-primary-50"></span>
-
-                        <div class="text-[11px]">
-                            <div class="flex items-center gap-2 text-[10px] text-slate-400 mb-0.5">
-                                <span class="font-bold text-slate-600">{{ h.changedByName }}</span>
-                                <span>•</span>
-                                <span>{{ h.changedAt }}</span>
-                            </div>
-                            <div
-                                class="text-slate-700 leading-relaxed font-mono text-[10px] bg-slate-50/50 p-2 rounded-lg border border-slate-100 inline-block">
-                                {{ formatChanges(h.changes) }}
-                            </div>
-                        </div>
-                    </div>
-                    } @empty {
-                    <p class="text-slate-400 italic text-[11px]">No modification history recorded for this
-                        ticket.</p>
-                    }
+                <div class="p-history-table-container">
+                    <p-table [value]="ticket.history || []" [scrollable]="true" scrollHeight="300px"
+                        styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th style="min-width: 140px; font-size: 11px;">Changed At</th>
+                                <th style="min-width: 160px; font-size: 11px;">Changed By</th>
+                                <th style="min-width: 100px; font-size: 11px;">Status</th>
+                                <th style="min-width: 140px; font-size: 11px;">Assigned To</th>
+                                <th style="min-width: 200px; font-size: 11px;">Changes</th>
+                                <th style="min-width: 150px; font-size: 11px;">Remarks</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record>
+                            <tr class="text-xs">
+                                <td>{{ record.changedAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
+                                <td>{{ record.changedByUser?.nameCode || record.changedByName || '—' }}</td>
+                                <td>
+                                    <p-tag *ngIf="record.status; else noStatus" [value]="record.status"
+                                        [severity]="getStatusSeverity(record.status)">
+                                    </p-tag>
+                                    <ng-template #noStatus>—</ng-template>
+                                </td>
+                                <td>{{ record.assignedTo || '—' }}</td>
+                                <td>
+                                    <div *ngFor="let change of parseChanges(record.changes)" class="change-item">
+                                        <span class="change-key">{{ change.label }}:</span>
+                                        <span *ngIf="change.from" class="change-from">{{ change.from }}</span>
+                                        <span *ngIf="change.from" class="change-arrow"> → </span>
+                                        <span class="change-to">{{ change.to }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ record.remarks || '—' }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="6" class="text-center p-4 text-xs text-slate-400 italic">No history records found.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
                 </div>
             </div>
+
+            <!-- Assign To Dialog -->
+            <p-dialog [(visible)]="showAssignDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+                [style]="{width: '500px'}" header="Assign To" [appendTo]="'body'">
+                <form [formGroup]="assignForm">
+                    <div class="flex flex-col gap-4 p-4">
+                        <div class="form-field">
+                            <label for="assignedToId" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                                Assigned To <span class="text-red-500">*</span>
+                            </label>
+                            <p-dropdown id="assignedToId" formControlName="assignedToId" [appendTo]="'body'" [options]="userOptions"
+                                optionLabel="label" optionValue="value" placeholder="Select Assigned To" class="w-full" [filter]="true"
+                                (onFilter)="onUserDropdownTypeahead($event)">
+                            </p-dropdown>
+                            <small class="text-red-500 mt-1 block text-xs"
+                                *ngIf="assignForm.get('assignedToId')?.invalid && assignForm.get('assignedToId')?.touched">
+                                Assigned To is required
+                            </small>
+                        </div>
+                        <div class="form-field">
+                            <label for="remarks" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                                Remarks <span class="text-red-500">*</span>
+                            </label>
+                            <textarea id="remarks" pInputTextarea formControlName="remarks" rows="4" placeholder="Enter remarks"
+                                class="w-full border border-slate-200 rounded p-2 focus:outline-none focus:border-primary text-xs">
+                            </textarea>
+                            <small class="text-red-500 mt-1 block text-xs" *ngIf="assignForm.get('remarks')?.invalid && assignForm.get('remarks')?.touched">
+                                Remarks are required
+                            </small>
+                        </div>
+                    </div>
+                </form>
+                <ng-template pTemplate="footer">
+                    <div class="flex justify-end gap-2 p-2">
+                        <p-button label="Cancel" icon="pi pi-times" (onClick)="closeAssignDialog()" styleClass="p-button-text">
+                        </p-button>
+                        <p-button label="Assign" icon="pi pi-check" (onClick)="submitAssignTo()" [disabled]="assignForm.invalid">
+                        </p-button>
+                    </div>
+                </ng-template>
+            </p-dialog>
+
+            <!-- Update Status Dialog -->
+            <p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+                [style]="{width: '500px'}" header="Update Status" [appendTo]="'body'">
+                <form [formGroup]="updateStatusForm">
+                    <div class="flex flex-col gap-4 p-4">
+                        <div class="form-field">
+                            <label for="statusId" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                                Status <span class="text-red-500">*</span>
+                            </label>
+                            <p-dropdown id="statusId" formControlName="statusId" [appendTo]="'body'" [options]="statusOptions"
+                                optionLabel="label" optionValue="value" placeholder="Select Status" class="w-full" [showClear]="true"
+                                [filter]="true" (onFilter)="onStatusDropdownTypeahead($event)">
+                            </p-dropdown>
+                            <small class="text-red-500 mt-1 block text-xs"
+                                *ngIf="updateStatusForm.get('statusId')?.invalid && updateStatusForm.get('statusId')?.touched">
+                                Status is required
+                            </small>
+                        </div>
+                        <div class="form-field">
+                            <label for="remarksUpdate" class="form-label font-semibold text-slate-700 text-xs block mb-1">
+                                Remarks <span class="text-red-500">*</span>
+                            </label>
+                            <textarea id="remarksUpdate" pInputTextarea formControlName="remarks" rows="4" placeholder="Enter remarks"
+                                class="w-full border border-slate-200 rounded p-2 focus:outline-none focus:border-primary text-xs">
+                            </textarea>
+                            <small class="text-red-500 mt-1 block text-xs"
+                                *ngIf="updateStatusForm.get('remarks')?.invalid && updateStatusForm.get('remarks')?.touched">
+                                Remarks are required
+                            </small>
+                        </div>
+                    </div>
+                </form>
+                <ng-template pTemplate="footer">
+                    <div class="flex justify-end gap-2 p-2">
+                        <p-button label="Cancel" icon="pi pi-times" (onClick)="closeUpdateStatusDialog()" styleClass="p-button-text">
+                        </p-button>
+                        <p-button label="Update" icon="pi pi-check" (onClick)="submitUpdateStatus()"
+                            [disabled]="updateStatusForm.invalid">
+                        </p-button>
+                    </div>
+                </ng-template>
+            </p-dialog>
 
         </div>
     </div>
