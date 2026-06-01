@@ -61,6 +61,8 @@ interface bookingJob {
   totalWeight: number;
   totalVolume: number;
   maxWeight: number;
+  cnType?: string;
+  loadWeightUom?: string;
   sourceLatitude?: number;
   sourceLongitude?: number;
   destinationLatitude?: number;
@@ -82,6 +84,12 @@ interface bookingJob {
   bookingRequest?: {
     bookingNo?: string;
     gcNumber?: string;
+    cnType?: string;
+    loadWeightUom?: string;
+    gc?: {
+      cnType?: string;
+      loadWeightUom?: string;
+    };
     consignor?: {
       name?: string;
       nameCode?: string;
@@ -96,6 +104,10 @@ interface bookingJob {
       latitude?: number;
       longitude?: number;
     };
+  };
+  goodsConsignment?: {
+    cnType?: string;
+    loadWeightUom?: string;
   };
 }
 
@@ -301,6 +313,21 @@ export class TransportJobPlanningComponent implements OnInit {
   get routePlanningSummaryText(): string {
     return this.routeSummaryText;
   }
+
+  get weightUomLabel(): string {
+    const plannedUom = this.resolveWeightUomFromRows(this.plannedJobs || []);
+    if (plannedUom) {
+      return plannedUom;
+    }
+
+    const eligibleUom = this.resolveWeightUomFromRows(this.filteredEligibleJobs || []);
+    if (eligibleUom) {
+      return eligibleUom;
+    }
+
+    const selectedVehicleUom = this.normalizeToLabelString(this.selectedVehicleType?.data?.uom || this.selectedVehicleType?.uom);
+    return selectedVehicleUom || 'Ton';
+  }
   get plannedMaxLoad(): number {
     return (this.routeSegments || []).reduce(
       (maxLoad, row) => Math.max(maxLoad, Number(row?.balanceWeight || 0)),
@@ -316,6 +343,38 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
     return (rows || []).reduce((sum: number, row: bookingJob) => sum + Number(row?.[field] || 0), 0);
+  }
+
+  resolveJobCnType(job: bookingJob): string {
+    return this.normalizeToLabelString(
+      job?.cnType
+      || job?.goodsConsignment?.cnType
+      || job?.bookingRequest?.cnType
+      || job?.bookingRequest?.gc?.cnType
+    ) || '-';
+  }
+
+  resolveJobWeightUom(job: bookingJob): string {
+    return this.extractJobWeightUom(job) || this.weightUomLabel;
+  }
+
+  private resolveWeightUomFromRows(rows: bookingJob[]): string {
+    for (const row of rows || []) {
+      const uom = this.extractJobWeightUom(row);
+      if (uom) {
+        return uom;
+      }
+    }
+    return '';
+  }
+
+  private extractJobWeightUom(job: bookingJob): string {
+    return this.normalizeToLabelString(
+      job?.loadWeightUom
+      || job?.goodsConsignment?.loadWeightUom
+      || job?.bookingRequest?.loadWeightUom
+      || job?.bookingRequest?.gc?.loadWeightUom
+    );
   }
 
   onVehicleTypeChange(event: any) {
