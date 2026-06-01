@@ -232,11 +232,11 @@ export class SupportTicketGridComponent {
 
   // Localization / Aria text labels
   aria = {
-    appTitle: 'JIRA Operations Diagnostic Center',
-    createTicketBtn: 'New JIRA Ticket',
-    openFiltersBtn: 'Open JIRA Filter Panel',
-    searchPlaceholder: 'Search JIRA tickets by title, number, or system...',
-    chatInputPlaceholder: 'Type a technical update or diagnostic report...'
+    appTitle: 'Support Ticket',
+    createTicketBtn: 'New Ticket',
+    openFiltersBtn: 'Open Filter Panel',
+    searchPlaceholder: 'Search Support Tickets...',
+    chatInputPlaceholder: 'Type a message...'
   };
 
   // Ticket Manager Service instance
@@ -254,7 +254,7 @@ export class SupportTicketGridComponent {
       const matchesType = type === 'all' || t.type.toLowerCase() === type;
       const matchesStatus = status === 'all' || t.status.codeValue.toLowerCase() === status;
       const matchesPriority = priority === 'all' || t.priority.codeValue.toLowerCase() === priority;
-      
+
       const searchStr = `${t.ticketNumber} ${t.typeSummary} ${t.application?.applicationName || ''}`.toLowerCase();
       const matchesQuery = !query || searchStr.includes(query);
 
