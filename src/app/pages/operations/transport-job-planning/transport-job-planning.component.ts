@@ -1622,7 +1622,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private setRoutePathAndSegments(path: RouteLocationPoint[]): void {
-    const sanitizedPath = (path || []).filter(
+    const mergedPath = this.mergeIntermediateRoutePoints(path || []);
+    const sanitizedPath = mergedPath.filter(
       (point) => !!point?.location && this.isValidCoordinatePair(point?.lat, point?.lng)
     );
     this.routePath = sanitizedPath.map((point) => ({
@@ -1652,6 +1653,54 @@ export class TransportJobPlanningComponent implements OnInit {
 
     this.selectedRouteSummary = this.routeSummaryText;
 
+  }
+
+  private mergeIntermediateRoutePoints(path: RouteLocationPoint[]): RouteLocationPoint[] {
+    const points = (path || []).map((point) => ({
+      ...point,
+      location: this.normalizeToLabelString(point?.location),
+      lat: Number(point?.lat),
+      lng: Number(point?.lng),
+      pickupWeight: Number(point?.pickupWeight || 0),
+      deliveryWeight: Number(point?.deliveryWeight || 0),
+      loadCns: this.normalizeCnList(point?.loadCns),
+      unloadCns: this.normalizeCnList(point?.unloadCns)
+    })).filter((point) => !!point.location && this.isValidCoordinatePair(point.lat, point.lng));
+
+    if (points.length <= 2) {
+      return points;
+    }
+
+    const startPoint = points[0];
+    const endPoint = points[points.length - 1];
+    const middlePoints = points.slice(1, -1);
+    const mergedMiddlePoints: RouteLocationPoint[] = [];
+    const middleIndexByLocation = new Map<string, number>();
+
+    middlePoints.forEach((point) => {
+      const locationKey = this.normalizeToLabelString(point.location).toLowerCase();
+      if (!locationKey) {
+        return;
+      }
+
+      const existingIndex = middleIndexByLocation.get(locationKey);
+      if (existingIndex === undefined) {
+        middleIndexByLocation.set(locationKey, mergedMiddlePoints.length);
+        mergedMiddlePoints.push({ ...point });
+        return;
+      }
+
+      const existing = mergedMiddlePoints[existingIndex];
+      mergedMiddlePoints[existingIndex] = {
+        ...existing,
+        pickupWeight: Number(existing.pickupWeight || 0) + Number(point.pickupWeight || 0),
+        deliveryWeight: Number(existing.deliveryWeight || 0) + Number(point.deliveryWeight || 0),
+        loadCns: this.normalizeCnList([...(existing.loadCns || []), ...(point.loadCns || [])]),
+        unloadCns: this.normalizeCnList([...(existing.unloadCns || []), ...(point.unloadCns || [])])
+      };
+    });
+
+    return [startPoint, ...mergedMiddlePoints, endPoint];
   }
 
   private getBoundaryPoint(type: 'source' | 'destination'): RouteLocationPoint | null {
@@ -1822,7 +1871,10 @@ export class TransportJobPlanningComponent implements OnInit {
       }
 
       points.forEach((point) => {
-        const key = this.buildLocationKey(point.location, point.lat, point.lng);
+        const key = this.normalizeToLabelString(point.location).toLowerCase();
+        if (!key) {
+          return;
+        }
         const existing = grouped.get(key);
         if (!existing) {
           grouped.set(key, {
