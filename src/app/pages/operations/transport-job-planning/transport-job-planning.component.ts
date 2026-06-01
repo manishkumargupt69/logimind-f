@@ -110,6 +110,7 @@ interface RouteLocationPoint {
 }
 
 interface RouteSegmentRow extends RouteLocationPoint {
+  rowKey: string;
   balanceWeight: number;
 }
 
@@ -1366,10 +1367,30 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
-    const applied = this.applyRouteOrder((event?.value || this.routeSegments || []));
+    const reorderedRows = (event?.value && event.value.length)
+      ? event.value
+      : this.reorderRowsByIndex(this.routePath || [], dragIndex, dropIndex);
+
+    const applied = this.applyRouteOrder(reorderedRows);
     if (!applied) {
       this.setRoutePathAndSegments([...this.routePath]);
     }
+  }
+
+  private reorderRowsByIndex(rows: RouteOrderRow[], dragIndex: number, dropIndex: number): RouteOrderRow[] {
+    const reordered = [...(rows || [])];
+    if (
+      dragIndex < 0
+      || dropIndex < 0
+      || dragIndex >= reordered.length
+      || dropIndex >= reordered.length
+    ) {
+      return reordered;
+    }
+
+    const [moved] = reordered.splice(dragIndex, 1);
+    reordered.splice(dropIndex, 0, moved);
+    return reordered;
   }
 
   onOpenRouteMap(): void {
@@ -1390,6 +1411,13 @@ export class TransportJobPlanningComponent implements OnInit {
     }
   }
 
+  onRouteReorderError(message: string): void {
+    if (!message) {
+      return;
+    }
+    this.utilityService.showWarn(message, 'Close');
+  }
+
   private applyRouteOrder(rows: RouteOrderRow[]): boolean {
     const existingByCoordinate = new Map<string, RouteLocationPoint>();
     const existingByLocation = new Map<string, RouteLocationPoint>();
@@ -1406,6 +1434,12 @@ export class TransportJobPlanningComponent implements OnInit {
       this.normalizeRouteOrderRow(row, existingByCoordinate, existingByLocation)
     );
 
+    const previousOrderSignature = this.buildRouteOrderSignature(this.routePath || []);
+    const nextOrderSignature = this.buildRouteOrderSignature(reordered);
+    if (nextOrderSignature === previousOrderSignature) {
+      return false;
+    }
+
     const validation = this.validateRouteSequence(reordered);
     if (!validation.valid) {
       this.utilityService.showWarn(validation.message, 'Close');
@@ -1415,6 +1449,12 @@ export class TransportJobPlanningComponent implements OnInit {
     this.setRoutePathAndSegments(reordered);
     this.syncRouteKmFromWaypointApi(this.routePath);
     return true;
+  }
+
+  private buildRouteOrderSignature(points: RouteOrderRow[]): string {
+    return (points || [])
+      .map((point) => `${this.buildCoordinateKey(Number(point?.lat), Number(point?.lng))}|${this.normalizeToLabelString(point?.location || point?.label).toLowerCase()}`)
+      .join('>');
   }
 
   onReshuffleRoute(): void {
@@ -1637,9 +1677,10 @@ export class TransportJobPlanningComponent implements OnInit {
     }));
 
     let runningBalance = 0;
-    this.routeSegments = this.routePath.map((point) => {
+    this.routeSegments = this.routePath.map((point, index) => {
       runningBalance += Number(point.pickupWeight || 0) - Number(point.deliveryWeight || 0);
       return {
+        rowKey: this.buildRouteRowKey(point, index),
         ...point,
         balanceWeight: runningBalance
       };
@@ -1647,17 +1688,24 @@ export class TransportJobPlanningComponent implements OnInit {
     this.routeSegmentsSignal.set(this.routeSegments);
 
     this.routeMapPoints = this.routeSegments.map((segment, index) => ({
-      id: `${index}-${segment.location}`,
+      id: segment.rowKey || `${index}-${segment.location}`,
       label: segment.location,
       lat: Number(segment.lat),
       lng: Number(segment.lng),
       pickupWeight: Number(segment.pickupWeight || 0),
       deliveryWeight: Number(segment.deliveryWeight || 0),
-      balanceWeight: Number(segment.balanceWeight || 0)
+      balanceWeight: Number(segment.balanceWeight || 0),
+      loadCns: this.normalizeCnList(segment.loadCns),
+      unloadCns: this.normalizeCnList(segment.unloadCns)
     }));
 
     this.selectedRouteSummary = this.routeSummaryText;
 
+  }
+
+  private buildRouteRowKey(point: RouteLocationPoint, index: number): string {
+    const location = this.normalizeToLabelString(point?.location).toLowerCase();
+    return `${index}|${this.buildCoordinateKey(point?.lat, point?.lng)}|${location}`;
   }
 
   private clearRouteState(): void {
