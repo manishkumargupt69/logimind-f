@@ -741,6 +741,35 @@ form {
 	padding: 0.35rem 0.7rem;
 }
 
+:host ::ng-deep .trip-table-panel .p-datatable .p-datatable-thead > tr > th:first-child,
+:host ::ng-deep .trip-table-panel .p-datatable .p-datatable-tbody > tr > td:first-child {
+	width: 3rem;
+	min-width: 3rem;
+	max-width: 3rem;
+	padding: 0.25rem 0.45rem;
+	text-align: center;
+	vertical-align: middle;
+}
+
+:host ::ng-deep .trip-table-panel .p-datatable .p-checkbox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.15rem;
+	height: 1.15rem;
+	vertical-align: middle;
+}
+
+:host ::ng-deep .trip-table-panel .p-datatable .p-checkbox .p-checkbox-box {
+	width: 1.15rem;
+	height: 1.15rem;
+	border-radius: 4px;
+}
+
+:host ::ng-deep .trip-table-panel .p-datatable .p-checkbox .p-checkbox-icon {
+	font-size: 0.7rem;
+}
+
 :host ::ng-deep .form-field .p-inputtext,
 :host ::ng-deep .form-field .p-select-label,
 :host ::ng-deep .form-field .p-multiselect-label {
