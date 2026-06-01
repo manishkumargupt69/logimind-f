@@ -114,7 +114,6 @@
           <div class="milestone-date">{{ milestone.timeStamp ? (milestone.timeStamp | date:'dd MMM, HH:mm') : '-' }}</div>
           <div class="point"><i class="pi" [ngClass]="milestone.completed ? 'pi-check' : 'pi-clock'"></i></div>
           <div class="milestone-label">{{ milestone.label }}</div>
-          <div class="milestone-status">{{ milestone.status }}</div>
         </button>
 
         <div class="milestone-line" *ngIf="i < milestoneTimeline.length - 1"></div>
