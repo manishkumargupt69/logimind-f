@@ -19,62 +19,53 @@
     </div>
   </div>
 
-  <!-- Info Cards -->
-  <div class="info-cards" *ngIf="showInfo">
-    <div class="info-card">
-      <div class="card-icon">
-        <i class="pi pi-tag"></i>
+  <!-- Basic Info -->
+  <div class="basic-info-card" *ngIf="showInfo">
+    <div class="section-subtitle">{{ 'label.basicInfo' | uiLabel: 'Basic Info' }}</div>
+    <div class="basic-info-grid">
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.customer' | uiLabel: 'Customer' }}</span>
+        <span class="basic-value">{{ getDisplayValue(getLatestTracking()?.booking?.customer?.nameCode || getLatestTracking()?.customerName || '-') }}</span>
       </div>
-      <div class="card-content">
-        <span class="card-label">{{ 'label.bookingNumber' | uiLabel: 'Booking Number' }}</span>
-        <span class="card-value">{{ getDisplayValue(getLatestTracking()?.bookingNo) }}</span>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.bookingNumber' | uiLabel: 'Booking Number' }}</span>
+        <span class="basic-value">{{ getDisplayValue(getLatestTracking()?.bookingNo) }}</span>
       </div>
-    </div>
-
-    <div class="info-card">
-      <div class="card-icon">
-        <i class="pi pi-sync"></i>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.currentStatus' | uiLabel: 'Current Status' }}</span>
+        <span class="basic-value">{{ getDisplayValue(getLatestTracking()?.status) }}</span>
       </div>
-      <div class="card-content">
-        <span class="card-label">{{ 'label.currentStatus' | uiLabel: 'Current Status' }}</span>
-        <span class="card-value">{{ getDisplayValue(getLatestTracking()?.status) }}</span>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.lastUpdated' | uiLabel: 'Last Updated' }}</span>
+        <span class="basic-value">{{ getLatestTracking()?.createdAt | date:'short' }}</span>
       </div>
-    </div>
-
-    <!-- <div class="info-card">
-      <div class="card-icon">
-        <i class="pi pi-map-marker"></i>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.totalUpdates' | uiLabel: 'Total Updates' }}</span>
+        <span class="basic-value">{{ trackingTimeline.length }}</span>
       </div>
-      <div class="card-content">
-        <span class="card-label">{{ 'label.currentLocation' | uiLabel: 'Current Location' }}</span>
-        <span class="card-value">{{ getDisplayValue(getLatestTracking()?.currentLocation) }}</span>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.startDate' | uiLabel: 'Start Date' }}</span>
+        <span class="basic-value">{{ (getLatestTracking()?.startDateTime || getLatestTracking()?.departureTime || getLatestTracking()?.trip?.startDateTime || getLatestTracking()?.trip?.departureTime || getLatestTracking()?.createdAt) | date:'dd MMM yyyy' }}</span>
       </div>
-    </div> -->
-
-    <div class="info-card">
-      <div class="card-icon">
-        <i class="pi pi-clock"></i>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.endDate' | uiLabel: 'End Date' }}</span>
+        <span class="basic-value">{{ (getLatestTracking()?.endDateTime || getLatestTracking()?.arrivalTime || getLatestTracking()?.trip?.endDateTime || getLatestTracking()?.trip?.arrivalTime || getLatestTracking()?.updatedAt || getLatestTracking()?.createdAt) | date:'dd MMM yyyy' }}</span>
       </div>
-      <div class="card-content">
-        <span class="card-label">{{ 'label.lastUpdated' | uiLabel: 'Last Updated' }}</span>
-        <span class="card-value">{{ getLatestTracking()?.createdAt | date:'short' }}</span>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.driver' | uiLabel: 'Driver' }}</span>
+        <span class="basic-value">{{ getDisplayValue(getLatestTracking()?.driverName || getLatestTracking()?.trip?.driver?.nameCode || getLatestTracking()?.trip?.driver?.name || '-') }}</span>
       </div>
-    </div>
-
-    <div class="info-card">
-      <div class="card-icon">
-        <i class="pi pi-list"></i>
-      </div>
-      <div class="card-content">
-        <span class="card-label">{{ 'label.totalUpdates' | uiLabel: 'Total Updates' }}</span>
-        <span class="card-value">{{ trackingTimeline.length }}</span>
+      <div class="basic-item">
+        <span class="basic-label">{{ 'label.vehicle' | uiLabel: 'Vehicle' }}</span>
+        <span class="basic-value">{{ getDisplayValue(getLatestTracking()?.vehicleNumber || getLatestTracking()?.trip?.vehicle?.vehicleNumber || '-') }}</span>
       </div>
     </div>
   </div>
 
   <!-- Progress Timeline -->
-  <div class="timeline-wrapper" *ngIf="allStatuses?.length && showInfo">
-    <div class="timeline-container">
+  <div class="timeline-scroll-hint" *ngIf="visibleStatuses.length && showInfo">
+    <div class="timeline-wrapper no-scrollbar">
+      <div class="timeline-container">
       <!-- Origin -->
       <div class="timeline-point origin">
         <div class="point-icon">
@@ -84,7 +75,7 @@
       </div>
 
       <!-- Status Steps -->
-      <ng-container *ngFor="let status of allStatuses; let i = index">
+      <ng-container *ngFor="let status of visibleStatuses; let i = index">
         <!-- Line -->
         <div class="timeline-line" [ngClass]="{ 'completed': i <= getLastCompletedStatusIndex() }"></div>
 
@@ -115,30 +106,21 @@
           </div>
         </div>
       </ng-container>
-
-      <!-- Final Line -->
-      <div class="timeline-line completed"></div>
-
-      <!-- Destination -->
-      <div class="timeline-point destination">
-        <div class="point-icon">
-          <i class="pi pi-flag"></i>
-        </div>
-        <span class="point-label">{{ getDisplayValue(getLatestTracking()?.status) }}</span>
       </div>
     </div>
   </div>
 
   <!-- View Details Button -->
-  <div class="button-row" *ngIf="trackingTimeline?.length">
+  <div class="button-row" *ngIf="trackingTimeline.length">
     <button pButton class="view-btn" (click)="onViewDetail()">
       <i [ngClass]="showAllDetails ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"></i>
-      {{ showAllDetails ? ('buttons.hideDetails' | uiLabel: 'Hide Details') : ('buttons.viewFullTimeline' | uiLabel: 'View Full Timeline') }}
+      {{ showAllDetails ? ('buttons.hideDetails' | uiLabel: 'Hide Details') : ('buttons.viewTripHistory' | uiLabel: 'View Trip History') }}
     </button>
   </div>
 
-  <!-- Full Timeline Horizontal -->
+  <!-- Trip History -->
   <div *ngIf="showAllDetails" class="full-timeline">
+    <div class="section-subtitle">{{ 'label.tripHistory' | uiLabel: 'Trip History' }}</div>
     <div class="timeline-horizontal-container">
       <ng-container *ngFor="let track of trackingTimeline; let i = index">
         <div class="timeline-card">
@@ -148,11 +130,16 @@
           </div>
           <div class="card-details">
             <div class="detail-row">
-              <i class="pi pi-map-marker"></i>
-              <div>
-                <span class="detail-label">{{ 'label.currentLocation' | uiLabel: 'Current Location:' }}</span>
-                <span class="detail-value">{{ getDisplayValue(track.currentLocation) }}</span>
-              </div>
+                <span class="detail-value">Start Date: {{ (track.startDateTime || track.departureTime || track.trip?.startDateTime || track.trip?.departureTime || track.createdAt) | date:'dd MMM yyyy, HH:mm' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-value">End Date: {{ (track.endDateTime || track.arrivalTime || track.trip?.endDateTime || track.trip?.arrivalTime || track.updatedAt || track.createdAt) | date:'dd MMM yyyy, HH:mm' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-value">{{ getDisplayValue(track.driverName || track.trip?.driver?.nameCode || track.trip?.driver?.name || '-') }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-value">{{ getDisplayValue(track.vehicleNumber || track.trip?.vehicle?.vehicleNumber || '-') }}</span>
             </div>
           </div>
         </div>
@@ -164,7 +151,7 @@
   </div>
 
   <!-- No Data -->
-  <div *ngIf="searched && !trackingTimeline?.length" class="no-data">
+  <div *ngIf="searched && !trackingTimeline.length" class="no-data">
     <i class="pi pi-inbox"></i>
     <p>{{ 'errorMessages.noTrackingInfo' | uiLabel: 'No tracking information found' }}</p>
   </div>

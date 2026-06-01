@@ -95,6 +95,13 @@ export class OrderVisibilityComponent {
     return (this.trackingTimeline || []).find((t: any) => t.status?.toLowerCase() === statusValue?.toLowerCase());
   }
 
+  get visibleStatuses(): any[] {
+    return (this.allStatuses || []).filter((status: any) => {
+      const codeValue = String(status?.codeValue || '').toLowerCase();
+      return codeValue !== 'draft';
+    });
+  }
+
   getLatestTracking() {
     return this.trackingTimeline?.[0] ?? null;
   }
@@ -121,10 +128,10 @@ export class OrderVisibilityComponent {
   }
 
   getLastCompletedStatusIndex(): number {
-    if (!this.trackingTimeline || !this.trackingTimeline.length || !this.allStatuses || !this.allStatuses.length) return -1;
+    if (!this.trackingTimeline || !this.trackingTimeline.length || !this.visibleStatuses || !this.visibleStatuses.length) return -1;
     let lastIndex = -1;
-    for (let i = 0; i < this.allStatuses.length; i++) {
-      const codeValue = this.allStatuses[i].codeValue?.toLowerCase();
+    for (let i = 0; i < this.visibleStatuses.length; i++) {
+      const codeValue = this.visibleStatuses[i].codeValue?.toLowerCase();
       if ((this.trackingTimeline as any[]).some((t: any) => t.status?.toLowerCase() === codeValue)) {
         lastIndex = i;
       }
