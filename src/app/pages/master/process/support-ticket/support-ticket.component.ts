@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
 import { environment } from 'src/environment/environment';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { primeNgModules } from '@/importPrimeNg';
+import { SupportTicketGridComponent } from './support-ticket-grid/support-ticket-grid.component';
 
 @Component({
   selector: 'app-support-ticket',
@@ -33,7 +34,8 @@ import { primeNgModules } from '@/importPrimeNg';
     ButtonModule,
     ReactiveFormsModule,
     QuickFilterComponent,
-    primeNgModules
+    primeNgModules,
+    SupportTicketGridComponent
   ],
   templateUrl: './support-ticket.component.html',
   styleUrl: './support-ticket.component.scss',
@@ -100,6 +102,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   chatMessages: any[] = [];
   chatLoading = false;
   showChatButton = false;
+  viewMode = signal<"list" | "grid">('list');
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -111,6 +114,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       statusId: [null, Validators.required],
       remarks: ['', Validators.required]
     });
+  }
+  updateView(value: "list" | "grid") {
+    this.viewMode.set(value);
   }
 
   ngOnInit(): void {

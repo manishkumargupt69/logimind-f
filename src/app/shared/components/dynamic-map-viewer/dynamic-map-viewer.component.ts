@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, isDevMode } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
@@ -24,6 +24,7 @@ interface RoutedDistancePoint {
 }
 
 interface LeafletRoutingRoute {
+  coordinates?: Array<{ lat: number; lng: number }>;
   summary?: {
     totalDistance?: number;
     distance?: number;
@@ -37,8 +38,27 @@ interface LeafletRoutingApi {
   waypoint: (latLng: L.LatLng, name?: string) => unknown;
 }
 
+let hasLoggedLeafletRoutingSource = false;
+
+function resolveLeafletRoutingApi(): LeafletRoutingApi | undefined {
+  const moduleLeafletRouting = (L as unknown as { Routing?: LeafletRoutingApi }).Routing;
+  if (isDevMode() && !hasLoggedLeafletRoutingSource) {
+    const globalLeafletRoutingForLog = (globalThis as { L?: { Routing?: LeafletRoutingApi } }).L?.Routing;
+    const source = moduleLeafletRouting ? 'module' : (globalLeafletRoutingForLog ? 'global' : 'unavailable');
+    console.debug('[dynamic-map-viewer] Leaflet routing source:', source);
+    hasLoggedLeafletRoutingSource = true;
+  }
+
+  if (moduleLeafletRouting) {
+    return moduleLeafletRouting;
+  }
+
+  const globalLeafletRouting = (globalThis as { L?: { Routing?: LeafletRoutingApi } }).L?.Routing;
+  return globalLeafletRouting;
+}
+
 export function getRoutedDistanceKm(points: RoutedDistancePoint[]): Promise<number> {
-  const routing = (L as unknown as { Routing?: LeafletRoutingApi }).Routing;
+  const routing = resolveLeafletRoutingApi();
   if (!routing || points.length < 2) {
     return Promise.reject(new Error('Routing service is not available.'));
   }
@@ -250,19 +270,19 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   private drawRoutedPolyline(points: DynamicMapPoint[]): void {
-    if (!this.map || !(L as any).Routing) {
+    const routing = resolveLeafletRoutingApi();
+    if (!this.map || !routing) {
       this.drawFallbackPolyline(points);
       return;
     }
 
     const requestId = ++this.routeRequestId;
-    const routing = (L as any).Routing;
     const router = routing.osrmv1({
       serviceUrl: 'https://router.project-osrm.org/route/v1'
     });
     const waypoints = points.map((point) => routing.waypoint(L.latLng(point.lat, point.lng), point.label));
 
-    router.route(waypoints, (error: any, routes: any[]) => {
+    router.route(waypoints, (error: unknown, routes?: LeafletRoutingRoute[]) => {
       if (requestId !== this.routeRequestId || !this.map) {
         return;
       }
@@ -272,7 +292,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         return;
       }
 
-      const coordinates = (routes[0]?.coordinates || []).map((coord: any) => [coord.lat, coord.lng]);
+      const coordinates = (routes[0]?.coordinates || []).map((coord) => [coord.lat, coord.lng]);
       if (!coordinates.length) {
         this.drawFallbackPolyline(points);
         return;
