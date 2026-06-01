@@ -129,6 +129,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
           }
         },
         documentType: { select: { codeValue: true } },
+        WorkEngineHistory: true
       }
     };
   }
