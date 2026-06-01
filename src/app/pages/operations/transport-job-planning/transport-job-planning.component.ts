@@ -3,7 +3,7 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
 import {BookingRequestCreateComponent} from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -113,6 +113,22 @@ interface RouteSegmentRow extends RouteLocationPoint {
   balanceWeight: number;
 }
 
+interface RouteOrderRow {
+  location?: string;
+  label?: string;
+  lat: number;
+  lng: number;
+  pickupWeight?: number;
+  deliveryWeight?: number;
+  loadCns?: string[];
+  unloadCns?: string[];
+}
+
+interface RouteSegmentViewRow extends RouteSegmentRow {
+  loadCnsText: string;
+  unloadCnsText: string;
+}
+
 @Component({
   selector: 'app-transport-job-planning',
   standalone: true,
@@ -189,6 +205,14 @@ export class TransportJobPlanningComponent implements OnInit {
   viaOptions: any[] = [];
   destinationOptions: any[] = [];
   routeSegments: RouteSegmentRow[] = [];
+  readonly routeSegmentsSignal = signal<RouteSegmentRow[]>([]);
+  readonly routeSegmentView = computed<RouteSegmentViewRow[]>(() =>
+    this.routeSegmentsSignal().map((segment) => ({
+      ...segment,
+      loadCnsText: this.formatCnList(segment.loadCns),
+      unloadCnsText: this.formatCnList(segment.unloadCns)
+    }))
+  );
   routePath: RouteLocationPoint[] = [];
   hasOptimizedRoute = false;
   isRouteLoading = false;
@@ -264,16 +288,17 @@ export class TransportJobPlanningComponent implements OnInit {
     const labels = (this.routePath || []).map((point) => point.location).filter(Boolean);
     return labels.length ? labels.join(' -> ') : '-';
   }
-  get routePlanningSummaryText(): string {
-    const summary = this.routeSummaryText;
-    if (summary === '-' || !(Number(this.routeKm) > 0)) {
-      return summary;
-    }
+  get routeKmLabel(): string {
     const kmValue = Number(this.routeKm);
-    const kmLabel = Number.isInteger(kmValue)
+    if (!(kmValue > 0)) {
+      return '0';
+    }
+    return Number.isInteger(kmValue)
       ? `${kmValue}`
       : kmValue.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
-    return `${summary} (${kmLabel} Km)`;
+  }
+  get routePlanningSummaryText(): string {
+    return this.routeSummaryText;
   }
   get plannedMaxLoad(): number {
     return (this.routeSegments || []).reduce(
@@ -940,15 +965,9 @@ export class TransportJobPlanningComponent implements OnInit {
     });
     this.searchText = '';
     this.selectedMode = 'Road';
-    this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
-    this.routeSegments = [];
-    this.routePath = [];
-    this.routeMapPoints = [];
-    this.routeKm = 0;
-    this.hasOptimizedRoute = false;
-    this.isRouteLoading = false;
+    this.clearRouteState();
     this.selectedVehicleType = {};
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
@@ -972,15 +991,9 @@ export class TransportJobPlanningComponent implements OnInit {
     this.filterForm.reset();
     this.searchText = '';
     this.selectedMode = 'Road';
-    this.selectedRouteSummary = '';
     this.selectedFrom = '';
     this.selectedTo = '';
-    this.routeSegments = [];
-    this.routePath = [];
-    this.routeMapPoints = [];
-    this.routeKm = 0;
-    this.hasOptimizedRoute = false;
-    this.isRouteLoading = false;
+    this.clearRouteState();
     this.selectedVehicleType = {};
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
@@ -1377,25 +1390,21 @@ export class TransportJobPlanningComponent implements OnInit {
     }
   }
 
-  private applyRouteOrder(rows: Array<{
-    location?: string;
-    label?: string;
-    lat: number;
-    lng: number;
-    pickupWeight?: number;
-    deliveryWeight?: number;
-    loadCns?: string[];
-    unloadCns?: string[];
-  }>): boolean {
-    const reordered = (rows || []).map((row) => ({
-      location: (row.location || row.label || '').toString(),
-      lat: Number(row.lat),
-      lng: Number(row.lng),
-      pickupWeight: Number(row.pickupWeight || 0),
-      deliveryWeight: Number(row.deliveryWeight || 0),
-      loadCns: this.normalizeCnList(row.loadCns),
-      unloadCns: this.normalizeCnList(row.unloadCns)
-    }));
+  private applyRouteOrder(rows: RouteOrderRow[]): boolean {
+    const existingByCoordinate = new Map<string, RouteLocationPoint>();
+    const existingByLocation = new Map<string, RouteLocationPoint>();
+
+    (this.routePath || []).forEach((point) => {
+      existingByCoordinate.set(this.buildCoordinateKey(point.lat, point.lng), point);
+      const locationKey = this.normalizeToLabelString(point.location).toLowerCase();
+      if (locationKey && !existingByLocation.has(locationKey)) {
+        existingByLocation.set(locationKey, point);
+      }
+    });
+
+    const reordered = (rows || []).map((row) =>
+      this.normalizeRouteOrderRow(row, existingByCoordinate, existingByLocation)
+    );
 
     const validation = this.validateRouteSequence(reordered);
     if (!validation.valid) {
@@ -1440,12 +1449,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const destinationPoint = this.getBoundaryPoint('destination');
 
     if (!sourcePoint || !destinationPoint || !(this.plannedJobs || []).length) {
-      this.routePath = [];
-      this.routeSegments = [];
-      this.routeMapPoints = [];
-      this.selectedRouteSummary = '';
-      this.hasOptimizedRoute = false;
-      this.isRouteLoading = false;
+      this.clearRouteState();
       return;
     }
 
@@ -1622,7 +1626,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private setRoutePathAndSegments(path: RouteLocationPoint[]): void {
-    const sanitizedPath = (path || []).filter(
+    const mergedPath = this.mergeIntermediateRoutePoints(path || []);
+    const sanitizedPath = mergedPath.filter(
       (point) => !!point?.location && this.isValidCoordinatePair(point?.lat, point?.lng)
     );
     this.routePath = sanitizedPath.map((point) => ({
@@ -1639,6 +1644,7 @@ export class TransportJobPlanningComponent implements OnInit {
         balanceWeight: runningBalance
       };
     });
+    this.routeSegmentsSignal.set(this.routeSegments);
 
     this.routeMapPoints = this.routeSegments.map((segment, index) => ({
       id: `${index}-${segment.location}`,
@@ -1654,17 +1660,149 @@ export class TransportJobPlanningComponent implements OnInit {
 
   }
 
+  private clearRouteState(): void {
+    this.selectedRouteSummary = '';
+    this.routeSegments = [];
+    this.routeSegmentsSignal.set([]);
+    this.routePath = [];
+    this.routeMapPoints = [];
+    this.routeKm = 0;
+    this.hasOptimizedRoute = false;
+    this.isRouteLoading = false;
+  }
+
+  private normalizeRouteOrderRow(
+    row: RouteOrderRow,
+    existingByCoordinate: Map<string, RouteLocationPoint>,
+    existingByLocation: Map<string, RouteLocationPoint>
+  ): RouteLocationPoint {
+    const location = this.normalizeToLabelString(row?.location || row?.label);
+    const lat = Number(row?.lat);
+    const lng = Number(row?.lng);
+    const existing = this.findExistingRoutePoint(location, lat, lng, existingByCoordinate, existingByLocation);
+
+    return {
+      location,
+      lat,
+      lng,
+      pickupWeight: this.resolveNumericRouteValue(row?.pickupWeight, existing?.pickupWeight),
+      deliveryWeight: this.resolveNumericRouteValue(row?.deliveryWeight, existing?.deliveryWeight),
+      loadCns: this.resolveCnListWithFallback(row?.loadCns, existing?.loadCns),
+      unloadCns: this.resolveCnListWithFallback(row?.unloadCns, existing?.unloadCns)
+    };
+  }
+
+  private findExistingRoutePoint(
+    location: string,
+    lat: number,
+    lng: number,
+    existingByCoordinate: Map<string, RouteLocationPoint>,
+    existingByLocation: Map<string, RouteLocationPoint>
+  ): RouteLocationPoint | undefined {
+    const coordinateMatch = existingByCoordinate.get(this.buildCoordinateKey(lat, lng));
+    if (coordinateMatch) {
+      return coordinateMatch;
+    }
+    const locationKey = this.normalizeToLabelString(location).toLowerCase();
+    return locationKey ? existingByLocation.get(locationKey) : undefined;
+  }
+
+  private resolveNumericRouteValue(value: number | undefined, fallback: number | undefined): number {
+    const numericValue = Number(value);
+    if (Number.isFinite(numericValue)) {
+      return numericValue;
+    }
+    const fallbackValue = Number(fallback);
+    return Number.isFinite(fallbackValue) ? fallbackValue : 0;
+  }
+
+  private resolveCnListWithFallback(primary: string[] | undefined, fallback: string[] | undefined): string[] {
+    const normalizedPrimary = this.normalizeCnList(primary);
+    if (normalizedPrimary.length) {
+      return normalizedPrimary;
+    }
+    return this.normalizeCnList(fallback);
+  }
+
+  private formatCnList(cns: string[] | undefined): string {
+    const normalized = this.normalizeCnList(cns);
+    return normalized.length ? normalized.join(', ') : '-';
+  }
+
+  private mergeIntermediateRoutePoints(path: RouteLocationPoint[]): RouteLocationPoint[] {
+    const points = (path || []).map((point) => ({
+      ...point,
+      location: this.normalizeToLabelString(point?.location),
+      lat: Number(point?.lat),
+      lng: Number(point?.lng),
+      pickupWeight: Number(point?.pickupWeight || 0),
+      deliveryWeight: Number(point?.deliveryWeight || 0),
+      loadCns: this.normalizeCnList(point?.loadCns),
+      unloadCns: this.normalizeCnList(point?.unloadCns)
+    })).filter((point) => !!point.location && this.isValidCoordinatePair(point.lat, point.lng));
+
+    if (points.length <= 2) {
+      return points;
+    }
+
+    const startPoint = points[0];
+    const endPoint = points[points.length - 1];
+    const middlePoints = points.slice(1, -1);
+    const mergedMiddlePoints: RouteLocationPoint[] = [];
+    const middleIndexByLocation = new Map<string, number>();
+
+    middlePoints.forEach((point) => {
+      const locationKey = this.normalizeToLabelString(point.location).toLowerCase();
+      if (!locationKey) {
+        return;
+      }
+
+      const existingIndex = middleIndexByLocation.get(locationKey);
+      if (existingIndex === undefined) {
+        middleIndexByLocation.set(locationKey, mergedMiddlePoints.length);
+        mergedMiddlePoints.push({ ...point });
+        return;
+      }
+
+      const existing = mergedMiddlePoints[existingIndex];
+      mergedMiddlePoints[existingIndex] = {
+        ...existing,
+        pickupWeight: Number(existing.pickupWeight || 0) + Number(point.pickupWeight || 0),
+        deliveryWeight: Number(existing.deliveryWeight || 0) + Number(point.deliveryWeight || 0),
+        loadCns: this.normalizeCnList([...(existing.loadCns || []), ...(point.loadCns || [])]),
+        unloadCns: this.normalizeCnList([...(existing.unloadCns || []), ...(point.unloadCns || [])])
+      };
+    });
+
+    return [startPoint, ...mergedMiddlePoints, endPoint];
+  }
+
   private getBoundaryPoint(type: 'source' | 'destination'): RouteLocationPoint | null {
     const controlName = type === 'source' ? 'from' : 'destination';
     const selectedValue = this.hubLoadingForm.get(controlName)?.value;
+    const selectedValueLabel = this.normalizeToLabelString(selectedValue);
     const options = type === 'source' ? this.locationOptions : this.destinationOptions;
-    const selectedOption = (options || []).find((option: any) => option?.value === selectedValue);
+    const selectedOption = (options || []).find((option: any) => {
+      const optionValue = this.normalizeToLabelString(option?.value);
+      const optionLabel = this.normalizeToLabelString(option?.label);
+      return option?.value === selectedValue ||
+        (selectedValueLabel && (optionValue === selectedValueLabel || optionLabel === selectedValueLabel));
+    });
     const optionData = selectedOption?.data || {};
-    const locationLabel = selectedOption?.label || selectedValue || optionData?.branchName || '';
-    const lat = Number(optionData?.latitude);
-    const lng = Number(optionData?.longitude);
+    const locationLabel = selectedOption?.label || selectedValueLabel || optionData?.branchName || '';
+    const lat = Number(optionData?.latitude ?? selectedOption?.latitude ?? selectedOption?.lat);
+    const lng = Number(optionData?.longitude ?? selectedOption?.longitude ?? selectedOption?.lng);
 
-    if (!locationLabel || !this.isValidCoordinatePair(lat, lng)) {
+    const fallbackBoundary = this.getRoutePathBoundaryPoint(type);
+    const effectiveLocation = locationLabel || fallbackBoundary?.location || '';
+    const effectiveLat = this.isValidCoordinatePair(lat, lng)
+      ? lat
+      : Number(fallbackBoundary?.lat);
+    const effectiveLng = this.isValidCoordinatePair(lat, lng)
+      ? lng
+      : Number(fallbackBoundary?.lng);
+
+    if (!effectiveLocation || !this.isValidCoordinatePair(effectiveLat, effectiveLng)) {
       return null;
     }
 
@@ -1682,13 +1820,38 @@ export class TransportJobPlanningComponent implements OnInit {
       : [];
 
     return {
-      location: locationLabel,
-      lat,
-      lng,
+      location: effectiveLocation,
+      lat: effectiveLat,
+      lng: effectiveLng,
       pickupWeight,
       deliveryWeight,
       loadCns,
       unloadCns
+    };
+  }
+
+  private getRoutePathBoundaryPoint(type: 'source' | 'destination'): RouteLocationPoint | null {
+    const path = this.routePath || [];
+    if (!path.length) {
+      return null;
+    }
+
+    const boundary = type === 'source'
+      ? path[0]
+      : path[path.length - 1];
+
+    if (!boundary || !this.isValidCoordinatePair(boundary?.lat, boundary?.lng)) {
+      return null;
+    }
+
+    return {
+      location: this.normalizeToLabelString(boundary.location),
+      lat: Number(boundary.lat),
+      lng: Number(boundary.lng),
+      pickupWeight: Number(boundary.pickupWeight || 0),
+      deliveryWeight: Number(boundary.deliveryWeight || 0),
+      loadCns: this.normalizeCnList(boundary.loadCns),
+      unloadCns: this.normalizeCnList(boundary.unloadCns)
     };
   }
 
@@ -1782,7 +1945,10 @@ export class TransportJobPlanningComponent implements OnInit {
       }
 
       points.forEach((point) => {
-        const key = this.buildLocationKey(point.location, point.lat, point.lng);
+        const key = this.normalizeToLabelString(point.location).toLowerCase();
+        if (!key) {
+          return;
+        }
         const existing = grouped.get(key);
         if (!existing) {
           grouped.set(key, {
