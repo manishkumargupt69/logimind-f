@@ -1622,7 +1622,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private setRoutePathAndSegments(path: RouteLocationPoint[]): void {
-    const sanitizedPath = (path || []).filter(
+    const mergedPath = this.mergeIntermediateRoutePoints(path || []);
+    const sanitizedPath = mergedPath.filter(
       (point) => !!point?.location && this.isValidCoordinatePair(point?.lat, point?.lng)
     );
     this.routePath = sanitizedPath.map((point) => ({
@@ -1654,17 +1655,80 @@ export class TransportJobPlanningComponent implements OnInit {
 
   }
 
+  private mergeIntermediateRoutePoints(path: RouteLocationPoint[]): RouteLocationPoint[] {
+    const points = (path || []).map((point) => ({
+      ...point,
+      location: this.normalizeToLabelString(point?.location),
+      lat: Number(point?.lat),
+      lng: Number(point?.lng),
+      pickupWeight: Number(point?.pickupWeight || 0),
+      deliveryWeight: Number(point?.deliveryWeight || 0),
+      loadCns: this.normalizeCnList(point?.loadCns),
+      unloadCns: this.normalizeCnList(point?.unloadCns)
+    })).filter((point) => !!point.location && this.isValidCoordinatePair(point.lat, point.lng));
+
+    if (points.length <= 2) {
+      return points;
+    }
+
+    const startPoint = points[0];
+    const endPoint = points[points.length - 1];
+    const middlePoints = points.slice(1, -1);
+    const mergedMiddlePoints: RouteLocationPoint[] = [];
+    const middleIndexByLocation = new Map<string, number>();
+
+    middlePoints.forEach((point) => {
+      const locationKey = this.normalizeToLabelString(point.location).toLowerCase();
+      if (!locationKey) {
+        return;
+      }
+
+      const existingIndex = middleIndexByLocation.get(locationKey);
+      if (existingIndex === undefined) {
+        middleIndexByLocation.set(locationKey, mergedMiddlePoints.length);
+        mergedMiddlePoints.push({ ...point });
+        return;
+      }
+
+      const existing = mergedMiddlePoints[existingIndex];
+      mergedMiddlePoints[existingIndex] = {
+        ...existing,
+        pickupWeight: Number(existing.pickupWeight || 0) + Number(point.pickupWeight || 0),
+        deliveryWeight: Number(existing.deliveryWeight || 0) + Number(point.deliveryWeight || 0),
+        loadCns: this.normalizeCnList([...(existing.loadCns || []), ...(point.loadCns || [])]),
+        unloadCns: this.normalizeCnList([...(existing.unloadCns || []), ...(point.unloadCns || [])])
+      };
+    });
+
+    return [startPoint, ...mergedMiddlePoints, endPoint];
+  }
+
   private getBoundaryPoint(type: 'source' | 'destination'): RouteLocationPoint | null {
     const controlName = type === 'source' ? 'from' : 'destination';
     const selectedValue = this.hubLoadingForm.get(controlName)?.value;
+    const selectedValueLabel = this.normalizeToLabelString(selectedValue);
     const options = type === 'source' ? this.locationOptions : this.destinationOptions;
-    const selectedOption = (options || []).find((option: any) => option?.value === selectedValue);
+    const selectedOption = (options || []).find((option: any) => {
+      const optionValue = this.normalizeToLabelString(option?.value);
+      const optionLabel = this.normalizeToLabelString(option?.label);
+      return option?.value === selectedValue ||
+        (selectedValueLabel && (optionValue === selectedValueLabel || optionLabel === selectedValueLabel));
+    });
     const optionData = selectedOption?.data || {};
-    const locationLabel = selectedOption?.label || selectedValue || optionData?.branchName || '';
-    const lat = Number(optionData?.latitude);
-    const lng = Number(optionData?.longitude);
+    const locationLabel = selectedOption?.label || selectedValueLabel || optionData?.branchName || '';
+    const lat = Number(optionData?.latitude ?? selectedOption?.latitude ?? selectedOption?.lat);
+    const lng = Number(optionData?.longitude ?? selectedOption?.longitude ?? selectedOption?.lng);
 
-    if (!locationLabel || !this.isValidCoordinatePair(lat, lng)) {
+    const fallbackBoundary = this.getRoutePathBoundaryPoint(type);
+    const effectiveLocation = locationLabel || fallbackBoundary?.location || '';
+    const effectiveLat = this.isValidCoordinatePair(lat, lng)
+      ? lat
+      : Number(fallbackBoundary?.lat);
+    const effectiveLng = this.isValidCoordinatePair(lat, lng)
+      ? lng
+      : Number(fallbackBoundary?.lng);
+
+    if (!effectiveLocation || !this.isValidCoordinatePair(effectiveLat, effectiveLng)) {
       return null;
     }
 
@@ -1682,13 +1746,38 @@ export class TransportJobPlanningComponent implements OnInit {
       : [];
 
     return {
-      location: locationLabel,
-      lat,
-      lng,
+      location: effectiveLocation,
+      lat: effectiveLat,
+      lng: effectiveLng,
       pickupWeight,
       deliveryWeight,
       loadCns,
       unloadCns
+    };
+  }
+
+  private getRoutePathBoundaryPoint(type: 'source' | 'destination'): RouteLocationPoint | null {
+    const path = this.routePath || [];
+    if (!path.length) {
+      return null;
+    }
+
+    const boundary = type === 'source'
+      ? path[0]
+      : path[path.length - 1];
+
+    if (!boundary || !this.isValidCoordinatePair(boundary?.lat, boundary?.lng)) {
+      return null;
+    }
+
+    return {
+      location: this.normalizeToLabelString(boundary.location),
+      lat: Number(boundary.lat),
+      lng: Number(boundary.lng),
+      pickupWeight: Number(boundary.pickupWeight || 0),
+      deliveryWeight: Number(boundary.deliveryWeight || 0),
+      loadCns: this.normalizeCnList(boundary.loadCns),
+      unloadCns: this.normalizeCnList(boundary.unloadCns)
     };
   }
 
@@ -1782,7 +1871,10 @@ export class TransportJobPlanningComponent implements OnInit {
       }
 
       points.forEach((point) => {
-        const key = this.buildLocationKey(point.location, point.lat, point.lng);
+        const key = this.normalizeToLabelString(point.location).toLowerCase();
+        if (!key) {
+          return;
+        }
         const existing = grouped.get(key);
         if (!existing) {
           grouped.set(key, {
