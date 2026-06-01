@@ -114,10 +114,10 @@
       <div class="route-trip-card" *ngFor="let trip of routeTrips">
         <div class="route-trip-top">
           <span class="trip-no">{{ trip.tripNumber }}</span>
-          <span class="trip-time"><i class="pi pi-truck"></i>{{ trip.vehicleNumber }}</span>
         </div>
         <div class="route-trip-meta">
           <span><i class="pi pi-user"></i>{{ trip.driverName }}</span>
+          <span><i class="pi pi-truck"></i>{{ trip.vehicleNumber }}</span>
         </div>
         <div class="route-trip-dates">
           <span><i class="pi pi-calendar-plus"></i>{{ trip.startTime ? (trip.startTime | date:'dd MMM yyyy, HH:mm') : '-' }}</span>
