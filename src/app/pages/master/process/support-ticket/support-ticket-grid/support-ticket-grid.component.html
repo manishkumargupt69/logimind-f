@@ -167,7 +167,7 @@
         <!-- COLUMN 2 (Left 5 cols): Detailed Diagnostic Workspace -->
         <app-ticket-details [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()" class="lg:col-span-6 flex flex-col min-h-0" />
         <!-- COLUMN 3 (Left 4 cols): Persistent Support Chats & Thread Feed Column -->
-        <app-ticket-chat [ticketManager]="ticketManager" class="lg:col-span-3 flex flex-col min-h-0" />
+        <app-ticket-chat [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()" class="lg:col-span-3 flex flex-col min-h-0" />
 
     </main>
 
