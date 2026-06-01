@@ -1,94 +1,109 @@
 <div class="cn-tracking-container">
-  <div class="cn-tracking-header">
-    <i class="pi pi-box"></i>
-    <span>{{ 'group.cnTracking' | uiLabel: 'CN Tracking' }}</span>
-  </div>
-
-  <div class="search-bar-row">
-    <p-dropdown
-      [options]="customerOptions"
-      [(ngModel)]="selectedCustomerId"
-      [ngModelOptions]="{ standalone: true }"
-      [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select Customer'"
-      [filter]="true"
-      [showClear]="true"
-      (onChange)="onCustomerSelect($event.value)"
-      class="filter-dropdown"
-      (onFilter)="onCustomerDropdownTypeahead($event)">
-    </p-dropdown>
-
-    <p-dropdown
-      *ngIf="selectedCustomerId"
-      [options]="bookingOptions"
-      [(ngModel)]="selectedBookingId"
-      [ngModelOptions]="{ standalone: true }"
-      [placeholder]="bookingLoading ? 'Loading...' : ('placeholder.selectBooking' | uiLabel: 'Select Booking')"
-      [filter]="true"
-      [showClear]="true"
-      [disabled]="bookingLoading"
-      (onFilter)="onCNDropdownTypeahead($event)"
-      (onChange)="onBookingSelect($event.value)"
-      class="filter-dropdown">
-    </p-dropdown>
-
-    <div class="or-divider">
-      <span>{{ 'label.or' | uiLabel: 'OR' }}</span>
+  <div class="cn-hero-panel">
+    <div class="cn-tracking-header">
+      <div class="cn-tracking-header-icon">
+        <i class="pi pi-box"></i>
+      </div>
+      <div class="cn-tracking-header-content">
+        <div class="cn-tracking-title">{{ 'group.cnTracking' | uiLabel: 'CN Tracking' }}</div>
+        <div class="cn-tracking-subtitle">{{ 'label.liveTrackingInsights' | uiLabel: 'Live shipment status, milestones, and route visibility' }}</div>
+      </div>
     </div>
 
-    <div class="search-group">
-      <i class="pi pi-search"></i>
-      <input
-        pInputText
-        [(ngModel)]="gcNumber"
-        (input)="onGcInput()"
-        (keyup.enter)="onGcSearch()"
-        [ngModelOptions]="{ standalone: true }"
-        [placeholder]="'placeholder.enterGcNumber' | uiLabel: 'Enter GC Number'"
-        class="search-input" />
-    </div>
+    <div class="search-panel">
+      <div class="search-bar-row">
+        <p-dropdown
+          [options]="customerOptions"
+          [(ngModel)]="selectedCustomerId"
+          [ngModelOptions]="{ standalone: true }"
+          [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select Customer'"
+          [filter]="true"
+          [showClear]="true"
+          (onChange)="onCustomerSelect($event.value)"
+          class="filter-dropdown"
+          (onFilter)="onCustomerDropdownTypeahead($event)">
+        </p-dropdown>
 
-    <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading">
-      <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
-      <span *ngIf="loading" class="spinner"></span>
-    </button>
+        <p-dropdown
+          *ngIf="selectedCustomerId"
+          [options]="bookingOptions"
+          [(ngModel)]="selectedBookingId"
+          [ngModelOptions]="{ standalone: true }"
+          [placeholder]="bookingLoading ? 'Loading...' : ('placeholder.selectBooking' | uiLabel: 'Select Booking')"
+          [filter]="true"
+          [showClear]="true"
+          [disabled]="bookingLoading"
+          (onFilter)="onCNDropdownTypeahead($event)"
+          (onChange)="onBookingSelect($event.value)"
+          class="filter-dropdown">
+        </p-dropdown>
+
+        <div class="or-divider">
+          <span>{{ 'label.or' | uiLabel: 'OR' }}</span>
+        </div>
+
+        <div class="search-group">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            [(ngModel)]="gcNumber"
+            (input)="onGcInput()"
+            (keyup.enter)="onGcSearch()"
+            [ngModelOptions]="{ standalone: true }"
+            [placeholder]="'placeholder.enterGcNumber' | uiLabel: 'Enter GC Number'"
+            class="search-input" />
+        </div>
+
+        <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading">
+          <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <div class="basic-info-card section-card" *ngIf="showInfo">
-    <div class="section-title section-title-outer">{{ 'label.basicInfo' | uiLabel: 'Basic Info' }}</div>
+    <div class="section-title section-title-outer">
+      <i class="pi pi-id-card section-title-icon"></i>
+      <span>{{ 'label.basicInfo' | uiLabel: 'Basic Info' }}</span>
+    </div>
     <div class="info-row">
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.customer' | uiLabel: 'Customer' }}</span>
+        <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ 'label.customer' | uiLabel: 'Customer' }}</span>
         <span class="chip-value">{{ basicInfo.customerName }} <small>({{ basicInfo.customerCode }})</small></span>
       </div>
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
+        <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
         <span class="chip-value">{{ basicInfo.consignorName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
+        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
         <span class="chip-value">{{ basicInfo.consigneeName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.gcNumber' | uiLabel: 'GC No' }}</span>
+        <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ 'label.gcNumber' | uiLabel: 'GC No' }}</span>
         <span class="chip-value">{{ basicInfo.cnNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.bookingNo' | uiLabel: 'Booking No' }}</span>
+        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ 'label.bookingNo' | uiLabel: 'Booking No' }}</span>
         <span class="chip-value">{{ basicInfo.bookingNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.noOfPackages' | uiLabel: 'No. of Packages' }}</span>
+        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ 'label.noOfPackages' | uiLabel: 'No. of Packages' }}</span>
         <span class="chip-value">{{ basicInfo.packageCount }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label">{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</span>
+        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</span>
         <span class="chip-value">{{ basicInfo.totalWeight }}</span>
       </div>
     </div>
   </div>
 
   <div class="milestone-section section-card" *ngIf="showInfo">
-    <div class="section-title section-title-outer">{{ 'label.milestones' | uiLabel: 'Milestones' }}</div>
+    <div class="section-title section-title-outer">
+      <i class="pi pi-flag section-title-icon"></i>
+      <span>{{ 'label.milestones' | uiLabel: 'Milestones' }}</span>
+    </div>
     <div class="milestone-strip no-scrollbar">
       <ng-container *ngFor="let milestone of milestoneTimeline; let i = index">
         <button
@@ -108,7 +123,10 @@
   </div>
 
   <div class="route-section section-card" *ngIf="showInfo">
-    <div class="section-title section-title-outer">{{ 'label.routeHistory' | uiLabel: 'Route History' }}</div>
+    <div class="section-title section-title-outer">
+      <i class="pi pi-map section-title-icon"></i>
+      <span>{{ 'label.routeHistory' | uiLabel: 'Route History' }}</span>
+    </div>
 
     <div class="route-trip-list no-scrollbar">
       <div class="route-trip-card" *ngFor="let trip of routeTrips">
