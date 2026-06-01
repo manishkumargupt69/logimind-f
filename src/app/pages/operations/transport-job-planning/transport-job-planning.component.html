@@ -116,9 +116,9 @@
               <tr>
                 <th class="route-col-reorder text-center">#</th>
                 <th class="route-col-location">Location</th>
-                <th class="text-right route-col-weight">Load Weight</th>
+                <th class="text-right route-col-weight">Load Weight ({{ weightUomLabel }})</th>
                 <th class="route-col-cns">Load CNs</th>
-                <th class="text-right route-col-weight">Unload Weight</th>
+                <th class="text-right route-col-weight">Unload Weight ({{ weightUomLabel }})</th>
                 <th class="route-col-cns">Unload CNs</th>
                 <th class="text-right route-col-balance">Balance Weight ({{ maxWeight || 0 }} {{ weightUomLabel }} Max)</th>
               </tr>
@@ -169,7 +169,7 @@
       </div>
 
       <div class="planning-inline-stats">
-          <span>Vehicle Capacity: <strong>{{ selectedVehicleType?.data?.capacity || 0 }} {{selectedVehicleType?.data?.uom}}</strong></span>
+          <span>Vehicle Capacity: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
           <span>Route Km: <strong>{{ routeKmLabel }} Km</strong></span>
       </div>
 
@@ -221,7 +221,7 @@
                 <th class="min-w-[100px]">CN #</th>
                 <th class="min-w-[90px]">CN Type</th>
                 <th class="min-w-[80px]">UOM</th>
-                <th class="min-w-[80px]">Weight</th>
+                <th class="min-w-[80px]">Weight ({{ weightUomLabel }})</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
                 <th class="min-w-[120px]">Source</th>
@@ -289,7 +289,7 @@
                 <th class="min-w-[100px]">CN #</th>
                 <th class="min-w-[90px]">CN Type</th>
                 <th class="min-w-[80px]">UOM</th>
-                <th class="min-w-[80px]">Weight</th>
+                <th class="min-w-[80px]">Weight ({{ weightUomLabel }})</th>
                 <th class="min-w-[80px]">Volume</th>
                 <th class="min-w-[100px]">Mode</th>
                 <th class="min-w-[120px]">Source</th>

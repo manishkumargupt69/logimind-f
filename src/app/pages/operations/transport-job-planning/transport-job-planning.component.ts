@@ -63,6 +63,7 @@ interface bookingJob {
   maxWeight: number;
   cnType?: string;
   loadWeightUom?: string;
+  sourceWeightUom?: string;
   sourceLatitude?: number;
   sourceLongitude?: number;
   destinationLatitude?: number;
@@ -280,13 +281,13 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   get totalWeight(): number {
-    return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalWeight || 0), 0);
+    return this.sumWeightInKg(this.plannedJobs || []);
   }
   get totalVolume(): number {
     return (this.plannedJobs || [])?.reduce((sum: number, c: bookingJob) => sum + (c.totalVolume || 0), 0);
   }
   get eligibleTotalWeight(): number {
-    return this.sumJobs(this.filteredEligibleJobs, 'totalWeight');
+    return this.sumWeightInKg(this.filteredEligibleJobs || []);
   }
   get eligibleTotalVolume(): number {
     return this.sumJobs(this.filteredEligibleJobs, 'totalVolume');
@@ -314,19 +315,14 @@ export class TransportJobPlanningComponent implements OnInit {
     return this.routeSummaryText;
   }
 
+  get vehicleCapacityKg(): number {
+    const capacity = this.selectedVehicleType?.data?.capacity ?? this.selectedVehicleType?.capacity;
+    const capacityUom = this.selectedVehicleType?.data?.uom ?? this.selectedVehicleType?.uom;
+    return this.convertWeightToKg(capacity, capacityUom);
+  }
+
   get weightUomLabel(): string {
-    const plannedUom = this.resolveWeightUomFromRows(this.plannedJobs || []);
-    if (plannedUom) {
-      return plannedUom;
-    }
-
-    const eligibleUom = this.resolveWeightUomFromRows(this.filteredEligibleJobs || []);
-    if (eligibleUom) {
-      return eligibleUom;
-    }
-
-    const selectedVehicleUom = this.normalizeToLabelString(this.selectedVehicleType?.data?.uom || this.selectedVehicleType?.uom);
-    return selectedVehicleUom || 'Ton';
+    return 'KG';
   }
   get plannedMaxLoad(): number {
     return (this.routeSegments || []).reduce(
@@ -345,6 +341,10 @@ export class TransportJobPlanningComponent implements OnInit {
     return (rows || []).reduce((sum: number, row: bookingJob) => sum + Number(row?.[field] || 0), 0);
   }
 
+  private sumWeightInKg(rows: bookingJob[]): number {
+    return (rows || []).reduce((sum: number, row: bookingJob) => sum + this.getJobWeightKg(row), 0);
+  }
+
   resolveJobCnType(job: bookingJob): string {
     return this.normalizeToLabelString(
       job?.cnType
@@ -355,17 +355,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   resolveJobWeightUom(job: bookingJob): string {
-    return this.extractJobWeightUom(job) || this.weightUomLabel;
-  }
-
-  private resolveWeightUomFromRows(rows: bookingJob[]): string {
-    for (const row of rows || []) {
-      const uom = this.extractJobWeightUom(row);
-      if (uom) {
-        return uom;
-      }
-    }
-    return '';
+    return this.weightUomLabel;
   }
 
   private extractJobWeightUom(job: bookingJob): string {
@@ -375,6 +365,69 @@ export class TransportJobPlanningComponent implements OnInit {
       || job?.bookingRequest?.loadWeightUom
       || job?.bookingRequest?.gc?.loadWeightUom
     );
+  }
+
+  private normalizeWeightUom(uom: string | undefined): string {
+    const normalized = this.normalizeToLabelString(uom).toUpperCase();
+    if (!normalized) {
+      return 'KG';
+    }
+
+    if (normalized === 'MG') {
+      return 'MG';
+    }
+    if (normalized === 'GM' || normalized === 'G' || normalized === 'GRAM' || normalized === 'GRAMS') {
+      return 'GM';
+    }
+    if (normalized === 'KG' || normalized === 'KGS' || normalized === 'KILOGRAM' || normalized === 'KILOGRAMS') {
+      return 'KG';
+    }
+    if (normalized === 'QTL' || normalized === 'QUINTAL' || normalized === 'QUINTALS') {
+      return 'QTL';
+    }
+    if (normalized === 'TONN' || normalized === 'TON' || normalized === 'TONNE' || normalized === 'TONNES') {
+      return 'TONN';
+    }
+    return 'KG';
+  }
+
+  private convertWeightToKg(value: number | string | undefined, uom: string | undefined): number {
+    const numericValue = Number(value || 0);
+    if (!Number.isFinite(numericValue)) {
+      return 0;
+    }
+
+    const normalizedUom = this.normalizeWeightUom(uom);
+    switch (normalizedUom) {
+      case 'MG':
+        return numericValue / 1_000_000;
+      case 'GM':
+        return numericValue / 1_000;
+      case 'QTL':
+        return numericValue * 100;
+      case 'TONN':
+        return numericValue * 1000;
+      case 'KG':
+      default:
+        return numericValue;
+    }
+  }
+
+  private getJobWeightKg(job: bookingJob): number {
+    const sourceUom = this.extractJobWeightUom(job) || job?.sourceWeightUom || job?.loadWeightUom;
+    return this.convertWeightToKg(job?.totalWeight || 0, sourceUom);
+  }
+
+  private normalizeJobToKg(job: bookingJob): bookingJob {
+    const sourceUom = this.extractJobWeightUom(job) || job?.loadWeightUom || 'KG';
+    const totalWeightInKg = this.convertWeightToKg(job?.totalWeight || 0, sourceUom);
+
+    return {
+      ...job,
+      sourceWeightUom: this.normalizeWeightUom(sourceUom),
+      loadWeightUom: 'KG',
+      totalWeight: totalWeightInKg
+    };
   }
 
   onVehicleTypeChange(event: any) {
@@ -741,7 +794,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
     const existingJobs = tripData?.bookingJobs || tripData?.jobs || tripData?.tripJobs || [];
     if (Array.isArray(existingJobs) && existingJobs.length > 0) {
-      this.plannedJobs = existingJobs.map((job: any) => ({
+      this.plannedJobs = existingJobs.map((job: any) => this.normalizeJobToKg({
         ...job,
         id: job?.id || job?.bookingJobId || job?.jobId,
         selected: false,
@@ -1969,7 +2022,7 @@ export class TransportJobPlanningComponent implements OnInit {
       if (!behaviorSet.has(behavior)) {
         return total;
       }
-      return total + Number(job?.totalWeight || 0);
+      return total + this.getJobWeightKg(job);
     }, 0);
   }
 
@@ -1993,7 +2046,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const grouped = new Map<string, RouteLocationPoint>();
 
     (jobs || []).forEach((job) => {
-      const weight = Number(job?.totalWeight || 0);
+      const weight = this.getJobWeightKg(job);
       if (!weight) {
         return;
       }
@@ -2381,7 +2434,7 @@ export class TransportJobPlanningComponent implements OnInit {
       }
       this.commonFunctionService.searchDropdown(endpoint, payload)
         .subscribe((response: any) => {
-          this.eligibleJobs = this.filteredEligibleJobs = (response?.data || []).map((item: any) => ({
+          this.eligibleJobs = this.filteredEligibleJobs = (response?.data || []).map((item: any) => this.normalizeJobToKg({
             ...item
           }));
           this.tableViewMode = 'focus';
