@@ -36,7 +36,7 @@
   [button4Tooltip]="'View Ticket Chat'" (button4Function)="openChatDialog($event)">
 </app-master-list>
 } @else {
-<app-support-ticket-grid />
+<app-support-ticket-grid [tickets]="rowData" />
 }
 <p-confirmDialog></p-confirmDialog>
 

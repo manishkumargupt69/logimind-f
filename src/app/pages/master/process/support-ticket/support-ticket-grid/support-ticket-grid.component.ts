@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, signal, computed, WritableSignal, Signal } from '@angular/core';
+import { Component, Input, signal, computed, WritableSignal, Signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TicketCardComponent } from './ticket-card/ticket-card.component';
 import { TicketDetailsComponent } from './ticket-details/ticket-details.component';
@@ -48,83 +48,9 @@ export interface ChatMessage {
 }
 
 export class TicketManagerService {
-  tickets: WritableSignal<Ticket[]> = signal<Ticket[]>([
-    {
-      id: 'tkt-1',
-      ticketNumber: 'TKT-1042',
-      typeSummary: 'Critical Latency Anomaly in Payment Gateway Pipeline',
-      type: 'BUG',
-      status: { codeValue: 'InProgress' },
-      priority: { codeValue: 'High' },
-      severity: { codeValue: 'Critical' },
-      application: { applicationName: 'Payment Gateway Pro' },
-      typeDetails: `<p>During the transaction flow, API calls targeting the card verification endpoint exhibit intermittent timeouts exceeding 12,000ms. This occurs predominantly under a high concurrency load of ~500 transactions/sec.</p>
-                    <p><strong>Impacted Service:</strong> <code>/api/v2/charge</code></p>`,
-      RCA: 'TCP Connection Pool exhaustion due to unreleased client handles in the middleware dispatcher service.',
-      solutionProvide: 'Scale up connection pool parameters and implement a robust keep-alive socket reuse policy.',
-      appEnvironment: { codeValue: 'Production-US' },
-      appUrl: 'https://payment-prod.inolab.com/diagnostics',
-      createdBy: 'SecOps Team Lead',
-      assignedTo: { nameCode: 'Ashish Aggarwal' },
-      department: { nameCode: 'Finance Operations' },
-      process: { nameCode: 'Payment Integration' },
-      subProcess: { nameCode: 'Direct Charge Workflow' },
-      attachments: [
-        { id: 'att-1', attachmentUrl: 'latency_diagnostics_report.csv', createdByRole: 'SecOps Inspector' }
-      ],
-      history: [
-        { id: 'h-1', changedByName: 'System Monitor', changedAt: '2026-05-30 08:30:00', changes: '{"statusId":{"from":"Assigned","to":"InProgress"}}' }
-      ]
-    },
-    {
-      id: 'tkt-2',
-      ticketNumber: 'TKT-1043',
-      typeSummary: 'Add Interactive Audit Trail Carousel to Master Relocation Portal',
-      type: 'ENHANCEMENT',
-      status: { codeValue: 'Assigned' },
-      priority: { codeValue: 'Medium' },
-      severity: { codeValue: 'Medium' },
-      application: { applicationName: 'Relocation Hub' },
-      typeDetails: `<p>Improve transparency by offering clients an interactive, highly aesthetic graphical carousel depicting audit trail changes. This should integrate seamlessly with PrimeNG theme metrics.</p>`,
-      RCA: 'Not applicable (Feature Request)',
-      solutionProvide: 'Implement UI carousel using custom Vanilla CSS / PrimeNG carousel layout options.',
-      appEnvironment: { codeValue: 'Staging' },
-      appUrl: 'https://relo-stage.inolab.com/portal',
-      createdBy: 'Product Owner',
-      assignedTo: null,
-      department: { nameCode: 'Logistics Division' },
-      process: { nameCode: 'Customer Portal Admin' },
-      subProcess: { nameCode: 'Audit Logging Visuals' },
-      attachments: [],
-      history: []
-    },
-    {
-      id: 'tkt-3',
-      ticketNumber: 'TKT-1044',
-      typeSummary: 'Extract Q4 Fleet Manifest Database Statistics for Auditor Compliance',
-      type: 'DATA_REQUEST',
-      status: { codeValue: 'Draft' },
-      priority: { codeValue: 'Low' },
-      severity: { codeValue: 'Low' },
-      application: { applicationName: 'Fleet Logix' },
-      typeDetails: `<p>Extract raw CSV dataset containing all active freight routes, vehicle load parameters, and operator credentials. The auditors require compliance records by end of next quarter.</p>`,
-      RCA: 'Routine database query generation for reporting compliance audit.',
-      solutionProvide: 'Execute read-only replica warehouse script and verify export size is under 20MB.',
-      appEnvironment: { codeValue: 'Sandbox' },
-      appUrl: '',
-      createdBy: 'Compliance Director',
-      assignedTo: { nameCode: 'John Doe' },
-      department: { nameCode: 'Internal Auditing' },
-      process: { nameCode: 'Route Audits' },
-      subProcess: { nameCode: 'CSV manifest generation' },
-      attachments: [
-        { id: 'att-2', attachmentUrl: 'freight_compliance_v1.xlsx', createdByRole: 'Auditor Assistant' }
-      ],
-      history: []
-    }
-  ]);
+  tickets: WritableSignal<Ticket[]> = signal<Ticket[]>([]);
 
-  selectedTicketId: WritableSignal<string | null> = signal<string | null>('tkt-1');
+  selectedTicketId: WritableSignal<string | null> = signal<string | null>(null);
 
   selectedTicket: Signal<Ticket | null> = computed<Ticket | null>(() => {
     const list = this.tickets();
@@ -132,16 +58,7 @@ export class TicketManagerService {
     return list.find((t: Ticket) => t.id === selectedId) || null;
   });
 
-  chatMessagesMap: WritableSignal<Record<string, ChatMessage[]>> = signal<Record<string, ChatMessage[]>>({
-    'tkt-1': [
-      { sender: 'Ashish Aggarwal', changedAt: '2026-05-30 11:45 AM', message: 'I have checked the socket handles, and it is definitely the pool limits. Preparing a hotpatch.' },
-      { sender: 'SecOps Team Lead', changedAt: '2026-05-30 11:48 AM', message: 'Perfect. Let us deploy this to Staging-US first, verify under traffic load, and then roll to Production.' }
-    ],
-    'tkt-2': [],
-    'tkt-3': [
-      { sender: 'John Doe', changedAt: '2026-05-30 10:15 AM', message: 'Query optimization complete. I am extracting the spreadsheet now.' }
-    ]
-  });
+  chatMessagesMap: WritableSignal<Record<string, ChatMessage[]>> = signal<Record<string, ChatMessage[]>>({});
 
   getAssignedCode(ticket: Ticket): string {
     return ticket?.assignedTo?.nameCode || 'Unassigned';
@@ -223,6 +140,19 @@ export class TicketManagerService {
   styleUrl: './support-ticket-grid.component.scss'
 })
 export class SupportTicketGridComponent {
+  // Ticket Manager Service instance (state holder)
+  ticketManager = new TicketManagerService();
+
+  /** Receives real ticket data from the parent SupportTicketComponent */
+  @Input() set tickets(data: Ticket[]) {
+    this.ticketManager.tickets.set(data ?? []);
+    // Auto-select the first ticket whenever data changes
+    const first = data?.[0];
+    if (first) {
+      this.ticketManager.selectedTicketId.set(first.id);
+    }
+  }
+
   // Filters State
   isFilterDropdownOpen = signal<boolean>(false);
   filterType = signal<string>('all');
@@ -238,9 +168,6 @@ export class SupportTicketGridComponent {
     searchPlaceholder: 'Search Support Tickets...',
     chatInputPlaceholder: 'Type a message...'
   };
-
-  // Ticket Manager Service instance
-  ticketManager = new TicketManagerService();
 
   // Computed signal for filtered tickets to support full local search and filtering!
   filteredTickets = computed<Ticket[]>(() => {
