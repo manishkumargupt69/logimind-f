@@ -160,7 +160,6 @@ export class SupportTicketGridComponent {
   filterPriority = signal<string>('all');
   searchQuery = signal<string>('');
 
-  // Localization / Aria text labels
   aria = {
     appTitle: 'Support Ticket',
     createTicketBtn: 'New Ticket',
@@ -168,8 +167,8 @@ export class SupportTicketGridComponent {
     searchPlaceholder: 'Search Support Tickets...',
     chatInputPlaceholder: 'Type a message...'
   };
-
   // Computed signal for filtered tickets to support full local search and filtering!
+
   filteredTickets = computed<Ticket[]>(() => {
     const list = this.ticketManager.tickets();
     const type = this.filterType().toLowerCase();
