@@ -53,45 +53,43 @@
     </button>
   </div>
 
-  <div class="basic-info-card" *ngIf="showInfo">
-    <div class="section-title">{{ 'label.basicInfo' | uiLabel: 'Basic Info' }}</div>
-    <div class="scroll-hint-wrap">
-      <div class="info-row single-row no-scrollbar">
-        <div class="info-chip wide-chip">
-          <span class="chip-label">{{ 'label.customer' | uiLabel: 'Customer' }}</span>
-          <span class="chip-value scroll-value no-scrollbar">{{ basicInfo.customerName }} <small>({{ basicInfo.customerCode }})</small></span>
-        </div>
-        <div class="info-chip">
-          <span class="chip-label">{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
-          <span class="chip-value">{{ basicInfo.consignorName }}</span>
-        </div>
-        <div class="info-chip">
-          <span class="chip-label">{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
-          <span class="chip-value">{{ basicInfo.consigneeName }}</span>
-        </div>
-        <div class="info-chip">
-          <span class="chip-label">{{ 'label.gcNumber' | uiLabel: 'GC No' }}</span>
-          <span class="chip-value">{{ basicInfo.cnNumber }}</span>
-        </div>
-        <div class="info-chip">
-          <span class="chip-label">{{ 'label.bookingNo' | uiLabel: 'Booking No' }}</span>
-          <span class="chip-value">{{ basicInfo.bookingNumber }}</span>
-        </div>
-        <div class="info-chip">
-          <span class="chip-label">{{ 'label.noOfPackages' | uiLabel: 'No. of Packages' }}</span>
-          <span class="chip-value">{{ basicInfo.packageCount }}</span>
-        </div>
-        <div class="info-chip">
-          <span class="chip-label">{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</span>
-          <span class="chip-value">{{ basicInfo.totalWeight }}</span>
-        </div>
+  <div class="basic-info-card section-card" *ngIf="showInfo">
+    <div class="section-title section-title-outer">{{ 'label.basicInfo' | uiLabel: 'Basic Info' }}</div>
+    <div class="info-row">
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.customer' | uiLabel: 'Customer' }}</span>
+        <span class="chip-value">{{ basicInfo.customerName }} <small>({{ basicInfo.customerCode }})</small></span>
+      </div>
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
+        <span class="chip-value">{{ basicInfo.consignorName }}</span>
+      </div>
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
+        <span class="chip-value">{{ basicInfo.consigneeName }}</span>
+      </div>
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.gcNumber' | uiLabel: 'GC No' }}</span>
+        <span class="chip-value">{{ basicInfo.cnNumber }}</span>
+      </div>
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.bookingNo' | uiLabel: 'Booking No' }}</span>
+        <span class="chip-value">{{ basicInfo.bookingNumber }}</span>
+      </div>
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.noOfPackages' | uiLabel: 'No. of Packages' }}</span>
+        <span class="chip-value">{{ basicInfo.packageCount }}</span>
+      </div>
+      <div class="info-chip">
+        <span class="chip-label">{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</span>
+        <span class="chip-value">{{ basicInfo.totalWeight }}</span>
       </div>
     </div>
   </div>
 
-  <div class="milestone-section" *ngIf="showInfo">
-    <div class="section-title">{{ 'label.milestones' | uiLabel: 'Milestones' }}</div>
-    <div class="milestone-strip">
+  <div class="milestone-section section-card" *ngIf="showInfo">
+    <div class="section-title section-title-outer">{{ 'label.milestones' | uiLabel: 'Milestones' }}</div>
+    <div class="milestone-strip no-scrollbar">
       <ng-container *ngFor="let milestone of milestoneTimeline; let i = index">
         <button
           type="button"
@@ -109,16 +107,23 @@
     </div>
   </div>
 
-  <div class="route-section" *ngIf="showInfo">
-    <div class="section-title">{{ 'label.routeHistory' | uiLabel: 'Route History' }}</div>
+  <div class="route-section section-card" *ngIf="showInfo">
+    <div class="section-title section-title-outer">{{ 'label.routeHistory' | uiLabel: 'Route History' }}</div>
 
     <div class="route-trip-list no-scrollbar">
       <div class="route-trip-card" *ngFor="let trip of routeTrips">
         <div class="route-trip-top">
           <span class="trip-no">{{ trip.tripNumber }}</span>
-          <span class="trip-time">{{ trip.startTime ? (trip.startTime | date:'dd MMM, HH:mm') : '-' }} - {{ trip.endTime ? (trip.endTime | date:'dd MMM, HH:mm') : '-' }}</span>
+          <span class="trip-time"><i class="pi pi-truck"></i>{{ trip.vehicleNumber }}</span>
         </div>
-        <div class="route-trip-path">{{ trip.startHub }} → {{ trip.endHub }}</div>
+        <div class="route-trip-meta">
+          <span><i class="pi pi-user"></i>{{ trip.driverName }}</span>
+        </div>
+        <div class="route-trip-dates">
+          <span><i class="pi pi-calendar-plus"></i>{{ trip.startTime ? (trip.startTime | date:'dd MMM yyyy, HH:mm') : '-' }}</span>
+          <span><i class="pi pi-calendar-minus"></i>{{ trip.endTime ? (trip.endTime | date:'dd MMM yyyy, HH:mm') : '-' }}</span>
+        </div>
+        <div class="route-trip-path"><i class="pi pi-map-marker"></i>{{ trip.startHub }} → {{ trip.endHub }}</div>
       </div>
     </div>
   </div>

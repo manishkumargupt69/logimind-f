@@ -343,16 +343,19 @@ export class CnTrackingComponent implements OnInit {
     ];
 
     return definitions.map((definition) => {
-      const match = (events || []).find((item: any) => {
+      const matchingEvents = (events || []).filter((item: any) => {
         const status = String(item?.status || '').toLowerCase();
         return definition.aliases.some((alias) => status.includes(alias));
       });
+      const match = definition.key === 'orderReceived'
+        ? matchingEvents.find((item: any) => String(item?.status || '').toLowerCase().includes('order received')) || matchingEvents[0]
+        : matchingEvents[0];
 
       return {
         key: definition.key,
         label: definition.label,
         completed: !!match,
-        status: this.getDisplayValue(match?.status, 'Pending'),
+        status: definition.key === 'orderReceived' && match ? definition.label : this.getDisplayValue(match?.status, 'Pending'),
         timeStamp: match?.timeStamp || match?.createdAt || null
       };
     });
@@ -468,6 +471,7 @@ export class CnTrackingComponent implements OnInit {
       },
       milestoneEvents: [
         { status: 'Draft', timeStamp: '2025-01-15T08:20:00.000Z' },
+        { status: 'Order Received', timeStamp: '2025-01-15T08:35:00.000Z' },
         { status: 'Order Confirmed', timeStamp: '2025-01-15T09:10:00.000Z' },
         { status: 'Packing and Loading', timeStamp: '2025-01-15T11:25:00.000Z' },
         { status: 'Trip Started', timeStamp: '2025-01-15T12:40:00.000Z' },
