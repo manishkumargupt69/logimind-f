@@ -117,7 +117,6 @@
         <div class="flex items-center gap-1.5 min-w-0"
             [pTooltip]="('supportTicket.reportedBy' | uiLabel: 'Reported By') + ': ' + ticket().reportedBy?.nameCode"
             tooltipPosition="top">
-            <i class="pi pi-flag text-slate-400 text-[10px] shrink-0"></i>
             <span
                 class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 text-[8px] font-bold flex items-center justify-center shrink-0 uppercase">
                 {{ getInitials(ticket().reportedBy?.nameCode) }}

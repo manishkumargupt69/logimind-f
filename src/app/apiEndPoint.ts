@@ -541,6 +541,20 @@ export const INSTRUCTION_ENDPOINTS = {
     DELETE: `instruction/delete-instruction`,
     GET_DETAIL: `instruction/details-instruction`
 };
+export const TRIP_ADVANCE_MASTER_ENDPOINTS = {
+    ADD: `advanceType/add-advanceType`,
+    GET_ALL: `advanceType/search-advanceType`,
+    UPDATE: `advanceType/update-advanceType`,
+    DELETE: `advanceType/delete-advanceType`,
+    GET_DETAIL: `advanceType/details-advanceType`
+};
+export const SUB_ADVANCE_TYPE_ENDPOINTS = {
+    ADD: `subAdvanceType/add-subAdvanceType`,
+    GET_ALL: `subAdvanceType/search-subAdvanceType`,
+    UPDATE: `subAdvanceType/update-subAdvanceType`,
+    DELETE: `subAdvanceType/delete-subAdvanceType`,
+    GET_DETAIL: `subAdvanceType/details-subAdvanceType`
+};
 export const ITEM_GROUP_ENDPOINTS = {
     ADD: 'itemGroup/add-itemGroup',
     GET_ALL: 'itemGroup/search-itemGroup',

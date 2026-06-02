@@ -150,6 +150,7 @@ export class UserComponent implements OnDestroy {
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
+        vendorTeam: {select : { id: true, nameCode: true } },
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },

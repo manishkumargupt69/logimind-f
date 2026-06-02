@@ -8392,6 +8392,22 @@ export class MasterFieldConfigService {
                   optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
+              },
+              {
+                name: 'teamPassword',
+                label: 'label.teamPassword',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'password',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Team password is required'
+                  }
+                },
+                placeholder: 'Enter team password'
               }
             ]
           },
@@ -11809,9 +11825,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
-                  validations: { pattern: '^[A-Za-z0-9\\s]+$' },
-                  errorMessages: { pattern: 'Ledger account must be alphanumeric' }
+                  editable: true
                 },
                 specialCase: 'numbers-only',
                 placeholder: 'e.g. 123456789'
@@ -11904,6 +11918,26 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: { type: 'date', editable: true },
                 placeholder: 'Select Date'
+              },
+              {
+                name: 'initialKilometer',
+                label: 'label.initialKilometer',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Initial kilometer must be at least 0',
+                    pattern: 'Initial kilometer must be a valid number'
+                  }
+                },
+                placeholder: 'Initial kilometer',
+                specialCase: '.'
               },
               {
                 name: 'hypothecated',
