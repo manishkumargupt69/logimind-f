@@ -134,6 +134,21 @@ export const PARTY_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
+        path: 'trip-advance-master',
+        data: { breadcrumb: 'Trip Advance Master' },
+        loadComponent: () => import('./trip-advance-master/trip-advance-master.component').then((m) => m.TripAdvanceMasterComponent)
+    },
+    {
+        path: 'trip-advance-master/trip-advance-form',
+        data: { breadcrumb: 'Trip Advance Master Form' },
+        loadComponent: () => import('./trip-advance-master/trip-advance-form/trip-advance-form.component').then((m) => m.TripAdvanceFormComponent)
+    },
+    {
+        path: 'trip-advance-master/sub-advance-type-form',
+        data: { breadcrumb: 'Sub Advance Type Form' },
+        loadComponent: () => import('./trip-advance-master/sub-advance-type-form/sub-advance-type-form.component').then((m) => m.SubAdvanceTypeFormComponent)
+    },
+    {
         path: 'event',
         data: { breadcrumb: 'Event/Sub Event' },
         loadComponent: () => import('./event/event.component').then((m) => m.EventComponent)
