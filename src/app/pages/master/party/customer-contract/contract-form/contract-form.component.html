@@ -1249,12 +1249,11 @@
                         <th class="excel-th">Transit Time</th>
                         <th class="excel-th">Start Date</th>
                         <th class="excel-th">End Date</th>
-                        <th class="excel-th">Charge Type</th>
                         <th class="excel-th">Rate</th>
                         <th class="excel-th">Rate Basis</th>
+                        <th class="excel-th">Rate Basis UOM</th>
                         <th class="excel-th">Base Value</th>
                         <th class="excel-th">Incr. Rate</th>
-                        <th class="excel-th">Incr. Base</th>
                         <th class="excel-th">Incl. Charge Types</th>
                         <th class="excel-th excel-th--errors">Errors</th>
                         <th class="excel-th excel-th--action"></th>
@@ -1369,12 +1368,6 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.endDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.chargeType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Charge Type" (ngModelChange)="onTransportRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.chargeType || '-' }}</span>
-                        </td>
-                        <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
                                 type="number" min="0" [(ngModel)]="row.mapped.freightRate"
                                 [ngModelOptions]="{standalone:true}" placeholder="Rate"
@@ -1386,6 +1379,12 @@
                                 [(ngModel)]="row.mapped.rateBasisCode" [ngModelOptions]="{standalone:true}"
                                 placeholder="Rate Basis" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisCode || '-' }}</span>
+                        </td>
+                        <td class="excel-td">
+                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
+                                [(ngModel)]="row.mapped.rateBasisUom" [ngModelOptions]="{standalone:true}"
+                                placeholder="Rate Basis UOM" (ngModelChange)="onTransportRowFieldChange(row)" />
+                            <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisUom || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
@@ -1400,13 +1399,6 @@
                                 [ngModelOptions]="{standalone:true}" placeholder="Increment Rate"
                                 (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementRate }}</span>
-                        </td>
-                        <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.incrementBase" [ngModelOptions]="{standalone:true}"
-                                placeholder="Increment Base (optional)"
-                                (ngModelChange)="onTransportRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementBase || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
@@ -1445,7 +1437,7 @@
                         </td>
                     </tr>
                     <tr *ngIf="transportExcelRows.length === 0">
-                        <td colspan="24" style="text-align:center;padding:2rem;color:#9ca3af;">
+                        <td colspan="23" style="text-align:center;padding:2rem;color:#9ca3af;">
                             No data rows found in the uploaded file.
                         </td>
                     </tr>
@@ -1522,12 +1514,11 @@
                         <!-- <th class="excel-th">Delivery Zone</th> -->
                         <th class="excel-th">Start Date</th>
                         <th class="excel-th">End Date</th>
-                        <th class="excel-th">Charge Type</th>
                         <th class="excel-th">Rate</th>
                         <th class="excel-th">Rate Basis</th>
+                        <th class="excel-th">Rate Basis UOM</th>
                         <th class="excel-th">Base Value</th>
                         <th class="excel-th">Incr. Rate</th>
-                        <th class="excel-th">Incr. Base</th>
                         <th class="excel-th">Incl. Charge Types</th>
                         <th class="excel-th excel-th--errors">Errors</th>
                         <th class="excel-th excel-th--action"></th>
@@ -1600,12 +1591,6 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.endDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.chargeType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Charge Type" (ngModelChange)="onNtRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.chargeType || '-' }}</span>
-                        </td>
-                        <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
                                 type="number" min="0" [(ngModel)]="row.mapped.freightRate"
                                 [ngModelOptions]="{standalone:true}" placeholder="Rate"
@@ -1617,6 +1602,12 @@
                                 [(ngModel)]="row.mapped.rateBasisCode" [ngModelOptions]="{standalone:true}"
                                 placeholder="Rate Basis" (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisCode || '-' }}</span>
+                        </td>
+                        <td class="excel-td">
+                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
+                                [(ngModel)]="row.mapped.rateBasisUom" [ngModelOptions]="{standalone:true}"
+                                placeholder="Rate Basis UOM" (ngModelChange)="onNtRowFieldChange(row)" />
+                            <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisUom || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
@@ -1631,12 +1622,6 @@
                                 [ngModelOptions]="{standalone:true}" placeholder="Increment Rate"
                                 (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementRate }}</span>
-                        </td>
-                        <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.incrementBase" [ngModelOptions]="{standalone:true}"
-                                placeholder="Increment Base (optional)" (ngModelChange)="onNtRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementBase || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
@@ -1674,7 +1659,7 @@
                         </td>
                     </tr>
                     <tr *ngIf="ntExcelRows.length === 0">
-                        <td colspan="19" style="text-align:center;padding:2rem;color:#9ca3af;">
+                        <td colspan="18" style="text-align:center;padding:2rem;color:#9ca3af;">
                             No data rows found in the uploaded file.
                         </td>
                     </tr>
