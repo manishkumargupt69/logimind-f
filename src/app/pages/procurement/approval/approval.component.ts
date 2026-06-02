@@ -93,7 +93,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId };
       } else if (this.fromPage === 'ORM' && this.selectedHyperlinkRow.ormId) {
         this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.ormId };
-        this.masterType = 'ORM';
+        this.masterType = 'orm';
       } else {
         this.masterType = '';
         this.selectedHyperlinkRow.id = '';
