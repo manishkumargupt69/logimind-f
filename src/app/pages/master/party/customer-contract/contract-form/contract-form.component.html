@@ -1159,7 +1159,7 @@
          File Upload
     ════════════════════════════════════════════════════════════════ -->
     <div class="mt-8">
-        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'CONTRACT'"
+        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'Contract'"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
             (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
             (fileDelete)="onFileDelete($event)">
