@@ -30,6 +30,7 @@ export interface Ticket {
   application?: { applicationName: string };
   typeDetails: string;
   RCA?: string;
+  dueDate?: string;
   solutionProvide?: string;
   appEnvironment?: { codeValue: string };
   appUrl?: string;
@@ -172,13 +173,16 @@ export class SupportTicketGridComponent {
 
   /** Receives real ticket data from the parent SupportTicketComponent */
   @Input() set tickets(data: Ticket[]) {
-    this.ticketManager.tickets.set(data ?? []);
+    const ticketList = data ?? [];
+    this.ticketManager.tickets.set(ticketList);
 
     // Maintain selection if the selected ticket still exists in the new dataset.
-    // Otherwise, or if no ticket is selected, keep it null by default.
+    // Otherwise, default to the first ticket so details/chat show immediately.
     const currentId = this.ticketManager.selectedTicketId();
-    if (currentId && data?.some(t => t.id === currentId)) {
+    if (currentId && ticketList.some(t => t.id === currentId)) {
       // Keep current selection - declarative effect handles the refetch automatically!
+    } else if (ticketList.length > 0) {
+      this.ticketManager.selectedTicketId.set(ticketList[0].id);
     } else {
       this.ticketManager.selectedTicketId.set(null);
     }
