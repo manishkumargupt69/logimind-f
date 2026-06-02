@@ -343,7 +343,7 @@ export class ContractFormComponent implements OnInit {
       baseUom: [null],
       includingChargeType: [[], Validators.required]
     }, {
-      // validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
+      validators: this.dateRangeValidator('startDate', 'endDate')
     });
     this.ntRateChartInputForm = this.fb.group({
       materialTypeId: [null],
@@ -363,7 +363,7 @@ export class ContractFormComponent implements OnInit {
       baseUom: [null],
       includingChargeType: [[]]
     }, {
-      // validators: this.conditionalRequiredValidator('incrementRate', ['baseUom', 'includingChargeType'])
+      validators: this.dateRangeValidator('startDate', 'endDate')
     });
     this.liabilitiesInputForm = this.fb.group({
       type: ['SLA', Validators.required],
@@ -415,6 +415,21 @@ export class ContractFormComponent implements OnInit {
         }
       });
       return Object.keys(errors).length > 0 ? errors : null;
+    };
+  }
+
+  private normalizeDateForComparison(value: any): Date | null {
+    const dateValue = this.convertToDate(value);
+    if (!dateValue) return null;
+    return new Date(dateValue.getFullYear(), dateValue.getMonth(), dateValue.getDate());
+  }
+
+  private dateRangeValidator(startControlName: string, endControlName: string): ValidatorFn {
+    return (formGroup: AbstractControl): ValidationErrors | null => {
+      const startDate = this.normalizeDateForComparison(formGroup.get(startControlName)?.value);
+      const endDate = this.normalizeDateForComparison(formGroup.get(endControlName)?.value);
+      if (!startDate || !endDate) return null;
+      return startDate.getTime() > endDate.getTime() ? { startDateAfterEndDate: true } : null;
     };
   }
 
@@ -576,7 +591,7 @@ export class ContractFormComponent implements OnInit {
           incrementRate: [rc.incrementRate || 0],
           baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
-        }));
+        }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
       });
     }
     if (Array.isArray(initialValue.ntRateCharts)) {
@@ -601,7 +616,7 @@ export class ContractFormComponent implements OnInit {
           incrementRate: [rc.incrementRate || 0],
           baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
-        }));
+        }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
       });
     }
     if (Array.isArray(initialValue.liabilities)) {
@@ -782,6 +797,8 @@ export class ContractFormComponent implements OnInit {
       liabilities: this.fb.array([]),
       documents: this.fb.array([]),
       termsAndCondition: [[]]
+    }, {
+      validators: this.dateRangeValidator('contractStartDate', 'contractEndDate')
     });
     this.rateCharts = this.contractForm.get('rateCharts') as FormArray;
     this.ntRateCharts = this.contractForm.get('ntRateCharts') as FormArray;
@@ -1582,7 +1599,7 @@ export class ContractFormComponent implements OnInit {
         subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
         includingChargeType: [formValue.includingChargeType || []],
-      }));
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
       this.rateChartInputForm.reset();
       this.fromGeoNameOptions = []; this.toGeoNameOptions = []; this.subServiceIdOptions = [];
     }
@@ -1693,7 +1710,7 @@ export class ContractFormComponent implements OnInit {
         subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
         incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
         includingChargeType: [formValue.includingChargeType || []],
-      }));
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
       this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
     }
   }
@@ -2039,7 +2056,7 @@ export class ContractFormComponent implements OnInit {
       ['Transit UOM*', 'Required. Must match a time UOM option (e.g. Days, Hours).'],
       ['Transit Time*', 'Required. Whole number (integer).'],
       ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
-      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be after Start Date.'],
+      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be on or after Start Date.'],
       ['Rate*', 'Required. Numeric freight rate.'],
       ['Rate Basis*', 'Required. Must match a weight UOM (e.g. MT, KG).'],
       ['Rate Basis UOM', 'Optional. Must match an existing UOM option.'],
@@ -2162,7 +2179,7 @@ export class ContractFormComponent implements OnInit {
       ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
       ['Geo Name*', 'Required. Name of the location.'],
       ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
-      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be after Start Date.'],
+      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be on or after Start Date.'],
       ['Rate*', 'Required. Numeric freight rate.'],
       ['Rate Basis*', 'Required. Must match a weight UOM (e.g. MT, KG).'],
       ['Rate Basis UOM', 'Optional. Must match an existing UOM option.'],
@@ -2421,7 +2438,7 @@ export class ContractFormComponent implements OnInit {
     if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
     else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid — use YYYY-MM-DD`);
 
-    if (startDate && endDate && endDate <= startDate) errors.push('End Date must be after Start Date');
+    if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
 
     return {
       raw: row, errors, serverErrors: [], isValid: errors.length === 0,
@@ -2483,7 +2500,7 @@ export class ContractFormComponent implements OnInit {
     if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
     else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid — use YYYY-MM-DD`);
 
-    if (startDate && endDate && endDate <= startDate) errors.push('End Date must be after Start Date');
+    if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
 
     return {
       raw: row, errors, serverErrors: [], isValid: errors.length === 0,
@@ -2877,7 +2894,7 @@ export class ContractFormComponent implements OnInit {
         endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
-      }));
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
     });
     this.transportExcelDialogVisible = false;
     this.transportExcelRows = [];
@@ -2993,7 +3010,7 @@ export class ContractFormComponent implements OnInit {
         endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
-      }));
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
     });
     this.ntExcelDialogVisible = false;
     this.ntExcelRows = [];
