@@ -162,3 +162,19 @@
     transform: translateY(0);
   }
 }
+.chat-avatar {
+    min-width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #94a3b8;   // default — other user
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+
+    &.my-avatar {
+        background: var(--topbar-bg);  // theme color — my messages
+    }
+}

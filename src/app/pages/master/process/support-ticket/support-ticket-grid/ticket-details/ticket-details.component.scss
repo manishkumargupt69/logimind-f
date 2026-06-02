@@ -26,6 +26,54 @@
     border: 1px solid var(--surface-border, #e2e8f0);
 }
 
+.ticket-action-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;       // ← no wrap, ek hi line mein rahein
+    gap: 0.375rem;
+    overflow: hidden;        // ← bahar nahi jaayenge
+}
+
+.ticket-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 1.875rem;        // fixed height
+    padding: 0 0.6rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.7rem;       // ← thoda chhota font
+    font-weight: 700;
+    white-space: nowrap;     // ← text wrap nahi hoga
+    cursor: pointer;
+    flex-shrink: 0;          // ← button squeeze nahi hoga
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+
+    &:hover {
+        background: #f8fafc;
+    }
+
+    // label text truncate
+    span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 80px;     // ← assign button ka naam trim hoga
+    }
+}
+
+.ticket-action-button--status {
+    border-color: transparent;
+    background-color: var(--topbar-bg);
+    color: var(--topbar-item-text-color);
+
+    &:hover { opacity: 0.9;
+    background-color: var(--topbar-bg);}
+}
+
 .change-item {
     margin-bottom: 2px;
     font-size: 11px;
@@ -50,4 +98,34 @@
 .change-to {
     color: #0f766e; /* primary / emerald */
     font-weight: 500;
+}
+
+.ticket-details-body,
+.ticket-details-card,
+:host ::ng-deep .ticket-details-content {
+    min-width: 0;
+    max-width: 100%;
+}
+
+:host ::ng-deep .ticket-details-content {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    :where(p, div, span, li, strong, b, em, h1, h2, h3, h4, h5, h6) {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    :where(table) {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    :where(img, video, iframe) {
+        max-width: 100%;
+        height: auto;
+    }
 }

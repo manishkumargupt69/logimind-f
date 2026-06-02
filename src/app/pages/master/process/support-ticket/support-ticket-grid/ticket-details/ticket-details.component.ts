@@ -14,6 +14,8 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
+import { TooltipModule } from 'primeng/tooltip';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,7 +29,9 @@ import { TextareaModule } from 'primeng/textarea';
     TableModule,
     TagModule,
     ButtonModule,
-    TextareaModule
+    TextareaModule,
+    TooltipModule,
+    UiLabelPipe
   ],
   templateUrl: './ticket-details.component.html',
   styleUrl: './ticket-details.component.scss'
@@ -53,6 +57,7 @@ export class TicketDetailsComponent {
   // Modals visibility state
   showAssignDialog = false;
   showUpdateStatusDialog = false;
+  showHistoryDialog = false;
 
   // Forms state
   assignForm = this.fb.group({
@@ -68,6 +73,7 @@ export class TicketDetailsComponent {
   userOptions: any[] = [];
   statusOptions: any[] = [];
   selectedTicketForModal: any = null;
+  selectedHistory: any[] = [];
 
   endpoints = {
     user: 'user/search-user',
@@ -341,6 +347,16 @@ export class TicketDetailsComponent {
     this.showUpdateStatusDialog = false;
     this.updateStatusForm.reset();
     this.selectedTicketForModal = null;
+  }
+
+  openHistoryDialog(ticket: Ticket): void {
+    this.selectedHistory = ticket.history || [];
+    this.showHistoryDialog = true;
+  }
+
+  closeHistoryDialog(): void {
+    this.showHistoryDialog = false;
+    this.selectedHistory = [];
   }
 
   loadStatusOptions(currentStatusId?: any): void {
