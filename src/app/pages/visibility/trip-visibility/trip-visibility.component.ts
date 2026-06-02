@@ -2,11 +2,56 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
-import { VisibilityService } from '../cn-tracking.service';
 import { ButtonModule } from 'primeng/button';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
+type TripMilestoneKey =
+  | 'tripPlanned'
+  | 'tripLoaded'
+  | 'tripStarted'
+  | 'inTransit'
+  | 'unloaded'
+  | 'tripEnded';
+
+interface TripBasicInfoCard {
+  tripNumber: string;
+  vehicleNumber: string;
+  driverName: string;
+  totalWeight: string;
+  packageCount: string;
+  totalCns: string;
+  fcaNumbers: string;
+  bookingNumbers: string;
+  cnNumbers: string;
+  routeInfo: string;
+}
+
+interface TripMilestoneItem {
+  key: TripMilestoneKey;
+  label: string;
+  completed: boolean;
+  status: string;
+  timeStamp: string | null;
+}
+
+interface TripVisibilityResponse {
+  basicInfo: {
+    tripNumber?: string;
+    vehicleNumber?: string;
+    driverName?: string;
+    totalWeight?: string;
+    packageCount?: string;
+    totalCns?: string;
+    fcaNumbers?: string[];
+    bookingNumbers?: string[];
+    cnNumbers?: string[];
+    routeInfo?: string;
+  };
+  milestoneEvents: Array<{
+    status: string;
+    timeStamp: string | null;
+  }>;
+}
 
 @Component({
   selector: 'app-trip-visibility',
@@ -16,91 +61,148 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   styleUrl: './trip-visibility.component.scss'
 })
 export class TripVisibilityComponent {
-
-  showAllDetails: boolean = false;
-  gcNumber: string = '';
-  trackingTimeline: any[] = [];
+  tripNumber = '';
   loading = false;
   searched = false;
-  selectedStep: number | null = null;
-  allStatuses: any[] = [];
   showInfo = false;
+  selectedMilestoneKey: TripMilestoneKey | null = null;
 
-  constructor(private trackingService: VisibilityService, private quickService: QuickCodeService) { }
+  basicInfo: TripBasicInfoCard = this.getEmptyBasicInfo();
+  milestoneTimeline: TripMilestoneItem[] = [];
 
-  onViewDetail() {
-    this.showAllDetails = !this.showAllDetails;
+  onTripInput(): void {
+    this.resetTrackingView();
   }
 
-  onGcInput() {
-    if (this.gcNumber) {
-      this.trackingTimeline = [];
-      this.searched = false;
-    } else {
-      this.trackingTimeline = [];
-      this.searched = false;
+  onMilestoneClick(milestone: TripMilestoneItem): void {
+    this.selectedMilestoneKey = milestone.key;
+  }
+
+  onTripSearch(): void {
+    if (!this.tripNumber) {
+      return;
     }
-  }
 
-  onStepHover(index: number) {
-    this.selectedStep = index;
-  }
-
-  onStepLeave() {
-    this.selectedStep = null;
-  }
-
-  onGcSearch() {
-    this.searched = false;
-    this.trackingTimeline = [];
     this.loading = true;
-    this.selectedStep = null;
-    const statusPayload = { filters: { codeType: 'TripStatus' }, sortBy: 'moduleName', sortOrder: 'asc' };
-    this.quickService.getQuickCode(statusPayload).subscribe({
-      next: (statusRes: any) => {
-        this.allStatuses = Array.isArray(statusRes?.data?.data)
-          ? statusRes.data.data.sort((a: any, b: any) => Number(a.moduleName) - Number(b.moduleName))
-          : [];
-        const gcPayload = {
-          page: 1, limit: 25, include: { trip : true}
-        };
-        this.trackingService.getTripTrackingInfo(gcPayload).subscribe({
-          next: (res: any) => {
-            this.trackingTimeline = Array.isArray(res?.data?.data) ? res.data.data : [];
-            this.loading = false;
-            this.searched = true;
-            this.showInfo = !!(this.trackingTimeline?.length);
-          },
-          error: () => {
-            this.trackingTimeline = [];
-            this.loading = false;
-            this.searched = true;
-            this.showInfo = false;
-          }
-        });
-      },
-      error: () => {
-        this.allStatuses = [];
-        this.loading = false;
-        this.searched = true;
-        this.showInfo = false;
-      }
+    this.resetTrackingView();
+
+    const mockResponse = this.getMockTripVisibilityResponse(this.tripNumber);
+    this.applyTripTrackingResponse(mockResponse);
+
+    this.loading = false;
+    this.searched = true;
+    this.showInfo = true;
+  }
+
+  getDisplayValue(value: unknown, fallback = '-'): string {
+    if (value === null || value === undefined) {
+      return fallback;
+    }
+    const normalized = String(value).trim();
+    if (!normalized || normalized.toLowerCase() === 'null' || normalized.toLowerCase() === 'undefined') {
+      return fallback;
+    }
+    return normalized;
+  }
+
+  private resetTrackingView(): void {
+    this.showInfo = false;
+    this.searched = false;
+    this.basicInfo = this.getEmptyBasicInfo();
+    this.milestoneTimeline = [];
+    this.selectedMilestoneKey = null;
+  }
+
+  private getEmptyBasicInfo(): TripBasicInfoCard {
+    return {
+      tripNumber: '-',
+      vehicleNumber: '-',
+      driverName: '-',
+      totalWeight: '-',
+      packageCount: '-',
+      totalCns: '-',
+      fcaNumbers: '-',
+      bookingNumbers: '-',
+      cnNumbers: '-',
+      routeInfo: '-'
+    };
+  }
+
+  private applyTripTrackingResponse(payload: TripVisibilityResponse): void {
+    const basicInfo = payload?.basicInfo || {};
+    const fcaNumbers = Array.isArray(basicInfo.fcaNumbers) ? basicInfo.fcaNumbers.join(', ') : '-';
+    const bookingNumbers = Array.isArray(basicInfo.bookingNumbers) ? basicInfo.bookingNumbers.join(', ') : '-';
+    const cnNumbers = Array.isArray(basicInfo.cnNumbers) ? basicInfo.cnNumbers.join(', ') : '-';
+
+    this.basicInfo = {
+      tripNumber: this.getDisplayValue(basicInfo.tripNumber),
+      vehicleNumber: this.getDisplayValue(basicInfo.vehicleNumber),
+      driverName: this.getDisplayValue(basicInfo.driverName),
+      totalWeight: this.getDisplayValue(basicInfo.totalWeight),
+      packageCount: this.getDisplayValue(basicInfo.packageCount),
+      totalCns: this.getDisplayValue(basicInfo.totalCns),
+      fcaNumbers: this.getDisplayValue(fcaNumbers),
+      bookingNumbers: this.getDisplayValue(bookingNumbers),
+      cnNumbers: this.getDisplayValue(cnNumbers),
+      routeInfo: this.getDisplayValue(basicInfo.routeInfo)
+    };
+
+    this.milestoneTimeline = this.buildFixedMilestones(payload?.milestoneEvents || []);
+  }
+
+  private buildFixedMilestones(events: Array<{ status: string; timeStamp: string | null }>): TripMilestoneItem[] {
+    const definitions: Array<{ key: TripMilestoneKey; label: string; aliases: string[] }> = [
+      { key: 'tripPlanned', label: 'Trip Planned', aliases: ['trip planned', 'planned'] },
+      { key: 'tripLoaded', label: 'Trip Loaded', aliases: ['trip loaded', 'loaded'] },
+      { key: 'tripStarted', label: 'Trip Started', aliases: ['trip started', 'started'] },
+      { key: 'inTransit', label: 'In Transit', aliases: ['in transit', 'transit'] },
+      { key: 'unloaded', label: 'Unloaded', aliases: ['unloaded'] },
+      { key: 'tripEnded', label: 'Trip Ended', aliases: ['trip ended', 'ended', 'completed'] }
+    ];
+
+    return definitions.map((definition) => {
+      const match = (events || []).find((item) => {
+        const status = String(item?.status || '').toLowerCase();
+        return definition.aliases.some((alias) => status.includes(alias));
+      });
+
+      return {
+        key: definition.key,
+        label: definition.label,
+        completed: !!match,
+        status: this.getDisplayValue(match?.status, 'Pending'),
+        timeStamp: match?.timeStamp || null
+      };
     });
   }
 
-  getTrackingForStatus(statusValue: string) {
-    return (this.trackingTimeline || []).find((t: any) => t.status?.toLowerCase() === statusValue?.toLowerCase());
+  private getMockTripVisibilityResponse(tripNumber: string): TripVisibilityResponse {
+    const tripNo = this.getDisplayValue(tripNumber, 'TRIP-2026-00112');
+    return {
+      basicInfo: {
+        tripNumber: tripNo,
+        vehicleNumber: 'RJ14-GC-9088',
+        driverName: 'Ravi Sharma',
+        totalWeight: '1520 KG',
+        packageCount: '62',
+        totalCns: '4',
+        fcaNumbers: ['FCA-1001', 'FCA-1002', 'FCA-1003'],
+        bookingNumbers: ['BK-7001', 'BK-7002', 'BK-7003', 'BK-7004'],
+        cnNumbers: ['CN-3001', 'CN-3002', 'CN-3003', 'CN-3004'],
+        routeInfo: 'Jaipur Hub -> Kota Hub'
+      },
+      milestoneEvents: [
+        { status: 'Trip Planned', timeStamp: '2026-06-01T07:30:00.000Z' },
+        { status: 'Trip Loaded', timeStamp: '2026-06-01T09:10:00.000Z' },
+        { status: 'Trip Started', timeStamp: '2026-06-01T10:00:00.000Z' },
+        { status: 'In Transit', timeStamp: '2026-06-01T13:45:00.000Z' },
+        { status: 'Unloaded', timeStamp: '2026-06-01T18:20:00.000Z' },
+        { status: 'Trip Ended', timeStamp: '2026-06-01T19:10:00.000Z' }
+      ]
+    };
   }
 
-  getLastCompletedStatusIndex(): number {
-    if (!this.trackingTimeline || !this.trackingTimeline.length || !this.allStatuses || !this.allStatuses.length) return -1;
-    let lastIndex = -1;
-    for (let i = 0; i < this.allStatuses.length; i++) {
-      const codeValue = this.allStatuses[i].codeValue?.toLowerCase();
-      if ((this.trackingTimeline as any[]).some((t: any) => t.status?.toLowerCase() === codeValue)) {
-        lastIndex = i;
-      }
-    }
-    return lastIndex;
+  getMockTripVisibilityJsonResponse(tripNumber = 'TRIP-2026-00112'): TripVisibilityResponse {
+    return this.getMockTripVisibilityResponse(tripNumber);
   }
 }
