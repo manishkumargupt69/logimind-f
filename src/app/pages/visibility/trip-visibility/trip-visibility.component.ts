@@ -95,7 +95,16 @@ export class TripVisibilityComponent {
 
     this.trackingService.getTripTrackingInfo(payload).subscribe({
       next: (res: any) => {
-        const responseData = res?.data?.data;
+        const responseData = this.extractResponseData(res);
+
+        if (responseData?.basicInfo || responseData?.milestoneEvents) {
+          this.applyTripTrackingResponse(responseData);
+          this.loading = false;
+          this.searched = true;
+          this.showInfo = true;
+          return;
+        }
+
         const filteredRows = Array.isArray(responseData) ? responseData : responseData ? [responseData] : [];
 
         if (!filteredRows.length) {
@@ -118,6 +127,10 @@ export class TripVisibilityComponent {
         this.showInfo = false;
       }
     });
+  }
+
+  private extractResponseData(res: any): any {
+    return res?.data?.data ?? res?.data ?? res;
   }
 
   getDisplayValue(value: unknown, fallback = '-'): string {

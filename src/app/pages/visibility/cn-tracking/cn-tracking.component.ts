@@ -181,7 +181,19 @@ export class CnTrackingComponent implements OnInit {
 
     this.trackingService.getCnTrackingInfo(gcPayload).subscribe({
       next: (res: any) => {
-        const responseData = res?.data?.data;
+        const responseData = this.extractResponseData(res);
+
+        if (responseData?.basicInfo || responseData?.milestoneEvents || responseData?.routeTrips) {
+          this.applyTrackingResponse({
+            ...responseData,
+            trackingTimeline: responseData?.trackingTimeline || responseData?.milestoneEvents || []
+          });
+          this.loading = false;
+          this.searched = true;
+          this.showInfo = true;
+          return;
+        }
+
         const rows = Array.isArray(responseData) ? responseData : responseData ? [responseData] : [];
         if (!rows.length) {
           this.loading = false;
@@ -202,6 +214,10 @@ export class CnTrackingComponent implements OnInit {
         this.showInfo = false;
       }
     });
+  }
+
+  private extractResponseData(res: any): any {
+    return res?.data?.data ?? res?.data ?? res;
   }
 
   onMilestoneClick(milestone: MilestoneItem): void {
