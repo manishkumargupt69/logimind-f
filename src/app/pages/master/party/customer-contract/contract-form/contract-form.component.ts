@@ -1923,16 +1923,33 @@ export class ContractFormComponent implements OnInit {
     return (option?.label ?? option?.name ?? option?.value ?? '').toString().trim();
   }
 
+  private sanitizeSampleLovLabel(value: string): string {
+    return (value || '').toString().replace(/\s*\([^)]*\)\s*$/, '').trim();
+  }
+
   private getFirstOptionLabel(options: any[]): string {
     if (!Array.isArray(options) || options.length === 0) return '';
     const found = options.find(opt => this.getOptionLabelText(opt));
     return found ? this.getOptionLabelText(found) : '';
   }
 
+  private getFirstSampleOptionLabel(options: any[]): string {
+    return this.sanitizeSampleLovLabel(this.getFirstOptionLabel(options));
+  }
+
   private getJoinedOptionLabels(options: any[], count: number = 2): string {
     if (!Array.isArray(options) || options.length === 0) return '';
     return options
       .map(opt => this.getOptionLabelText(opt))
+      .filter(Boolean)
+      .slice(0, count)
+      .join(',');
+  }
+
+  private getJoinedSampleOptionLabels(options: any[], count: number = 2): string {
+    if (!Array.isArray(options) || options.length === 0) return '';
+    return options
+      .map(opt => this.sanitizeSampleLovLabel(this.getOptionLabelText(opt)))
       .filter(Boolean)
       .slice(0, count)
       .join(',');
@@ -1975,24 +1992,24 @@ export class ContractFormComponent implements OnInit {
 
     const transportGeo = this.getTransportGeoSample();
     const sampleRow = [
-      this.getFirstOptionLabel(this.serviceIdOptions),
-      this.getFirstOptionLabel(this.subServiceLov),
-      this.getFirstOptionLabel(this.materialTypes),
-      this.getFirstOptionLabel(this.vehicleTypes),
-      this.getFirstOptionLabel(this.geoTypeOptions),
+      this.getFirstSampleOptionLabel(this.serviceIdOptions),
+      this.getFirstSampleOptionLabel(this.subServiceLov),
+      this.getFirstSampleOptionLabel(this.materialTypes),
+      this.getFirstSampleOptionLabel(this.vehicleTypes),
+      this.getFirstSampleOptionLabel(this.geoTypeOptions),
       'New Delhi',
       'Jaipur',
       1400,
-      this.getFirstOptionLabel(this.transitUom),
+      this.getFirstSampleOptionLabel(this.transitUom),
       2,
       '2025-01-01',
       '2025-12-31',
       50000,
-      this.getFirstOptionLabel(this.rateBasisCodeOptions),
-      this.getFirstOptionLabel(this.rateBasisUomOptions),
+      this.getFirstSampleOptionLabel(this.rateBasisCodeOptions),
+      this.getFirstSampleOptionLabel(this.rateBasisUomOptions),
       1000,
       100,
-      this.getJoinedOptionLabels(this.chargeTypeOptions, 2)
+      this.getJoinedSampleOptionLabels(this.chargeTypeOptions, 2)
     ];
     transportSheet.addRow(sampleRow);
     // Style header
@@ -2061,15 +2078,15 @@ export class ContractFormComponent implements OnInit {
     );
     for (let i = 0; i < maxLen; i++) {
       lovSheet.addRow([
-        this.serviceIdOptions[i]?.label || '',
-        this.subServiceLov[i]?.label || '',
-        this.materialTypes[i]?.label || '',
-        this.vehicleTypes[i]?.label || '',
-        this.geoTypeOptions[i]?.label || '',
-        this.transitUom[i]?.label || '',
-        this.rateBasisCodeOptions[i]?.label || '',
-        this.rateBasisUomOptions[i]?.label || '',
-        this.chargeTypeOptions[i]?.label || ''
+        this.sanitizeSampleLovLabel(this.serviceIdOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.subServiceLov[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.materialTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.vehicleTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.transitUom[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || '')
       ]);
     }
     // Style header
@@ -2109,17 +2126,17 @@ export class ContractFormComponent implements OnInit {
     ];
     ntSheet.addRow(ntHeaders);
     const sampleRow = [
-      this.getFirstOptionLabel(this.serviceIdOptions),
-      this.getFirstOptionLabel(this.subServiceLov),
-      this.getFirstOptionLabel(this.materialTypes),
-      this.getFirstOptionLabel(this.geoTypeOptions),
+      this.getFirstSampleOptionLabel(this.serviceIdOptions),
+      this.getFirstSampleOptionLabel(this.subServiceLov),
+      this.getFirstSampleOptionLabel(this.materialTypes),
+      this.getFirstSampleOptionLabel(this.geoTypeOptions),
       'New Delhi',
       '2025-01-01', '2025-12-31',
       5000,
-      this.getFirstOptionLabel(this.rateBasisCodeOptions),
-      this.getFirstOptionLabel(this.rateBasisUomOptions),
+      this.getFirstSampleOptionLabel(this.rateBasisCodeOptions),
+      this.getFirstSampleOptionLabel(this.rateBasisUomOptions),
       100, 10,
-      this.getJoinedOptionLabels(this.chargeTypeOptions, 2)
+      this.getJoinedSampleOptionLabels(this.chargeTypeOptions, 2)
     ];
     ntSheet.addRow(sampleRow);
     ntSheet.getRow(1).eachCell(cell => {
@@ -2189,13 +2206,13 @@ export class ContractFormComponent implements OnInit {
     );
     for (let i = 0; i < maxLen; i++) {
       lovSheet.addRow([
-        this.serviceIdOptions[i]?.label || '',
-        this.subServiceLov[i]?.label || '',
-        this.materialTypes[i]?.label || '',
-        this.geoTypeOptions[i]?.label || '',
-        this.rateBasisCodeOptions[i]?.label || '',
-        this.rateBasisUomOptions[i]?.label || '',
-        this.chargeTypeOptions[i]?.label || ''
+        this.sanitizeSampleLovLabel(this.serviceIdOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.subServiceLov[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.materialTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || '')
       ]);
     }
     lovSheet.getRow(1).eachCell(cell => {
