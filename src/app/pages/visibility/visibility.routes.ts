@@ -9,7 +9,7 @@ export const VISIBILITY_ROUTES: Routes = [
   {
     path: 'order',
     data: { breadcrumb: 'Order Visibility' },
-    loadComponent: () => import('./order-visibility/order-visibility.component').then((m) => m.OrderVisibilityComponent)
+    loadComponent: () => import('@/pages/visibility/order-visibility/order-visibility.component').then((m) => m.OrderVisibilityComponent)
   },
   {
     path: 'trip-visibility',
