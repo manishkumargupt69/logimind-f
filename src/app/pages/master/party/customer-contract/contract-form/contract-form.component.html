@@ -105,6 +105,9 @@
                 [appendTo]="'body'" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                 [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
+            <small class="text-red-500" *ngIf="contractForm.hasError('startDateAfterEndDate') && contractForm.get('contractStartDate')?.value && contractForm.get('contractEndDate')?.value">
+                {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+            </small>
         </div>
 
         <div class="col-span-3 form-field">
@@ -308,6 +311,9 @@
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [dataType]="'date'"
                                     class="w-full" [style]="{'width': '100%'}">
                                 </p-datepicker>
+                                <small class="text-red-500" *ngIf="rateChartInputForm.hasError('startDateAfterEndDate') && rateChartInputForm.get('startDate')?.value && rateChartInputForm.get('endDate')?.value">
+                                    {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                                </small>
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</label>
@@ -570,6 +576,9 @@
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                                     [style]="{'width': '100%'}">
                                 </p-datepicker>
+                                <small class="text-red-500" *ngIf="ntRateChartInputForm.hasError('startDateAfterEndDate') && ntRateChartInputForm.get('startDate')?.value && ntRateChartInputForm.get('endDate')?.value">
+                                    {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                                </small>
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.chargeType' | uiLabel : 'Charge Type' }}</label>
