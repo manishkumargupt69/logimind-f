@@ -103,6 +103,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   chatLoading = false;
   showChatButton = false;
   viewMode = signal<"list" | "grid">('list');
+  private currentUserId: string = '';
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -131,7 +132,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    this.currentUserId = userData?.id || userData?.userId || '';
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
@@ -530,5 +532,17 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         label: s.codeValue,
       }));
     });
+  }
+
+  isMyMessage(msg: any): boolean {
+    return msg.senderId === this.currentUserId;
+  }
+
+  getAvatarInitials(name: string): string {
+    if (!name) return 'U';
+    const parts = name.trim().split(' ');
+    return parts.length >= 2
+      ? parts[0][0] + parts[parts.length - 1][0]
+      : parts[0][0];
   }
 }

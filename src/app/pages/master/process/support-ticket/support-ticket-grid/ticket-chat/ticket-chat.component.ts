@@ -27,6 +27,25 @@ export class TicketChatComponent {
     chatInputPlaceholder: 'Type a message...'
   };
 
+  private currentUserId: string = '';
+
+  constructor() {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    this.currentUserId = userData?.id || userData?.userId || '';
+  }
+
+  isMyMessage(msg: any): boolean {
+    return msg.senderId === this.currentUserId;
+  }
+
+  getInitials(name: string): string {
+    if (!name) return 'U';
+    const parts = name.trim().split(' ');
+    return parts.length >= 2
+      ? parts[0][0] + parts[parts.length - 1][0]
+      : parts[0][0];
+  }
+
   sendChatMessage(): void {
     const msg = this.chatMessageControl.value?.trim();
     if (!msg) return;
@@ -42,7 +61,7 @@ export class TicketChatComponent {
     this.processService.updateSupportTicket(ticket.id, formData).subscribe({
       next: () => {
         this.chatMessageControl.setValue('');
-        
+
         // Direct immediate refetch of chat API data
         this.processService.getTicketChat(ticket.id).subscribe((res: any) => {
           const msgs = res?.data || [];
