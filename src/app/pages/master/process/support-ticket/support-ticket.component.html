@@ -36,7 +36,8 @@
   [button4Tooltip]="'View Ticket Chat'" (button4Function)="openChatDialog($event)">
 </app-master-list>
 } @else {
-<app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)" (refresh)="getData(lastPayload)" />
+<app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
+  (refresh)="getData(lastPayload)" />
 }
 <p-confirmDialog></p-confirmDialog>
 
@@ -203,12 +204,6 @@
   [style]="{ width: '650px' }" styleClass="ticket-chat-dialog" header="Ticket Chat">
 
   <!-- Loading -->
-  <div *ngIf="chatLoading" class="chat-loader">
-    <i class="pi pi-spin pi-spinner"></i>
-    <span>Loading conversation...</span>
-  </div>
-
-  <!-- Chat Messages -->
   <div *ngIf="!chatLoading" class="chat-container">
 
     <div *ngIf="chatMessages.length === 0" class="empty-chat">
@@ -216,45 +211,25 @@
       <p>No chat messages found.</p>
     </div>
 
-    <div *ngFor="let msg of chatMessages; let i = index" class="chat-message-wrapper" [ngClass]="{
-        'my-message': i % 2 === 0,
-        'other-message': i % 2 !== 0
-      }">
+    <div *ngFor="let msg of chatMessages" class="chat-message-wrapper" [class.my-message]="isMyMessage(msg)"
+      [class.other-message]="!isMyMessage(msg)">
 
       <!-- Avatar -->
-      <div class="chat-avatar">
-        {{ (msg.sender || 'U').charAt(0) }}
+      <div class="chat-avatar" [class.my-avatar]="isMyMessage(msg)">
+        {{ getAvatarInitials(msg.sender) }}
       </div>
 
       <!-- Bubble -->
       <div class="chat-bubble">
-
         <div class="chat-header">
-          <span class="sender">
-            {{ msg.sender || 'Unknown User' }}
-          </span>
-
-          <span class="time">
-            {{ msg.changedAt | date: 'dd MMM yyyy, hh:mm a' }}
-          </span>
+          <span class="sender">{{ msg.sender || 'Unknown' }}</span>
+          <span class="time">{{ msg.changedAt | date: 'dd MMM, hh:mm a' }}</span>
         </div>
-
-        <div class="chat-text">
-          {{ msg.message || '—' }}
-        </div>
-
+        <div class="chat-text">{{ msg.message || '—' }}</div>
       </div>
+
     </div>
 
   </div>
-
-  <!-- Footer -->
-  <ng-template pTemplate="footer">
-    <div class="flex justify-end">
-      <button pButton type="button" label="Close" icon="pi pi-times" class="p-button-danger"
-        (click)="closeChatDialog()">
-      </button>
-    </div>
-  </ng-template>
 
 </p-dialog>
