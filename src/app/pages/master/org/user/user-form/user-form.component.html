@@ -15,7 +15,7 @@
         </div>
       </div>
 
-      <div *ngIf="selectedUserType === 'VENDOR'" class="form-field col-span-12 md:col-span-3">
+      <div *ngIf="selectedUserType === 'VENDOR' || selectedUserType === 'VENDORTEAM'" class="form-field col-span-12 md:col-span-3">
         <label for="vendorId" class="form-label">
           {{ 'label.vendor' | uiLabel: 'Vendor' }} <span class="text-red-500">*</span>
         </label>
@@ -26,6 +26,22 @@
         </p-dropdown>
         <div *ngIf="hasError('vendorId', 'required')" class="form-error">
           {{ 'errorMessages.vendorRequired' | uiLabel: 'Please select a vendor.' }}
+        </div>
+      </div>
+
+      <div *ngIf="selectedUserType === 'VENDORTEAM'" class="form-field col-span-12 md:col-span-3">
+        <label for="vendorTeamId" class="form-label">
+          {{ 'label.vendorTeam' | uiLabel: 'Vendor Team' }} <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown id="vendorTeamId" formControlName="vendorTeamId" [options]="vendorTeamOptions" optionLabel="label"
+          optionValue="value" [filter]="true" [appendTo]="'body'"
+          [placeholder]="'placeholder.selectVendorTeam' | uiLabel: 'Select vendor team member'"
+          (onFilter)="onVendorTeamTypeahead($event)"
+          (onChange)="onVendorTeamSelectionChange()"
+          [disabled]="isReadOnly || !userForm.get('vendorId')?.value" class="w-full">
+        </p-dropdown>
+        <div *ngIf="hasError('vendorTeamId', 'required')" class="form-error">
+          {{ 'errorMessages.vendorTeamRequired' | uiLabel: 'Please select a vendor team member.' }}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
@@ -25,7 +25,7 @@ interface CountryOption {
   styleUrl: './mobile-country-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MobileCountryInputComponent implements OnInit {
+export class MobileCountryInputComponent implements OnInit, OnDestroy {
   @Input({ required: true }) formGroup!: FormGroup;
   @Input() mobileControlName = 'mobile';
   @Input() countryControlName = 'countryId';
@@ -48,11 +48,20 @@ export class MobileCountryInputComponent implements OnInit {
   private readonly mobileRequiredValidator = Validators.required;
   private readonly countryRequiredValidator = Validators.required;
   private mobileLengthValidators: ValidatorFn[] = [];
+  private companyWatcherId: number | null = null;
+  private lastSelectedCompanyId: string | null = null;
 
   ngOnInit(): void {
     this.bindCountrySelection();
     this.applyRequiredValidators();
     this.loadCountries();
+    this.watchSelectedCompany();
+  }
+
+  ngOnDestroy(): void {
+    if (this.companyWatcherId !== null) {
+      window.clearInterval(this.companyWatcherId);
+    }
   }
 
   get mobileControl(): FormControl<string | null> {
@@ -152,6 +161,7 @@ export class MobileCountryInputComponent implements OnInit {
           this.countries = (response?.data?.data || [])
             .map((item: any) => this.normalizeCountry(item))
             .filter((country: CountryOption) => !!country.id && !!country.code);
+          this.applySelectedCompanyCountry();
           this.syncSelectedCountry(this.countryControl.value ?? null);
           this.cdr.markForCheck();
         },
@@ -187,7 +197,10 @@ export class MobileCountryInputComponent implements OnInit {
   }
 
   private syncSelectedCountry(countryValue: string | null): void {
-    const matchedCountry = this.findCountry(countryValue);
+    const companyCountry = this.getSelectedCompanyCountry();
+    const matchedCountry = companyCountry
+      ? this.findCountryByCompanyCountry(companyCountry)
+      : this.findCountry(countryValue);
 
     this.selectedCountry = matchedCountry;
 
@@ -217,6 +230,95 @@ export class MobileCountryInputComponent implements OnInit {
         || country.callingCode === normalizedValue
         || countryCallingCode === normalizedCallingCode;
     }) || null;
+  }
+
+  private findCountryByCompanyCountry(companyCountry: any): CountryOption | null {
+    if (!companyCountry) {
+      return null;
+    }
+
+    const companyCode = `${companyCountry?.code || ''}`.trim().toUpperCase();
+    const companyName = `${companyCountry?.name || ''}`.trim().toLowerCase();
+    const companyCallingCode = `${companyCountry?.callingCode || ''}`.trim().replace(/^\+/, '');
+    const parsedMaxMobileLength = Number(companyCountry?.maxMobileLength);
+    const companyMaxMobileLength = Number.isFinite(parsedMaxMobileLength) && parsedMaxMobileLength > 0
+      ? parsedMaxMobileLength
+      : null;
+
+    const matchedCountry = this.countries.find((country) => {
+      const countryCallingCode = country.callingCode.replace(/^\+/, '');
+      return (companyCode && country.code === companyCode) ||
+        (companyName && country.name.toLowerCase() === companyName) ||
+        (companyCallingCode && countryCallingCode === companyCallingCode);
+    });
+
+    if (!matchedCountry) {
+      return null;
+    }
+
+    return {
+      ...matchedCountry,
+      callingCode: companyCountry?.callingCode || matchedCountry.callingCode,
+      maxMobileLength: companyMaxMobileLength ?? matchedCountry.maxMobileLength,
+      searchText: `${matchedCountry.name} ${matchedCountry.code} ${companyCountry?.callingCode || matchedCountry.callingCode}`.trim()
+    };
+  }
+
+  private watchSelectedCompany(): void {
+    this.lastSelectedCompanyId = localStorage.getItem('selectCompanyId');
+
+    this.companyWatcherId = window.setInterval(() => {
+      const currentCompanyId = localStorage.getItem('selectCompanyId');
+      if (currentCompanyId !== this.lastSelectedCompanyId) {
+        this.lastSelectedCompanyId = currentCompanyId;
+        this.applySelectedCompanyCountry();
+      }
+    }, 1000);
+  }
+
+  private applySelectedCompanyCountry(): void {
+    const companyCountry = this.getSelectedCompanyCountry();
+    const matchedCountry = this.findCountryByCompanyCountry(companyCountry);
+
+    if (!matchedCountry) {
+      return;
+    }
+
+    this.selectedCountry = matchedCountry;
+
+    if (matchedCountry.id && this.countryControl.value !== matchedCountry.id) {
+      this.countryControl.setValue(matchedCountry.id, { emitEvent: false });
+    }
+
+    this.applyRequiredValidators();
+    this.applyMobileLengthValidators();
+    this.cdr.markForCheck();
+  }
+
+  private getSelectedCompanyCountry(): any | null {
+    const selectedCompanyId = localStorage.getItem('selectCompanyId');
+    const userData = this.readUserDataFromStorage();
+    const userCompanies = Array.isArray(userData?.userCompany) ? userData.userCompany : [];
+
+    if (!selectedCompanyId || !userCompanies.length) {
+      return null;
+    }
+
+    const selectedCompany = userCompanies.find((companyItem: any) => companyItem?.companyId === selectedCompanyId);
+    return selectedCompany?.company?.state?.country || null;
+  }
+
+  private readUserDataFromStorage(): any {
+    const storageValue = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+    if (!storageValue) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(storageValue);
+    } catch {
+      return null;
+    }
   }
 
   private applyRequiredValidators(): void {

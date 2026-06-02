@@ -107,14 +107,14 @@
     [maximizable]="true"
     styleClass="booking-dialog">
     
-    <div class="dialog-body" *ngIf="fromPage==='CONTRACT'">
+    <div class="dialog-body" *ngIf="fromPage==='Contract'">
       <app-contract-form
         [selectedData]="selectedHyperlinkRow"
         >
       </app-contract-form>
     </div>
 
-     <div class="dialog-body" *ngIf="fromPage!='CONTRACT' && fromPage!='GSRN'">
+     <div class="dialog-body" *ngIf="fromPage!=='Contract' && fromPage!=='GSRN'">
       <app-master-form
         [selectedData]="selectedHyperlinkRow"
         [masterType]="masterType"
