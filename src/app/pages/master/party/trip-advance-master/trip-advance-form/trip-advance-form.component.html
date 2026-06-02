@@ -1,0 +1,40 @@
+<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+    <div class="card w-full mt-1.5 p-8">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="form-field col-span-3">
+                <label for="advanceType" class="block text-gray-700 font-medium mb-2">
+                    {{ 'label.advanceType' | uiLabel: 'Advance Type' }} <span class="text-red-500">*</span>
+                </label>
+                <input pInputText id="advanceType" type="text" formControlName="advanceType"
+                    class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
+                    style="min-height:2.5rem;" [placeholder]="'placeholder.advanceType' | uiLabel: 'Enter advance type'" [readonly]="isReadOnly" />
+                <div *ngIf="editForm.get('advanceType')?.invalid && editForm.get('advanceType')?.touched"
+                    class="text-red-500 text-sm mt-1">
+                    {{ 'errorMessages.advanceTypeRequired' | uiLabel: 'Advance Type is required.' }}
+                </div>
+            </div>
+
+            <div class="form-field col-span-3">
+                <label for="description" class="block text-gray-700 font-medium mb-2">
+                    {{ 'label.description' | uiLabel: 'Description' }}
+                </label>
+                <input pInputText id="description" type="text" formControlName="description"
+                    class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
+                    style="min-height:2.5rem;" [placeholder]="'placeholder.description' | uiLabel: 'Enter description'" [readonly]="isReadOnly" />
+            </div>
+        </div>
+    </div>
+</form>
+
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+    <div class="sticky-actions-left flex gap-2">
+        <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+            class="p-button-primary"></button>
+        <button pButton type="reset" (click)="editForm.reset({ advanceType: '', description: '' })" [label]="'buttons.reset' | uiLabel: 'Reset'"
+            icon="pi pi-refresh" class="p-button-primary"></button>
+    </div>
+    <div class="sticky-actions-right flex gap-2">
+        <button pButton type="button" (click)="onSubmit()" [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')" icon="pi pi-save" class="p-button-primary"
+            [disabled]="!editForm.valid"></button>
+    </div>
+</div>

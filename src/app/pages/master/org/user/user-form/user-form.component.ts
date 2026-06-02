@@ -16,6 +16,7 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { PartyService } from '@/pages/master/party/party.service';
+import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { OrgService } from '../../org.service';
 import { HttpHeaders } from '@angular/common/http';
@@ -26,7 +27,7 @@ interface SelectOption {
   data?: any;
 }
 
-type UserType = 'VENDOR' | 'CUSTOMER' | 'EMPLOYEE' | 'DRIVER';
+type UserType = 'VENDOR' | 'CUSTOMER' | 'EMPLOYEE' | 'DRIVER' | 'VENDORTEAM';
 
 @Component({
   selector: 'app-user-form',
@@ -40,6 +41,7 @@ export class UserFormComponent implements OnInit {
   private router = inject(Router);
   private orgService = inject(OrgService);
   private partyService = inject(PartyService);
+  private procurementService = inject(ProcurementService);
   private configService = inject(ConfigService);
   private geoService = inject(GeoServiceService);
   private networkService = inject(NetworkService);
@@ -50,7 +52,8 @@ export class UserFormComponent implements OnInit {
     { label: this.uiLabelPipe.transform('label.vendor', 'Vendor'), value: 'VENDOR' },
     { label: this.uiLabelPipe.transform('label.customer', 'Customer'), value: 'CUSTOMER' },
     { label: this.uiLabelPipe.transform('label.employee', 'Employee'), value: 'EMPLOYEE' },
-    { label: this.uiLabelPipe.transform('label.driver', 'Driver'), value: 'DRIVER' }
+    { label: this.uiLabelPipe.transform('label.driver', 'Driver'), value: 'DRIVER' },
+    { label: this.uiLabelPipe.transform('label.vendorTeam', 'Vendor Team'), value: 'VENDORTEAM' }
   ];
 
   userForm!: FormGroup;
@@ -62,6 +65,7 @@ export class UserFormComponent implements OnInit {
   cityOptions: SelectOption[] = [];
   postalCodeOptions: SelectOption[] = [];
   vendorOptions: SelectOption[] = [];
+  vendorTeamOptions: SelectOption[] = [];
   employeeOptions: SelectOption[] = [];
   driverOptions: SelectOption[] = [];
   customerOptions: SelectOption[] = [];
@@ -111,6 +115,7 @@ export class UserFormComponent implements OnInit {
       userType: [null, Validators.required],
       employeeId: [null],
       vendorId: [null],
+      vendorTeamId: [null],
       driverId: [null],
       customerId: [null],
       name: ['', Validators.required],
@@ -145,6 +150,8 @@ export class UserFormComponent implements OnInit {
         return;
       }
       this.clearPartySelections();
+      this.vendorTeamOptions = [];
+      this.userForm.get('vendorTeamId')?.setValue(null, { emitEvent: false });
       this.clearAutofillFields();
     });
 
@@ -217,6 +224,7 @@ export class UserFormComponent implements OnInit {
     this.loading = true;
     this.orgService.detailUser(id, {
       include: {
+        vendorTeam: { select: { id: true, nameCode: true } },
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
@@ -264,6 +272,17 @@ export class UserFormComponent implements OnInit {
     this.patchUserCompanies(normalized.userCompany || []);
     this.ensureSelectedOptions(data, normalized);
 
+    if (normalized?.userType === 'VENDORTEAM' && data?.vendorTeam) {
+      this.vendorTeamOptions = [{
+        label: data.vendorTeam.nameCode || data.vendorTeam.teamMember || data.vendorTeam.id,
+        value: data.vendorTeam.id,
+        data: data.vendorTeam
+      }];
+      if (normalized.vendorTeamId) {
+        this.userForm.get('vendorTeamId')?.setValue(normalized.vendorTeamId, { emitEvent: false });
+      }
+    }
+
     if (!isExistingRecord) {
       this.loadSelectedEntityContext(normalized);
     } else if (!this.isReadOnly && normalized.stateId) {
@@ -283,6 +302,7 @@ export class UserFormComponent implements OnInit {
       vendorId: data?.vendorId || data?.vendor?.id || data?.userVendor?.[0]?.vendorId || null,
       driverId: data?.driverId || data?.driver?.id || null,
       customerId: data?.customerId || data?.customer?.id || data?.userCustomer?.[0]?.customerId || null,
+      vendorTeamId: data?.vendorTeamId || null,
       name: data?.name || '',
       countryId: data?.countryId || null,
       mobile: data?.mobile || data?.phoneNumber || '',
@@ -361,8 +381,11 @@ export class UserFormComponent implements OnInit {
 
   onUserTypeChange(): void {
     const userType = this.selectedUserType;
-    if (userType === 'VENDOR') {
+    if (userType === 'VENDOR' || userType === 'VENDORTEAM') {
       this.loadVendorOptions();
+      if (userType === 'VENDORTEAM' && this.userForm.get('vendorId')?.value) {
+        this.loadVendorTeamOptions(this.userForm.get('vendorId')?.value, this.userForm.get('vendorTeamId')?.value);
+      }
     } else if (userType === 'EMPLOYEE') {
       this.loadEmployeeOptions();
     } else if (userType === 'DRIVER') {
@@ -381,6 +404,11 @@ export class UserFormComponent implements OnInit {
     if (controlName === 'vendorId') {
       this.loadVendorDetail(selectedId, false);
       this.userForm.patchValue({ userVendor: [selectedId] }, { emitEvent: false });
+      if (this.selectedUserType === 'VENDORTEAM') {
+        this.userForm.get('vendorTeamId')?.setValue(null, { emitEvent: false });
+        this.vendorTeamOptions = [];
+        this.loadVendorTeamOptions(selectedId);
+      }
     } else if (controlName === 'employeeId') {
       this.loadEmployeeDetail(selectedId, false);
     } else if (controlName === 'driverId') {
@@ -413,11 +441,19 @@ export class UserFormComponent implements OnInit {
     if (normalized?.userType === 'CUSTOMER' && normalized?.customerId) {
       this.loadCustomerOptions();
       this.loadCustomerDetail(normalized.customerId, true);
+      return;
+    }
+
+    if (normalized?.userType === 'VENDORTEAM' && normalized?.vendorId) {
+      this.loadVendorOptions();
+      this.loadVendorDetail(normalized.vendorId, true);
+      this.loadVendorTeamOptions(normalized.vendorId, normalized.vendorTeamId);
+      return;
     }
   }
 
   private applyUserTypeValidators(userType: UserType | null): void {
-    ['employeeId', 'vendorId', 'driverId', 'customerId'].forEach(name => {
+    ['employeeId', 'vendorId', 'vendorTeamId', 'driverId', 'customerId'].forEach(name => {
       this.userForm.get(name)?.clearValidators();
     });
 
@@ -426,6 +462,10 @@ export class UserFormComponent implements OnInit {
     }
     if (userType === 'VENDOR') {
       this.userForm.get('vendorId')?.setValidators([Validators.required]);
+    }
+    if (userType === 'VENDORTEAM') {
+      this.userForm.get('vendorId')?.setValidators([Validators.required]);
+      this.userForm.get('vendorTeamId')?.setValidators([Validators.required]);
     }
     if (userType === 'DRIVER') {
       this.userForm.get('driverId')?.setValidators([Validators.required]);
@@ -440,9 +480,10 @@ export class UserFormComponent implements OnInit {
   }
 
   private clearPartySelections(): void {
-    ['employeeId', 'vendorId', 'driverId', 'customerId'].forEach(name => {
+    ['employeeId', 'vendorId', 'vendorTeamId', 'driverId', 'customerId'].forEach(name => {
       this.userForm.get(name)?.setValue(null, { emitEvent: false });
     });
+    this.vendorTeamOptions = [];
   }
 
   private clearAutofillFields(): void {
@@ -577,6 +618,70 @@ export class UserFormComponent implements OnInit {
         postalCodeId: customer?.postalCodeId || null
       }, preserveExisting);
     });
+  }
+
+  private loadVendorTeamOptions(vendorId: string, selectedVendorTeamId: string | null = null, searchTerm = ''): void {
+    if (!vendorId) {
+      this.vendorTeamOptions = [];
+      return;
+    }
+
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      filters: {
+        vendorId: { equals: vendorId },
+        ...(selectedVendorTeamId ? { id: { equals: selectedVendorTeamId } } : {})
+      },
+      ...(searchTerm ? { search: { name: searchTerm } } : {}),
+      include: {
+        role: { select: { nameCode: true } }
+      }
+    };
+
+    this.procurementService.getTeam(payload).subscribe((res: any) => {
+      const rows = res?.data?.data || [];
+      this.vendorTeamOptions = rows.map((item: any) => ({
+        label: item.nameCode,
+        value: item?.id,
+        data: item
+      }));
+
+      if (selectedVendorTeamId && this.vendorTeamOptions.some(opt => opt.value === selectedVendorTeamId)) {
+        this.userForm.get('vendorTeamId')?.setValue(selectedVendorTeamId, { emitEvent: false });
+        const selected = this.vendorTeamOptions.find(opt => opt.value === selectedVendorTeamId);
+        this.patchVendorTeamSelection(selected?.data, true);
+      } else if (selectedVendorTeamId && rows.length === 1) {
+        this.userForm.get('vendorTeamId')?.setValue(rows[0]?.id, { emitEvent: false });
+      }
+    });
+  }
+
+  onVendorTeamSelectionChange(): void {
+    const selectedId = this.userForm.get('vendorTeamId')?.value;
+    if (!selectedId) {
+      return;
+    }
+
+    const selected = this.vendorTeamOptions.find(option => option.value === selectedId);
+    if (selected) {
+      this.patchVendorTeamSelection(selected.data, false);
+    }
+  }
+
+  private patchVendorTeamSelection(team: any, preserveExisting: boolean): void {
+    if (!team) {
+      return;
+    }
+
+    const displayName = team?.nameCode;
+    this.autofillBasicDetails({
+      name: displayName || '',
+      countryId: team?.countryId || null,
+      mobile: team?.mobile || '',
+      email: team?.email || '',
+      dob: team?.dob || null
+    }, preserveExisting);
   }
 
   private autofillBasicDetails(value: any, preserveExisting: boolean): void {
@@ -911,6 +1016,7 @@ export class UserFormComponent implements OnInit {
     };
 
     if (raw.vendorId) payload.vendorId = raw.vendorId;
+    if (raw.vendorTeamId) payload.vendorTeamId = raw.vendorTeamId;
     if (raw.employeeId) payload.employeeId = raw.employeeId;
     if (raw.driverId) payload.driverId = raw.driverId;
     if (raw.customerId) payload.customerId = raw.customerId;
@@ -1033,8 +1139,10 @@ export class UserFormComponent implements OnInit {
 
   private loadUserVendorOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
-      filters: { 'status': { 'codeValue': 'Approved' } } })),
+      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
+        sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+        filters: { 'status': { 'codeValue': 'Approved' } }
+      })),
       (item) => item?.nameCode || ''
     )
       .subscribe(options => this.userVendorOptions = options);
@@ -1091,6 +1199,7 @@ export class UserFormComponent implements OnInit {
   onUserVendorTypeahead(event: any): void { this.loadUserVendorOptions(event?.filter ?? ''); }
   onUserCustomerTypeahead(event: any): void { this.loadUserCustomerOptions(event?.filter ?? ''); }
   onCompanyTypeahead(event: any): void { this.loadCompanies(event?.filter ?? ''); }
+  onVendorTeamTypeahead(event: any): void { this.loadVendorTeamOptions(this.userForm.get('vendorId')?.value, null, event?.filter ?? ''); }
 
   onBranchTypeahead(index: number, event: any): void {
     const companyId = this.userCompanies.at(index).get('companyId')?.value;
