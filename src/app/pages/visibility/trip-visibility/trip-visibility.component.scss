@@ -78,7 +78,8 @@
 .search-group {
   position: relative;
   min-width: 260px;
-  flex: 1;
+  max-width: 320px;
+  flex: 0 0 320px;
 
   i {
     position: absolute;
@@ -333,6 +334,8 @@
   }
 
   .search-group {
+    max-width: 100%;
+    flex: 1 1 100%;
     min-width: 100%;
   }
 
