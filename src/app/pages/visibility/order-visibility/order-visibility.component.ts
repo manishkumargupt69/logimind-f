@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { VisibilityService } from '../cn-tracking.service';
 
 type BookingMilestoneKey =
   | 'orderReceived'
@@ -137,6 +138,8 @@ export class OrderVisibilityComponent {
     return this.cnCards[this.activeCnIndex] || null;
   }
 
+  constructor(private trackingService: VisibilityService) {}
+
   onBookingInput(): void {
     this.resetTrackingView();
   }
@@ -149,12 +152,35 @@ export class OrderVisibilityComponent {
     this.loading = true;
     this.resetTrackingView();
 
-    const mockResponse = this.getMockOrderTrackingResponse(this.bookingNumber);
-    this.applyOrderTrackingResponse(mockResponse);
+    const payload = {
+      bookingNumber: this.bookingNumber
+    };
 
-    this.loading = false;
-    this.searched = true;
-    this.showInfo = true;
+    this.trackingService.getOrderTrackingInfo(payload).subscribe({
+      next: (res: any) => {
+        const responseData = res?.data?.data;
+        const filteredRows = Array.isArray(responseData) ? responseData : responseData ? [responseData] : [];
+
+        if (!filteredRows.length) {
+          this.loading = false;
+          this.searched = true;
+          this.showInfo = false;
+          return;
+        }
+
+        const response = this.buildResponseFromApi(filteredRows);
+        this.applyOrderTrackingResponse(response);
+
+        this.loading = false;
+        this.searched = true;
+        this.showInfo = true;
+      },
+      error: () => {
+        this.loading = false;
+        this.searched = true;
+        this.showInfo = false;
+      }
+    });
   }
 
   onSelectCnTab(index: number): void {
@@ -283,7 +309,7 @@ export class OrderVisibilityComponent {
       { key: 'orderConfirmed', label: 'Order Confirmed', aliases: ['order confirmed', 'confirmed'] },
       { key: 'packingAndLoading', label: 'Packing and Loading', aliases: ['packing', 'loading', 'packed', 'loaded'] },
       { key: 'tripStarted', label: 'Trip Started', aliases: ['trip started', 'started', 'dispatched', 'departed'] },
-      { key: 'inTransit', label: 'In Transit', aliases: ['in transit', 'transit'] },
+      { key: 'inTransit', label: 'In Transit', aliases: ['in transit', 'transit', 'running', 'en route'] },
       { key: 'outForDelivery', label: 'Out For Delivery', aliases: ['out for delivery'] },
       { key: 'delivered', label: 'Delivered', aliases: ['delivered', 'completed'] }
     ];
@@ -304,184 +330,134 @@ export class OrderVisibilityComponent {
     });
   }
 
-  private getMockOrderTrackingResponse(bookingNumber: string): OrderVisibilityResponse {
-    const bookingNo = this.getDisplayValue(bookingNumber, 'BK-2026-00423');
+  private buildResponseFromApi(rows: any[]): OrderVisibilityResponse {
+    const sorted = [...rows].sort((a, b) => this.getDateValue(a?.timeStamp || a?.createdAt) - this.getDateValue(b?.timeStamp || b?.createdAt));
+    const latest = sorted[sorted.length - 1] || {};
+
+    const bookingNo = this.getDisplayValue(latest?.bookingNo || latest?.booking?.bookingNo);
+    const customerName = this.getDisplayValue(
+      latest?.booking?.customer?.nameCode || latest?.customerName || latest?.gc?.customerName
+    );
+    const consignorName = this.getDisplayValue(
+      latest?.booking?.consignorName || latest?.consignorName || latest?.gc?.consignorName
+    );
+    const consigneeName = this.getDisplayValue(
+      latest?.booking?.consigneeName || latest?.consigneeName || latest?.gc?.consigneeName
+    );
+
+    const cnGroups = this.groupRowsByCn(sorted);
+
+    let totalWeight = 0;
+    let totalPackages = 0;
+
+    cnGroups.forEach((groupRows) => {
+      const groupLatest = groupRows[groupRows.length - 1] || {};
+      totalWeight += Number(groupLatest?.totalWeight || groupLatest?.gc?.totalWeight || 0) || 0;
+      totalPackages += Number(groupLatest?.noOfPackages || groupLatest?.packageCount || groupLatest?.gc?.noOfPackages || 0) || 0;
+    });
+
+    const cnCards: CnDetailPayload[] = Array.from(cnGroups.entries()).map(([cnKey, groupRows]) => {
+      const groupSorted = [...groupRows].sort((a, b) => this.getDateValue(a?.timeStamp || a?.createdAt) - this.getDateValue(b?.timeStamp || b?.createdAt));
+      const groupLatest = groupSorted[groupSorted.length - 1] || {};
+
+      return {
+        heading: cnKey,
+        basicInfo: {
+          cnNumber: cnKey,
+          customerName,
+          consignorName,
+          consigneeName,
+          packageCount: this.getDisplayValue(
+            groupLatest?.noOfPackages || groupLatest?.packageCount || groupLatest?.gc?.noOfPackages
+          ),
+          totalWeight: this.getDisplayValue(
+            groupLatest?.totalWeight || groupLatest?.gc?.totalWeight
+          )
+        },
+        milestoneEvents: groupSorted.map((item: any) => ({
+          status: this.getDisplayValue(item?.status, ''),
+          timeStamp: item?.timeStamp || item?.createdAt || null
+        })),
+        routeTrips: this.buildRouteTripsFromTimeline(groupSorted)
+      };
+    });
+
     return {
       bookingBasicInfo: {
         bookingNumber: bookingNo,
-        customerName: 'Apex Retail Distribution Pvt. Ltd. - East Zone Priority Account',
-        consignorName: 'Apex Jaipur Warehouse',
-        consigneeName: 'Metro Retail Indore DC',
-        totalWeight: '4120 KG',
-        totalPackages: '164',
-        totalCns: '3'
+        customerName,
+        consignorName,
+        consigneeName,
+        totalWeight: totalWeight > 0 ? `${totalWeight} KG` : '-',
+        totalPackages: totalPackages > 0 ? String(totalPackages) : '-',
+        totalCns: String(cnCards.length)
       },
-      bookingMilestoneEvents: [
-        { status: 'Order Received', timeStamp: '2026-06-01T08:00:00.000Z' },
-        { status: 'Order Confirmed', timeStamp: '2026-06-01T09:00:00.000Z' },
-        { status: 'Loading and Packing', timeStamp: '2026-06-01T11:10:00.000Z' },
-        { status: 'In Transit', timeStamp: '2026-06-01T15:30:00.000Z' },
-        { status: 'Out For Delivery', timeStamp: '2026-06-02T07:45:00.000Z' }
-      ],
-      cnCards: [
-        {
-          heading: 'CN-3001',
-          basicInfo: {
-            cnNumber: 'CN-3001',
-            customerName: 'Apex Retail Distribution Pvt. Ltd. - East Zone Priority Account',
-            consignorName: 'Apex Jaipur Warehouse',
-            consigneeName: 'Metro Retail Indore DC',
-            packageCount: '58',
-            totalWeight: '1480 KG'
-          },
-          milestoneEvents: [
-            { status: 'Order Received', timeStamp: '2026-06-01T08:05:00.000Z' },
-            { status: 'Order Confirmed', timeStamp: '2026-06-01T09:05:00.000Z' },
-            { status: 'Packing and Loading', timeStamp: '2026-06-01T11:20:00.000Z' },
-            { status: 'Trip Started', timeStamp: '2026-06-01T12:25:00.000Z' },
-            { status: 'In Transit', timeStamp: '2026-06-01T15:10:00.000Z' }
-          ],
-          routeTrips: [
-            {
-              tripNumber: 'TRIP-1001',
-              driverName: 'Ravi Sharma',
-              vehicleNumber: 'RJ14-GC-9088',
-              startTime: '2026-06-01T12:25:00.000Z',
-              endTime: '2026-06-01T16:30:00.000Z',
-              startHub: 'Jaipur Hub',
-              endHub: 'Kota Hub',
-              segments: [
-                {
-                  sequence: 1,
-                  fromHub: 'Jaipur Hub',
-                  toHub: 'Tonk Checkpoint',
-                  departureTime: '2026-06-01T12:25:00.000Z',
-                  arrivalTime: '2026-06-01T13:40:00.000Z',
-                  status: 'Completed'
-                },
-                {
-                  sequence: 2,
-                  fromHub: 'Tonk Checkpoint',
-                  toHub: 'Kota Hub',
-                  departureTime: '2026-06-01T13:55:00.000Z',
-                  arrivalTime: '2026-06-01T16:30:00.000Z',
-                  status: 'In Transit'
-                }
-              ]
-            }
-          ]
-        },
-        {
-          heading: 'CN-3002',
-          basicInfo: {
-            cnNumber: 'CN-3002',
-            customerName: 'Apex Retail Distribution Pvt. Ltd. - East Zone Priority Account',
-            consignorName: 'Apex Jaipur Warehouse',
-            consigneeName: 'Metro Retail Indore DC',
-            packageCount: '54',
-            totalWeight: '1320 KG'
-          },
-          milestoneEvents: [
-            { status: 'Order Received', timeStamp: '2026-06-01T08:10:00.000Z' },
-            { status: 'Order Confirmed', timeStamp: '2026-06-01T09:08:00.000Z' },
-            { status: 'Packing and Loading', timeStamp: '2026-06-01T11:30:00.000Z' },
-            { status: 'Trip Started', timeStamp: '2026-06-01T12:25:00.000Z' },
-            { status: 'In Transit', timeStamp: '2026-06-01T17:05:00.000Z' },
-            { status: 'Out For Delivery', timeStamp: '2026-06-02T07:10:00.000Z' }
-          ],
-          routeTrips: [
-            {
-              tripNumber: 'TRIP-1001',
-              driverName: 'Ravi Sharma',
-              vehicleNumber: 'RJ14-GC-9088',
-              startTime: '2026-06-01T12:25:00.000Z',
-              endTime: '2026-06-01T16:30:00.000Z',
-              startHub: 'Jaipur Hub',
-              endHub: 'Kota Hub',
-              segments: [
-                {
-                  sequence: 1,
-                  fromHub: 'Jaipur Hub',
-                  toHub: 'Kota Hub',
-                  departureTime: '2026-06-01T12:25:00.000Z',
-                  arrivalTime: '2026-06-01T16:30:00.000Z',
-                  status: 'Completed'
-                }
-              ]
-            },
-            {
-              tripNumber: 'TRIP-1002',
-              driverName: 'Mukesh Patel',
-              vehicleNumber: 'MP09-TR-1122',
-              startTime: '2026-06-01T17:15:00.000Z',
-              endTime: null,
-              startHub: 'Kota Hub',
-              endHub: 'Indore Hub',
-              segments: [
-                {
-                  sequence: 1,
-                  fromHub: 'Kota Hub',
-                  toHub: 'Ratlam Transit',
-                  departureTime: '2026-06-01T17:15:00.000Z',
-                  arrivalTime: '2026-06-01T20:00:00.000Z',
-                  status: 'Completed'
-                },
-                {
-                  sequence: 2,
-                  fromHub: 'Ratlam Transit',
-                  toHub: 'Indore Hub',
-                  departureTime: '2026-06-01T20:20:00.000Z',
-                  arrivalTime: null,
-                  status: 'In Transit'
-                }
-              ]
-            }
-          ]
-        },
-        {
-          heading: 'CN-3003',
-          basicInfo: {
-            cnNumber: 'CN-3003',
-            customerName: 'Apex Retail Distribution Pvt. Ltd. - East Zone Priority Account',
-            consignorName: 'Apex Jaipur Warehouse',
-            consigneeName: 'Metro Retail Indore DC',
-            packageCount: '52',
-            totalWeight: '1320 KG'
-          },
-          milestoneEvents: [
-            { status: 'Order Received', timeStamp: '2026-06-01T08:12:00.000Z' },
-            { status: 'Order Confirmed', timeStamp: '2026-06-01T09:12:00.000Z' },
-            { status: 'Packing and Loading', timeStamp: '2026-06-01T11:45:00.000Z' },
-            { status: 'Trip Started', timeStamp: '2026-06-01T12:25:00.000Z' },
-            { status: 'In Transit', timeStamp: '2026-06-01T18:15:00.000Z' }
-          ],
-          routeTrips: [
-            {
-              tripNumber: 'TRIP-1001',
-              driverName: 'Ravi Sharma',
-              vehicleNumber: 'RJ14-GC-9088',
-              startTime: '2026-06-01T12:25:00.000Z',
-              endTime: '2026-06-01T16:30:00.000Z',
-              startHub: 'Jaipur Hub',
-              endHub: 'Kota Hub',
-              segments: [
-                {
-                  sequence: 1,
-                  fromHub: 'Jaipur Hub',
-                  toHub: 'Kota Hub',
-                  departureTime: '2026-06-01T12:25:00.000Z',
-                  arrivalTime: '2026-06-01T16:30:00.000Z',
-                  status: 'Completed'
-                }
-              ]
-            }
-          ]
-        }
-      ]
+      bookingMilestoneEvents: sorted.map((item: any) => ({
+        status: this.getDisplayValue(item?.status, ''),
+        timeStamp: item?.timeStamp || item?.createdAt || null
+      })),
+      cnCards
     };
   }
 
-  getMockOrderTrackingJsonResponse(bookingNumber = 'BK-2026-00423'): OrderVisibilityResponse {
-    return this.getMockOrderTrackingResponse(bookingNumber);
+  private groupRowsByCn(rows: any[]): Map<string, any[]> {
+    const map = new Map<string, any[]>();
+
+    rows.forEach((item, index) => {
+      const cnKey = this.getDisplayValue(item?.cnNumber || item?.gcNumber || item?.gc?.gcNumber, `CN-${index + 1}`);
+      const existing = map.get(cnKey) || [];
+      existing.push(item);
+      map.set(cnKey, existing);
+    });
+
+    return map;
+  }
+
+  private buildRouteTripsFromTimeline(rows: any[]): RouteTrip[] {
+    const map = new Map<string, RouteTrip>();
+
+    rows.forEach((item: any) => {
+      const tripNumber = this.getDisplayValue(item?.tripNumber || item?.tripNo || item?.trip?.tripNumber, '');
+      if (!tripNumber) {
+        return;
+      }
+
+      const current: RouteTrip = map.get(tripNumber) || {
+        tripNumber,
+        driverName: this.getDisplayValue(item?.driverName || item?.trip?.driver?.nameCode || item?.trip?.driver?.name),
+        vehicleNumber: this.getDisplayValue(item?.vehicleNumber || item?.trip?.vehicle?.vehicleNumber),
+        startTime: item?.departureTime || item?.timeStamp || item?.createdAt || null,
+        endTime: item?.arrivalTime || item?.timeStamp || item?.createdAt || null,
+        startHub: this.getDisplayValue(item?.source || item?.fromBranch?.nameCode || item?.fromBranch?.branchName),
+        endHub: this.getDisplayValue(item?.destination || item?.toLocation?.nameCode || item?.toLocation?.branchName),
+        segments: [] as RouteSegment[]
+      };
+
+      current.segments.push({
+        sequence: current.segments.length + 1,
+        fromHub: this.getDisplayValue(item?.source || item?.fromBranch?.nameCode || item?.fromBranch?.branchName),
+        toHub: this.getDisplayValue(item?.destination || item?.toLocation?.nameCode || item?.toLocation?.branchName),
+        departureTime: item?.departureTime || item?.timeStamp || item?.createdAt || null,
+        arrivalTime: item?.arrivalTime || item?.timeStamp || item?.createdAt || null,
+        status: this.getDisplayValue(item?.status, `Segment ${current.segments.length + 1}`)
+      });
+
+      current.startTime = current.segments[0]?.departureTime || current.startTime;
+      current.endTime = current.segments[current.segments.length - 1]?.arrivalTime || current.endTime;
+      current.startHub = current.segments[0]?.fromHub || current.startHub;
+      current.endHub = current.segments[current.segments.length - 1]?.toHub || current.endHub;
+
+      map.set(tripNumber, current);
+    });
+
+    return Array.from(map.values());
+  }
+
+  private getDateValue(value: unknown): number {
+    if (!value) {
+      return 0;
+    }
+    const parsed = new Date(String(value)).getTime();
+    return Number.isFinite(parsed) ? parsed : 0;
   }
 }
