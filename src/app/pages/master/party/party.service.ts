@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, TRAILER_ENDPOINTS, DRIVER_COUNSELLING_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, TRAILER_ENDPOINTS, DRIVER_COUNSELLING_ENDPOINTS, TRIP_ADVANCE_MASTER_ENDPOINTS, SUB_ADVANCE_TYPE_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -328,6 +328,64 @@ export class PartyService {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS['ADD']}`, data
     );
+  }
+
+  // trip advance master
+  getTripAdvanceMaster(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${TRIP_ADVANCE_MASTER_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteTripAdvanceMaster(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrls.api}${TRIP_ADVANCE_MASTER_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateTripAdvanceMaster(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${TRIP_ADVANCE_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addTripAdvanceMaster(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${TRIP_ADVANCE_MASTER_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  detailTripAdvanceMaster(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${TRIP_ADVANCE_MASTER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+
+  // sub advance type
+  getSubAdvanceType(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${SUB_ADVANCE_TYPE_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteSubAdvanceType(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrls.api}${SUB_ADVANCE_TYPE_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
+    );
+  }
+
+  updateSubAdvanceType(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${SUB_ADVANCE_TYPE_ENDPOINTS['UPDATE']}/${id}`, data
+    );
+  }
+
+  addSubAdvanceType(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${SUB_ADVANCE_TYPE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  detailSubAdvanceType(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${SUB_ADVANCE_TYPE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
   //  vehicle Event

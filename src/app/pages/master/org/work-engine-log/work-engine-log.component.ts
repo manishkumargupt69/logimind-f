@@ -78,7 +78,7 @@ export class WorkEngineLogComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.process_Service.getApprovalList(payload);
+  exportFn = (payload: any) => this.process_Service.getApprovalList({ ...this.buildPayload(payload), tableName: 'WorkFlow-Log' });
 
   ngOnInit(): void {
     // Get module/component context (for role-based permissions)
@@ -115,25 +115,8 @@ export class WorkEngineLogComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    payload.filters = payload.filters || {};
-    payload.filters.status = 'APPROVED';
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        department: true,
-        documentType: true,
-        role: {
-          include: {
-            role: { select: { nameCode: true } }
-          }
-        }
-      }
-    };
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    const apiPayload = this.buildPayload();
 
     this.process_Service.getApprovalList(apiPayload).subscribe({
       next: (response) => {
@@ -144,6 +127,39 @@ export class WorkEngineLogComponent implements OnInit, OnDestroy {
         this.utilityService.showError('Error fetching approval data.');
       }
     });
+  }
+
+  private buildPayload(extra: any = {}): any {
+    const defaultPayload = {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      filters: {
+        ...(this.lastPayload.filters || {}),
+        status: { not: 'Pending' }
+      },
+      include: {
+        department: { select: { nameCode: true } },
+        documentType: { select: { codeValue: true } },
+        role: {
+          include: {
+            role: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+
+    const extraFilters = extra.filters || {};
+    return {
+      ...defaultPayload,
+      ...extra,
+      filters: {
+        ...defaultPayload.filters,
+        ...extraFilters
+      }
+    };
   }
 
   ngOnDestroy(): void {

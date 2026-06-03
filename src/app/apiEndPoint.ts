@@ -47,7 +47,14 @@ export const UTILITIES_ENDPOINTS = {
     VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT: `ai/validate-number-plate-with-human-detect`,
     CHECK_DUPLICATE_IMAGE: `ai/check-duplicate-image`,
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
-    EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`
+    EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
+    SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`
+};
+
+export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
+    SUMMARY_FOLDER: `ai/folder-duplicate-summary`,
+    SUMMARY_USER_FOLDER: `ai/user-folder-duplicate-summary`,
+    DETAIL_LIST: `ai/duplicate-image-details`
 };
 
 export const COUNTRY_ENDPOINTS = {
@@ -540,6 +547,20 @@ export const INSTRUCTION_ENDPOINTS = {
     UPDATE: `instruction/update-instruction`,
     DELETE: `instruction/delete-instruction`,
     GET_DETAIL: `instruction/details-instruction`
+};
+export const TRIP_ADVANCE_MASTER_ENDPOINTS = {
+    ADD: `advanceType/add-advanceType`,
+    GET_ALL: `advanceType/search-advanceType`,
+    UPDATE: `advanceType/update-advanceType`,
+    DELETE: `advanceType/delete-advanceType`,
+    GET_DETAIL: `advanceType/details-advanceType`
+};
+export const SUB_ADVANCE_TYPE_ENDPOINTS = {
+    ADD: `subAdvanceType/add-subAdvanceType`,
+    GET_ALL: `subAdvanceType/search-subAdvanceType`,
+    UPDATE: `subAdvanceType/update-subAdvanceType`,
+    DELETE: `subAdvanceType/delete-subAdvanceType`,
+    GET_DETAIL: `subAdvanceType/details-subAdvanceType`
 };
 export const ITEM_GROUP_ENDPOINTS = {
     ADD: 'itemGroup/add-itemGroup',

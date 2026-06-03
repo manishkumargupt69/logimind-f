@@ -250,4 +250,8 @@ export class BulkFileUploadComponent {
     });
   }
 
+  onCancel(){
+    this.router.navigate(['/master/process/bulk-upload']);
+  }
+
 }
