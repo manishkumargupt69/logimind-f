@@ -64,6 +64,7 @@ export class JobSheetFormComponent implements OnInit {
   locationOptions: DropdownOption[] = [];
   jobSheetTypeOptions: DropdownOption[] = [];
   vehicleOptions: VehicleDropdowType[] = [];
+  selectedVehicleOption: any = null;
   workshopTypeOptions: DropdownOption[] = [
     { label: 'Own', value: 'OWN' },
     { label: 'Outside', value: 'OUTSIDE' }
@@ -123,10 +124,10 @@ export class JobSheetFormComponent implements OnInit {
         workshopVendorId: [null],
         vehicleInDate: [null, Validators.required],
         kmReading: [null, [Validators.required, Validators.min(0)]],
-        addKmRun: [null, [Validators.required, Validators.min(0)]],
+        addKmRun: [null, [Validators.min(0)]],
         expectedCompletionDate: [null, Validators.required],
         supervisorId: [null, Validators.required],
-        tyreSupervisorId: [null, Validators.required],
+        tyreSupervisorId: [null],
         driverId: [null, Validators.required],
         driverCode: [null],
         driverName: [null],
@@ -139,18 +140,26 @@ export class JobSheetFormComponent implements OnInit {
   }
 
   onVehicleSelect(event: any): void {
-    const sheet = event?.value;
-    if (!sheet) {
+    const val = event?.value;
+    if (!val) {
       this.vehicleInfo = null;
       this.driverInfo = null;
       this.lastKm = 0;
       this.updateCurrentKmValidators();
+      this.selectedVehicleOption = null;
       this.jobSheetForm.patchValue({
         basic_info: { driverId: null, driverCode: null, driverName: null, licenseNumber: null }
       }, { emitEvent: false });
       this.cdr.markForCheck();
       return;
     }
+
+    const sheet = typeof val === 'string'
+      ? this.vehicleOptions.find(opt => opt.value === val)
+      : val;
+
+    if (!sheet) return;
+    this.selectedVehicleOption = sheet;
 
     this.vehicleNumber = sheet.vehicle?.vehicleNumber || '';
 
@@ -182,23 +191,95 @@ export class JobSheetFormComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
+  private patchJobSheetForm(detail: any): void {
+    if (!detail) return;
+
+    this.jobSheetForm.patchValue({
+      basic_info: {
+        locationId: detail.locationId,
+        jobSheetNumber: detail.jobSheetNumber,
+        typeId: detail.typeId,
+        vehicleId: detail.vehicleId,
+        workshopType: detail.workshopType,
+        workshopVendorId: detail.workshopVendorId,
+        vehicleInDate: detail.vehicleInDate ? new Date(detail.vehicleInDate) : null,
+        kmReading: detail.kmReading,
+        addKmRun: detail.addKmRun,
+        expectedCompletionDate: detail.expectedCompletionDate ? new Date(detail.expectedCompletionDate) : null,
+        supervisorId: detail.supervisorId,
+        tyreSupervisorId: detail.tyreSupervisorId,
+        driverId: detail.driverId,
+        remarks: detail.remarks
+      }
+    });
+
+    if (detail.vehicleId) {
+      // Prefill display fields directly from detail; loadLookups will also repopulate once options are ready
+      const vehicle = detail.vehicle || {};
+      const driver = detail.driver || {};
+      this.vehicleInfo = {
+        totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+        model: vehicle.modelNumber || vehicle.model || vehicle.vehicleModel || ''
+      };
+      this.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
+      this.driverInfo = {
+        driverCode: driver.nameCode || driver.driverCode || driver.code || '',
+        driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
+        licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
+        licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
+      };
+      this.lastKm = detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+      this.updateCurrentKmValidators();
+      this.jobSheetForm.patchValue({
+        basic_info: {
+          driverId: driver.id ?? detail.driverId ?? null,
+          driverCode: this.driverInfo.driverCode,
+          driverName: this.driverInfo.driverName,
+          licenseNumber: this.driverInfo.licenseNumber,
+        }
+      }, { emitEvent: false });
+
+      if (this.vehicleOptions.length > 0) {
+        const matchedSheet = this.vehicleOptions.find(opt => opt.value === detail.vehicleId);
+        if (matchedSheet) {
+          this.onVehicleSelect({ value: matchedSheet });
+        }
+      }
+    }
+    // Restore locationName for edit mode
+    this.locationName = detail.locationName || '';
+    if (detail.vehicleInDate) {
+      this.minExpectedCompletionDate = new Date(detail.vehicleInDate);
+    }
+
+    if (this.isReadOnly) {
+      this.jobSheetForm.disable();
+    }
+
+    this.cdr.markForCheck();
+  }
+
   private resolveNavigationState(): void {
     const routeId = this.route.snapshot.paramMap.get('id');
     const queryId = this.route.snapshot.queryParams['id'];
 
     if (this.navInfo) {
       this.initialValue = this.navInfo.initialValue || {};
-      this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet-managment';
+      this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
       this.viewOnly = !!this.navInfo.viewOnly;
       this.isReadOnly = this.viewOnly;
       this.isEditMode = this.initialValue && Object.keys(this.initialValue).length > 0;
+
+      if (this.isEditMode) {
+        this.patchJobSheetForm(this.initialValue);
+      }
 
       const id = this.initialValue?.id || routeId || queryId;
       if (id) {
         this.loadDetail(id);
       }
     } else {
-      this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet-managment';
+      this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
       const urlSegments = this.router.url.split('/');
       const queryMode = this.route.snapshot.queryParams['mode'];
       this.viewOnly = urlSegments.includes('view') || queryMode === 'view' || this.route.snapshot.queryParams['viewOnly'] === 'true';
@@ -216,63 +297,9 @@ export class JobSheetFormComponent implements OnInit {
     this.jobSheetService.getJobSheetDetail(id).subscribe({
       next: (res) => {
         const detail = res?.data || res || {};
-        this.initialValue = detail;
+        this.initialValue = { ...this.initialValue, ...detail };
         this.isEditMode = true;
-
-        this.jobSheetForm.patchValue({
-          basic_info: {
-            locationId: detail.locationId,
-            jobSheetNumber: detail.jobSheetNumber,
-            typeId: detail.typeId,
-            vehicleId: detail.vehicleId,
-            workshopType: detail.workshopType,
-            workshopVendorId: detail.workshopVendorId,
-            vehicleInDate: detail.vehicleInDate ? new Date(detail.vehicleInDate) : null,
-            kmReading: detail.kmReading,
-            addKmRun: detail.addKmRun,
-            expectedCompletionDate: detail.expectedCompletionDate ? new Date(detail.expectedCompletionDate) : null,
-            supervisorId: detail.supervisorId,
-            tyreSupervisorId: detail.tyreSupervisorId
-          }
-        });
-
-        if (detail.vehicleId) {
-          // Prefill display fields directly from detail; loadLookups will also repopulate once options are ready
-          const vehicle = detail.vehicle || {};
-          const driver = detail.driver || {};
-          this.vehicleInfo = {
-            totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
-            model: vehicle.modelNumber || vehicle.model || vehicle.vehicleModel || ''
-          };
-          this.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
-          this.driverInfo = {
-            driverCode: driver.nameCode || driver.driverCode || driver.code || '',
-            driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
-            licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
-            licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
-          };
-          this.lastKm = detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
-          this.updateCurrentKmValidators();
-          this.jobSheetForm.patchValue({
-            basic_info: {
-              driverId: driver.id ?? detail.driverId ?? null,
-              driverCode: this.driverInfo.driverCode,
-              driverName: this.driverInfo.driverName,
-              licenseNumber: this.driverInfo.licenseNumber,
-            }
-          }, { emitEvent: false });
-        }
-        // Restore locationName for edit mode
-        this.locationName = detail.locationName || '';
-        if (detail.vehicleInDate) {
-          this.minExpectedCompletionDate = new Date(detail.vehicleInDate);
-        }
-
-        if (this.isReadOnly) {
-          this.jobSheetForm.disable();
-        }
-
-        this.cdr.markForCheck();
+        this.patchJobSheetForm(this.initialValue);
       },
       error: () => {
         this.utilityService.showError(this.uiLabel.transform('errorMessages.failedToLoadDetails', 'Failed to load details'));
@@ -354,15 +381,15 @@ export class JobSheetFormComponent implements OnInit {
           value: item?.vehicle?.id,
 
         }));
-        this.cdr.markForCheck();
 
         const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
         if (currentVehicleId) {
-          const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId);
+          const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
           if (matchedSheet) {
             this.onVehicleSelect({ value: matchedSheet });
           }
         }
+        this.cdr.markForCheck();
       }
     });
 
@@ -444,6 +471,16 @@ export class JobSheetFormComponent implements OnInit {
           value: item?.vehicle?.id,
 
         }));
+
+        const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
+        if (currentVehicleId) {
+          const currentVehicleIdStr = typeof currentVehicleId === 'object' ? currentVehicleId.value : currentVehicleId;
+          const exists = this.vehicleOptions.some(opt => opt.value === currentVehicleIdStr);
+          if (!exists && this.selectedVehicleOption) {
+            this.vehicleOptions = [this.selectedVehicleOption, ...this.vehicleOptions];
+          }
+        }
+
         this.cdr.markForCheck();
       }
     });
@@ -466,6 +503,15 @@ export class JobSheetFormComponent implements OnInit {
       expectedCtrl.setValue(null);
     }
     this.cdr.markForCheck();
+  }
+
+  private formatToISODate(dateInput: any): string | null {
+    if (!dateInput) return null;
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return String(dateInput) as any;
+    
+    // Construct UTC date from local components to avoid shifting to the previous day
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)).toISOString();
   }
 
   onSubmit(): void {
@@ -495,6 +541,8 @@ export class JobSheetFormComponent implements OnInit {
     const payload: Partial<JobSheetPayload> = {
       ...this.initialValue,
       ...basicInfo,
+      vehicleInDate: this.formatToISODate(basicInfo.vehicleInDate),
+      expectedCompletionDate: this.formatToISODate(basicInfo.expectedCompletionDate),
       vehicleId,
       locationName,
       vehicleNumber: this.vehicleNumber,

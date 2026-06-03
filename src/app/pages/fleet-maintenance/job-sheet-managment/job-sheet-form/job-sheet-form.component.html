@@ -75,7 +75,7 @@
                 </label>
                 <p-dropdown id="vehicleId" [appendTo]="'body'" [options]="vehicleOptions" formControlName="vehicleId"
                   [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'" class="w-full"
-                  optionLabel="label" [filter]="true" (onFilter)="onVehicleFilter($event)"
+                  optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onVehicleFilter($event)"
                   (onChange)="onVehicleSelect($event)"></p-dropdown>
                 <div class="error-message text-red-500 text-xs mt-1"
                   *ngIf="jobSheetForm.get('basic_info.vehicleId')?.invalid && jobSheetForm.get('basic_info.vehicleId')?.touched">
@@ -166,15 +166,12 @@
               <!-- Add KM Run -->
               <div class="form-field flex flex-col gap-1">
                 <label for="addKmRun" class="font-semibold text-sm">
-                  {{ 'label.addKmRun' | uiLabel: 'Add KM Run' }} <span class="required text-red-500">*</span>
+                  {{ 'label.addKmRun' | uiLabel: 'Add KM Run' }}
                 </label>
                 <input pInputText type="number" id="addKmRun" formControlName="addKmRun"
                   [placeholder]="'placeholder.enterAddKmRun' | uiLabel: 'Enter Add KM Run'" class="w-full" />
                 <div class="error-message text-red-500 text-xs mt-1"
                   *ngIf="jobSheetForm.get('basic_info.addKmRun')?.invalid && jobSheetForm.get('basic_info.addKmRun')?.touched">
-                  <span *ngIf="jobSheetForm.get('basic_info.addKmRun')?.errors?.['required']">
-                    {{ 'errorMessages.addKmRunRequired' | uiLabel: 'Add KM Run is required' }}
-                  </span>
                   <span *ngIf="jobSheetForm.get('basic_info.addKmRun')?.errors?.['min']">
                     {{ 'errorMessages.addKmRunMin' | uiLabel: 'Add KM Run cannot be less than 0' }}
                   </span>
@@ -232,16 +229,12 @@
               <!-- Tyre Supervisor -->
               <div class="form-field flex flex-col gap-1">
                 <label for="tyreSupervisorId" class="font-semibold text-sm">
-                  {{ 'label.tyreSupervisor' | uiLabel: 'Tyre Supervisor' }} <span class="required text-red-500">*</span>
+                  {{ 'label.tyreSupervisor' | uiLabel: 'Tyre Supervisor' }}
                 </label>
                 <p-dropdown id="tyreSupervisorId" [appendTo]="'body'" [options]="tyreSupervisorOptions"
                   formControlName="tyreSupervisorId"
                   [placeholder]="'placeholder.selectTyreSupervisor' | uiLabel: 'Select Tyre Supervisor'" class="w-full"
                   optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
-                <div class="error-message text-red-500 text-xs mt-1"
-                  *ngIf="jobSheetForm.get('basic_info.tyreSupervisorId')?.invalid && jobSheetForm.get('basic_info.tyreSupervisorId')?.touched">
-                  {{ 'errorMessages.tyreSupervisorRequired' | uiLabel: 'Tyre Supervisor is required' }}
-                </div>
               </div>
 
               <!-- Driver Code -->
