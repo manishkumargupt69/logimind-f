@@ -47,7 +47,8 @@ export const UTILITIES_ENDPOINTS = {
     VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT: `ai/validate-number-plate-with-human-detect`,
     CHECK_DUPLICATE_IMAGE: `ai/check-duplicate-image`,
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
-    EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`
+    EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
+    SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`
 };
 
 export const COUNTRY_ENDPOINTS = {
@@ -1114,5 +1115,13 @@ export const ORM_FLEET_MAINTENANCE = {
     ADD: `onRoadMaintenance/add-onRoadMaintenance`,
     UPDATE: `onRoadMaintenance/update-onRoadMaintenance`,
     DELETE: `onRoadMaintenance/delete-onRoadMaintenance`
+
+}
+export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
+    GET_ALL: `jobSheet/search-jobSheet`,
+    GET_DETAIL: `jobSheet/details-jobSheet`,
+    ADD: `jobSheet/add-jobSheet`,
+    UPDATE: `jobSheet/update-jobSheet`,
+    DELETE: `jobSheet/delete-jobSheet`,
 
 }
