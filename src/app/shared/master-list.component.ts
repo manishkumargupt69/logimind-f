@@ -917,7 +917,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 30000,
+      tooltipHideDelay: 0,
       popupParent: document.body,
       alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
       suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
