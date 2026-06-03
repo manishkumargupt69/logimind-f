@@ -1,11 +1,18 @@
 :host {
   display: block;
+  height: calc(100dvh - 8rem);
+  min-height: 0;
+  overflow: hidden;
 }
 
 .duplicate-image-dashboard {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
 }
 
 .filter-card ::ng-deep .p-card-body {
@@ -46,14 +53,34 @@
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 33% 67%;
+  grid-template-columns: 26% 74%;
   gap: 0.7rem;
-  min-height: 24rem;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-items: stretch;
 }
 
 .panel {
   border-radius: 0.8rem;
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel ::ng-deep .p-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel ::ng-deep .p-card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
 }
 
 .panel ::ng-deep .p-card-header {
@@ -63,6 +90,11 @@
 
 .panel ::ng-deep .p-card-content {
   padding: 0.55rem 0.75rem 0.7rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .panel-header {
@@ -104,6 +136,21 @@
 }
 
 .group-list,
+.user-folder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.panel-left ::ng-deep .p-card-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .user-group {
   display: flex;
   flex-direction: column;
@@ -182,21 +229,78 @@
   font-size: 0.73rem;
 }
 
-.panel-right ::ng-deep .p-datatable .p-datatable-thead > tr > th,
-.panel-right ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
-  padding: 0.36rem 0.42rem;
-  font-size: 0.76rem;
-  white-space: nowrap;
-}
-
 .panel-right ::ng-deep .p-tag {
   font-size: 0.67rem;
   padding: 0.16rem 0.36rem;
 }
 
+.panel-right .detail-list-host {
+  --detail-list-max-height: none;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-right .detail-list-host ::ng-deep .master-list-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: var(--detail-list-max-height);
+  flex: 1;
+}
+
+.panel-right .detail-list-host.empty ::ng-deep .master-list-shell {
+  min-height: 0;
+  max-height: none;
+}
+
+.panel-right .detail-list-host ::ng-deep .master-list-grid {
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel-right .detail-list-host ::ng-deep .master-list-grid-table {
+  min-height: 0;
+}
+
+.panel-right .detail-list-host ::ng-deep .ag-root-wrapper {
+  min-height: 0;
+}
+
+.panel-right .detail-list-host ::ng-deep .ag-header {
+  min-height: 2rem;
+}
+
+.panel-right .detail-list-host ::ng-deep .ag-center-cols-viewport {
+  min-height: 2.2rem;
+}
+
+.panel-right ::ng-deep .master-list-toolbar {
+  gap: 0.3rem;
+}
+
 @media (max-width: 1100px) {
+  :host {
+    height: auto;
+    overflow: visible;
+  }
+
+  .duplicate-image-dashboard {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
   .dashboard-grid {
     grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .panel-left,

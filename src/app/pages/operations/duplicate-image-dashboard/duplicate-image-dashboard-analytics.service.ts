@@ -53,7 +53,6 @@ export class DuplicateImageDashboardAnalyticsService {
         results.push({
           folderName,
           duplicateCount,
-          duplicateHashCount: duplicateHashes.length,
           totalImages: items.length
         });
       }
@@ -82,6 +81,7 @@ export class DuplicateImageDashboardAnalyticsService {
         groups.push({
           userId,
           userName: userNameMap.get(userId) || userId,
+          userDisplay: `${userNameMap.get(userId) || userId} (${userId})`,
           totalDuplicateCount,
           folders: folderGroups
         });

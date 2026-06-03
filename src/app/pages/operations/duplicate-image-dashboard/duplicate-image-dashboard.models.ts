@@ -14,6 +14,13 @@ export interface DuplicateDashboardFilter {
   source: ImageSource | 'ALL';
 }
 
+export interface DuplicateSummaryFilterPayload {
+  clientId: number;
+  userId?: string;
+  folderName?: string;
+  source?: ImageSource | 'ALL';
+}
+
 export interface OpsFolderEmbeddingRecord {
   id: string;
   clientId: number;
@@ -36,13 +43,13 @@ export interface OpsFolderEmbeddingRecord {
 export interface FolderDuplicateGroup {
   folderName: string;
   duplicateCount: number;
-  duplicateHashCount: number;
   totalImages: number;
 }
 
 export interface UserFolderDuplicateGroup {
   userId: string;
   userName: string;
+  userDisplay: string;
   totalDuplicateCount: number;
   folders: FolderDuplicateGroup[];
 }
@@ -51,10 +58,59 @@ export interface DuplicateSelection {
   folderName: string;
   duplicateCount: number;
   userId?: string;
-  userName?: string;
+  userDisplay?: string;
 }
 
 export interface SelectOption {
   label: string;
   value: string;
+}
+
+export interface DuplicateSummaryResponse<T> {
+  data: {
+    totalDuplicateImages: number;
+    rows: T[];
+  };
+}
+
+export interface DuplicateDetailListRequest {
+  clientId: number;
+  filters: DuplicateSummaryFilterPayload;
+  selection: {
+    folderName: string;
+    userId?: string;
+  };
+  page: number;
+  limit: number;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  format?: 'Excel' | 'Csv' | 'Pdf';
+}
+
+export interface DuplicateDetailListItem {
+  id: string;
+  folderName: string;
+  userDisplay: string;
+  imageName: string;
+  pHash: string;
+  source: ImageSource;
+  group?: string | null;
+  uploadDate?: string | null;
+  bucketName: string;
+}
+
+export interface DuplicateDetailListResponse {
+  data: {
+    data: DuplicateDetailListItem[];
+    totalRecords: number;
+    page: number;
+    limit: number;
+  };
+}
+
+export interface DuplicateDownloadResponse {
+  data: {
+    url: string;
+  };
 }

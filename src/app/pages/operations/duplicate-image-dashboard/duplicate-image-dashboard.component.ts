@@ -1,35 +1,36 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { DropdownModule } from 'primeng/dropdown';
-import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import {
-  DuplicateDashboardFilter,
   DuplicateDashboardUser,
+  DuplicateDetailListRequest,
+  DuplicateDetailListResponse,
   DuplicateSelection,
+  DuplicateSummaryResponse,
   DuplicateViewMode,
   FolderDuplicateGroup,
-  OpsFolderEmbeddingRecord,
   SelectOption,
   UserFolderDuplicateGroup
 } from './duplicate-image-dashboard.models';
-import { DuplicateImageDashboardDataService } from './duplicate-image-dashboard-data.service';
-import { DuplicateImageDashboardAnalyticsService } from './duplicate-image-dashboard-analytics.service';
+import { DuplicateImageDashboardDataService } from '@/pages/operations/duplicate-image-dashboard/duplicate-image-dashboard-data.service';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-duplicate-image-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, CardModule, DropdownModule, TableModule, TagModule, ButtonModule],
+  imports: [CommonModule, FormsModule, CardModule, DropdownModule, TagModule, ButtonModule, MasterListComponent],
   templateUrl: './duplicate-image-dashboard.component.html',
   styleUrl: './duplicate-image-dashboard.component.scss'
 })
 export class DuplicateImageDashboardComponent implements OnInit {
-  private readonly dataService = inject(DuplicateImageDashboardDataService);
-  private readonly analyticsService = inject(DuplicateImageDashboardAnalyticsService);
+  private readonly dataService: DuplicateImageDashboardDataService = inject(DuplicateImageDashboardDataService);
+  private readonly commonFunctionService: CommonFunctionService = inject(CommonFunctionService);
 
   readonly viewModeOptions: { label: string; value: DuplicateViewMode }[] = [
     { label: 'Overall Folder View', value: 'folder' },
@@ -42,8 +43,22 @@ export class DuplicateImageDashboardComponent implements OnInit {
     { label: 'AWS', value: 'AWS' }
   ];
 
-  userOptions: SelectOption[] = [];
-  folderOptions: SelectOption[] = [];
+  readonly detailTableKey = 'DUPLICATE-IMAGE-DASHBOARD';
+  readonly detailColumnDefs: any[] = [];
+  readonly detailDefaultColDef: any = {
+    resizable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 120
+  };
+  readonly detailGridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: false,
+      headerCheckbox: false
+    }
+  };
 
   viewMode: DuplicateViewMode = 'folder';
   selectedUserId: string | null = null;
@@ -51,47 +66,42 @@ export class DuplicateImageDashboardComponent implements OnInit {
   selectedSource: 'ALL' | 'GCS' | 'AWS' = 'ALL';
 
   users: DuplicateDashboardUser[] = [];
-  allRecords: OpsFolderEmbeddingRecord[] = [];
-  filteredRecords: OpsFolderEmbeddingRecord[] = [];
+  userOptions: SelectOption[] = [];
+  folderOptions: SelectOption[] = [];
 
   folderGroups: FolderDuplicateGroup[] = [];
   userFolderGroups: UserFolderDuplicateGroup[] = [];
+  totalDuplicateCount = 0;
 
-  detailRows: OpsFolderEmbeddingRecord[] = [];
+  detailRowData: any[] = [];
+  detailTotalItems = 0;
+  detailLastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   activeSelection: DuplicateSelection | null = null;
 
   isLoading = true;
   isDetailLoading = false;
+  private clientId: number | null = null;
 
   ngOnInit(): void {
-    combineLatest([
-      this.dataService.getUsers(),
-      this.dataService.getFolders(),
-      this.dataService.getEmbeddings()
-    ]).subscribe({
-      next: ([users, folders, records]) => {
-        this.users = users;
-        this.userOptions = users.map((item) => ({ label: item.name, value: item.id }));
-        this.folderOptions = folders.map((item) => ({ label: item, value: item }));
-        this.allRecords = records;
-        this.rebuildDashboard();
-        this.isLoading = false;
-      },
-      error: () => {
-        this.isLoading = false;
-      }
-    });
+    this.clientId = this.commonFunctionService.getCurrentUserClientId();
+    if (this.clientId === null) {
+      this.isLoading = false;
+      return;
+    }
+
+    // Load only the active view mode summary on first paint.
+    this.loadSummary();
   }
 
   onFilterChanged(): void {
-    this.rebuildDashboard();
+    this.loadSummary();
   }
 
   clearFilters(): void {
     this.selectedUserId = null;
     this.selectedFolderName = null;
     this.selectedSource = 'ALL';
-    this.rebuildDashboard();
+    this.loadSummary();
   }
 
   selectFolderGroup(group: FolderDuplicateGroup): void {
@@ -99,38 +109,27 @@ export class DuplicateImageDashboardComponent implements OnInit {
       folderName: group.folderName,
       duplicateCount: group.duplicateCount
     };
-
-    this.loadDetails();
+    this.resetDetailListAndLoad();
   }
 
   selectUserFolderGroup(userGroup: UserFolderDuplicateGroup, folderGroup: FolderDuplicateGroup): void {
     this.activeSelection = {
       userId: userGroup.userId,
-      userName: userGroup.userName,
+      userDisplay: userGroup.userDisplay,
       folderName: folderGroup.folderName,
       duplicateCount: folderGroup.duplicateCount
     };
+    this.resetDetailListAndLoad();
+  }
 
+  onDetailPayloadChange(payload: any): void {
+    this.detailLastPayload = { ...this.detailLastPayload, ...payload };
     this.loadDetails();
   }
 
-  get totalDuplicateCount(): number {
-    if (this.viewMode === 'folder') {
-      return this.folderGroups.reduce((acc, item) => acc + item.duplicateCount, 0);
-    }
-
-    return this.userFolderGroups.reduce((acc, item) => acc + item.totalDuplicateCount, 0);
-  }
-
-  get duplicateClusterCount(): number {
-    if (this.viewMode === 'folder') {
-      return this.folderGroups.reduce((acc, item) => acc + item.duplicateHashCount, 0);
-    }
-
-    return this.userFolderGroups
-      .flatMap((item) => item.folders)
-      .reduce((acc, item) => acc + item.duplicateHashCount, 0);
-  }
+  exportFn = (payload: any): Observable<any> => {
+    return this.dataService.postDetailList(this.buildDetailRequest(payload));
+  };
 
   trackFolder(_index: number, item: FolderDuplicateGroup): string {
     return item.folderName;
@@ -140,42 +139,118 @@ export class DuplicateImageDashboardComponent implements OnInit {
     return item.userId;
   }
 
-  resolveUserDisplay(userId: string): string {
-    const user = this.users.find((item) => item.id === userId);
-    if (!user) {
-      return userId;
+  private loadSummary(): void {
+    if (this.clientId === null) {
+      this.isLoading = false;
+      return;
     }
 
-    return `${user.name} (${user.id})`;
-  }
+    this.isLoading = true;
 
-  private rebuildDashboard(): void {
-    const filter: DuplicateDashboardFilter = {
-      clientId: 1001,
-      userId: this.selectedUserId,
-      folderName: this.selectedFolderName,
+    const filterPayload = {
+      clientId: this.clientId,
+      ...(this.selectedUserId ? { userId: this.selectedUserId } : {}),
+      ...(this.selectedFolderName ? { folderName: this.selectedFolderName } : {}),
       source: this.selectedSource
     };
 
-    this.filteredRecords = this.analyticsService.applyFilters(this.allRecords, filter);
-    this.folderGroups = this.analyticsService.buildFolderGroups(this.filteredRecords);
-    this.userFolderGroups = this.analyticsService.buildUserFolderGroups(this.filteredRecords, this.users);
+    if (this.viewMode === 'folder') {
+      this.dataService.postFolderSummary(filterPayload).subscribe({
+        next: (response: DuplicateSummaryResponse<FolderDuplicateGroup>) => {
+          this.folderGroups = response.data.rows;
+          this.userFolderGroups = [];
+          this.folderOptions = response.data.rows.map((item) => ({ label: item.folderName, value: item.folderName }));
+          this.totalDuplicateCount = response.data.totalDuplicateImages || 0;
+          this.activeSelection = null;
+          this.detailRowData = [];
+          this.detailTotalItems = 0;
+          this.isLoading = false;
+        },
+        error: () => {
+          this.folderGroups = [];
+          this.userFolderGroups = [];
+          this.totalDuplicateCount = 0;
+          this.isLoading = false;
+        }
+      });
+      return;
+    }
 
-    this.activeSelection = null;
-    this.detailRows = [];
+    this.dataService.postUserFolderSummary(filterPayload).subscribe({
+      next: (response: DuplicateSummaryResponse<UserFolderDuplicateGroup>) => {
+        this.userFolderGroups = response.data.rows;
+        this.folderGroups = [];
+        this.users = response.data.rows.map((item) => ({ id: item.userId, name: item.userName }));
+        this.userOptions = this.users.map((item) => ({ label: item.name, value: item.id }));
+        this.folderOptions = response.data.rows
+          .flatMap((item) => item.folders.map((folder) => folder.folderName))
+          .filter((value, index, arr) => arr.indexOf(value) === index)
+          .map((item) => ({ label: item, value: item }));
+        this.totalDuplicateCount = response.data.totalDuplicateImages || 0;
+        this.activeSelection = null;
+        this.detailRowData = [];
+        this.detailTotalItems = 0;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.folderGroups = [];
+        this.userFolderGroups = [];
+        this.totalDuplicateCount = 0;
+        this.isLoading = false;
+      }
+    });
+  }
+
+  private resetDetailListAndLoad(): void {
+    this.detailLastPayload = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+    this.loadDetails();
   }
 
   private loadDetails(): void {
-    if (!this.activeSelection) {
-      this.detailRows = [];
+    if (!this.activeSelection || this.clientId === null) {
+      this.detailRowData = [];
+      this.detailTotalItems = 0;
       return;
     }
 
     this.isDetailLoading = true;
+    this.dataService.postDetailList(this.buildDetailRequest()).subscribe({
+      next: (response: DuplicateDetailListResponse) => {
+        this.detailRowData = response.data.data || [];
+        this.detailTotalItems = response.data.totalRecords || 0;
+        this.isDetailLoading = false;
+      },
+      error: () => {
+        this.detailRowData = [];
+        this.detailTotalItems = 0;
+        this.isDetailLoading = false;
+      }
+    });
+  }
 
-    // This is intentionally isolated so it can be replaced by a dedicated detail API call later.
-    this.detailRows = this.analyticsService.buildDetails(this.filteredRecords, this.activeSelection);
+  private buildDetailRequest(extra: any = {}): DuplicateDetailListRequest {
+    const clientId = this.clientId as number;
 
-    this.isDetailLoading = false;
+    return {
+      clientId,
+      filters: {
+        clientId,
+        ...(this.selectedUserId ? { userId: this.selectedUserId } : {}),
+        ...(this.selectedFolderName ? { folderName: this.selectedFolderName } : {}),
+        source: this.selectedSource
+      },
+      selection: {
+        folderName: this.activeSelection?.folderName || '',
+        ...(this.activeSelection?.userId ? { userId: this.activeSelection.userId } : {})
+      },
+      page: extra.page || this.detailLastPayload.page || 1,
+      limit: extra.limit || this.detailLastPayload.limit || 25,
+      search: extra.search ?? this.detailLastPayload.search,
+      sortBy: extra.sortBy || this.detailLastPayload.sortBy,
+      sortOrder: extra.sortOrder || this.detailLastPayload.sortOrder || 'desc',
+      ...(extra.Excel ? { format: 'Excel' } : {}),
+      ...(extra.Csv ? { format: 'Csv' } : {}),
+      ...(extra.Pdf ? { format: 'Pdf' } : {})
+    };
   }
 }
