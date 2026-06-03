@@ -4,10 +4,12 @@
     <!-- Table Setting Dropdown -->
     <div class="col-span-12 md:col-span-4">
       <label for="tableSettingDropdown" class="block text-gray-700 font-medium mb-2">Select Table Setting</label>
-      <p-dropdown id="tableSettingDropdown" formControlName="table" [options]="filteredTableSettings"
-        optionLabel="tableName" optionValue="tableName" placeholder="Select Table Setting" [filter]="true"
-        (onFilter)="onTableDropdownFilter($event)" [appendTo]="'body'"
-        [style]="{ width: '100%', minHeight: '2.5rem' }"></p-dropdown>
+      <app-lazy-dropdown [endpoint]="tableSettingsEndpoint" [payload]="tableSettingsPayload"
+        [optionLabel]="'tableName'" [optionValue]="'tableName'" [labelField]="'tableName'"
+        [value]="form.get('table')?.value" [selectedOptionData]="selectedTableSettingOption"
+        placeholder="Select Table Setting" (valueChange)="onTableSettingValueChange($event)"
+        (optionSelect)="onTableSettingSelect($event)">
+      </app-lazy-dropdown>
       <div *ngIf="form.get('table')?.invalid && (form.get('table')?.touched || form.get('table')?.dirty)"
         class="text-red-500 text-xs mt-1">
         Table selection is required.

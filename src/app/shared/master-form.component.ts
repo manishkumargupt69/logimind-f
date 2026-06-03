@@ -61,7 +61,7 @@ export class MasterFormComponent implements OnInit {
       this.master = nav.extras.info['master'] || this.masterType;
       const options = nav.extras.info['options'] || {};
       this.fields = this.configService.getFields(this.master) || [];
-      this.initialValue = nav.extras.info['initialValue'] || this.selectedData || {};
+      this.initialValue = this.resolveLinkedFields(nav.extras.info['initialValue'] || this.selectedData || {});
       (this.fields as any[]).forEach((group: any) => {
         (group.fields as any[]).forEach((field: any) => {
           const idKey = field.config?.mappingIdKey || 'id';
@@ -117,7 +117,7 @@ export class MasterFormComponent implements OnInit {
     if (this.selectedData?.id) {
       this.master = this.masterType;
       this.fields = this.configService.getFields(this.master) || [];
-      this.initialValue = this.selectedData || {};
+      this.initialValue = this.resolveLinkedFields(this.selectedData || {});
       this.returnUrl = this.fromUrl || '/dashboards';
       this.viewOnly = this.isReadOnly;
       const master = this.masterConfig[this.master] || {};
@@ -155,6 +155,34 @@ export class MasterFormComponent implements OnInit {
       }
     }
     return obj;
+  }
+
+  private resolveLinkedFields(data: any): any {
+    if (!data) return data;
+    const flatFields = this.fields.reduce((acc: any[], group: any) => {
+      if (group.fields && Array.isArray(group.fields)) {
+        return acc.concat(group.fields);
+      }
+      return acc.concat(group);
+    }, []);
+
+    const getValueByPath = (obj: any, path: string) => {
+      if (!obj || !path) return undefined;
+      return path.split('.').reduce((acc: any, part: string) => {
+        if (acc === undefined || acc === null) return undefined;
+        return acc[part];
+      }, obj);
+    };
+
+    flatFields.forEach((field: any) => {
+      if (field.linkedField && (data[field.name] === undefined || data[field.name] === null || data[field.name] === '')) {
+        const val = getValueByPath(data, field.linkedField);
+        if (val !== undefined && val !== null) {
+          data[field.name] = val;
+        }
+      }
+    });
+    return data;
   }
 
 
@@ -370,7 +398,13 @@ export class MasterFormComponent implements OnInit {
         },
         include: {
           ormNature: true,
-          vehicle: true,
+          // vehicle: true,
+          vehicle: {
+            select: {
+              id: true, vehicleNumber: true, vehicleTypeId: true,
+              fleetTraffic: true,
+            }
+          },
           ormType: true,
           status: true,
           jobGroup: true
@@ -388,7 +422,7 @@ export class MasterFormComponent implements OnInit {
     const { endpoint, payload } = master;
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
-        this.initialValue = res?.data?.data || {};
+        this.initialValue = this.resolveLinkedFields(res?.data?.data || {});
         (this.fields as any[]).forEach((group: any) => {
           (group.fields as any[]).forEach((field: any) => {
             const idKey = field.config?.mappingIdKey || 'id';
@@ -581,7 +615,8 @@ export class MasterFormComponent implements OnInit {
       'skill': '/master/skill',
       'mechanic': '/master/mechanic',
       'maintenance-work-item': '/master/maintenance-work-item',
-      'preventive-schedule': '/master/preventive-schedule'
+      'preventive-schedule': '/master/preventive-schedule',
+      'orm': '/fleet-maintenance/orm'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

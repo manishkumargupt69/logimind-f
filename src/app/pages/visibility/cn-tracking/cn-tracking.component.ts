@@ -92,7 +92,6 @@ export class CnTrackingComponent implements OnInit {
   selectedMilestoneKey: MilestoneKey | null = null;
 
   routeTrips: RouteTrip[] = [];
-  useMockResponse = true;
 
   constructor(
     private trackingService: VisibilityService,
@@ -176,40 +175,26 @@ export class CnTrackingComponent implements OnInit {
     this.loading = true;
     this.resetTrackingView();
 
-    if (this.useMockResponse) {
-      const mockResponse = this.getMockTrackingResponse(this.gcNumber);
-      this.applyTrackingResponse(mockResponse);
-      this.loading = false;
-      this.searched = true;
-      this.showInfo = true;
-      return;
-    }
-
     const gcPayload = {
-      page: 1,
-      limit: 25,
-      filters: { cnNumber: this.gcNumber },
-      include: {
-        fromBranch: true,
-        toLocation: true,
-        trip: {
-          include: {
-            vehicle: true,
-            driver: true
-          }
-        },
-        gc: {
-          include: {
-            bookingBranch: true,
-            deliveryBranch: true
-          }
-        }
-      }
+      cnNumber: this.gcNumber
     };
 
     this.trackingService.getCnTrackingInfo(gcPayload).subscribe({
       next: (res: any) => {
-        const rows = Array.isArray(res?.data?.data) ? res.data.data : [];
+        const responseData = this.extractResponseData(res);
+
+        if (responseData?.basicInfo || responseData?.milestoneEvents || responseData?.routeTrips) {
+          this.applyTrackingResponse({
+            ...responseData,
+            trackingTimeline: responseData?.trackingTimeline || responseData?.milestoneEvents || []
+          });
+          this.loading = false;
+          this.searched = true;
+          this.showInfo = true;
+          return;
+        }
+
+        const rows = Array.isArray(responseData) ? responseData : responseData ? [responseData] : [];
         if (!rows.length) {
           this.loading = false;
           this.searched = true;
@@ -229,6 +214,10 @@ export class CnTrackingComponent implements OnInit {
         this.showInfo = false;
       }
     });
+  }
+
+  private extractResponseData(res: any): any {
+    return res?.data?.data ?? res?.data ?? res;
   }
 
   onMilestoneClick(milestone: MilestoneItem): void {
@@ -452,115 +441,4 @@ export class CnTrackingComponent implements OnInit {
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
-  private getMockTrackingResponse(gcNumber: string): any {
-    const cn = gcNumber || 'CN-2025-00071';
-    return {
-      basicInfo: {
-        customerName: 'Apex Retail Distribution Pvt. Ltd. - East Zone Priority Account',
-        customerCode: 'CUST-0019',
-        consignorName: 'Apex Jaipur Warehouse',
-        consigneeName: 'Metro Retail Indore DC',
-        customerAddress: 'Plot 47, Logistics Park, NH-48, Jaipur, Rajasthan 302013',
-        customerContact: '+91-9876543210',
-        cnNumber: cn,
-        bookingNumber: 'BR-2025-00423',
-        packageCount: '62',
-        totalWeight: '1520 KG',
-        bookingId: 'br_423',
-        gcId: 'gc_71'
-      },
-      milestoneEvents: [
-        { status: 'Draft', timeStamp: '2025-01-15T08:20:00.000Z' },
-        { status: 'Order Received', timeStamp: '2025-01-15T08:35:00.000Z' },
-        { status: 'Order Confirmed', timeStamp: '2025-01-15T09:10:00.000Z' },
-        { status: 'Packing and Loading', timeStamp: '2025-01-15T11:25:00.000Z' },
-        { status: 'Trip Started', timeStamp: '2025-01-15T12:40:00.000Z' },
-        { status: 'In Transit', timeStamp: '2025-01-15T15:15:00.000Z' }
-      ],
-      routeTrips: [
-        {
-          tripNumber: 'TRIP-1001',
-          driverName: 'Ravi Sharma',
-          vehicleNumber: 'RJ14-GC-9088',
-          startTime: '2025-01-15T12:40:00.000Z',
-          endTime: '2025-01-15T16:00:00.000Z',
-          startHub: 'Jaipur Hub',
-          endHub: 'Kota Hub',
-          segments: [
-            {
-              sequence: 1,
-              fromHub: 'Jaipur Hub',
-              toHub: 'Tonk Checkpoint',
-              departureTime: '2025-01-15T12:40:00.000Z',
-              arrivalTime: '2025-01-15T13:55:00.000Z',
-              status: 'Completed'
-            },
-            {
-              sequence: 2,
-              fromHub: 'Tonk Checkpoint',
-              toHub: 'Kota Hub',
-              departureTime: '2025-01-15T14:05:00.000Z',
-              arrivalTime: '2025-01-15T16:00:00.000Z',
-              status: 'Completed'
-            }
-          ]
-        },
-        {
-          tripNumber: 'TRIP-1002',
-          driverName: 'Mukesh Patel',
-          vehicleNumber: 'MP09-TR-1122',
-          startTime: '2025-01-15T17:00:00.000Z',
-          endTime: '2025-01-15T22:30:00.000Z',
-          startHub: 'Kota Hub',
-          endHub: 'Indore Hub',
-          segments: [
-            {
-              sequence: 1,
-              fromHub: 'Kota Hub',
-              toHub: 'Ratlam Transit',
-              departureTime: '2025-01-15T17:00:00.000Z',
-              arrivalTime: '2025-01-15T19:50:00.000Z',
-              status: 'Completed'
-            },
-            {
-              sequence: 2,
-              fromHub: 'Ratlam Transit',
-              toHub: 'Indore Hub',
-              departureTime: '2025-01-15T20:10:00.000Z',
-              arrivalTime: '2025-01-15T22:30:00.000Z',
-              status: 'In Transit'
-            }
-          ]
-        },
-        {
-          tripNumber: 'TRIP-1004',
-          driverName: 'Arun Singh',
-          vehicleNumber: 'MP10-ZX-7711',
-          startTime: '2025-01-16T06:30:00.000Z',
-          endTime: null,
-          startHub: 'Indore Hub',
-          endHub: 'Bhopal Delivery Point',
-          segments: [
-            {
-              sequence: 1,
-              fromHub: 'Indore Hub',
-              toHub: 'Dewas Route',
-              departureTime: '2025-01-16T06:30:00.000Z',
-              arrivalTime: '2025-01-16T07:40:00.000Z',
-              status: 'Planned'
-            },
-            {
-              sequence: 2,
-              fromHub: 'Dewas Route',
-              toHub: 'Bhopal Delivery Point',
-              departureTime: '2025-01-16T07:55:00.000Z',
-              arrivalTime: null,
-              status: 'Pending'
-            }
-          ]
-        }
-      ],
-      trackingTimeline: []
-    };
-  }
 }

@@ -105,6 +105,9 @@
                 [appendTo]="'body'" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                 [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
+            <small class="text-red-500" *ngIf="contractForm.hasError('startDateAfterEndDate') && contractForm.get('contractStartDate')?.value && contractForm.get('contractEndDate')?.value">
+                {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+            </small>
         </div>
 
         <div class="col-span-3 form-field">
@@ -131,9 +134,9 @@
                 placeholder="{{ 'placeholder.selectMinimumChargeUom' | uiLabel: 'Select Minimum Charge UOM' }}"></p-dropdown>
         </div>
         <div class="col-span-3 form-field">
-            <label for="minimumCharge" class="form-label">{{ 'label.minimumCharge' | uiLabel: 'Minimum Charge' }}</label>
+            <label for="minimumCharge" class="form-label">{{ 'label.minimumChargeQty' | uiLabel: 'Minimum Charge Qty' }}</label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="minimumCharge"
-                type="number" placeholder="{{ 'placeholder.minimumCharge' | uiLabel: 'Enter Minimum Charge' }}"
+                type="number" placeholder="{{ 'placeholder.minimumChargeQty' | uiLabel: 'Enter Minimum Charge Qty' }}"
                 class="w-full" />
         </div>
     </div>
@@ -308,6 +311,9 @@
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [dataType]="'date'"
                                     class="w-full" [style]="{'width': '100%'}">
                                 </p-datepicker>
+                                <small class="text-red-500" *ngIf="rateChartInputForm.hasError('startDateAfterEndDate') && rateChartInputForm.get('startDate')?.value && rateChartInputForm.get('endDate')?.value">
+                                    {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                                </small>
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</label>
@@ -570,6 +576,9 @@
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                                     [style]="{'width': '100%'}">
                                 </p-datepicker>
+                                <small class="text-red-500" *ngIf="ntRateChartInputForm.hasError('startDateAfterEndDate') && ntRateChartInputForm.get('startDate')?.value && ntRateChartInputForm.get('endDate')?.value">
+                                    {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                                </small>
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
                                 <label class="form-label">{{ 'label.chargeType' | uiLabel : 'Charge Type' }}</label>
@@ -1159,7 +1168,7 @@
          File Upload
     ════════════════════════════════════════════════════════════════ -->
     <div class="mt-8">
-        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'CONTRACT'"
+        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'Contract'"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
             (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
             (fileDelete)="onFileDelete($event)">
@@ -1249,12 +1258,11 @@
                         <th class="excel-th">Transit Time</th>
                         <th class="excel-th">Start Date</th>
                         <th class="excel-th">End Date</th>
-                        <th class="excel-th">Charge Type</th>
                         <th class="excel-th">Rate</th>
                         <th class="excel-th">Rate Basis</th>
+                        <th class="excel-th">Rate Basis UOM</th>
                         <th class="excel-th">Base Value</th>
                         <th class="excel-th">Incr. Rate</th>
-                        <th class="excel-th">Incr. Base</th>
                         <th class="excel-th">Incl. Charge Types</th>
                         <th class="excel-th excel-th--errors">Errors</th>
                         <th class="excel-th excel-th--action"></th>
@@ -1369,12 +1377,6 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.endDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.chargeType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Charge Type" (ngModelChange)="onTransportRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.chargeType || '-' }}</span>
-                        </td>
-                        <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
                                 type="number" min="0" [(ngModel)]="row.mapped.freightRate"
                                 [ngModelOptions]="{standalone:true}" placeholder="Rate"
@@ -1386,6 +1388,12 @@
                                 [(ngModel)]="row.mapped.rateBasisCode" [ngModelOptions]="{standalone:true}"
                                 placeholder="Rate Basis" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisCode || '-' }}</span>
+                        </td>
+                        <td class="excel-td">
+                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
+                                [(ngModel)]="row.mapped.rateBasisUom" [ngModelOptions]="{standalone:true}"
+                                placeholder="Rate Basis UOM" (ngModelChange)="onTransportRowFieldChange(row)" />
+                            <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisUom || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
@@ -1400,13 +1408,6 @@
                                 [ngModelOptions]="{standalone:true}" placeholder="Increment Rate"
                                 (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementRate }}</span>
-                        </td>
-                        <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.incrementBase" [ngModelOptions]="{standalone:true}"
-                                placeholder="Increment Base (optional)"
-                                (ngModelChange)="onTransportRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementBase || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
@@ -1445,7 +1446,7 @@
                         </td>
                     </tr>
                     <tr *ngIf="transportExcelRows.length === 0">
-                        <td colspan="24" style="text-align:center;padding:2rem;color:#9ca3af;">
+                        <td colspan="23" style="text-align:center;padding:2rem;color:#9ca3af;">
                             No data rows found in the uploaded file.
                         </td>
                     </tr>
@@ -1522,12 +1523,11 @@
                         <!-- <th class="excel-th">Delivery Zone</th> -->
                         <th class="excel-th">Start Date</th>
                         <th class="excel-th">End Date</th>
-                        <th class="excel-th">Charge Type</th>
                         <th class="excel-th">Rate</th>
                         <th class="excel-th">Rate Basis</th>
+                        <th class="excel-th">Rate Basis UOM</th>
                         <th class="excel-th">Base Value</th>
                         <th class="excel-th">Incr. Rate</th>
-                        <th class="excel-th">Incr. Base</th>
                         <th class="excel-th">Incl. Charge Types</th>
                         <th class="excel-th excel-th--errors">Errors</th>
                         <th class="excel-th excel-th--action"></th>
@@ -1600,12 +1600,6 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.endDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.chargeType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Charge Type" (ngModelChange)="onNtRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.chargeType || '-' }}</span>
-                        </td>
-                        <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
                                 type="number" min="0" [(ngModel)]="row.mapped.freightRate"
                                 [ngModelOptions]="{standalone:true}" placeholder="Rate"
@@ -1617,6 +1611,12 @@
                                 [(ngModel)]="row.mapped.rateBasisCode" [ngModelOptions]="{standalone:true}"
                                 placeholder="Rate Basis" (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisCode || '-' }}</span>
+                        </td>
+                        <td class="excel-td">
+                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
+                                [(ngModel)]="row.mapped.rateBasisUom" [ngModelOptions]="{standalone:true}"
+                                placeholder="Rate Basis UOM" (ngModelChange)="onNtRowFieldChange(row)" />
+                            <span *ngIf="!hasRowError(row)">{{ row.mapped.rateBasisUom || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input excel-inline-input--num"
@@ -1631,12 +1631,6 @@
                                 [ngModelOptions]="{standalone:true}" placeholder="Increment Rate"
                                 (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementRate }}</span>
-                        </td>
-                        <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.incrementBase" [ngModelOptions]="{standalone:true}"
-                                placeholder="Increment Base (optional)" (ngModelChange)="onNtRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.incrementBase || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
@@ -1674,7 +1668,7 @@
                         </td>
                     </tr>
                     <tr *ngIf="ntExcelRows.length === 0">
-                        <td colspan="19" style="text-align:center;padding:2rem;color:#9ca3af;">
+                        <td colspan="18" style="text-align:center;padding:2rem;color:#9ca3af;">
                             No data rows found in the uploaded file.
                         </td>
                     </tr>

@@ -360,53 +360,57 @@ export class HtmlTooltipComponent {
   .master-list-sort-hint {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.2rem 0.45rem;
-    border-radius: 999px;
+    gap: 0.18rem;
+    padding: 0 0.3rem;
+    height: 2rem;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 6px;
     border: 1px solid #dbe3ef;
     background: #f8fbff;
     color: #334155;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   .master-list-sort-hint i {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     color: #2563eb;
   }
 
   .master-list-sort-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    font-size: 0.68rem;
+    gap: 0.15rem;
+    font-size: 0.64rem;
     font-weight: 700;
     color: #334155;
     user-select: none;
     background: transparent;
     border: 0;
     padding: 0;
+    margin: 0;
     cursor: pointer;
   }
 
   .master-list-sort-toggle__track {
     position: relative;
-    width: 1.7rem;
-    height: 0.95rem;
+    width: 1.5rem;
+    height: 0.86rem;
     border-radius: 999px;
     background: #cbd5e1;
     transition: background-color 0.15s ease;
     display: inline-flex;
     align-items: center;
-    padding: 0.08rem;
+    padding: 0.06rem;
     box-sizing: border-box;
   }
 
   .master-list-sort-toggle__thumb {
-    width: 0.75rem;
-    height: 0.75rem;
+    width: 0.68rem;
+    height: 0.68rem;
     border-radius: 999px;
     background: #ffffff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -419,21 +423,22 @@ export class HtmlTooltipComponent {
   }
 
   .master-list-sort-toggle--on .master-list-sort-toggle__thumb {
-    transform: translateX(0.75rem);
+    transform: translateX(0.62rem);
   }
 
   .master-list-sort-toggle__label {
-    min-width: 1.4rem;
+    min-width: 1rem;
     text-align: left;
   }
 
   :host ::ng-deep .master-list-sort-clear.p-button {
-    width: 1.35rem;
-    height: 1.35rem;
-    min-width: 1.35rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    min-width: 1.2rem;
     padding: 0;
     color: #334155;
     border-radius: 999px;
+    margin: 0;
   }
 
   :host ::ng-deep .master-list-sort-clear.p-button:enabled:hover {
@@ -912,7 +917,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 30000,
+      tooltipHideDelay: 0,
       popupParent: document.body,
       alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
       suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
