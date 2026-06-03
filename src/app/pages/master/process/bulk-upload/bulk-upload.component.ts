@@ -131,30 +131,11 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['/master/process/bulk-upload/bulkupload-form'], {
+    this.router.navigate(['master/process/bulk-file-upload'], {
       queryParams: {
         mode: 'add',
         returnUrl: this.router.url
       }
-    });
-  }
-
-  editData(row: any) {
-    if (!row) {
-      this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
-      );
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
-      );
-      return;
-    }
-    this.router.navigate(['/master/process/bulk-upload/bulkupload-form'], {
-      state: { row: selected }
     });
   }
 
@@ -166,14 +147,6 @@ export class BulkUploadComponent implements OnDestroy {
       });
       return;
     }
-    // const selected = Array.isArray(row) ? row[0] : row;
-    // this.router.navigate(['/master/process/bulk-upload/bulkupload-form'], {
-    //   state: {
-    //     ...selected,
-    //     viewOnly: true,
-    //     returnUrl: this.router.url
-    //   }
-    // });
   }
 
   confirmDelete(ids: string | string[]) {
@@ -244,8 +217,13 @@ export class BulkUploadComponent implements OnDestroy {
               };
             });
 
-    this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
-              state: { rawData, tempId }
+            this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
+              state: {
+                rawData, tempId,
+                totalRecords: selected?.totalRecords || 0,
+                successCount: selected?.successCount || 0,
+                errorCount: selected?.errorCount || 0
+              }
             });
           });
       },
