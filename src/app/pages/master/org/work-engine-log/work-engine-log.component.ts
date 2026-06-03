@@ -78,7 +78,7 @@ export class WorkEngineLogComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.process_Service.getApprovalList(this.buildPayload(payload));
+  exportFn = (payload: any) => this.process_Service.getApprovalList({ ...this.buildPayload(payload), tableName: 'WorkFlow-Log' });
 
   ngOnInit(): void {
     // Get module/component context (for role-based permissions)
