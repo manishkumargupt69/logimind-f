@@ -90,8 +90,8 @@
           </div>
 
           <div class="log-panel__body">
-            <ng-container *ngIf="selectedLog.requestBody && getEntries(selectedLog.requestBody).length; else noRequest">
-              <ng-container *ngFor="let item of getEntries(selectedLog.requestBody)">
+            <ng-container *ngIf="requestEntries.length; else noRequest">
+              <ng-container *ngFor="let item of requestEntries">
 
                 <!-- Show image only for imagePath key -->
                 <div class="image-preview" *ngIf="item.key === 'imagePath'; else genericRequestField">
@@ -112,24 +112,37 @@
 
                 <!-- Generic flat field -->
                 <ng-template #genericRequestField>
-                  <div class="info-row" *ngIf="!isObject(item.value)">
-                    <span class="info-row__label">
-                      <i class="pi pi-circle-fill"></i>
-                      {{ item.key | titlecase | underscoreToSpace }}
-                    </span>
-                    <span class="info-row__value">{{ formatValue(item.key, item.value) }}</span>
+                  <div class="json-block json-block--collapsed" *ngIf="isArray(item.value); else primitiveOrObjectRequest">
+                    <div class="json-block__toggle" (click)="toggleRequestArray(item.key)">
+                      <i class="pi" [ngClass]="isRequestArrayExpanded(item.key) ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                      <span>
+                        {{ isRequestArrayExpanded(item.key) ? 'Hide' : 'Show' }} {{ item.key | titlecase | underscoreToSpace }}
+                        ({{ item.value.length }} items)
+                      </span>
+                    </div>
+                    <pre *ngIf="isRequestArrayExpanded(item.key)">{{ item.value | json }}</pre>
                   </div>
 
-                  <!-- Nested object -->
-                  <div class="nested-block" *ngIf="isObject(item.value)">
-                    <span class="nested-block__title">{{ item.key | titlecase | underscoreToSpace }}</span>
-                    <div class="info-row" *ngFor="let sub of getEntries(item.value)">
+                  <ng-template #primitiveOrObjectRequest>
+                    <div class="info-row" *ngIf="!isObject(item.value)">
                       <span class="info-row__label">
-                        <i class="pi pi-minus"></i> {{ sub.key | titlecase | underscoreToSpace }}
+                        <i class="pi pi-circle-fill"></i>
+                        {{ item.key | titlecase | underscoreToSpace }}
                       </span>
-                      <span class="info-row__value">{{ formatValue(sub.key, sub.value) }}</span>
+                      <span class="info-row__value">{{ formatValue(item.key, item.value) }}</span>
                     </div>
-                  </div>
+
+                    <!-- Nested object -->
+                    <div class="nested-block" *ngIf="isObject(item.value)">
+                      <span class="nested-block__title">{{ item.key | titlecase | underscoreToSpace }}</span>
+                      <div class="info-row" *ngFor="let sub of getEntries(item.value)">
+                        <span class="info-row__label">
+                          <i class="pi pi-minus"></i> {{ sub.key | titlecase | underscoreToSpace }}
+                        </span>
+                        <span class="info-row__value">{{ formatValue(sub.key, sub.value) }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
                 </ng-template>
 
               </ng-container>
@@ -170,11 +183,22 @@
             </div>
 
             <!-- Generic response data -->
-            <ng-container *ngIf="selectedLog.responseBody?.data && getEntries(selectedLog.responseBody.data).length">
+            <ng-container *ngIf="responseDataEntries.length">
               <div class="response-data">
-                <ng-container *ngFor="let item of getEntries(selectedLog.responseBody.data)">
+                <ng-container *ngFor="let item of responseDataEntries">
 
-                  <div class="info-row" *ngIf="!isObject(item.value)">
+                  <div class="json-block json-block--collapsed" *ngIf="isArray(item.value)">
+                    <div class="json-block__toggle" (click)="toggleResponseArray(item.key)">
+                      <i class="pi" [ngClass]="isResponseArrayExpanded(item.key) ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                      <span>
+                        {{ isResponseArrayExpanded(item.key) ? 'Hide' : 'Show' }} {{ item.key | titlecase | underscoreToSpace }}
+                        ({{ item.value.length }} items)
+                      </span>
+                    </div>
+                    <pre *ngIf="isResponseArrayExpanded(item.key)">{{ item.value | json }}</pre>
+                  </div>
+
+                  <div class="info-row" *ngIf="!isArray(item.value) && !isObject(item.value)">
                     <span class="info-row__label">
                       <i class="pi pi-key"></i> {{ item.key | titlecase | underscoreToSpace }}
                     </span>
@@ -182,7 +206,7 @@
                   </div>
 
                   <!-- Nested object in response -->
-                  <div class="nested-block" *ngIf="isObject(item.value)">
+                  <div class="nested-block" *ngIf="!isArray(item.value) && isObject(item.value)">
                     <span class="nested-block__title">{{ item.key | titlecase | underscoreToSpace }}</span>
                     <div class="info-row" *ngFor="let sub of getEntries(item.value)">
                       <span class="info-row__label">

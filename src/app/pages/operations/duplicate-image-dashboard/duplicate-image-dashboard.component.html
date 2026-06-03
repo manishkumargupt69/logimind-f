@@ -1,0 +1,175 @@
+<div class="duplicate-image-dashboard">
+  <p-card class="filter-card">
+    <div class="filter-grid">
+      <div class="filter-item">
+        <label>View Mode</label>
+        <p-dropdown
+          [options]="viewModeOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="viewMode"
+          (onChange)="onFilterChanged()"
+          appendTo="body"
+        ></p-dropdown>
+      </div>
+
+      <div class="filter-item">
+        <label>User</label>
+        <p-dropdown
+          [options]="userOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="selectedUserId"
+          [showClear]="true"
+          placeholder="All users"
+          (onChange)="onFilterChanged()"
+          appendTo="body"
+        ></p-dropdown>
+      </div>
+
+      <div class="filter-item">
+        <label>Folder</label>
+        <p-dropdown
+          [options]="folderOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="selectedFolderName"
+          [showClear]="true"
+          placeholder="All folders"
+          (onChange)="onFilterChanged()"
+          appendTo="body"
+        ></p-dropdown>
+      </div>
+
+      <div class="filter-item">
+        <label>Source</label>
+        <p-dropdown
+          [options]="sourceOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="selectedSource"
+          (onChange)="onFilterChanged()"
+          appendTo="body"
+        ></p-dropdown>
+      </div>
+
+      <div class="filter-actions">
+        <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-outlined" (click)="clearFilters()"></button>
+      </div>
+    </div>
+  </p-card>
+
+  <div class="dashboard-grid" *ngIf="!isLoading; else loadingTemplate">
+    <p-card class="panel panel-left">
+      <ng-template pTemplate="header">
+        <div class="panel-header">
+          <div>
+            <h3>Duplicate Groups</h3>
+            <!-- <small *ngIf="viewMode === 'folder'">Folder-wise overall view</small>
+            <small *ngIf="viewMode === 'user-folder'">Two-level: user to folder</small> -->
+          </div>
+          <div class="header-metrics">
+            <p-tag [value]="'Images: ' + totalDuplicateCount" severity="danger"></p-tag>
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="group-list" *ngIf="viewMode === 'folder'; else userFolderTemplate">
+        <button
+          type="button"
+          class="group-row"
+          *ngFor="let group of folderGroups; trackBy: trackFolder"
+          (click)="selectFolderGroup(group)"
+        >
+          <div class="group-meta">
+            <strong>{{ group.folderName }}</strong>
+          </div>
+          <p-tag [value]="group.duplicateCount + ' images'" severity="warn"></p-tag>
+        </button>
+
+        <div class="empty-state" *ngIf="folderGroups.length === 0">
+          No duplicate data for current filter.
+        </div>
+      </div>
+
+      <ng-template #userFolderTemplate>
+        <div class="user-folder-list">
+          <div class="user-group" *ngFor="let userGroup of userFolderGroups; trackBy: trackUser">
+            <div class="user-head">
+              <div>
+                <strong>{{ userGroup.userDisplay }}</strong>
+              </div>
+              <p-tag [value]="userGroup.totalDuplicateCount + ' images'" severity="info"></p-tag>
+            </div>
+
+            <button
+              type="button"
+              class="group-row nested"
+              *ngFor="let folder of userGroup.folders; trackBy: trackFolder"
+              (click)="selectUserFolderGroup(userGroup, folder)"
+            >
+              <div class="group-meta">
+                <strong>{{ folder.folderName }}</strong>
+              </div>
+              <p-tag [value]="folder.duplicateCount + ' images'" severity="contrast"></p-tag>
+            </button>
+          </div>
+
+          <div class="empty-state" *ngIf="userFolderGroups.length === 0">
+            No user-wise duplicate groups for current filter.
+          </div>
+        </div>
+      </ng-template>
+    </p-card>
+
+    <p-card class="panel panel-right">
+      <ng-template pTemplate="header">
+        <div class="panel-header">
+          <div class="detail-title-wrap">
+            <h3>Duplicate Detail List</h3>
+            <small *ngIf="activeSelection; else hintTemplate" class="detail-context">
+              {{ activeSelection.userDisplay ? activeSelection.userDisplay + ' -> ' : '' }}{{ activeSelection.folderName }}
+            </small>
+            <ng-template #hintTemplate>
+              <!-- <small class="detail-context">Click any group on left to load details.</small> -->
+            </ng-template>
+          </div>
+          <p-tag
+            *ngIf="activeSelection"
+            [value]="activeSelection.duplicateCount + ' images'"
+            severity="danger"
+          ></p-tag>
+        </div>
+      </ng-template>
+
+      <div class="detail-list-host" [class.empty]="!detailTotalItems && !isDetailLoading">
+        <app-master-list
+          [tableKey]="detailTableKey"
+          [rowData]="detailRowData"
+          [columnDefs]="detailColumnDefs"
+          [defaultColDef]="detailDefaultColDef"
+          [gridOptions]="detailGridOptions"
+          [totalItems]="detailTotalItems"
+          [page]="detailLastPayload.page"
+          [limit]="detailLastPayload.limit"
+          [showActionToolbar]="false"
+          [showGlobalSearch]="true"
+          [showExportButtons]="true"
+          [showPagination]="detailTotalItems > (detailLastPayload.limit || 25)"
+          [exportFn]="exportFn"
+          [showAdd]="false"
+          [showEdit]="false"
+          [showDelete]="false"
+          [showView]="false"
+          (payloadChange)="onDetailPayloadChange($event)"
+        ></app-master-list>
+      </div>
+    </p-card>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <p-card>
+      Loading duplicate dashboard...
+    </p-card>
+  </ng-template>
+</div>
