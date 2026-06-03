@@ -1,19 +1,36 @@
 <div class="card w-full mt-1.5 p-6">
   <div class="flex justify-between items-center mb-4 border-b pb-2">
-    <h3 class="text-xl font-semibold">Upload Result</h3>
+    <h3 class="text-xl font-semibold">Bulk Upload Data</h3>
+
+    <div class="flex items-center gap-3">
+
+      <!-- Total -->
+      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg">
+        <i class="pi pi-list text-blue-600 text-sm"></i>
+        <span class="text-xs font-medium text-blue-700">Total:</span>
+        <span class="text-sm font-bold text-blue-800">{{ totalRecords }}</span>
+      </div>
+
+      <!-- Valid -->
+      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 border border-green-200 rounded-lg">
+        <i class="pi pi-check-circle text-green-600 text-sm"></i>
+        <span class="text-xs font-medium text-green-700">Valid:</span>
+        <span class="text-sm font-bold text-green-800">{{ successCount }}</span>
+      </div>
+
+      <!-- Error -->
+      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 border border-red-200 rounded-lg">
+        <i class="pi pi-times-circle text-red-600 text-sm"></i>
+        <span class="text-xs font-medium text-red-700">Errors:</span>
+        <span class="text-sm font-bold text-red-800">{{ errorCount }}</span>
+      </div>
+
+    </div>
   </div>
 
-  <p-table
-    [value]="tableData"
-    [columns]="tableColumns"
-    [paginator]="true"
-    [rows]="10"
-    [rowsPerPageOptions]="[10, 25, 50]"
-    styleClass="p-datatable-gridlines p-datatable-sm"
-    [scrollable]="true"
-    scrollHeight="500px"
-    [resizableColumns]="true"
-    columnResizeMode="expand">
+  <p-table [value]="tableData" [columns]="tableColumns" [paginator]="true" [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]" styleClass="p-datatable-gridlines p-datatable-sm" [scrollable]="true"
+    scrollHeight="500px" [resizableColumns]="true" columnResizeMode="expand">
 
     <ng-template pTemplate="header">
       <tr>
@@ -35,10 +52,7 @@
         <!-- Data columns -->
         <td *ngFor="let col of tableColumns" style="min-width: 150px">
           <ng-container *ngIf="editingRowIndex === i && row.errorMessage; else viewMode">
-            <input
-              pInputText
-              [(ngModel)]="tableData[i][col.field]"
-              class="w-full p-inputtext-sm" />
+            <input pInputText [(ngModel)]="tableData[i][col.field]" class="w-full p-inputtext-sm" />
           </ng-container>
           <ng-template #viewMode>
             {{ row[col.field] ?? '-' }}
@@ -56,35 +70,19 @@
           [ngClass]="{'bg-red-50': row.errorMessage}">
           <ng-container *ngIf="row.errorMessage">
             <ng-container *ngIf="editingRowIndex === i">
-              <button
-                pButton
-                type="button"
-                icon="pi pi-check"
-                class="p-button-sm p-button-success p-button-outlined mr-1"
-                (click)="onSave(i)">
+              <button pButton type="button" icon="pi pi-check"
+                class="p-button-sm p-button-success p-button-outlined mr-1" (click)="onSave(i)">
               </button>
-              <button
-                pButton
-                type="button"
-                icon="pi pi-times"
-                class="p-button-sm p-button-secondary p-button-outlined mr-1"
-                (click)="onCancel(i)">
+              <button pButton type="button" icon="pi pi-times"
+                class="p-button-sm p-button-secondary p-button-outlined mr-1" (click)="onCancel(i)">
               </button>
             </ng-container>
             <ng-container *ngIf="editingRowIndex !== i">
-              <button
-                pButton
-                type="button"
-                icon="pi pi-pencil"
-                class="p-button-sm p-button-info p-button-outlined mr-1"
+              <button pButton type="button" icon="pi pi-pencil" class="p-button-sm p-button-info p-button-outlined mr-1"
                 (click)="onEdit(i)">
               </button>
-              <button
-                pButton
-                type="button"
-                icon="pi pi-trash"
-                class="p-button-sm p-button-danger p-button-outlined mr-1"
-                (click)="onDelete(i)">
+              <button pButton type="button" icon="pi pi-trash"
+                class="p-button-sm p-button-danger p-button-outlined mr-1" (click)="onDelete(i)">
               </button>
             </ng-container>
           </ng-container>

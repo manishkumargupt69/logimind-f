@@ -71,7 +71,7 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
       include: {
         fromZone: { select: { nameCode: true } },
         toZone: { select: { nameCode: true } },
-        serviceType: { select: { codeValue: true } },
+        fleetType: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true } }
       }
     };

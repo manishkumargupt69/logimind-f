@@ -1,7 +1,4 @@
 <div class="card w-full mt-1.5 p-6">
-  <h3 class="text-xl font-semibold mb-6 border-b pb-2">Bulk File Upload</h3>
-
-  <!-- 4 Dropdowns -->
   <div class="grid grid-cols-12 gap-4 mb-6">
 
     <!-- Module -->
@@ -73,25 +70,36 @@
 
   </div>
 
-  <!-- File Upload + Buttons -->
-  <div class="flex items-end gap-4 flex-wrap">
+  <!-- File Upload -->
+  <div class="flex flex-col gap-1 min-w-80 mb-6">
+    <label class="form-label">Upload Excel File</label>
+    <app-simple-document-upload
+      [config]="fileUploadConfig"
+      [existingFiles]="uploadedFiles"
+      [disabled]="!isMandatorySelected()"
+      (filesChange)="onFilesChange($event)"
+      (filePreview)="onFilePreview($event)"
+      (fileDownload)="onFileDownload($event)"
+      (fileDelete)="onFileDelete($event)">
+    </app-simple-document-upload>
+    <small *ngIf="selectedFile" class="text-green-600 mt-1">
+      <i class="pi pi-check mr-1"></i>{{ selectedFile.name }}
+    </small>
+  </div>
 
-    <!-- File Upload -->
-    <div class="flex flex-col gap-1 min-w-80">
-      <label class="form-label">Upload Excel File</label>
-      <app-simple-document-upload
-        [config]="fileUploadConfig"
-        [existingFiles]="uploadedFiles"
-        [disabled]="!isMandatorySelected()"
-        (filesChange)="onFilesChange($event)"
-        (filePreview)="onFilePreview($event)"
-        (fileDownload)="onFileDownload($event)"
-        (fileDelete)="onFileDelete($event)">
-      </app-simple-document-upload>
-      <small *ngIf="selectedFile" class="text-green-600 mt-1">
-        <i class="pi pi-check mr-1"></i>{{ selectedFile.name }}
-      </small>
-    </div>
+  <!-- Action Buttons at Bottom -->
+  <div class="flex justify-end gap-3 border-t pt-4">
+
+    <!-- Cancel Button -->
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      icon="pi pi-times"
+      class="p-button-outlined p-button-secondary"
+      [disabled]="isUploading || isDownloading"
+      (click)="onCancel()">
+    </button>
 
     <!-- Sample Download Button -->
     <button
@@ -99,7 +107,7 @@
       type="button"
       label="Sample Download"
       icon="pi pi-download"
-      class="p-button-primary"
+      class="p-button-outlined p-button-primary"
       [disabled]="!isMandatorySelected() || isDownloading"
       [loading]="isDownloading"
       (click)="onSampleDownload()">
@@ -118,4 +126,5 @@
     </button>
 
   </div>
+
 </div>

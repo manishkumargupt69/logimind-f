@@ -270,7 +270,10 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.process_Service.getApprovalList(this.buildPayload(payload));
+  exportFn = (payload: any) => {
+    const finalPayload = { ...this.buildPayload(payload), tableName: 'APPROVAL' };
+    return this.process_Service.getApprovalList(finalPayload);
+  };
 
   ngOnInit(): void {
     // Get module/component context (for role-based permissions)
