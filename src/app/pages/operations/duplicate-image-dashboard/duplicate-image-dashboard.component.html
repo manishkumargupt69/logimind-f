@@ -65,8 +65,8 @@
         <div class="panel-header">
           <div>
             <h3>Duplicate Groups</h3>
-            <small *ngIf="viewMode === 'folder'">Folder-wise overall view</small>
-            <small *ngIf="viewMode === 'user-folder'">Two-level: user to folder</small>
+            <!-- <small *ngIf="viewMode === 'folder'">Folder-wise overall view</small>
+            <small *ngIf="viewMode === 'user-folder'">Two-level: user to folder</small> -->
           </div>
           <div class="header-metrics">
             <p-tag [value]="'Images: ' + totalDuplicateCount" severity="danger"></p-tag>
@@ -131,7 +131,7 @@
               {{ activeSelection.userDisplay ? activeSelection.userDisplay + ' -> ' : '' }}{{ activeSelection.folderName }}
             </small>
             <ng-template #hintTemplate>
-              <small class="detail-context">Click any group on left to load details.</small>
+              <!-- <small class="detail-context">Click any group on left to load details.</small> -->
             </ng-template>
           </div>
           <p-tag

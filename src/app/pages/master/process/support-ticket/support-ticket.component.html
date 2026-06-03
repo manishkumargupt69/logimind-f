@@ -36,8 +36,10 @@
   [button4Tooltip]="'View Ticket Chat'" (button4Function)="openChatDialog($event)">
 </app-master-list>
 } @else {
-<app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
-  (refresh)="getData(lastPayload)" />
+<div class="support-ticket-grid-shell">
+  <app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
+    (refresh)="getData(lastPayload)" />
+</div>
 }
 <p-confirmDialog></p-confirmDialog>
 
