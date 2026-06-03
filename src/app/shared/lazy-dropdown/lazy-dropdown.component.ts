@@ -1,8 +1,8 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';  
 
 @Component({
@@ -37,17 +37,25 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   hasMore: boolean = true;
 
   private searchSubject = new Subject<string>();
+  private destroy$ = new Subject<void>();
   private previousPayload: string = '';
+  private requestVersion = 0;
 
   constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
     this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged()
+      debounceTime(400),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
     ).subscribe(searchTerm => {
       this.resetAndLoad(searchTerm);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -123,6 +131,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   }
 
   resetAndLoad(searchTerm: string = ''): void {
+    this.requestVersion += 1;
+    this.isLoading = false;
     this.page = 1;
     this.options = [];
     this.hasMore = true;
@@ -133,6 +143,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
     if (this.isLoading || !this.hasMore || !this.endpoint) return;
 
     this.isLoading = true;
+    const activeRequestVersion = this.requestVersion;
     const filters = {
       ...(this.payload?.filters || {}),
       ...(searchTerm ? { [this.labelField]: { contains: searchTerm } } : {})
@@ -146,6 +157,9 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
 
     this.http.post<any>(this.endpoint, requestPayload).subscribe({
       next: (res: any) => {
+        if (activeRequestVersion !== this.requestVersion) {
+          return;
+        }
         const data = res?.data?.data || [];
         this.totalRecords = res?.data?.totalRecords || 0;
         this.options = [...this.options, ...data];
@@ -158,6 +172,9 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
         }
       },
       error: () => {
+        if (activeRequestVersion !== this.requestVersion) {
+          return;
+        }
         this.isLoading = false;
       }
     });

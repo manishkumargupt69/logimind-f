@@ -19853,10 +19853,16 @@ export class MasterFieldConfigService {
                       toDate: null
                     },
                     include: {
-                      vehicle: { select: { id: true, vehicleNumber: true, vehicleTypeId: true } },
+                      vehicle: {
+                        select: {
+                          id: true, vehicleNumber: true, vehicleTypeId: true,
+                          fleetTraffic: true,
+                        }
+                      },
+
                       driver: { select: { nameCode: true, id: true } },
                       status: { select: { codeValue: true } },
-                      trips: { select: { id: true, endDate: true, startDate: true } }
+                      trips: { select: { id: true, endDate: true, startDate: true } },
                       // trips: true
                       //  { select: { id: true, endDate: true, startDate: true } }
 
@@ -19874,6 +19880,28 @@ export class MasterFieldConfigService {
                     });
                   },
                   optionLabel: 'vehicleNumber',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'vehicleSupervisorId',
+                label: 'label.vehicleSupervisor',
+                colClass: 'col-span-12 md:col-span-3',
+                linkKey: "supervisor",
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                placeholder: 'Select Vehicle Supervisor',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'employee/search-employee',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
+                  },
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
               },
@@ -19899,6 +19927,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
+                hide: true,
                 placeholder: 'Auto-filled from Trip Sheet'
               },
               {
@@ -19919,6 +19948,19 @@ export class MasterFieldConfigService {
                 label: 'label.trip',
                 colClass: 'col-span-12 md:col-span-3',
                 linkedField: 'tripId',
+                linkedTo: 'vehicle',
+                hide: true,
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'Auto-filled from Trip Sheet'
+              },
+              {
+                name: 'tripsheetNo',
+                label: 'label.trip',
+                colClass: 'col-span-12 md:col-span-3',
+                linkedField: 'tripsheetNo',
                 linkedTo: 'vehicle',
                 // hide: true,
                 config: {
@@ -19953,28 +19995,7 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Auto-filled from Trip Sheet'
               },
-              {
-                name: 'vehicleSupervisorId',
-                label: 'label.vehicleSupervisor',
-                colClass: 'col-span-12 md:col-span-4',
-                linkKey: "supervisor",
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                placeholder: 'Select Vehicle Supervisor',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'employee/search-employee',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
+
               {
                 name: 'vehicleSupervisorName',
                 label: 'label.vehicleSupervisorName',
@@ -19985,6 +20006,33 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
+                hide: true,
+                placeholder: 'Auto-filled from SuperVisor'
+              },
+              {
+                name: 'fleetTrafficName',
+                label: 'label.fleetTraffic',
+                colClass: 'col-span-12 md:col-span-4',
+                linkedField: "vehicle.fleetTraffic.fleetTrafficName",
+                linkedTo: 'vehicle',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                hide: false,
+                placeholder: 'Auto-filled from SuperVisor'
+              },
+              {
+                name: 'fleetSupervisor',
+                label: 'label.fleetSupervisor',
+                colClass: 'col-span-12 md:col-span-4',
+                linkedField: "vehicle.fleetTraffic.fleetSupervisor",
+                linkedTo: 'vehicle',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                hide: false,
                 placeholder: 'Auto-filled from SuperVisor'
               }
             ]

@@ -1,0 +1,159 @@
+export type JobSheetType = 'BREAKDOWN' | 'PREVENTIVE' | 'ACCIDENT';
+export type WorkItemStatus = 'PENDING' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED';
+export type MaterialApprovalStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+export type JobSheetStatus = 'DRAFT' | 'SUBMITTED' | 'IN_PROGRESS' | 'CLOSED';
+export type WorkItemPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export interface JobSheetVehicleInfo {
+  id: string;
+  vehicleNumber: string;
+  vehicleTypeId: string;
+  vehicleType?: string;
+  model?: string;
+  initialKm?: number;
+  make?: string;
+  totalTyres?: number;
+}
+
+export interface JobSheetDriverInfo {
+  id: string;
+  driverCode: string;
+  driverName: string;
+  licenseValidTill?: string;
+}
+
+export interface PreventiveDueItem {
+  scheduleId: string;
+  vehicleTypeId: string;
+  vehicleTypeName: string;
+  workGroupId: string;
+  workGroupName: string;
+  workItemId: string;
+  workItemName: string;
+  everyRunKm: number;       // km interval from pmSchedule
+  periodDays: number;       // duration days from pmSchedule
+  mandatory: boolean;
+  lastDoneDate: string | null;
+  lastDoneKm: number | null;
+  kmSinceLastMaint: number;
+  daysSinceLastMaint: number;
+  dueKm: number;
+  dueDate: string | null;
+  overdueKm: number;
+  overdueDays: number;
+  isDue: boolean;
+  isSelected: boolean;
+}
+
+export interface ComplaintItem {
+  id?: string;
+  complaintDate: string;
+  jobGroupId: string;
+  jobGroupName?: string;
+  description: string;
+  actionRemarks: string;
+  convertedToWorkItem: boolean;
+}
+
+export interface WorkItemRow {
+  id?: string;
+  workGroupId: string;
+  workGroupName?: string;
+  workItemId: string;
+  workItemName?: string;
+  mechanicId?: string;
+  mechanicName?: string;
+  priority: WorkItemPriority;
+  estimatedHours?: number;
+  remarks?: string;
+  status: WorkItemStatus;
+  fromPreventive?: boolean;
+  fromComplaint?: boolean;
+}
+
+export interface MaterialItemRow {
+  id?: string;
+  workItemId?: string;
+  itemGroupId: string;
+  itemGroupName?: string;
+  itemSubGroupId?: string;
+  itemSubGroupName?: string;
+  itemCode: string;
+  itemName?: string;
+  stockQty: number;
+  requiredQty: number;
+  uomId: string;
+  uomName?: string;
+  remarks?: string;
+  approvalStatus: MaterialApprovalStatus;
+}
+
+export interface JobSheetDocument {
+  id?: string;
+  documentTypeId?: string;
+  documentName?: string;
+  filePath?: string;
+  step?: number;
+}
+
+export interface JobSheetPayload {
+  id?: string;
+  jobSheetType: JobSheetType;
+  vehicleId: string;
+  vehicleTypeId?: string;
+  driverId?: string;
+  lastKm: number;
+  currentKm: number;
+  kmRun: number;
+  status: JobSheetStatus;
+  complaints: ComplaintItem[];
+  workItems: WorkItemRow[];
+  materials: MaterialItemRow[];
+  documents?: JobSheetDocument[];
+  locationId?: string;
+  jobSheetNo?: string;
+  workshopType?: string;
+  workshopId?: string;
+  vehicleInDate?: string | Date;
+  expectedCompletionDate?: string | Date;
+  supervisorId?: string;
+  tyreSupervisorId?: string;
+  addKmRun?: number;
+}
+
+export interface StepConfig {
+  index: number;
+  label: string;
+  key: string;
+  icon?: string;
+}
+
+export interface DropdownOption {
+  label: string;
+  value: string;
+  data?: any;
+}
+
+export interface JobSheetLookupFieldConfig {
+  endpoint: string;
+  payload: Record<string, unknown>;
+  optionLabel: string;
+  optionValue: string;
+  labelField: string;
+  placeholder: string;
+}
+
+export interface JobSheetStep1LookupConfig {
+  vehicle: JobSheetLookupFieldConfig;
+  jobSheetType: JobSheetLookupFieldConfig;
+  workshop: JobSheetLookupFieldConfig;
+  supervisor: JobSheetLookupFieldConfig;
+}
+
+export interface JobSheetStep1SelectedOptions {
+  vehicle?: object | null;
+  jobSheetType?: object | null;
+  workshop?: object | null;
+  supervisor?: object | null;
+  tyreSupervisor?: object | null;
+}
