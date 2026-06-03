@@ -1116,3 +1116,11 @@ export const ORM_FLEET_MAINTENANCE = {
     DELETE: `onRoadMaintenance/delete-onRoadMaintenance`
 
 }
+export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
+    GET_ALL: `jobSheet/search-jobSheet`,
+    GET_DETAIL: `jobSheet/details-jobSheet`,
+    ADD: `jobSheet/add-jobSheet`,
+    UPDATE: `jobSheet/update-jobSheet`,
+    DELETE: `jobSheet/delete-jobSheet`,
+
+}

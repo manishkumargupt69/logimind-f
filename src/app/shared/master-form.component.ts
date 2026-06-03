@@ -615,7 +615,8 @@ export class MasterFormComponent implements OnInit {
       'skill': '/master/skill',
       'mechanic': '/master/mechanic',
       'maintenance-work-item': '/master/maintenance-work-item',
-      'preventive-schedule': '/master/preventive-schedule'
+      'preventive-schedule': '/master/preventive-schedule',
+      'orm': '/fleet-maintenance/orm'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
