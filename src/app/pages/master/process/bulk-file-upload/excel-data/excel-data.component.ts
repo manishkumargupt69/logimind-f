@@ -23,6 +23,9 @@ export class ExcelDataComponent implements OnInit {
   editingRowBackup: any = null;
   isSubmitting: boolean = false;
   tempId: string = '';
+  totalRecords: number = 0;
+  successCount: number = 0;
+  errorCount: number = 0;
 
   constructor(
     private router: Router,
@@ -32,6 +35,9 @@ export class ExcelDataComponent implements OnInit {
     const state = nav?.extras?.state;
     const rawData = state?.['rawData'] || [];
     this.tempId = state?.['tempId'] || '';
+    this.totalRecords = state?.['totalRecords'] || 0; 
+    this.successCount = state?.['successCount'] || 0;
+    this.errorCount = state?.['errorCount'] || 0;
     this.parseTableData(rawData);
   }
 
@@ -70,6 +76,15 @@ export class ExcelDataComponent implements OnInit {
     };
     this.processService.updateTempData(payload, this.tempId).subscribe({
       next: (res: any) => {
+        const result = res?.data?.results?.[0];
+        if (result?.status === 'error') {
+          this.utilityService.showError(result?.error || res?.message);
+          this.tableData[index] = { ...this.editingRowBackup };
+          this.editingRowIndex = null;
+          this.editingRowBackup = null;
+          return;
+        }
+
         this.utilityService.showSuccess(res?.message);
         this.editingRowIndex = null;
         this.editingRowBackup = null;
