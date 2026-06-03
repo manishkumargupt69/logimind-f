@@ -9,6 +9,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 path: 'orm',
                 data: { breadcrumb: 'ORM' },
                 loadChildren: () => import('./orm/orm.routes').then(m => m.ORM_ROUTES)
+            },
+            {
+                path: 'job-sheet',
+                data: { breadcrumb: 'job sheet' },
+                loadChildren: () => import('./job-sheet-managment/job-sheet-managment.routes').then(m => m.JOB_SHEET_MANAGMENT_ROUTES)
             }
         ]
     }
