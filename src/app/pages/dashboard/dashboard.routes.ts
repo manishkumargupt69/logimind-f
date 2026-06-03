@@ -5,6 +5,7 @@ export default [
     { path: 'vendor-dashboard', data: { breadcrumb: 'Vendor Dashboard' }, loadComponent: () => import('./analytics/vendor-dashboard/vendor-dashboard.component').then((c) => c.VendorDashboardComponent) },
     { path: 'analytics', data: { breadcrumb: 'Analytics Dashboard' }, loadComponent: () => import('./analytics/dashboardanalytics').then((c) => c.DashboardAnalytics) },
     { path: 'apiLog-dashboard', data: { breadcrumb: 'API Log Dashboard' }, loadChildren: () => import('./api-logs/api-logs.routes').then((m) => m.API_LOG_ROUTES) },
+    { path: 'duplicate-image-dashboard', data: { breadcrumb: 'Duplicate Image Dashboard' }, loadComponent: () => import('../operations/duplicate-image-dashboard/duplicate-image-dashboard.component').then((m) => m.DuplicateImageDashboardComponent) },
     { path: 'sales', data: { breadcrumb: 'Sales Dashboard' }, loadComponent: () => import('./sales/dashboardsales').then((c) => c.DashboardSales) },
     { path: 'saas', data: { breadcrumb: 'Saas Dashboard' }, loadComponent: () => import('./saas/dashboardsaas').then((c) => c.DashboardSaas) }
 ] as Routes;
