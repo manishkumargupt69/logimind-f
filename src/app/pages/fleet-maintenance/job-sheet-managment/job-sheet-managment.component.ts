@@ -65,7 +65,7 @@ export class JobSheetManagmentComponent implements OnInit {
   }
 
   onAddAction(): void {
-    this.router.navigate(['/fleet-maintenance/job-sheet-managment/job-sheet-form'], {
+    this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
         initialValue: {},
         returnUrl: this.router.url
@@ -77,7 +77,7 @@ export class JobSheetManagmentComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
-    this.router.navigate(['/fleet-maintenance/job-sheet-managment/job-sheet-form'], {
+    this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
         initialValue: selected,
         returnUrl: this.router.url
@@ -89,7 +89,7 @@ export class JobSheetManagmentComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
-    this.router.navigate(['/fleet-maintenance/job-sheet-managment/job-sheet-form'], {
+    this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
         initialValue: selected,
         returnUrl: this.router.url,
