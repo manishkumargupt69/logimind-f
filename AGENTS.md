@@ -37,6 +37,13 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Use `environment.baseUrls` and `apiEndPoint.ts` — no hardcoded URLs
 - No hardcoded auth/company/branch headers in features — use interceptors
 - Multilingual: all visible text must be localization-ready, no hardcoded strings
+- For every new component, labels, button text, placeholders, helper text, headings, table text, empty states, validation messages, and toast/dialog messages must follow the existing multilingual pattern used in the project
+
+## Multilingual Rules (Copilot and Codex)
+- Applies to all AI-generated changes (Copilot and Codex)
+- Do not hardcode user-visible text in new components (HTML or TypeScript)
+- Reuse existing translation keys first; add new keys when needed
+- Implement multilingual-ready labels/messages during initial implementation, not as a post-change cleanup
 
 ## Angular Rules
 - Angular 19 patterns throughout
@@ -116,5 +123,6 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - [ ] Form validation, read-only, and submit behavior correct
 - [ ] Permission-based visibility intact
 - [ ] No hardcoded strings (localization-ready)
+- [ ] New component labels/messages follow multilingual pattern used in the codebase
 - [ ] No theme overrides introduced
 - [ ] Dynamic form: tested in add/edit/view if shared engine was touched
