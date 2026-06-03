@@ -1666,6 +1666,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private rebuildRoutePlan(): void {
+    this.invalidatePendingRouteOptimization();
+
     const sourcePoint = this.getBoundaryPoint('source');
     const destinationPoint = this.getBoundaryPoint('destination');
 
@@ -1748,6 +1750,11 @@ export class TransportJobPlanningComponent implements OnInit {
         this.utilityService.showWarn('Route optimization failed. Applied default order.', 'Close');
       }
     });
+  }
+
+  private invalidatePendingRouteOptimization(): void {
+    this.routeOptimizationRequestId += 1;
+    this.isRouteLoading = false;
   }
 
   private buildDefaultSequencedPath(
@@ -1890,6 +1897,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private clearRouteState(): void {
+    this.invalidatePendingRouteOptimization();
     this.selectedRouteSummary = '';
     this.routeSegments = [];
     this.routeSegmentsSignal.set([]);
@@ -1897,7 +1905,6 @@ export class TransportJobPlanningComponent implements OnInit {
     this.routeMapPoints = [];
     this.routeKm = 0;
     this.hasOptimizedRoute = false;
-    this.isRouteLoading = false;
   }
 
   private normalizeRouteOrderRow(

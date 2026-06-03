@@ -1,0 +1,428 @@
+// ============================================================================
+// JOB SHEET CREATE - REFACTORED STYLES (MATCHES BOOKING REQUEST)
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Variables & Mixins
+// ----------------------------------------------------------------------------
+$primary-color: #667eea;
+$success-color: #28a745;
+$danger-color: #dc3545;
+$info-color: #17a2b8;
+$warning-color: #f39c12;
+
+$border-radius-sm: 4px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 16px;
+
+$spacing-xs: 0.25rem;
+$spacing-sm: 0.5rem;
+$spacing-md: 1rem;
+$spacing-lg: 1.5rem;
+$spacing-xl: 2rem;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+// ----------------------------------------------------------------------------
+// Container & Layout
+// ----------------------------------------------------------------------------
+.booking-request-create-container {
+  padding-bottom: 80px;
+  background: var(--p-surface-ground);
+  min-height: calc(100vh - 120px);
+
+  // Global date picker width fix
+  :host ::ng-deep .p-datepicker {
+    width: 100% !important;
+    
+    input,
+    .p-inputtext {
+      width: 100% !important;
+    }
+    
+    .p-datepicker-trigger {
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Header Section
+// ----------------------------------------------------------------------------
+.create-header {
+  padding: $spacing-md 0;
+  background: var(--p-surface-card);
+  border-bottom: 1px solid var(--p-surface-border);
+
+  .header-content {
+    .title-section {
+      .main-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: $spacing-md;
+
+        i {
+          color: #ffd700;
+          font-size: 1.3rem;
+        }
+      }
+
+      .subtitle {
+        font-size: 0.85rem;
+        margin: 4px 0 0 0;
+        font-weight: 400;
+        color: var(--p-text-muted-color);
+      }
+    }
+
+    .progress-info {
+      .progress-text {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .progress-percentage {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #ffd700;
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Progress Bar
+// ----------------------------------------------------------------------------
+::ng-deep p-progressBar {
+  position: relative;
+  overflow: hidden;
+  height: 0.6rem;
+  display: block;
+
+  .p-progressbar {
+    height: 0.6rem !important;
+    background: var(--p-surface-200) !important;
+    border-radius: 6px;
+  }
+
+  .p-progressbar-value {
+    background: linear-gradient(90deg, #b3c1ff 0%, #a953ff 100%) !important;
+    border-radius: 6px;
+    transition: width 0.5s ease;
+  }
+}
+
+.progress-section {
+  margin: 1rem 0;
+  padding: 0;
+}
+
+// ----------------------------------------------------------------------------
+// Form Container
+// ----------------------------------------------------------------------------
+.form-container {
+  margin: 1rem 0;
+  width: 100%;
+
+  ::ng-deep .form-card {
+    &.p-card {
+      background: var(--p-surface-card) !important;
+      border-radius: $border-radius-xl !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+      border: 1px solid var(--p-surface-border) !important;
+
+      .p-card-body {
+        padding: 1.5rem !important;
+        margin: 0 !important;
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Custom Stepper
+// ----------------------------------------------------------------------------
+.stepper-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: -4px;
+  padding: 4px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.stepper {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: $border-radius-md;
+  padding: 0;
+  width: 100%;
+}
+
+.stepper__step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--p-surface-100);
+  border: 1px solid var(--p-surface-border);
+  border-radius: $border-radius-xl;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  font-family: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+  flex-grow: 1;
+  justify-content: center;
+
+  &:hover {
+    color: var(--topbar-menu-button-text-color, var(--p-primary-600));
+    background-color: var(--topbar-menu-button-bg, var(--p-primary-50));
+    border-color: var(--p-primary-300);
+  }
+
+  &--active {
+    background: #ff0000;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    outline-color: #856404;
+    color: #ffffff;
+    border-color: #ff0000;
+    font-weight: 600;
+
+    .stepper__number {
+      background: #ffffff;
+      color: #ff0000;
+    }
+
+    .stepper__label {
+      color: #ffffff;
+      font-weight: 600;
+    }
+  }
+
+  &--completed {
+    background-color: color-mix(in srgb, var(--topbar-bg, #3b82f6) 80%, white 40%);
+    color: var(--topbar-item-text-color, #ffffff);
+    border-color: var(--p-green-300);
+
+    .stepper__number {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .stepper__label {
+      color: var(--topbar-item-text-color, #ffffff);
+    }
+  }
+}
+
+.stepper__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--p-surface-300);
+  color: var(--p-text-color-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.stepper__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-text-color);
+}
+
+// ----------------------------------------------------------------------------
+// Step Content & Panel wrapper
+// ----------------------------------------------------------------------------
+.step-content {
+  .step-panel {
+    animation: fadeIn 0.4s ease-in-out;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// ----------------------------------------------------------------------------
+// Preventive Maintenance Specific styles
+// ----------------------------------------------------------------------------
+.pm-step-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pm-apply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--p-primary-50);
+  border: 1px solid var(--p-primary-200);
+  border-radius: $border-radius-lg;
+  padding: 1rem 1.5rem;
+  gap: 1rem;
+}
+
+.pm-apply-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--p-primary-700);
+  font-weight: 500;
+
+  i {
+    color: var(--p-primary-500);
+    font-size: 1.1rem;
+  }
+}
+
+.apply-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--p-primary-500);
+  color: #ffffff;
+  border: none;
+  border-radius: $border-radius-md;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--p-primary-600);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Sticky Actions Footer (MATCHES BOOKING REQUEST)
+// ----------------------------------------------------------------------------
+.dynamic-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: var(--topbar-bg, #3f51b5);
+  padding: 0.5rem 1.5rem;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+  button,
+  p-button {
+    color: var(--topbar-menu-button-text-color, #ffffff) !important;
+    background: var(--topbar-menu-button-bg, rgba(255, 255, 255, 0.15)) !important;
+    border: 1px solid var(--topbar-menu-button-bg, rgba(255, 255, 255, 0.2)) !important;
+    font-weight: 600 !important;
+    border-radius: $border-radius-md !important;
+    padding: 0.5rem 1.25rem !important;
+    transition: all 0.2s ease !important;
+
+    &:hover:not(:disabled) {
+      background: var(--topbar-menu-button-hover-bg, rgba(255, 255, 255, 0.25)) !important;
+      border-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    &:disabled {
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  // Next / Submit special styling
+  .p-button-success {
+    background: #28a745 !important;
+    border-color: #28a745 !important;
+
+    &:hover:not(:disabled) {
+      background: #218838 !important;
+      border-color: #218838 !important;
+    }
+  }
+
+  .p-button-warning {
+    background: #ffc107 !important;
+    border-color: #ffc107 !important;
+    color: #212529 !important;
+
+    &:hover:not(:disabled) {
+      background: #e0a800 !important;
+      border-color: #e0a800 !important;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// RESPONSIVE DESIGN
+// ----------------------------------------------------------------------------
+@media (max-width: 1024px) {
+  .stepper__label {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 768px) {
+  .create-header {
+    .header-content {
+      flex-direction: column;
+      text-align: center;
+      gap: $spacing-md;
+
+      .title-section {
+        text-align: center;
+        .main-title {
+          justify-content: center;
+        }
+      }
+      .progress-info {
+        text-align: center;
+      }
+    }
+  }
+
+  .stepper__label {
+    display: none; // Hide labels on mobile screen
+  }
+
+  .stepper__step {
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+  }
+
+  .dynamic-form-sticky-actions {
+    padding: 0.5rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pm-apply-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

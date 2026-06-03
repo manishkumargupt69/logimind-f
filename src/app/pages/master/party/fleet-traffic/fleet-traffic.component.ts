@@ -70,6 +70,9 @@ export class FleetTrafficComponent {
       include: {
         branch: {
           select: { nameCode: true }
+        },
+        fleetType: {
+          select: { codeValue: true }
         }
       }
     };

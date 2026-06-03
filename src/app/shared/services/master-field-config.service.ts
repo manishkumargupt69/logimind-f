@@ -15634,12 +15634,10 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^[A-Za-z ]+$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'Fleet traffic name is required',
-                    pattern: 'Fleet traffic name can only contain letters and spaces'
+                    required: 'Fleet traffic name is required'
                   }
                 },
                 transformType: 'firstLetterUpper',
@@ -15653,12 +15651,10 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^[A-Za-z ]+$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'Fleet supervisor is required',
-                    pattern: 'Fleet supervisor can only contain letters and spaces'
+                    required: 'Fleet supervisor is required'
                   }
                 },
                 transformType: 'firstLetterUpper',
@@ -15669,19 +15665,48 @@ export class MasterFieldConfigService {
                 label: 'label.email',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'email',
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+                    email: true,
+                    pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
                   },
                   errorMessages: {
-                    required: 'Email is required',
-                    pattern: 'Please enter a valid email address'
+                    required: 'Email address is required',
+                    email: 'Please enter a valid email address',
+                    pattern: 'Please enter a valid email address format'
                   }
                 },
-                transformType: 'none',
-                placeholder: 'Enter email'
+                placeholder: 'e.g. example@email.com',
+              },
+              {
+                name: 'fleetTypeId',
+                label: 'label.fleetType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a fleet type'
+                  }
+                },
+                placeholder: 'Select a fleet type',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  params: {},
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc',
+                    filters: { codeType: 'FleetType' }
+                  }
+                }
               }
             ]
           }
@@ -16231,8 +16256,8 @@ export class MasterFieldConfigService {
                 showWhen: { field: 'vehicleIdentifier', value: 'VEHICLE_TYPE' }
               },
               {
-                name: 'serviceTypeId',
-                label: 'label.serviceType',
+                name: 'fleetTypeId',
+                label: 'label.fleetType',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -16241,10 +16266,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Please select a service type'
+                    required: 'Please select a fleet type'
                   }
                 },
-                placeholder: 'Select a service type',
+                placeholder: 'Select a fleet type',
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
@@ -16254,7 +16279,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'codeValue',
                     sortOrder: 'asc',
-                    filters: { codeType: 'ServiceType' }
+                    filters: { codeType: 'FleetType' }
                   }
                 }
               },
@@ -19853,10 +19878,16 @@ export class MasterFieldConfigService {
                       toDate: null
                     },
                     include: {
-                      vehicle: { select: { id: true, vehicleNumber: true, vehicleTypeId: true } },
+                      vehicle: {
+                        select: {
+                          id: true, vehicleNumber: true, vehicleTypeId: true,
+                          fleetTraffic: true,
+                        }
+                      },
+
                       driver: { select: { nameCode: true, id: true } },
                       status: { select: { codeValue: true } },
-                      trips: { select: { id: true, endDate: true, startDate: true } }
+                      trips: { select: { id: true, endDate: true, startDate: true } },
                       // trips: true
                       //  { select: { id: true, endDate: true, startDate: true } }
 
@@ -19874,6 +19905,28 @@ export class MasterFieldConfigService {
                     });
                   },
                   optionLabel: 'vehicleNumber',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'vehicleSupervisorId',
+                label: 'label.vehicleSupervisor',
+                colClass: 'col-span-12 md:col-span-3',
+                linkKey: "supervisor",
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                placeholder: 'Select Vehicle Supervisor',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'employee/search-employee',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
+                  },
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
               },
@@ -19899,6 +19952,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
+                hide: true,
                 placeholder: 'Auto-filled from Trip Sheet'
               },
               {
@@ -19919,6 +19973,19 @@ export class MasterFieldConfigService {
                 label: 'label.trip',
                 colClass: 'col-span-12 md:col-span-3',
                 linkedField: 'tripId',
+                linkedTo: 'vehicle',
+                hide: true,
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'Auto-filled from Trip Sheet'
+              },
+              {
+                name: 'tripsheetNo',
+                label: 'label.trip',
+                colClass: 'col-span-12 md:col-span-3',
+                linkedField: 'tripsheetNo',
                 linkedTo: 'vehicle',
                 // hide: true,
                 config: {
@@ -19953,28 +20020,7 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Auto-filled from Trip Sheet'
               },
-              {
-                name: 'vehicleSupervisorId',
-                label: 'label.vehicleSupervisor',
-                colClass: 'col-span-12 md:col-span-4',
-                linkKey: "supervisor",
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                placeholder: 'Select Vehicle Supervisor',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'employee/search-employee',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
+
               {
                 name: 'vehicleSupervisorName',
                 label: 'label.vehicleSupervisorName',
@@ -19985,6 +20031,33 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
+                hide: true,
+                placeholder: 'Auto-filled from SuperVisor'
+              },
+              {
+                name: 'fleetTrafficName',
+                label: 'label.fleetTraffic',
+                colClass: 'col-span-12 md:col-span-4',
+                linkedField: "vehicle.fleetTraffic.fleetTrafficName",
+                linkedTo: 'vehicle',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                hide: false,
+                placeholder: 'Auto-filled from SuperVisor'
+              },
+              {
+                name: 'fleetSupervisor',
+                label: 'label.fleetSupervisor',
+                colClass: 'col-span-12 md:col-span-4',
+                linkedField: "vehicle.fleetTraffic.fleetSupervisor",
+                linkedTo: 'vehicle',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                hide: false,
                 placeholder: 'Auto-filled from SuperVisor'
               }
             ]
