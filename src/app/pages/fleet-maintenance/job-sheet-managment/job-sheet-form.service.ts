@@ -10,7 +10,8 @@ import {
   QUICK_CODE_ENDPOINTS,
   VENDOR_ENDPOINTS,
   EMPLOYEE_ENDPOINTS,
-  LOCATION_ENDPOINTS
+  LOCATION_ENDPOINTS,
+  TRIPSHEET_ENDPOINTS
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -100,33 +101,54 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.UPDATE, payload);
   }
 
-  // ── Vehicle Lookups ────────────────────────────────────────────────────────
 
-  searchVehicles(search: string = ''): Observable<any> {
+  // ── Trip Sheet Lookups ──────────────────────────────────────────────────────
+
+  getTripSheets(payload: any): Observable<any> {
+    return this.apiClient.post<any>(TRIPSHEET_ENDPOINTS.GET_ALL, payload);
+  }
+
+  searchTripSheets(search: string = ''): Observable<any> {
     const payload: any = {
       page: 1,
-      limit: 50,
-      sortBy: 'vehicleNumber',
+      limit: 100,
+      sortBy: 'vehicle.vehicleNumber',
       sortOrder: 'asc',
+      filters: {
+        toDate: null
+      },
       include: {
-        vehicleType: { select: { id: true, vehicleType: true } },
-        drivers: { select: { id: true, nameCode: true } }
+        vehicle: true,
+        //  {
+        //   select: {
+        //     id: true,
+        //     vehicleNumber: true,
+        //     vehicleTypeId: true,
+        //     fleetTraffic: true,
+        //     totalTyres: true,
+        //     modelNumber: true,
+        //     model: true,
+        //     initialKilometer: true,
+        //     initialKm: true
+        //   }
+        // }
+
+
+        driver: { select: { nameCode: true, id: true } },
+        status: { select: { codeValue: true } },
+        trips: { select: { id: true, endDate: true, startDate: true } }
       }
     };
     if (search) {
-      payload.filters = { vehicleNumber: { contains: search } };
+      payload.filters = {
+        ...payload.filters,
+        'vehicle.vehicleNumber': { contains: search }
+      };
     }
-    return this.apiClient.post<any>(VEHICLE_ENDPOINTS.GET_ALL, payload);
+    return this.apiClient.post<any>(TRIPSHEET_ENDPOINTS.GET_ALL, payload);
   }
 
-  getVehicleDetail(vehicleId: string): Observable<any> {
-    return this.apiClient.post<any>(`${VEHICLE_ENDPOINTS.GET_DETAIL}/${vehicleId}`, {
-      include: {
-        vehicleType: { select: { id: true, vehicleType: true } },
-        drivers: { select: { id: true, nameCode: true } }
-      }
-    });
-  }
+
 
   // ── Preventive Schedule ────────────────────────────────────────────────────
 
@@ -151,6 +173,8 @@ export class JobSheetFormService {
     });
   }
 
+
+
   // ── Last KM from previous Job Sheet ───────────────────────────────────────
   // Fetches the most recent closed job sheet for the vehicle to get last currentKm
   getLastJobSheetKm(vehicleId: string): Observable<any> {
@@ -163,19 +187,7 @@ export class JobSheetFormService {
     });
   }
 
-  // ── Driver Lookup ──────────────────────────────────────────────────────────
 
-  searchDrivers(search: string = ''): Observable<any> {
-    const payload: any = { page: 1, limit: 100, sortBy: 'driverName', sortOrder: 'asc' };
-    if (search) {
-      payload.filters = { driverName: { contains: search } };
-    }
-    return this.apiClient.post<any>(DRIVER_MASTER_ENDPOINTS.GET_ALL, payload);
-  }
-
-  getDriverDetail(driverId: string): Observable<any> {
-    return this.apiClient.post<any>(`${DRIVER_MASTER_ENDPOINTS.GET_DETAIL}/${driverId}`, {});
-  }
 
   // ── Vehicle Types ──────────────────────────────────────────────────────────
 
@@ -184,8 +196,6 @@ export class JobSheetFormService {
       page: 1, limit: 200, sortBy: 'vehicleType', sortOrder: 'asc'
     });
   }
-
-
 
   // ── Employee Designation Lookups ───────────────────────────────────────────
   searchEmployeesByDesignation(designationCode: string): Observable<any> {
