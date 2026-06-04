@@ -96,7 +96,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule", "orm"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule", "orm", "item-work-group"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -444,6 +444,12 @@ export class MasterFormComponent implements OnInit {
           }
         }
       }
+    },
+    'item-work-group': {
+      endpoint: 'itemWorkGroup/details-itemWorkGroup',
+      payload: {
+        include: {}
+      }
     }
 
   };
@@ -649,7 +655,9 @@ export class MasterFormComponent implements OnInit {
       'mechanic': '/master/mechanic',
       'maintenance-work-item': '/master/maintenance-work-item',
       'preventive-schedule': '/master/preventive-schedule',
-      'orm': '/fleet-maintenance/orm'
+      'orm': '/fleet-maintenance/orm',
+      'item-work-group': '/master/item-work-group'
+
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

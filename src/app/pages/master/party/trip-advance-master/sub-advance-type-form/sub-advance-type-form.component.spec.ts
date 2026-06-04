@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SubAdvanceTypeFormComponent } from './sub-advance-type-form.component';
 
 describe('SubAdvanceTypeFormComponent', () => {
@@ -9,8 +8,7 @@ describe('SubAdvanceTypeFormComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SubAdvanceTypeFormComponent]
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SubAdvanceTypeFormComponent);
     component = fixture.componentInstance;

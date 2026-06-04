@@ -114,6 +114,11 @@ export const MASTER_ROUTES: Routes = [
         path: 'preventive-schedule',
         data: { breadcrumb: 'Preventive schedule' },
         loadChildren: () => import('./fleet-maintenance/preventive-schedule/preventive-schedule.routes').then((c) => c.PREVENTIVE_SCHEDULE_ROUTES)
+      },
+      {
+        path: 'item-work-group',
+        data: { breadcrumb: 'Item Work Group' },
+        loadChildren: () => import('./fleet-maintenance/item-work-group/item-work-group.routes').then((c) => c.ITEM_WORK_GROUP)
       }
     ]
   }

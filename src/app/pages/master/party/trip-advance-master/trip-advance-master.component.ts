@@ -41,7 +41,29 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   showSubAdvanceTypeForm = false;
   moduleName = '';
   componentName = '';
-  columnDefs = [];
+  columnDefs: ColDef[] = [
+    {
+      field: 'subAdvTypes',
+      headerName: this.uiLabelPipe.transform('label.subAdvanceType', 'Sub Advance Type'),
+      isNested: true,
+      insertAfter: 'description',
+      nestedHeaders: [
+        {
+          field: 'subAdvType',
+          headerName: this.uiLabelPipe.transform('label.subAdvanceType', 'Sub Advance Type')
+        },
+        {
+          field: 'withoutTripAllow',
+          headerName: this.uiLabelPipe.transform('label.withoutTrip', 'Without Trip')
+        },
+        {
+          field: 'advanceGoOn',
+          headerName: this.uiLabelPipe.transform('label.advanceGoOn', 'Advance Go On')
+        }
+      ]
+    } as ColDef
+  ];
+
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -87,13 +109,14 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { advanceType: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.search ? { search: this.lastPayload.search } : {}),
       ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        subAdvTypes: true
+        subAdvTypes: true,
+        advanceType: {select: { codeValue: true }}
       }
     };
   }
@@ -126,6 +149,8 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     this.router.navigate(['/master/party/trip-advance-master/trip-advance-form'], {
       queryParams: {
         mode: 'add',
+        moduleName: this.moduleName,
+        componentName: this.componentName,
         returnUrl: this.router.url
       }
     });
@@ -144,6 +169,12 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     }
 
     this.router.navigate(['/master/party/trip-advance-master/trip-advance-form'], {
+      queryParams: {
+        mode: 'edit',
+        moduleName: this.moduleName,
+        componentName: this.componentName,
+        returnUrl: this.router.url
+      },
       state: { row: selected }
     });
   }
@@ -156,6 +187,12 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/trip-advance-master/trip-advance-form'], {
+      queryParams: {
+        mode: 'view',
+        moduleName: this.moduleName,
+        componentName: this.componentName,
+        returnUrl: this.router.url
+      },
       state: {
         row: selected,
         viewOnly: true
@@ -184,7 +221,11 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
       accept: () => {
         this.partyService.deleteTripAdvanceMaster(idArray).subscribe({
           next: () => {
+            this.utilityService.showSuccess('Trip advance master(s) deleted successfully.');
             this.getData(this.lastPayload);
+          },
+          error: (err) => {
+            this.utilityService.showError(err?.error?.message || 'Error deleting trip advance master(s).');
           }
         });
       }
@@ -199,6 +240,11 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/trip-advance-master/sub-advance-type-form'], {
+      queryParams: {
+        moduleName: this.moduleName,
+        componentName: this.componentName,
+        returnUrl: this.router.url
+      },
       state: { row: selected }
     });
   }

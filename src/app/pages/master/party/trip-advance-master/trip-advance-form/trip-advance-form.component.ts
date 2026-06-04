@@ -1,64 +1,79 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ReactiveFormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { CommonModule } from '@angular/common';
 import { PartyService } from '../../party.service';
+import { environment } from 'src/environment/environment';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-trip-advance-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, UiLabelPipe],
   templateUrl: './trip-advance-form.component.html',
   styleUrl: './trip-advance-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class TripAdvanceFormComponent implements OnInit {
+  private utilityService = new UtilityService();
   editForm!: FormGroup;
+  advanceTypeOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;
+  endpoints: any = {
+    advanceType: 'quick/search-generalCode'
+  };
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private partyService: PartyService,
-    private utilityService: UtilityService
+    private commonFunctionService: CommonFunctionService
   ) { }
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
-      advanceType: ['', Validators.required],
+      advanceTypeId: ['', Validators.required],
       description: ['']
     });
 
+    this.loadAdvanceTypeOptions();
+
     const state = window.history.state;
-    if (state?.row) {
+    if (state && state.row) {
       this.addEditType = 'Update';
-      this.partyService.detailTripAdvanceMaster(state.row.id, {}).subscribe((res: any) => {
+      const payload = {
+        include: {
+          advanceType: { select: { codeValue: true } }
+        }
+      };
+      this.partyService.detailTripAdvanceMaster(state.row.id, payload).subscribe((res: any) => {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
-          advanceType: data.advanceType || '',
+          advanceTypeId: data.advanceTypeId || '',
           description: data.description || ''
         });
       });
+    } else {
+      this.addEditType = 'Save';
     }
 
-    if (state?.viewOnly) {
+    if (state && state.viewOnly) {
       this.isReadOnly = true;
       this.editForm.disable({ emitEvent: false });
     }
   }
 
   onSubmit(): void {
-    if (this.editForm.invalid) {
-      this.editForm.markAllAsTouched();
-      return;
+    if (this.editForm.valid) {
+      this.onUpdateTripAdvance();
     }
-
-    this.onUpdateTripAdvance();
   }
 
   onCancel(): void {
@@ -66,32 +81,75 @@ export class TripAdvanceFormComponent implements OnInit {
   }
 
   onUpdateTripAdvance(): void {
-    const id = window?.history?.state?.row?.id;
-    const data = {
-      advanceType: this.editForm.value.advanceType,
-      description: this.editForm.value.description
-    };
-
-    if (id) {
-      this.partyService.updateTripAdvanceMaster(id, data).subscribe({
-        next: (response: any) => {
-          this.utilityService.showSuccess(response?.message);
-          this.router.navigate(['/master/party/trip-advance-master']);
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err?.message || err?.error?.message);
-        }
-      });
-    } else {
-      this.partyService.addTripAdvanceMaster(data).subscribe({
-        next: (response: any) => {
-          this.utilityService.showSuccess(response?.message);
-          this.router.navigate(['/master/party/trip-advance-master']);
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err?.message || err?.error?.message);
-        }
-      });
+    if (this.editForm.valid) {
+      const id = window?.history?.state?.row?.id;
+      const data = {
+        advanceTypeId: this.editForm.value.advanceTypeId,
+        description: this.editForm.value.description
+      };
+      if (id) {
+        this.partyService.updateTripAdvanceMaster(id, data).subscribe({
+          next: (response: any) => {
+            this.utilityService.showSuccess(response?.message);
+            this.router.navigate(['/master/party/trip-advance-master']);
+          },
+          error: (err: any) => {
+            this.utilityService.showError(err?.message);
+          }
+        });
+      } else {
+        this.partyService.addTripAdvanceMaster(data).subscribe({
+          next: (response: any) => {
+            this.utilityService.showSuccess(response?.message);
+            this.router.navigate(['/master/party/trip-advance-master']);
+          },
+          error: (err: any) => {
+            this.utilityService.showError(err?.message);
+          }
+        });
+      }
     }
+  }
+
+  loadAdvanceTypeOptions(): void {
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.advanceType}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      '',
+      'codeValue',
+      {
+        filters: { codeType: 'TripAdvanceType' },
+        select: { id: true, codeType: true, codeValue: true },
+        sortBy: 'codeValue',
+        sortOrder: 'asc'
+      }
+    ).subscribe((res: any) => {
+      this.advanceTypeOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.id
+      }));
+    });
+  }
+
+  onAdvanceTypeDropdownTypeahead(event: any): void {
+    const searchTerm = event?.filter ?? '';
+    const endpoint = `${environment.baseUrls.api}${this.endpoints.advanceType}`;
+    this.commonFunctionService.typeaheadDropdown(
+      endpoint,
+      searchTerm,
+      'codeValue',
+      {
+        filters: { codeType: 'TripAdvanceType' },
+        select: { id: true, codeType: true, codeValue: true },
+        sortBy: 'codeValue',
+        sortOrder: 'asc'
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.advanceTypeOptions = arr.map((item: any) => ({
+        value: item.id,
+        label: item.codeValue
+      }));
+    });
   }
 }

@@ -19604,10 +19604,38 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
+                name: 'mechanicType',
+                label: 'label.mechanicType',
+                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Mechanic Type is required'
+                  }
+                },
+                placeholder: 'Select Mechanic Type',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'MechanicType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
                 name: 'employeeId',
                 label: 'label.employee',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 linkKey: 'employeeId',
+                showWhen: { field: 'mechanicType', value: ['Own', 'OWN', 'own'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19631,6 +19659,74 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'vendorId',
+                label: 'label.vendor',
+                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
+                showWhen: { field: 'mechanicType', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Vendor is required'
+                  }
+                },
+                placeholder: 'Select Vendor',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vendor/search-vendor',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    include: {
+                      vendorTeams: true
+                    }
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'vendorTeamId',
+                label: 'label.vendorTeamMember',
+                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
+                linkKey: 'employeeId',
+                showWhen: { field: 'mechanicType', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Vendor Team Member is required'
+                  }
+                },
+                placeholder: 'Select Vendor Team Member',
+                options: {
+                  type: 'dependent',
+                  endpoint: 'vendorTeam/search-vendorTeam',
+                  parentField: 'vendorId',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  responseTransform: (res: any) => {
+                    const data = Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+                    return data.map((item: any) => ({
+                      ...item,
+                      fullName: item.nameCode || item.teamMember,
+                      phoneNumber: item.mobile
+                    }));
+                  }
+                }
+              },
+              {
                 name: 'name',
                 label: 'label.name',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
@@ -19638,7 +19734,7 @@ export class MasterFieldConfigService {
                 linkedField: 'fullName',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: {
                     required: true
                   },
@@ -19656,9 +19752,9 @@ export class MasterFieldConfigService {
                 linkedField: 'email',
                 config: {
                   type: 'email',
-                  editable: true,
+                  editable: false,
                   validations: {
-                    required: true,
+                    // required: true,
                     email: true
                   },
                   errorMessages: {
@@ -19676,7 +19772,7 @@ export class MasterFieldConfigService {
                 linkedField: 'phoneNumber',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: {
                     required: true
                   },
@@ -19775,18 +19871,7 @@ export class MasterFieldConfigService {
           {
             group: 'group.basicInformation',
             fields: [
-              {
-                name: 'workItem',
-                label: 'label.workItem',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Work Item is required' }
-                },
-                placeholder: 'e.g. Oil Change'
-              },
+
               {
                 name: 'workGroupId',
                 label: 'label.workGroup',
@@ -19800,16 +19885,49 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Work Group',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
+                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                   payload: {
-                    filters: { codeType: 'MechanicWorkGroup' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    "page": 0,
+                    "limit": 10,
+                    "include": {
+                      // "itemWorkGroupMaster": {"select" : {"id" : true ,"itemWorkGroup" : {"select" : {"codeValue" : true}}}},
+                      "itemWorkSubGroup": true
+                    },
+                    "filters": {
+                      "itemWorkGroupMaster": {
+                        "itemWorkGroup": {
+                          "codeValue": "Maintenance"
+                        }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.codeValue = item.itemWorkSubGroup?.codeValue;
+                        item.workGroupId = item.itemWorkSubGroupId; // just in case it's needed
+                      });
+                    }
+                    return data;
                   },
                   optionLabel: 'codeValue',
-                  optionValue: 'id'
+                  optionValue: 'itemWorkSubGroupId'
                 }
               },
+              {
+                name: 'workItem',
+                label: 'label.workItem',
+                colClass: 'col-span-12 md:col-span-4',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Work Item is required' }
+                },
+                placeholder: 'e.g. Oil Change'
+              },
+
               {
                 name: 'skills',
                 label: 'label.skills',
@@ -20509,7 +20627,50 @@ export class MasterFieldConfigService {
           }
         ];
       }
-
+      case 'item-work-group': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'itemWorkGroupId',
+                label: 'label.itemWorkGroup',
+                colClass: 'col-span-12 md:col-span-6',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Item Work Group is required' }
+                },
+                placeholder: 'Select Item Work Group',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'itemWorkGroup' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-12 md:col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Description is required' }
+                },
+                placeholder: 'Enter description'
+              }
+            ]
+          }
+        ];
+      }
 
       default: return [];
 
