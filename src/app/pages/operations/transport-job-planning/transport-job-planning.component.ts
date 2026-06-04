@@ -20,7 +20,8 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { UtilityService } from '@/layout/service/utility.service';
 import { primeNgModules } from '@/importPrimeNg';
 import {NetworkService} from '@/pages/master/network/network.service';
-import { DynamicMapPoint, DynamicMapViewerComponent, getRoutedDistanceKm } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
+import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
+import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -127,6 +128,8 @@ interface RouteLocationPoint {
   lng: number;
   pickupWeight: number;
   deliveryWeight: number;
+  distance: number; // in meters
+  duration: number; // in seconds
   loadCns: string[];
   unloadCns: string[];
 }
@@ -142,14 +145,30 @@ interface RouteOrderRow {
   lat: number;
   lng: number;
   pickupWeight?: number;
+  distance?: number; // in meters
+  duration?: number; // in seconds
   deliveryWeight?: number;
   loadCns?: string[];
   unloadCns?: string[];
 }
 
+interface OlaRouteLegSummary {
+  distance: number;
+  duration: number;
+}
+
+interface OlaRouteSummary {
+  distanceKm: number;
+  durationSeconds: number;
+  legs: OlaRouteLegSummary[];
+}
+
 interface RouteSegmentViewRow extends RouteSegmentRow {
   loadCnsText: string;
   unloadCnsText: string;
+  etaKmText: string;
+  balanceWeightText: string;
+  isMaxBalanceWeight: boolean;
 }
 
 @Component({
@@ -187,6 +206,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private networkService = inject(NetworkService);
   private route = inject(Router);
   private http = inject(HttpClient);
+  private olaMapsService = inject(OlaMapsService);
 
   fromPage: string = '';
   isFilterVisible = signal(false);
@@ -229,13 +249,26 @@ export class TransportJobPlanningComponent implements OnInit {
   destinationOptions: any[] = [];
   routeSegments: RouteSegmentRow[] = [];
   readonly routeSegmentsSignal = signal<RouteSegmentRow[]>([]);
-  readonly routeSegmentView = computed<RouteSegmentViewRow[]>(() =>
-    this.routeSegmentsSignal().map((segment) => ({
-      ...segment,
-      loadCnsText: this.formatCnList(segment.loadCns),
-      unloadCnsText: this.formatCnList(segment.unloadCns)
-    }))
-  );
+  readonly routeSegmentView = computed<RouteSegmentViewRow[]>(() => {
+    const segments = this.routeSegmentsSignal();
+    const maxBalanceWeight = segments.reduce(
+      (maxLoad, segment) => Math.max(maxLoad, Number(segment?.balanceWeight || 0)),
+      0
+    );
+
+    return segments.map((segment) => {
+      const balanceWeight = Number(segment.balanceWeight || 0);
+      const isMaxBalanceWeight = maxBalanceWeight > 0 && balanceWeight === maxBalanceWeight;
+      return {
+        ...segment,
+        loadCnsText: this.formatCnList(segment.loadCns),
+        unloadCnsText: this.formatCnList(segment.unloadCns),
+        etaKmText: this.formatSegmentEtaKm(segment.duration, segment.distance),
+        balanceWeightText: `${balanceWeight}${isMaxBalanceWeight ? ' Max' : ''}`,
+        isMaxBalanceWeight
+      };
+    });
+  });
   routePath: RouteLocationPoint[] = [];
   hasOptimizedRoute = false;
   isRouteLoading = false;
@@ -262,6 +295,7 @@ export class TransportJobPlanningComponent implements OnInit {
   routeSegmentCollapsed = false;
   routeMapPoints: DynamicMapPoint[] = [];
   routeKm = 0;
+  routeEtaSeconds = 0;
   hubLoadingForm!: FormGroup;
   isEditMode = false;
   editTripId = '';
@@ -322,6 +356,10 @@ export class TransportJobPlanningComponent implements OnInit {
   }
   get routePlanningSummaryText(): string {
     return this.routeSummaryText;
+  }
+
+  get routeEtaLabel(): string {
+    return this.formatEta(this.routeEtaSeconds);
   }
 
   get vehicleCapacityKg(): number {
@@ -889,11 +927,19 @@ export class TransportJobPlanningComponent implements OnInit {
   private prefillSavedRoutePlan(tripData: any): boolean {
     const routeSegments = Array.isArray(tripData?.routeSegment) ? tripData.routeSegment : [];
     const savedRouteKm = Number(tripData?.routeKm);
+    const savedEtaSeconds = this.resolveEtaSeconds(
+      tripData?.routeEtaSeconds
+      ?? tripData?.etaSeconds
+      ?? tripData?.eta
+      ?? tripData?.routeEta
+      ?? tripData?.estimatedDuration
+    );
 
     if (!routeSegments.length) {
       if (Number.isFinite(savedRouteKm) && savedRouteKm >= 0) {
         this.routeKm = Math.round(savedRouteKm * 100) / 100;
       }
+      this.routeEtaSeconds = savedEtaSeconds;
       return false;
     }
 
@@ -909,6 +955,8 @@ export class TransportJobPlanningComponent implements OnInit {
         lng: Number(segment?.lng ?? segment?.longitude),
         pickupWeight: Number(segment?.pickupWeight || 0),
         deliveryWeight: Number(segment?.deliveryWeight || 0),
+        distance: Number(segment?.distance || 0), // in meters
+        duration: Number(segment?.duration || 0), // in seconds
         loadCns: this.normalizeCnList(segment?.loadCns),
         unloadCns: this.normalizeCnList(segment?.unloadCns)
       }));
@@ -917,6 +965,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.routeKm = Number.isFinite(savedRouteKm) && savedRouteKm >= 0
       ? Math.round(savedRouteKm * 100) / 100
       : this.calculateStraightLineKm(this.routePath);
+    this.routeEtaSeconds = savedEtaSeconds;
     this.hasOptimizedRoute = this.routeSegments.length > 0;
     this.isRouteLoading = false;
     this.routeSegmentCollapsed = false;
@@ -1628,7 +1677,7 @@ export class TransportJobPlanningComponent implements OnInit {
     }
 
     this.setRoutePathAndSegments(reordered);
-    this.syncRouteKmFromWaypointApi(this.routePath);
+    this.syncRouteKmFromOlaDirections(this.routePath);
     return true;
   }
 
@@ -1657,7 +1706,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const groupedLocations = this.buildMergedRouteLocationsFromJobs(this.plannedJobs);
     if (!groupedLocations.length) {
       this.setRoutePathAndSegments([sourcePoint, destinationPoint]);
-      this.syncRouteKmFromWaypointApi(this.routePath);
+      this.syncRouteKmFromOlaDirections(this.routePath);
       this.hasOptimizedRoute = true;
       return;
     }
@@ -1679,7 +1728,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const groupedLocations = this.buildMergedRouteLocationsFromJobs(this.plannedJobs);
     if (!groupedLocations.length) {
       this.setRoutePathAndSegments([sourcePoint, destinationPoint]);
-      this.syncRouteKmFromWaypointApi(this.routePath);
+      this.syncRouteKmFromOlaDirections(this.routePath);
       this.hasOptimizedRoute = true;
       return;
     }
@@ -1717,7 +1766,7 @@ export class TransportJobPlanningComponent implements OnInit {
             this.setRoutePathAndSegments(sequencedFallback);
             this.isRouteLoading = false;
             this.hasOptimizedRoute = true;
-            this.syncRouteKmFromWaypointApi(this.routePath);
+            this.syncRouteKmFromOlaDirections(this.routePath);
             this.utilityService.showWarn('Optimized route had invalid load/unload sequence. Applied default pickup-delivery sequence.', 'Close');
             return;
           }
@@ -1729,7 +1778,7 @@ export class TransportJobPlanningComponent implements OnInit {
         this.setRoutePathAndSegments(optimizedPath);
         this.isRouteLoading = false;
         this.hasOptimizedRoute = true;
-        this.syncRouteKmFromWaypointApi(this.routePath);
+        this.syncRouteKmFromOlaDirections(this.routePath);
       },
       error: () => {
         if (requestId !== this.routeOptimizationRequestId) {
@@ -1746,7 +1795,7 @@ export class TransportJobPlanningComponent implements OnInit {
         this.setRoutePathAndSegments(fallbackPath);
         this.isRouteLoading = false;
         this.hasOptimizedRoute = true;
-        this.syncRouteKmFromWaypointApi(this.routePath);
+        this.syncRouteKmFromOlaDirections(this.routePath);
         this.utilityService.showWarn('Route optimization failed. Applied default order.', 'Close');
       }
     });
@@ -1882,6 +1931,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lng: Number(segment.lng),
       pickupWeight: Number(segment.pickupWeight || 0),
       deliveryWeight: Number(segment.deliveryWeight || 0),
+      distance: Number(segment.distance || 0), // in meters
+      duration: Number(segment.duration || 0), // in seconds
       balanceWeight: Number(segment.balanceWeight || 0),
       loadCns: this.normalizeCnList(segment.loadCns),
       unloadCns: this.normalizeCnList(segment.unloadCns)
@@ -1904,6 +1955,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.routePath = [];
     this.routeMapPoints = [];
     this.routeKm = 0;
+    this.routeEtaSeconds = 0;
     this.hasOptimizedRoute = false;
   }
 
@@ -1923,6 +1975,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lng,
       pickupWeight: this.resolveNumericRouteValue(row?.pickupWeight, existing?.pickupWeight),
       deliveryWeight: this.resolveNumericRouteValue(row?.deliveryWeight, existing?.deliveryWeight),
+      distance: this.resolveNumericRouteValue(row?.distance, existing?.distance),
+      duration: this.resolveNumericRouteValue(row?.duration, existing?.duration),
       loadCns: this.resolveCnListWithFallback(row?.loadCns, existing?.loadCns),
       unloadCns: this.resolveCnListWithFallback(row?.unloadCns, existing?.unloadCns)
     };
@@ -1965,6 +2019,15 @@ export class TransportJobPlanningComponent implements OnInit {
     return normalized.length ? normalized.join(', ') : '-';
   }
 
+  private formatSegmentEtaKm(durationSeconds: number | undefined, distanceMeters: number | undefined): string {
+    const eta = this.formatEta(Number(durationSeconds || 0));
+    const distanceKm = Number(distanceMeters || 0) / 1000;
+    const distanceLabel = distanceKm > 0
+      ? distanceKm.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1')
+      : '0';
+    return `${eta} (${distanceLabel})`;
+  }
+
   private mergeIntermediateRoutePoints(path: RouteLocationPoint[]): RouteLocationPoint[] {
     const points = (path || []).map((point) => ({
       ...point,
@@ -1973,6 +2036,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lng: Number(point?.lng),
       pickupWeight: Number(point?.pickupWeight || 0),
       deliveryWeight: Number(point?.deliveryWeight || 0),
+      distance: Number(point?.distance || 0),
+      duration: Number(point?.duration || 0),
       loadCns: this.normalizeCnList(point?.loadCns),
       unloadCns: this.normalizeCnList(point?.unloadCns)
     })).filter((point) => !!point.location && this.isValidCoordinatePair(point.lat, point.lng));
@@ -2061,6 +2126,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lng: effectiveLng,
       pickupWeight,
       deliveryWeight,
+      distance: Number(fallbackBoundary?.distance || 0),
+      duration: Number(fallbackBoundary?.duration || 0),
       loadCns,
       unloadCns
     };
@@ -2086,6 +2153,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lng: Number(boundary.lng),
       pickupWeight: Number(boundary.pickupWeight || 0),
       deliveryWeight: Number(boundary.deliveryWeight || 0),
+      distance: Number(boundary.distance || 0),
+      duration: Number(boundary.duration || 0),
       loadCns: this.normalizeCnList(boundary.loadCns),
       unloadCns: this.normalizeCnList(boundary.unloadCns)
     };
@@ -2138,6 +2207,8 @@ export class TransportJobPlanningComponent implements OnInit {
             ...pickupPoint,
             pickupWeight: weight,
             deliveryWeight: 0,
+            distance: 0,
+            duration: 0,
             loadCns: cn ? [cn] : [],
             unloadCns: []
           });
@@ -2152,6 +2223,8 @@ export class TransportJobPlanningComponent implements OnInit {
             ...pickupPoint,
             pickupWeight: weight,
             deliveryWeight: 0,
+            distance: 0,
+            duration: 0,
             loadCns: cn ? [cn] : [],
             unloadCns: []
           });
@@ -2161,6 +2234,8 @@ export class TransportJobPlanningComponent implements OnInit {
             ...deliveryPoint,
             pickupWeight: 0,
             deliveryWeight: weight,
+            distance: 0,
+            duration: 0,
             loadCns: [],
             unloadCns: cn ? [cn] : []
           });
@@ -2174,6 +2249,8 @@ export class TransportJobPlanningComponent implements OnInit {
             ...deliveryPoint,
             pickupWeight: 0,
             deliveryWeight: weight,
+            distance: 0,
+            duration: 0,
             loadCns: [],
             unloadCns: cn ? [cn] : []
           });
@@ -2251,29 +2328,211 @@ export class TransportJobPlanningComponent implements OnInit {
     return { valid: true, message: '' };
   }
 
-  private syncRouteKmFromWaypointApi(path: RouteLocationPoint[]): void {
+  private syncRouteKmFromOlaDirections(path: RouteLocationPoint[]): void {
     const validPath = (path || []).filter((point) => this.isValidCoordinatePair(point.lat, point.lng));
     if (validPath.length < 2) {
       this.routeKm = 0;
+      this.routeEtaSeconds = 0;
       return;
     }
 
     const requestId = ++this.waypointRequestId;
-    getRoutedDistanceKm(validPath)
-      .then((kilometers) => {
+    this.olaMapsService.getDirections({
+      origin: this.formatLatLng(validPath[0]),
+      destination: this.formatLatLng(validPath[validPath.length - 1]),
+      waypoints: validPath.slice(1, -1).map((point) => this.formatLatLng(point)),
+      mode: 'driving',
+      alternatives: false
+    }).subscribe({
+      next: (response: unknown) => {
         if (requestId !== this.waypointRequestId) {
           return;
         }
-        this.routeKm = Number.isFinite(kilometers) && kilometers >= 0
-          ? kilometers
+        const routeSummary = this.extractOlaRouteSummary(response);
+        if (routeSummary?.legs?.length) {
+          const routeLegs = this.normalizeOlaLegsForPath(routeSummary.legs, validPath.length);
+          const distanceMeters = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.distance || 0), 0);
+          const durationSeconds = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.duration || 0), 0);
+          const pathWithLegMetrics = this.routePath.map((point, index) => ({
+            ...point,
+            distance: Number(routeLegs[index]?.distance || 0),
+            duration: Number(routeLegs[index]?.duration || 0)
+          }));
+
+          this.routeKm = distanceMeters > 0
+            ? Math.round((distanceMeters / 1000) * 100) / 100
+            : this.calculateStraightLineKm(validPath);
+          this.routeEtaSeconds = durationSeconds;
+          this.setRoutePathAndSegments(pathWithLegMetrics);
+          return;
+        }
+
+        this.routeKm = routeSummary?.distanceKm && routeSummary.distanceKm > 0
+          ? routeSummary.distanceKm
           : this.calculateStraightLineKm(validPath);
-      })
-      .catch(() => {
+        this.routeEtaSeconds = routeSummary?.durationSeconds || 0;
+      },
+      error: (e: any) => {
         if (requestId !== this.waypointRequestId) {
           return;
         }
+        console.error('Failed to fetch route from Ola Maps API', e);
         this.routeKm = this.calculateStraightLineKm(validPath);
-      });
+        this.routeEtaSeconds = 0;
+      }
+    });
+  }
+
+  private extractOlaRouteSummary(response: unknown): OlaRouteSummary | null {
+    const payload = response as Record<string, any>;
+    const route = payload?.['routes']?.[0]
+      || payload?.['data']?.['routes']?.[0]
+      || payload?.['data']?.['data']?.['routes']?.[0];
+    if (!route) {
+      return null;
+    }
+
+    const legs = Array.isArray(route?.legs) ? route.legs : [];
+    const legSummaries: OlaRouteLegSummary[] = legs.map((leg: any): OlaRouteLegSummary => ({
+      distance: this.resolveDistanceMeters(leg?.distance ?? leg?.distanceMeters ?? leg?.distance_meters),
+      duration: this.resolveDurationSeconds(leg?.duration ?? leg?.durationSeconds ?? leg?.duration_seconds)
+    }));
+    const distanceMeters = legSummaries.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.distance || 0), 0)
+      || this.resolveDistanceMeters(route?.distance)
+      || this.resolveDistanceMeters(route?.distanceMeters)
+      || this.resolveDistanceMeters(route?.summary?.distance)
+      || this.resolveDistanceMeters(route?.summary?.totalDistance);
+    const durationSeconds = legSummaries.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.duration || 0), 0)
+      || this.resolveDurationSeconds(route?.duration)
+      || this.resolveDurationSeconds(route?.durationSeconds)
+      || this.resolveDurationSeconds(route?.summary?.duration)
+      || this.resolveDurationSeconds(route?.summary?.totalDuration);
+
+    if (!(distanceMeters > 0) && !(durationSeconds > 0)) {
+      return null;
+    }
+
+    return {
+      distanceKm: distanceMeters > 0 ? Math.round((distanceMeters / 1000) * 100) / 100 : 0,
+      durationSeconds: durationSeconds > 0 ? durationSeconds : 0,
+      legs: legSummaries
+    };
+  }
+
+  private normalizeOlaLegsForPath(legs: OlaRouteLegSummary[], pathPointCount: number): OlaRouteLegSummary[] {
+    const expectedLegCount = Math.max(Number(pathPointCount || 0) - 1, 0);
+    if (!expectedLegCount) {
+      return [];
+    }
+
+    const normalizedLegs = (legs || [])
+      .map((leg) => ({
+        distance: Number(leg?.distance || 0),
+        duration: Number(leg?.duration || 0)
+      }))
+      .filter((leg) => Number.isFinite(leg.distance) || Number.isFinite(leg.duration));
+    const nonZeroLegs = normalizedLegs.filter((leg) => Number(leg.distance || 0) > 0 || Number(leg.duration || 0) > 0);
+    const sourceLegs = nonZeroLegs.length >= expectedLegCount ? nonZeroLegs : normalizedLegs;
+    const alignedLegs = sourceLegs.slice(0, expectedLegCount);
+
+    while (alignedLegs.length < expectedLegCount) {
+      alignedLegs.push({ distance: 0, duration: 0 });
+    }
+
+    return alignedLegs;
+  }
+
+  private sumNumericFields(rows: any[], fields: string[]): number {
+    return (rows || []).reduce((sum, row) => {
+      const value = fields.reduce((matched, field) => matched || this.resolveNumericValue(row?.[field]), 0);
+      return sum + value;
+    }, 0);
+  }
+
+  private resolveNumericValue(value: any): number {
+    const rawValue = typeof value === 'object' && value !== null
+      ? value?.value ?? value?.text ?? value?.seconds ?? value?.meters
+      : value;
+    const numericValue = Number(rawValue);
+    return Number.isFinite(numericValue) ? numericValue : 0;
+  }
+
+  private resolveDistanceMeters(value: any): number {
+    const rawValue = typeof value === 'object' && value !== null
+      ? value?.value ?? value?.meters ?? value?.text
+      : value;
+    const numericValue = Number(rawValue);
+    if (Number.isFinite(numericValue)) {
+      return numericValue;
+    }
+
+    if (typeof rawValue !== 'string') {
+      return 0;
+    }
+    const match = rawValue.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(km|kilometer|kilometers|m|meter|meters)?/i);
+    if (!match) {
+      return 0;
+    }
+    const valueNumber = Number(match[1]);
+    const unit = String(match[2] || 'm').toLowerCase();
+    if (!Number.isFinite(valueNumber)) {
+      return 0;
+    }
+    return unit.startsWith('km') || unit.startsWith('kilometer')
+      ? valueNumber * 1000
+      : valueNumber;
+  }
+
+  private resolveDurationSeconds(value: any): number {
+    const rawValue = typeof value === 'object' && value !== null
+      ? value?.value ?? value?.seconds ?? value?.text
+      : value;
+    const numericValue = Number(rawValue);
+    if (Number.isFinite(numericValue)) {
+      return numericValue;
+    }
+
+    if (typeof rawValue !== 'string') {
+      return 0;
+    }
+    const normalized = rawValue.toLowerCase();
+    const hours = Number(normalized.match(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours)/)?.[1] || 0);
+    const minutes = Number(normalized.match(/(\d+(?:\.\d+)?)\s*(m|min|mins|minute|minutes)/)?.[1] || 0);
+    const seconds = Number(normalized.match(/(\d+(?:\.\d+)?)\s*(s|sec|secs|second|seconds)/)?.[1] || 0);
+    return Math.round((hours * 3600) + (minutes * 60) + seconds);
+  }
+
+  private resolveEtaSeconds(value: any): number {
+    if (typeof value === 'string') {
+      const directNumeric = Number(value);
+      if (Number.isFinite(directNumeric)) {
+        return directNumeric;
+      }
+      const hours = Number(value.match(/(\d+(?:\.\d+)?)\s*h/i)?.[1] || 0);
+      const minutes = Number(value.match(/(\d+(?:\.\d+)?)\s*m/i)?.[1] || 0);
+      return Math.round((hours * 3600) + (minutes * 60));
+    }
+    return this.resolveNumericValue(value);
+  }
+
+  private formatEta(seconds: number): string {
+    const totalMinutes = Math.round(Number(seconds || 0) / 60);
+    if (!(totalMinutes > 0)) {
+      return '-';
+    }
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours && minutes) {
+      return `${hours}h ${minutes}m`;
+    }
+    if (hours) {
+      return `${hours}h`;
+    }
+    return `${minutes}m`;
+  }
+
+  private formatLatLng(point: RouteLocationPoint): string {
+    return `${point.lat},${point.lng}`;
   }
 
   private calculateStraightLineKm(points: RouteLocationPoint[]): number {
@@ -2299,7 +2558,7 @@ export class TransportJobPlanningComponent implements OnInit {
     return earthRadiusKm * c;
   }
 
-  private extractPointFromJob(job: bookingJob, pointType: 'from' | 'to'): Omit<RouteLocationPoint, 'pickupWeight' | 'deliveryWeight' | 'loadCns' | 'unloadCns'> | null {
+  private extractPointFromJob(job: bookingJob, pointType: 'from' | 'to'): Omit<RouteLocationPoint, 'pickupWeight' | 'deliveryWeight' | 'distance' | 'duration' | 'loadCns' | 'unloadCns'> | null {
     if (pointType === 'from') {
       const location =
         this.normalizeToLabelString(job?.from) ||
@@ -2600,6 +2859,8 @@ export class TransportJobPlanningComponent implements OnInit {
         lat: segment.lat,
         lng: segment.lng,
         pickupWeight: Number(segment.pickupWeight || 0),
+        distance: Number(segment.distance || 0),//in meters
+        duration: Number(segment.duration || 0), // in seconds
         deliveryWeight: Number(segment.deliveryWeight || 0),
         loadCns: this.normalizeCnList(segment.loadCns),
         unloadCns: this.normalizeCnList(segment.unloadCns),
@@ -2623,6 +2884,8 @@ export class TransportJobPlanningComponent implements OnInit {
       destination:destination,
       routeName: this.routeSummaryText,
       routeKm: this.routeKm,
+      routeEta: this.routeEtaLabel,
+      routeEtaSeconds: this.routeEtaSeconds,
       routeSegment,
       via:to,
       legBehavior,

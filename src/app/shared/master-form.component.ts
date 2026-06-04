@@ -412,6 +412,39 @@ export class MasterFormComponent implements OnInit {
         }
       }
     },
+    'vehicle': {
+      endpoint: 'vehicle/details-vehicle',
+      payload: {
+        include: {
+          vehicleStatus: { select: { codeValue: true } },
+          vehicleType: { select: { vehicleType: true } },
+          segment: { select: { codeValue: true } },
+          fleetTraffic: { select: { fleetTrafficName: true } },
+          controllingLocation: { select: { nameCode: true } },
+          vendor: { select: { id: true, nameCode: true } },
+          company: { select: { id: true, nameCode: true } },
+          documents: true,
+          gpsDevices: {
+            include: {
+              vendor: { select: { nameCode: true } }
+            }
+          },
+          insurances: {
+            include: {
+              insuranceVendor: { select: { nameCode: true } },
+              claimStatus: { select: { codeValue: true } },
+              insuranceType: { select: { codeValue: true } }
+            }
+          },
+          ownershipHistories: true,
+          preferredCustomers: {
+            include: {
+              customer: { select: { nameCode: true } }
+            }
+          }
+        }
+      }
+    },
     'item-work-group': {
       endpoint: 'itemWorkGroup/details-itemWorkGroup',
       payload: {

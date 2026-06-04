@@ -110,17 +110,18 @@
           Optimizing route...
         </div>
         <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
-          <p-table [value]="routeSegments" dataKey="rowKey" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
+          <p-table [value]="routeSegmentView()" dataKey="rowKey" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
             (onRowReorder)="onRouteLocationsReorder($event)">
             <ng-template pTemplate="header">
               <tr>
                 <th class="route-col-reorder text-center">#</th>
                 <th class="route-col-location">Location</th>
-                <th class="text-right route-col-weight">Load Weight ({{ weightUomLabel }})</th>
+                <th class="text-right route-col-weight">ETA (Km)</th>
+                <th class="text-right route-col-weight">Load Wt. ({{ weightUomLabel }})</th>
                 <th class="route-col-cns">Load CNs</th>
-                <th class="text-right route-col-weight">Unload Weight ({{ weightUomLabel }})</th>
+                <th class="text-right route-col-weight">Unload Wt. ({{ weightUomLabel }})</th>
                 <th class="route-col-cns">Unload CNs</th>
-                <th class="text-right route-col-balance">Balance Weight ({{ maxWeight || 0 }} {{ weightUomLabel }} Max)</th>
+                <th class="text-right route-col-balance">Balance Wt.</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row let-index="rowIndex">
@@ -135,11 +136,14 @@
                   </div>
                 </td>
                 <td class="route-col-location"><div class="route-cell-scroll">{{ row.location }}</div></td>
+                <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.etaKmText }}</div></td>
                 <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.pickupWeight }}</div></td>
-                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.loadCns?.length ? row.loadCns.join(', ') : '-' }}</div></td>
+                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.loadCnsText }}</div></td>
                 <td class="text-right route-col-weight"><div class="route-cell-scroll route-cell-scroll--right">{{ row.deliveryWeight }}</div></td>
-                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.unloadCns?.length ? row.unloadCns.join(', ') : '-' }}</div></td>
-                <td class="text-right route-col-balance"><div class="route-cell-scroll route-cell-scroll--right">{{ row.balanceWeight }}</div></td>
+                <td class="route-col-cns"><div class="route-cell-scroll">{{ row.unloadCnsText }}</div></td>
+                <td class="text-right route-col-balance" [class.route-max-load-cell]="row.isMaxBalanceWeight">
+                  <div class="route-cell-scroll route-cell-scroll--right">{{ row.balanceWeightText }}</div>
+                </td>
               </tr>
             </ng-template>
           </p-table>
@@ -171,6 +175,7 @@
       <div class="planning-inline-stats">
           <span>Vehicle Capacity: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
           <span>Route Km: <strong>{{ routeKmLabel }} Km</strong></span>
+          <span>ETA: <strong>{{ routeEtaLabel }}</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
@@ -328,6 +333,7 @@
   [title]="'Route Map'"
   [routeName]="routeSummaryText"
   [routeKm]="routeKm"
+  [routeEta]="routeEtaLabel"
   [mode]="'route'"
   [points]="routeMapPoints"
   (pointsReordered)="onRouteMapPointsReordered($event)"
