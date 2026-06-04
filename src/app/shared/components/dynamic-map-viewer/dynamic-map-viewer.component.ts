@@ -15,6 +15,8 @@ export interface DynamicMapPoint {
   lng: number;
   pickupWeight?: number;
   deliveryWeight?: number;
+  distance?: number;
+  duration?: number;
   balanceWeight?: number;
   loadCns?: string[];
   unloadCns?: string[];
@@ -294,7 +296,37 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   private buildPopupText(point: DynamicMapPoint): string {
-    return `<div><strong>${point.label || '-'}</strong></div>`;
+    return `
+      <div>
+        <strong>${point.label || '-'}</strong>
+        <div>ETA (Km): ${this.formatPointEtaKm(point)}</div>
+      </div>
+    `;
+  }
+
+  formatPointEtaKm(point: DynamicMapPoint): string {
+    const eta = this.formatEta(Number(point?.duration || 0));
+    const distanceKm = Number(point?.distance || 0) / 1000;
+    const distanceLabel = distanceKm > 0
+      ? distanceKm.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1')
+      : '0';
+    return `${eta} (${distanceLabel} Km)`;
+  }
+
+  private formatEta(seconds: number): string {
+    const totalMinutes = Math.round(Number(seconds || 0) / 60);
+    if (!(totalMinutes > 0)) {
+      return '-';
+    }
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours && minutes) {
+      return `${hours}h ${minutes}m`;
+    }
+    if (hours) {
+      return `${hours}h`;
+    }
+    return `${minutes}m`;
   }
 
   private drawRoutedPolyline(points: DynamicMapPoint[]): void {
@@ -365,16 +397,16 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     }
 
     const legs = Array.isArray(route?.legs) ? route.legs : [];
-    const distanceMeters = this.sumNumericFields(legs, ['distance', 'distanceMeters', 'distance_meters'])
-      || this.resolveNumericValue(route?.distance)
-      || this.resolveNumericValue(route?.distanceMeters)
-      || this.resolveNumericValue(route?.summary?.distance)
-      || this.resolveNumericValue(route?.summary?.totalDistance);
-    const durationSeconds = this.sumNumericFields(legs, ['duration', 'durationSeconds', 'duration_seconds'])
-      || this.resolveNumericValue(route?.duration)
-      || this.resolveNumericValue(route?.durationSeconds)
-      || this.resolveNumericValue(route?.summary?.duration)
-      || this.resolveNumericValue(route?.summary?.totalDuration);
+    const distanceMeters = this.sumDistanceFields(legs)
+      || this.resolveDistanceMeters(route?.distance)
+      || this.resolveDistanceMeters(route?.distanceMeters)
+      || this.resolveDistanceMeters(route?.summary?.distance)
+      || this.resolveDistanceMeters(route?.summary?.totalDistance);
+    const durationSeconds = this.sumDurationFields(legs)
+      || this.resolveDurationSeconds(route?.duration)
+      || this.resolveDurationSeconds(route?.durationSeconds)
+      || this.resolveDurationSeconds(route?.summary?.duration)
+      || this.resolveDurationSeconds(route?.summary?.totalDuration);
     const coordinates = this.extractOlaRouteCoordinates(route);
 
     if (!(distanceMeters > 0) && !coordinates.length && !(durationSeconds > 0)) {
@@ -473,12 +505,67 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     }, 0);
   }
 
+  private sumDistanceFields(rows: any[]): number {
+    return (rows || []).reduce((sum: number, row: any) => (
+      sum + this.resolveDistanceMeters(row?.distance ?? row?.distanceMeters ?? row?.distance_meters)
+    ), 0);
+  }
+
+  private sumDurationFields(rows: any[]): number {
+    return (rows || []).reduce((sum: number, row: any) => (
+      sum + this.resolveDurationSeconds(row?.duration ?? row?.durationSeconds ?? row?.duration_seconds)
+    ), 0);
+  }
+
   private resolveNumericValue(value: any): number {
     const rawValue = typeof value === 'object' && value !== null
       ? value?.value ?? value?.text ?? value?.seconds ?? value?.meters
       : value;
     const numericValue = Number(rawValue);
     return Number.isFinite(numericValue) ? numericValue : 0;
+  }
+
+  private resolveDistanceMeters(value: any): number {
+    const rawValue = typeof value === 'object' && value !== null
+      ? value?.value ?? value?.meters ?? value?.text
+      : value;
+    const numericValue = Number(rawValue);
+    if (Number.isFinite(numericValue)) {
+      return numericValue;
+    }
+    if (typeof rawValue !== 'string') {
+      return 0;
+    }
+    const match = rawValue.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(km|kilometer|kilometers|m|meter|meters)?/i);
+    if (!match) {
+      return 0;
+    }
+    const valueNumber = Number(match[1]);
+    const unit = String(match[2] || 'm').toLowerCase();
+    if (!Number.isFinite(valueNumber)) {
+      return 0;
+    }
+    return unit.startsWith('km') || unit.startsWith('kilometer')
+      ? valueNumber * 1000
+      : valueNumber;
+  }
+
+  private resolveDurationSeconds(value: any): number {
+    const rawValue = typeof value === 'object' && value !== null
+      ? value?.value ?? value?.seconds ?? value?.text
+      : value;
+    const numericValue = Number(rawValue);
+    if (Number.isFinite(numericValue)) {
+      return numericValue;
+    }
+    if (typeof rawValue !== 'string') {
+      return 0;
+    }
+    const normalized = rawValue.toLowerCase();
+    const hours = Number(normalized.match(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours)/)?.[1] || 0);
+    const minutes = Number(normalized.match(/(\d+(?:\.\d+)?)\s*(m|min|mins|minute|minutes)/)?.[1] || 0);
+    const seconds = Number(normalized.match(/(\d+(?:\.\d+)?)\s*(s|sec|secs|second|seconds)/)?.[1] || 0);
+    return Math.round((hours * 3600) + (minutes * 60) + seconds);
   }
 
   private formatLatLng(point: DynamicMapPoint): string {
@@ -679,7 +766,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
 
   private getPointsSignature(points: DynamicMapPoint[]): string {
     return (points || [])
-      .map((point) => `${point.id}|${point.label}|${Number(point.lat).toFixed(6)}|${Number(point.lng).toFixed(6)}`)
+      .map((point) => `${point.id}|${point.label}|${Number(point.lat).toFixed(6)}|${Number(point.lng).toFixed(6)}|${Number(point.distance || 0)}|${Number(point.duration || 0)}`)
       .join(';');
   }
 
