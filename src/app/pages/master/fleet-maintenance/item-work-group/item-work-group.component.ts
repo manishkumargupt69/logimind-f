@@ -33,12 +33,19 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
+  lastPayload: any = {
+    page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc',
+
+    include: {
+      itemWorkGroup: { select: { id: true, codeValue: true, description: true } }
+    }
+  };
 
   showAdd = false;
   showEdit = false;
   showDelete = false;
   showView = false;
+  showSubItemGroupForm = false;
   moduleName = '';
   componentName = '';
 
@@ -113,6 +120,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showSubItemGroupForm = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -171,6 +179,17 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
         viewOnly: true
       }
     } as any);
+  }
+
+  onSubItemGroup(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/item-work-group/sub-item-work-group-form'], {
+      state: { row: selected }
+    });
   }
 
   confirmDelete(item: string | any | any[]) {

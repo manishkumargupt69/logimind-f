@@ -83,7 +83,11 @@ export class FleetMaintenanceService {
     return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.GET_ALL}`, payload);
   }
   getItemWorkGroupDetails(id: string) {
-    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.GET_DETAIL}/${id}`, {});
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.GET_DETAIL}/${id}`, {
+      include: {
+        itemWorkGroup: true,
+      }
+    });
   }
   addItemWorkGroup(data: any) {
     return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.ADD}`, data);

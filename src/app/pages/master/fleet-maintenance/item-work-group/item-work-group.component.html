@@ -4,6 +4,11 @@
     [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit" [showGlobalSearch]="true"
     [showExportButtons]="true" [exportFn]="exportFn" (add)="addData()" (edit)="editData($event)"
     (delete)="confirmDelete($event)" (view)="viewData($event)" (payloadChange)="onTablePayload($event)"
-    [moduleName]="moduleName" [componentName]="componentName">
+    [moduleName]="moduleName" [componentName]="componentName"
+    [button1Show]="showSubItemGroupForm"
+    [button1Label]="'Sub Item Group'"
+    [button1Icon]="'pi pi-sitemap'"
+    [button1Tooltip]="'Sub Item Group Form'"
+    (button1Function)="onSubItemGroup($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
