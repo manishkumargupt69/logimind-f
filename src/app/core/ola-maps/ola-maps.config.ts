@@ -9,21 +9,44 @@ export const OLA_MAPS_CONFIG = {
 
   endpoints: {
     // Routing
-    directions:        '/routing/v1/directions',
-    distanceMatrix:    '/routing/v1/distanceMatrix',
-    // Places
-    autocomplete:      '/places/v1/autocomplete',
-    geocode:           '/places/v1/geocode',
-    reverseGeocode:    '/places/v1/reverse-geocode',
-    placeDetails:      '/places/v1/details',
-    nearbySearch:      '/places/v1/nearbysearch',
-    textSearch:        '/places/v1/textsearch',
-    // Map Tiles
-    tileUrl:           '/tiles/v1/styles/{styleId}/tiles/{z}/{x}/{y}',
-    staticMap:         '/tiles/v1/styles/{styleId}/static/{lon},{lat},{zoom}/{width}x{height}.png',
+    directions:              '/routing/v1/directions',
+    directionsBasic:         '/routing/v1/directions/basic',
+    distanceMatrix:          '/routing/v1/distanceMatrix',
+    distanceMatrixBasic:     '/routing/v1/distanceMatrix/basic',
+    routeOptimizer:          '/routing/v1/routeOptimizer',
+    fleetPlanner:            '/routing/v1/fleetPlanner',
     // Roads
-    snapToRoad:        '/roads/v1/snapToRoads',
-    nearestRoads:      '/roads/v1/nearestRoads',
-    speedLimits:       '/roads/v1/speedLimits',
+    snapToRoad:              '/routing/v1/snapToRoad',
+    nearestRoads:            '/routing/v1/nearestRoads',
+    speedLimits:             '/routing/v1/speedLimits',
+    // Places
+    autocomplete:            '/places/v1/autocomplete',
+    placeDetails:            '/places/v1/details',
+    placeDetailsAdvanced:    '/places/v1/details/advanced',
+    nearbySearch:            '/places/v1/nearbysearch',
+    nearbySearchAdvanced:    '/places/v1/nearbysearch/advanced',
+    textSearch:              '/places/v1/textsearch',
+    addressValidation:       '/places/v1/addressvalidation',
+    placePhoto:              '/places/v1/photo',
+    // Geocode
+    geocode:                 '/places/v1/geocode',
+    reverseGeocode:          '/places/v1/reverse-geocode',
+    // Geofencing
+    geofence:                '/places/v1/geofence',
+    geofences:               '/places/v1/geofences',
+    geofenceStatus:          '/places/v1/geofence/status',
+    // Elevation
+    elevation:               '/places/v1/elevation',
+    // Tiles
+    styles:                  '/tiles/vector/v1/styles.json',
+    styleByName:             '/tiles/vector/v1/styles/{styleName}/style.json',
+    staticMapCenter:         '/tiles/v1/styles/{styleName}/static/{lon},{lat},{zoom}/{width}x{height}.{format}',
+    staticMapBbox:           '/tiles/v1/styles/{styleName}/static/{minx},{miny},{maxx},{maxy}/{width}x{height}.{format}',
+    staticMapAuto:           '/tiles/v1/styles/{styleName}/static/auto/{width}x{height}.{format}',
+    tiles3D:                 '/tiles/vector/v1/3dtiles/tileset.json',
+    // Street View
+    streetViewCoverage:      '/sli/v1/streetview/coverage',
+    streetViewImageId:       '/sli/v1/streetview/imageId',
+    streetViewMetadata:      '/sli/v1/streetview/metadata',
   }
 } as const;
