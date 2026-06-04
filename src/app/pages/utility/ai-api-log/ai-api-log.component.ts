@@ -59,6 +59,10 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
   viewDialogVisible = false;
   selectedLog: any = null;
   showRawJson = false;
+  requestEntries: { key: string; value: any }[] = [];
+  responseDataEntries: { key: string; value: any }[] = [];
+  requestArrayExpanded: Record<string, boolean> = {};
+  responseArrayExpanded: Record<string, boolean> = {};
 
   // Image preview dialog
   imagePreviewVisible = false;
@@ -97,10 +101,16 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
     }
     this.selectedLog = null;
     this.showRawJson = false;
+    this.requestArrayExpanded = {};
+    this.responseArrayExpanded = {};
     this.viewDialogVisible = true;
 
     this.aiUtilityService.getDetailAiApiLog(row.id).subscribe({
-      next: (response) => { this.selectedLog = response?.data?.data || null; },
+      next: (response) => {
+        this.selectedLog = response?.data?.data || null;
+        this.requestEntries = this.getEntriesWithRecordsLast(this.selectedLog?.requestBody);
+        this.responseDataEntries = this.getEntriesWithRecordsLast(this.selectedLog?.responseBody?.data);
+      },
       error: () => {
         this.viewDialogVisible = false;
         this.utilityService.showError('Failed to fetch log details');
@@ -111,6 +121,10 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
   onDialogHide() {
     this.selectedLog = null;
     this.showRawJson = false;
+    this.requestEntries = [];
+    this.responseDataEntries = [];
+    this.requestArrayExpanded = {};
+    this.responseArrayExpanded = {};
   }
 
   toggleRawJson() {
@@ -152,8 +166,37 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
     return Object.entries(data).map(([key, value]) => ({ key, value }));
   }
 
+  getEntriesWithRecordsLast(data: any): { key: string; value: any }[] {
+    const entries = this.getEntries(data);
+    return entries.sort((a, b) => {
+      if (a.key === 'records' && b.key !== 'records') return 1;
+      if (a.key !== 'records' && b.key === 'records') return -1;
+      return 0;
+    });
+  }
+
   isObject(value: any): boolean {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  isArray(value: any): boolean {
+    return Array.isArray(value);
+  }
+
+  toggleRequestArray(key: string) {
+    this.requestArrayExpanded[key] = !this.requestArrayExpanded[key];
+  }
+
+  isRequestArrayExpanded(key: string): boolean {
+    return !!this.requestArrayExpanded[key];
+  }
+
+  toggleResponseArray(key: string) {
+    this.responseArrayExpanded[key] = !this.responseArrayExpanded[key];
+  }
+
+  isResponseArrayExpanded(key: string): boolean {
+    return !!this.responseArrayExpanded[key];
   }
 
   formatValue(key: string, value: any): string {

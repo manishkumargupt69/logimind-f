@@ -47,6 +47,14 @@ Before finalizing any task:
 6. Do not hardcode backend URLs; use `environment.baseUrls` and `apiEndPoint.ts`.
 7. Do not bypass auth/permission/guard flow.
 8. Keep all user-facing strings localization-ready (no hardcoded feature text).
+9. For every new component, all labels, button text, placeholders, tooltips, headings, table text, empty states, validation messages, toast/dialog messages, and other user-visible text must use the multilingual/localization pattern already used in this codebase.
+
+## Multilingual Rules (Copilot and Codex)
+
+- These rules apply to both Copilot and Codex generated changes.
+- New components must not introduce hardcoded user-visible text in templates or TypeScript.
+- Reuse existing translation keys/patterns where available; add new keys when needed.
+- Keep labels, messages, and helper text localization-ready from initial implementation (not as a later cleanup).
 
 ## Angular Rules
 
@@ -122,6 +130,7 @@ A task is complete only when:
 4. Permission visibility and read-only behavior remain correct.
 5. Localization-readiness is maintained.
 6. Shared infrastructure changes (if any) are backward-safe.
+7. New component labels/messages are multilingual-ready and do not use hardcoded user-facing text.
 
 ## Notes For AI Assistants
 

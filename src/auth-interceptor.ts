@@ -90,7 +90,26 @@ export class AuthInterceptor implements HttpInterceptor {
     }
   }
 
+  private readonly SKIP_URLS: string[] = [
+    'api.olamaps.io',
+  ];
+
+  private shouldSkip(req: HttpRequest<any>): boolean {
+    // skip by custom header (set manually on specific requests)
+    if (req.headers.has('X-Skip-Interceptor')) return true;
+    // skip by URL pattern (covers all Ola Maps API calls automatically)
+    return this.SKIP_URLS.some(url => req.url.includes(url));
+  }
+
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (this.shouldSkip(req)) {
+      // strip the skip header if present before forwarding
+      const cleanReq = req.headers.has('X-Skip-Interceptor')
+        ? req.clone({ headers: req.headers.delete('X-Skip-Interceptor') })
+        : req;
+      return next.handle(cleanReq);
+    }
+
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
     const token = loginInfo?.token;
     const company = localStorage?.getItem('selectCompanyId') || '';

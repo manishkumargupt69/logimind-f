@@ -171,6 +171,7 @@
       <div class="planning-inline-stats">
           <span>Vehicle Capacity: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
           <span>Route Km: <strong>{{ routeKmLabel }} Km</strong></span>
+          <span>ETA: <strong>{{ routeEtaLabel }}</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
@@ -328,6 +329,7 @@
   [title]="'Route Map'"
   [routeName]="routeSummaryText"
   [routeKm]="routeKm"
+  [routeEta]="routeEtaLabel"
   [mode]="'route'"
   [points]="routeMapPoints"
   (pointsReordered)="onRouteMapPointsReordered($event)"
