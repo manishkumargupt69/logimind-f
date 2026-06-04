@@ -19729,18 +19729,7 @@ export class MasterFieldConfigService {
           {
             group: 'group.basicInformation',
             fields: [
-              {
-                name: 'workItem',
-                label: 'label.workItem',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Work Item is required' }
-                },
-                placeholder: 'e.g. Oil Change'
-              },
+
               {
                 name: 'workGroupId',
                 label: 'label.workGroup',
@@ -19754,16 +19743,49 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Work Group',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
+                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                   payload: {
-                    filters: { codeType: 'MechanicWorkGroup' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    "page": 0,
+                    "limit": 10,
+                    "include": {
+                      // "itemWorkGroupMaster": {"select" : {"id" : true ,"itemWorkGroup" : {"select" : {"codeValue" : true}}}},
+                      "itemWorkSubGroup": true
+                    },
+                    "filters": {
+                      "itemWorkGroupMaster": {
+                        "itemWorkGroup": {
+                          "codeValue": "Maintenance"
+                        }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.codeValue = item.itemWorkSubGroup?.codeValue;
+                        item.workGroupId = item.itemWorkSubGroupId; // just in case it's needed
+                      });
+                    }
+                    return data;
                   },
                   optionLabel: 'codeValue',
-                  optionValue: 'id'
+                  optionValue: 'itemWorkSubGroupId'
                 }
               },
+              {
+                name: 'workItem',
+                label: 'label.workItem',
+                colClass: 'col-span-12 md:col-span-4',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Work Item is required' }
+                },
+                placeholder: 'e.g. Oil Change'
+              },
+
               {
                 name: 'skills',
                 label: 'label.skills',
