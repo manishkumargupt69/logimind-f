@@ -69,7 +69,9 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         this.lastPointsSignature = nextSignature;
         this.displayPoints = [...(this.points || [])];
         this.committedDisplayPoints = [...this.displayPoints];
-        if (this.visible) {
+        // Only re-render if visible AND this is not accompanied by a visibility change
+        // (if visible is also changing, onShow() will handle the render)
+        if (this.visible && !changes['visible']) {
           setTimeout(() => this.renderMap(), 0);
         }
       }
@@ -89,7 +91,15 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     this.displayPoints = [...(this.points || [])];
     this.committedDisplayPoints = [...this.displayPoints];
     this.lastPointsSignature = this.getPointsSignature(this.displayPoints);
-    setTimeout(() => this.initMap(), 120);
+    // initMap already called by ngOnChanges visible change — just invalidate size and render
+    setTimeout(() => {
+      if (this.map) {
+        this.map.invalidateSize();
+        this.renderMap();
+      } else {
+        this.initMap();
+      }
+    }, 120);
   }
 
   onHide(): void {
@@ -202,9 +212,10 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         attribution: '© OpenStreetMap',
         maxZoom: 19
       }).addTo(this.map);
-    }
 
-    this.renderMap();
+      // Only render on first map creation — onShow() handles subsequent opens
+      this.renderMap();
+    }
 
     setTimeout(() => {
       if (this.map) {
