@@ -6,7 +6,7 @@ import { providePrimeNG } from 'primeng/config';
 import { appRoutes } from './app.routes';
 import { definePreset } from '@primeng/themes';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { AuthInterceptor } from './auth-interceptor.ts';
+import { AuthInterceptor } from './auth-interceptor';
 import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
 import { AuthSyncService } from './app/core/auth/auth-sync.service';
