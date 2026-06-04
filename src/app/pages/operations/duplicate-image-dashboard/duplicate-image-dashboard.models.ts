@@ -1,5 +1,3 @@
-export type DuplicateViewMode = 'folder' | 'user-folder';
-
 export type ImageSource = 'GCS' | 'AWS';
 
 export interface DuplicateDashboardUser {
@@ -44,6 +42,10 @@ export interface FolderDuplicateGroup {
   folderName: string;
   duplicateCount: number;
   totalImages: number;
+  countOfSets?: number;
+  maxDuplicate?: number;
+  minDuplicate?: number;
+  avgDuplicate?: number;
 }
 
 export interface UserFolderDuplicateGroup {
@@ -52,6 +54,14 @@ export interface UserFolderDuplicateGroup {
   userDisplay: string;
   totalDuplicateCount: number;
   folders: FolderDuplicateGroup[];
+}
+
+export interface DuplicateSummaryTableRow extends FolderDuplicateGroup {
+  userId?: string;
+  userName?: string;
+  userDisplay?: string;
+  showUserCell?: boolean;
+  userRowSpan?: number;
 }
 
 export interface DuplicateSelection {
@@ -104,8 +114,8 @@ export interface DuplicateDetailListResponse {
   data: {
     data: DuplicateDetailListItem[];
     totalRecords: number;
-    page: number;
-    limit: number;
+    totalPages: number;
+    currentPage: number;
   };
 }
 
