@@ -24,6 +24,13 @@
           dataKey="id"
           styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
           (onRowReorder)="onRouteRowsReorder($event)">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="dynamic-map-reorder-col text-center">#</th>
+              <th class="dynamic-map-location-col">Location</th>
+              <th class="dynamic-map-eta-col text-right">ETA (Km)</th>
+            </tr>
+          </ng-template>
           <ng-template pTemplate="body" let-row let-index="rowIndex">
             <tr [pReorderableRow]="index">
               <td class="dynamic-map-reorder-col text-center">
@@ -36,6 +43,7 @@
                 </div>
               </td>
               <td class="dynamic-map-location-col"><div class="dynamic-map-location-text">{{ row.label }}</div></td>
+              <td class="dynamic-map-eta-col text-right"><div class="dynamic-map-location-text dynamic-map-location-text--right">{{ formatPointEtaKm(row) }}</div></td>
             </tr>
           </ng-template>
         </p-table>
