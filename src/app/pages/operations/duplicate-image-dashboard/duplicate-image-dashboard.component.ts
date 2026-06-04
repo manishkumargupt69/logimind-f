@@ -6,14 +6,17 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { DropdownModule } from 'primeng/dropdown';
 import { TagModule } from 'primeng/tag';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { TableModule } from 'primeng/table';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import type { ColDef, GridOptions } from 'ag-grid-community';
 import {
   DuplicateDashboardUser,
   DuplicateDetailListRequest,
   DuplicateDetailListResponse,
   DuplicateSelection,
   DuplicateSummaryResponse,
-  DuplicateViewMode,
-  FolderDuplicateGroup,
+  DuplicateSummaryTableRow,
   SelectOption,
   UserFolderDuplicateGroup
 } from './duplicate-image-dashboard.models';
@@ -24,18 +27,24 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 @Component({
   selector: 'app-duplicate-image-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, CardModule, DropdownModule, TagModule, ButtonModule, MasterListComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    CardModule,
+    DropdownModule,
+    TagModule,
+    ButtonModule,
+    InputSwitchModule,
+    TableModule,
+    UiLabelPipe,
+    MasterListComponent
+  ],
   templateUrl: './duplicate-image-dashboard.component.html',
   styleUrl: './duplicate-image-dashboard.component.scss'
 })
 export class DuplicateImageDashboardComponent implements OnInit {
   private readonly dataService: DuplicateImageDashboardDataService = inject(DuplicateImageDashboardDataService);
   private readonly commonFunctionService: CommonFunctionService = inject(CommonFunctionService);
-
-  readonly viewModeOptions: { label: string; value: DuplicateViewMode }[] = [
-    { label: 'Overall Folder View', value: 'folder' },
-    { label: 'User + Folder View', value: 'user-folder' }
-  ];
 
   readonly sourceOptions: SelectOption[] = [
     { label: 'All Sources', value: 'ALL' },
@@ -44,15 +53,15 @@ export class DuplicateImageDashboardComponent implements OnInit {
   ];
 
   readonly detailTableKey = 'DUPLICATE-IMAGE-DASHBOARD';
-  readonly detailColumnDefs: any[] = [];
-  readonly detailDefaultColDef: any = {
+  readonly detailColumnDefs: ColDef[] = [];
+  readonly detailDefaultColDef: ColDef = {
     resizable: true,
     sortable: true,
     filter: true,
     flex: 1,
     minWidth: 120
   };
-  readonly detailGridOptions = {
+  readonly detailGridOptions: GridOptions = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: false,
@@ -60,17 +69,18 @@ export class DuplicateImageDashboardComponent implements OnInit {
     }
   };
 
-  viewMode: DuplicateViewMode = 'folder';
   selectedUserId: string | null = null;
   selectedFolderName: string | null = null;
   selectedSource: 'ALL' | 'GCS' | 'AWS' = 'ALL';
+  useDummyData = false;
 
   users: DuplicateDashboardUser[] = [];
   userOptions: SelectOption[] = [];
   folderOptions: SelectOption[] = [];
 
-  folderGroups: FolderDuplicateGroup[] = [];
   userFolderGroups: UserFolderDuplicateGroup[] = [];
+  private allUserFolderGroups: UserFolderDuplicateGroup[] = [];
+  summaryTableRows: DuplicateSummaryTableRow[] = [];
   totalDuplicateCount = 0;
 
   detailRowData: any[] = [];
@@ -79,6 +89,7 @@ export class DuplicateImageDashboardComponent implements OnInit {
   activeSelection: DuplicateSelection | null = null;
 
   isLoading = true;
+  isDetailCollapsed = false;
   isDetailLoading = false;
   private clientId: number | null = null;
 
@@ -89,38 +100,35 @@ export class DuplicateImageDashboardComponent implements OnInit {
       return;
     }
 
-    // Load only the active view mode summary on first paint.
     this.loadSummary();
   }
 
   onFilterChanged(): void {
-    if (this.viewMode === 'folder') {
-      this.selectedUserId = null;
-    }
-    this.loadSummary();
+    this.activeSelection = null;
+    this.applyFilters();
   }
 
   clearFilters(): void {
     this.selectedUserId = null;
     this.selectedFolderName = null;
     this.selectedSource = 'ALL';
+    this.activeSelection = null;
+    this.applyFilters();
+  }
+
+  onDummyToggle(): void {
+    this.activeSelection = null;
+    this.detailRowData = [];
+    this.detailTotalItems = 0;
     this.loadSummary();
   }
 
-  selectFolderGroup(group: FolderDuplicateGroup): void {
+  selectRow(row: DuplicateSummaryTableRow): void {
     this.activeSelection = {
-      folderName: group.folderName,
-      duplicateCount: group.duplicateCount
-    };
-    this.resetDetailListAndLoad();
-  }
-
-  selectUserFolderGroup(userGroup: UserFolderDuplicateGroup, folderGroup: FolderDuplicateGroup): void {
-    this.activeSelection = {
-      userId: userGroup.userId,
-      userDisplay: userGroup.userDisplay,
-      folderName: folderGroup.folderName,
-      duplicateCount: folderGroup.duplicateCount
+      userId: row.userId,
+      userDisplay: row.userDisplay || row.userName || row.userId,
+      folderName: row.folderName,
+      duplicateCount: row.duplicateCount
     };
     this.resetDetailListAndLoad();
   }
@@ -131,15 +139,11 @@ export class DuplicateImageDashboardComponent implements OnInit {
   }
 
   exportFn = (payload: any): Observable<any> => {
-    return this.dataService.postDetailList(this.buildDetailRequest(payload));
+    return this.dataService.postDetailList(this.buildDetailRequest(payload), this.useDummyData);
   };
 
-  trackFolder(_index: number, item: FolderDuplicateGroup): string {
-    return item.folderName;
-  }
-
-  trackUser(_index: number, item: UserFolderDuplicateGroup): string {
-    return item.userId;
+  trackRow(_index: number, item: DuplicateSummaryTableRow): string {
+    return item.userId ? `${item.userId}_${item.folderName}` : item.folderName;
   }
 
   private loadSummary(): void {
@@ -151,57 +155,73 @@ export class DuplicateImageDashboardComponent implements OnInit {
     this.isLoading = true;
 
     const filterPayload = {
-      clientId: this.clientId,
-      ...(this.selectedUserId ? { userId: this.selectedUserId } : {}),
-      ...(this.selectedFolderName ? { folderName: this.selectedFolderName } : {}),
-      source: this.selectedSource
+      clientId: this.clientId
     };
 
-    if (this.viewMode === 'folder') {
-      this.dataService.postFolderSummary(filterPayload).subscribe({
-        next: (response: DuplicateSummaryResponse<FolderDuplicateGroup>) => {
-          this.folderGroups = response.data.rows;
-          this.userFolderGroups = [];
-          this.folderOptions = response.data.rows.map((item) => ({ label: item.folderName, value: item.folderName }));
-          this.totalDuplicateCount = response.data.totalDuplicateImages || 0;
-          this.activeSelection = null;
-          this.isLoading = false;
-          this.loadDetails();
-        },
-        error: () => {
-          this.folderGroups = [];
-          this.userFolderGroups = [];
-          this.totalDuplicateCount = 0;
-          this.isLoading = false;
-          this.loadDetails();
-        }
-      });
-      return;
-    }
-
-    this.dataService.postUserFolderSummary(filterPayload).subscribe({
+    this.dataService.postUserFolderSummary(filterPayload, this.useDummyData).subscribe({
       next: (response: DuplicateSummaryResponse<UserFolderDuplicateGroup>) => {
-        this.userFolderGroups = response.data.rows;
-        this.folderGroups = [];
-        this.users = response.data.rows.map((item) => ({ id: item.userId, name: item.userName }));
+        this.allUserFolderGroups = response.data.rows;
+
+        this.users = this.allUserFolderGroups.map((item) => ({ id: item.userId, name: item.userName }));
         this.userOptions = this.users.map((item) => ({ label: item.name, value: item.id }));
-        this.folderOptions = response.data.rows
+        this.folderOptions = this.allUserFolderGroups
           .flatMap((item) => item.folders.map((folder) => folder.folderName))
           .filter((value, index, arr) => arr.indexOf(value) === index)
           .map((item) => ({ label: item, value: item }));
-        this.totalDuplicateCount = response.data.totalDuplicateImages || 0;
-        this.activeSelection = null;
+
         this.isLoading = false;
-        this.loadDetails();
+        this.applyFilters();
       },
       error: () => {
-        this.folderGroups = [];
+        this.allUserFolderGroups = [];
         this.userFolderGroups = [];
+        this.summaryTableRows = [];
         this.totalDuplicateCount = 0;
         this.isLoading = false;
-        this.loadDetails();
+        this.detailRowData = [];
+        this.detailTotalItems = 0;
       }
     });
+  }
+
+  private applyFilters(): void {
+    let filtered = this.allUserFolderGroups;
+
+    if (this.selectedUserId) {
+      filtered = filtered.filter((g) => g.userId === this.selectedUserId);
+    }
+
+    if (this.selectedFolderName) {
+      filtered = filtered
+        .map((g) => ({ ...g, folders: g.folders.filter((f) => f.folderName === this.selectedFolderName) }))
+        .filter((g) => g.folders.length > 0);
+    }
+
+    if (this.selectedSource !== 'ALL') {
+      filtered = filtered
+        .map((g) => ({ ...g, folders: g.folders.filter((f) => (f as any).source === this.selectedSource) }))
+        .filter((g) => g.folders.length > 0);
+    }
+
+    this.userFolderGroups = filtered;
+
+    this.summaryTableRows = filtered.flatMap((userGroup) =>
+      userGroup.folders.map((folder, folderIndex): DuplicateSummaryTableRow => ({
+        ...folder,
+        userId: userGroup.userId,
+        userName: userGroup.userName,
+        userDisplay: userGroup.userDisplay,
+        showUserCell: folderIndex === 0,
+        userRowSpan: userGroup.folders.length
+      }))
+    );
+
+    this.totalDuplicateCount = this.summaryTableRows.reduce(
+      (sum, row) => sum + (row.duplicateCount || 0), 0
+    );
+
+    this.detailRowData = [];
+    this.detailTotalItems = 0;
   }
 
   private resetDetailListAndLoad(): void {
@@ -217,10 +237,14 @@ export class DuplicateImageDashboardComponent implements OnInit {
     }
 
     this.isDetailLoading = true;
-    this.dataService.postDetailList(this.buildDetailRequest()).subscribe({
+    this.dataService.postDetailList(this.buildDetailRequest(), this.useDummyData).subscribe({
       next: (response: DuplicateDetailListResponse) => {
         this.detailRowData = response.data.data || [];
         this.detailTotalItems = response.data.totalRecords || 0;
+        this.detailLastPayload = {
+          ...this.detailLastPayload,
+          page: response.data.currentPage || this.detailLastPayload.page
+        };
         this.isDetailLoading = false;
       },
       error: () => {
@@ -244,7 +268,9 @@ export class DuplicateImageDashboardComponent implements OnInit {
       },
       selection: {
         folderName: this.activeSelection?.folderName || '',
-        ...(this.activeSelection?.userId ? { userId: this.activeSelection.userId } : {})
+        ...(this.activeSelection?.userId ? { userId: this.activeSelection.userId } : {}),
+        ...(this.selectedUserId ? { filterUserId: this.selectedUserId } : {}),
+        ...(this.selectedFolderName ? { filterFolderName: this.selectedFolderName } : {})
       },
       page: extra.page || this.detailLastPayload.page || 1,
       limit: extra.limit || this.detailLastPayload.limit || 25,
@@ -257,3 +283,4 @@ export class DuplicateImageDashboardComponent implements OnInit {
     };
   }
 }
+
