@@ -88,8 +88,6 @@ export const appRoutes: Routes = [
                 data: { breadcrumb: 'Visibility' },
                 loadChildren: () => import('@/pages/visibility/visibility.routes').then(m => m.VISIBILITY_ROUTES)
             },
-
-            // ─── Vehicle Tracking ──────────────────────────────────────────────
             {
                 path: 'tracking',
                 redirectTo: 'gps-data/tracking',
@@ -99,6 +97,11 @@ export const appRoutes: Routes = [
                 path: 'fleet-maintenance',
                 data: { breadcrumb: 'Fleet Maintenance' },
                 loadChildren: () => import('@/pages/fleet-maintenance/index.routes').then(m => m.FLEET_MAINTENANCE_ROUTES)
+            },
+            {
+                path: 'ai',
+                data: { breadcrumb: 'AI' },
+                loadChildren: () => import('@/pages/ai/ai.route').then(m => m.AI_ROUTES)
             }
         ]
     },

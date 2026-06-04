@@ -1,147 +1,173 @@
 <div class="duplicate-image-dashboard">
+  <!-- Card 1: Filters and reset -->
   <p-card class="filter-card">
-    <div class="filter-grid">
-      <div class="filter-item">
-        <label>View Mode</label>
-        <p-dropdown
-          [options]="viewModeOptions"
-          optionLabel="label"
-          optionValue="value"
-          [(ngModel)]="viewMode"
-          (onChange)="onFilterChanged()"
-          appendTo="body"
-        ></p-dropdown>
+    <div class="filter-container">
+      <div class="filter-inputs">
+        <div class="filter-item">
+          <label>{{ 'USER' | uiLabel: 'User' }}</label>
+          <p-dropdown
+            [options]="userOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedUserId"
+            [showClear]="true"
+            placeholder="{{ 'ALL_USERS' | uiLabel: 'All users' }}"
+            (onChange)="onFilterChanged()"
+            appendTo="body"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label>{{ 'FOLDER' | uiLabel: 'Folder' }}</label>
+          <p-dropdown
+            [options]="folderOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedFolderName"
+            [showClear]="true"
+            placeholder="{{ 'ALL_FOLDERS' | uiLabel: 'All folders' }}"
+            (onChange)="onFilterChanged()"
+            appendTo="body"
+          ></p-dropdown>
+        </div>
+
+        <div *ngIf="false" class="filter-item">
+          <label>{{ 'SOURCE' | uiLabel: 'Source' }}</label>
+          <p-dropdown
+            [options]="sourceOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedSource"
+            (onChange)="onFilterChanged()"
+            appendTo="body"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item-reset-button">
+          <label>&nbsp;</label>
+          <button
+            pButton
+            type="button"
+            label="{{ 'RESET' | uiLabel: 'Reset' }}"
+            icon="pi pi-refresh"
+            class="p-button-outlined"
+            (click)="clearFilters()"
+          ></button>
+        </div>
+
+        <div *ngIf="false" class="filter-item toggle-item">
+          <label>{{ 'USE_MOCK_DATA' | uiLabel: 'Use Mock Data' }}</label>
+          <div class="toggle-switch-wrapper">
+            <p-inputSwitch
+              [(ngModel)]="useDummyData"
+              (onChange)="onDummyToggle()"
+            ></p-inputSwitch>
+          </div>
+        </div>
       </div>
 
-      <div class="filter-item">
-        <label>User</label>
-        <p-dropdown
-          [options]="userOptions"
-          optionLabel="label"
-          optionValue="value"
-          [(ngModel)]="selectedUserId"
-          [showClear]="true"
-          placeholder="All users"
-          (onChange)="onFilterChanged()"
-          appendTo="body"
-        ></p-dropdown>
       </div>
+  </p-card>
 
-      <div class="filter-item">
-        <label>Folder</label>
-        <p-dropdown
-          [options]="folderOptions"
-          optionLabel="label"
-          optionValue="value"
-          [(ngModel)]="selectedFolderName"
-          [showClear]="true"
-          placeholder="All folders"
-          (onChange)="onFilterChanged()"
-          appendTo="body"
-        ></p-dropdown>
+  <!-- Card 2: Summary table -->
+  <p-card class="summary-card">
+    <ng-template pTemplate="header">
+      <div class="panel-header">
+        <div>
+          <h3>{{ 'DUPLICATE_SUMMARY' | uiLabel: 'Duplicate Summary' }}</h3>
+        </div>
+        <div class="header-metrics">
+          <p-tag [value]="('IMAGES' | uiLabel: 'Total Duplicate Images') + ': ' + (totalDuplicateCount | number)" severity="danger"></p-tag>
+        </div>
       </div>
+    </ng-template>
 
-      <div class="filter-item">
-        <label>Source</label>
-        <p-dropdown
-          [options]="sourceOptions"
-          optionLabel="label"
-          optionValue="value"
-          [(ngModel)]="selectedSource"
-          (onChange)="onFilterChanged()"
-          appendTo="body"
-        ></p-dropdown>
-      </div>
+    <div class="table-container">
+      <p-table
+        [value]="summaryTableRows"
+        [rowTrackBy]="trackRow"
+        [scrollable]="true"
+        scrollHeight="22rem"
+        responsiveLayout="scroll"
+        styleClass="p-datatable-striped p-datatable-gridlines p-datatable-sm"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'USER' | uiLabel: 'User' }}</th>
+            <th>{{ 'FOLDER' | uiLabel: 'Folder' }}</th>
+            <th class="text-right">{{ 'TOTAL_IMAGES' | uiLabel: 'Total Images' }}</th>
+            <th class="text-right">{{ 'TOTAL_DUPLICATE' | uiLabel: 'Total Duplicate' }}</th>
+            <th class="text-right">{{ 'COUNT_OF_SET' | uiLabel: 'Count of Set' }}</th>
+            <th class="text-right">{{ 'MAX_DUPLICATE' | uiLabel: 'Max Set' }}</th>
+            <th class="text-right">{{ 'MIN_DUPLICATE' | uiLabel: 'Min Set' }}</th>
+            <th class="text-right">{{ 'AVG_DUPLICATE_SET' | uiLabel: 'Average Set' }}</th>
+          </tr>
+        </ng-template>
 
-      <div class="filter-actions">
-        <button pButton type="button" label="Reset" icon="pi pi-refresh" class="p-button-outlined" (click)="clearFilters()"></button>
-      </div>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td
+              *ngIf="row.showUserCell"
+              class="user-merged-cell"
+              [attr.rowspan]="row.userRowSpan"
+            >
+              <strong>{{ row.userDisplay || row.userName || row.userId }}</strong>
+            </td>
+            <td>
+              <strong>{{ row.folderName }}</strong>
+            </td>
+            <td class="text-right">{{ row.totalImages | number }}</td>
+            <td class="text-right">
+              <span class="clickable-count text-danger" (click)="selectRow(row)">
+                {{ row.duplicateCount | number }}
+              </span>
+            </td>
+            <td class="text-right">{{ (row.countOfSets !== undefined ? (row.countOfSets | number) : '-') }}</td>
+            <td class="text-right">{{ (row.maxDuplicate !== undefined ? (row.maxDuplicate | number) : '-') }}</td>
+            <td class="text-right">{{ (row.minDuplicate !== undefined ? (row.minDuplicate | number) : '-') }}</td>
+            <td class="text-right">{{ (row.avgDuplicate !== undefined ? (row.avgDuplicate | number) : '-') }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="8" class="text-center p-4">
+              <span class="text-muted">{{ 'NO_DATA_FOUND' | uiLabel: 'No duplicate data for current filter.' }}</span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
   </p-card>
 
-  <div class="dashboard-grid" *ngIf="!isLoading; else loadingTemplate">
-    <p-card class="panel panel-left">
-      <ng-template pTemplate="header">
-        <div class="panel-header">
-          <div>
-            <h3>Duplicate Groups</h3>
-            <!-- <small *ngIf="viewMode === 'folder'">Folder-wise overall view</small>
-            <small *ngIf="viewMode === 'user-folder'">Two-level: user to folder</small> -->
-          </div>
-          <div class="header-metrics">
-            <p-tag [value]="'Images: ' + totalDuplicateCount" severity="danger"></p-tag>
-          </div>
+  <!-- Card 3: Detail table -->
+  <p-card class="detail-card">
+    <ng-template pTemplate="header">
+      <div class="panel-header">
+        <div class="detail-title-wrap">
+          <button
+            pButton
+            type="button"
+            [icon]="isDetailCollapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
+            class="p-button-text p-button-sm"
+            (click)="isDetailCollapsed = !isDetailCollapsed"
+          ></button>
+          <h3>{{ 'DUPLICATE_DETAIL_LIST' | uiLabel: 'Duplicate Detail List' }}</h3>
+          <small *ngIf="activeSelection" class="detail-context text-muted">
+            {{ activeSelection.userDisplay ? activeSelection.userDisplay + ' > ' : '' }}{{ activeSelection.folderName }}
+          </small>
         </div>
-      </ng-template>
-
-      <div class="group-list" *ngIf="viewMode === 'folder'; else userFolderTemplate">
-        <button
-          type="button"
-          class="group-row"
-          *ngFor="let group of folderGroups; trackBy: trackFolder"
-          (click)="selectFolderGroup(group)"
-        >
-          <div class="group-meta">
-            <strong>{{ group.folderName }}</strong>
-          </div>
-          <p-tag [value]="group.duplicateCount + ' images'" severity="warn"></p-tag>
-        </button>
-
-        <div class="empty-state" *ngIf="folderGroups.length === 0">
-          No duplicate data for current filter.
-        </div>
-      </div>
-
-      <ng-template #userFolderTemplate>
-        <div class="user-folder-list">
-          <div class="user-group" *ngFor="let userGroup of userFolderGroups; trackBy: trackUser">
-            <div class="user-head">
-              <div>
-                <strong>{{ userGroup.userDisplay }}</strong>
-              </div>
-              <p-tag [value]="userGroup.totalDuplicateCount + ' images'" severity="info"></p-tag>
-            </div>
-
-            <button
-              type="button"
-              class="group-row nested"
-              *ngFor="let folder of userGroup.folders; trackBy: trackFolder"
-              (click)="selectUserFolderGroup(userGroup, folder)"
-            >
-              <div class="group-meta">
-                <strong>{{ folder.folderName }}</strong>
-              </div>
-              <p-tag [value]="folder.duplicateCount + ' images'" severity="contrast"></p-tag>
-            </button>
-          </div>
-
-          <div class="empty-state" *ngIf="userFolderGroups.length === 0">
-            No user-wise duplicate groups for current filter.
-          </div>
-        </div>
-      </ng-template>
-    </p-card>
-
-    <p-card class="panel panel-right">
-      <ng-template pTemplate="header">
-        <div class="panel-header">
-          <div class="detail-title-wrap">
-            <h3>Duplicate Detail List</h3>
-            <small *ngIf="activeSelection; else hintTemplate" class="detail-context">
-              {{ activeSelection.userDisplay ? activeSelection.userDisplay + ' -> ' : '' }}{{ activeSelection.folderName }}
-            </small>
-            <ng-template #hintTemplate>
-              <!-- <small class="detail-context">Click any group on left to load details.</small> -->
-            </ng-template>
-          </div>
+        <div class="header-actions">
           <p-tag
             *ngIf="activeSelection"
-            [value]="activeSelection.duplicateCount + ' images'"
+            [value]="(activeSelection.duplicateCount | number) + ' ' + ('IMAGES' | uiLabel: 'images')"
             severity="danger"
           ></p-tag>
-        </div>
-      </ng-template>
+          </div>
+      </div>
+    </ng-template>
 
+    <div class="detail-content-wrap" *ngIf="!isDetailCollapsed">
       <div class="detail-list-host" [class.empty]="!detailTotalItems && !isDetailLoading">
         <app-master-list
           [tableKey]="detailTableKey"
@@ -164,12 +190,6 @@
           (payloadChange)="onDetailPayloadChange($event)"
         ></app-master-list>
       </div>
-    </p-card>
-  </div>
-
-  <ng-template #loadingTemplate>
-    <p-card>
-      Loading duplicate dashboard...
-    </p-card>
-  </ng-template>
+    </div>
+  </p-card>
 </div>
