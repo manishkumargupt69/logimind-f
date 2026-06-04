@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, isDevMode } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
+import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import 'leaflet.markercluster';
-import 'leaflet-routing-machine';
+import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 
 export interface DynamicMapPoint {
   id: string;
@@ -19,74 +20,10 @@ export interface DynamicMapPoint {
   unloadCns?: string[];
 }
 
-interface RoutedDistancePoint {
-  label?: string;
-  lat: number;
-  lng: number;
-}
-
-interface LeafletRoutingRoute {
-  coordinates?: Array<{ lat: number; lng: number }>;
-  summary?: {
-    totalDistance?: number;
-    distance?: number;
-  };
-}
-
-interface LeafletRoutingApi {
-  osrmv1: (options: { serviceUrl: string }) => {
-    route: (waypoints: unknown[], callback: (error: unknown, routes?: LeafletRoutingRoute[]) => void) => void;
-  };
-  waypoint: (latLng: L.LatLng, name?: string) => unknown;
-}
-
-let hasLoggedLeafletRoutingSource = false;
-
-function resolveLeafletRoutingApi(): LeafletRoutingApi | undefined {
-  const moduleLeafletRouting = (L as unknown as { Routing?: LeafletRoutingApi }).Routing;
-  if (isDevMode() && !hasLoggedLeafletRoutingSource) {
-    const globalLeafletRoutingForLog = (globalThis as { L?: { Routing?: LeafletRoutingApi } }).L?.Routing;
-    const source = moduleLeafletRouting ? 'module' : (globalLeafletRoutingForLog ? 'global' : 'unavailable');
-    console.debug('[dynamic-map-viewer] Leaflet routing source:', source);
-    hasLoggedLeafletRoutingSource = true;
-  }
-
-  if (moduleLeafletRouting) {
-    return moduleLeafletRouting;
-  }
-
-  const globalLeafletRouting = (globalThis as { L?: { Routing?: LeafletRoutingApi } }).L?.Routing;
-  return globalLeafletRouting;
-}
-
-export function getRoutedDistanceKm(points: RoutedDistancePoint[]): Promise<number> {
-  const routing = resolveLeafletRoutingApi();
-  if (!routing || points.length < 2) {
-    return Promise.reject(new Error('Routing service is not available.'));
-  }
-
-  const router = routing.osrmv1({
-    serviceUrl: 'https://router.project-osrm.org/route/v1'
-  });
-  const waypoints = points.map((point) => routing.waypoint(L.latLng(point.lat, point.lng), point.label));
-
-  return new Promise((resolve, reject) => {
-    router.route(waypoints, (error, routes) => {
-      if (error || !routes?.length) {
-        reject(error || new Error('No routed distance returned.'));
-        return;
-      }
-
-      const routeSummary = routes[0]?.summary || {};
-      const totalDistanceMeters = Number(routeSummary.totalDistance ?? routeSummary.distance ?? 0);
-      if (!Number.isFinite(totalDistanceMeters) || totalDistanceMeters <= 0) {
-        reject(new Error('Invalid routed distance returned.'));
-        return;
-      }
-
-      resolve(Math.round((totalDistanceMeters / 1000) * 100) / 100);
-    });
-  });
+interface OlaRouteSummary {
+  distanceKm: number;
+  durationSeconds: number;
+  coordinates: [number, number][];
 }
 
 @Component({
@@ -98,11 +35,13 @@ export function getRoutedDistanceKm(points: RoutedDistancePoint[]): Promise<numb
 })
 export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLDivElement>;
+  private olaMapsService = inject(OlaMapsService);
 
   @Input() visible = false;
   @Input() title = 'Map View';
   @Input() routeName = '';
   @Input() routeKm: number | null = null;
+  @Input() routeEta = '';
   @Input() mode: 'single' | 'route' | 'cluster' = 'route';
   @Input() points: DynamicMapPoint[] = [];
 
@@ -120,6 +59,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   private routePolyline?: L.Polyline;
   private routeArrowsLayer?: L.LayerGroup;
   private routeRequestId = 0;
+  private routeSubscription?: Subscription;
   private lastPointsSignature = '';
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -293,6 +233,18 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       this.routeArrowsLayer = undefined;
     }
 
+    // Clean up canvas arrow overlay
+    if (this.mapContainer?.nativeElement) {
+      const canvas = this.mapContainer.nativeElement.querySelector('.route-arrow-canvas');
+      if (canvas) {
+        const drawFn = (canvas as any)._drawArrows;
+        if (this.map && drawFn) {
+          this.map.off('move zoom moveend zoomend zoomstart', drawFn);
+        }
+        canvas.remove();
+      }
+    }
+
     const validPoints = (this.displayPoints || []).filter((point) =>
       this.isValidCoordinatePair(point?.lat, point?.lng)
     );
@@ -335,38 +287,40 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   private drawRoutedPolyline(points: DynamicMapPoint[]): void {
-    const routing = resolveLeafletRoutingApi();
-    if (!this.map || !routing) {
+    if (!this.map) {
       this.drawFallbackPolyline(points);
       return;
     }
 
     const requestId = ++this.routeRequestId;
-    const router = routing.osrmv1({
-      serviceUrl: 'https://router.project-osrm.org/route/v1'
-    });
-    const waypoints = points.map((point) => routing.waypoint(L.latLng(point.lat, point.lng), point.label));
+    this.routeSubscription?.unsubscribe();
 
-    router.route(waypoints, (error: unknown, routes?: LeafletRoutingRoute[]) => {
+    this.routeSubscription = this.olaMapsService.getDirections({
+      origin: this.formatLatLng(points[0]),
+      destination: this.formatLatLng(points[points.length - 1]),
+      waypoints: points.slice(1, -1).map((point) => this.formatLatLng(point)),
+      mode: 'driving',
+      alternatives: false
+    }).subscribe({
+      next: (response: unknown) => {
       if (requestId !== this.routeRequestId || !this.map) {
         return;
       }
 
-      if (error || !routes?.length) {
+        const routeSummary = this.extractOlaRouteSummary(response);
+        if (!routeSummary) {
         this.drawFallbackPolyline(points);
         return;
       }
 
-      const coordinates = (routes[0]?.coordinates || []).map((coord) => [coord.lat, coord.lng]);
+        const coordinates = routeSummary.coordinates;
       if (!coordinates.length) {
         this.drawFallbackPolyline(points);
         return;
       }
 
-      const routeSummary = routes[0]?.summary || {};
-      const totalDistanceMeters = Number(routeSummary.totalDistance ?? routeSummary.distance ?? 0);
-      this.totalRouteKm = totalDistanceMeters > 0
-        ? this.roundKm(totalDistanceMeters / 1000)
+        this.totalRouteKm = routeSummary.distanceKm > 0
+          ? routeSummary.distanceKm
         : this.calculateStraightLineKm(points);
 
       if (this.routePolyline) {
@@ -379,8 +333,145 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         opacity: 0.95
       }).addTo(this.map);
 
-      this.renderDirectionArrows(coordinates as [number, number][]);
+      setTimeout(() => this.renderDirectionArrows(coordinates as [number, number][]), 200);
+      },
+      error: () => {
+        if (requestId !== this.routeRequestId) {
+          return;
+        }
+        this.drawFallbackPolyline(points);
+      }
     });
+  }
+
+  private extractOlaRouteSummary(response: unknown): OlaRouteSummary | null {
+    const payload = response as Record<string, any>;
+    const route = payload?.['routes']?.[0]
+      || payload?.['data']?.['routes']?.[0]
+      || payload?.['data']?.['data']?.['routes']?.[0];
+    if (!route) {
+      return null;
+    }
+
+    const legs = Array.isArray(route?.legs) ? route.legs : [];
+    const distanceMeters = this.sumNumericFields(legs, ['distance', 'distanceMeters', 'distance_meters'])
+      || this.resolveNumericValue(route?.distance)
+      || this.resolveNumericValue(route?.distanceMeters)
+      || this.resolveNumericValue(route?.summary?.distance)
+      || this.resolveNumericValue(route?.summary?.totalDistance);
+    const durationSeconds = this.sumNumericFields(legs, ['duration', 'durationSeconds', 'duration_seconds'])
+      || this.resolveNumericValue(route?.duration)
+      || this.resolveNumericValue(route?.durationSeconds)
+      || this.resolveNumericValue(route?.summary?.duration)
+      || this.resolveNumericValue(route?.summary?.totalDuration);
+    const coordinates = this.extractOlaRouteCoordinates(route);
+
+    if (!(distanceMeters > 0) && !coordinates.length && !(durationSeconds > 0)) {
+      return null;
+    }
+
+    return {
+      distanceKm: distanceMeters > 0 ? this.roundKm(distanceMeters / 1000) : 0,
+      durationSeconds: durationSeconds > 0 ? durationSeconds : 0,
+      coordinates
+    };
+  }
+
+  private extractOlaRouteCoordinates(route: Record<string, any>): [number, number][] {
+    const encodedPolyline =
+      route?.['overview_polyline'] ||
+      route?.['overviewPolyline'] ||
+      route?.['polyline'] ||
+      route?.['geometry'] ||
+      route?.['encodedPolyline'];
+    if (typeof encodedPolyline === 'string' && encodedPolyline.trim()) {
+      return this.decodePolyline(encodedPolyline.trim());
+    }
+
+    const routeCoordinates = route?.['coordinates'] || route?.['path'] || route?.['geometry']?.['coordinates'];
+    if (Array.isArray(routeCoordinates)) {
+      return routeCoordinates
+        .map((coord: any) => this.normalizeCoordinate(coord))
+        .filter((coord: [number, number] | null): coord is [number, number] => !!coord);
+    }
+
+    return [];
+  }
+
+  private normalizeCoordinate(coord: any): [number, number] | null {
+    if (Array.isArray(coord)) {
+      const first = Number(coord[0]);
+      const second = Number(coord[1]);
+      if (this.isValidCoordinatePair(first, second)) {
+        return [first, second];
+      }
+      if (this.isValidCoordinatePair(second, first)) {
+        return [second, first];
+      }
+      return null;
+    }
+
+    const lat = Number(coord?.lat ?? coord?.latitude);
+    const lng = Number(coord?.lng ?? coord?.lon ?? coord?.longitude);
+    return this.isValidCoordinatePair(lat, lng) ? [lat, lng] : null;
+  }
+
+  private decodePolyline(encoded: string): [number, number][] {
+    const coordinates: [number, number][] = [];
+    let index = 0;
+    let lat = 0;
+    let lng = 0;
+
+    while (index < encoded.length) {
+      const latResult = this.decodePolylineValue(encoded, index);
+      index = latResult.nextIndex;
+      lat += latResult.value;
+
+      const lngResult = this.decodePolylineValue(encoded, index);
+      index = lngResult.nextIndex;
+      lng += lngResult.value;
+
+      coordinates.push([lat / 1e5, lng / 1e5]);
+    }
+
+    return coordinates.filter((coord) => this.isValidCoordinatePair(coord[0], coord[1]));
+  }
+
+  private decodePolylineValue(encoded: string, startIndex: number): { value: number; nextIndex: number } {
+    let result = 0;
+    let shift = 0;
+    let index = startIndex;
+    let byte = 0;
+
+    do {
+      byte = encoded.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && index < encoded.length);
+
+    return {
+      value: (result & 1) ? ~(result >> 1) : (result >> 1),
+      nextIndex: index
+    };
+  }
+
+  private sumNumericFields(rows: any[], fields: string[]): number {
+    return (rows || []).reduce((sum, row) => {
+      const value = fields.reduce((matched, field) => matched || this.resolveNumericValue(row?.[field]), 0);
+      return sum + value;
+    }, 0);
+  }
+
+  private resolveNumericValue(value: any): number {
+    const rawValue = typeof value === 'object' && value !== null
+      ? value?.value ?? value?.text ?? value?.seconds ?? value?.meters
+      : value;
+    const numericValue = Number(rawValue);
+    return Number.isFinite(numericValue) ? numericValue : 0;
+  }
+
+  private formatLatLng(point: DynamicMapPoint): string {
+    return `${point.lat},${point.lng}`;
   }
 
   private drawFallbackPolyline(points: DynamicMapPoint[]): void {
@@ -402,7 +493,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       dashArray: '6,4'
     }).addTo(this.map);
 
-    this.renderDirectionArrows(coordinates as [number, number][]);
+    setTimeout(() => this.renderDirectionArrows(coordinates as [number, number][]), 200);
   }
 
   get formattedRouteKm(): string {
@@ -461,56 +552,99 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       this.routeArrowsLayer = undefined;
     }
 
-    this.routeArrowsLayer = L.layerGroup();
-    const spacingPx = 10;
-    let carryPx = 0;
-
-    for (let index = 1; index < coordinates.length; index++) {
-      const previous = coordinates[index - 1];
-      const current = coordinates[index];
-
-      const prevLatLng = L.latLng(previous[0], previous[1]);
-      const currLatLng = L.latLng(current[0], current[1]);
-      const prevPoint = this.map.latLngToContainerPoint(prevLatLng);
-      const currPoint = this.map.latLngToContainerPoint(currLatLng);
-      const dx = currPoint.x - prevPoint.x;
-      const dy = currPoint.y - prevPoint.y;
-      const segmentLengthPx = Math.hypot(dx, dy);
-
-      if (segmentLengthPx < 1) {
-        continue;
-      }
-
-      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-      const available = carryPx + segmentLengthPx;
-      const arrowsOnSegment = Math.floor(available / spacingPx);
-
-      for (let arrowIndex = 1; arrowIndex <= arrowsOnSegment; arrowIndex++) {
-        const distanceFromSegmentStart = (arrowIndex * spacingPx) - carryPx;
-        if (distanceFromSegmentStart <= 0 || distanceFromSegmentStart > segmentLengthPx) {
-          continue;
-        }
-
-        const ratio = distanceFromSegmentStart / segmentLengthPx;
-        const lat = previous[0] + ((current[0] - previous[0]) * ratio);
-        const lng = previous[1] + ((current[1] - previous[1]) * ratio);
-
-        const marker = L.marker([lat, lng] as any, {
-          interactive: false,
-          keyboard: false,
-          icon: L.divIcon({
-            className: 'dynamic-map-route-arrow-icon',
-            html: `<span class="dynamic-map-direction-arrow" style="transform: rotate(${angle}deg);"></span>`,
-            iconSize: [20, 20],
-            iconAnchor: [10, 10]
-          })
-        });
-        this.routeArrowsLayer.addLayer(marker);
-      }
-
-      carryPx = available - (arrowsOnSegment * spacingPx);
+    // Remove any previously injected canvas overlay
+    const existingCanvas = this.mapContainer.nativeElement.querySelector('.route-arrow-canvas');
+    if (existingCanvas) {
+      existingCanvas.remove();
     }
 
+    const mapEl = this.mapContainer.nativeElement;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'route-arrow-canvas';
+    canvas.style.cssText = `
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 500;
+    `;
+    canvas.width = mapEl.offsetWidth;
+    canvas.height = mapEl.offsetHeight;
+    mapEl.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    this.routeArrowsLayer = L.layerGroup(); // keep as empty placeholder for cleanup tracking
+
+    const drawArrows = () => {
+      const w = mapEl.offsetWidth;
+      const h = mapEl.offsetHeight;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+
+      const zoom = this.map.getZoom();
+      const ARROW_INTERVAL_PX = zoom >= 15 ? 50 : zoom >= 13 ? 90 : zoom >= 11 ? 160 : zoom >= 9 ? 300 : zoom >= 7 ? 550 : 950;
+      const ARROW_SIZE = 8; 
+
+      // Accumulate pixel distance across ALL segments, place arrow when threshold crossed
+      let accumulated = 0;
+
+      for (let i = 1; i < coordinates.length; i++) {
+        const prev = coordinates[i - 1];
+        const curr = coordinates[i];
+
+        const prevPt = this.map.latLngToContainerPoint(L.latLng(prev[0], prev[1]));
+        const currPt = this.map.latLngToContainerPoint(L.latLng(curr[0], curr[1]));
+        const dx = currPt.x - prevPt.x;
+        const dy = currPt.y - prevPt.y;
+        const segPx = Math.hypot(dx, dy);
+
+        if (segPx < 0.5) continue;
+
+        const angle = Math.atan2(dy, dx);
+        accumulated += segPx;
+
+        while (accumulated >= ARROW_INTERVAL_PX) {
+          accumulated -= ARROW_INTERVAL_PX;
+          const distIntoSeg = segPx - accumulated;
+          const ratio = distIntoSeg / segPx;
+          const x = prevPt.x + dx * ratio;
+          const y = prevPt.y + dy * ratio;
+
+          if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+
+          ctx.beginPath();
+          ctx.moveTo(ARROW_SIZE, 0);
+          ctx.lineTo(-ARROW_SIZE, -ARROW_SIZE * 0.6);
+          ctx.lineTo(-ARROW_SIZE * 0.4, 0);
+          ctx.lineTo(-ARROW_SIZE, ARROW_SIZE * 0.6);
+          ctx.closePath();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+    };
+
+    drawArrows();
+
+    // Redraw on ALL map events including during zoom animation
+    this.map.on('move zoom moveend zoomend zoomstart', drawArrows);
+
+    // Store cleanup reference
+    (canvas as any)._drawArrows = drawArrows;
+    this.routeArrowsLayer = L.layerGroup();
     this.routeArrowsLayer.addTo(this.map);
   }
 
@@ -540,6 +674,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
 
   ngOnDestroy(): void {
     this.routeRequestId++;
+    this.routeSubscription?.unsubscribe();
     if (this.routePolyline && this.map) {
       this.map.removeLayer(this.routePolyline);
       this.routePolyline = undefined;
@@ -547,6 +682,17 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     if (this.routeArrowsLayer && this.map) {
       this.map.removeLayer(this.routeArrowsLayer);
       this.routeArrowsLayer = undefined;
+    }
+    // Clean up canvas overlay and map listeners
+    if (this.mapContainer?.nativeElement) {
+      const canvas = this.mapContainer.nativeElement.querySelector('.route-arrow-canvas');
+      if (canvas) {
+        const drawFn = (canvas as any)._drawArrows;
+        if (this.map && drawFn) {
+          this.map.off('move zoom moveend zoomend zoomstart', drawFn);
+        }
+        canvas.remove();
+      }
     }
     if (this.map) {
       this.map.remove();

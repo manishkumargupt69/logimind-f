@@ -1468,7 +1468,7 @@ export class TripComponent implements OnInit, OnDestroy {
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true } },
         vendor: { select: { id: true, name: true, code: true } },
-        vehicle: { select: { nameCode: true } },
+        vehicle: { select: { vehicleNumber: true } },
         driver: { select: { nameCode: true } },
         tripHandlers: {
           include: {
@@ -1529,8 +1529,7 @@ export class TripComponent implements OnInit, OnDestroy {
             vehicle: {
               select: {
                 id: true,
-                vehicleNumber: true,
-                vehicleCode: true
+                vehicleNumber: true
               }
             },
             driver: {

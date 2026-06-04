@@ -51,6 +51,12 @@ export const UTILITIES_ENDPOINTS = {
     SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`
 };
 
+export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
+    SUMMARY_FOLDER: `ai/folder-duplicate-summary`,
+    SUMMARY_USER_FOLDER: `ai/user-folder-duplicate-summary`,
+    DETAIL_LIST: `ai/duplicate-image-details`
+};
+
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
     GET_ALL: `country/search-country`,

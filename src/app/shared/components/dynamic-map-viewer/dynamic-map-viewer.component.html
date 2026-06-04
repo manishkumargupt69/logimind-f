@@ -12,6 +12,7 @@
   <div class="dynamic-map-viewer-summary" *ngIf="mode === 'route'">
     <div><span class="dynamic-map-viewer-summary__label">Route Name:</span> {{ routeName || '-' }}</div>
     <div><span class="dynamic-map-viewer-summary__label">Total Route:</span> {{ formattedRouteKm }} Km</div>
+    <div><span class="dynamic-map-viewer-summary__label">ETA:</span> {{ routeEta || '-' }}</div>
   </div>
 
   <div class="dynamic-map-viewer-layout">
