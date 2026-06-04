@@ -94,6 +94,9 @@ export class DuplicateImageDashboardComponent implements OnInit {
   }
 
   onFilterChanged(): void {
+    if (this.viewMode === 'folder') {
+      this.selectedUserId = null;
+    }
     this.loadSummary();
   }
 
@@ -162,15 +165,15 @@ export class DuplicateImageDashboardComponent implements OnInit {
           this.folderOptions = response.data.rows.map((item) => ({ label: item.folderName, value: item.folderName }));
           this.totalDuplicateCount = response.data.totalDuplicateImages || 0;
           this.activeSelection = null;
-          this.detailRowData = [];
-          this.detailTotalItems = 0;
           this.isLoading = false;
+          this.loadDetails();
         },
         error: () => {
           this.folderGroups = [];
           this.userFolderGroups = [];
           this.totalDuplicateCount = 0;
           this.isLoading = false;
+          this.loadDetails();
         }
       });
       return;
@@ -188,15 +191,15 @@ export class DuplicateImageDashboardComponent implements OnInit {
           .map((item) => ({ label: item, value: item }));
         this.totalDuplicateCount = response.data.totalDuplicateImages || 0;
         this.activeSelection = null;
-        this.detailRowData = [];
-        this.detailTotalItems = 0;
         this.isLoading = false;
+        this.loadDetails();
       },
       error: () => {
         this.folderGroups = [];
         this.userFolderGroups = [];
         this.totalDuplicateCount = 0;
         this.isLoading = false;
+        this.loadDetails();
       }
     });
   }

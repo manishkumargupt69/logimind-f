@@ -13,7 +13,7 @@
         ></p-dropdown>
       </div>
 
-      <div class="filter-item">
+      <div class="filter-item" *ngIf="viewMode === 'user-folder'">
         <label>User</label>
         <p-dropdown
           [options]="userOptions"
@@ -59,7 +59,7 @@
     </div>
   </p-card>
 
-  <div class="dashboard-grid" *ngIf="!isLoading; else loadingTemplate">
+  <div class="dashboard-grid">
     <p-card class="panel panel-left">
       <ng-template pTemplate="header">
         <div class="panel-header">
@@ -166,10 +166,4 @@
       </div>
     </p-card>
   </div>
-
-  <ng-template #loadingTemplate>
-    <p-card>
-      Loading duplicate dashboard...
-    </p-card>
-  </ng-template>
 </div>
