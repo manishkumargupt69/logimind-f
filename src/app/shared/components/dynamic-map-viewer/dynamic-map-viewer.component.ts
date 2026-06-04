@@ -310,7 +310,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     const distanceLabel = distanceKm > 0
       ? distanceKm.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1')
       : '0';
-    return `${eta} (${distanceLabel} Km)`;
+    return `${eta} (${distanceLabel})`;
   }
 
   private formatEta(seconds: number): string {

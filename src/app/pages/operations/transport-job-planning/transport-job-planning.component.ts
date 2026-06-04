@@ -2025,7 +2025,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const distanceLabel = distanceKm > 0
       ? distanceKm.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1')
       : '0';
-    return `${eta} (${distanceLabel} Km)`;
+    return `${eta} (${distanceLabel})`;
   }
 
   private mergeIntermediateRoutePoints(path: RouteLocationPoint[]): RouteLocationPoint[] {
