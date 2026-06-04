@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TripAdvanceFormComponent } from './trip-advance-form.component';
 
 describe('TripAdvanceFormComponent', () => {
@@ -9,8 +8,7 @@ describe('TripAdvanceFormComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TripAdvanceFormComponent]
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TripAdvanceFormComponent);
     component = fixture.componentInstance;

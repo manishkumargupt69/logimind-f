@@ -97,7 +97,8 @@ import {
   MASTER_MAINTENANCE,
   MASTER_PREVENTIVE,
   ORM_ENDPOINTS,
-  ORM_FLEET_MAINTENANCE
+  ORM_FLEET_MAINTENANCE,
+  ITEM_WORK_GROUP
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -199,6 +200,7 @@ export class MasterApiService {
       'driverCounselling': DRIVER_COUNSELLING_ENDPOINTS,
       'autoMailConfig': AUTO_MAIL_CONFIG_ENDPOINTS,
       'orm': ORM_FLEET_MAINTENANCE,
+      'item-work-group': ITEM_WORK_GROUP,
       'skill': {
         ADD: MASTER_ADMIN_SKILL.ADD,
         UPDATE: MASTER_ADMIN_SKILL.UPDATE,
