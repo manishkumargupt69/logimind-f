@@ -88,13 +88,14 @@ export class JobSheetFormComponent implements OnInit {
 
   // Wizard state
   currentStep = 1;
-  totalSteps = 5;
+  totalSteps = 6;
   steps: StepConfig[] = [
-    { index: 1, label: 'Basic Information', key: 'basic_info' },
-    { index: 2, label: 'Complaints', key: 'complaints' },
-    { index: 3, label: 'Work Items', key: 'work_items' },
-    { index: 4, label: 'Materials', key: 'materials' },
-    { index: 5, label: 'Documents', key: 'documents' }
+    { index: 1, label: 'Vehicle & Job Details', key: 'basic_info', icon: 'pi pi-truck' },
+    { index: 2, label: 'Driver Complaints', key: 'step_complaints', icon: 'pi pi-comment' },
+    { index: 3, label: 'Preventive Maintenance', key: 'step_preventive', icon: 'pi pi-shield' },
+    { index: 4, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
+    { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
+    { index: 6, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -514,13 +515,7 @@ export class JobSheetFormComponent implements OnInit {
     return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)).toISOString();
   }
 
-  onSubmit(): void {
-    if (this.jobSheetForm.invalid) {
-      this.jobSheetForm.markAllAsTouched();
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
-      return;
-    }
-
+  private getStep1Payload(): Partial<JobSheetPayload> | null {
     const formVal = this.jobSheetForm.getRawValue();
     const rawVehicleId = formVal.basic_info?.vehicleId;
     const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
@@ -538,7 +533,7 @@ export class JobSheetFormComponent implements OnInit {
 
     const { driverCode, licenseNumber, ...basicInfo } = formVal.basic_info;
 
-    const payload: Partial<JobSheetPayload> = {
+    return {
       ...this.initialValue,
       ...basicInfo,
       vehicleInDate: this.formatToISODate(basicInfo.vehicleInDate),
@@ -550,19 +545,27 @@ export class JobSheetFormComponent implements OnInit {
       kmRun: this.kmRun,
       prevKmReading: this.lastKm
     };
+  }
 
+  private saveStep1(onSuccess: () => void): void {
+    if (this.isReadOnly) {
+      onSuccess();
+      return;
+    }
 
-    // console.log("job sheet submition payload ", payload, "Initial value : ", this.initialValue);
-    // return;
+    const payload = this.getStep1Payload();
+    if (!payload) return;
 
     if (this.isEditMode && this.jobSheetId) {
       const updatePayload = this.buildUpdatePayload(this.initialValue, payload);
-      // console.log("updatePayload", );
-      // return;
+      if (!updatePayload.hasChanges) {
+        onSuccess();
+        return;
+      }
       this.jobSheetService.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
         next: () => {
-          // this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetUpdated', 'Job Sheet updated successfully'));
-          this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+          this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
+          onSuccess();
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
@@ -570,14 +573,45 @@ export class JobSheetFormComponent implements OnInit {
       });
     } else {
       this.jobSheetService.addJobSheet(payload).subscribe({
-        next: () => {
+        next: (res) => {
+          const createdData = res?.data || {};
+          this.jobSheetId = createdData.id || res?.id || this.jobSheetId;
+          this.isEditMode = true;
+          this.initialValue = { ...this.initialValue, ...payload, ...createdData };
+          
+          if (createdData.jobSheetNumber) {
+             this.jobSheetForm.patchValue({
+               basic_info: { jobSheetNumber: createdData.jobSheetNumber }
+             }, { emitEvent: false });
+          }
           this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
-          this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+          onSuccess();
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToCreateJobSheet', 'Failed to create Job Sheet'));
         }
       });
+    }
+  }
+
+  onSubmit(): void {
+    if (this.jobSheetForm.invalid && this.currentStep === 1) {
+      this.jobSheetForm.markAllAsTouched();
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      return;
+    }
+
+    if (this.currentStep === 1) {
+      this.saveStep1(() => {
+        if (this.currentStep === this.totalSteps) {
+          // If we want to stay or navigate
+          this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        }
+        this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+      });
+    } else {
+      this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+      this.router.navigate([this.returnUrl?.split("?")?.[0]]);
     }
   }
 
@@ -591,10 +625,19 @@ export class JobSheetFormComponent implements OnInit {
       if (!this.isStep1Valid()) {
         return;
       }
-    }
-    if (this.currentStep < this.totalSteps) {
-      this.currentStep++;
-      this.scrollToTop();
+      this.saveStep1(() => {
+        if (this.currentStep < this.totalSteps) {
+          this.currentStep++;
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      if (this.currentStep < this.totalSteps) {
+        this.currentStep++;
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      }
     }
   }
 
@@ -607,14 +650,25 @@ export class JobSheetFormComponent implements OnInit {
 
   goToStep(step: number): void {
     if (step === this.currentStep) return;
+    
+    // Only allow navigating forward if current step is validated and saved
     if (this.currentStep === 1 && step > 1) {
       if (!this.isStep1Valid()) {
         return;
       }
-    }
-    if (step >= 1 && step <= this.totalSteps) {
-      this.currentStep = step;
-      this.scrollToTop();
+      this.saveStep1(() => {
+        if (step >= 1 && step <= this.totalSteps) {
+          this.currentStep = step;
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      if (step >= 1 && step <= this.totalSteps) {
+        this.currentStep = step;
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      }
     }
   }
 
