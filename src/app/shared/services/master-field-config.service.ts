@@ -20463,7 +20463,50 @@ export class MasterFieldConfigService {
           }
         ];
       }
-
+      case 'item-work-group': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'itemWorkGroupId',
+                label: 'label.itemWorkGroup',
+                colClass: 'col-span-12 md:col-span-6',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Item Work Group is required' }
+                },
+                placeholder: 'Select Item Work Group',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'itemWorkGroup' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-12 md:col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Description is required' }
+                },
+                placeholder: 'Enter description'
+              }
+            ]
+          }
+        ];
+      }
 
       default: return [];
 

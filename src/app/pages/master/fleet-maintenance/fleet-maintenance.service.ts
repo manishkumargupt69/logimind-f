@@ -1,4 +1,7 @@
-import { MASTER_MAINTENANCE, MASTER_PREVENTIVE, MASTER_MECHANIC } from '@/apiEndPoint';
+import {
+  MASTER_MAINTENANCE, MASTER_PREVENTIVE, MASTER_MECHANIC, ITEM_WORK_GROUP,
+  ITEM_WORK_SUB_GROUP
+} from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -75,4 +78,37 @@ export class FleetMaintenanceService {
   deletePreventiveSchedule(id: string) {
     return this.http.delete<any>(`${environment.baseUrls.api}${MASTER_PREVENTIVE.DELETE}/${id}`);
   }
+  // item work group 
+  getAllItemWorkGroup(payload: any = {}) {
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.GET_ALL}`, payload);
+  }
+  getItemWorkGroupDetails(id: string) {
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.GET_DETAIL}/${id}`, {});
+  }
+  addItemWorkGroup(data: any) {
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.ADD}`, data);
+  }
+  updateItemWorkGroup(id: string, data: any) {
+    return this.http.put<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.UPDATE}/${id}`, data);
+  }
+  deleteItemWorkGroup(id: string) {
+    return this.http.delete<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.DELETE}/${id}`);
+  }
+  // work item sub group 
+  getAllItemWorkSubGroup(payload: any = {}) {
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_SUB_GROUP.GET_ALL}`, payload);
+  }
+  getItemWorkSubGroupDetails(id: string) {
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_SUB_GROUP.GET_DETAIL}/${id}`, {});
+  }
+  addItemWorkSubGroup(data: any) {
+    return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_SUB_GROUP.ADD}`, data);
+  }
+  updateItemWorkSubGroup(id: string, data: any) {
+    return this.http.put<any>(`${environment.baseUrls.api}${ITEM_WORK_SUB_GROUP.UPDATE}/${id}`, data);
+  }
+  deleteItemWorkSubGroup(id: string) {
+    return this.http.delete<any>(`${environment.baseUrls.api}${ITEM_WORK_SUB_GROUP.DELETE}/${id}`);
+  }
+
 }
