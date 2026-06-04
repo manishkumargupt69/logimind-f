@@ -509,7 +509,7 @@ export class JobSheetFormComponent implements OnInit {
     if (!dateInput) return null;
     const d = new Date(dateInput);
     if (isNaN(d.getTime())) return String(dateInput) as any;
-    
+
     // Construct UTC date from local components to avoid shifting to the previous day
     return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)).toISOString();
   }
@@ -552,11 +552,17 @@ export class JobSheetFormComponent implements OnInit {
     };
 
 
+    // console.log("job sheet submition payload ", payload, "Initial value : ", this.initialValue);
+    // return;
+
     if (this.isEditMode && this.jobSheetId) {
-      this.jobSheetService.updateJobSheet(this.jobSheetId, payload).subscribe({
+      const updatePayload = this.buildUpdatePayload(this.initialValue, payload);
+      // console.log("updatePayload", );
+      // return;
+      this.jobSheetService.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
         next: () => {
-          this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetUpdated', 'Job Sheet updated successfully'));
-          this.router.navigate([this.returnUrl]);
+          // this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetUpdated', 'Job Sheet updated successfully'));
+          this.router.navigate([this.returnUrl?.split("?")?.[0]]);
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
@@ -566,7 +572,7 @@ export class JobSheetFormComponent implements OnInit {
       this.jobSheetService.addJobSheet(payload).subscribe({
         next: () => {
           this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
-          this.router.navigate([this.returnUrl]);
+          this.router.navigate([this.returnUrl?.split("?")?.[0]]);
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToCreateJobSheet', 'Failed to create Job Sheet'));
@@ -576,7 +582,7 @@ export class JobSheetFormComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate([this.returnUrl]);
+    this.router.navigate([this.returnUrl?.split("?")?.[0]]);
   }
 
   // Wizard Navigation Methods
@@ -644,5 +650,186 @@ export class JobSheetFormComponent implements OnInit {
 
   private scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  buildUpdatePayload(original: any, current: any) {
+    const files = {
+      added: [] as any[],
+      removed: [] as any[],
+      updated: [] as any[]
+    };
+
+    const getFileKey = (file: File) =>
+      `${file.name}_${file.size}_${file.lastModified}`;
+
+    const isFile = (value: any): value is File =>
+      value instanceof File;
+
+    function walk(oldVal: any, newVal: any, path = ''): any {
+
+      // ---------------- FILE ----------------
+
+      if (isFile(oldVal) || isFile(newVal)) {
+
+        // Added
+        if (!isFile(oldVal) && isFile(newVal)) {
+          files.added.push({
+            path,
+            file: newVal
+          });
+          return undefined;
+        }
+
+        // Removed
+        if (isFile(oldVal) && !isFile(newVal)) {
+          files.removed.push({
+            path,
+            file: oldVal
+          });
+          return undefined;
+        }
+
+        // Same file
+        if (
+          isFile(oldVal) &&
+          isFile(newVal) &&
+          getFileKey(oldVal) === getFileKey(newVal)
+        ) {
+          return undefined;
+        }
+
+        // Replaced file
+        files.updated.push({
+          path,
+          oldFile: oldVal,
+          newFile: newVal
+        });
+
+        return undefined;
+      }
+
+      // ---------------- ARRAY ----------------
+
+      if (Array.isArray(oldVal) || Array.isArray(newVal)) {
+
+        const oldArr = oldVal || [];
+        const newArr = newVal || [];
+
+        // Special handling for arrays of files
+        const oldFiles = oldArr.filter(isFile);
+        const newFiles = newArr.filter(isFile);
+
+        if (oldFiles.length || newFiles.length) {
+
+          const oldMap = new Map(
+            oldFiles.map((f: any) => [getFileKey(f), f])
+          );
+
+          const newMap = new Map(
+            newFiles.map((f: any) => [getFileKey(f), f])
+          );
+
+          // Added
+          for (const [key, file] of newMap) {
+            if (!oldMap.has(key)) {
+              files.added.push({
+                path,
+                file
+              });
+            }
+          }
+
+          // Removed
+          for (const [key, file] of oldMap) {
+            if (!newMap.has(key)) {
+              files.removed.push({
+                path,
+                file
+              });
+            }
+          }
+
+          return undefined;
+        }
+
+        const result: any[] = [];
+        let changed = false;
+
+        const max = Math.max(
+          oldArr.length,
+          newArr.length
+        );
+
+        for (let i = 0; i < max; i++) {
+          const diff = walk(
+            oldArr[i],
+            newArr[i],
+            `${path}[${i}]`
+          );
+
+          if (diff !== undefined) {
+            result[i] = diff;
+            changed = true;
+          }
+        }
+
+        return changed ? result : undefined;
+      }
+
+      // ---------------- OBJECT ----------------
+
+      if (
+        oldVal &&
+        typeof oldVal === 'object' ||
+        newVal &&
+        typeof newVal === 'object'
+      ) {
+
+        const result: any = {};
+        let changed = false;
+
+        const keys = new Set([
+          ...Object.keys(oldVal || {}),
+          ...Object.keys(newVal || {})
+        ]);
+
+        for (const key of keys) {
+
+          const diff = walk(
+            oldVal?.[key],
+            newVal?.[key],
+            path ? `${path}.${key}` : key
+          );
+
+          if (diff !== undefined) {
+            result[key] = diff;
+            changed = true;
+          }
+        }
+
+        return changed ? result : undefined;
+      }
+
+      // ---------------- PRIMITIVES ----------------
+
+      if (oldVal !== newVal) {
+        return newVal;
+      }
+
+      return undefined;
+    }
+
+    const changedFields =
+      walk(original, current) || {};
+
+    return {
+      changedFields,
+      files,
+      hasChanges:
+        Object.keys(changedFields).length > 0 ||
+        files.added.length > 0 ||
+        files.removed.length > 0 ||
+        files.updated.length > 0
+    };
   }
 }
