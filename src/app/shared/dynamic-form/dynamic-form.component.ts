@@ -922,6 +922,42 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return null;
     }
   }
+
+  private applySelectedCompanyForOwnOwnership(): void {
+    const ownershipControl = this.form?.get('ownershipType');
+    const companyControl = this.form?.get('companyId');
+    if (!companyControl || !ownershipControl) {
+      return;
+    }
+
+    const ownershipValue = ownershipControl.value;
+    const storedCompanyId = localStorage.getItem('selectCompanyId');
+    const storedCompanyName = localStorage.getItem('selectedCompany') || '';
+
+    if (ownershipValue === 'Own' && storedCompanyId) {
+      if (companyControl.value !== storedCompanyId) {
+        companyControl.setValue(storedCompanyId, { emitEvent: false });
+      }
+
+      const fieldsToSearch = this.fields?.[0]?.group ? this.flattenGroupedFields(this.fields, true) : this.fields;
+      const fieldDef = fieldsToSearch?.find((f: any) => f.name === 'companyId');
+      const optionValueKey = fieldDef?.options?.optionValue || 'id';
+      const optionLabelKey = fieldDef?.options?.optionLabel || 'name';
+      const existingOptions = this.fieldOptions['companyId'] || [];
+      const alreadyIncluded = existingOptions.some((opt: any) => opt?.[optionValueKey] === storedCompanyId);
+
+      if (!alreadyIncluded) {
+        const selectedOption: any = { [optionValueKey]: storedCompanyId, [optionLabelKey]: storedCompanyName || storedCompanyId };
+        this.fieldOptions['companyId'] = [selectedOption, ...existingOptions];
+      }
+      return;
+    }
+
+    if (companyControl.value) {
+      companyControl.setValue('', { emitEvent: false });
+    }
+  }
+
   private async handlePODetailsGSTCalculation() {
     const tabularForm = this.tabularForms['PODetails'];
     if (!tabularForm) return;
@@ -970,6 +1006,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.isInitialPageLoad = false;
     this.initializeTabularFields();
     this.buildForm();
+    this.form.get('ownershipType')?.valueChanges.subscribe(() => this.applySelectedCompanyForOwnOwnership());
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
@@ -1916,7 +1953,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       const formData = new FormData();
       const payloadForJson = { ...finalPayload };
       let filesMetaArr: any[] = [];
-      let filesInfo = { deleted: [], retained: [] };
+      // let filesInfo = { deleted: [], retained: [] };
       let fileAppended = false;
       let filesToSend: any[] = [];
 
@@ -1953,7 +1990,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         formData.append('filesMeta', JSON.stringify(filesMetaArr));
       }
-      formData.append('filesInfo', JSON.stringify(filesInfo));
+      // formData.append('filesInfo', JSON.stringify(filesInfo));
       this.formSubmit.emit(formData);
     } else {
       this.formSubmit.emit(finalPayload);
