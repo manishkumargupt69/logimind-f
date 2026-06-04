@@ -19,6 +19,16 @@ import type {
   JobSheetStep1LookupConfig, JobSheetStep1SelectedOptions
 } from './job-sheet.interfaces';
 
+type VehicleDropdowType = DropdownOption & {
+  vehicleType?: string;
+  vehicleNo?: string;
+  vehicleModel?: string;
+  vehicleOwnerId?: string;
+  vehicleOwnerName?: string;
+  initialKilometer?: number | null;
+  driver?: any;
+  vehicle?: any;
+}
 @Component({
   selector: 'app-job-sheet-form',
   standalone: true,
@@ -28,7 +38,7 @@ import type {
     ReactiveFormsModule,
     FormsModule,
     primeNgModules,
-    UiLabelPipe
+    UiLabelPipe,
   ],
   providers: [UiLabelPipe],
   templateUrl: './job-sheet-form.component.html',
@@ -53,7 +63,8 @@ export class JobSheetFormComponent implements OnInit {
   // Dropdown options
   locationOptions: DropdownOption[] = [];
   jobSheetTypeOptions: DropdownOption[] = [];
-  vehicleOptions: DropdownOption[] = [];
+  vehicleOptions: VehicleDropdowType[] = [];
+  selectedVehicleOption: any = null;
   workshopTypeOptions: DropdownOption[] = [
     { label: 'Own', value: 'OWN' },
     { label: 'Outside', value: 'OUTSIDE' }
@@ -64,16 +75,27 @@ export class JobSheetFormComponent implements OnInit {
   lastKm = 0;
   minExpectedCompletionDate: Date | null = null;
   jobSheetId: string | null = null;
+  vehicleInfo: any = null;
+  driverInfo: any = null;
+  locationName = '';
+  vehicleNumber = '';
+
+  get kmRun(): number {
+    const currentKm = this.jobSheetForm?.get('basic_info.kmReading')?.value || 0;
+    const addKmRun = this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0;
+    return Math.max(0, currentKm - this.lastKm + addKmRun);
+  }
 
   // Wizard state
   currentStep = 1;
-  totalSteps = 5;
+  totalSteps = 6;
   steps: StepConfig[] = [
-    { index: 1, label: 'Basic Information', key: 'basic_info' },
-    { index: 2, label: 'Complaints', key: 'complaints' },
-    { index: 3, label: 'Work Items', key: 'work_items' },
-    { index: 4, label: 'Materials', key: 'materials' },
-    { index: 5, label: 'Documents', key: 'documents' }
+    { index: 1, label: 'Vehicle & Job Details', key: 'basic_info', icon: 'pi pi-truck' },
+    { index: 2, label: 'Driver Complaints', key: 'step_complaints', icon: 'pi pi-comment' },
+    { index: 3, label: 'Preventive Maintenance', key: 'step_preventive', icon: 'pi pi-shield' },
+    { index: 4, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
+    { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
+    { index: 6, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -90,24 +112,152 @@ export class JobSheetFormComponent implements OnInit {
     this.resolveNavigationState();
     this.loadLookups();
     this.setupConditionalValidation();
-    this.setupVehicleChangeListener();
   }
 
   initForm(): void {
     this.jobSheetForm = this.fb.group({
-      locationId: [null, Validators.required],
-      jobSheetNo: [{ value: '', disabled: false }],
-      jobSheetType: [null, Validators.required],
-      vehicleId: [null, Validators.required],
-      workshopType: [null, Validators.required],
-      workshopId: [null],
-      vehicleInDate: [null, Validators.required],
-      currentKm: [null, [Validators.required, Validators.min(0)]],
-      addKmRun: [null, [Validators.required, Validators.min(0)]],
-      expectedCompletionDate: [null, Validators.required],
-      supervisorId: [null, Validators.required],
-      tyreSupervisorId: [null, Validators.required]
+      basic_info: this.fb.group({
+        locationId: [null, Validators.required],
+        jobSheetNumber: [{ value: '', disabled: false }],
+        typeId: [null, Validators.required],
+        vehicleId: [null, Validators.required],
+        workshopType: [null, Validators.required],
+        workshopVendorId: [null],
+        vehicleInDate: [null, Validators.required],
+        kmReading: [null, [Validators.required, Validators.min(0)]],
+        addKmRun: [null, [Validators.min(0)]],
+        expectedCompletionDate: [null, Validators.required],
+        supervisorId: [null, Validators.required],
+        tyreSupervisorId: [null],
+        driverId: [null, Validators.required],
+        driverCode: [null],
+        driverName: [null],
+        licenseNumber: [null],
+        remarks: [null],
+
+      })
+    })
+
+  }
+
+  onVehicleSelect(event: any): void {
+    const val = event?.value;
+    if (!val) {
+      this.vehicleInfo = null;
+      this.driverInfo = null;
+      this.lastKm = 0;
+      this.updateCurrentKmValidators();
+      this.selectedVehicleOption = null;
+      this.jobSheetForm.patchValue({
+        basic_info: { driverId: null, driverCode: null, driverName: null, licenseNumber: null }
+      }, { emitEvent: false });
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const sheet = typeof val === 'string'
+      ? this.vehicleOptions.find(opt => opt.value === val)
+      : val;
+
+    if (!sheet) return;
+    this.selectedVehicleOption = sheet;
+
+    this.vehicleNumber = sheet.vehicle?.vehicleNumber || '';
+
+    const vehicle = sheet.vehicle || {};
+    this.vehicleInfo = {
+      totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+      model: vehicle.modelNumber || vehicle.model || vehicle.vehicleModel || ''
+    };
+
+    const driver = sheet.driver || {};
+    this.driverInfo = {
+      driverCode: driver.nameCode || driver.driverCode || driver.code || driver.employeeCode || '',
+      driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
+      licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
+      licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
+    };
+
+    this.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+    this.updateCurrentKmValidators();
+
+    this.jobSheetForm.patchValue({
+      basic_info: {
+        driverId: driver.id ?? null,
+        driverCode: this.driverInfo.driverCode,
+        driverName: this.driverInfo.driverName,
+        licenseNumber: this.driverInfo.licenseNumber,
+      }
+    }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  private patchJobSheetForm(detail: any): void {
+    if (!detail) return;
+
+    this.jobSheetForm.patchValue({
+      basic_info: {
+        locationId: detail.locationId,
+        jobSheetNumber: detail.jobSheetNumber,
+        typeId: detail.typeId,
+        vehicleId: detail.vehicleId,
+        workshopType: detail.workshopType,
+        workshopVendorId: detail.workshopVendorId,
+        vehicleInDate: detail.vehicleInDate ? new Date(detail.vehicleInDate) : null,
+        kmReading: detail.kmReading,
+        addKmRun: detail.addKmRun,
+        expectedCompletionDate: detail.expectedCompletionDate ? new Date(detail.expectedCompletionDate) : null,
+        supervisorId: detail.supervisorId,
+        tyreSupervisorId: detail.tyreSupervisorId,
+        driverId: detail.driverId,
+        remarks: detail.remarks
+      }
     });
+
+    if (detail.vehicleId) {
+      // Prefill display fields directly from detail; loadLookups will also repopulate once options are ready
+      const vehicle = detail.vehicle || {};
+      const driver = detail.driver || {};
+      this.vehicleInfo = {
+        totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+        model: vehicle.modelNumber || vehicle.model || vehicle.vehicleModel || ''
+      };
+      this.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
+      this.driverInfo = {
+        driverCode: driver.nameCode || driver.driverCode || driver.code || '',
+        driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
+        licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
+        licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
+      };
+      this.lastKm = detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+      this.updateCurrentKmValidators();
+      this.jobSheetForm.patchValue({
+        basic_info: {
+          driverId: driver.id ?? detail.driverId ?? null,
+          driverCode: this.driverInfo.driverCode,
+          driverName: this.driverInfo.driverName,
+          licenseNumber: this.driverInfo.licenseNumber,
+        }
+      }, { emitEvent: false });
+
+      if (this.vehicleOptions.length > 0) {
+        const matchedSheet = this.vehicleOptions.find(opt => opt.value === detail.vehicleId);
+        if (matchedSheet) {
+          this.onVehicleSelect({ value: matchedSheet });
+        }
+      }
+    }
+    // Restore locationName for edit mode
+    this.locationName = detail.locationName || '';
+    if (detail.vehicleInDate) {
+      this.minExpectedCompletionDate = new Date(detail.vehicleInDate);
+    }
+
+    if (this.isReadOnly) {
+      this.jobSheetForm.disable();
+    }
+
+    this.cdr.markForCheck();
   }
 
   private resolveNavigationState(): void {
@@ -116,17 +266,21 @@ export class JobSheetFormComponent implements OnInit {
 
     if (this.navInfo) {
       this.initialValue = this.navInfo.initialValue || {};
-      this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet-managment';
+      this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
       this.viewOnly = !!this.navInfo.viewOnly;
       this.isReadOnly = this.viewOnly;
       this.isEditMode = this.initialValue && Object.keys(this.initialValue).length > 0;
+
+      if (this.isEditMode) {
+        this.patchJobSheetForm(this.initialValue);
+      }
 
       const id = this.initialValue?.id || routeId || queryId;
       if (id) {
         this.loadDetail(id);
       }
     } else {
-      this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet-managment';
+      this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
       const urlSegments = this.router.url.split('/');
       const queryMode = this.route.snapshot.queryParams['mode'];
       this.viewOnly = urlSegments.includes('view') || queryMode === 'view' || this.route.snapshot.queryParams['viewOnly'] === 'true';
@@ -144,36 +298,9 @@ export class JobSheetFormComponent implements OnInit {
     this.jobSheetService.getJobSheetDetail(id).subscribe({
       next: (res) => {
         const detail = res?.data || res || {};
-        this.initialValue = detail;
+        this.initialValue = { ...this.initialValue, ...detail };
         this.isEditMode = true;
-
-        this.jobSheetForm.patchValue({
-          locationId: detail.locationId,
-          jobSheetNo: detail.jobSheetNo,
-          jobSheetType: detail.jobSheetType,
-          vehicleId: detail.vehicleId,
-          workshopType: detail.workshopType,
-          workshopId: detail.workshopId,
-          vehicleInDate: detail.vehicleInDate ? new Date(detail.vehicleInDate) : null,
-          currentKm: detail.currentKm,
-          addKmRun: detail.addKmRun,
-          expectedCompletionDate: detail.expectedCompletionDate ? new Date(detail.expectedCompletionDate) : null,
-          supervisorId: detail.supervisorId,
-          tyreSupervisorId: detail.tyreSupervisorId
-        });
-
-        if (detail.vehicleId) {
-          this.onVehicleChange(detail.vehicleId);
-        }
-        if (detail.vehicleInDate) {
-          this.minExpectedCompletionDate = new Date(detail.vehicleInDate);
-        }
-
-        if (this.isReadOnly) {
-          this.jobSheetForm.disable();
-        }
-
-        this.cdr.markForCheck();
+        this.patchJobSheetForm(this.initialValue);
       },
       error: () => {
         this.utilityService.showError(this.uiLabel.transform('errorMessages.failedToLoadDetails', 'Failed to load details'));
@@ -215,8 +342,12 @@ export class JobSheetFormComponent implements OnInit {
         });
 
         const selectedBranchId = localStorage.getItem('selectBranchId');
-        if (selectedBranchId && !this.jobSheetForm.get('locationId')?.value) {
-          this.jobSheetForm.patchValue({ locationId: selectedBranchId });
+        if (selectedBranchId && !this.jobSheetForm.get('basic_info.locationId')?.value) {
+          this.jobSheetForm.patchValue({
+            basic_info: { locationId: selectedBranchId }
+          });
+          const preselectedOpt = this.locationOptions.find(o => o.value === selectedBranchId);
+          this.locationName = preselectedOpt?.label || '';
         }
       }
     } catch (e) {
@@ -234,20 +365,31 @@ export class JobSheetFormComponent implements OnInit {
         const data = res?.data?.data || [];
         this.jobSheetTypeOptions = data.map((item: any) => ({
           label: item.codeValue,
-          value: item.codeValue
+          value: item.id,
+          typeCode: item.codeValue
         }));
         this.cdr.markForCheck();
       }
     });
 
     // 3. Vehicles
-    this.jobSheetService.searchVehicles().subscribe({
+    this.jobSheetService.searchTripSheets().subscribe({
       next: (res) => {
         const data = res?.data?.data || [];
         this.vehicleOptions = data.map((item: any) => ({
-          label: item.vehicleNumber || 'Unknown Vehicle',
-          value: item.id
+          ...item,
+          label: item?.vehicle?.vehicleNumber || 'Unknown Vehicle',
+          value: item?.vehicle?.id,
+
         }));
+
+        const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
+        if (currentVehicleId) {
+          const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
+          if (matchedSheet) {
+            this.onVehicleSelect({ value: matchedSheet });
+          }
+        }
         this.cdr.markForCheck();
       }
     });
@@ -255,6 +397,7 @@ export class JobSheetFormComponent implements OnInit {
     // 4. Supervisors & Tyre Supervisors
     this.loadSupervisors();
   }
+
 
   loadSupervisors(): void {
     // Main maintenance supervisors
@@ -303,8 +446,8 @@ export class JobSheetFormComponent implements OnInit {
   }
 
   setupConditionalValidation(): void {
-    this.jobSheetForm.get('workshopType')?.valueChanges.subscribe((val) => {
-      const workshopIdCtrl = this.jobSheetForm.get('workshopId');
+    this.jobSheetForm.get('basic_info.workshopType')?.valueChanges.subscribe((val) => {
+      const workshopIdCtrl = this.jobSheetForm.get('basic_info.workshopVendorId');
       if (val === 'OUTSIDE') {
         workshopIdCtrl?.setValidators([Validators.required]);
       } else {
@@ -315,62 +458,38 @@ export class JobSheetFormComponent implements OnInit {
       this.cdr.markForCheck();
     });
   }
+  onLocationChange(event: any): void {
+    this.locationName = this.locationOptions.find(o => o.value === event?.value)?.label || '';
+  }
+
   onVehicleFilter(e: any) {
-    this.jobSheetService.searchVehicles(e.query).subscribe({
+    this.jobSheetService.searchTripSheets(e.query).subscribe({
       next: (res) => {
         const data = res?.data?.data || [];
         this.vehicleOptions = data.map((item: any) => ({
-          label: item.nameCode || item.name || 'Unknown Vehicle',
-          value: item.id
+          ...item,
+          label: item?.vehicle?.vehicleNumber || 'Unknown Vehicle',
+          value: item?.vehicle?.id,
+
         }));
+
+        const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
+        if (currentVehicleId) {
+          const currentVehicleIdStr = typeof currentVehicleId === 'object' ? currentVehicleId.value : currentVehicleId;
+          const exists = this.vehicleOptions.some(opt => opt.value === currentVehicleIdStr);
+          if (!exists && this.selectedVehicleOption) {
+            this.vehicleOptions = [this.selectedVehicleOption, ...this.vehicleOptions];
+          }
+        }
+
         this.cdr.markForCheck();
       }
     });
 
   }
 
-  setupVehicleChangeListener(): void {
-    this.jobSheetForm.get('vehicleId')?.valueChanges.subscribe((vehicleId) => {
-      this.onVehicleChange(vehicleId);
-    });
-  }
-
-  onVehicleChange(vehicleId: string): void {
-    if (!vehicleId) {
-      this.lastKm = 0;
-      this.updateCurrentKmValidators();
-      return;
-    }
-
-    this.jobSheetService.getLastJobSheetKm(vehicleId).subscribe({
-      next: (res) => {
-        const jobSheets = res?.data?.data || [];
-        if (jobSheets.length > 0 && jobSheets[0].currentKm) {
-          this.lastKm = jobSheets[0].currentKm;
-          this.updateCurrentKmValidators();
-        } else {
-          this.jobSheetService.getVehicleDetail(vehicleId).subscribe({
-            next: (vRes) => {
-              const vehicle = vRes?.data || vRes || {};
-              this.lastKm = vehicle.initialKm || 0;
-              this.updateCurrentKmValidators();
-            },
-            error: () => {
-              this.lastKm = 0;
-              this.updateCurrentKmValidators();
-            }
-          });
-        }
-      },
-      error: () => {
-        this.lastKm = 0;
-        this.updateCurrentKmValidators();
-      }
-    });
-  }
-
   updateCurrentKmValidators(): void {
-    const currentKmCtrl = this.jobSheetForm.get('currentKm');
+    const currentKmCtrl = this.jobSheetForm.get('basic_info.kmReading');
     if (currentKmCtrl) {
       currentKmCtrl.setValidators([Validators.required, Validators.min(this.lastKm)]);
       currentKmCtrl.updateValueAndValidity();
@@ -380,32 +499,73 @@ export class JobSheetFormComponent implements OnInit {
 
   onVehicleInDateSelect(date: Date): void {
     this.minExpectedCompletionDate = date;
-    const expectedCtrl = this.jobSheetForm.get('expectedCompletionDate');
+    const expectedCtrl = this.jobSheetForm.get('basic_info.expectedCompletionDate');
     if (expectedCtrl && expectedCtrl.value && new Date(expectedCtrl.value) < date) {
       expectedCtrl.setValue(null);
     }
     this.cdr.markForCheck();
   }
 
-  onSubmit(): void {
-    if (this.jobSheetForm.invalid) {
-      this.jobSheetForm.markAllAsTouched();
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+  private formatToISODate(dateInput: any): string | null {
+    if (!dateInput) return null;
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return String(dateInput) as any;
+
+    // Construct UTC date from local components to avoid shifting to the previous day
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)).toISOString();
+  }
+
+  private getStep1Payload(): Partial<JobSheetPayload> | null {
+    const formVal = this.jobSheetForm.getRawValue();
+    const rawVehicleId = formVal.basic_info?.vehicleId;
+    const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
+
+    // Resolve locationName from options if not already set
+    const locId = formVal.basic_info?.locationId;
+    const locationName = this.locationName ||
+      this.locationOptions.find(o => o.value === locId)?.label || '';
+
+    // Resolve typeId and jobSheetType (codeValue) from selected option
+    const selectedTypeOpt = (this.jobSheetTypeOptions as any[]).find(
+      o => o.value === formVal.basic_info?.typeId
+    );
+    const typeId = selectedTypeOpt?.value || formVal.basic_info?.typeId || null;
+
+    const { driverCode, licenseNumber, ...basicInfo } = formVal.basic_info;
+
+    return {
+      ...this.initialValue,
+      ...basicInfo,
+      vehicleInDate: this.formatToISODate(basicInfo.vehicleInDate),
+      expectedCompletionDate: this.formatToISODate(basicInfo.expectedCompletionDate),
+      vehicleId,
+      locationName,
+      vehicleNumber: this.vehicleNumber,
+      typeId,
+      kmRun: this.kmRun,
+      prevKmReading: this.lastKm
+    };
+  }
+
+  private saveStep1(onSuccess: () => void): void {
+    if (this.isReadOnly) {
+      onSuccess();
       return;
     }
 
-    const formVal = this.jobSheetForm.getRawValue();
-    const payload: Partial<JobSheetPayload> = {
-      ...this.initialValue,
-      ...formVal,
-      status: this.initialValue?.status || 'DRAFT'
-    };
+    const payload = this.getStep1Payload();
+    if (!payload) return;
 
     if (this.isEditMode && this.jobSheetId) {
-      this.jobSheetService.updateJobSheet(this.jobSheetId, payload).subscribe({
+      const updatePayload = this.buildUpdatePayload(this.initialValue, payload);
+      if (!updatePayload.hasChanges) {
+        onSuccess();
+        return;
+      }
+      this.jobSheetService.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
         next: () => {
-          this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetUpdated', 'Job Sheet updated successfully'));
-          this.router.navigate([this.returnUrl]);
+          this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
+          onSuccess();
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
@@ -413,9 +573,19 @@ export class JobSheetFormComponent implements OnInit {
       });
     } else {
       this.jobSheetService.addJobSheet(payload).subscribe({
-        next: () => {
+        next: (res) => {
+          const createdData = res?.data || {};
+          this.jobSheetId = createdData.id || res?.id || this.jobSheetId;
+          this.isEditMode = true;
+          this.initialValue = { ...this.initialValue, ...payload, ...createdData };
+          
+          if (createdData.jobSheetNumber) {
+             this.jobSheetForm.patchValue({
+               basic_info: { jobSheetNumber: createdData.jobSheetNumber }
+             }, { emitEvent: false });
+          }
           this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
-          this.router.navigate([this.returnUrl]);
+          onSuccess();
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToCreateJobSheet', 'Failed to create Job Sheet'));
@@ -424,8 +594,29 @@ export class JobSheetFormComponent implements OnInit {
     }
   }
 
+  onSubmit(): void {
+    if (this.jobSheetForm.invalid && this.currentStep === 1) {
+      this.jobSheetForm.markAllAsTouched();
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      return;
+    }
+
+    if (this.currentStep === 1) {
+      this.saveStep1(() => {
+        if (this.currentStep === this.totalSteps) {
+          // If we want to stay or navigate
+          this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        }
+        this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+      });
+    } else {
+      this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+      this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+    }
+  }
+
   onCancel(): void {
-    this.router.navigate([this.returnUrl]);
+    this.router.navigate([this.returnUrl?.split("?")?.[0]]);
   }
 
   // Wizard Navigation Methods
@@ -434,10 +625,19 @@ export class JobSheetFormComponent implements OnInit {
       if (!this.isStep1Valid()) {
         return;
       }
-    }
-    if (this.currentStep < this.totalSteps) {
-      this.currentStep++;
-      this.scrollToTop();
+      this.saveStep1(() => {
+        if (this.currentStep < this.totalSteps) {
+          this.currentStep++;
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      if (this.currentStep < this.totalSteps) {
+        this.currentStep++;
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      }
     }
   }
 
@@ -450,30 +650,41 @@ export class JobSheetFormComponent implements OnInit {
 
   goToStep(step: number): void {
     if (step === this.currentStep) return;
+    
+    // Only allow navigating forward if current step is validated and saved
     if (this.currentStep === 1 && step > 1) {
       if (!this.isStep1Valid()) {
         return;
       }
-    }
-    if (step >= 1 && step <= this.totalSteps) {
-      this.currentStep = step;
-      this.scrollToTop();
+      this.saveStep1(() => {
+        if (step >= 1 && step <= this.totalSteps) {
+          this.currentStep = step;
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      if (step >= 1 && step <= this.totalSteps) {
+        this.currentStep = step;
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      }
     }
   }
 
   private isStep1Valid(): boolean {
     const step1Controls = [
-      'locationId',
-      'jobSheetType',
-      'vehicleId',
-      'workshopType',
-      'workshopId',
-      'vehicleInDate',
-      'currentKm',
-      'addKmRun',
-      'expectedCompletionDate',
-      'supervisorId',
-      'tyreSupervisorId'
+      'basic_info.locationId',
+      'basic_info.typeId',
+      'basic_info.vehicleId',
+      'basic_info.workshopType',
+      'basic_info.workshopVendorId',
+      'basic_info.vehicleInDate',
+      'basic_info.kmReading',
+      'basic_info.addKmRun',
+      'basic_info.expectedCompletionDate',
+      'basic_info.supervisorId',
+      'basic_info.tyreSupervisorId'
     ];
     let isValid = true;
     step1Controls.forEach(ctrlName => {
@@ -493,5 +704,186 @@ export class JobSheetFormComponent implements OnInit {
 
   private scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  buildUpdatePayload(original: any, current: any) {
+    const files = {
+      added: [] as any[],
+      removed: [] as any[],
+      updated: [] as any[]
+    };
+
+    const getFileKey = (file: File) =>
+      `${file.name}_${file.size}_${file.lastModified}`;
+
+    const isFile = (value: any): value is File =>
+      value instanceof File;
+
+    function walk(oldVal: any, newVal: any, path = ''): any {
+
+      // ---------------- FILE ----------------
+
+      if (isFile(oldVal) || isFile(newVal)) {
+
+        // Added
+        if (!isFile(oldVal) && isFile(newVal)) {
+          files.added.push({
+            path,
+            file: newVal
+          });
+          return undefined;
+        }
+
+        // Removed
+        if (isFile(oldVal) && !isFile(newVal)) {
+          files.removed.push({
+            path,
+            file: oldVal
+          });
+          return undefined;
+        }
+
+        // Same file
+        if (
+          isFile(oldVal) &&
+          isFile(newVal) &&
+          getFileKey(oldVal) === getFileKey(newVal)
+        ) {
+          return undefined;
+        }
+
+        // Replaced file
+        files.updated.push({
+          path,
+          oldFile: oldVal,
+          newFile: newVal
+        });
+
+        return undefined;
+      }
+
+      // ---------------- ARRAY ----------------
+
+      if (Array.isArray(oldVal) || Array.isArray(newVal)) {
+
+        const oldArr = oldVal || [];
+        const newArr = newVal || [];
+
+        // Special handling for arrays of files
+        const oldFiles = oldArr.filter(isFile);
+        const newFiles = newArr.filter(isFile);
+
+        if (oldFiles.length || newFiles.length) {
+
+          const oldMap = new Map(
+            oldFiles.map((f: any) => [getFileKey(f), f])
+          );
+
+          const newMap = new Map(
+            newFiles.map((f: any) => [getFileKey(f), f])
+          );
+
+          // Added
+          for (const [key, file] of newMap) {
+            if (!oldMap.has(key)) {
+              files.added.push({
+                path,
+                file
+              });
+            }
+          }
+
+          // Removed
+          for (const [key, file] of oldMap) {
+            if (!newMap.has(key)) {
+              files.removed.push({
+                path,
+                file
+              });
+            }
+          }
+
+          return undefined;
+        }
+
+        const result: any[] = [];
+        let changed = false;
+
+        const max = Math.max(
+          oldArr.length,
+          newArr.length
+        );
+
+        for (let i = 0; i < max; i++) {
+          const diff = walk(
+            oldArr[i],
+            newArr[i],
+            `${path}[${i}]`
+          );
+
+          if (diff !== undefined) {
+            result[i] = diff;
+            changed = true;
+          }
+        }
+
+        return changed ? result : undefined;
+      }
+
+      // ---------------- OBJECT ----------------
+
+      if (
+        oldVal &&
+        typeof oldVal === 'object' ||
+        newVal &&
+        typeof newVal === 'object'
+      ) {
+
+        const result: any = {};
+        let changed = false;
+
+        const keys = new Set([
+          ...Object.keys(oldVal || {}),
+          ...Object.keys(newVal || {})
+        ]);
+
+        for (const key of keys) {
+
+          const diff = walk(
+            oldVal?.[key],
+            newVal?.[key],
+            path ? `${path}.${key}` : key
+          );
+
+          if (diff !== undefined) {
+            result[key] = diff;
+            changed = true;
+          }
+        }
+
+        return changed ? result : undefined;
+      }
+
+      // ---------------- PRIMITIVES ----------------
+
+      if (oldVal !== newVal) {
+        return newVal;
+      }
+
+      return undefined;
+    }
+
+    const changedFields =
+      walk(original, current) || {};
+
+    return {
+      changedFields,
+      files,
+      hasChanges:
+        Object.keys(changedFields).length > 0 ||
+        files.added.length > 0 ||
+        files.removed.length > 0 ||
+        files.updated.length > 0
+    };
   }
 }

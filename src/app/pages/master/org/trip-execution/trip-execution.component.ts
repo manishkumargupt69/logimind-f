@@ -467,7 +467,7 @@ export class TripExecutionComponent implements OnInit {
         },
         "vehicle": {
           "select": {
-            "nameCode": true
+            "vehicleNumber": true
           }
         },
         "driver": {
@@ -560,7 +560,6 @@ export class TripExecutionComponent implements OnInit {
               "select": {
                 "id": true,
                 "vehicleNumber": true,
-                "vehicleCode": true
               }
             },
             "driver": {

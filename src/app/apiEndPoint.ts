@@ -51,6 +51,12 @@ export const UTILITIES_ENDPOINTS = {
     SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`
 };
 
+export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
+    SUMMARY_FOLDER: `ai/folder-duplicate-summary`,
+    SUMMARY_USER_FOLDER: `ai/user-folder-duplicate-summary`,
+    DETAIL_LIST: `ai/duplicate-image-details`
+};
+
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
     GET_ALL: `country/search-country`,
@@ -1124,4 +1130,19 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     UPDATE: `jobSheet/update-jobSheet`,
     DELETE: `jobSheet/delete-jobSheet`,
 
+}
+
+export const ITEM_WORK_GROUP = {
+    GET_ALL: `itemWorkGroup/search-itemWorkGroup`,
+    GET_DETAIL: `itemWorkGroup/details-itemWorkGroup`,
+    ADD: `itemWorkGroup/add-itemWorkGroup`,
+    UPDATE: `itemWorkGroup/update-itemWorkGroup`,
+    DELETE: `itemWorkGroup/delete-itemWorkGroup`
+}
+export const ITEM_WORK_SUB_GROUP = {
+    GET_ALL: `itemWorkSubGroup/search-itemWorkSubGroup`,
+    GET_DETAIL: `itemWorkSubGroup/details-itemWorkSubGroup`,
+    ADD: `itemWorkSubGroup/add-itemWorkSubGroup`,
+    UPDATE: `itemWorkSubGroup/update-itemWorkSubGroup`,
+    DELETE: `itemWorkSubGroup/delete-itemWorkSubGroup`
 }

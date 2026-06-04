@@ -993,7 +993,7 @@ form {
 
 :host ::ng-deep .route-segment-table .p-datatable-wrapper {
 	width: 100%;
-	overflow-x: hidden;
+	overflow-x: auto;
 	border: 1px solid #d8e2f0;
 	border-radius: 8px;
 	background: #ffffff;
@@ -1002,21 +1002,20 @@ form {
 :host ::ng-deep .route-segment-table .p-datatable-table {
 	width: 100%;
 	min-width: 0;
-	table-layout: fixed;
+	table-layout: auto;
 }
 
 :host ::ng-deep .route-segment-table th {
 	padding-left: 0.35rem;
 	padding-right: 0.35rem;
-	white-space: normal;
+	white-space: nowrap;
 	line-height: 1.2;
 	text-align: center !important;
 	vertical-align: middle;
-	overflow: hidden;
+	width: 1%;
 }
 
 :host ::ng-deep .route-segment-table td {
-	max-width: 0;
 	padding-left: 0.35rem;
 	padding-right: 0.35rem;
 	overflow: hidden;
@@ -1024,7 +1023,8 @@ form {
 }
 
 :host ::ng-deep .route-segment-table .route-col-location {
-	width: 17%;
+	min-width: 8rem;
+	max-width: 13rem;
 }
 
 :host ::ng-deep .route-segment-table .route-col-reorder {
@@ -1036,15 +1036,25 @@ form {
 }
 
 :host ::ng-deep .route-segment-table .route-col-weight {
-	width: 11.5%;
+	min-width: 5.25rem;
+	max-width: 7.5rem;
 }
 
 :host ::ng-deep .route-segment-table .route-col-cns {
-	width: 17%;
+	min-width: 6.25rem;
+	max-width: 11rem;
 }
 
 :host ::ng-deep .route-segment-table .route-col-balance {
-	width: 23%;
+	min-width: 5.75rem;
+	max-width: 8rem;
+}
+
+:host ::ng-deep .route-segment-table td.route-max-load-cell {
+	background: #ecfdf3 !important;
+	color: #166534;
+	font-weight: 700;
+	box-shadow: inset 0 0 0 1px #86efac;
 }
 
 .route-cell-scroll {

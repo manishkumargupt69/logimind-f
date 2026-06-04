@@ -92,20 +92,20 @@ export interface JobSheetDocument {
   id?: string;
   documentTypeId?: string;
   documentName?: string;
+
   filePath?: string;
   step?: number;
 }
 
 export interface JobSheetPayload {
   id?: string;
-  jobSheetType: JobSheetType;
+  typeId?: string;
   vehicleId: string;
   vehicleTypeId?: string;
   driverId?: string;
-  lastKm: number;
-  currentKm: number;
-  kmRun: number;
-  status: JobSheetStatus;
+  prevKmReading?: number;
+  kmReading?: number;
+  kmRun?: number;
   complaints: ComplaintItem[];
   workItems: WorkItemRow[];
   materials: MaterialItemRow[];
@@ -113,7 +113,7 @@ export interface JobSheetPayload {
   locationId?: string;
   jobSheetNo?: string;
   workshopType?: string;
-  workshopId?: string;
+  workshopVendorId?: string;
   vehicleInDate?: string | Date;
   expectedCompletionDate?: string | Date;
   supervisorId?: string;
