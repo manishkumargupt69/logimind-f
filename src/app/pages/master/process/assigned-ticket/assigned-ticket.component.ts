@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -23,6 +23,7 @@ import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/qui
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
+import { SupportTicketGridComponent } from '../support-ticket/support-ticket-grid/support-ticket-grid.component';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -40,7 +41,8 @@ import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
     QuickFilterComponent,
     CheckboxModule,
     CommonModule,
-    TableModule
+    TableModule,
+    SupportTicketGridComponent
   ],
   templateUrl: './assigned-ticket.component.html',
   styleUrl: './assigned-ticket.component.scss',
@@ -102,6 +104,7 @@ export class AssignedTicketComponent {
   showChatDialog = false;
   chatMessages: any[] = [];
   chatLoading = false;
+  viewMode = signal<'list' | 'grid'>('list');
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -338,6 +341,10 @@ export class AssignedTicketComponent {
       repeat: selected.repeat || false
     });
     this.showStatusDialog = true;
+  }
+
+  updateView(value: 'list' | 'grid') {
+    this.viewMode.set(value);
   }
 
   submitStatusUpdate(): void {
