@@ -40,7 +40,6 @@ export class ImageToTextComponent {
   checkDuplicateImageUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CHECK_DUPLICATE_IMAGE;
   extractGcDetailsUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_GC_DETAILS;
   extractContractClausesUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTRACT_CLAUSES;
-  searchVoiceCallLogs: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.SEARCH_VOICE_CALL_LOGS;
 
   docTypeOptions: { label: string, value: string }[] = [
     { label: 'Tyre Number', value: 'Tyre' },
@@ -51,8 +50,7 @@ export class ImageToTextComponent {
     { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' },
     { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' },
     { label: 'Extract GC Details', value: 'ExtractGcDetails' },
-    { label: 'Extract Contract Clauses', value: 'ExtractContractClauses' },
-    { label: 'Search Voice Call Logs', value: 'SearchVoiceCallLogs' }
+    { label: 'Extract Contract Clauses', value: 'ExtractContractClauses' }
   ];
   selectedDocType: string = '';
   selectedDuplicateFolder: string = '';
@@ -86,13 +84,9 @@ export class ImageToTextComponent {
     return this.selectedDocType === 'CheckDuplicateImage';
   }
 
-  get isSearchVoiceCallLogs(): boolean {
-    return this.selectedDocType === 'SearchVoiceCallLogs';
-  }
-
   isProcessButtonEnabled(): boolean {
     return !!(
-      (this.selectedFile || this.isSearchVoiceCallLogs) &&
+      this.selectedFile &&
       this.selectedDocType &&
       (!this.isDuplicateImageCheck || this.selectedDuplicateFolder) &&
       !this.isLoading
@@ -106,7 +100,7 @@ export class ImageToTextComponent {
   }
 
   processImage(): void {
-    if (!this.selectedFile && !this.isSearchVoiceCallLogs) {
+    if (!this.selectedFile) {
       this.utilityService.showWarn('Please select an image first');
       return;
     }
@@ -126,38 +120,35 @@ export class ImageToTextComponent {
 
     const formData = new FormData();
     let url = '';
-
     if (this.selectedDocType === 'Tyre') {
       url = this.extractTyreNumberUrl;
-      formData.append('image', this.selectedFile!);
+      formData.append('image', this.selectedFile);
     } else if (this.selectedDocType === 'Container') {
       url = this.extractContainerNumberUrl;
-      formData.append('image', this.selectedFile!);
+      formData.append('image', this.selectedFile);
     } else if (this.selectedDocType === 'PersonWithLogo') {
       url = this.detectPersonWithLogoUrl;
-      formData.append('file', this.selectedFile!);
+      formData.append('file', this.selectedFile);
     } else if (this.selectedDocType === 'ClassifyDocument') {
       url = this.classifyDocumentUrl;
-      formData.append('file', this.selectedFile!);
+      formData.append('file', this.selectedFile);
     } else if (this.selectedDocType === 'RecognizeLicensePlate') {
       url = this.recognizeLicensePlateUrl;
-      formData.append('image', this.selectedFile!);
+      formData.append('image', this.selectedFile);
     } else if (this.selectedDocType === 'ValidateNumberPlateWithHumanDetect') {
       url = this.validateNumberPlateWithHumanDetectUrl;
-      formData.append('image', this.selectedFile!);
+      formData.append('image', this.selectedFile);
     } else if (this.selectedDocType === 'CheckDuplicateImage') {
       url = this.checkDuplicateImageUrl;
-      formData.append('image', this.selectedFile!);
+      formData.append('image', this.selectedFile);
       formData.append('folderName', this.selectedDuplicateFolder);
       formData.append('bucketName', 'backup_ap');
     } else if (this.selectedDocType === 'ExtractGcDetails') {
       url = this.extractGcDetailsUrl;
-      formData.append('file', this.selectedFile!);
+      formData.append('file', this.selectedFile);
     } else if (this.selectedDocType === 'ExtractContractClauses') {
       url = this.extractContractClausesUrl;
-      formData.append('file', this.selectedFile!);
-    } else if (this.selectedDocType === 'SearchVoiceCallLogs') {
-      url = this.searchVoiceCallLogs;
+      formData.append('file', this.selectedFile);
     } else {
       this.isLoading = false;
       return this.utilityService.showWarn('Invalid processing type selected');
