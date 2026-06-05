@@ -74,17 +74,33 @@ export class PreventiveScheduleComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       include: {
-        vehicleType: { select: { id: true, vehicleType: true } },
-        details: {
-          select: {
-            id: true,
-            jobGroupId: true,
-            jobItemId: true,
-            everyRunKm: true,
-            periodDays: true,
-            mandatory: true
+
+        "vehicleType": {
+          "select": {
+            "id": true,
+            "vehicleType": true
+          }
+        },
+        "details": {
+          "select": {
+            "workItem": true,
+            "workGroup": {
+              "select": {
+                "id": true,
+                "itemWorkSubGroup": {
+                  "select": {
+                    "id": true,
+                    "codeValue": true
+                  }
+                }
+              }
+            },
+            "everyRunKm": true,
+            "periodDays": true,
+            "mandatory": true
           }
         }
+
       },
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})

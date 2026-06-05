@@ -18129,7 +18129,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    select:{nameCode:true, id:true}
+                    select: { nameCode: true, id: true }
                   }
                 },
                 placeholder: 'select department'
@@ -18157,7 +18157,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    select:{nameCode:true, id:true}
+                    select: { nameCode: true, id: true }
                   }
                 },
                 placeholder: 'select process'
@@ -19610,7 +19610,7 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
-                name: 'mechanicType',
+                name: 'mechanicTypeId',
                 label: 'label.mechanicType',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 config: {
@@ -19630,7 +19630,7 @@ export class MasterFieldConfigService {
                   payload: {
                     filters: { codeType: 'MechanicType' },
                     sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
                   },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
@@ -19641,7 +19641,7 @@ export class MasterFieldConfigService {
                 label: 'label.employee',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 linkKey: 'employeeId',
-                showWhen: { field: 'mechanicType', value: ['Own', 'OWN', 'own'], matchByLabel: true },
+                showWhen: { field: 'mechanicTypeId', value: ['Own', 'OWN', 'own'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19658,7 +19658,14 @@ export class MasterFieldConfigService {
                   endpoint: 'employee/search-employee',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      "fullName": true,
+                      "nameCode": true,
+                      "email": true,
+                      "phoneNumber": true,
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -19668,7 +19675,7 @@ export class MasterFieldConfigService {
                 name: 'vendorId',
                 label: 'label.vendor',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                showWhen: { field: 'mechanicType', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
+                showWhen: { field: 'mechanicTypeId', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19699,7 +19706,7 @@ export class MasterFieldConfigService {
                 label: 'label.vendorTeamMember',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 linkKey: 'employeeId',
-                showWhen: { field: 'mechanicType', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
+                showWhen: { field: 'mechanicTypeId', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19811,7 +19818,7 @@ export class MasterFieldConfigService {
                           type: 'dynamic',
                           endpoint: 'quick/search-generalCode',
                           payload: {
-                            filters: { codeType: 'MechanicWorkGroup' },
+                            filters: { codeType: 'ItemWorkGroup' },
                             sortBy: 'codeValue',
                             sortOrder: 'asc'
                           },
@@ -19857,7 +19864,7 @@ export class MasterFieldConfigService {
                         label: 'label.toDate',
                         type: 'date',
                         colClass: 'col-span-3',
-                        validations: { required: true },
+                        validations: { required: false },
                         errorMessages: { required: 'To date is required' },
                         placeholder: 'Select To Date'
                       }
@@ -19913,6 +19920,7 @@ export class MasterFieldConfigService {
                       data.forEach((item: any) => {
                         item.codeValue = item.itemWorkSubGroup?.codeValue;
                         item.workGroupId = item.itemWorkSubGroupId; // just in case it's needed
+                        item.itemWorkSubGroupId = item.id;
                       });
                     }
                     return data;
@@ -19922,51 +19930,92 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'workItem',
-                label: 'label.workItem',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Work Item is required' }
-                },
-                placeholder: 'e.g. Oil Change'
-              },
-
-              {
-                name: 'skills',
-                label: 'label.skills',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'multi-select',
-                  mappingIdKey: 'skillId',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'At least one skill is required' }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'skillMaster/search-skillMaster',
-                  payload: { sortBy: 'skillDescription', sortOrder: 'asc' },
-                  optionLabel: 'skillDescription',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Skills'
-              }
-              ,
-              {
-                name: 'workItemDescription',
-                label: 'label.workItemDescription',
+                name: 'maintenanceWorkItems',
+                label: 'label.maintenanceWorkItems',
                 colClass: 'col-span-12',
                 config: {
-                  type: 'text',
+                  type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Description is required' }
-                },
-                placeholder: 'e.g. Replace engine oil and filter'
-              },
+                  errorMessages: { required: 'At least one work item is required' },
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'workItem',
+                        label: 'label.workItem',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'Work Item is required' },
+                        placeholder: 'e.g. Oil Change'
+                      },
+                      {
+                        name: 'workItemDescription',
+                        label: 'label.workItemDescription',
+                        colClass: 'col-span-4',
+                        type: 'text',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'Description is required' },
+                        placeholder: 'e.g. Replace engine oil and filter'
+                      },
+                      {
+                        name: 'skills',
+                        label: 'label.skills',
+                        colClass: 'col-span-5',
+                        type: 'multi-select',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'At least one skill is required' },
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'skillMaster/search-skillMaster',
+                          payload: {
+                            "page": 0,
+                            "limit": 10,
+                            "include": {
+                              "skillSet": {
+                                "select": {
+                                  "codeValue": true
+                                }
+                              }
+                            },
+                            "sortBy": "skillDescription",
+                            "sortOrder": "asc"
+
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id',
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.skillSet?.codeValue || '';
+                              });
+                            }
+                            return data;
+                          }
+                        },
+                        placeholder: 'Select Skills'
+                      }
+                    ],
+                    defaultData: [],
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true,
+                    allowView: true,
+                    maxRows: 20,
+                    minRows: 1
+                  }
+                }
+              }
 
             ]
           }
@@ -20030,55 +20079,90 @@ export class MasterFieldConfigService {
                   tabular: {
                     columns: [
                       {
-                        name: 'jobGroupId',
-                        label: 'label.jobGroup',
+                        name: 'workGroupId',
+                        label: 'label.WorkGroup',
                         colClass: 'col-span-3',
                         type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Job Group is required' }
+                          errorMessages: { required: 'Work Group is required' }
                         },
                         options: {
                           type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
+                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
-                            filters: { codeType: 'MechanicWorkGroup' },
-                            sortBy: 'codeValue',
-                            sortOrder: 'asc'
+                            page: 0,
+                            limit: 25,
+                            include: { itemWorkSubGroup: true },
+                            filters: {
+                              itemWorkGroupMaster: {
+                                itemWorkGroup: { codeValue: 'Maintenance' }
+                              }
+                            }
                           },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Select Job Group'
-                      },
-                      {
-                        name: 'jobItemId',
-                        label: 'label.jobItem',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'Job Item is required' }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'maintenanceWorkItem/search-maintenanceWorkItem',
-                          payload: { sortBy: 'workItem', sortOrder: 'asc' },
-                          optionLabel: 'workItem',
-                          optionValue: 'id',
                           responseTransform: (res: any) => {
                             const data = res?.data?.data || res?.data || res || [];
                             if (Array.isArray(data)) {
                               data.forEach((item: any) => {
-                                item.codeValue = item.workItem;
+                                item.codeValue = item.itemWorkSubGroup?.codeValue || item.codeValue || '';
                               });
                             }
                             return data;
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Work Group'
+                      },
+                      {
+                        name: 'workItemId',
+                        label: 'label.WorkItem',
+                        colClass: 'col-span-3',
+                        type: 'select',
+                        config: {
+                          editable: true,
+                          validations: { required: true },
+                          errorMessages: { required: 'Work Item is required' }
+                        },
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'maintenanceWorkGroup/search-maintenanceWorkGroup',
+                          payload: {
+                            page: 1,
+                            limit: 25,
+                            sortBy: 'createdAt',
+                            sortOrder: 'desc',
+                            include: {
+                              maintenanceWorkItems: {
+                                select: { id: true, workItem: true }
+                              }
+                            }
+                          },
+                          optionLabel: 'workItem',
+                          optionValue: 'id',
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            const workItems: any[] = [];
+                            if (Array.isArray(data)) {
+                              data.forEach((group: any) => {
+                                if (Array.isArray(group.maintenanceWorkItems)) {
+                                  group.maintenanceWorkItems.forEach((item: any) => {
+                                    if (item?.id && item?.workItem) {
+                                      workItems.push({
+                                        id: item.id,
+                                        workItem: item.workItem,
+                                        codeValue: item.workItem
+                                      });
+                                    }
+                                  });
+                                }
+                              });
+                            }
+                            return workItems;
                           }
                         },
-                        placeholder: 'Select Job Item'
+                        placeholder: 'Select Work Item'
                       },
                       {
                         name: 'everyRunKm',
