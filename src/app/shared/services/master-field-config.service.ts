@@ -11842,8 +11842,8 @@ export class MasterFieldConfigService {
                     sortBy: 'modelName',
                     sortOrder: 'asc'
                   },
-                  include:{ make: { select: { nameCode: true, id: true } } },
-                  select: { modelName: true, id: true , makeId: true }
+                  include: { make: { select: { nameCode: true, id: true } } },
+                  select: { modelName: true, id: true, makeId: true }
                 },
                 placeholder: 'Select a model number'
               },
@@ -19095,16 +19095,16 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
-                name: 'reportingDate',
-                label: 'label.reportingDate',
+                name: 'counceillingDate',
+                label: 'label.counceillingDate',
                 colClass: 'col-span-3',
                 config: {
                   type: 'date',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Reporting date is required' }
+                  errorMessages: { required: 'Counselling date is required' }
                 },
-                placeholder: 'Select Reporting Date'
+                placeholder: 'Select Counselling Date'
               },
               {
                 name: 'vehicleId',
@@ -19125,48 +19125,24 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select Vehicle'
               },
-              {
-                name: 'driverCode',
-                label: 'label.driverCode',
+                {
+                name: 'driverId',
+                label: 'label.driver',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Driver code is required' }
+                  errorMessages: { required: 'Driver is required' }
                 },
-                transformType: 'allUppercase',
-                specialCase: 'alpha-numeric',
-                placeholder: 'e.g. DRV001'
-              },
-              {
-                name: 'driverName',
-                label: 'label.driverName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z\\s]+$'
-                  },
-                  errorMessages: {
-                    required: 'Driver name is required',
-                    pattern: 'Name can only contain letters and spaces'
-                  }
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'driverMaster/search-driverMaster',
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
                 },
-                transformType: 'firstLetterUpper',
-                placeholder: 'e.g. John Doe'
-              },
-              {
-                name: 'nameCode',
-                label: 'label.nameCode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false
-                },
-                placeholder: 'Auto-generated from driver name and code'
+                placeholder: 'Select Driver'
               },
               {
                 name: 'docTypeId',
@@ -19250,10 +19226,9 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
+                  step: 'any',
                   editable: true,
-                  validations: {
-                    required: false
-                  },
+                  validations: { required: false },
                   errorMessages: {}
                 },
                 placeholder: 'e.g. 5000.00'
@@ -19266,7 +19241,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: { required: false },
-                  errorMessages: { required: 'GPS Status is required' }
+                  errorMessages: {}
                 },
                 transformType: 'firstLetterUpper',
                 placeholder: 'Enter GPS Status'
@@ -19345,6 +19320,78 @@ export class MasterFieldConfigService {
                   errorMessages: {}
                 },
                 placeholder: 'Enter Supervisor Remarks (optional)'
+              },
+              {
+                name: 'dailyKms',
+                label: 'label.dailyKms',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0
+                  },
+                  errorMessages: {
+                    min: 'Daily KMs cannot be negative'
+                  }
+                },
+                placeholder: 'eg 250.50'
+              },
+              {
+                name: 'vehicleAvg1',
+                label: 'label.vehicleAvg1',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',    
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0
+                  },
+                  errorMessages: {
+                    min: 'Vehicle Average 1 cannot be negative'
+                  }
+                },
+                placeholder: 'e.g. 12.50'
+              },
+              {
+                name: 'vehicleAvg2',
+                label: 'label.vehicleAvg2',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',          // Float? in Prisma
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0
+                  },
+                  errorMessages: {
+                    min: 'Vehicle Average 2 cannot be negative'
+                  }
+                },
+                placeholder: 'e.g. 13.00'
+              },
+              {
+                name: 'vehicleAvg3',
+                label: 'label.vehicleAvg3',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',          // Float? in Prisma
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0
+                  },
+                  errorMessages: {
+                    min: 'Vehicle Average 3 cannot be negative'
+                  }
+                },
+                placeholder: 'e.g. 11.75'
               },
               {
                 name: 'remarks',

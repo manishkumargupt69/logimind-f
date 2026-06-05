@@ -171,26 +171,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       lastNameCtrl.valueChanges.subscribe(updateFullName);
       updateFullName();
     }
-
-    // driverCounselling master - nameCode
-    if (this.master === 'driverCounselling') {
-      const driverCodeCtrl = this.form.get('driverCode');
-      const driverNameCtrl = this.form.get('driverName');
-      const nameCodeCtrl = this.form.get('nameCode');
-      if (!driverCodeCtrl || !driverNameCtrl || !nameCodeCtrl) return;
-      const updateNameCode = () => {
-        const code = driverCodeCtrl.value ? String(driverCodeCtrl.value).trim() : '';
-        const name = driverNameCtrl.value ? String(driverNameCtrl.value).trim() : '';
-        let nameCode = '';
-        if (code && name) nameCode = `${name} (${code})`;
-        else if (code) nameCode = code;
-        else if (name) nameCode = name;
-        nameCodeCtrl.setValue(nameCode, { emitEvent: false });
-      };
-      driverCodeCtrl.valueChanges.subscribe(updateNameCode);
-      driverNameCtrl.valueChanges.subscribe(updateNameCode);
-      updateNameCode();
-    }
   }
   // Helper for viewOnly dropdown display
   getDropdownDisplayValue(field: any): string {
