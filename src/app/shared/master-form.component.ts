@@ -365,18 +365,24 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
       payload: {
         include: {
-          vehicleType: { select: { id: true, vehicleType: true } },
+          vehicleType: {
+            select: { id: true, vehicleType: true }
+          },
           details: {
             select: {
-              id: true,
-              jobGroupId: true,
-              jobItemId: true,
+              workItem: true,
+              workGroup: {
+                select: {
+                  id: true,
+                  itemWorkSubGroup: {
+                    select: { id: true, codeValue: true }
+                  }
+                }
+              },
               everyRunKm: true,
               periodDays: true,
-              mandatory: true,
-              jobGroup: { select: { id: true, codeValue: true } },
-              jobItem: { select: { id: true, workItem: true } }
-            }
+              mandatory: true
+            },
           }
         }
       }

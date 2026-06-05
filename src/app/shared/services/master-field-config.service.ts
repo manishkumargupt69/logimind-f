@@ -19851,7 +19851,7 @@ export class MasterFieldConfigService {
                         label: 'label.toDate',
                         type: 'date',
                         colClass: 'col-span-3',
-                        validations: { required: true },
+                        validations: { required: false },
                         errorMessages: { required: 'To date is required' },
                         placeholder: 'Select To Date'
                       }
@@ -20066,7 +20066,7 @@ export class MasterFieldConfigService {
                   tabular: {
                     columns: [
                       {
-                        name: 'jobGroupId',
+                        name: 'workGroupId',
                         label: 'label.WorkGroup',
                         colClass: 'col-span-3',
                         type: 'select',
@@ -20077,19 +20077,33 @@ export class MasterFieldConfigService {
                         },
                         options: {
                           type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
+                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
-                            filters: { codeType: 'MechanicWorkGroup' },
-                            sortBy: 'codeValue',
-                            sortOrder: 'asc'
+                            page: 0,
+                            limit: 25,
+                            include: { itemWorkSubGroup: true },
+                            filters: {
+                              itemWorkGroupMaster: {
+                                itemWorkGroup: { codeValue: 'Maintenance' }
+                              }
+                            }
+                          },
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.itemWorkSubGroup?.codeValue || item.codeValue || '';
+                              });
+                            }
+                            return data;
                           },
                           optionLabel: 'codeValue',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Job Group'
+                        placeholder: 'Select Work Group'
                       },
                       {
-                        name: 'jobItemId',
+                        name: 'workItemId',
                         label: 'label.WorkItem',
                         colClass: 'col-span-3',
                         type: 'select',
@@ -20100,21 +20114,42 @@ export class MasterFieldConfigService {
                         },
                         options: {
                           type: 'dynamic',
-                          endpoint: 'maintenanceWorkItem/search-maintenanceWorkItem',
-                          payload: { sortBy: 'workItem', sortOrder: 'asc' },
+                          endpoint: 'maintenanceWorkGroup/search-maintenanceWorkGroup',
+                          payload: {
+                            page: 1,
+                            limit: 25,
+                            sortBy: 'createdAt',
+                            sortOrder: 'desc',
+                            include: {
+                              maintenanceWorkItems: {
+                                select: { id: true, workItem: true }
+                              }
+                            }
+                          },
                           optionLabel: 'workItem',
                           optionValue: 'id',
                           responseTransform: (res: any) => {
                             const data = res?.data?.data || res?.data || res || [];
+                            const workItems: any[] = [];
                             if (Array.isArray(data)) {
-                              data.forEach((item: any) => {
-                                item.codeValue = item.workItem;
+                              data.forEach((group: any) => {
+                                if (Array.isArray(group.maintenanceWorkItems)) {
+                                  group.maintenanceWorkItems.forEach((item: any) => {
+                                    if (item?.id && item?.workItem) {
+                                      workItems.push({
+                                        id: item.id,
+                                        workItem: item.workItem,
+                                        codeValue: item.workItem
+                                      });
+                                    }
+                                  });
+                                }
                               });
                             }
-                            return data;
+                            return workItems;
                           }
                         },
-                        placeholder: 'Select Job Item'
+                        placeholder: 'Select Work Item'
                       },
                       {
                         name: 'everyRunKm',
