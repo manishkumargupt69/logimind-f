@@ -85,7 +85,7 @@
     </ng-template>
 
     <ng-template #fileUploadField let-field>
-      <app-file-upload [existingFiles]="form.get(field.name)?.value" [formControlName]="field.name"
+      <app-file-upload [existingFiles]="form.get(field.name)?.value"
         [config]="field.config" [documentTypeOptionsConfig]="field.config?.documentTypeOptionsConfig"
         [disabled]="viewOnly || field.config?.editable === false" (filesChange)="onFilesChange(field.name, $event)">
       </app-file-upload>

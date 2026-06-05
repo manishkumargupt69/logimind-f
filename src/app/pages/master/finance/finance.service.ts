@@ -1,4 +1,4 @@
-import { ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_HEAD_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, ACCOUNT_SUB_GROUP_ENDPOINTS } from '@/apiEndPoint';
+import { ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_HEAD_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, ACCOUNT_SUB_GROUP_ENDPOINTS, LEDGER_CONFIG_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -21,17 +21,6 @@ export class FinanceService {
     });
   }
 
-  updateAccountHead(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_HEAD_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addAccountHead(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_HEAD_ENDPOINTS['ADD']}`, data
-    );
-  }
 
   // ACCOUNT GROUP API
   getAccountGroup(payload: any): Observable<any> {
@@ -42,18 +31,6 @@ export class FinanceService {
     return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${ACCOUNT_GROUP_ENDPOINTS['DELETE']}`, {
       body: { ids }
     });
-  }
-
-  updateAccountGroup(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_GROUP_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addAccountGroup(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_GROUP_ENDPOINTS['ADD']}`, data
-    );
   }
 
   // ACCOUNT SUB GROUP API
@@ -67,18 +44,6 @@ export class FinanceService {
     });
   }
 
-  updateAccountSubGroup(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_SUB_GROUP_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addAccountSubGroup(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_SUB_GROUP_ENDPOINTS['ADD']}`, data
-    );
-  }
-
   // ACCOUNT MASTER API
   getAccount(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ACCOUNT_MASTER_ENDPOINTS['GET_ALL']}`, payload);
@@ -90,16 +55,14 @@ export class FinanceService {
     });
   }
 
-  updateAccount(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
+  // ledger config
+  getLedgerConfig(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${LEDGER_CONFIG_ENDPOINTS['GET_ALL']}`, payload);
   }
 
-  addAccount(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACCOUNT_MASTER_ENDPOINTS['ADD']}`, data
-    );
+  deleteledgerConfig(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${LEDGER_CONFIG_ENDPOINTS['DELETE']}`, {
+      body: { ids }
+    });
   }
-
 }

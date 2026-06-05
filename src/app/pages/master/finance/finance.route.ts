@@ -45,5 +45,16 @@ export const FINANCE_ROUTES: Routes = [
         data: { breadcrumb: 'Account Ledger Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'ledger-config',
+        data: { breadcrumb: 'Account Configuration' },
+        loadComponent: () => import('./ledger-config/ledger-config.component').then((m) => m.LedgerConfigComponent)
+    },
+    {
+        path:'ledger-config/ledger-config-form',
+        data: { breadcrumb: 'Account Configuration Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        // canActivate: [FormAccessGuard]
     }
 ];

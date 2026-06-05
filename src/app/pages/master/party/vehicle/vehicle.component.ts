@@ -79,6 +79,8 @@ export class VehicleComponent {
         controllingLocation: { select: { nameCode: true } },
         vendor: { select: { id: true, nameCode: true } },
         company: { select: { id: true,nameCode: true } },
+        make: { select: { nameCode: true } },
+        model: { select: { modelName: true } },
         documents: true,
         gpsDevices: {
           include: {

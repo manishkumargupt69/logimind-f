@@ -134,6 +134,21 @@ export const ROLE_ENDPOINTS = {
     GET_DETAIL: `role/details-role`
 };
 
+export const VEHICLE_TYPE_MODEL_ENDPOINTS = {
+    ADD: `vehicleTypeModel/add-vehicleTypeModel`,
+    GET_ALL: `vehicleTypeModel/search-vehicleTypeModel`,
+    UPDATE: `vehicleTypeModel/update-vehicleTypeModel`,
+    DELETE: `vehicleTypeModel/delete-vehicleTypeModel`,
+    GET_DETAIL: `vehicleTypeModel/details-vehicleTypeModel`
+}
+export const LEDGER_CONFIG_ENDPOINTS = {
+    ADD: `/ledgerConfiguration/add-ledgerConfiguration`,
+    GET_ALL: `/ledgerConfiguration/search-ledgerConfiguration`,
+    UPDATE: `/ledgerConfiguration/update-ledgerConfiguration`,
+    DELETE: `/ledgerConfiguration/delete-ledgerConfiguration`,
+    GET_DETAIL: `/ledgerConfiguration/details-ledgerConfiguration`
+}
+
 export const ROLE_COMPONENT_ENDPOINTS = {
     ADD: `roleComponent/add-roleComponent`,
     GET_ALL: `roleComponent/search-roleComponent`,
@@ -632,8 +647,6 @@ export const ACCOUNT_SUB_GROUP_ENDPOINTS = {
     UPDATE: 'accountSubGroup/update-account-sub-group',
     DELETE: 'accountSubGroup/delete-account-sub-group',
     GET_DETAIL: 'accountSubGroup/details-account-sub-group'
-
-
 }
 export const ACCOUNT_MASTER_ENDPOINTS = {
     GET_ALL: 'accountMaster/search-account-master',
@@ -1102,11 +1115,11 @@ export const MASTER_MECHANIC = {
     DELETE: `mechanicMaster/delete-mechanicMaster`
 };
 export const MASTER_MAINTENANCE = {
-    GET_ALL: `maintenanceWorkItem/search-maintenanceWorkItem`,
-    GET_DETAIL: `maintenanceWorkItem/details-maintenanceWorkItem`,
-    ADD: `maintenanceWorkItem/add-maintenanceWorkItem`,
-    UPDATE: `maintenanceWorkItem/update-maintenanceWorkItem`,
-    DELETE: `maintenanceWorkItem/delete-maintenanceWorkItem`
+    GET_ALL: `maintenanceWorkGroup/search-maintenanceWorkGroup`,
+    GET_DETAIL: `maintenanceWorkGroup/details-maintenanceWorkGroup`,
+    ADD: `maintenanceWorkGroup/add-maintenanceWorkGroup`,
+    UPDATE: `maintenanceWorkGroup/update-maintenanceWorkGroup`,
+    DELETE: `maintenanceWorkGroup/delete-maintenanceWorkGroup`
 }
 export const MASTER_PREVENTIVE = {
     GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,
