@@ -152,7 +152,8 @@ export class MobileCountryInputComponent implements OnInit, OnDestroy {
       page: 1,
       limit: 500,
       sortBy: 'name',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      select:{name:true, code:true, callingCode:true, maxMobileLength:true, id:true}
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
