@@ -18125,7 +18125,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    select:{nameCode:true, id:true}
+                    select: { nameCode: true, id: true }
                   }
                 },
                 placeholder: 'select department'
@@ -18153,7 +18153,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    select:{nameCode:true, id:true}
+                    select: { nameCode: true, id: true }
                   }
                 },
                 placeholder: 'select process'
@@ -19626,7 +19626,7 @@ export class MasterFieldConfigService {
                   payload: {
                     filters: { codeType: 'MechanicType' },
                     sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
                   },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
@@ -19654,7 +19654,14 @@ export class MasterFieldConfigService {
                   endpoint: 'employee/search-employee',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      "fullName": true,
+                      "nameCode": true,
+                      "email": true,
+                      "phoneNumber": true,
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'

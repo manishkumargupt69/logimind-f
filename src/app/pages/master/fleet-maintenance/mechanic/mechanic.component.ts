@@ -89,6 +89,8 @@ export class MechanicComponent implements OnInit, OnDestroy {
 
           },
         },
+        vendorTeam: { select: { id: true, nameCode: true } },
+        vendor: { select: { id: true, code: true, name: true, nameCode: true } },
         employee: { select: { id: true, nameCode: true } },
 
       },
