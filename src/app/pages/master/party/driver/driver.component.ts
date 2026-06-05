@@ -80,7 +80,7 @@ export class DriverComponent implements OnDestroy {
         permState: { select: { name: true } },
         permPincode: { select: { code: true } },
         status: { select: { codeValue: true } },
-        vehicleMaster: { select: { nameCode: true } },
+        vehicleMaster: { select: { vehicleNumber: true } },
         licenseType: { select: { codeValue: true } },
         employmentType: { select: { codeValue: true } }
       }
