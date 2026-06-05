@@ -163,7 +163,7 @@ export class AssignedTicketComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        attachments: true,
+        attachments: false,
         application: { select: { applicationName: true } },
         process: { select: { nameCode: true } },
         subProcess: { select: { nameCode: true } },
@@ -175,11 +175,11 @@ export class AssignedTicketComponent {
         status: { select: { codeValue: true } },
         appEnvironment: { select: { codeValue: true } },
         department: { select: { nameCode: true } },
-        history: {
-          include: {
-            changedByUser: { select: { nameCode: true } }
-          }
-        }
+        // history: {
+        //   include: {
+        //     changedByUser: { select: { nameCode: true } }
+        //   }
+        // }
       },
       filters: {
         assignedToId: {
