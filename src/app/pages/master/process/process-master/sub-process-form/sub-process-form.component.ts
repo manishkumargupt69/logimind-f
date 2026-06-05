@@ -165,7 +165,7 @@ export class SubProcessFormComponent {
       return;
     }
     const payload = {
-      include: { subProcesses: true },
+      select:{nameCode:true, id:true, subProcesses: { select: {name: true, description:true, id: true }}},
       id: this.model.processId
     };
     this.processService.detailProcess(this.model.processId, payload).subscribe((response: any) => {
