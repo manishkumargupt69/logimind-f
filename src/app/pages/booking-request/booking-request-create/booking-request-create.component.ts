@@ -850,7 +850,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     const headers = ['Category*', 'Article*', 'Location*', 'Quantity*', 'Unit Price*', 'Packing Required (Y/N)'];
     sheet.addRow(headers);
-    sheet.addRow(['Furniture', 'Dining Table', 'Living Room', 1, 5000, 'Y']);
+    sheet.addRow([this.articleCategoryOptions[0]?.label, this.articleTypeOptions[0]?.label, this.articleLocationOptions[0]?.label, 1, 5000, 'Y']);
 
     // Style Header
     sheet.getRow(1).eachCell(cell => {
@@ -862,12 +862,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // LOV Sheet for reference
     const lovSheet = workbook.addWorksheet('LOV');
-    lovSheet.addRow(['Categories', 'Locations']);
-    const maxLen = Math.max(this.articleCategoryOptions.length, this.articleLocationOptions.length);
+    lovSheet.addRow(['Categories', 'Locations', 'Articles']);
+    const maxLen = Math.max(this.articleCategoryOptions.length, this.articleLocationOptions.length, this.articleTypeOptions.length);
     for (let i = 0; i < maxLen; i++) {
       lovSheet.addRow([
         this.articleCategoryOptions[i]?.label || '',
-        this.articleLocationOptions[i]?.label || ''
+        this.articleLocationOptions[i]?.label || '',
+        this.articleTypeOptions[i]?.label || ''
       ]);
     }
 
