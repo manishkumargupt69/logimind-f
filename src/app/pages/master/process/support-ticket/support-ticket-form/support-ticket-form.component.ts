@@ -14,6 +14,7 @@ import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/compon
 import { TextareaModule } from 'primeng/textarea';
 import { EditorModule } from 'primeng/editor';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { EMPLOYEE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-support-ticket-form',
@@ -51,6 +52,7 @@ export class SupportTicketFormComponent implements OnInit {
   selectedReportedByOption: any = null;
   selectedDepartmentOption: any = null;
   selectedProcessOption: any = null;
+  selectedTicketOwnerOption: any = null;
   selectedSubProcessOption: any = null;
   selectedProblemTypeOption: any = null;
   selectedApplicationOption: any = null;
@@ -64,6 +66,7 @@ export class SupportTicketFormComponent implements OnInit {
   processEndpoint = environment.baseUrls.api + 'process/search-process';
   subProcessEndpoint = environment.baseUrls.api + 'sub-Process/search-sub-Process';
   problemTypeEndpoint = environment.baseUrls.api + 'problemType/search-problemType';
+  ticketOwnerEndpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
 
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 25, // in MB
@@ -129,7 +132,8 @@ export class SupportTicketFormComponent implements OnInit {
       priorityId: ['', Validators.required],
       severityId: ['', Validators.required],
       remarks: [''],
-      problemTypeId: ['', Validators.required]
+      problemTypeId: ['', Validators.required],
+      ticketOwnerId: ['', Validators.required]
     });
   }
 
@@ -197,6 +201,16 @@ export class SupportTicketFormComponent implements OnInit {
     return { filters: { codeType: 'AppEnv' }, sortBy: 'codeValue', sortOrder: 'asc', select: { codeValue: true, id: true } };
   }
 
+  get ticketOwnerPayload(): any {
+    const departmentId = this.editForm?.get('departmentId')?.value;
+    return {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: { nameCode: true, id: true },
+      ...(departmentId ? { filters: { departmentId: { equals: departmentId } } } : {})
+    };
+  }
+
   setupConditionalValidations(): void {
     // Listen to applicationId changes to make appEnvironmentId and appUrl mandatory
     this.editForm.get('applicationId')?.valueChanges.subscribe((applicationId) => {
@@ -230,7 +244,7 @@ export class SupportTicketFormComponent implements OnInit {
         page: 1,
         limit: 1,
         select: {
-          id: true, 
+          id: true,
           applicationName: true,
           applicationDevURL: true,
           applicationStagingURL: true,
@@ -288,6 +302,17 @@ export class SupportTicketFormComponent implements OnInit {
         appEnvironment: { select: { codeValue: true } },
         resolvedBy: { select: { id: true, nameCode: true, email: true } },
         reportedBy: { select: { id: true, nameCode: true } },
+        ticketOwner: { select: { nameCode: true } },
+        status: { select: { codeValue: true } },
+        company: { select: { nameCode: true } },
+        application: {
+          select: {
+            applicationName: true,
+            applicationDevURL: true,
+            applicationStagingURL: true,
+            applicationProdURL: true
+          }
+        },
         history: {
           include: {
             changedByUser: { select: { nameCode: true } }
@@ -349,6 +374,10 @@ export class SupportTicketFormComponent implements OnInit {
       ? { ...initialValue.appEnvironment, id: initialValue.appEnvironmentId }
       : null;
 
+    this.selectedTicketOwnerOption = initialValue.ticketOwner
+      ? { ...initialValue.ticketOwner, id: initialValue.ticketOwnerId }
+      : null;
+
     this.editForm.patchValue({
       referenceNumber: initialValue.referenceNumber || '',
       reportedById: initialValue.reportedById || null,
@@ -359,6 +388,7 @@ export class SupportTicketFormComponent implements OnInit {
       typeSummary: initialValue.typeSummary || '',
       typeDetails: initialValue.typeDetails || '',
       departmentId: initialValue.departmentId || null,
+      ticketOwnerId: initialValue.ticketOwnerId || null,
       processId: initialValue.processId || null,
       subProcessId: initialValue.subProcessId || null,
       priorityId: initialValue.priorityId || null,
@@ -441,7 +471,7 @@ export class SupportTicketFormComponent implements OnInit {
 
   onReset(): void {
     this.editForm.reset();
-    if (!this.isEditMode ) {
+    if (!this.isEditMode) {
       this.editForm.patchValue({ emitEvent: false });
     }
     this.selectedDepartmentOption = null;
@@ -452,13 +482,14 @@ export class SupportTicketFormComponent implements OnInit {
     this.selectedAppEnvironmentOption = null;
     this.selectedPriorityOption = null;
     this.selectedSeverityOption = null;
+    this.selectedTicketOwnerOption = null;
     this.uploadedFiles = [];
     this.displayDocumentArray = [];
   }
 
   onDepartmentValueChange(departmentId: any): void {
     this.editForm.get('departmentId')?.setValue(departmentId);
-    this.editForm.patchValue({ processId: null, subProcessId: null, problemTypeId: null });
+    this.editForm.patchValue({ processId: null, subProcessId: null, problemTypeId: null, ticketOwnerId: null });
     this.selectedProcessOption = null;
     this.selectedSubProcessOption = null;
     this.selectedProblemTypeOption = null;
@@ -479,6 +510,10 @@ export class SupportTicketFormComponent implements OnInit {
     this.selectedProcessOption = option;
   }
 
+  onTicketOwnerSelect(option: any): void {
+    this.selectedTicketOwnerOption = option;
+  }
+
   onSubProcessValueChange(subProcessId: any): void {
     this.editForm.get('subProcessId')?.setValue(subProcessId);
   }
@@ -497,6 +532,10 @@ export class SupportTicketFormComponent implements OnInit {
 
   onApplicationValueChange(applicationId: any): void {
     this.editForm.get('applicationId')?.setValue(applicationId);
+  }
+
+  onTicketOwnerValueChange(ticketOwnerId: any): void {
+    this.editForm.get('ticketOwnerId')?.setValue(ticketOwnerId);
   }
 
   onApplicationSelect(option: any): void {

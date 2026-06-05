@@ -192,6 +192,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         appEnvironment: { select: { codeValue: true } },
         department: { select: { nameCode: true } },
         problemType: { select: { name: true } },
+        ticketOwner: { select: { nameCode: true } },
         history: {
           orderBy: {
             changedAt: 'desc'
