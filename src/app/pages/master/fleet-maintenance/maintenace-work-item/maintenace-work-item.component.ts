@@ -75,13 +75,7 @@ export class MaintenaceWorkItemComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       include: {
-        workGroup: { select: { id: true, codeValue: true } },
-        skills: {
-          select: {
-            id: true,
-            skill: { select: { id: true, skillDescription: true } }
-          }
-        }
+        workGroup: true,
       },
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})

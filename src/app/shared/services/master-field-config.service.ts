@@ -19907,6 +19907,7 @@ export class MasterFieldConfigService {
                       data.forEach((item: any) => {
                         item.codeValue = item.itemWorkSubGroup?.codeValue;
                         item.workGroupId = item.itemWorkSubGroupId; // just in case it's needed
+                        item.itemWorkSubGroupId = item.id;
                       });
                     }
                     return data;
@@ -19916,51 +19917,92 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'workItem',
-                label: 'label.workItem',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Work Item is required' }
-                },
-                placeholder: 'e.g. Oil Change'
-              },
-
-              {
-                name: 'skills',
-                label: 'label.skills',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'multi-select',
-                  mappingIdKey: 'skillId',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'At least one skill is required' }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'skillMaster/search-skillMaster',
-                  payload: { sortBy: 'skillDescription', sortOrder: 'asc' },
-                  optionLabel: 'skillDescription',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Skills'
-              }
-              ,
-              {
-                name: 'workItemDescription',
-                label: 'label.workItemDescription',
+                name: 'maintenanceWorkItems',
+                label: 'label.maintenanceWorkItems',
                 colClass: 'col-span-12',
                 config: {
-                  type: 'text',
+                  type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Description is required' }
-                },
-                placeholder: 'e.g. Replace engine oil and filter'
-              },
+                  errorMessages: { required: 'At least one work item is required' },
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'workItem',
+                        label: 'label.workItem',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'Work Item is required' },
+                        placeholder: 'e.g. Oil Change'
+                      },
+                      {
+                        name: 'workItemDescription',
+                        label: 'label.workItemDescription',
+                        colClass: 'col-span-4',
+                        type: 'text',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'Description is required' },
+                        placeholder: 'e.g. Replace engine oil and filter'
+                      },
+                      {
+                        name: 'skills',
+                        label: 'label.skills',
+                        colClass: 'col-span-5',
+                        type: 'multi-select',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'At least one skill is required' },
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'skillMaster/search-skillMaster',
+                          payload: {
+                            "page": 0,
+                            "limit": 10,
+                            "include": {
+                              "skillSet": {
+                                "select": {
+                                  "codeValue": true
+                                }
+                              }
+                            },
+                            "sortBy": "skillDescription",
+                            "sortOrder": "asc"
+
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id',
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.skillSet?.codeValue || '';
+                              });
+                            }
+                            return data;
+                          }
+                        },
+                        placeholder: 'Select Skills'
+                      }
+                    ],
+                    defaultData: [],
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true,
+                    allowView: true,
+                    maxRows: 20,
+                    minRows: 1
+                  }
+                }
+              }
 
             ]
           }
