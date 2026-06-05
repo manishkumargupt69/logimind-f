@@ -13897,7 +13897,7 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                   },
+                  },
                   errorMessages: {
                     required: 'Prefix name is required',
                   }
@@ -19604,7 +19604,7 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
-                name: 'mechanicType',
+                name: 'mechanicTypeId',
                 label: 'label.mechanicType',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 config: {
@@ -19635,7 +19635,7 @@ export class MasterFieldConfigService {
                 label: 'label.employee',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 linkKey: 'employeeId',
-                showWhen: { field: 'mechanicType', value: ['Own', 'OWN', 'own'], matchByLabel: true },
+                showWhen: { field: 'mechanicTypeId', value: ['Own', 'OWN', 'own'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19662,7 +19662,7 @@ export class MasterFieldConfigService {
                 name: 'vendorId',
                 label: 'label.vendor',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                showWhen: { field: 'mechanicType', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
+                showWhen: { field: 'mechanicTypeId', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19693,7 +19693,7 @@ export class MasterFieldConfigService {
                 label: 'label.vendorTeamMember',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 linkKey: 'employeeId',
-                showWhen: { field: 'mechanicType', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
+                showWhen: { field: 'mechanicTypeId', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -19805,7 +19805,7 @@ export class MasterFieldConfigService {
                           type: 'dynamic',
                           endpoint: 'quick/search-generalCode',
                           payload: {
-                            filters: { codeType: 'MechanicWorkGroup' },
+                            filters: { codeType: 'ItemWorkGroup' },
                             sortBy: 'codeValue',
                             sortOrder: 'asc'
                           },
@@ -20025,13 +20025,13 @@ export class MasterFieldConfigService {
                     columns: [
                       {
                         name: 'jobGroupId',
-                        label: 'label.jobGroup',
+                        label: 'label.WorkGroup',
                         colClass: 'col-span-3',
                         type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Job Group is required' }
+                          errorMessages: { required: 'Work Group is required' }
                         },
                         options: {
                           type: 'dynamic',
@@ -20048,13 +20048,13 @@ export class MasterFieldConfigService {
                       },
                       {
                         name: 'jobItemId',
-                        label: 'label.jobItem',
+                        label: 'label.WorkItem',
                         colClass: 'col-span-3',
                         type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Job Item is required' }
+                          errorMessages: { required: 'Work Item is required' }
                         },
                         options: {
                           type: 'dynamic',
