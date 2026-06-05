@@ -179,7 +179,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       ...extra,
 
       include: {
-        attachments: true,
+        attachments: false,
         application: { select: { applicationName: true } },
         process: { select: { nameCode: true } },
         subProcess: { select: { nameCode: true } },
@@ -193,14 +193,14 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         department: { select: { nameCode: true } },
         problemType: { select: { name: true } },
         ticketOwner: { select: { nameCode: true } },
-        history: {
-          orderBy: {
-            changedAt: 'desc'
-          },
-          include: {
-            changedByUser: { select: { nameCode: true } }
-          }
-        }
+        // history: {
+        //   orderBy: {
+        //     changedAt: 'desc'
+        //   },
+        //   include: {
+        //     changedByUser: { select: { nameCode: true } }
+        //   }
+        // }
       }
     };
   }

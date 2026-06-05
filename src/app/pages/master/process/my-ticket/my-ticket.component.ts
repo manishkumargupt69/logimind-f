@@ -138,18 +138,18 @@ export class MyTicketComponent implements OnDestroy {
             "name": true
           }
         },
-        "history": {
-          "orderBy": {
-            "changedAt": "desc"
-          },
-          "include": {
-            "changedByUser": {
-              "select": {
-                "nameCode": true
-              }
-            }
-          }
-        }
+        // "history": {
+        //   "orderBy": {
+        //     "changedAt": "desc"
+        //   },
+        //   "include": {
+        //     "changedByUser": {
+        //       "select": {
+        //         "nameCode": true
+        //       }
+        //     }
+        //   }
+        // }
       }
     };
   }

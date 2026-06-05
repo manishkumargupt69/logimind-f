@@ -300,6 +300,8 @@ export class TransportJobPlanningComponent implements OnInit {
   isEditMode = false;
   editTripId = '';
   isSaving = false;
+  source={lat:0, lng:0};
+  destination={lat:0, lng:0};
   private waypointRequestId = 0;
   private prefillSelectionMeta: {
     sourceLabel: string;
@@ -838,6 +840,18 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private patchTripPlanningForm(tripData: any): void {
+    if(tripData.routeSegment?.length){
+      const firstSegment = tripData.routeSegment[0];
+      this.source = {
+        lat: Number(firstSegment?.lat ?? firstSegment?.latitude ?? 0),
+        lng: Number(firstSegment?.lng ?? firstSegment?.longitude ?? 0)
+      };
+      const lastSegment = tripData.routeSegment[tripData.routeSegment.length - 1];
+      this.destination = {
+        lat: Number(lastSegment?.lat ?? lastSegment?.latitude ?? 0),
+        lng: Number(lastSegment?.lng ?? lastSegment?.longitude ?? 0)
+      };
+    };
     const ownershipRaw = tripData?.ownershipType;
     const ownershipFallbackRaw = tripData?.ownershipTypeId;
     const sourceValue = this.normalizeToLabelString(tripData?.source || tripData?.from);
@@ -2091,8 +2105,18 @@ export class TransportJobPlanningComponent implements OnInit {
     });
     const optionData = selectedOption?.data || {};
     const locationLabel = selectedOption?.label || selectedValueLabel || optionData?.branchName || '';
-    const lat = Number(optionData?.latitude ?? selectedOption?.latitude ?? selectedOption?.lat);
-    const lng = Number(optionData?.longitude ?? selectedOption?.longitude ?? selectedOption?.lng);
+    let lat = Number(optionData?.latitude ?? selectedOption?.latitude ?? selectedOption?.lat);
+    let lng = Number(optionData?.longitude ?? selectedOption?.longitude ?? selectedOption?.lng);
+
+    if(!lat && !lng){
+      if(type === 'source'){
+       lat=Number(this.source.lat);
+       lng=Number(this.source.lng);
+      }else if(type === 'destination'){
+        lat=Number(this.destination.lat);
+        lng=Number(this.destination.lng);
+      }
+    }
 
     const fallbackBoundary = this.getRoutePathBoundaryPoint(type);
     const effectiveLocation = locationLabel || fallbackBoundary?.location || '';
@@ -2754,6 +2778,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private searchBookingJobs(filters: any={}, quickSearch: string = ''): void {
       const endpoint = environment.baseUrls.api + TRIP_ENDPOINTS.FETCH_TRIP_JOBS;
+      this.clearRouteState();
       let payload: any = {
         ...filters
       };
