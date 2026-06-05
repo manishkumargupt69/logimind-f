@@ -98,7 +98,9 @@ import {
   MASTER_PREVENTIVE,
   ORM_ENDPOINTS,
   ORM_FLEET_MAINTENANCE,
-  ITEM_WORK_GROUP
+  ITEM_WORK_GROUP,
+  VEHICLE_TYPE_MODEL_ENDPOINTS,
+  LEDGER_CONFIG_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -208,7 +210,9 @@ export class MasterApiService {
       },
       'mechanic': MASTER_MECHANIC,
       'maintenance-work-item': MASTER_MAINTENANCE,
-      'preventive-schedule': MASTER_PREVENTIVE
+      'preventive-schedule': MASTER_PREVENTIVE,
+      'vehicle-type-model': VEHICLE_TYPE_MODEL_ENDPOINTS,
+      'ledgerConfig': LEDGER_CONFIG_ENDPOINTS
     };
 
     return endpointMap[master] || null;

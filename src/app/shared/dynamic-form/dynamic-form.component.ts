@@ -1952,8 +1952,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (fileUploadFields.length > 0) {
       const formData = new FormData();
       const payloadForJson = { ...finalPayload };
-      let filesMetaArr: any[] = [];
-      // let filesInfo = { deleted: [], retained: [] };
       let fileAppended = false;
       let filesToSend: any[] = [];
 
@@ -1961,35 +1959,45 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         const docs = rawMainFormValue[field.name];
         delete payloadForJson[field.name];
         if (Array.isArray(docs)) {
-          docs.forEach(doc => {
-            if (doc && doc.fileUpload) {
-            }
-            if (doc?.fileUpload instanceof File) {
-              // Prepend uniqueId (documentNumber) to file name if available
-              const uniqueId = doc.documentNumber || '';
-              const fileName = doc.fileUpload.name ? `${uniqueId}_${doc.fileUpload.name}` : doc.fileUpload.name;
-              formData.append('files', doc.fileUpload, fileName);
-              filesToSend.push(doc.fileUpload);
+          docs.forEach((doc: any) => {
+            const originalFile = doc?.originalFile instanceof File
+              ? doc.originalFile
+              : null;
+
+            if (originalFile) {
+              const uniqueId = doc.id;
+              const fileName = originalFile.name ? `${uniqueId}_${originalFile.name}` : originalFile.name;
+              formData.append('files', originalFile, fileName);
+              filesToSend.push(originalFile);
               fileAppended = true;
-              filesMetaArr.push({
-                documentNumber: doc.documentNumber,
-                documentType: doc.documentType,
-                description: doc.description,
-                uniqueId: doc.documentNumber // or whatever unique id you want
-              });
+
+              const meta: any = {
+                uniqueId,
+                id: doc.id || null,
+                name: doc.name || originalFile.name,
+                size: originalFile.size,
+                type: originalFile.type,
+                lastModified: originalFile.lastModified,
+                documentType: doc.documentType || '',
+                documentNumber: doc.documentNumber || '',
+                description: doc.description || '',
+                objectUrl: doc.objectURL,
+                originalFile: doc.originalFile
+              };
+              if (doc.attachmentUrl) {
+                meta.attachmentUrl = doc.attachmentUrl;
+              }
+              if (doc.signedUrl) {
+                meta.signedUrl = doc.signedUrl;
+              }
+
+              formData.append('filesMeta', JSON.stringify(meta));
             }
           });
         }
       });
 
-
-
       formData.append('data', JSON.stringify(payloadForJson));
-      if (filesMetaArr.length === 1) {
-        formData.append('filesMeta', JSON.stringify(filesMetaArr[0]));
-      } else {
-        formData.append('filesMeta', JSON.stringify(filesMetaArr));
-      }
       // formData.append('filesInfo', JSON.stringify(filesInfo));
       this.formSubmit.emit(formData);
     } else {
@@ -2002,35 +2010,49 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.form.enable();
     }, 1000);
   }
-  onFilesChange(fieldName: string, files: any[]) {
+  private generateFileUploadId(): string {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+  }
 
+  onFilesChange(fieldName: string, files: any[]) {
     const value = Array.isArray(files)
       ? files.map(file => {
-        let fileObj = null;
-        if (file instanceof File) {
-          fileObj = file;
-        } else if (file.originalFile instanceof File) {
-          fileObj = file.originalFile;
-        } else if (file.file instanceof File) {
-          fileObj = file.file;
-        } else if (file.fileUpload instanceof File) {
-          fileObj = file.fileUpload;
-        }
+        const originalFile = file instanceof File
+          ? file
+          : file.originalFile instanceof File
+            ? file.originalFile
+            : file.file instanceof File
+              ? file.file
+              : file.fileUpload instanceof File
+                ? file.fileUpload
+                : null;
+
+        const id = file.id || file.uniqueId || file.documentNumber || file.name || this.generateFileUploadId();
+
         return {
-          documentNumber: file.documentNumber || file.name,
+          ...file,
+          id,
+          name: file.name || originalFile?.name || file.documentName || file.documentNumber || 'Document',
+          size: originalFile?.size ?? file.size ?? 0,
+          type: originalFile?.type ?? file.type ?? '',
+          lastModified: originalFile?.lastModified ?? file.lastModified ?? Date.now(),
+          originalFile,
           documentType: file.documentType || '',
+          documentNumber: file.documentNumber || file.documentName || file.name || '',
           description: file.description || '',
-          fileUpload: fileObj
+          attachmentUrl: file.attachmentUrl || file.signedUrl || file.url || file.attachmentUrl,
+          signedUrl: file.signedUrl || ''
         };
       })
       : [];
+
     // Only update the form control if the value is actually different
     const currentValue = this.form.get(fieldName)?.value || [];
     const isDifferent =
       value.length !== currentValue.length ||
       value.some((v, i) => {
         const c = currentValue[i];
-        return !c || v.documentNumber !== c.documentNumber || v.documentType !== c.documentType || v.description !== c.description;
+        return !c || v.documentNumber !== c.documentNumber || v.documentType !== c.documentType || v.description !== c.description || v.id !== c.id || v.size !== c.size;
       });
     if (isDifferent) {
       this.form.get(fieldName)?.setValue(value);

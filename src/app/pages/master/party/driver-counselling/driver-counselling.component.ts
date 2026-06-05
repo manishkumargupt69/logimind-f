@@ -76,7 +76,7 @@ export class DriverCounsellingComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        vehicle: { select: { nameCode: true } },
+        vehicle: { select: { vehicleNumber: true } },
         docType: { select: { codeValue: true } }
        }
     };

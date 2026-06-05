@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, TRAILER_ENDPOINTS, DRIVER_COUNSELLING_ENDPOINTS, TRIP_ADVANCE_MASTER_ENDPOINTS, SUB_ADVANCE_TYPE_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, TRAILER_ENDPOINTS, DRIVER_COUNSELLING_ENDPOINTS, TRIP_ADVANCE_MASTER_ENDPOINTS, SUB_ADVANCE_TYPE_ENDPOINTS, VEHICLE_TYPE_MODEL_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -176,6 +176,19 @@ export class PartyService {
   addVehicleType(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${VEHICLE_TYPE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // vehicle type model api
+    getVehicleTypeModel(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${VEHICLE_TYPE_MODEL_ENDPOINTS['GET_ALL']}`, payload);
+  }
+
+  deleteVehicleTypeModel(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrls.api}${VEHICLE_TYPE_MODEL_ENDPOINTS['DELETE']}`,
+      { body: { ids } }
     );
   }
 
