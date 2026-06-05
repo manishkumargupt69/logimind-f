@@ -125,7 +125,8 @@
       <!-- Application ID -->
       <div class="form-field col-span-3">
         <label for="applicationId" class="form-label">Application</label>
-        <app-lazy-dropdown [endpoint]="applicationEndpoint" [payload]="{ sortBy: 'applicationName', sortOrder: 'asc', select: { applicationName: true, id: true } }"
+        <app-lazy-dropdown [endpoint]="applicationEndpoint"
+          [payload]="{ sortBy: 'applicationName', sortOrder: 'asc', select: { applicationName: true, id: true } }"
           [optionLabel]="'applicationName'" [optionValue]="'id'" [labelField]="'applicationName'"
           [disabled]="isReadOnly" [value]="editForm.get('applicationId')?.value"
           [selectedOptionData]="selectedApplicationOption" placeholder="Select Application"
@@ -203,13 +204,26 @@
       <!-- Reported By -->
       <div class="form-field col-span-3">
         <label for="reportedById" class="form-label">Reported By <span style="color: black">*</span></label>
-        <app-lazy-dropdown [endpoint]="employeeEndpoint" [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true } }"
+        <app-lazy-dropdown [endpoint]="employeeEndpoint"
+          [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true } }"
           [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'" [disabled]="isReadOnly"
           [value]="editForm.get('reportedById')?.value" [selectedOptionData]="selectedReportedByOption"
           placeholder="Select Reported By" (valueChange)="onReportedByValueChange($event)"
           (optionSelect)="onReportedBySelect($event)">
         </app-lazy-dropdown>
       </div>
+
+      <!-- ticket owner -->
+      <div class="form-field col-span-3">
+        <label for="ticketOwnerId" class="form-label">Ticket Owner<span style="color: black">*</span></label>
+        <app-lazy-dropdown [endpoint]="ticketOwnerEndpoint" [payload]="ticketOwnerPayload" [optionLabel]="'nameCode'"
+          [optionValue]="'id'" [labelField]="'nameCode'" [disabled]="isReadOnly || !editForm.get('departmentId')?.value"
+          [value]="editForm.get('ticketOwnerId')?.value" [selectedOptionData]="selectedTicketOwnerOption"
+          placeholder="Select Ticket Owner" (valueChange)="onTicketOwnerValueChange($event)"
+          (optionSelect)="onTicketOwnerSelect($event)">
+        </app-lazy-dropdown>
+      </div>
+
 
       <!-- Reference Number -->
       <div class="form-field col-span-3">

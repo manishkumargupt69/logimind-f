@@ -93,7 +93,7 @@ export class MasterFormComponent implements OnInit {
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type','vehicle-type-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule", "orm", "item-work-group"].includes(segment)
@@ -345,17 +345,15 @@ export class MasterFormComponent implements OnInit {
       }
     },
     'maintenance-work-item': {
-      endpoint: 'maintenanceWorkItem/details-maintenanceWorkItem',
+      endpoint: 'maintenanceWorkGroup/details-maintenanceWorkGroup',
       payload: {
         include: {
-          skills: {
-            select: {
-              id: true,
-              skillId: true,
-              skill: {
-                select: {
-                  id: true,
-                  skillDescription: true
+          // "workGroup": true,
+          "maintenanceWorkItems": {
+            "include": {
+              "skills": {
+                "include": {
+                  "skill": { select: { id: true, skillSet: { select: { codeValue: true } } } }
                 }
               }
             }
@@ -367,18 +365,24 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
       payload: {
         include: {
-          vehicleType: { select: { id: true, vehicleType: true } },
+          vehicleType: {
+            select: { id: true, vehicleType: true }
+          },
           details: {
             select: {
-              id: true,
-              jobGroupId: true,
-              jobItemId: true,
+              workItem: true,
+              workGroup: {
+                select: {
+                  id: true,
+                  itemWorkSubGroup: {
+                    select: { id: true, codeValue: true }
+                  }
+                }
+              },
               everyRunKm: true,
               periodDays: true,
-              mandatory: true,
-              jobGroup: { select: { id: true, codeValue: true } },
-              jobItem: { select: { id: true, workItem: true } }
-            }
+              mandatory: true
+            },
           }
         }
       }
@@ -498,10 +502,11 @@ export class MasterFormComponent implements OnInit {
 
     this.isSubmitting = true;
     const id = this.initialValue?.id;
+    const formattedValue = this.formatPayload(value);
 
     if (id) {
       // Update existing record
-      this.masterApiService.updateMaster(this.master, id, value).subscribe({
+      this.masterApiService.updateMaster(this.master, id, formattedValue).subscribe({
         next: () => {
           this.utilityService.showSuccess('Data Updated Successfully');
           this.router.navigate([this.getMasterListRoute()]);
@@ -513,7 +518,7 @@ export class MasterFormComponent implements OnInit {
       });
     } else {
       // Add new record
-      this.masterApiService.addMaster(this.master, value).subscribe({
+      this.masterApiService.addMaster(this.master, formattedValue).subscribe({
         next: () => {
           this.utilityService.showSuccess('Data Created Successfully');
           this.router.navigate([this.getMasterListRoute()]);
@@ -528,9 +533,10 @@ export class MasterFormComponent implements OnInit {
 
   //  Submit button handler 
   onSubmitConfirmed(value: any) {
+    const formattedValue = this.formatPayload(value);
     if (this.isAddMode) {
       this.isSubmitting = true;
-      this.masterApiService.addMaster(this.master, value).subscribe({
+      this.masterApiService.addMaster(this.master, formattedValue).subscribe({
         next: () => {
           this.utilityService.showSuccess('Data Submited Successfully');
           this.router.navigate([this.getMasterListRoute()]);
@@ -543,7 +549,7 @@ export class MasterFormComponent implements OnInit {
     }
     else {
       this.isSubmitting = true;
-      this.masterApiService.updateMaster(this.master, this.initialValue?.id, value).subscribe({
+      this.masterApiService.updateMaster(this.master, this.initialValue?.id, formattedValue).subscribe({
         next: () => {
           this.utilityService.showSuccess('Data Submited Successfully');
           this.router.navigate([this.getMasterListRoute()]);
@@ -554,6 +560,25 @@ export class MasterFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  private formatPayload(value: any): any {
+    const payload = { ...value };
+    if (this.master === 'maintenance-work-item' && Array.isArray(payload.maintenanceWorkItems)) {
+      payload.maintenanceWorkItems = payload.maintenanceWorkItems.map((item: any) => {
+        const newItem = { ...item };
+        if (Array.isArray(newItem.skills)) {
+          newItem.skills = newItem.skills.map((skill: any) => {
+            if (typeof skill === 'string') {
+              return { skillId: skill };
+            }
+            return skill;
+          });
+        }
+        return newItem;
+      });
+    }
+    return payload;
   }
   formCancel() {
     this.router.navigate([this.getMasterListRoute()]);
@@ -656,8 +681,9 @@ export class MasterFormComponent implements OnInit {
       'maintenance-work-item': '/master/maintenance-work-item',
       'preventive-schedule': '/master/preventive-schedule',
       'orm': '/fleet-maintenance/orm',
-      'item-work-group': '/master/item-work-group'
-
+      'item-work-group': '/master/item-work-group',
+      'vehicle-type-model': '/master/party/vehicle-model',
+      'ledgerConfig': '/master/finance/ledger-config',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

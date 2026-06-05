@@ -47,12 +47,13 @@ export interface PreventiveDueItem {
 
 export interface ComplaintItem {
   id?: string;
-  complaintDate: string;
+  lineNo?: number;
+  complaintDate: string | Date;
   jobGroupId: string;
   jobGroupName?: string;
-  description: string;
+  complaint: string;
   actionRemarks: string;
-  convertedToWorkItem: boolean;
+  convertedToWorkItem?: boolean;
 }
 
 export interface WorkItemRow {
@@ -106,7 +107,7 @@ export interface JobSheetPayload {
   prevKmReading?: number;
   kmReading?: number;
   kmRun?: number;
-  complaints: ComplaintItem[];
+  driverComplaints?: ComplaintItem[];
   workItems: WorkItemRow[];
   materials: MaterialItemRow[];
   documents?: JobSheetDocument[];
