@@ -148,6 +148,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
       ...(this.payload?.filters || {}),
       ...(searchTerm ? { [this.labelField]: { contains: searchTerm } } : {})
     };
+
+    if(!this.payload?.include && !this.payload?.select) {
+      this.payload.select= { [this.optionLabel||this.labelField||'name']: true, [this.optionValue||'id']: true };
+    }
     const requestPayload = {
       ...this.payload,
       page: this.page,

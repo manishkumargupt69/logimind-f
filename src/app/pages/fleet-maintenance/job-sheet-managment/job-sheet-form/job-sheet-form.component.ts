@@ -2,7 +2,7 @@ import {
   Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import {
-  FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule
+  FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule
 } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -71,6 +71,7 @@ export class JobSheetFormComponent implements OnInit {
   ];
   supervisorOptions: DropdownOption[] = [];
   tyreSupervisorOptions: DropdownOption[] = [];
+  jobGroupOptions: DropdownOption[] = [];
 
   lastKm = 0;
   minExpectedCompletionDate: Date | null = null;
@@ -135,9 +136,50 @@ export class JobSheetFormComponent implements OnInit {
         licenseNumber: [null],
         remarks: [null],
 
+      }),
+      step_complaints: this.fb.group({
+        driverComplaints: this.fb.array([])
       })
     })
 
+  }
+
+  get driverComplaints(): FormArray {
+    return this.jobSheetForm.get('step_complaints.driverComplaints') as FormArray;
+  }
+
+  addComplaint(complaint?: any): void {
+    console.log('addComplaint called with:', complaint);
+    if (this.isReadOnly && !complaint) return;
+
+    let parsedDate = new Date();
+    if (complaint?.complaintDate) {
+      const dateStr = typeof complaint.complaintDate === 'string'
+        ? complaint.complaintDate.replace(' ', 'T')
+        : complaint.complaintDate;
+      parsedDate = new Date(dateStr);
+    }
+
+    const group = this.fb.group({
+      id: [complaint?.id || null],
+      lineNo: [complaint?.lineNo || (this.driverComplaints.length + 1)],
+      complaintDate: [parsedDate, Validators.required],
+      jobGroupId: [complaint?.jobGroupId || null, Validators.required],
+      complaint: [complaint?.complaint || '', Validators.required],
+      actionRemarks: [complaint?.actionRemarks || '']
+    });
+    this.driverComplaints.push(group);
+    this.cdr.markForCheck();
+  }
+
+  removeComplaint(index: number): void {
+    if (this.isReadOnly) return;
+    this.driverComplaints.removeAt(index);
+    // Update line numbers
+    this.driverComplaints.controls.forEach((ctrl, idx) => {
+      ctrl.get('lineNo')?.setValue(idx + 1);
+    });
+    this.cdr.markForCheck();
   }
 
   onVehicleSelect(event: any): void {
@@ -213,6 +255,16 @@ export class JobSheetFormComponent implements OnInit {
         remarks: detail.remarks
       }
     });
+
+    console.log('patchJobSheetForm called with detail:', detail);
+    if (detail.driverComplaints && Array.isArray(detail.driverComplaints)) {
+      console.log('Clearing and adding driver complaints from detail:', detail.driverComplaints);
+      this.driverComplaints.clear();
+      detail.driverComplaints.forEach((c: any) => this.addComplaint(c));
+    } else if (this.driverComplaints.length === 0 && !this.isReadOnly) {
+      console.log('No driver complaints found, adding a blank one');
+      this.addComplaint();
+    }
 
     if (detail.vehicleId) {
       // Prefill display fields directly from detail; loadLookups will also repopulate once options are ready
@@ -297,7 +349,7 @@ export class JobSheetFormComponent implements OnInit {
     this.jobSheetId = id;
     this.jobSheetService.getJobSheetDetail(id).subscribe({
       next: (res) => {
-        const detail = res?.data || res || {};
+        const detail = res?.data?.data || res?.data?.data || res || {};
         this.initialValue = { ...this.initialValue, ...detail };
         this.isEditMode = true;
         this.patchJobSheetForm(this.initialValue);
@@ -396,6 +448,18 @@ export class JobSheetFormComponent implements OnInit {
 
     // 4. Supervisors & Tyre Supervisors
     this.loadSupervisors();
+
+    // 5. Job Groups
+    this.jobSheetService.getMechanicWorkGroups().subscribe({
+      next: (res) => {
+        const data = res?.data?.data || [];
+        this.jobGroupOptions = data.map((item: any) => ({
+          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
+          value: item.itemWorkSubGroupId || item.id
+        }));
+        this.cdr.markForCheck();
+      }
+    });
   }
 
 
@@ -578,11 +642,11 @@ export class JobSheetFormComponent implements OnInit {
           this.jobSheetId = createdData.id || res?.id || this.jobSheetId;
           this.isEditMode = true;
           this.initialValue = { ...this.initialValue, ...payload, ...createdData };
-          
+
           if (createdData.jobSheetNumber) {
-             this.jobSheetForm.patchValue({
-               basic_info: { jobSheetNumber: createdData.jobSheetNumber }
-             }, { emitEvent: false });
+            this.jobSheetForm.patchValue({
+              basic_info: { jobSheetNumber: createdData.jobSheetNumber }
+            }, { emitEvent: false });
           }
           this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
           onSuccess();
@@ -609,6 +673,13 @@ export class JobSheetFormComponent implements OnInit {
         }
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
+    } else if (this.currentStep === 2) {
+      this.saveStep2(() => {
+        if (this.currentStep === this.totalSteps) {
+          this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        }
+        this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+      });
     } else {
       this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
       this.router.navigate([this.returnUrl?.split("?")?.[0]]);
@@ -619,6 +690,56 @@ export class JobSheetFormComponent implements OnInit {
     this.router.navigate([this.returnUrl?.split("?")?.[0]]);
   }
 
+  private getStep2Payload(): Partial<JobSheetPayload> | null {
+    const formVal = this.jobSheetForm.getRawValue();
+    const complaints = formVal.step_complaints?.driverComplaints || [];
+    const formattedComplaints = complaints.map((c: any) => ({
+      ...c,
+      complaintDate: this.formatToISODate(c.complaintDate)
+    }));
+
+    return {
+      ...this.initialValue,
+      driverComplaints: formattedComplaints
+    };
+  }
+
+  private saveStep2(onSuccess: () => void): void {
+    if (this.isReadOnly) {
+      onSuccess();
+      return;
+    }
+
+    const payload = this.getStep2Payload();
+    if (!payload || !this.jobSheetId) return;
+
+    const updatePayload = this.buildUpdatePayload(this.initialValue, payload);
+    if (!updatePayload.hasChanges) {
+      onSuccess();
+      return;
+    }
+
+    this.jobSheetService.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
+      next: () => {
+        this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
+        onSuccess();
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.uiLabel.transform('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+      }
+    });
+  }
+
+  private isStep2Valid(): boolean {
+    const complaintsGroup = this.jobSheetForm.get('step_complaints');
+    if (complaintsGroup && complaintsGroup.invalid) {
+      complaintsGroup.markAllAsTouched();
+      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      return false;
+    }
+    return true;
+  }
+
   // Wizard Navigation Methods
   nextStep(): void {
     if (this.currentStep === 1) {
@@ -626,6 +747,20 @@ export class JobSheetFormComponent implements OnInit {
         return;
       }
       this.saveStep1(() => {
+        if (this.currentStep < this.totalSteps) {
+          this.currentStep++;
+          if (this.driverComplaints.length === 0 && !this.isReadOnly) {
+            this.addComplaint();
+          }
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
+    } else if (this.currentStep === 2) {
+      if (!this.isStep2Valid()) {
+        return;
+      }
+      this.saveStep2(() => {
         if (this.currentStep < this.totalSteps) {
           this.currentStep++;
           this.scrollToTop();
@@ -650,25 +785,35 @@ export class JobSheetFormComponent implements OnInit {
 
   goToStep(step: number): void {
     if (step === this.currentStep) return;
-    
+
     // Only allow navigating forward if current step is validated and saved
     if (this.currentStep === 1 && step > 1) {
       if (!this.isStep1Valid()) {
         return;
       }
       this.saveStep1(() => {
-        if (step >= 1 && step <= this.totalSteps) {
-          this.currentStep = step;
-          this.scrollToTop();
-          this.cdr.markForCheck();
-        }
+        this.navigateToStep(step);
+      });
+    } else if (this.currentStep === 2 && step > 2) {
+      if (!this.isStep2Valid()) {
+        return;
+      }
+      this.saveStep2(() => {
+        this.navigateToStep(step);
       });
     } else {
-      if (step >= 1 && step <= this.totalSteps) {
-        this.currentStep = step;
-        this.scrollToTop();
-        this.cdr.markForCheck();
+      this.navigateToStep(step);
+    }
+  }
+
+  private navigateToStep(step: number): void {
+    if (step >= 1 && step <= this.totalSteps) {
+      this.currentStep = step;
+      if (step === 2 && this.driverComplaints.length === 0 && !this.isReadOnly) {
+        this.addComplaint();
       }
+      this.scrollToTop();
+      this.cdr.markForCheck();
     }
   }
 
@@ -766,8 +911,8 @@ export class JobSheetFormComponent implements OnInit {
 
       if (Array.isArray(oldVal) || Array.isArray(newVal)) {
 
-        const oldArr = oldVal || [];
-        const newArr = newVal || [];
+        const oldArr = Array.isArray(oldVal) ? oldVal : [];
+        const newArr = Array.isArray(newVal) ? newVal : [];
 
         // Special handling for arrays of files
         const oldFiles = oldArr.filter(isFile);
@@ -776,14 +921,14 @@ export class JobSheetFormComponent implements OnInit {
         if (oldFiles.length || newFiles.length) {
 
           const oldMap = new Map(
-            oldFiles.map((f: any) => [getFileKey(f), f])
+            oldFiles.map(file => [getFileKey(file), file])
           );
 
           const newMap = new Map(
-            newFiles.map((f: any) => [getFileKey(f), f])
+            newFiles.map(file => [getFileKey(file), file])
           );
 
-          // Added
+          // Added files
           for (const [key, file] of newMap) {
             if (!oldMap.has(key)) {
               files.added.push({
@@ -793,7 +938,7 @@ export class JobSheetFormComponent implements OnInit {
             }
           }
 
-          // Removed
+          // Removed files
           for (const [key, file] of oldMap) {
             if (!newMap.has(key)) {
               files.removed.push({
@@ -803,18 +948,22 @@ export class JobSheetFormComponent implements OnInit {
             }
           }
 
-          return undefined;
+          const filesChanged =
+            files.added.some(f => f.path === path) ||
+            files.removed.some(f => f.path === path);
+
+          return filesChanged ? newArr : undefined;
         }
 
-        const result: any[] = [];
-        let changed = false;
+        let changed = oldArr.length !== newArr.length;
 
         const max = Math.max(
           oldArr.length,
           newArr.length
         );
 
-        for (let i = 0; i < max; i++) {
+        for (let i = 0; i < max && !changed; i++) {
+
           const diff = walk(
             oldArr[i],
             newArr[i],
@@ -822,22 +971,27 @@ export class JobSheetFormComponent implements OnInit {
           );
 
           if (diff !== undefined) {
-            result[i] = diff;
             changed = true;
           }
         }
 
-        return changed ? result : undefined;
+        // IMPORTANT:
+        // If anything inside the array changes,
+        // return the entire updated array.
+        return changed ? newArr : undefined;
       }
 
       // ---------------- OBJECT ----------------
 
-      if (
+      const oldIsObject =
         oldVal &&
-        typeof oldVal === 'object' ||
+        typeof oldVal === 'object';
+
+      const newIsObject =
         newVal &&
-        typeof newVal === 'object'
-      ) {
+        typeof newVal === 'object';
+
+      if (oldIsObject || newIsObject) {
 
         const result: any = {};
         let changed = false;
