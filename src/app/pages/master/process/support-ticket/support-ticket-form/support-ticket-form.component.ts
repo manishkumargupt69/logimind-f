@@ -159,6 +159,7 @@ export class SupportTicketFormComponent implements OnInit {
     return {
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: { nameCode: true, id: true },
       ...(departmentId ? { filters: { departmentId: { equals: departmentId } } } : {})
     };
   }
@@ -168,6 +169,7 @@ export class SupportTicketFormComponent implements OnInit {
     return {
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: { nameCode: true, id: true },
       ...(processId ? { filters: { processId: { equals: processId } } } : {})
     };
   }
@@ -178,20 +180,21 @@ export class SupportTicketFormComponent implements OnInit {
     return {
       sortBy: 'name',
       sortOrder: 'asc',
+      select: { name: true, id: true },
       ...(departmentId && processId ? { filters: { departmentId, processId } } : {})
     };
   }
 
   get priorityPayload(): any {
-    return { filters: { codeType: 'Priority' }, sortBy: 'codeValue', sortOrder: 'asc' };
+    return { filters: { codeType: 'Priority' }, sortBy: 'codeValue', sortOrder: 'asc', select: { codeValue: true, id: true } };
   }
 
   get severityPayload(): any {
-    return { filters: { codeType: 'SupportTicketSeverity' }, sortBy: 'codeValue', sortOrder: 'asc' };
+    return { filters: { codeType: 'SupportTicketSeverity' }, sortBy: 'codeValue', sortOrder: 'asc', select: { codeValue: true, id: true } };
   }
 
   get appEnvironmentPayload(): any {
-    return { filters: { codeType: 'AppEnv' }, sortBy: 'codeValue', sortOrder: 'asc' };
+    return { filters: { codeType: 'AppEnv' }, sortBy: 'codeValue', sortOrder: 'asc', select: { codeValue: true, id: true } };
   }
 
   setupConditionalValidations(): void {
@@ -225,7 +228,14 @@ export class SupportTicketFormComponent implements OnInit {
       .getApplication({
         filters: { id: { equals: appId } },
         page: 1,
-        limit: 1
+        limit: 1,
+        select: {
+          id: true, 
+          applicationName: true,
+          applicationDevURL: true,
+          applicationStagingURL: true,
+          applicationProdURL: true
+        }
       })
       .subscribe({
         next: (res: any) => {
