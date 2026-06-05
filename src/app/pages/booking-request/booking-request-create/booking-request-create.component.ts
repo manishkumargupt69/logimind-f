@@ -1394,7 +1394,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       filters: { type: { codeValue: 'Volume' } },
       sortBy: 'options',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
     };
 
     if (searchTerm) {
@@ -2653,7 +2653,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'InstructionType' }
+      filters: { codeType: 'InstructionType' },
+      select:{id:true, codeValue:true}
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
