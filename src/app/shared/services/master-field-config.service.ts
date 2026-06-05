@@ -18124,7 +18124,8 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select:{nameCode:true, id:true}
                   }
                 },
                 placeholder: 'select department'
@@ -18151,7 +18152,8 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select:{nameCode:true, id:true}
                   }
                 },
                 placeholder: 'select process'

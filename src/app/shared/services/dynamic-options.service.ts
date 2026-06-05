@@ -36,8 +36,20 @@ export class DynamicOptionsService {
     return of([]);
   }
 
+  private prepareConfig(config: any): any {
+    config.payload ??= {};
+    if (!config.payload.select && !config.payload.include) {
+      config.payload.select = {
+        [config.optionLabel || 'name']: true,
+        [config.optionValue || 'id']: true
+      };
+    }
+    return config;
+  }
+
   private fetchDynamicOptions(fieldOptions: any): Observable<any[]> {
-    const { endpoint, payload = {}, responseTransform } = fieldOptions;
+    fieldOptions= this.prepareConfig(fieldOptions);
+    let { endpoint, payload = {}, responseTransform } = fieldOptions;
     if (!endpoint) {
       return of([]);
     }
@@ -91,6 +103,7 @@ export class DynamicOptionsService {
   }
 
   getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
+    fieldOptions = this.prepareConfig(fieldOptions);
     if (!fieldOptions || !filterValue) return of([]);
 
     const { endpoint, responseTransform } = fieldOptions;
