@@ -220,6 +220,23 @@ export class JobSheetFormService {
     });
   }
 
+  getMechanicWorkGroups(): Observable<any> {
+    return this.apiClient.post<any>('itemWorkSubGroup/search-itemWorkSubGroup', {
+      page: 0,
+      limit: 50,
+      include: {
+        itemWorkSubGroup: true
+      },
+      filters: {
+        itemWorkGroupMaster: {
+          itemWorkGroup: {
+            codeValue: "Maintenance"
+          }
+        }
+      }
+    });
+  }
+
   // ── Workshop / Vendor Lookups ──────────────────────────────────────────────
   searchWorkshops(search: string = ''): Observable<any> {
     const payload: any = {

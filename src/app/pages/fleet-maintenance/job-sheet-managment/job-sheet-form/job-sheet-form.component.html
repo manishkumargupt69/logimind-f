@@ -286,12 +286,56 @@
             </div>
           </div>
 
-          <!-- Step 2: Complaints (Placeholder) -->
-          <div *ngIf="currentStep === 2" class="step-panel text-center py-8">
-            <i class="pi pi-comments text-4xl text-blue-500 mb-3 block"></i>
-            <h4 class="font-bold text-lg mb-2">{{ 'label.complaints' | uiLabel: 'Complaints' }}</h4>
-            <p class="text-gray-500 max-w-md mx-auto">{{ 'label.complaintsPlaceholder' | uiLabel: 'Vehicle complaints,
-              suggestions, and log sheets can be added and managed in this step.' }}</p>
+          <!-- Step 2: Driver Complaints -->
+          <div *ngIf="currentStep === 2" class="step-panel" formGroupName="step_complaints">
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="font-bold text-lg m-0">{{ 'label.driverComplaints' | uiLabel: 'Driver Complaints' }}</h4>
+              <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" 
+                      [label]="'buttons.addComplaint' | uiLabel: 'Add Complaint'"
+                      class="p-button-sm p-button-outlined" (click)="addComplaint()"></button>
+            </div>
+
+            <div formArrayName="driverComplaints" class="compact-table-container">
+              <p-table [value]="driverComplaints.controls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th style="width: 3rem" class="text-center">#</th>
+                    <th style="width: 14rem">{{ 'label.date' | uiLabel: 'Date' }} <span class="text-red-500">*</span></th>
+                    <th style="width: 16rem">{{ 'label.jobGroup' | uiLabel: 'Job Group' }} <span class="text-red-500">*</span></th>
+                    <th>{{ 'label.complaint' | uiLabel: 'Complaint' }} <span class="text-red-500">*</span></th>
+                    <th>{{ 'label.actionRemarks' | uiLabel: 'Action / Remarks' }}</th>
+                    <th *ngIf="!isReadOnly" style="width: 4rem" class="text-center">{{ 'label.action' | uiLabel: 'Action' }}</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
+                  <tr [formGroupName]="i">
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td class="p-fluid">
+                      <p-datepicker formControlName="complaintDate" dateFormat="dd-M-yy" appendTo="body" [showTime]="true" hourFormat="24" class="w-full" styleClass="w-full"></p-datepicker>
+                    </td>
+                    <td class="p-fluid">
+                      <p-dropdown [options]="jobGroupOptions" formControlName="jobGroupId" [placeholder]="'placeholder.selectGroup' | uiLabel: 'Select Group'" appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
+                    </td>
+                    <td class="p-fluid">
+                      <input pInputText formControlName="complaint" class="w-full" [placeholder]="'placeholder.enterComplaint' | uiLabel: 'Enter complaint details'" />
+                    </td>
+                    <td class="p-fluid">
+                      <input pInputText formControlName="actionRemarks" class="w-full" [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter remarks'" />
+                    </td>
+                    <td *ngIf="!isReadOnly" class="text-center">
+                      <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removeComplaint(i)"></button>
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td [attr.colspan]="isReadOnly ? 5 : 6" class="text-center p-4">
+                      {{ 'label.noComplaints' | uiLabel: 'No complaints added.' }}
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
           </div>
 
           <!-- Step 3: Work Items (Placeholder) -->
