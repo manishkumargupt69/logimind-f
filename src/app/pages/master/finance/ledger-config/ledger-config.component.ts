@@ -72,7 +72,8 @@ export class LedgerConfigComponent {
       include: {
         accountHead: { select: { headName: true } },
         accountGroup: { select: { groupName: true } },
-        accountSubGroup: { select: { subGroupName: true } }
+        accountSubGroup: { select: { subGroupName: true } },
+        documentType: { select: { codeValue: true } }
       },
       ...extra
     };
