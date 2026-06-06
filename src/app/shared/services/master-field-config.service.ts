@@ -19893,11 +19893,25 @@ export class MasterFieldConfigService {
                         },
                         options: {
                           type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
+                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
-                            filters: { codeType: 'ItemWorkGroup' },
-                            sortBy: 'codeValue',
-                            sortOrder: 'asc'
+                            page: 0,
+                            limit: 10,
+                            include: { itemWorkSubGroup: true },
+                            filters: {
+                              itemWorkGroupMaster: {
+                                itemWorkGroup: { codeValue: 'Maintenance' }
+                              }
+                            }
+                          },
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                              });
+                            }
+                            return data;
                           },
                           optionLabel: 'codeValue',
                           optionValue: 'id'
