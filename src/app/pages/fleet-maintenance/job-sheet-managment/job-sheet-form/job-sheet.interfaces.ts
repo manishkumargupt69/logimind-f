@@ -129,6 +129,9 @@ export interface StepConfig {
   icon?: string;
 }
 
+// StepChangeEvent is owned by the shared stepper component:
+// import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
+
 export interface DropdownOption {
   label: string;
   value: string;
