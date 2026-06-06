@@ -104,6 +104,7 @@
               icon="pi pi-upload"
               [label]="'buttons.load' | uiLabel: 'Load'"
               [disabled]="!isSegmentActionEnabled(segment, 'LOAD')"
+              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
             </p-button>
             <p-button
@@ -111,12 +112,15 @@
               icon="pi pi-download"
               [label]="'buttons.unload' | uiLabel: 'Unload'"
               [disabled]="!isSegmentActionEnabled(segment, 'UNLOAD')"
+              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
             </p-button>
             <p-button
               size="small"
               icon="pi pi-send"
               [label]="'buttons.departure' | uiLabel: 'Departure'"
+              [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
+              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
           </div>
@@ -158,10 +162,14 @@
           [showTime]="true"
           [showIcon]="true"
           dateFormat="dd-M-yy"
+          [maxDate]="maxDate"
           [placeholder]="'placeholder.selectDateTime' | uiLabel: 'Select date time'"
           class="w-full"
           [style]="{ width: '100%' }">
         </p-datepicker>
+        <small class="text-orange-500" *ngIf="tripExecutionActionForm.controls.eventDateTime.disabled">
+          Already saved — editing not allowed.
+        </small>
       </div>
 
       <div class="form-field">
@@ -186,10 +194,13 @@
           [scrollable]="true"
           scrollHeight="360px"
           [tableStyle]="{ 'min-width': '820px' }">
+          
+
           <ng-template pTemplate="header">
             <tr>
               <th>{{ 'label.cnNumber' | uiLabel: 'CN Number' }}</th>
               <th>{{ config.dateLabelKey | uiLabel: config.dateLabelFallback }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ 'label.loadQty' | uiLabel: 'Loaded Qty' }}</th>
               <th>{{ config.qtyLabelKey || '' | uiLabel: config.qtyLabelFallback || '' }}</th>
               <th>{{ 'label.remarks' | uiLabel: 'Remarks' }}</th>
             </tr>
@@ -207,10 +218,16 @@
                   [showTime]="true"
                   [showIcon]="true"
                   dateFormat="dd-M-yy"
+                  [maxDate]="maxDate"
                   [placeholder]="'placeholder.selectDateTime' | uiLabel: 'Select date time'"
                   class="w-full"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <span class="text-sm">
+                  {{ getLoadedQtyForCn(executionItems.at(rowIndex).get('cnNumber')?.value || '') ?? '-' }}
+                </span>
               </td>
               <td>
                 <p-inputNumber
@@ -248,10 +265,11 @@
         (onClick)="closeTripExecutionActionDialog()">
       </p-button>
       <p-button
+        *ngIf="!isCurrentActionAlreadySaved"
         [label]="'buttons.submit' | uiLabel: 'Submit'"
         icon="pi pi-check"
         [loading]="loading()"
-        [disabled]="tripExecutionActionForm.invalid || loading()"
+        [disabled]="(tripExecutionActionForm.invalid && !tripExecutionActionForm.disabled) || loading()"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>

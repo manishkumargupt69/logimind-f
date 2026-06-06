@@ -21,6 +21,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { TableModule } from 'primeng/table';
 import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { TooltipModule } from 'primeng/tooltip';
 import { finalize } from 'rxjs';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
@@ -141,7 +142,8 @@ type TripExecutionActionForm = FormGroup<{
     CalendarModule,
     TableModule,
     TextareaModule,
-    InputNumberModule
+    InputNumberModule,
+    TooltipModule
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -208,6 +210,7 @@ export class TripExecutionComponent implements OnInit {
   currentAction = signal<TripExecutionActionType | null>(null);
   loading = signal(false);
   private readonly loadedCnState = new Map<string, LoadedCnState>();
+  readonly maxDate = new Date();
 
   private uiLabelPipe = inject(UiLabelPipe);
   private readonly tripExecutionActionConfigs: Record<TripExecutionActionType, TripExecutionActionConfig> = {
@@ -359,6 +362,24 @@ export class TripExecutionComponent implements OnInit {
     return actionType ? this.tripExecutionActionConfigs[actionType] : null;
   }
 
+  get isCurrentActionAlreadySaved(): boolean {
+    const routeSegment = this.selectedRouteSegment();
+    const actionType = this.currentAction();
+    if (!routeSegment || !actionType) return false;
+    const config = this.tripExecutionActionConfigs[actionType];
+    if (!config.sourceKey) {
+      const events: any[] = (routeSegment as any).operationEvents || [];
+      return events.some(e => e.eventType === actionType && e.cnNumber === null);
+    }
+    const consignments = routeSegment[config.sourceKey] || [];
+    if (!consignments.length) return false;
+    const events: any[] = (routeSegment as any).operationEvents || [];
+    return consignments.every(cn => {
+      const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
+      return events.some(e => e.eventType === actionType && e.cnNumber === cnNum);
+    });
+  }
+
   get tripExecutionActionDialogHeader(): string {
     const config = this.currentActionConfig;
     return config ? this.uiLabelPipe.transform(config.titleKey, config.titleFallback) : '';
@@ -405,9 +426,12 @@ export class TripExecutionComponent implements OnInit {
   }
 
   isSegmentActionEnabled(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): boolean {
+    const hasArrived = !!routeSegment.vehicleArrivedAt;
+    if (actionType === 'ARRIVE') return true;
+    if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
     if (actionType === 'UNLOAD') return (routeSegment.unloadCns?.length || 0) > 0;
-    return true;
+    return true; // DEPARTURE
   }
 
   getRouteSegmentId(routeSegment: TripRouteSegment): string {
@@ -488,7 +512,7 @@ export class TripExecutionComponent implements OnInit {
           this.uiLabelPipe.transform('successMessages.tripExecutionSaved', res.message)
         );
         this.closeTripExecutionActionDialog();
-        this.getData(this.lastPayload);
+        this.refreshTripAndKeepDialog();
       },
       error: (err: { error?: { message?: string } }) => {
         this.utilityService.showError(
@@ -521,9 +545,16 @@ export class TripExecutionComponent implements OnInit {
     this.tripExecutionActionForm.controls.remarks.setValue(routeSegment.remarks || '');
 
     if (!config.sourceKey) {
-      this.tripExecutionActionForm.controls.eventDateTime.setValidators(Validators.required);
+      const existingEvent = ((routeSegment as any).operationEvents || []).find((e: any) => e.eventType === actionType && e.cnNumber === null);
+      const alreadySaved = !!existingEvent;
+      if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
+      this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
       this.tripExecutionActionForm.controls.eventDateTime.setValue(this.getSegmentActionDate(routeSegment, actionType));
       this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
+      if (alreadySaved) {
+        this.tripExecutionActionForm.controls.eventDateTime.disable();
+        this.tripExecutionActionForm.controls.remarks.disable();
+      }
       return;
     }
 
@@ -538,27 +569,41 @@ export class TripExecutionComponent implements OnInit {
     routeSegment: TripRouteSegment,
     actionType: TripExecutionActionType
   ): TripExecutionItemFormGroup {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const existingEvent = this.getExistingEventForCn(routeSegment, actionType, cnNumber);
+    const alreadySaved = !!existingEvent;
+
     const itemForm = this.fb.group({
-      cnNumber: this.fb.nonNullable.control(this.getConsignmentNumber(consignment)),
-      loadDateTime: this.fb.control<Date | null>(this.toOptionalDate(routeSegment.loadStartAt)),
-      loadQty: this.fb.control<number | null>(null),
-      unloadDateTime: this.fb.control<Date | null>(this.toOptionalDate(routeSegment.unloadStartAt)),
-      unloadQty: this.fb.control<number | null>(null),
-      remarks: this.fb.control<string | null>(routeSegment.remarks || '')
-    });
+      cnNumber: this.fb.nonNullable.control(cnNumber),
+      loadDateTime: this.fb.control<Date | null>(
+        actionType === 'LOAD' ? this.toOptionalDate(existingEvent?.eventDateTime) : null
+      ),
+      loadQty: this.fb.control<number | null>(actionType === 'LOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
+      unloadDateTime: this.fb.control<Date | null>(
+        actionType === 'UNLOAD' ? this.toOptionalDate(existingEvent?.eventDateTime) : null
+      ),
+      unloadQty: this.fb.control<number | null>(actionType === 'UNLOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
+      remarks: this.fb.control<string | null>(existingEvent?.remarks || routeSegment.remarks || ''),
+    }) as unknown as TripExecutionItemFormGroup;
+
+    if (alreadySaved) {
+      itemForm.disable();
+      return itemForm;
+    }
 
     if (actionType === 'LOAD') {
-      itemForm.controls.loadDateTime.setValidators(Validators.required);
-      itemForm.controls.loadQty.setValidators(Validators.required);
+      itemForm.controls.loadDateTime.setValidators([Validators.required]);
+      itemForm.controls.loadQty.setValidators([Validators.required, Validators.min(0.01)]);
       itemForm.controls.loadDateTime.updateValueAndValidity();
       itemForm.controls.loadQty.updateValueAndValidity();
     }
 
     if (actionType === 'UNLOAD') {
-      itemForm.controls.unloadDateTime.setValidators(Validators.required);
+      itemForm.controls.unloadDateTime.setValidators([Validators.required]);
       itemForm.controls.unloadQty.setValidators([
         Validators.required,
-        ...this.getUnloadQuantityValidators(itemForm.controls.cnNumber.value)
+        Validators.min(0.01),
+        ...this.getUnloadQuantityValidators(cnNumber)
       ]);
       itemForm.controls.unloadDateTime.updateValueAndValidity();
       itemForm.controls.unloadQty.updateValueAndValidity();
@@ -567,11 +612,24 @@ export class TripExecutionComponent implements OnInit {
     return itemForm;
   }
 
+  private getExistingEventForCn(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, cnNumber: string): any {
+    const events: any[] = (routeSegment as any).operationEvents || [];
+    return events.find(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null)) || null;
+  }
+
+  getLoadedQtyForCn(cnNumber: string): number | null {
+    const state = this.loadedCnState.get(cnNumber);
+    return state ? state.loadedQty : null;
+  }
+
   private getConsignmentNumber(consignment: TripExecutionConsignment): string {
     return typeof consignment === 'string' ? consignment : consignment.cnNumber;
   }
 
   private getSegmentActionDate(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): Date | null {
+    const events: any[] = (routeSegment as any).operationEvents || [];
+    const event = events.find(e => e.eventType === actionType && e.cnNumber === null);
+    if (event?.eventDateTime) return this.toOptionalDate(event.eventDateTime);
     if (actionType === 'ARRIVE') return this.toOptionalDate(routeSegment.vehicleArrivedAt);
     if (actionType === 'DEPARTURE') return this.toOptionalDate(routeSegment.vehicleDepartedAt);
     if (actionType === 'LOAD') return this.toOptionalDate(routeSegment.loadStartAt);
@@ -587,14 +645,15 @@ export class TripExecutionComponent implements OnInit {
     this.loadedCnState.clear();
 
     this.routeSegments.forEach((segment) => {
-      if (!segment.loadEndAt && !segment.loadStartAt) return;
-
-      const loadQuantity = this.resolveSegmentLoadQuantity(segment);
-      (segment.loadCns || []).forEach((cn) => {
-        this.loadedCnState.set(this.getConsignmentNumber(cn), {
-          loadedQty: loadQuantity,
-          routeSegmentSequence: segment.sequence || 0
-        });
+      const events: any[] = (segment as any).operationEvents || [];
+      const loadEvents = events.filter(e => e.eventType === 'LOAD');
+      loadEvents.forEach((e) => {
+        if (e.cnNumber) {
+          this.loadedCnState.set(e.cnNumber, {
+            loadedQty: e.qty ?? 0,
+            routeSegmentSequence: segment.sequence || 0
+          });
+        }
       });
     });
   }
@@ -718,6 +777,28 @@ export class TripExecutionComponent implements OnInit {
 
   private toIsoDateTime(value: Date | string | null): string {
     return value ? new Date(value).toISOString() : '';
+  }
+
+  private refreshTripAndKeepDialog(): void {
+    const tripId = this.selectedTrip?.id;
+    const payloadObj = this.buildPayload();
+    payloadObj.filters = { ...payloadObj.filters };
+    this.orgService.getTrip(payloadObj).subscribe({
+      next: (response) => {
+        const rows: any[] = response?.data?.data || [];
+        this.rowData = rows;
+        this.totalItems = response?.data?.totalRecords || 0;
+        if (tripId) {
+          const refreshed = rows.find(r => r.id === tripId);
+          if (refreshed) {
+            this.selectedTrip = refreshed;
+            this.hydrateLoadedCnState();
+          }
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => this.cdr.markForCheck()
+    });
   }
 
   viewCancelledTrips(event: any): void {
