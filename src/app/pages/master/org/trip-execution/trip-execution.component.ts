@@ -447,6 +447,7 @@ export class TripExecutionComponent implements OnInit {
       },
       "include": {
         "tripEvents": true,
+        routeSegment:true,
         "status": {
           "select": {
             "codeValue": true
