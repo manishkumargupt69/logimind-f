@@ -87,6 +87,9 @@ export class TripExecutionComponent implements OnInit {
   isStartingTrip = false;
   isEndingTrip = false;
   isCancellingTrip = false;
+  showTripExecution = false;
+  showTripExecutionDialog = false;
+  showTripEvent = false;
   startTripForm: FormGroup;
   endTripForm: FormGroup;
   cancelTripForm: FormGroup;
@@ -149,6 +152,25 @@ export class TripExecutionComponent implements OnInit {
       this.showEndTrip = permissions.includes('write');
       this.showCancelTrip = permissions.includes('write');
       this.showCancelTripFilter = permissions.includes('write');
+      this.showTripExecution = permissions.includes('write') || permissions.includes('update');
+      this.showTripEvent = permissions.includes('write') || permissions.includes('update');
+  }
+
+
+  openTripExecutionDialog(event: any): void {
+    const selected = Array.isArray(event) ? event[0] : event;
+    
+    if (!selected?.id) {
+      this.utilityService.showWarn('Please select a row first');
+      return;
+    }
+    this.selectedTrip = selected;
+    this.showTripExecutionDialog = true;
+  }
+
+  closeTripExecutionDialog(): void {
+    this.showTripExecutionDialog = false;
+    this.selectedTrip = null;
   }
 
   viewCancelledTrips(event: any): void {

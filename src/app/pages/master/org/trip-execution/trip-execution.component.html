@@ -21,11 +21,19 @@
   [showView]="false"
   [moduleName]="moduleName"
   [componentName]="componentName"
-  [button1Show]="true"
+
+  [button1Show]="showTripEvent"
   [button1Label]="'buttons.tripEvent' | uiLabel: 'Trip Event'"
   [button1Icon]="'pi pi-calendar'"
   [button1Tooltip]="'tooltips.tripEvent' | uiLabel: 'Trip Event'"
   (button1Function)="openTripEventDialog($event)"
+
+  [button2Show]="showTripExecution"
+  [button2Label]="'buttons.tripExecution' | uiLabel: 'Execution'"
+  [button2Icon]="'pi pi-cogs'"
+  [button2Tooltip]="'tooltips.tripExecution' | uiLabel: 'Execution'"
+  (button2Function)="openTripExecutionDialog($event)"
+
   [button6Show]="showCancelTrip"
   [button6Label]="'Cancel'"
   [button6Icon]="'pi pi-times'"
