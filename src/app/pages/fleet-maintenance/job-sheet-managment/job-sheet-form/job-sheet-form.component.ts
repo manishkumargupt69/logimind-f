@@ -11,6 +11,8 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from '@/layout/service/utility.service';
 import { JobSheetFacadeService, VehicleDropdowType } from './job-sheet-facade.service';
 import { buildUpdatePayload } from './job-sheet-utils';
+import { StepperComponent } from '@/shared/components/stepper/stepper.component';
+import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
 
 import type {
   StepConfig, DropdownOption,
@@ -30,6 +32,7 @@ import type {
     FormsModule,
     primeNgModules,
     UiLabelPipe,
+    StepperComponent,
   ],
   providers: [UiLabelPipe],
   templateUrl: './job-sheet-form.component.html',
@@ -601,25 +604,40 @@ export class JobSheetFormComponent implements OnInit {
     }
   }
 
-  goToStep(step: number): void {
-    if (step === this.currentStep) return;
+  /**
+   * Handles the `stepChange` event from `<app-stepper>`.
+   * Validates + saves the current step, then calls `event.proceed(true/false)`
+   * so the stepper component knows whether to reflect the navigation.
+   */
+  onStepChange(event: StepChangeEvent): void {
+    this.goToStep(event.to, event.proceed);
+  }
+
+  goToStep(step: number, proceed?: (ok: boolean) => void): void {
+    const done = (ok: boolean) => {
+      if (ok) this.navigateToStep(step);
+      proceed?.(ok);
+    };
+
+    if (step === this.currentStep) {
+      proceed?.(false);
+      return;
+    }
 
     if (this.currentStep === 1 && step > 1) {
       if (!this.isStep1Valid()) {
+        proceed?.(false);
         return;
       }
-      this.saveStep1(() => {
-        this.navigateToStep(step);
-      });
+      this.saveStep1(() => done(true));
     } else if (this.currentStep === 2 && step > 2) {
       if (!this.isStep2Valid()) {
+        proceed?.(false);
         return;
       }
-      this.saveStep2(() => {
-        this.navigateToStep(step);
-      });
+      this.saveStep2(() => done(true));
     } else {
-      this.navigateToStep(step);
+      done(true);
     }
   }
 
