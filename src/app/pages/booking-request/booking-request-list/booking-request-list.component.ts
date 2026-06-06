@@ -105,7 +105,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       }
     });
     this.getData(this.lastPayload);
-    this.loadBookingStatus()
+    // this.loadBookingStatus()
     this.setToolbarPermissions();
 
   }

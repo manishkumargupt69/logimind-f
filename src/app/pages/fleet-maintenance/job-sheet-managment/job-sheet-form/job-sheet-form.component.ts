@@ -9,7 +9,10 @@ import { CommonModule } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from '@/layout/service/utility.service';
-import { JobSheetFormService } from '../job-sheet-form.service';
+import { JobSheetFacadeService, VehicleDropdowType } from './job-sheet-facade.service';
+import { buildUpdatePayload } from './job-sheet-utils';
+import { StepperComponent } from '@/shared/components/stepper/stepper.component';
+import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
 
 import type {
   StepConfig, DropdownOption,
@@ -19,16 +22,6 @@ import type {
   JobSheetStep1LookupConfig, JobSheetStep1SelectedOptions
 } from './job-sheet.interfaces';
 
-type VehicleDropdowType = DropdownOption & {
-  vehicleType?: string;
-  vehicleNo?: string;
-  vehicleModel?: string;
-  vehicleOwnerId?: string;
-  vehicleOwnerName?: string;
-  initialKilometer?: number | null;
-  driver?: any;
-  vehicle?: any;
-}
 @Component({
   selector: 'app-job-sheet-form',
   standalone: true,
@@ -39,6 +32,7 @@ type VehicleDropdowType = DropdownOption & {
     FormsModule,
     primeNgModules,
     UiLabelPipe,
+    StepperComponent,
   ],
   providers: [UiLabelPipe],
   templateUrl: './job-sheet-form.component.html',
@@ -48,7 +42,7 @@ export class JobSheetFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private jobSheetService = inject(JobSheetFormService);
+  private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private uiLabel = inject(UiLabelPipe);
@@ -141,7 +135,6 @@ export class JobSheetFormComponent implements OnInit {
         driverComplaints: this.fb.array([])
       })
     })
-
   }
 
   get driverComplaints(): FormArray {
@@ -267,7 +260,6 @@ export class JobSheetFormComponent implements OnInit {
     }
 
     if (detail.vehicleId) {
-      // Prefill display fields directly from detail; loadLookups will also repopulate once options are ready
       const vehicle = detail.vehicle || {};
       const driver = detail.driver || {};
       this.vehicleInfo = {
@@ -299,7 +291,7 @@ export class JobSheetFormComponent implements OnInit {
         }
       }
     }
-    // Restore locationName for edit mode
+
     this.locationName = detail.locationName || '';
     if (detail.vehicleInDate) {
       this.minExpectedCompletionDate = new Date(detail.vehicleInDate);
@@ -347,9 +339,8 @@ export class JobSheetFormComponent implements OnInit {
 
   loadDetail(id: string): void {
     this.jobSheetId = id;
-    this.jobSheetService.getJobSheetDetail(id).subscribe({
-      next: (res) => {
-        const detail = res?.data?.data || res?.data?.data || res || {};
+    this.facade.getJobSheetDetail(id).subscribe({
+      next: (detail) => {
         this.initialValue = { ...this.initialValue, ...detail };
         this.isEditMode = true;
         this.patchJobSheetForm(this.initialValue);
@@ -360,38 +351,23 @@ export class JobSheetFormComponent implements OnInit {
     });
   }
 
-  loadLocalLocations(): void {
-    try {
-      const loginInfoStr = localStorage.getItem('loginInfo');
-      if (loginInfoStr) {
-        const loginInfo = JSON.parse(loginInfoStr);
-        const userCompany = loginInfo?.userData?.userCompany || [];
-        const options: DropdownOption[] = [];
+  loadLookups(): void {
+    this.facade.loadAllLookups().subscribe({
+      next: (lookups) => {
+        this.locationOptions = lookups.locations;
+        this.jobSheetTypeOptions = lookups.jobSheetTypes;
+        this.vehicleOptions = lookups.vehicles;
+        this.supervisorOptions = lookups.supervisors;
+        this.tyreSupervisorOptions = lookups.tyreSupervisors;
+        this.jobGroupOptions = lookups.jobGroups;
 
-        userCompany.forEach((companyItem: any) => {
-          const companyName = companyItem.company?.name || '';
-          const userBranches = companyItem.userBranch || [];
-          userBranches.forEach((ub: any) => {
-            const branch = ub.branch || {};
-            const branchName = branch.nameCode || branch.name || branch.branchCode || `Branch ${ub.branchId}`;
-            const label = companyName ? `${branchName} (${companyName})` : branchName;
-            options.push({
-              label: label,
-              value: ub.branchId
-            });
-          });
-        });
-
-        this.locationOptions = options;
-
-        const seen = new Set();
-        this.locationOptions = this.locationOptions.filter(opt => {
-          if (seen.has(opt.value)) {
-            return false;
+        const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
+        if (currentVehicleId) {
+          const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
+          if (matchedSheet) {
+            this.onVehicleSelect({ value: matchedSheet });
           }
-          seen.add(opt.value);
-          return true;
-        });
+        }
 
         const selectedBranchId = localStorage.getItem('selectBranchId');
         if (selectedBranchId && !this.jobSheetForm.get('basic_info.locationId')?.value) {
@@ -401,109 +377,7 @@ export class JobSheetFormComponent implements OnInit {
           const preselectedOpt = this.locationOptions.find(o => o.value === selectedBranchId);
           this.locationName = preselectedOpt?.label || '';
         }
-      }
-    } catch (e) {
-      console.error('Error loading locations from loginInfo localStorage:', e);
-    }
-  }
 
-  loadLookups(): void {
-    // 1. Locations (Loaded locally from localStorage)
-    this.loadLocalLocations();
-
-    // 2. Job Sheet Types
-    this.jobSheetService.getJobSheetTypes().subscribe({
-      next: (res) => {
-        const data = res?.data?.data || [];
-        this.jobSheetTypeOptions = data.map((item: any) => ({
-          label: item.codeValue,
-          value: item.id,
-          typeCode: item.codeValue
-        }));
-        this.cdr.markForCheck();
-      }
-    });
-
-    // 3. Vehicles
-    this.jobSheetService.searchTripSheets().subscribe({
-      next: (res) => {
-        const data = res?.data?.data || [];
-        this.vehicleOptions = data.map((item: any) => ({
-          ...item,
-          label: item?.vehicle?.vehicleNumber || 'Unknown Vehicle',
-          value: item?.vehicle?.id,
-
-        }));
-
-        const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
-        if (currentVehicleId) {
-          const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
-          if (matchedSheet) {
-            this.onVehicleSelect({ value: matchedSheet });
-          }
-        }
-        this.cdr.markForCheck();
-      }
-    });
-
-    // 4. Supervisors & Tyre Supervisors
-    this.loadSupervisors();
-
-    // 5. Job Groups
-    this.jobSheetService.getMechanicWorkGroups().subscribe({
-      next: (res) => {
-        const data = res?.data?.data || [];
-        this.jobGroupOptions = data.map((item: any) => ({
-          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
-          value: item.itemWorkSubGroupId || item.id
-        }));
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-
-  loadSupervisors(): void {
-    // Main maintenance supervisors
-    this.jobSheetService.searchEmployeesByDesignation('MaintainanceSuperviser').subscribe({
-      next: (res) => {
-        const data = res?.data?.data || [];
-        this.supervisorOptions = data.map((item: any) => ({
-          label: item.nameCode || item.name || 'Unknown',
-          value: item.id
-        }));
-        this.cdr.markForCheck();
-      }
-    });
-
-    // Tyre supervisors
-    this.jobSheetService.searchEmployeesByDesignation('TyreSuperviser').subscribe({
-      next: (res) => {
-        const data = res?.data?.data || [];
-        if (data.length > 0) {
-          this.tyreSupervisorOptions = data.map((item: any) => ({
-            label: item.nameCode || item.name || 'Unknown',
-            value: item.id
-          }));
-        } else {
-          this.loadTyreSupervisorFallback();
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.loadTyreSupervisorFallback();
-      }
-    });
-  }
-
-  loadTyreSupervisorFallback(): void {
-    this.jobSheetService.searchEmployeesByDesignation('').subscribe({
-      next: (res) => {
-        const data = res?.data?.data || [];
-        this.tyreSupervisorOptions = data.map((item: any) => ({
-          label: item.nameCode || item.name || 'Unknown',
-          value: item.id
-        }));
         this.cdr.markForCheck();
       }
     });
@@ -522,20 +396,15 @@ export class JobSheetFormComponent implements OnInit {
       this.cdr.markForCheck();
     });
   }
+
   onLocationChange(event: any): void {
     this.locationName = this.locationOptions.find(o => o.value === event?.value)?.label || '';
   }
 
-  onVehicleFilter(e: any) {
-    this.jobSheetService.searchTripSheets(e.query).subscribe({
+  onVehicleFilter(e: any): void {
+    this.facade.searchVehicles(e.query).subscribe({
       next: (res) => {
-        const data = res?.data?.data || [];
-        this.vehicleOptions = data.map((item: any) => ({
-          ...item,
-          label: item?.vehicle?.vehicleNumber || 'Unknown Vehicle',
-          value: item?.vehicle?.id,
-
-        }));
+        this.vehicleOptions = res;
 
         const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
         if (currentVehicleId) {
@@ -549,7 +418,6 @@ export class JobSheetFormComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
-
   }
 
   updateCurrentKmValidators(): void {
@@ -570,63 +438,31 @@ export class JobSheetFormComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  private formatToISODate(dateInput: any): string | null {
-    if (!dateInput) return null;
-    const d = new Date(dateInput);
-    if (isNaN(d.getTime())) return String(dateInput) as any;
-
-    // Construct UTC date from local components to avoid shifting to the previous day
-    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)).toISOString();
-  }
-
-  private getStep1Payload(): Partial<JobSheetPayload> | null {
-    const formVal = this.jobSheetForm.getRawValue();
-    const rawVehicleId = formVal.basic_info?.vehicleId;
-    const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
-
-    // Resolve locationName from options if not already set
-    const locId = formVal.basic_info?.locationId;
-    const locationName = this.locationName ||
-      this.locationOptions.find(o => o.value === locId)?.label || '';
-
-    // Resolve typeId and jobSheetType (codeValue) from selected option
-    const selectedTypeOpt = (this.jobSheetTypeOptions as any[]).find(
-      o => o.value === formVal.basic_info?.typeId
-    );
-    const typeId = selectedTypeOpt?.value || formVal.basic_info?.typeId || null;
-
-    const { driverCode, licenseNumber, ...basicInfo } = formVal.basic_info;
-
-    return {
-      ...this.initialValue,
-      ...basicInfo,
-      vehicleInDate: this.formatToISODate(basicInfo.vehicleInDate),
-      expectedCompletionDate: this.formatToISODate(basicInfo.expectedCompletionDate),
-      vehicleId,
-      locationName,
-      vehicleNumber: this.vehicleNumber,
-      typeId,
-      kmRun: this.kmRun,
-      prevKmReading: this.lastKm
-    };
-  }
-
   private saveStep1(onSuccess: () => void): void {
     if (this.isReadOnly) {
       onSuccess();
       return;
     }
 
-    const payload = this.getStep1Payload();
+    const payload = this.facade.getStep1Payload(
+      this.jobSheetForm.getRawValue(),
+      this.initialValue,
+      this.locationName,
+      this.locationOptions,
+      this.jobSheetTypeOptions,
+      this.vehicleNumber,
+      this.kmRun,
+      this.lastKm
+    );
     if (!payload) return;
 
     if (this.isEditMode && this.jobSheetId) {
-      const updatePayload = this.buildUpdatePayload(this.initialValue, payload);
+      const updatePayload = buildUpdatePayload(this.initialValue, payload);
       if (!updatePayload.hasChanges) {
         onSuccess();
         return;
       }
-      this.jobSheetService.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
+      this.facade.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
         next: () => {
           this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
           onSuccess();
@@ -636,7 +472,7 @@ export class JobSheetFormComponent implements OnInit {
         }
       });
     } else {
-      this.jobSheetService.addJobSheet(payload).subscribe({
+      this.facade.addJobSheet(payload).subscribe({
         next: (res) => {
           const createdData = res?.data || {};
           this.jobSheetId = createdData.id || res?.id || this.jobSheetId;
@@ -668,7 +504,6 @@ export class JobSheetFormComponent implements OnInit {
     if (this.currentStep === 1) {
       this.saveStep1(() => {
         if (this.currentStep === this.totalSteps) {
-          // If we want to stay or navigate
           this.utilityService.showSuccess(this.uiLabel.transform('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
         }
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
@@ -690,36 +525,22 @@ export class JobSheetFormComponent implements OnInit {
     this.router.navigate([this.returnUrl?.split("?")?.[0]]);
   }
 
-  private getStep2Payload(): Partial<JobSheetPayload> | null {
-    const formVal = this.jobSheetForm.getRawValue();
-    const complaints = formVal.step_complaints?.driverComplaints || [];
-    const formattedComplaints = complaints.map((c: any) => ({
-      ...c,
-      complaintDate: this.formatToISODate(c.complaintDate)
-    }));
-
-    return {
-      ...this.initialValue,
-      driverComplaints: formattedComplaints
-    };
-  }
-
   private saveStep2(onSuccess: () => void): void {
     if (this.isReadOnly) {
       onSuccess();
       return;
     }
 
-    const payload = this.getStep2Payload();
+    const payload = this.facade.getStep2Payload(this.jobSheetForm.getRawValue(), this.initialValue);
     if (!payload || !this.jobSheetId) return;
 
-    const updatePayload = this.buildUpdatePayload(this.initialValue, payload);
+    const updatePayload = buildUpdatePayload(this.initialValue, payload);
     if (!updatePayload.hasChanges) {
       onSuccess();
       return;
     }
 
-    this.jobSheetService.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
+    this.facade.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
       next: () => {
         this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
         onSuccess();
@@ -783,26 +604,40 @@ export class JobSheetFormComponent implements OnInit {
     }
   }
 
-  goToStep(step: number): void {
-    if (step === this.currentStep) return;
+  /**
+   * Handles the `stepChange` event from `<app-stepper>`.
+   * Validates + saves the current step, then calls `event.proceed(true/false)`
+   * so the stepper component knows whether to reflect the navigation.
+   */
+  onStepChange(event: StepChangeEvent): void {
+    this.goToStep(event.to, event.proceed);
+  }
 
-    // Only allow navigating forward if current step is validated and saved
+  goToStep(step: number, proceed?: (ok: boolean) => void): void {
+    const done = (ok: boolean) => {
+      if (ok) this.navigateToStep(step);
+      proceed?.(ok);
+    };
+
+    if (step === this.currentStep) {
+      proceed?.(false);
+      return;
+    }
+
     if (this.currentStep === 1 && step > 1) {
       if (!this.isStep1Valid()) {
+        proceed?.(false);
         return;
       }
-      this.saveStep1(() => {
-        this.navigateToStep(step);
-      });
+      this.saveStep1(() => done(true));
     } else if (this.currentStep === 2 && step > 2) {
       if (!this.isStep2Valid()) {
+        proceed?.(false);
         return;
       }
-      this.saveStep2(() => {
-        this.navigateToStep(step);
-      });
+      this.saveStep2(() => done(true));
     } else {
-      this.navigateToStep(step);
+      done(true);
     }
   }
 
@@ -849,195 +684,5 @@ export class JobSheetFormComponent implements OnInit {
 
   private scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  buildUpdatePayload(original: any, current: any) {
-    const files = {
-      added: [] as any[],
-      removed: [] as any[],
-      updated: [] as any[]
-    };
-
-    const getFileKey = (file: File) =>
-      `${file.name}_${file.size}_${file.lastModified}`;
-
-    const isFile = (value: any): value is File =>
-      value instanceof File;
-
-    function walk(oldVal: any, newVal: any, path = ''): any {
-
-      // ---------------- FILE ----------------
-
-      if (isFile(oldVal) || isFile(newVal)) {
-
-        // Added
-        if (!isFile(oldVal) && isFile(newVal)) {
-          files.added.push({
-            path,
-            file: newVal
-          });
-          return undefined;
-        }
-
-        // Removed
-        if (isFile(oldVal) && !isFile(newVal)) {
-          files.removed.push({
-            path,
-            file: oldVal
-          });
-          return undefined;
-        }
-
-        // Same file
-        if (
-          isFile(oldVal) &&
-          isFile(newVal) &&
-          getFileKey(oldVal) === getFileKey(newVal)
-        ) {
-          return undefined;
-        }
-
-        // Replaced file
-        files.updated.push({
-          path,
-          oldFile: oldVal,
-          newFile: newVal
-        });
-
-        return undefined;
-      }
-
-      // ---------------- ARRAY ----------------
-
-      if (Array.isArray(oldVal) || Array.isArray(newVal)) {
-
-        const oldArr = Array.isArray(oldVal) ? oldVal : [];
-        const newArr = Array.isArray(newVal) ? newVal : [];
-
-        // Special handling for arrays of files
-        const oldFiles = oldArr.filter(isFile);
-        const newFiles = newArr.filter(isFile);
-
-        if (oldFiles.length || newFiles.length) {
-
-          const oldMap = new Map(
-            oldFiles.map(file => [getFileKey(file), file])
-          );
-
-          const newMap = new Map(
-            newFiles.map(file => [getFileKey(file), file])
-          );
-
-          // Added files
-          for (const [key, file] of newMap) {
-            if (!oldMap.has(key)) {
-              files.added.push({
-                path,
-                file
-              });
-            }
-          }
-
-          // Removed files
-          for (const [key, file] of oldMap) {
-            if (!newMap.has(key)) {
-              files.removed.push({
-                path,
-                file
-              });
-            }
-          }
-
-          const filesChanged =
-            files.added.some(f => f.path === path) ||
-            files.removed.some(f => f.path === path);
-
-          return filesChanged ? newArr : undefined;
-        }
-
-        let changed = oldArr.length !== newArr.length;
-
-        const max = Math.max(
-          oldArr.length,
-          newArr.length
-        );
-
-        for (let i = 0; i < max && !changed; i++) {
-
-          const diff = walk(
-            oldArr[i],
-            newArr[i],
-            `${path}[${i}]`
-          );
-
-          if (diff !== undefined) {
-            changed = true;
-          }
-        }
-
-        // IMPORTANT:
-        // If anything inside the array changes,
-        // return the entire updated array.
-        return changed ? newArr : undefined;
-      }
-
-      // ---------------- OBJECT ----------------
-
-      const oldIsObject =
-        oldVal &&
-        typeof oldVal === 'object';
-
-      const newIsObject =
-        newVal &&
-        typeof newVal === 'object';
-
-      if (oldIsObject || newIsObject) {
-
-        const result: any = {};
-        let changed = false;
-
-        const keys = new Set([
-          ...Object.keys(oldVal || {}),
-          ...Object.keys(newVal || {})
-        ]);
-
-        for (const key of keys) {
-
-          const diff = walk(
-            oldVal?.[key],
-            newVal?.[key],
-            path ? `${path}.${key}` : key
-          );
-
-          if (diff !== undefined) {
-            result[key] = diff;
-            changed = true;
-          }
-        }
-
-        return changed ? result : undefined;
-      }
-
-      // ---------------- PRIMITIVES ----------------
-
-      if (oldVal !== newVal) {
-        return newVal;
-      }
-
-      return undefined;
-    }
-
-    const changedFields =
-      walk(original, current) || {};
-
-    return {
-      changedFields,
-      files,
-      hasChanges:
-        Object.keys(changedFields).length > 0 ||
-        files.added.length > 0 ||
-        files.removed.length > 0 ||
-        files.updated.length > 0
-    };
   }
 }

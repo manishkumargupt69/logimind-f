@@ -2,25 +2,12 @@
   <div class="form-container px-4">
     <p-card styleClass="form-card">
       <!-- Stepper Progress -->
-      <div class="stepper-container mb-4">
-        <div class="stepper">
-          <ng-container *ngFor="let step of steps; let i = index">
-            <button type="button" class="stepper__step" [class.stepper__step--active]="i === currentStep - 1"
-              [class.stepper__step--completed]="i < currentStep - 1"
-              [attr.aria-current]="i === currentStep - 1 ? 'step' : null"
-              [attr.aria-label]="'Step ' + (i + 1) + ': ' + step.label" (click)="goToStep(i + 1)">
-              <span class="stepper__number text-xs">{{ i + 1 }}</span>
-              <span class="stepper__label text-xs">{{ step.label }}</span>
-            </button>
-          </ng-container>
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="progress-section mb-4">
-        <p-progressBar [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')" [showValue]="true"
-          [style]="{ height: '0.6rem' }"></p-progressBar>
-      </div>
+      <app-stepper
+        [steps]="steps"
+        [currentStep]="currentStep"
+        [showProgressBar]="true"
+        (stepChange)="onStepChange($event)">
+      </app-stepper>
 
       <div class="step-content">
         <form [formGroup]="jobSheetForm" (ngSubmit)="onSubmit()">

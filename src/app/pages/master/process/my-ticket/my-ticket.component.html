@@ -1,5 +1,11 @@
 <div class="flex gap-2 mb-3">
-  <div class="flex-1"></div>
+  <div class="flex-1">
+    <app-quick-filter
+      [options]="statusFilterOptions"
+      [activeValue]="activeStatusFilter"
+      (filterChange)="onStatusFilterChange($event)">
+    </app-quick-filter>
+  </div>
   <div class="inline-flex overflow-hidden rounded-xl border border-primary shadow-sm h-[25px]" role="group"
     aria-label="View mode">
     <button id="btn-list-view" type="button"
