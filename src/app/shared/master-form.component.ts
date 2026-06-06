@@ -454,6 +454,17 @@ export class MasterFormComponent implements OnInit {
       payload: {
         include: {}
       }
+    },
+    'driverCounselling': {
+      endpoint: 'driverCounselling/details-driverCounselling',
+      payload: {
+        include: {
+          vehicle: { select: { vehicleNumber: true } },
+          docType: { select: { codeValue: true } },
+          driver: { select: { nameCode: true } },
+          documents: true
+        }
+      }
     }
 
   };
