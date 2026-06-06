@@ -99,32 +99,8 @@ $spacing-xl: 2rem;
   }
 }
 
-// ----------------------------------------------------------------------------
-// Progress Bar
-// ----------------------------------------------------------------------------
-::ng-deep p-progressBar {
-  position: relative;
-  overflow: hidden;
-  height: 0.6rem;
-  display: block;
+// Progress bar styles are now in stepper.component.scss
 
-  .p-progressbar {
-    height: 0.6rem !important;
-    background: var(--p-surface-200) !important;
-    border-radius: 6px;
-  }
-
-  .p-progressbar-value {
-    background: linear-gradient(90deg, #b3c1ff 0%, #a953ff 100%) !important;
-    border-radius: 6px;
-    transition: width 0.5s ease;
-  }
-}
-
-.progress-section {
-  margin: 1rem 0;
-  padding: 0;
-}
 
 // ----------------------------------------------------------------------------
 // Form Container
@@ -148,108 +124,8 @@ $spacing-xl: 2rem;
   }
 }
 
-// ----------------------------------------------------------------------------
-// Custom Stepper
-// ----------------------------------------------------------------------------
-.stepper-container {
-  overflow-x: auto;
-  overflow-y: hidden;
-  margin: -4px;
-  padding: 4px;
-  scrollbar-width: none;
+// Stepper styles are now in stepper.component.scss
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.stepper {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  border-radius: $border-radius-md;
-  padding: 0;
-  width: 100%;
-}
-
-.stepper__step {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.75rem;
-  background-color: var(--p-surface-100);
-  border: 1px solid var(--p-surface-border);
-  border-radius: $border-radius-xl;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-  font-family: inherit;
-  white-space: nowrap;
-  flex-shrink: 0;
-  flex-grow: 1;
-  justify-content: center;
-
-  &:hover {
-    color: var(--topbar-menu-button-text-color, var(--p-primary-600));
-    background-color: var(--topbar-menu-button-bg, var(--p-primary-50));
-    border-color: var(--p-primary-300);
-  }
-
-  &--active {
-    background: #ff0000;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-    outline-color: #856404;
-    color: #ffffff;
-    border-color: #ff0000;
-    font-weight: 600;
-
-    .stepper__number {
-      background: #ffffff;
-      color: #ff0000;
-    }
-
-    .stepper__label {
-      color: #ffffff;
-      font-weight: 600;
-    }
-  }
-
-  &--completed {
-    background-color: color-mix(in srgb, var(--topbar-bg, #3b82f6) 80%, white 40%);
-    color: var(--topbar-item-text-color, #ffffff);
-    border-color: var(--p-green-300);
-
-    .stepper__number {
-      background: #10b981;
-      color: #ffffff;
-    }
-
-    .stepper__label {
-      color: var(--topbar-item-text-color, #ffffff);
-    }
-  }
-}
-
-.stepper__number {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--p-surface-300);
-  color: var(--p-text-color-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.stepper__label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--p-text-color);
-}
 
 // ----------------------------------------------------------------------------
 // Step Content & Panel wrapper
@@ -380,9 +256,7 @@ $spacing-xl: 2rem;
 // RESPONSIVE DESIGN
 // ----------------------------------------------------------------------------
 @media (max-width: 1024px) {
-  .stepper__label {
-    font-size: 11px;
-  }
+  // Stepper responsive styles are now in stepper.component.scss
 }
 
 @media (max-width: 768px) {
@@ -402,17 +276,6 @@ $spacing-xl: 2rem;
         text-align: center;
       }
     }
-  }
-
-  .stepper__label {
-    display: none; // Hide labels on mobile screen
-  }
-
-  .stepper__step {
-    padding: 0.5rem;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
   }
 
   .dynamic-form-sticky-actions {
