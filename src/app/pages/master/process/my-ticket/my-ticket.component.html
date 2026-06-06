@@ -1,3 +1,27 @@
+<div class="flex gap-2 mb-3">
+  <div class="flex-1">
+    <app-quick-filter
+      [options]="statusFilterOptions"
+      [activeValue]="activeStatusFilter"
+      (filterChange)="onStatusFilterChange($event)">
+    </app-quick-filter>
+  </div>
+  <div class="inline-flex overflow-hidden rounded-xl border border-primary shadow-sm h-[25px]" role="group"
+    aria-label="View mode">
+    <button id="btn-list-view" type="button"
+      [class]="'flex items-center justify-center w-9 h-[24px] cursor-pointer border-none border-r border-primary transition-all duration-200 active:scale-95 ' + (viewMode() === 'list' ? 'bg-primary text-white hover:opacity-90' : 'bg-transparent text-primary hover:bg-primary/10')"
+      (click)="updateView('list')" aria-label="List view" pTooltip="List View" tooltipPosition="bottom">
+      <i class="pi pi-list text-[15px] pointer-events-none"></i>
+    </button>
+    <button id="btn-grid-view" type="button"
+      [class]="'flex items-center justify-center w-9 h-[24px] cursor-pointer border-none transition-all duration-200 active:scale-95 ' + (viewMode() === 'grid' ? 'bg-primary text-white hover:opacity-90' : 'bg-transparent text-primary hover:bg-primary/10')"
+      (click)="updateView('grid')" aria-label="Grid view" pTooltip="Grid View" tooltipPosition="bottom">
+      <i class="pi pi-th-large text-[15px] pointer-events-none"></i>
+    </button>
+  </div>
+</div>
+
+@if(viewMode() === 'list') {
 <app-master-list
   [tableKey]="'SUPPORT-TICKET'"
   [rowData]="rowData"
@@ -26,6 +50,10 @@
   [button1Tooltip]="'View Ticket Chat'"
   (button1Function)="openChatDialog($event)">
 </app-master-list>
+} @else {
+<app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
+  (refresh)="getData(lastPayload)" />
+}
 
 <p-confirmDialog></p-confirmDialog>
 

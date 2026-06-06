@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -13,12 +13,14 @@ import { DialogModule } from 'primeng/dialog';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
+import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
+import { SupportTicketGridComponent } from '../support-ticket/support-ticket-grid/support-ticket-grid.component';
 
 @Component({
   selector: 'app-my-ticket',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, CommonModule,ButtonModule, TableModule],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, CommonModule, ButtonModule, QuickFilterComponent, TableModule, SupportTicketGridComponent],
   templateUrl: './my-ticket.component.html',
   styleUrl: './my-ticket.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -36,6 +38,8 @@ export class MyTicketComponent implements OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  activeStatusFilter: string | null = null;
+  statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
   showView = false;
   moduleName = '';
   componentName = '';
@@ -60,13 +64,19 @@ export class MyTicketComponent implements OnDestroy {
   showChatDialog = false;
   chatMessages: any[] = [];
   chatLoading = false;
+  viewMode = signal<'list' | 'grid'>('list');
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
     return this.processService.getProblemType(finalPayload);
   };
 
-  buildPayload(extra = {}) {
+  buildPayload(extra: any = {}) {
+    const filters = { ...((extra as any).filters || {}) };
+    if (this.activeStatusFilter) {
+      filters.statusId = { equals: this.activeStatusFilter };
+    }
+
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
@@ -74,6 +84,7 @@ export class MyTicketComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
+      ...(Object.keys(filters).length ? { filters } : {}),
       include: {
         "attachments": true,
         "application": {
@@ -152,6 +163,10 @@ export class MyTicketComponent implements OnDestroy {
     };
   }
 
+  updateView(value: 'list' | 'grid') {
+    this.viewMode.set(value);
+  }
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -175,6 +190,19 @@ export class MyTicketComponent implements OnDestroy {
     this.getData(this.lastPayload);
   }
 
+  onStatusFilterChange(statusId: any): void {
+    this.activeStatusFilter = statusId;
+    this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.getData(this.lastPayload);
+  }
+
+  private buildFilterOptionsFromStatusSummary(byStatus: any[], total: number): void {
+    this.statusFilterOptions = [
+      { label: `All (${total})`, value: null },
+      ...byStatus.map((s: any) => ({ label: `${s.statusName} (${s.count})`, value: s.statusId }))
+    ];
+  }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -185,6 +213,14 @@ export class MyTicketComponent implements OnDestroy {
     this.processService.getMyTickets(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+
+      if (this.activeStatusFilter === null && this.statusFilterOptions.length <= 1) {
+        const byStatus = response?.data?.statusSummary?.byStatus || [];
+        const total = response?.data?.statusSummary?.total || 0;
+        if (byStatus.length > 0) {
+          this.buildFilterOptionsFromStatusSummary(byStatus, total);
+        }
+      }
     });
   }
 

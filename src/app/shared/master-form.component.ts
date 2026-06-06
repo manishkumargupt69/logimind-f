@@ -93,7 +93,7 @@ export class MasterFormComponent implements OnInit {
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type','vehicle-type-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule", "orm", "item-work-group"].includes(segment)
@@ -681,8 +681,9 @@ export class MasterFormComponent implements OnInit {
       'maintenance-work-item': '/master/maintenance-work-item',
       'preventive-schedule': '/master/preventive-schedule',
       'orm': '/fleet-maintenance/orm',
-      'item-work-group': '/master/item-work-group'
-
+      'item-work-group': '/master/item-work-group',
+      'vehicle-type-model': '/master/party/vehicle-model',
+      'ledgerConfig': '/master/finance/ledger-config',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
