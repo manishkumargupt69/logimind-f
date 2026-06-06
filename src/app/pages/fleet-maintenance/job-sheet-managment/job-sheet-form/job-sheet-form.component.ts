@@ -575,9 +575,14 @@ export class JobSheetFormComponent implements OnInit {
     const d = new Date(dateInput);
     if (isNaN(d.getTime())) return String(dateInput) as any;
 
-    // Construct UTC date from local components to avoid shifting to the previous day
-    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)).toISOString();
+    const pad = (num: number) => String(num).padStart(2, '0');
+    const year = d.getFullYear();
+    const month = pad(d.getMonth() + 1);
+    const day = pad(d.getDate());
+
+    return `${year}-${month}-${day} 05:30:00`;
   }
+
 
   private getStep1Payload(): Partial<JobSheetPayload> | null {
     const formVal = this.jobSheetForm.getRawValue();
