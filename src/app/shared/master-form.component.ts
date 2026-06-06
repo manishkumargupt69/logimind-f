@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
+import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-master-form',
@@ -456,12 +457,32 @@ export class MasterFormComponent implements OnInit {
       }
     },
     'driverCounselling': {
-      endpoint: 'driverCounselling/details-driverCounselling',
+      endpoint: DRIVER_COUNSELLING_ENDPOINTS.GET_DETAIL,
       payload: {
         include: {
           vehicle: { select: { vehicleNumber: true } },
           docType: { select: { codeValue: true } },
           driver: { select: { nameCode: true } },
+          documents: true
+        }
+      }
+    },
+    'driver': {
+      endpoint: DRIVER_MASTER_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          tempCity: { select: { name: true } },
+          tempCountry: { select: { name: true } },
+          tempState: { select: { name: true } },
+          tempPincode: { select: { code: true } },
+          permCity: { select: { name: true } },
+          permCountry: { select: { name: true } },
+          permState: { select: { name: true } },
+          permPincode: { select: { code: true } },
+          status: { select: { codeValue: true } },
+          vehicleMaster: { select: { vehicleNumber: true } },
+          licenseType: { select: { codeValue: true } },
+          employmentType: { select: { codeValue: true } },
           documents: true
         }
       }
