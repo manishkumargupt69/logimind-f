@@ -84,7 +84,7 @@ export class MechanicComponent implements OnInit, OnDestroy {
           {
             id: true,
             skillLevel: { select: { id: true, codeValue: true } },
-            workGroup: { select: { id: true, codeValue: true } },
+            workGroup: { select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } } },
             fromDate: true, toDate: true
 
           },
