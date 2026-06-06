@@ -173,12 +173,12 @@ export class TripsheetFormComponent {
 
   loadVehicleOptions() {
     this.partyService.getVehicle({
-      sortBy: 'nameCode',
+      sortBy: 'vehicleNumber',
       sortOrder: 'asc',
       filters: { ownershipType: 'Own' }
     }).subscribe((res: any) => {
       this.vehicleOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.nameCode,
+        label: item.vehicleNumber,
         value: item.id
       }));
     });
@@ -202,13 +202,13 @@ export class TripsheetFormComponent {
     this.commonFunctionService.typeaheadDropdown(
       endpoint,
       searchTerm,
-      'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      'vehicleNumber',
+      { sortBy: 'vehicleNumber', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.vehicleOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.nameCode,
+        label: s.vehicleNumber,
       }));
     });
   }

@@ -8,14 +8,19 @@ import {
   CHANGE_LOG_CONFIG_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   LOGIN_ENDPOINTS,
-  EMPTY_TRIP_ENDPOINTS
+  EMPTY_TRIP_ENDPOINTS,
+  TRIP_EXECUTION_ENDPOINTS
 } from '@/apiEndPoint';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrgService {
-  constructor(private http: HttpClient) { }
+  constructor(
+    private http: HttpClient,
+    private apiClient: ApiClientService
+  ) { }
 
   // TableSetting api
   getTableSettings(payload?: any): Observable<any> {
@@ -369,6 +374,14 @@ export class OrgService {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${TRIP_ENDPOINTS['ADD_EVENT']}`, data
     );
+  }
+
+  saveTripExecution(data: any): Observable<any> {
+    return this.apiClient.post(TRIP_EXECUTION_ENDPOINTS.ADD, data);
+  }
+
+  updateTripExecution(routeSegmentId: string, data: any): Observable<any> {
+    return this.apiClient.put(`${TRIP_EXECUTION_ENDPOINTS.UPDATE}/${routeSegmentId}`, data);
   }
 
 }
