@@ -11432,7 +11432,30 @@ export class MasterFieldConfigService {
                   optionLabel: 'vehicleNumber',
                   optionValue: 'id'
                 }
-              }
+              },
+              {
+                name: 'documents',
+                label: 'label.documents',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'file-upload',
+                  editable: true,
+                  multipleFiles: true,
+                  fetchEndpoint: 'quick/details-generalCode', // Only the path!
+                  fetchPayload: { include: { attachments: true }, page: 1, limit: 25 },
+                  allowedFileTypes: ['.pdf', '.jpg', '.png'],
+                  groupByDocumentType: true,
+                  showDownload: true,
+                  showDelete: true,
+                  viewMode: 'both',
+                  documentTypeOptionsConfig: {
+                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                    labelField: 'codeValue',
+                    valueField: 'id'
+                  },
+                }
+              },
             ]
           }
         ]
@@ -12365,7 +12388,7 @@ export class MasterFieldConfigService {
                     valueField: 'id'
                   },
                 }
-              },
+              }
             ]
           }
         ];
