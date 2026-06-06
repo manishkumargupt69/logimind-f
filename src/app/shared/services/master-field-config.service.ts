@@ -19140,9 +19140,11 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'vehicle/search-vehicle',
                   payload: {
-                    sortBy: 'vehicleNumber', sortOrder: 'asc', include: {
+                    select: {
+                      vehicleTypeId: true, vehicleNumber: true, id: true,
                       vehicleType: { select: { vehicleType: true } }
-                    }
+                    },
+                    sortBy: 'vehicleNumber', sortOrder: 'asc'
                   },
                   optionLabel: 'vehicleNumber',
                   optionValue: 'id'
@@ -19188,7 +19190,7 @@ export class MasterFieldConfigService {
                   errorMessages: { required: 'Vehicle type is required' }
                 },
                 transformType: 'firstLetterUpper',
-                placeholder: 'Enter Vehicle Type'
+                placeholder: 'Autofilled from selected vehicle'
               },
               {
                 name: 'vehicleAvg1',
@@ -19429,7 +19431,7 @@ export class MasterFieldConfigService {
                   viewMode: 'both',
                   documentTypeOptionsConfig: {
                     apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } },
                     labelField: 'codeValue',
                     valueField: 'id'
                   },
