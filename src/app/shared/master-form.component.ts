@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-master-form',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, DynamicFormComponent],
   // providers: [MasterFieldConfigService],
   template: `
@@ -46,6 +47,7 @@ export class MasterFormComponent implements OnInit {
   @Input() masterType: string = '';
   @Input() isReadOnly: boolean = false;
   @Input() fromUrl: string = '';
+  private readonly cdr: ChangeDetectorRef;
 
   constructor(
     private router: Router,
@@ -53,8 +55,10 @@ export class MasterFormComponent implements OnInit {
     private http: HttpClient,
     private configService: MasterFieldConfigService,
     private masterApiService: MasterApiService,
-    private utilityService: UtilityService
+    private utilityService: UtilityService,
+    cdr: ChangeDetectorRef
   ) {
+    this.cdr = cdr;
     const nav: any = this.router.getCurrentNavigation();
     if (nav?.extras?.info) {
       // Handle navigation with extras (from Add/Edit/View buttons)
@@ -112,6 +116,8 @@ export class MasterFormComponent implements OnInit {
         //  this.router.navigate([url]);
       }
     }
+
+    this.cdr.markForCheck();
   }
   ngOnInit() {
     if (this.selectedData?.id) {
@@ -124,6 +130,8 @@ export class MasterFormComponent implements OnInit {
       this.returnUrl = this.fromUrl || this.returnUrl;
       if (Object.keys(master).length) this.getMasterData(master);
     }
+
+    this.cdr.markForCheck();
   }
 
   handleMultiSelect(obj: any, arrayKey: string, idKey: string = 'id', labelKey?: string): any {
@@ -461,7 +469,10 @@ export class MasterFormComponent implements OnInit {
   getMasterData(master: any) {
     this.showPage = false;
     const id = this.initialValue?.id;
-    if (!id) return;
+    if (!id) {
+      this.cdr.markForCheck();
+      return;
+    }
     const { endpoint, payload } = master;
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
@@ -481,9 +492,12 @@ export class MasterFormComponent implements OnInit {
           });
         });
         this.showPage = true;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error(`Error fetching master data`, err);
+        this.showPage = true;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -514,6 +528,7 @@ export class MasterFormComponent implements OnInit {
         error: (err) => {
           this.utilityService.showError(err.error?.message || 'Error updating data');
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         }
       });
     } else {
@@ -526,6 +541,7 @@ export class MasterFormComponent implements OnInit {
         error: (err) => {
           this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         }
       });
     }
@@ -544,6 +560,7 @@ export class MasterFormComponent implements OnInit {
         error: (err) => {
           this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         }
       });
     }
@@ -557,6 +574,7 @@ export class MasterFormComponent implements OnInit {
         error: (err) => {
           this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         }
       });
     }
