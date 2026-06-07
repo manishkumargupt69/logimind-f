@@ -51,6 +51,9 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Prefer standalone components for new UI
 - Use `inject()` in new services/components where it fits local style
 - `ChangeDetectionStrategy.OnPush` for new presentational components
+- Prefer `ChangeDetectionStrategy.OnPush` broadly for feature components where compatible with current behavior.
+- Prefer Angular Signals for local reactive state/computed values/effects, and use NgRx store patterns for shared/feature-level state flows.
+- For performance-sensitive screens, avoid unnecessary change detection cycles and large object bindings; map to minimal view models and immutable updates.
 - Lazy routes, feature-oriented
 - Never bypass permission/guard flow
 
@@ -100,6 +103,7 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - All endpoints in `src/app/apiEndPoint.ts`
 - Import endpoint constants in services only; controllers/components must call service methods
 - Typed request/response interfaces close to the feature
+- For API responses, map and populate only the required/limited fields from backend payloads; avoid binding full raw payload objects directly to UI/form state.
 - Prefer `ApiClientService` for new service work
 - No direct `HttpClient` calls in components
 
