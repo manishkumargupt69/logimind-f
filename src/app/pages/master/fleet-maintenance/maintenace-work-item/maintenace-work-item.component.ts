@@ -74,6 +74,29 @@ export class MaintenaceWorkItemComponent {
       ...(this.lastPayload.search ? { search: { workItem: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
+      "include": {
+        "maintenanceWorkItems": true,
+        "workGroup": {
+          "select": {
+            "itemWorkGroupMaster": {
+              "select": {
+                "itemWorkGroup": {
+                  "select": {
+                    "codeValue": true
+                  }
+                }
+              }
+            },
+            "itemWorkSubGroup": {
+              "select": {
+                "id": true,
+                "codeValue": true
+              }
+            },
+            "description": true
+          }
+        }
+      },
 
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})

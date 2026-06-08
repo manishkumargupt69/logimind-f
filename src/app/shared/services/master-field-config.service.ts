@@ -20288,7 +20288,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
                           searchKey: "skillSet.codeValue",
-                          parentField: { field: 'workGroupId', otherField: "id", mapTo: "details.some.workSubGroup.id" },
+                          parentField: { field: 'workGroupId', mapTo: "details.some.workSubGroup.id" },
                           payload: {
                             page: 0,
                             limit: 25,
