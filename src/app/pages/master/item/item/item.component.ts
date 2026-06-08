@@ -116,8 +116,8 @@ export class ItemsComponent implements OnDestroy {
         goodsService: { select: { codeValue: true } },
         itemType: { select: { codeValue: true } },
         purpose: { select: { codeValue: true } },
-        workGroup: { select: { codeValue: true } },
-        workSubGroup: { select: { codeValue: true } },
+        // workGroup: { select: { codeValue: true } },
+        // workSubGroup: { select: { codeValue: true } },
         itemGroup: { select: { nameCode: true } },
         itemSubGroup: { select: { nameCode: true } },
         invTrackingMethod: { select: { codeValue: true } },
@@ -126,7 +126,7 @@ export class ItemsComponent implements OnDestroy {
         depreciationMethod: { select: { codeValue: true } },
         hsnSacCode: { select: { hsnSacCode: true } },
         usedInItemCode: { select: { nameCode: true } },
-        account : {select : { accountLedgerName: true}}
+        account: { select: { accountLedgerName: true } }
       }
     };
   }

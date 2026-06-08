@@ -51,7 +51,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     itemWorkGroupMasterId: [],
     itemWorkSubGroupId: []
   };
-  
+
   model: any = { itemWorkGroupMasterId: '' };
   loading = true;
 
@@ -60,7 +60,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     if (nav && nav.viewOnly) {
       this.viewOnly = true;
     }
-    
+
     const formData = this.navigationDataService.getData() || nav?.row || null;
     if (formData) {
       this.model = { ...this.model, ...formData };
@@ -72,9 +72,9 @@ export class SubItemWorkGroupFormComponent implements OnInit {
 
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
-    
+
     this.loadQuickCodeOptions();
-    
+
     if (this.model.itemWorkGroupMasterId) {
       this.onItemWorkGroupChange();
     } else {
@@ -90,7 +90,16 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   loadQuickCodeOptions() {
     this.http.post<any>(
       environment.baseUrls.api + 'quick/search-generalCode',
-      { filters: { codeType: 'itemWorkSubGroup' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      {
+        filters: { codeType: 'itemWorkSubGroup' },
+        sortBy: 'codeValue',
+        sortOrder: 'asc',
+        select: {
+          id: true,
+          codeValue: true,
+          codeType: true
+        }
+      }
     ).subscribe((res: any) => {
       this.optionsMap['itemWorkSubGroupId'] = (res?.data?.data || []).map((item: any) => ({
         id: item.id,
@@ -136,7 +145,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       const last = this.selectedSubItemGroups[this.selectedSubItemGroups.length - 1];
       if (!last.itemWorkSubGroupId) {
         this.utilityService.showWarn(
-         this.uilabelPipe.transform( 'errorMessages.subItemAddValidation','Please fill all required fields in the current row before adding a new one.')
+          this.uilabelPipe.transform('errorMessages.subItemAddValidation', 'Please fill all required fields in the current row before adding a new one.')
         );
         return;
       }
@@ -168,7 +177,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       );
       return;
     }
-    
+
     // Check for duplicate quick code selected
     const isDuplicate = this.selectedSubItemGroups.some((s: any) => s !== sub && s.itemWorkSubGroupId === sub.itemWorkSubGroupId);
     if (isDuplicate) {
@@ -177,7 +186,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       );
       return;
     }
-    
+
     if (!sub.id) {
       const payload = {
         itemWorkSubGroupId: sub.itemWorkSubGroupId,
@@ -248,7 +257,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       );
     }
   }
-  
+
   getQuickCodeName(id: string): string {
     const item = this.optionsMap['itemWorkSubGroupId']?.find(x => x.id === id);
     return item ? item.name : id;

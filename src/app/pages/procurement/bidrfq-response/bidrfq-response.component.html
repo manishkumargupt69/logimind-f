@@ -25,7 +25,7 @@
 			   <div class="form-row" style="display: flex; align-items: flex-end; gap: 2rem;">
 				   <div class="p-field" style="margin-bottom: 0;">
 					   <label for="interested">Interested</label><br>
-					   <p-dropdown id="interested" [options]="[{label: 'Yes', value: true}, {label: 'No', value: false}]"
+					   <p-dropdown id="interested" [options]="interestedOptions"
 						   formControlName="interested" placeholder="Select interest" readonly
 						   (onChange)="onInterestedChange($event.value)"
 						   [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}"
@@ -58,19 +58,17 @@
 							   <td>{{row.itemDescription}}</td>
 							   <td>{{row.quantity}}</td>
 							   <td>
-								<p-dropdown
-									[options]="uomOptions"
-									[(ngModel)]="itemsTableData[i].uom"
-									[ngModelOptions]="{standalone: true}"
-									optionLabel="codeValue"
-									optionValue="codeValue"
+								<app-lazy-dropdown
+									[endpoint]="uomEndpoint"
+									[payload]="uomPayload"
+									[optionLabel]="'codeValue'"
+									[optionValue]="'codeValue'"
+									[labelField]="'codeValue'"
+									[value]="itemsTableData[i].uom"
+									[disabled]="true"
 									placeholder="Select UOM"
-									[showClear]="true"
-									[autoDisplayFirst]="false"
-									appendTo="body"
-                  readonly
-									[ngStyle]="{width: '140px', minWidth: '120px', margin: '0 auto', verticalAlign: 'middle'}"
-								></p-dropdown>
+									(valueChange)="itemsTableData[i].uom = $event">
+								</app-lazy-dropdown>
 							   </td>
 							   <td>
 								<input pInputText type="number" [(ngModel)]="itemsTableData[i].price" [ngModelOptions]="{standalone: true}"

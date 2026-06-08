@@ -5,7 +5,7 @@ import { finalize } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { AuthService } from '@/pages/auth/auth.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 interface ActiveSessionApiResponse {
     status?: string;
@@ -28,7 +28,7 @@ interface ActiveSessionViewModel {
 @Component({
     selector: 'app-active-sessions',
     standalone: true,
-    imports: [CommonModule, ButtonModule, UiLabelPipe],
+    imports: [CommonModule, ButtonModule],
     templateUrl: './active-sessions.component.html',
     styleUrl: './active-sessions.component.scss'
 })
@@ -36,7 +36,7 @@ export class ActiveSessionsComponent {
     private readonly auth = inject(AuthService);
     private readonly router = inject(Router);
     private readonly utilityService = inject(UtilityService);
-    private readonly uiLabelPipe = inject(UiLabelPipe);
+    private readonly translation = inject(TranslationService);
 
     @Output() closePanel = new EventEmitter<void>();
 
@@ -102,7 +102,7 @@ export class ActiveSessionsComponent {
         this.auth.logoutSession(session.id).subscribe({
             next: (response: ActiveSessionApiResponse) => {
                 this.utilityService.showSuccess(
-                    response?.message || this.uiLabelPipe.transform('common.sessionLoggedOut', 'Session logged out successfully.')
+                    response?.message || this.translation.translate('common.sessionLoggedOut', 'Session logged out successfully.')
                 );
 
                 if (session.current) {
@@ -123,12 +123,12 @@ export class ActiveSessionsComponent {
 
     logoutAllSessions(): void {
         if (!this.sessions.length) {
-            this.utilityService.showWarn(this.uiLabelPipe.transform('navbar.noActiveSessions', 'No active sessions found.'));
+            this.utilityService.showWarn(this.translation.translate('navbar.noActiveSessions', 'No active sessions found.'));
             return;
         }
 
         if (!this.areAllSessionsSelected()) {
-            this.utilityService.showWarn(this.uiLabelPipe.transform('common.selectAllSessionsLogout', 'Select all active sessions to logout all.'));
+            this.utilityService.showWarn(this.translation.translate('common.selectAllSessionsLogout', 'Select all active sessions to logout all.'));
             return;
         }
 
@@ -140,7 +140,7 @@ export class ActiveSessionsComponent {
         ).subscribe({
             next: (response: ActiveSessionApiResponse) => {
                 this.utilityService.showSuccess(
-                    response?.message || this.uiLabelPipe.transform('common.allSessionsLoggedOut', 'All sessions logged out successfully.')
+                    response?.message || this.translation.translate('common.allSessionsLoggedOut', 'All sessions logged out successfully.')
                 );
                 this.selectedSessionIds.clear();
                 this.closePanel.emit();
@@ -255,5 +255,9 @@ export class ActiveSessionsComponent {
         }
 
         return parsedDate.toLocaleString();
+    }
+
+    tr(key: string, fallback?: string): string {
+        return this.translation.translate(key, fallback ?? key);
     }
 }

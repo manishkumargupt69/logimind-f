@@ -47,7 +47,9 @@ Before finalizing any task:
 6. Do not hardcode backend URLs; use `environment.baseUrls` and `apiEndPoint.ts`.
 7. Do not bypass auth/permission/guard flow.
 8. Keep all user-facing strings localization-ready (no hardcoded feature text).
-9. For every new component, all labels, button text, placeholders, tooltips, headings, table text, empty states, validation messages, toast/dialog messages, and other user-visible text must use the multilingual/localization pattern already used in this codebase.
+9. For any form work (new or updated), all user-facing text must use multilingual keys from the shared translation object. This includes labels, placeholders, validation errors, button text, dialog text, tooltips, group titles, tabs, and info messages.
+10. Prefer existing keys first (for example under `label`, `placeholder`, `errorMessages`, `buttons`, `dialogs`, `tooltips`, `group`, `tabs`, `common`, `info`, `auth`, `verification`, `forgotPassword`, `newPassword`). Add new keys only when no suitable key exists.
+11. For every new component, all labels, button text, placeholders, tooltips, headings, table text, empty states, validation messages, toast/dialog messages, and other user-visible text must use the multilingual/localization pattern already used in this codebase.
 
 ## Multilingual Rules (Copilot and Codex)
 
@@ -81,6 +83,7 @@ Before finalizing any task:
 - Route config-driven form changes through `MasterFieldConfigService`.
 - Make dynamic-form changes backward-compatible.
 - If touching shared dynamic form behavior, validate add/edit/view/dependent dropdown/tabular flows.
+- Dynamic form field text (label/placeholder/help/error/section title/action text) must be multilingual-key driven only; do not hardcode display strings in configs or components.
 
 ## List and CRUD Rules
 
@@ -112,6 +115,7 @@ For list/table CRUD pages, default to shared master list:
 ## UI/Theme Rules
 
 - PrimeNG is the default input/dialog/table/action layer.
+- Use `app-lazy-dropdown` only when option data is fetched from API. Do not use `app-lazy-dropdown` for fixed/hardcoded option lists.
 - Keep compatibility with Ultima/Aura theme.
 - Do not override theme-owned fonts, table headers, or global visual tokens for feature fixes.
 - Avoid global styles for local feature issues.
