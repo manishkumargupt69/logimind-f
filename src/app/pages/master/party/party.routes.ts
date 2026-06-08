@@ -75,8 +75,8 @@ export const PARTY_ROUTES: Routes = [
     {
         path: 'driver/driver-form',
         data: { breadcrumb: 'Driver Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
+        loadComponent: () => import('./driver/driver-form/driver-form.component').then((m) => m.DriverFormComponent),
+        // canActivate: [FormAccessGuard]
     },
     {
         path: 'vehicle',

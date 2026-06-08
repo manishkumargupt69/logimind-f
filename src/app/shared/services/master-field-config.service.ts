@@ -11466,6 +11466,81 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
+                name: 'vehicleTypeId',
+                label: 'label.vehicleType',
+                colClass: 'col-span-3',
+                linkKey: 'vehicleType',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Vehicle type is required' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vehicleType/search-vehicleType',
+                  optionLabel: 'vehicleType',
+                  optionValue: 'id',
+                  payload: { sortBy: 'vehicleType', sortOrder: 'asc', select: { id: true, vehicleType: true, capacity: true } }
+                },
+                placeholder: 'Select Vehicle Type'
+              },
+              {
+                name: 'makeId',
+                label: 'label.make',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Please select an OEM'
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                },
+                placeholder: 'Select an OEM'
+              },
+              {
+                name: 'modelId',
+                label: 'label.modelNo',
+                colClass: 'col-span-3',
+                linkKey: 'model',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Please select a model number'
+                  }
+                },
+                options: {
+                  type: 'dependent',
+                  parentField: 'makeId',
+                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
+                  optionLabel: 'modelName',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'modelName',
+                    sortOrder: 'asc',
+                    select: { modelName: true, id: true, makeId: true, noOfTyres: true }
+                  },
+                },
+                placeholder: 'Select a model number'
+              },
+              {
                 name: 'vehicleNumber',
                 label: 'label.vehicleNumber',
                 colClass: 'col-span-3',
@@ -11617,26 +11692,6 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'vehicleTypeId',
-                label: 'label.vehicleType',
-                colClass: 'col-span-3',
-                linkKey: 'vehicleType',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Vehicle type is required' }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vehicleType/search-vehicleType',
-                  optionLabel: 'vehicleType',
-                  optionValue: 'id',
-                  payload: { sortBy: 'vehicleType', sortOrder: 'asc' }
-                },
-                placeholder: 'Select Vehicle Type'
-              },
-              {
                 name: 'controllingLocationId',
                 label: 'label.fleetHub',
                 colClass: 'col-span-3',
@@ -11657,7 +11712,7 @@ export class MasterFieldConfigService {
                   payload: {
                     page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
                     include: { branchTypes: { select: { type: { select: { codeValue: true } } } } },
-                    filters: { branchTypes: { some: { type: { codeValue: 'Hub' } } } }
+                    filters: { branchTypes: { some: { type: { codeValue: 'FleetHub' } } } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -11727,7 +11782,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'capacityRcTon',
-                label: 'label.capacityTon',
+                label: 'label.capacity',
                 colClass: 'col-span-3',
                 linkedTo: 'vehicleType',
                 linkedField: 'capacity',
@@ -11820,6 +11875,8 @@ export class MasterFieldConfigService {
                 label: 'label.totalTyres',
                 colClass: 'col-span-3',
                 placeholder: 'e.g. 16',
+                linkedTo: 'model',
+                linkedField: 'noOfTyres',
                 config: {
                   type: 'number', editable: true,
                   validations: {
@@ -11840,63 +11897,6 @@ export class MasterFieldConfigService {
                 },
                 specialCase: 'numbers-only',
                 placeholder: 'e.g. 123456789'
-              },
-              {
-                name: 'modelId',
-                label: 'label.modelNo',
-                colClass: 'col-span-3',
-                linkKey: 'make',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Please select a model number'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
-                  optionLabel: 'modelName',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'modelName',
-                    sortOrder: 'asc'
-                  },
-                  include: { make: { select: { nameCode: true, id: true } } },
-                  select: { modelName: true, id: true, makeId: true }
-                },
-                placeholder: 'Select a model number'
-              },
-              {
-                name: 'makeId',
-                label: 'label.make',
-                colClass: 'col-span-3',
-                linkedTo: 'make',
-                linkedField: 'makeId',
-                config: {
-                  type: 'select',
-                  editable: false,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Please select an OEM'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'oem/search-oem',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  }
-                },
-                placeholder: 'Select an OEM'
               },
               {
                 name: 'yearOfManufacturing',
