@@ -7,14 +7,21 @@ interface LanguageRecord {
   updatedAt: number;
 }
 
+interface LanguageMenuRecord {
+  code: string;
+  menu: unknown[];
+  updatedAt: number;
+}
+
 interface MetaRecord {
   key: string;
   value: string;
 }
 
 const DB_NAME = 'tms_i18n_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const LANGUAGE_STORE = 'languages';
+const MENU_STORE = 'language_menus';
 const META_STORE = 'meta';
 const ACTIVE_LANG_KEY = 'activeLanguage';
 
@@ -46,6 +53,34 @@ export class IndexedDbLanguageService {
     });
   }
 
+  saveMenu(lang: string, menu: unknown[]): Promise<void> {
+    return this.withStore(MENU_STORE, 'readwrite', (store) => {
+      const record: LanguageMenuRecord = {
+        code: lang,
+        menu,
+        updatedAt: Date.now()
+      };
+      store.put(record);
+    });
+  }
+
+  getMenu(lang: string): Promise<unknown[] | null> {
+    return this.withStore(MENU_STORE, 'readonly', (store, resolve) => {
+      const request = store.get(lang);
+      request.onsuccess = () => {
+        const result = request.result as LanguageMenuRecord | undefined;
+        resolve(Array.isArray(result?.menu) ? result.menu : null);
+      };
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  deleteMenu(lang: string): Promise<void> {
+    return this.withStore(MENU_STORE, 'readwrite', (store) => {
+      store.delete(lang);
+    });
+  }
+
   deleteLanguage(lang: string): Promise<void> {
     return this.withStore(LANGUAGE_STORE, 'readwrite', (store) => {
       store.delete(lang);
@@ -56,8 +91,9 @@ export class IndexedDbLanguageService {
     const db = await this.getDb();
 
     return new Promise<void>((resolve, reject) => {
-      const tx = db.transaction([LANGUAGE_STORE, META_STORE], 'readwrite');
+      const tx = db.transaction([LANGUAGE_STORE, MENU_STORE, META_STORE], 'readwrite');
       tx.objectStore(LANGUAGE_STORE).clear();
+      tx.objectStore(MENU_STORE).clear();
       tx.objectStore(META_STORE).clear();
 
       tx.oncomplete = () => resolve();
@@ -98,6 +134,10 @@ export class IndexedDbLanguageService {
 
           if (!db.objectStoreNames.contains(LANGUAGE_STORE)) {
             db.createObjectStore(LANGUAGE_STORE, { keyPath: 'code' });
+          }
+
+          if (!db.objectStoreNames.contains(MENU_STORE)) {
+            db.createObjectStore(MENU_STORE, { keyPath: 'code' });
           }
 
           if (!db.objectStoreNames.contains(META_STORE)) {

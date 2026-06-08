@@ -122,6 +122,12 @@ export class AuthService {
         : DEFAULT_LANGUAGE_CODE;
 
     const uiLabels = loginInfo?.uiLabels;
+    const roleMenu = loginInfo?.userData?.defaultRole?.roleComponent;
+    const roleId = loginInfo?.userData?.defaultRole?.roleId;
+
+    if (Array.isArray(roleMenu)) {
+      void this.translationService.saveLanguageMenu(languageCode, roleMenu, roleId);
+    }
 
     if (uiLabels && typeof uiLabels === 'object') {
       void this.translationService.applyBackendLanguage(languageCode, uiLabels);

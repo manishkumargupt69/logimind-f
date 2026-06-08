@@ -54,12 +54,25 @@ export class TranslationService {
     });
   }
 
+  private normalizeLanguageCode(languageCode: string): string {
+    return (languageCode || DEFAULT_LANGUAGE_CODE).trim().toLowerCase();
+  }
+
+  private buildMenuCacheKey(languageCode: string, roleId?: string): string {
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+    const normalizedRoleId = (roleId || '').trim();
+    return normalizedRoleId ? `${normalizedCode}::${normalizedRoleId}` : normalizedCode;
+  }
+
   async initializeLanguage(): Promise<void> {
-    const activeLang =
+    const activeLangRaw =
       (await this.indexedDbLanguageService.getActiveLanguage()) ??
       DEFAULT_LANGUAGE_CODE;
+    const activeLang = this.normalizeLanguageCode(activeLangRaw);
 
-    const fromDb = await this.indexedDbLanguageService.getLanguage(activeLang);
+    const fromDb =
+      (await this.indexedDbLanguageService.getLanguage(activeLang)) ??
+      (activeLang !== activeLangRaw ? await this.indexedDbLanguageService.getLanguage(activeLangRaw) : null);
     const merged = deepMergeLanguage(DEFAULT_LANGUAGE, fromDb ?? {});
 
     this.languageStore.setLanguage(activeLang, merged);
@@ -72,12 +85,13 @@ export class TranslationService {
   }
 
   async applyBackendLanguage(languageCode: string, payload: unknown): Promise<LanguageDictionary> {
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
     const merged = deepMergeLanguage(DEFAULT_LANGUAGE, payload);
 
-    await this.indexedDbLanguageService.saveLanguage(languageCode, merged);
-    await this.indexedDbLanguageService.setActiveLanguage(languageCode);
+    await this.indexedDbLanguageService.saveLanguage(normalizedCode, merged);
+    await this.indexedDbLanguageService.setActiveLanguage(normalizedCode);
 
-    this.languageStore.setLanguage(languageCode, merged);
+    this.languageStore.setLanguage(normalizedCode, merged);
     return merged;
   }
 
@@ -85,13 +99,17 @@ export class TranslationService {
     languageCode: string,
     fetchLanguage?: () => Promise<unknown>
   ): Promise<LanguageDictionary> {
-    const targetCode = languageCode || DEFAULT_LANGUAGE_CODE;
+    const targetCodeRaw = languageCode || DEFAULT_LANGUAGE_CODE;
+    const targetCode = this.normalizeLanguageCode(targetCodeRaw);
+    const currentCode = this.normalizeLanguageCode(this.languageStore.currentLanguageCode());
 
-    if (this.languageStore.currentLanguageCode() === targetCode) {
+    if (currentCode === targetCode) {
       return this.languageStore.currentLanguage();
     }
 
-    const cached = await this.indexedDbLanguageService.getLanguage(targetCode);
+    const cached =
+      (await this.indexedDbLanguageService.getLanguage(targetCode)) ??
+      (targetCode !== targetCodeRaw ? await this.indexedDbLanguageService.getLanguage(targetCodeRaw) : null);
 
     if (cached) {
       const mergedCached = deepMergeLanguage(DEFAULT_LANGUAGE, cached);
@@ -107,6 +125,57 @@ export class TranslationService {
   async clearAllLanguages(): Promise<void> {
     await this.indexedDbLanguageService.clearAll();
     this.languageStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+  }
+
+  async saveLanguageMenu(languageCode: string, menu: unknown[], roleId?: string): Promise<void> {
+    if (!Array.isArray(menu)) {
+      return;
+    }
+
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+    const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
+
+    // Keep plain language key for backward compatibility with existing records.
+    await this.indexedDbLanguageService.saveMenu(normalizedCode, menu);
+
+    if (roleScopedKey !== normalizedCode) {
+      await this.indexedDbLanguageService.saveMenu(roleScopedKey, menu);
+    }
+  }
+
+  async getLanguageMenu(languageCode: string, roleId?: string): Promise<unknown[] | null> {
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+
+    const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
+    if (roleScopedKey !== normalizedCode) {
+      const roleScoped = await this.indexedDbLanguageService.getMenu(roleScopedKey);
+      if (roleScoped) {
+        return roleScoped;
+      }
+    }
+
+    const normalizedCached = await this.indexedDbLanguageService.getMenu(normalizedCode);
+    if (normalizedCached) {
+      return normalizedCached;
+    }
+
+    if (normalizedCode !== languageCode) {
+      const legacyRaw = await this.indexedDbLanguageService.getMenu(languageCode);
+      if (legacyRaw) {
+        return legacyRaw;
+      }
+
+      if (roleId) {
+        const legacyRawRoleScoped = await this.indexedDbLanguageService.getMenu(
+          this.buildMenuCacheKey(languageCode, roleId)
+        );
+        if (legacyRawRoleScoped) {
+          return legacyRawRoleScoped;
+        }
+      }
+    }
+
+    return null;
   }
 
   translate(key: string): string;
