@@ -798,6 +798,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.setProfileImage();
         this.setRolesForSelectedCompany();
         this.initializeRoleManagement();
+        void this.hydrateLanguageOnLoad();
         this.initializeSwitchUser();
     }
 
@@ -1237,68 +1238,50 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     mapLanguageToFlag(code: string): string {
+        const normalizedCode = this.normalizeLanguageCode(code);
         const map: Record<string, string> = {
             en: 'us',
             ja: 'jp',
             hi: 'in',
-            'zh-CN': 'cn'
+            'zh-cn': 'cn'
         };
-        return map[code] || code;
+        return map[normalizedCode] || normalizedCode;
     }
 
     async selectLanguage(lang: any) {
         this.selectedLanguage = lang;
         const activeRoleId = this.getActiveRoleId();
-        const selectedLanguageCode = this.selectedLanguage?.code;
-
-        let fetchedUiLabels: unknown = null;
-
-        const fetchLanguageAndMenuFromApi = async (): Promise<unknown> => {
-            const response = await firstValueFrom(
-                this.auth.changeLanguage({ langCode: selectedLanguageCode })
-            );
-
-            const apiResponse = response as any;
-            const uiLabels = apiResponse?.data?.uiLabels ?? {};
-            const translatedMenu = this.extractMenuFromLanguageResponse(apiResponse);
-
-            fetchedUiLabels = uiLabels;
-
-            if (Array.isArray(translatedMenu)) {
-                await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
-                this.applyLanguageMenu(translatedMenu);
-            }
-
-            return uiLabels;
-        };
+        const selectedLanguageCode = this.normalizeLanguageCode(this.selectedLanguage?.code) || DEFAULT_LANGUAGE_CODE;
 
         try {
-            await this.translationService.switchLanguage(selectedLanguageCode, fetchLanguageAndMenuFromApi);
+            // Apply cached language quickly, then force sync from API every time.
+            await this.translationService.switchLanguage(selectedLanguageCode);
 
             let cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
 
-            // When language dictionary exists in IndexedDB but menu is missing,
-            // force API fetch to hydrate missing menu for this language/role.
-            if (!Array.isArray(cachedMenu) || cachedMenu.length === 0) {
-                const apiUiLabels = await fetchLanguageAndMenuFromApi();
-                await this.translationService.applyBackendLanguage(selectedLanguageCode, apiUiLabels);
-                cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
-            }
-
             if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
                 this.applyLanguageMenu(cachedMenu);
-            } else {
-                const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
-                if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
-                    this.applyLanguageMenu(fallbackMenu);
-                    await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
+            }
 
-                    // Keep language cache fresh as a final safety net when API did not return labels.
-                    if (fetchedUiLabels == null) {
-                        await this.translationService.applyBackendLanguage(selectedLanguageCode, {});
+            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode, activeRoleId);
+            await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
+
+            if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
+                this.applyLanguageMenu(translatedMenu);
+            } else {
+                cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
+                if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
+                    this.applyLanguageMenu(cachedMenu);
+                } else {
+                    const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
+                    if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
+                        this.applyLanguageMenu(fallbackMenu);
+                        await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
                     }
                 }
             }
+
+            this.syncSelectedLanguage(selectedLanguageCode);
 
             if (this.roleDropdown) {
                 this.roleDropdown.hide();
@@ -1306,6 +1289,65 @@ export class AppTopbar implements OnInit, OnDestroy {
         } catch (err) {
             console.error('Language change failed:', err);
         }
+    }
+
+    private async hydrateLanguageOnLoad(): Promise<void> {
+        const activeLanguageCode =
+            this.normalizeLanguageCode(this.translationService.languageCode()) ||
+            this.normalizeLanguageCode(this.loginInfo?.userData?.defaultLanguage) ||
+            DEFAULT_LANGUAGE_CODE;
+        const activeRoleId = this.getActiveRoleId();
+
+        this.syncSelectedLanguage(activeLanguageCode);
+
+        let cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+        if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
+            this.applyLanguageMenu(cachedMenu);
+            return;
+        }
+
+        try {
+            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(activeLanguageCode, activeRoleId);
+            await this.translationService.applyBackendLanguage(activeLanguageCode, uiLabels);
+
+            if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
+                this.applyLanguageMenu(translatedMenu);
+                return;
+            }
+
+            cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+            if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
+                this.applyLanguageMenu(cachedMenu);
+                return;
+            }
+
+            const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
+            if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
+                this.applyLanguageMenu(fallbackMenu);
+                await this.translationService.saveLanguageMenu(activeLanguageCode, fallbackMenu, activeRoleId);
+            }
+        } catch (err) {
+            console.error('Language hydrate on load failed:', err);
+        }
+    }
+
+    private async fetchLanguageBundleFromApi(
+        languageCode: string,
+        activeRoleId: string
+    ): Promise<{ uiLabels: unknown; translatedMenu: any[] | null }> {
+        const response = await firstValueFrom(
+            this.auth.changeLanguage({ langCode: languageCode })
+        );
+
+        const apiResponse = response as any;
+        const uiLabels = apiResponse?.data?.uiLabels ?? {};
+        const translatedMenu = this.extractMenuFromLanguageResponse(apiResponse);
+
+        if (Array.isArray(translatedMenu)) {
+            await this.translationService.saveLanguageMenu(languageCode, translatedMenu, activeRoleId);
+        }
+
+        return { uiLabels, translatedMenu };
     }
 
     private getActiveRoleId(): string {
