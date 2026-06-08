@@ -11,16 +11,22 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { UtilityService } from '@/layout/service/utility.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
-import { TRIPSHEET_ENDPOINTS } from '@/apiEndPoint';
+import { LOCATION_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRIPSHEET_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-empty-trip-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DropdownModule, CalendarModule, ButtonModule, InputTextModule],
+  imports: [CommonModule, ReactiveFormsModule, CalendarModule, ButtonModule, InputTextModule, UiLabelPipe, LazyDropdownComponent],
   templateUrl: './empty-trip-form.component.html',
   styleUrl: './empty-trip-form.component.scss'
 })
 export class EmptyTripFormComponent implements OnInit {
+  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
+  routeEndpoint = environment.baseUrls.api + TRANSPORT_ROUTE_ENDPOINTS.GET_ALL;
+  vehicleEndpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
+
   emptyTripForm!: FormGroup;
   isSubmitting = false;
   isEditMode = false;
@@ -38,6 +44,42 @@ export class EmptyTripFormComponent implements OnInit {
   @Input() selectedTrip: any = null;
   @Input() viewOnly = false;
   @Output() formSubmitted = new EventEmitter<any>();
+  private readonly uiLabelPipe = inject(UiLabelPipe);
+
+  get locationPayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'branchName',
+      sortOrder: 'asc'
+    };
+  }
+
+  get routePayload(): any {
+    const filters: any = {};
+    if (this.selectedFrom) filters.fromGeoName = { equals: this.selectedFrom };
+    if (this.selectedTo) filters.toGeoName = { equals: this.selectedTo };
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'name',
+      sortOrder: 'asc',
+      ...(Object.keys(filters).length ? { filters } : {})
+    };
+  }
+
+  get vehiclePayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicleNumber',
+      sortOrder: 'asc',
+      filters: { ownershipType: 'Own' },
+      include: {
+        drivers: { select: { id: true, nameCode: true } }
+      }
+    };
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -284,24 +326,32 @@ export class EmptyTripFormComponent implements OnInit {
       this.orgService.updateEmptyTrip(this.editId, payload).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          this.utilityService.showSuccess(res?.message || 'Empty trip updated successfully');
+          this.utilityService.showSuccess(
+            res?.message || this.uiLabelPipe.transform('successMessages.emptyTripUpdated', 'Empty trip updated successfully')
+          );
           this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
-          this.utilityService.showError(err?.error?.message || 'Update failed');
+          this.utilityService.showError(
+            err?.error?.message || this.uiLabelPipe.transform('errorMessages.updateFailed', 'Update failed')
+          );
         }
       });
     } else {
       this.orgService.addEmptyTrip(payload).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          this.utilityService.showSuccess(res?.message || 'Empty trip created successfully');
+          this.utilityService.showSuccess(
+            res?.message || this.uiLabelPipe.transform('successMessages.emptyTripCreated', 'Empty trip created successfully')
+          );
           this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
-          this.utilityService.showError(err?.error?.message || 'Failed to create empty trip');
+          this.utilityService.showError(
+            err?.error?.message || this.uiLabelPipe.transform('errorMessages.emptyTripCreateFailed', 'Failed to create empty trip')
+          );
         }
       });
     }

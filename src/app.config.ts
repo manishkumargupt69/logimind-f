@@ -10,6 +10,7 @@ import { AuthInterceptor } from './auth-interceptor';
 import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
 import { AuthSyncService } from './app/core/auth/auth-sync.service';
+import { TranslationService } from './app/core/i18n/translation.service';
 
 const MyPreset = definePreset(Aura, {
     semantic: {
@@ -247,6 +248,7 @@ export const appConfig: ApplicationConfig = {
         provideAppInitializer(() => {
             inject(AuthSyncService).init();
         }),
+        provideAppInitializer(() => inject(TranslationService).initializeLanguage()),
         provideRouter(
             appRoutes,
             withInMemoryScrolling({
