@@ -19,15 +19,15 @@ import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
 import { environment } from 'src/environment/environment';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: '[app-topbar]',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, UiLabelPipe, TooltipModule, ActiveSessionsComponent],
+    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule, ActiveSessionsComponent],
     template: ` <div class="layout-topbar-start topbar-start-shell">
             <a class="layout-topbar-logo topbar-logo-link" [routerLink]="['/dashboards/analytics']">
                 <span class="topbar-logo-badge">
@@ -85,7 +85,7 @@ import { environment } from 'src/environment/environment';
                             <div class="flex flex-wrap">
                                 <div class="w-4/12 flex flex-col items-center p-4">
                                     <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
-                                    <span>{{ 'common.products' | uiLabel: 'Products' }}</span>
+                                    <span>{{ tr('common.products', 'Products') }}</span>
                                 </div>
                             </div>
                         </div>
@@ -104,7 +104,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-lang mr-2">
                                             <i class="pi pi-globe"></i>
                                         </span>
-                                        <span>{{'languageTheme.language' | uiLabel}}</span>
+                                        <span>{{ tr('languageTheme.language', 'Language') }}</span>
                                         <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
                                             <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
                                             {{ selectedLanguage?.name }}
@@ -136,7 +136,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-fy mr-2">
                                             <i class="pi pi-calendar"></i>
                                         </span>
-                                        <span>{{'navbar.financialYear' | uiLabel}}</span>
+                                        <span>{{ tr('navbar.financialYear', 'Financial Year') }}</span>
                                         <span class="ml-auto">{{ selectedYear }}</span>
                                     </button>
 
@@ -164,7 +164,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-company mr-2">
                                             <i class="pi pi-briefcase"></i>
                                         </span>
-                                        <span>{{'navbar.company' | uiLabel}}</span>
+                                        <span>{{ tr('navbar.company', 'Company') }}</span>
                                         <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip">
                                             {{ selectedCompany | truncate: 15 : '...' }}
                                         </span>
@@ -175,9 +175,9 @@ import { environment } from 'src/environment/environment';
 
                                             <!-- Header row -->
                                             <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
-                                                <div class="flex-1">{{ 'navbar.company' | uiLabel: 'Company' }}</div>
+                                                <div class="flex-1">{{ tr('navbar.company', 'Company') }}</div>
                                                 <div class="w-[90px] text-center text-sm">
-                                                    {{ 'common.setDefault' | uiLabel: 'Set default' }}
+                                                    {{ tr('common.setDefault', 'Set default') }}
                                                 </div>
                                             </div>
 
@@ -229,7 +229,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-branch mr-2">
                                             <i class="pi pi-map-marker"></i>
                                         </span>
-                                        <span>{{'navbar.branch' | uiLabel}}</span>
+                                        <span>{{ tr('navbar.branch', 'Branch') }}</span>
                                         <span class="ml-auto" [pTooltip]="selectedBranch" tooltipPosition="top" tooltipStyleClass="branch-tooltip">
                                             {{ selectedBranch | truncate: 15 : '...' }}
                                         </span>
@@ -243,9 +243,9 @@ import { environment } from 'src/environment/environment';
 
                                             <!-- Header row -->
                                             <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
-                                                <div class="flex-1">{{ 'navbar.branch' | uiLabel: 'Branch' }}</div>
+                                                <div class="flex-1">{{ tr('navbar.branch', 'Branch') }}</div>
                                                 <div class="w-[90px] text-center text-sm">
-                                                    {{ 'common.setDefault' | uiLabel: 'Set default' }}
+                                                    {{ tr('common.setDefault', 'Set default') }}
                                                 </div>
                                             </div>
 
@@ -256,7 +256,7 @@ import { environment } from 'src/environment/environment';
                                                     <input
                                                         type="text"
                                                         [(ngModel)]="branchSearchQuery"
-                                                        [placeholder]="'placeholder.searchBranch' | uiLabel: 'Search branch...'"
+                                                        [placeholder]="tr('placeholder.searchBranch', 'Search branch...')"
                                                         class="w-full border-none outline-none text-sm bg-transparent"
                                                         autocomplete="off" />
                                                     <i *ngIf="branchSearchQuery"
@@ -309,7 +309,7 @@ import { environment } from 'src/environment/environment';
                                                 <!-- No results message -->
                                                 <div *ngIf="filteredBranches.length === 0"
                                                      class="px-4 py-3 text-sm text-gray-400 text-center">
-                                                    {{ 'common.noResults' | uiLabel: 'No branches found' }}
+                                                    {{ tr('common.noResults', 'No branches found') }}
                                                 </div>
                                             </div>
 
@@ -323,16 +323,16 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-role mr-2">
                                             <i class="pi pi-user"></i>
                                         </span>
-                                        <span>{{'label.role' | uiLabel}}</span>
-                                        <span class="ml-auto">{{ currentRole || ('common.selectRole' | uiLabel: 'Select Role') }}</span>
+                                        <span>{{ tr('label.role', 'Role') }}</span>
+                                        <span class="ml-auto">{{ currentRole || tr('common.selectRole', 'Select Role') }}</span>
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
 
                                     <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
                                         <div class="w-56 max-h-60 overflow-y-auto py-2">
                                             <div class="px-2 font-semibold text-base mb-2 flex">
-                                                <div class="flex-1">{{ 'common.switchRole' | uiLabel: 'Switch role' }}</div>
-                                                <div class="w-[90px] text-center">{{ 'common.setDefault' | uiLabel: 'Set default' }}</div>
+                                                <div class="flex-1">{{ tr('common.switchRole', 'Switch role') }}</div>
+                                                <div class="w-[90px] text-center">{{ tr('common.setDefault', 'Set default') }}</div>
                                             </div>
 
                                             <div
@@ -344,7 +344,7 @@ import { environment } from 'src/environment/environment';
                                                     'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
                                                 }"
                                                 (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
-                                                [title]="currentRole === role.roleName ? ('common.currentlyActiveRole' | uiLabel: 'Currently active role') : ('common.clickToSwitchRole' | uiLabel: 'Click to switch role')"
+                                                [title]="currentRole === role.roleName ? tr('common.currentlyActiveRole', 'Currently active role') : tr('common.clickToSwitchRole', 'Click to switch role')"
                                             >
                                                 <div
                                                     class="flex-1 flex items-center rounded px-2 py-1"
@@ -355,7 +355,7 @@ import { environment } from 'src/environment/environment';
                                                     <span>{{ role.roleName }}</span>
                                                     <i *ngIf="currentRole === role.roleName && !isRoleSwitching" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
                                                     <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="'common.clickToSwitchThisRole' | uiLabel: 'Click to switch to this role'"></i>
+                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="tr('common.clickToSwitchThisRole', 'Click to switch to this role')"></i>
                                                 </div>
 
                                                 <div class="w-[90px] flex justify-center items-center">
@@ -373,8 +373,8 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-session mr-2">
                                             <i class="pi pi-desktop"></i>
                                         </span>
-                                        <span>{{ 'navbar.activeSessions' | uiLabel: 'Active Sessions' }}</span>
-                                        <span class="ml-auto">{{ 'common.manage' | uiLabel: 'Manage' }}</span>
+                                        <span>{{ tr('navbar.activeSessions', 'Active Sessions') }}</span>
+                                        <span class="ml-auto">{{ tr('common.manage', 'Manage') }}</span>
                                     </button>
 
                                     <p-overlayPanel #sessionsOverlay appendTo="body" [style]="{ minWidth: '360px', maxWidth: '420px' }" (onShow)="activeSessionsComponent.loadSessions(true)">
@@ -388,7 +388,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-switch mr-2">
                                             <i class="pi pi-sync"></i>
                                         </span>
-                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch Client' }}</span>
+                                        <span>{{ tr('navbar.switchUser', 'Switch Client') }}</span>
                                         <span class="ml-auto text-xs opacity-60">{{ loggedInUserId | truncate: 18 : '...' }}</span>
                                         <i *ngIf="isSwitchingUser" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
@@ -396,7 +396,7 @@ import { environment } from 'src/environment/environment';
                                     <p-overlayPanel #switchUserOverlay appendTo="body" [style]="{ minWidth: '300px', maxWidth: '360px' }">
                                         <div class="w-full py-2">
                                             <div class="px-3 font-semibold text-base mb-2 border-b pb-2">
-                                                {{ 'common.switchUser' | uiLabel: 'Switch Client' }}
+                                                {{ tr('common.switchUser', 'Switch Client') }}
                                             </div>
 
                                             <div
@@ -409,8 +409,8 @@ import { environment } from 'src/environment/environment';
                                                 }"
                                                 (click)="!isSwitchingUser && loggedInUserId !== u.id && switchUser(u); switchUserOverlay.hide()"
                                                 [title]="loggedInUserId === u.id
-                                                    ? ('common.currentlyLoggedIn' | uiLabel: 'Currently logged in')
-                                                    : ('common.clickToSwitchUser' | uiLabel: 'Click to switch to this user')"
+                                                    ? tr('common.currentlyLoggedIn', 'Currently logged in')
+                                                    : tr('common.clickToSwitchUser', 'Click to switch to this user')"
                                             >
                                                 <i class="pi pi-user text-gray-500 text-sm flex-shrink-0"></i>
                                                 <span class="flex-1 text-sm truncate">{{ u.id }}</span>
@@ -431,7 +431,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-reset mr-2">
                                             <i class="pi pi-key"></i>
                                         </span>
-                                        <span>{{'newPassword.resetPassword' | uiLabel}}</span>
+                                        <span>{{ tr('newPassword.resetPassword', 'Reset Password') }}</span>
                                     </button>
                                 </li>
 
@@ -444,7 +444,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-mpin mr-2">
                                             <i class="pi pi-shield"></i>
                                         </span>
-                                        <span>{{'newPassword.resetMpin' | uiLabel: 'Reset MPIN'}}</span>
+                                        <span>{{ tr('newPassword.resetMpin', 'Reset MPIN') }}</span>
                                     </button>
                                 </li>
 
@@ -457,7 +457,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-logout mr-2">
                                             <i class="pi pi-power-off"></i>
                                         </span>
-                                        <span>{{'dialogs.logout' | uiLabel}}</span>
+                                        <span>{{ tr('dialogs.logout', 'Logout') }}</span>
                                     </button>
                                 </li>
 
@@ -719,6 +719,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
     uiLabelStore = inject(UiLabelStoreService);
+    translationService = inject(TranslationService);
     masterDataService = inject(MasterDataService);
     quickCode: any[] = [];
     errorMessage: string = '';
@@ -771,6 +772,10 @@ export class AppTopbar implements OnInit, OnDestroy {
     isCurrentUserInSwitchList: boolean = false;
     isSwitchingUser: boolean = false;
     // ──────────────────────────────────────────────────────────────────────────
+
+    tr(key: string, fallback?: string): string {
+        return this.translationService.translate(key, fallback ?? key);
+    }
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
@@ -1238,6 +1243,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                 if (res?.data?.uiLabels) {
                     localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
                     this.uiLabelStore.setCurrentUiLabels(res.data.uiLabels);
+                    void this.translationService.applyBackendLanguage(this.selectedLanguage.code, res.data.uiLabels);
                     const loginInfo = this.auth.getLoginInfo();
                     if (loginInfo) {
                         loginInfo.uiLabels = res.data.uiLabels;
@@ -1256,6 +1262,7 @@ export class AppTopbar implements OnInit, OnDestroy {
             },
             error: (err) => {
                 console.error('Language change failed:', err);
+                void this.translationService.switchLanguage(this.selectedLanguage.code);
             }
         });
     }

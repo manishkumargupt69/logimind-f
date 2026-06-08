@@ -10,6 +10,8 @@ import { SessionFacade } from '@/core/session/session.facade';
 import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
+import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Observable, of } from 'rxjs';
 import { map, tap, catchError } from 'rxjs/operators';
 
@@ -23,6 +25,7 @@ export class AuthService {
   private authSync = inject(AuthSyncService);
   private commonFunctionService = inject(CommonFunctionService);
   private uiLabelStore = inject(UiLabelStoreService);
+  private translationService = inject(TranslationService);
 
   constructor(
     private router: Router,
@@ -74,6 +77,7 @@ export class AuthService {
     this.sessionFacade.saveUserData(loginInfo.userData);
     this.authSync.broadcastLogin(loginInfo);
     this.syncUiLabelsFromLoginInfo(loginInfo);
+    this.syncLanguageFrameworkFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
     if (userData?.profile) {
@@ -121,6 +125,22 @@ export class AuthService {
     );
   }
 
+  private syncLanguageFrameworkFromLoginInfo(loginInfo: any): void {
+    const languageCode =
+      typeof loginInfo?.userData?.defaultLanguage === 'string' && loginInfo.userData.defaultLanguage
+        ? loginInfo.userData.defaultLanguage
+        : DEFAULT_LANGUAGE_CODE;
+
+    const uiLabels = loginInfo?.uiLabels;
+
+    if (uiLabels && typeof uiLabels === 'object') {
+      void this.translationService.applyBackendLanguage(languageCode, uiLabels);
+      return;
+    }
+
+    void this.translationService.switchLanguage(languageCode);
+  }
+
   private applyFontFamily(fontFamily: string) {
     document.documentElement.style.setProperty('--primary-font', fontFamily);
   }
@@ -164,6 +184,7 @@ export class AuthService {
   removeToken() {
     this.sessionFacade.clear();
     this.uiLabelStore.clear();
+    void this.translationService.clearAllLanguages();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
     this.authSync.broadcastLogout();

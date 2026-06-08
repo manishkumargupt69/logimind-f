@@ -30,9 +30,9 @@ import { FileUploadComponent } from '../components/file-upload';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
-import { UiLabelPipe } from '../pipe/ui-label.pipe';
 import { RoleComponentMapComponent } from '@/pages/master/client/role-component-map/role-component-map.component';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
+import { TranslationService } from '@/core/i18n/translation.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -116,7 +116,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, ReactiveFormsModule, UiLabelPipe,
+    CommonModule, ReactiveFormsModule,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
@@ -361,6 +361,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    * Calls API directly (no event emission)
    */
   private procurementService = inject(ProcurementService);
+  private translation = inject(TranslationService);
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
     this.hideUpdateRfqButton = true;
@@ -377,11 +378,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Mark as sent
         item.sentToVendor = true;
         this.sentToVendorMap[vendorId] = true;
-        this.utilityService.showSuccess('Sent to vendor successfully.');
+        this.utilityService.showSuccess(
+          this.translation.translate('common.sentToVendorSuccessfully', 'Sent to vendor successfully.')
+        );
         this.sendToVendorDisabled = false;
       },
       error: () => {
-        this.utilityService.showError('Failed to send to vendor.');
+        this.utilityService.showError(
+          this.translation.translate('errorMessages.sendToVendorFailed', 'Failed to send to vendor.')
+        );
         this.sendToVendorDisabled = false;
       }
     });
@@ -4844,35 +4849,121 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (!isNaN(googleVal)) {
         const min = (googleVal * 0.9).toFixed(2);
         const max = (googleVal * 1.1).toFixed(2);
-        return `Route distance must be between ${min} and ${max} km (±10% of Google distance).`;
+        return this.translation.translate(
+          'errorMessages.routeDistanceRange',
+          `Route distance must be between ${min} and ${max} km (±10% of Google distance).`,
+          { min, max }
+        );
       }
-      return 'Route distance must be within ±10% of Google distance.';
+      return this.translation.translate(
+        'errorMessages.routeDistanceGoogleRange',
+        'Route distance must be within ±10% of Google distance.'
+      );
     }
     if (control.errors['cantSame']) {
-      return column.errorMessages?.cantSame || 'From and To location cannot be same.';
+      return this.translation.translate(
+        'errorMessages.fromToCannotBeSame',
+        column.errorMessages?.cantSame || 'From and To location cannot be same.'
+      );
     }
     if (control.errors['required']) {
-      return column.errorMessages?.required || `${column.label} is required`;
+      return this.translation.translate(
+        'errorMessages.requiredWithField',
+        column.errorMessages?.required || `${this.translateKey(column.label, column.label)} is required`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['pattern']) {
-      return column.errorMessages?.pattern || `Invalid format for ${column.label}`;
+      return this.translation.translate(
+        'errorMessages.invalidFormatForField',
+        column.errorMessages?.pattern || `Invalid format for ${this.translateKey(column.label, column.label)}`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['min']) {
-      return column.errorMessages?.min || `${column.label} must be at least ${column.validations.min}`;
+      return this.translation.translate(
+        'errorMessages.minValidationWithField',
+        column.errorMessages?.min || `${this.translateKey(column.label, column.label)} must be at least ${column.validations.min}`,
+        { field: this.translateKey(column.label, column.label), min: column.validations.min }
+      );
     }
     if (control.errors['max']) {
-      return column.errorMessages?.max || `${column.label} must be at most ${column.validations.max}`;
+      return this.translation.translate(
+        'errorMessages.maxValidationWithField',
+        column.errorMessages?.max || `${this.translateKey(column.label, column.label)} must be at most ${column.validations.max}`,
+        { field: this.translateKey(column.label, column.label), max: column.validations.max }
+      );
     }
     if (control.errors['email']) {
-      return column.errorMessages?.email || `Invalid email format for ${column.label}`;
+      return this.translation.translate(
+        'errorMessages.invalidEmailForField',
+        column.errorMessages?.email || `Invalid email format for ${this.translateKey(column.label, column.label)}`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['inBetweenDateMin']) {
-      return column.errorMessages?.inBetweenDateMin || `Start/End date for ${column.label} must be after contract start date.`;
+      return this.translation.translate(
+        'errorMessages.inBetweenDateMin',
+        column.errorMessages?.inBetweenDateMin || `Start/End date for ${this.translateKey(column.label, column.label)} must be after contract start date.`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['inBetweenDateMax']) {
-      return column.errorMessages?.inBetweenDateMax || `Start/End date for ${column.label} must be before contract end date.`;
+      return this.translation.translate(
+        'errorMessages.inBetweenDateMax',
+        column.errorMessages?.inBetweenDateMax || `Start/End date for ${this.translateKey(column.label, column.label)} must be before contract end date.`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     return '';
+  }
+
+  translateKey(
+    key: string | null | undefined,
+    fallback?: string,
+    params?: Record<string, string | number | boolean | null | undefined>
+  ): string {
+    if (!key) {
+      return fallback ?? '';
+    }
+    return this.translation.translate(key, fallback ?? key, params);
+  }
+
+  translateFieldLabel(field: any): string {
+    const label = field?.label;
+    return typeof label === 'string' ? this.translateKey(label, label) : '';
+  }
+
+  translateGroupLabel(group: any): string {
+    const groupLabel = group?.group;
+    return typeof groupLabel === 'string' ? this.translateKey(groupLabel, groupLabel) : '';
+  }
+
+  translateFieldPlaceholder(field: any): string {
+    const placeholder = field?.placeholder;
+    if (typeof placeholder === 'string' && placeholder) {
+      return this.translateKey(placeholder, placeholder);
+    }
+    return '';
+  }
+
+  translateColumnPlaceholder(column: any): string {
+    const placeholder = column?.placeholder;
+    if (typeof placeholder === 'string' && placeholder) {
+      return this.translateKey(placeholder, placeholder);
+    }
+    const label = this.translateKey(column?.label, column?.label);
+    return label;
+  }
+
+  translateSelectColumnPlaceholder(column: any): string {
+    const placeholder = column?.placeholder;
+    if (typeof placeholder === 'string' && placeholder) {
+      return this.translateKey(placeholder, placeholder);
+    }
+    const selectText = this.translateKey('common.select', 'Select');
+    const label = this.translateKey(column?.label, column?.label);
+    return `${selectText} ${label}`.trim();
   }
 
   // Get flattened fields for template rendering (including tabular fields)
