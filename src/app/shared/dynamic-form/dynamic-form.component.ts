@@ -2225,8 +2225,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           }, () => {
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           });
         }
       }
@@ -2256,8 +2258,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           }, () => {
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           });
         }
       }
@@ -2637,7 +2641,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                   if (control) {
                     control.setValue(selectedIds, { emitEvent: false });
                   }
+                  this.requestViewUpdate();
                 });
+              } else {
+                this.requestViewUpdate();
               }
             });
           } else {
@@ -2648,6 +2655,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                 control.setValue(this.initialValue[field.name], { emitEvent: false });
               }
             }
+            this.requestViewUpdate();
           }
         }
       }
@@ -2665,11 +2673,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
                 this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
                   this.fieldOptions[fieldName] = options;
+                  this.requestViewUpdate();
                 });
               }
             } else if (column.options.type === 'static') {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               this.fieldOptions[fieldName] = column.options.data || [];
+              this.requestViewUpdate();
             }
           }
         });
@@ -3043,6 +3053,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             }
           }
         }
+        this.requestViewUpdate();
       });
     } else {
       // Use existing method for regular dependent options
@@ -3079,6 +3090,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               }
             }
           }
+          this.requestViewUpdate();
         });
     }
   }
