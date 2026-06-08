@@ -12,6 +12,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
+import { firstValueFrom } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
@@ -19,7 +20,6 @@ import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
-import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
 import { environment } from 'src/environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -718,7 +718,6 @@ export class AppTopbar implements OnInit, OnDestroy {
     readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
-    uiLabelStore = inject(UiLabelStoreService);
     translationService = inject(TranslationService);
     masterDataService = inject(MasterDataService);
     quickCode: any[] = [];
@@ -874,9 +873,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                         'selectCompanyId', 'selectedCompany',
                         'selectBranchId', 'selectedBranch',
                         'selectedRole', 'selectedYear',
-                        'selectedLanguageCode', 'selectedLanguage',
                         'ProfileImage', 'tableSettings',
-                        'currentUiLabels'
                     ].forEach((k) => localStorage.removeItem(k));
 
                     await this.auth.saveLoginInfo(loginData);
@@ -895,12 +892,6 @@ export class AppTopbar implements OnInit, OnDestroy {
         });
     }
     // ──────────────────────────────────────────────────────────────────────────
-
-    private persistLanguageSelection(language: { code?: string; name?: string } | null) {
-        if (!language) return;
-        localStorage.setItem('selectedLanguageCode', language.code || '');
-        localStorage.setItem('selectedLanguage', language.name || '');
-    }
 
     private persistFinancialYear(yearCode: string) {
         localStorage.setItem('selectedYear', yearCode || '');
@@ -1204,23 +1195,12 @@ export class AppTopbar implements OnInit, OnDestroy {
             flag: this.mapLanguageToFlag(lang.code)
         }));
 
-        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-        const userDefaultLangCode = userData?.defaultLanguage;
-        const savedLangCodeCode = localStorage.getItem('selectedLanguageCode');
-        const storedLangCode = savedLangCodeCode || userDefaultLangCode;
-        const storedLangName = localStorage.getItem('selectedLanguage');
-
-        if (storedLangCode) {
-            this.selectedLanguage = this.quickCode.find((l: any) => l.code === storedLangCode) || null;
-        }
-        if (!this.selectedLanguage && storedLangName) {
-            this.selectedLanguage = this.quickCode.find((l: any) => l.name === storedLangName) || null;
+        const activeCode = this.translationService.languageCode();
+        if (activeCode) {
+            this.selectedLanguage = this.quickCode.find((l: any) => l.code === activeCode) || null;
         }
         if (!this.selectedLanguage) {
             this.selectedLanguage = this.quickCode.find((l: any) => l.code === 'en') || this.quickCode[0] || null;
-        }
-        if (this.selectedLanguage) {
-            this.persistLanguageSelection(this.selectedLanguage);
         }
     }
 
@@ -1234,37 +1214,31 @@ export class AppTopbar implements OnInit, OnDestroy {
         return map[code] || code;
     }
 
-    selectLanguage(lang: any) {
+    async selectLanguage(lang: any) {
         this.selectedLanguage = lang;
-        this.persistLanguageSelection(this.selectedLanguage);
 
-        this.auth.changeLanguage({ langCode: this.selectedLanguage.code }).subscribe({
-            next: (res: any) => {
-                if (res?.data?.uiLabels) {
-                    localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
-                    this.uiLabelStore.setCurrentUiLabels(res.data.uiLabels);
-                    void this.translationService.applyBackendLanguage(this.selectedLanguage.code, res.data.uiLabels);
-                    const loginInfo = this.auth.getLoginInfo();
-                    if (loginInfo) {
-                        loginInfo.uiLabels = res.data.uiLabels;
-                        if (loginInfo?.userData && res?.data?.menu) {
-                            loginInfo.userData.defaultRole.roleComponent = res.data.menu;
-                        }
-                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
-                        this.uiLabelStore.setLoginUiLabels(loginInfo.uiLabels);
-                    }
-                    if (this.roleDropdown) this.roleDropdown.hide();
-                    localStorage.removeItem('tableSettings');
-                    this.router.navigate(['/dashboards/analytics']).then(() => {
-                        window.location.reload();
-                    });
+        try {
+            await this.translationService.switchLanguage(this.selectedLanguage.code, async () => {
+                const response = await firstValueFrom(
+                    this.auth.changeLanguage({ langCode: this.selectedLanguage.code })
+                );
+
+                const apiResponse = response as any;
+                const uiLabels = apiResponse?.data?.uiLabels;
+
+                if (this.loginInfo?.userData && apiResponse?.data?.menu) {
+                    this.loginInfo.userData.defaultRole.roleComponent = apiResponse.data.menu;
                 }
-            },
-            error: (err) => {
-                console.error('Language change failed:', err);
-                void this.translationService.switchLanguage(this.selectedLanguage.code);
+
+                return uiLabels ?? {};
+            });
+
+            if (this.roleDropdown) {
+                this.roleDropdown.hide();
             }
-        });
+        } catch (err) {
+            console.error('Language change failed:', err);
+        }
     }
 
     financialYear() {

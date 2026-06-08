@@ -9,7 +9,6 @@ import { ApiClientService } from '@/core/api/api-client.service';
 import { SessionFacade } from '@/core/session/session.facade';
 import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Observable, of } from 'rxjs';
@@ -24,7 +23,6 @@ export class AuthService {
   private sessionFacade = inject(SessionFacade);
   private authSync = inject(AuthSyncService);
   private commonFunctionService = inject(CommonFunctionService);
-  private uiLabelStore = inject(UiLabelStoreService);
   private translationService = inject(TranslationService);
 
   constructor(
@@ -76,7 +74,6 @@ export class AuthService {
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
     this.authSync.broadcastLogin(loginInfo);
-    this.syncUiLabelsFromLoginInfo(loginInfo);
     this.syncLanguageFrameworkFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
@@ -116,13 +113,6 @@ export class AuthService {
         console.error('HTTP Error', err);
       }
     });
-  }
-
-  private syncUiLabelsFromLoginInfo(loginInfo: any): void {
-    const uiLabels = loginInfo?.uiLabels;
-    this.uiLabelStore.setLoginUiLabels(
-      uiLabels && typeof uiLabels === 'object' ? uiLabels : null
-    );
   }
 
   private syncLanguageFrameworkFromLoginInfo(loginInfo: any): void {
@@ -183,7 +173,6 @@ export class AuthService {
 
   removeToken() {
     this.sessionFacade.clear();
-    this.uiLabelStore.clear();
     void this.translationService.clearAllLanguages();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();

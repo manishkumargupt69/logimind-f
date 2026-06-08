@@ -85,17 +85,23 @@ export class TranslationService {
     languageCode: string,
     fetchLanguage?: () => Promise<unknown>
   ): Promise<LanguageDictionary> {
-    const cached = await this.indexedDbLanguageService.getLanguage(languageCode);
+    const targetCode = languageCode || DEFAULT_LANGUAGE_CODE;
+
+    if (this.languageStore.currentLanguageCode() === targetCode) {
+      return this.languageStore.currentLanguage();
+    }
+
+    const cached = await this.indexedDbLanguageService.getLanguage(targetCode);
 
     if (cached) {
       const mergedCached = deepMergeLanguage(DEFAULT_LANGUAGE, cached);
-      this.languageStore.setLanguage(languageCode, mergedCached);
-      await this.indexedDbLanguageService.setActiveLanguage(languageCode);
+      this.languageStore.setLanguage(targetCode, mergedCached);
+      await this.indexedDbLanguageService.setActiveLanguage(targetCode);
       return mergedCached;
     }
 
     const payload = fetchLanguage ? await fetchLanguage() : {};
-    return this.applyBackendLanguage(languageCode, payload);
+    return this.applyBackendLanguage(targetCode, payload);
   }
 
   async clearAllLanguages(): Promise<void> {

@@ -7,7 +7,7 @@ import { UiLabelStoreService } from '../services/ui-label-store.service';
 @Pipe({
   name: 'uiLabel',
   standalone: true,
-  pure: true
+  pure: false
 })
 export class UiLabelPipe implements PipeTransform {
   constructor(private readonly uiLabelStore: UiLabelStoreService) {}
