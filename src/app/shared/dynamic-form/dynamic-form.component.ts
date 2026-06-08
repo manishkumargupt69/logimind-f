@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef, inject, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef, inject, signal, WritableSignal } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, FormArray, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -114,6 +114,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-dynamic-form',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule, ReactiveFormsModule, UiLabelPipe,
     InputTextModule, InputTextarea, DropdownModule,
@@ -696,7 +697,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   @Output() tabularView = new EventEmitter<any>(); // Added tabularView output
 
   @ViewChild('formElement') formElement!: ElementRef;
+  private readonly cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
+
+  private requestViewUpdate(): void {
+    this.cdr.markForCheck();
+  }
 
   // For Submit Button Handlers
   isSubmitDialogVisible = false;
@@ -1060,12 +1066,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.form.get(fileUploadField.name)?.setValue(filesArr);
             // Debug: Immediately log the value in the form control after setting
             const currentVal = this.form.get(fileUploadField.name)?.value;
+            this.requestViewUpdate();
           },
           error: (err) => {
+            this.requestViewUpdate();
           }
         });
       }
     }
+    this.requestViewUpdate();
   }
   // for autocalculate the tare weight nd good weight in vehicle master
   computeGrossWeight() {
@@ -1132,6 +1141,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.refreshRenderedFieldState();
       this.lastVisibilitySignature = this.createVisibilitySignature(this.form.getRawValue());
     }
+
+    this.requestViewUpdate();
   }
 
   ngOnDestroy(): void {

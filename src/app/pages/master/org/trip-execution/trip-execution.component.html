@@ -21,11 +21,19 @@
   [showView]="false"
   [moduleName]="moduleName"
   [componentName]="componentName"
-  [button1Show]="true"
+
+  [button1Show]="showTripEvent"
   [button1Label]="'buttons.tripEvent' | uiLabel: 'Trip Event'"
   [button1Icon]="'pi pi-calendar'"
   [button1Tooltip]="'tooltips.tripEvent' | uiLabel: 'Trip Event'"
   (button1Function)="openTripEventDialog($event)"
+
+  [button2Show]="showTripExecution"
+  [button2Label]="'buttons.tripExecution' | uiLabel: 'Execution'"
+  [button2Icon]="'pi pi-send'"
+  [button2Tooltip]="'tooltips.tripExecution' | uiLabel: 'Execution'"
+  (button2Function)="openTripExecutionDialog($event)"
+
   [button6Show]="showCancelTrip"
   [button6Label]="'Cancel'"
   [button6Icon]="'pi pi-times'"
@@ -48,6 +56,225 @@
   [button9Tooltip]="'View cancelled trips'"
   (button9Function)="viewCancelledTrips($event)">
 </app-master-list>
+
+<p-dialog
+  [visible]="showTripExecutionDialog()"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '95vw' }"
+  [header]="tripExecutionDialogHeader"
+  (visibleChange)="onTripExecutionDialogVisibleChange($event)"
+  (onHide)="closeTripExecutionDialog()">
+
+  <p-table
+    [value]="routeSegments"
+    [scrollable]="true"
+    scrollHeight="520px"
+    >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'label.sequence' | uiLabel: 'SL. No.' }}</th>
+        <th>{{ 'label.routeSegment' | uiLabel: 'Location' }}</th>
+        <th>{{ 'label.loadCns' | uiLabel: 'Load CNs' }}</th>
+        <th>{{ 'label.unloadCns' | uiLabel: 'Unload CNs' }}</th>
+        <th class="text-center">
+          {{ 'label.actions' | uiLabel: 'Actions' }}
+        </th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-segment>
+      <tr>
+        <td>{{ segment.sequence || '-' }}</td>
+        <td>{{ segment.location || getRouteSegmentName(segment) }}</td>
+        <td>{{ getConsignmentList(segment.loadCns) }}</td>
+        <td>{{ getConsignmentList(segment.unloadCns) }}</td>
+        <td class="text-center">
+          <div class="flex justify-center gap-2">
+            <p-button
+              size="small"
+              icon="pi pi-map-marker"
+              [label]="'buttons.arrive' | uiLabel: 'Arrive'"
+              (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
+            </p-button>
+            <p-button
+              size="small"
+              icon="pi pi-upload"
+              [label]="'buttons.load' | uiLabel: 'Load'"
+              [disabled]="!isSegmentActionEnabled(segment, 'LOAD')"
+              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
+              (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
+            </p-button>
+            <p-button
+              size="small"
+              icon="pi pi-download"
+              [label]="'buttons.unload' | uiLabel: 'Unload'"
+              [disabled]="!isSegmentActionEnabled(segment, 'UNLOAD')"
+              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
+              (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
+            </p-button>
+            <p-button
+              size="small"
+              icon="pi pi-send"
+              [label]="'buttons.departure' | uiLabel: 'Departure'"
+              [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
+              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
+              (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
+            </p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="text-center">
+          {{ 'empty.routeSegments' | uiLabel: 'No route segments found' }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>
+
+<p-dialog
+  [visible]="showTripExecutionActionDialog()"
+  [modal]="true"
+  [closable]="!loading()"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="currentActionConfig?.sourceKey ? { width: '70vw', maxWidth: '960px' } : { width: '560px' }"
+  [header]="tripExecutionActionDialogHeader"
+  (visibleChange)="onTripExecutionActionDialogVisibleChange($event)"
+  (onHide)="closeTripExecutionActionDialog()">
+
+  <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey; else cnActionForm">
+      <div class="form-field">
+        <label for="eventDateTime" class="form-label">
+          {{ config.dateLabelKey | uiLabel: config.dateLabelFallback }} <span class="text-red-500">*</span>
+        </label>
+        <p-datepicker
+          id="eventDateTime"
+          appendTo="body"
+          formControlName="eventDateTime"
+          [showTime]="true"
+          [showIcon]="true"
+          dateFormat="dd-M-yy"
+          [maxDate]="maxDate"
+          [placeholder]="'placeholder.selectDateTime' | uiLabel: 'Select date time'"
+          class="w-full"
+          [style]="{ width: '100%' }">
+        </p-datepicker>
+        <small class="text-orange-500" *ngIf="tripExecutionActionForm.controls.eventDateTime.disabled">
+          Already saved — editing not allowed.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="executionRemarks" class="form-label">
+          {{ 'label.remarks' | uiLabel: 'Remarks' }}
+        </label>
+        <textarea
+          id="executionRemarks"
+          pTextarea
+          formControlName="remarks"
+          rows="2"
+          [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'"
+          class="w-full">
+        </textarea>
+      </div>
+    </div>
+
+    <ng-template #cnActionForm>
+      <div formArrayName="items">
+        <p-table
+          [value]="executionItems.controls"
+          [scrollable]="true"
+          scrollHeight="360px"
+          [tableStyle]="{ 'min-width': '820px' }">
+          
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'label.cnNumber' | uiLabel: 'CN Number' }}</th>
+              <th>{{ config.dateLabelKey | uiLabel: config.dateLabelFallback }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ 'label.loadQty' | uiLabel: 'Loaded Qty' }}</th>
+              <th>{{ config.qtyLabelKey || '' | uiLabel: config.qtyLabelFallback || '' }}</th>
+              <th>{{ 'label.remarks' | uiLabel: 'Remarks' }}</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-itemForm let-rowIndex="rowIndex">
+            <tr [formGroupName]="rowIndex">
+              <td>
+                <input pInputText formControlName="cnNumber" class="w-full" readonly />
+              </td>
+              <td>
+                <p-datepicker
+                  appendTo="body"
+                  [formControlName]="config.dateControlName"
+                  [showTime]="true"
+                  [showIcon]="true"
+                  dateFormat="dd-M-yy"
+                  [maxDate]="maxDate"
+                  [placeholder]="'placeholder.selectDateTime' | uiLabel: 'Select date time'"
+                  class="w-full"
+                  [style]="{ width: '100%' }">
+                </p-datepicker>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <span class="text-sm">
+                  {{ getLoadedQtyForCn(executionItems.at(rowIndex).get('cnNumber')?.value || '') ?? '-' }}
+                </span>
+              </td>
+              <td>
+                <p-inputNumber
+                  [formControlName]="config.qtyControlName || 'loadQty'"
+                  [min]="0"
+                  mode="decimal"
+                  [useGrouping]="false"
+                  [placeholder]="config.qtyLabelKey || '' | uiLabel: config.qtyLabelFallback || ''"
+                  styleClass="w-full">
+                </p-inputNumber>
+              </td>
+              <td>
+                <textarea
+                  pTextarea
+                  formControlName="remarks"
+                  rows="2"
+                  [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'"
+                  class="w-full">
+                </textarea>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </ng-template>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+        icon="pi pi-times"
+        styleClass="p-button-text"
+        [disabled]="loading()"
+        (onClick)="closeTripExecutionActionDialog()">
+      </p-button>
+      <p-button
+        *ngIf="!isCurrentActionAlreadySaved"
+        [label]="'buttons.submit' | uiLabel: 'Submit'"
+        icon="pi pi-check"
+        [loading]="loading()"
+        [disabled]="(tripExecutionActionForm.invalid && !tripExecutionActionForm.disabled) || loading()"
+        (onClick)="submitTripExecutionAction()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
 
 <p-dialog 
   [(visible)]="showTripEventDialog" 
@@ -231,10 +458,12 @@
 </p-dialog>
 
 <p-dialog
-  [(visible)]="showCancelTripDialog"
+  [visible]="showCancelTripDialog"
   [modal]="true"
+  [closable]="!isCancellingTrip"
   header="Cancel Trip"
   [style]="{ width: '420px' }"
+  (visibleChange)="onCancelTripDialogVisibleChange($event)"
   (onHide)="closeCancelTripDialog()">
 
   <form [formGroup]="cancelTripForm" class="flex flex-col gap-3 p-2">

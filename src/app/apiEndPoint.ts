@@ -785,6 +785,10 @@ export const TRIP_ENDPOINTS = {
     END_TRIP: `trip/end-date`,
     FETCH_TRIP_JOBS: `trip/fetch-jobs`
 }
+export const TRIP_EXECUTION_ENDPOINTS = {
+    ADD: 'trip/route-segment',
+    UPDATE: 'trip/route-segment',
+}
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,
     UPDATE_EMPTY_TRIP: `trip/edit-trip`,

@@ -62,6 +62,9 @@ Before finalizing any task:
 - Prefer standalone components for new UI.
 - Use `inject()` where it matches local style.
 - Use `ChangeDetectionStrategy.OnPush` for new presentational components when practical.
+- Prefer `ChangeDetectionStrategy.OnPush` broadly for feature components where compatible with current behavior.
+- Prefer Angular Signals for local reactive state/computed values/effects, and use NgRx store patterns for shared/feature-level state flows.
+- For performance-sensitive screens, reduce unnecessary change detection and large object bindings by using minimal view models and immutable updates.
 - Keep lazy-route, feature-oriented structure.
 
 ## Form Rules
@@ -102,6 +105,7 @@ For list/table CRUD pages, default to shared master list:
 - Define/consume endpoints from `apiEndPoint.ts`.
 - Import endpoint constants in services only; controllers/components must use service methods.
 - Prefer typed request/response interfaces close to feature.
+- For API responses, map and populate only required/limited fields from backend payloads; do not bind full raw response objects directly into UI/form state.
 - Prefer `ApiClientService` for new service work.
 - Avoid direct `HttpClient` calls in components.
 
