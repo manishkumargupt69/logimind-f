@@ -128,6 +128,22 @@ export class IndexedDbLanguageService {
     });
   }
 
+  async clearLanguageRelatedData(): Promise<void> {
+    const db = await this.getDb();
+
+    return new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([LANGUAGE_STORE, MENU_STORE, TABLE_SETTINGS_STORE, META_STORE], 'readwrite');
+      tx.objectStore(LANGUAGE_STORE).clear();
+      tx.objectStore(MENU_STORE).clear();
+      tx.objectStore(TABLE_SETTINGS_STORE).clear();
+      tx.objectStore(META_STORE).delete(ACTIVE_LANG_KEY);
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to clear language-related IndexedDB data'));
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB language-related clear operation was aborted'));
+    });
+  }
+
   async clearAll(): Promise<void> {
     const db = await this.getDb();
 

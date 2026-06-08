@@ -146,6 +146,10 @@ export class TranslationService {
     await this.indexedDbLanguageService.clearAllTableSettings();
   }
 
+  async clearLanguageRelatedCache(): Promise<void> {
+    await this.indexedDbLanguageService.clearLanguageRelatedData();
+  }
+
   async saveLanguageMenu(languageCode: string, menu: unknown[], roleId?: string): Promise<void> {
     if (!Array.isArray(menu)) {
       return;
