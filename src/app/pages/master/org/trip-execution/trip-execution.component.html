@@ -293,15 +293,16 @@
         <label for="eventName" class="form-label">
           {{ 'label.eventName' | uiLabel: 'Event Name' }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
-        <p-dropdown
-          id="eventName"
-          formControlName="eventName"
-          [options]="filteredEventOptions"
-          optionLabel="label"
-          optionValue="value"
+        <app-lazy-dropdown
+          [endpoint]="eventEndpoint"
+          [payload]="eventPayload"
+          [optionLabel]="'nameCode'"
+          [optionValue]="'id'"
+          [labelField]="'nameCode'"
+          [value]="tripEventForm.get('eventName')?.value"
           [placeholder]="'placeholder.selectEventName' | uiLabel: 'Select event name'"
-          class="w-full border rounded-md">
-        </p-dropdown>
+          (valueChange)="tripEventForm.get('eventName')?.setValue($event)">
+        </app-lazy-dropdown>
         <small class="text-red-500" *ngIf="tripEventForm.get('eventName')?.invalid && tripEventForm.get('eventName')?.touched">
           {{ 'errorMessages.eventNameRequired' | uiLabel: 'Event name is required' }}
         </small>

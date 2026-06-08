@@ -115,6 +115,7 @@ For list/table CRUD pages, default to shared master list:
 ## UI/Theme Rules
 
 - PrimeNG is the default input/dialog/table/action layer.
+- Use `app-lazy-dropdown` only when option data is fetched from API. Do not use `app-lazy-dropdown` for fixed/hardcoded option lists.
 - Keep compatibility with Ultima/Aura theme.
 - Do not override theme-owned fonts, table headers, or global visual tokens for feature fixes.
 - Avoid global styles for local feature issues.

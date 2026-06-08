@@ -11,7 +11,6 @@ import { environment } from '../../../../../environment/environment';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
@@ -23,6 +22,8 @@ import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TooltipModule } from 'primeng/tooltip';
 import { finalize } from 'rxjs';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { EVENT_ENDPOINTS } from '@/apiEndPoint';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -133,7 +134,6 @@ type TripExecutionActionForm = FormGroup<{
     ConfirmDialogModule,
     DialogModule,
     InputTextModule,
-    DropdownModule,
     ButtonModule,
     ReactiveFormsModule,
     CommonModule,
@@ -143,7 +143,8 @@ type TripExecutionActionForm = FormGroup<{
     TableModule,
     TextareaModule,
     InputNumberModule,
-    TooltipModule
+    TooltipModule,
+    LazyDropdownComponent,
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -186,6 +187,43 @@ export class TripExecutionComponent implements OnInit {
   tripEventForm: FormGroup;
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
+  currentLatestEventId: string | null = null;
+  eventEndpoint = environment.baseUrls.api + EVENT_ENDPOINTS.GET_ALL;
+
+  get eventPayload(): any {
+    const payload: any = {
+      include: {
+        prerequisite: {
+          include: {
+            event: {
+              select: { nameCode: true }
+            }
+          }
+        },
+        eventName: {
+          select: { codeValue: true }
+        }
+      }
+    };
+
+    if (this.currentLatestEventId) {
+      payload.filters = {
+        prerequisite: {
+          some: {
+            prerequisiteId: this.currentLatestEventId
+          }
+        }
+      };
+    } else {
+      payload.filters = {
+        prerequisite: {
+          none: {}
+        }
+      };
+    }
+
+    return payload;
+  }
 
   // ─── Start / End / Cancel Dialogs ───────────────────────────────────────────
   showStartTripDialog = false;
@@ -1037,11 +1075,13 @@ export class TripExecutionComponent implements OnInit {
     const tripEvents = selected.tripEvents || [];
 
     if (tripEvents.length === 0) {
+      this.currentLatestEventId = null;
       this.loadEvents(null);
     } else {
       const latestEvent = tripEvents.reduce((prev: any, curr: any) => {
         return new Date(curr.eventDate) > new Date(prev.eventDate) ? curr : prev;
       });
+      this.currentLatestEventId = latestEvent.eventId;
       this.loadEvents(latestEvent.eventId);
     }
 
@@ -1084,7 +1124,8 @@ export class TripExecutionComponent implements OnInit {
       next: (response) => {
         const events = response?.data?.data || [];
         this.filteredEventOptions = events.map((event: any) => ({
-          label: event.eventName?.codeValue || event.nameCode,
+          id: event.id,
+          nameCode: event.eventName?.codeValue || event.nameCode,
           value: event.id
         }));
         this.cdr.markForCheck();
@@ -1135,6 +1176,7 @@ export class TripExecutionComponent implements OnInit {
     this.showTripEventDialog = false;
     this.tripEventForm.reset();
     this.selectedTrip = null;
+    this.currentLatestEventId = null;
     this.filteredEventOptions = [];
   }
 

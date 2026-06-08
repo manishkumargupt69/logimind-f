@@ -41,16 +41,18 @@ import {
   ROLE_ENDPOINTS,
   VENDOR_PORTAL_ENDPOINTS,
   FORM_CONFIG_ENDPOINTS,
-  INSPECTION_FORM_ENDPOINTS
+  INSPECTION_FORM_ENDPOINTS,
+  LOCATION_ENDPOINTS
 } from '../../../../apiEndPoint';
 import { FormConfigRenderComponent, InspectionFormSubmitEvent } from '../../config/form-config/form-config-render.component';
 import { DynamicFormConfig } from '../../config/form-config/form-config.model';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule, LazyDropdownComponent],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -68,6 +70,67 @@ export class TripComponent implements OnInit, OnDestroy {
   private commonFunctionService = inject(CommonFunctionService);
   private uiLabelPipe = inject(UiLabelPipe);
   private destroy$ = new Subject<void>();
+
+  roleEndpoint = environment.baseUrls.api + ROLE_ENDPOINTS.GET_ALL;
+  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
+  equipmentEndpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
+  handlerEndpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
+  equipmentSerialEndpoint = environment.baseUrls.api + ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
+
+  get roleDropdownPayload(): any {
+    return {
+      limit: 25,
+      page: 1,
+      sortBy: 'roleName',
+      sortOrder: 'asc',
+      select: { id: true, roleName: true }
+    };
+  }
+
+  get locationDropdownPayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+  }
+
+  get equipmentDropdownPayload(): any {
+    return {
+      page: 1,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        itemType: { codeValue: 'Equipment' },
+        serialNumber: true
+      }
+    };
+  }
+
+  getHandlerDetailPayload(rowIndex: number): any {
+    const row = this.handlers?.at(rowIndex);
+    const roleId = row?.get('roleId')?.value;
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(roleId ? { filters: { roleId: { equals: roleId } } } : {})
+    };
+  }
+
+  getEquipmentSerialPayload(rowIndex: number): any {
+    const row = this.equipments?.at(rowIndex);
+    const itemId = row?.get('equipmentId')?.value;
+    return {
+      page: 1,
+      limit: 50,
+      sortBy: 'serialNumber',
+      sortOrder: 'asc',
+      ...(itemId ? { filters: { itemId: { equals: itemId } } } : {})
+    };
+  }
 
   constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { 
   }

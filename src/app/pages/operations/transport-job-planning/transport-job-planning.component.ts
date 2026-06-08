@@ -23,6 +23,7 @@ import {NetworkService} from '@/pages/master/network/network.service';
 import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
   BOOKING_ENDPOINTS, 
@@ -32,6 +33,7 @@ import {
   CUSTOMER_ENDPOINTS,
   CONSIGNOR_CONSIGNEE_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
+  LOCATION_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   VEHICLE_ENDPOINTS,
   TRIP_ENDPOINTS,
@@ -189,6 +191,7 @@ interface RouteSegmentViewRow extends RouteSegmentRow {
     CheckboxModule,
     SelectModule,
     MultiSelectModule,
+    LazyDropdownComponent,
     UiLabelPipe,
     DynamicMapViewerComponent,
     BookingRequestCreateComponent,
@@ -210,6 +213,136 @@ export class TransportJobPlanningComponent implements OnInit {
   private route = inject(Router);
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
+
+  quickCodeEndpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
+  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
+  vehicleTypeEndpoint = environment.baseUrls.api + VEHICLE_TYPE_ENDPOINTS.GET_ALL;
+  vehicleEndpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
+  tripsheetEndpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
+  bookingJobEndpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+  customerEndpoint = environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL;
+  consigneeEndpoint = environment.baseUrls.api + CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL;
+
+  get modePayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'TransportMode' }
+    };
+  }
+
+  get ownershipPayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      filters: { codeType: 'OwnershipType' }
+    };
+  }
+
+  get locationPayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+  }
+
+  get vehicleTypePayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicleType',
+      sortOrder: 'asc'
+    };
+  }
+
+  get vehiclePayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicleNumber',
+      sortOrder: 'asc',
+      include: {
+        drivers: { select: { id: true, nameCode: true } }
+      },
+      ...(this.vehicleOwnershipType ? { filters: { ownershipType: this.vehicleOwnershipType } } : {})
+    };
+  }
+
+  get ownVehiclePayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicle.vehicleNumber',
+      sortOrder: 'asc',
+      filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
+      include: {
+        vehicle: { select: { vehicleNumber: true } },
+        driver: { select: { nameCode: true } },
+        status: { select: { codeValue: true } },
+        branch: { select: { nameCode: true } }
+      }
+    };
+  }
+
+  get vehicleDropdownEndpoint(): string {
+    return this.vehicleOwnershipType === 'Own' ? this.tripsheetEndpoint : this.vehicleEndpoint;
+  }
+
+  get vehicleDropdownPayload(): any {
+    return this.vehicleOwnershipType === 'Own' ? this.ownVehiclePayload : this.vehiclePayload;
+  }
+
+  get vehicleDropdownOptionLabel(): string {
+    return this.vehicleOwnershipType === 'Own' ? 'vehicle.vehicleNumber' : 'vehicleNumber';
+  }
+
+  get vehicleDropdownOptionValue(): string {
+    return this.vehicleOwnershipType === 'Own' ? 'vehicleId' : 'id';
+  }
+
+  get vehicleDropdownLabelField(): string {
+    return this.vehicleOwnershipType === 'Own' ? 'vehicle.vehicleNumber' : 'vehicleNumber';
+  }
+
+  get jobNamePayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'jobName',
+      sortOrder: 'asc',
+      filters: { jobType: 'TRANSPORT', status: 'Due' }
+    };
+  }
+
+  get customerPayload(): any {
+    return {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: { country: { select: { id: true, name: true, code: true } } }
+    };
+  }
+
+  get consigneePayload(): any {
+    return {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: {
+        state: { select: { name: true } },
+        city: { select: { name: true } },
+        postalCode: { select: { code: true } }
+      }
+    };
+  }
 
   fromPage: string = '';
   isFilterVisible = signal(false);
@@ -669,16 +802,28 @@ export class TransportJobPlanningComponent implements OnInit {
   onVehicleChange(event: any): void {
     this.hubLoadingForm.get('driverId')?.reset();
     const selectedVehicle = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
+    this.applyVehicleSelection(selectedVehicle);
+  }
+
+  onVehicleOptionSelect(option: any): void {
+    this.applyVehicleSelection(option);
+  }
+
+  private applyVehicleSelection(selectedVehicle: any): void {
+    if (!selectedVehicle) {
+      this.driverOptions = [];
+      this.hubLoadingForm.patchValue({ driverId: null, settlementId: null });
+      return;
+    }
+
     const driverObj = selectedVehicle?.drivers?.length && selectedVehicle?.drivers[0] || {};
     const driverId = selectedVehicle?.driverId || driverObj?.id || '';
     const driverNameCode = selectedVehicle?.driver?.nameCode || driverObj?.nameCode || '';
-    if (selectedVehicle) {
-      this.driverOptions = driverId ? [{ label: driverNameCode, value: driverId }] : [];
-      this.hubLoadingForm.patchValue({
-        driverId: driverId || null,
-        settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
-      });
-    }
+    this.driverOptions = driverId ? [{ label: driverNameCode, value: driverId }] : [];
+    this.hubLoadingForm.patchValue({
+      driverId: driverId || null,
+      settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
+    });
   }
 
   onOpenBookingDialog(event: any, bookingRequest: any) {

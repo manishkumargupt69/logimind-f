@@ -5,55 +5,46 @@
       <!-- Source -->
       <div class="form-field col-span-3">
         <label class="form-label">{{ 'label.source' | uiLabel: 'Source' }} <span class="text-red-500">*</span></label>
-        <p-dropdown
-          formControlName="source"
-          [options]="sourceOptions"
-          optionLabel="label"
-          optionValue="value"
-          [appendTo]="'body'"
+        <app-lazy-dropdown
+          [endpoint]="locationEndpoint"
+          [payload]="locationPayload"
+          [optionLabel]="'branchName'"
+          [optionValue]="'branchName'"
+          [labelField]="'branchName'"
+          [value]="emptyTripForm.get('source')?.value"
           [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select Source'"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onSourceFilter($event)"
-          (onChange)="onSourceChange($event.value)"
-          styleClass="w-full">
-        </p-dropdown>
+          (valueChange)="emptyTripForm.get('source')?.setValue($event); onSourceChange($event)">
+        </app-lazy-dropdown>
       </div>
 
       <!-- Destination -->
       <div class="form-field col-span-3">
         <label class="form-label">{{ 'label.destination' | uiLabel: 'Destination' }} <span class="text-red-500">*</span></label>
-        <p-dropdown
-          formControlName="destination"
-          [options]="destinationOptions"
-          optionLabel="label"
-          optionValue="value"
-          [appendTo]="'body'"
+        <app-lazy-dropdown
+          [endpoint]="locationEndpoint"
+          [payload]="locationPayload"
+          [optionLabel]="'branchName'"
+          [optionValue]="'branchName'"
+          [labelField]="'branchName'"
+          [value]="emptyTripForm.get('destination')?.value"
           [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select Destination'"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onDestinationFilter($event)"
-          (onChange)="onDestinationChange($event.value)"
-          styleClass="w-full">
-        </p-dropdown>
+          (valueChange)="emptyTripForm.get('destination')?.setValue($event); onDestinationChange($event)">
+        </app-lazy-dropdown>
       </div>
 
       <!-- Route -->
       <div class="form-field col-span-3">
         <label class="form-label">{{ 'label.route' | uiLabel: 'Route' }} <span class="text-red-500">*</span></label>
-        <p-dropdown
-          formControlName="routeId"
-          [options]="routeOptions"
-          optionLabel="label"
-          optionValue="value"
-          [appendTo]="'body'"
+        <app-lazy-dropdown
+          [endpoint]="routeEndpoint"
+          [payload]="routePayload"
+          [optionLabel]="'name'"
+          [optionValue]="'id'"
+          [labelField]="'name'"
+          [value]="emptyTripForm.get('routeId')?.value"
           [placeholder]="'placeholder.selectRoute' | uiLabel: 'Select Route'"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onRouteFilter($event)"
-          (onChange)="onRouteChange($event.value)"
-          styleClass="w-full">
-        </p-dropdown>
+          (valueChange)="emptyTripForm.get('routeId')?.setValue($event); onRouteChange($event)">
+        </app-lazy-dropdown>
       </div>
 
       <!-- Route KM readonly -->
@@ -70,19 +61,16 @@
       <!-- Vehicle -->
       <div class="form-field col-span-3">
         <label class="form-label">{{ 'label.vehicle' | uiLabel: 'Vehicle' }} <span class="text-red-500">*</span></label>
-        <p-dropdown
-          formControlName="vehicleId"
-          [options]="vehicleOptions"
-          optionLabel="label"
-          optionValue="value"
-          [appendTo]="'body'"
+        <app-lazy-dropdown
+          [endpoint]="vehicleEndpoint"
+          [payload]="vehiclePayload"
+          [optionLabel]="'vehicleNumber'"
+          [optionValue]="'id'"
+          [labelField]="'vehicleNumber'"
+          [value]="emptyTripForm.get('vehicleId')?.value"
           [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'"
-          [showClear]="true"
-          [filter]="true"
-          (onFilter)="onVehicleFilter($event)"
-          (onChange)="onVehicleChange($event.value)"
-          styleClass="w-full">
-        </p-dropdown>
+          (valueChange)="emptyTripForm.get('vehicleId')?.setValue($event); onVehicleChange($event)">
+        </app-lazy-dropdown>
       </div>
 
       <!-- Driver readonly -->

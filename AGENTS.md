@@ -83,6 +83,7 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Never override theme-owned colors, fonts, table header colors, backgrounds
 - Theme is Ultima on Aura — all visual styling must stay compatible
 - Reuse `importPrimeNg.ts` in module-based areas; import only used modules in standalone
+- Use `app-lazy-dropdown` only when option data is fetched from API. Do not use `app-lazy-dropdown` for fixed/hardcoded option lists.
 
 ## AG Grid Rules
 - Use for data-dense tables needing sort/filter/pagination/selection/export

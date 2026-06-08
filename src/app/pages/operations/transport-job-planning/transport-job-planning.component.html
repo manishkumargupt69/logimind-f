@@ -24,10 +24,16 @@
 
         <div class="form-field">
           <label for="from">{{ 'label.source' | uiLabel: 'Source' }}<span class="required">*</span></label>
-          <p-select id="from" [options]="locationOptions" formControlName="from" [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select Source'"
-            class="w-full" appendTo="body"
-            [showClear]="true" (onFilter)="onLocationFilter($event)" (onChange)="onSourceChange($event)"
-            [filter]="true" optionLabel="label" optionValue="value"></p-select>
+          <app-lazy-dropdown
+            [endpoint]="locationEndpoint"
+            [payload]="locationPayload"
+            [optionLabel]="'branchName'"
+            [optionValue]="'branchName'"
+            [labelField]="'branchName'"
+            [value]="hubLoadingForm.get('from')?.value"
+            [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select Source'"
+            (valueChange)="hubLoadingForm.get('from')?.setValue($event); onSourceChange({ value: $event })">
+          </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
             {{ 'errorMessages.sourceRequired' | uiLabel: 'Source is required' }}
           </div>
@@ -35,10 +41,16 @@
 
         <div class="form-field">
           <label for="destination">{{ 'label.destination' | uiLabel: 'Destination' }}<span class="required">*</span></label>
-          <p-select id="destination" [options]="destinationOptions" formControlName="destination"
-            [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select Destination'" class="w-full" appendTo="body"
-            (onChange)="onDestinationChange($event)" optionLabel="label" optionValue="value"
-            [showClear]="true" [filter]="true" (onFilter)="onDestinationFilter($event)"></p-select>
+          <app-lazy-dropdown
+            [endpoint]="locationEndpoint"
+            [payload]="locationPayload"
+            [optionLabel]="'branchName'"
+            [optionValue]="'branchName'"
+            [labelField]="'branchName'"
+            [value]="hubLoadingForm.get('destination')?.value"
+            [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select Destination'"
+            (valueChange)="hubLoadingForm.get('destination')?.setValue($event); onDestinationChange({ value: $event })">
+          </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
             {{ 'errorMessages.destinationRequired' | uiLabel: 'Destination is required' }}
           </div>
@@ -55,18 +67,31 @@
 
          <div class="form-field">
           <label for="ownershipType">{{ 'label.ownershipType' | uiLabel: 'Ownership Type' }}</label>
-          <p-select id="ownershipType" [options]="ownershipOptions" formControlName="ownershipType"
-            [placeholder]="'placeholder.selectOwnershipType' | uiLabel: 'Select Ownership Type'" optionLabel="label" optionValue="value" [showClear]="true"
-            [filter]="true" appendTo="body" class="w-full" (onChange)="onOwnershipTypeChange($event)"
-            (onFilter)="onOwnershipTypeFilter($event)"></p-select>
+          <app-lazy-dropdown
+            [endpoint]="quickCodeEndpoint"
+            [payload]="ownershipPayload"
+            [optionLabel]="'codeValue'"
+            [optionValue]="'id'"
+            [labelField]="'codeValue'"
+            [value]="hubLoadingForm.get('ownershipType')?.value"
+            [placeholder]="'placeholder.selectOwnershipType' | uiLabel: 'Select Ownership Type'"
+            (valueChange)="hubLoadingForm.get('ownershipType')?.setValue($event); onOwnershipTypeChange({ value: $event })">
+          </app-lazy-dropdown>
         </div>
 
         <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
           <label for="vehicleType">{{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }}<span class="required">*</span></label>
-          <p-select id="vehicleType" [options]="vehicleTypeOptions" formControlName="vehicleType"
-            [placeholder]="'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type'" class="w-full" appendTo="body" (onChange)="onVehicleTypeChange($event)"
-            optionLabel="label" optionValue="value" [readonly]="!selectedMode" [disabled]="!selectedMode"
-            [showClear]="true" [filter]="true" (onFilter)="onVehicleTypeFilter($event)"></p-select>
+          <app-lazy-dropdown
+            [endpoint]="vehicleTypeEndpoint"
+            [payload]="vehicleTypePayload"
+            [optionLabel]="'vehicleType'"
+            [optionValue]="'id'"
+            [labelField]="'vehicleType'"
+            [value]="hubLoadingForm.get('vehicleType')?.value"
+            [placeholder]="'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type'"
+            [disabled]="!selectedMode"
+            (valueChange)="hubLoadingForm.get('vehicleType')?.setValue($event); onVehicleTypeChange({ value: $event })">
+          </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
             {{ 'errorMessages.vehicleTypeRequired' | uiLabel: 'Vehicle Type is required' }}
           </div>
@@ -74,16 +99,32 @@
 
         <div *ngIf="showVehicleFields" class="form-field">
           <label for="vehicleId">{{ 'label.vehicle' | uiLabel: 'Vehicle' }}</label>
-          <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId" [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'"
-            optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" appendTo="body"
-            class="w-full" (onChange)="onVehicleChange($event)" (onFilter)="onVehicleFilter($event)"></p-select>
+          <app-lazy-dropdown
+            [endpoint]="vehicleDropdownEndpoint"
+            [payload]="vehicleDropdownPayload"
+            [optionLabel]="vehicleDropdownOptionLabel"
+            [optionValue]="vehicleDropdownOptionValue"
+            [labelField]="vehicleDropdownLabelField"
+            [value]="hubLoadingForm.get('vehicleId')?.value"
+            [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'"
+            (optionSelect)="onVehicleOptionSelect($event)"
+            (valueChange)="hubLoadingForm.get('vehicleId')?.setValue($event); onVehicleChange({ value: $event })">
+          </app-lazy-dropdown>
         </div>
 
         <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
           <label for="driverId">{{ 'label.driver' | uiLabel: 'Driver' }}</label>
-          <p-select id="driverId" [options]="driverOptions" formControlName="driverId" [placeholder]="'placeholder.selectDriver' | uiLabel: 'Driver'"
-            optionLabel="label" optionValue="value" [disabled]="true" [readonly]="true" appendTo="body"
-            class="w-full"></p-select>
+          <app-lazy-dropdown
+            [endpoint]="vehicleEndpoint"
+            [payload]="vehiclePayload"
+            [optionLabel]="'label'"
+            [optionValue]="'value'"
+            [labelField]="'label'"
+            [value]="hubLoadingForm.get('driverId')?.value"
+            [placeholder]="'placeholder.selectDriver' | uiLabel: 'Driver'"
+            [disabled]="true"
+            (valueChange)="hubLoadingForm.get('driverId')?.setValue($event)">
+          </app-lazy-dropdown>
         </div>
 
       </div>
@@ -197,10 +238,10 @@
       <div [ngClass]="getTablePanelClass('eligible')">
         <button *ngIf="tableViewMode === 'side' && expandedTable === 'planned'" pButton type="button"
           icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--eligible"
-          (click)="toggleTableExpansion('planned')" title="Show side by side"></button>
+          (click)="toggleTableExpansion('planned')" [title]="'tooltips.showSideBySide' | uiLabel: 'Show side by side'"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
-            <h3>Eligible Jobs ({{filteredEligibleJobs.length || 0}})</h3>
+            <h3>{{ 'label.eligibleJobs' | uiLabel: 'Eligible Jobs' }} ({{filteredEligibleJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
             <span>{{ eligibleTotalWeight || 0 }} {{ weightUomLabel }}</span>
@@ -208,7 +249,7 @@
             <span>{{ eligibleTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
-            <button *ngIf="tableViewMode === 'focus'" pButton type="button" label="Plan" icon="pi pi-arrow-right"
+            <button *ngIf="tableViewMode === 'focus'" pButton type="button" [label]="'buttons.plan' | uiLabel: 'Plan'" icon="pi pi-arrow-right"
               class="p-button-success p-button-sm" (click)="onScanSelected(selectedJobs)" [disabled]="!selectedJobs.length"></button>
             <button *ngIf="tableViewMode === 'side'" pButton type="button"
               [icon]="expandedTable === 'eligible' ? 'pi pi-window-minimize' : 'pi pi-window-maximize'"
@@ -253,7 +294,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">No eligible jobs found.</td></tr>
+              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">{{ 'messages.noEligibleJobsFound' | uiLabel: 'No eligible jobs found.' }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -262,10 +303,10 @@
       <div [ngClass]="getTablePanelClass('planned')">
         <button *ngIf="tableViewMode === 'side' && expandedTable === 'eligible'" pButton type="button"
           icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--planned"
-          (click)="toggleTableExpansion('eligible')" title="Show side by side"></button>
+          (click)="toggleTableExpansion('eligible')" [title]="'tooltips.showSideBySide' | uiLabel: 'Show side by side'"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
-            <h3>Scanned Jobs ({{plannedJobs.length || 0}})</h3>
+            <h3>{{ 'label.scannedJobs' | uiLabel: 'Scanned Jobs' }} ({{plannedJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
             <span>Max Load: {{ maxWeight || 0 }} {{ weightUomLabel }}</span>
@@ -273,7 +314,7 @@
             <span>{{ plannedTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
-            <button *ngIf="tableViewMode === 'focus'" pButton type="button" label="Un plan" icon="pi pi-undo"
+            <button *ngIf="tableViewMode === 'focus'" pButton type="button" [label]="'buttons.unPlan' | uiLabel: 'Un Plan'" icon="pi pi-undo"
               class="p-button-outlined p-button-secondary p-button-sm" (click)="onUndoScanSelected(selectedPlannedJobs)"
               [disabled]="!selectedPlannedJobs.length"></button>
             <button *ngIf="tableViewMode === 'side'" pButton type="button"
@@ -319,7 +360,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">No scanned jobs found.</td></tr>
+              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">{{ 'messages.noScannedJobsFound' | uiLabel: 'No scanned jobs found.' }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -355,9 +396,16 @@
     <div class="form-grid">
       <div class="form-field">
         <label for="jobName">{{ 'label.jobName' | uiLabel: 'Job Name' }}</label>
-        <p-select id="jobName" [options]="jobNameOptions" formControlName="jobName" [placeholder]="'placeholder.selectJobName' | uiLabel: 'Select Job Name'"
-          class="w-full" appendTo="body" optionLabel="labelGcNumber" optionValue="label" [showClear]="true"
-          [filter]="true" (onFilter)="onJobNameFilter($event)"></p-select>
+        <app-lazy-dropdown
+          [endpoint]="bookingJobEndpoint"
+          [payload]="jobNamePayload"
+          [optionLabel]="'jobName'"
+          [optionValue]="'id'"
+          [labelField]="'jobName'"
+          [value]="filterForm.get('jobName')?.value"
+          [placeholder]="'placeholder.selectJobName' | uiLabel: 'Select Job Name'"
+          (valueChange)="filterForm.get('jobName')?.setValue($event)">
+        </app-lazy-dropdown>
       </div>
       <div class="form-field">
         <label for="br">{{ 'label.bookingNumber' | uiLabel: 'BR #' }}</label>
@@ -373,15 +421,29 @@
       </div>
       <div class="form-field">
         <label for="customer">{{ 'label.customerName' | uiLabel: 'Customer Name' }}</label>
-        <p-select id="customer" [options]="customerOptions" formControlName="customer" [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select Customer Name'"
-          [showClear]="true" appendTo="body" class="w-full" optionLabel="label" optionValue="value"
-          [filter]="true" (onFilter)="onCustomerFilter($event)"></p-select>
+        <app-lazy-dropdown
+          [endpoint]="customerEndpoint"
+          [payload]="customerPayload"
+          [optionLabel]="'nameCode'"
+          [optionValue]="'id'"
+          [labelField]="'nameCode'"
+          [value]="filterForm.get('customer')?.value"
+          [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select Customer Name'"
+          (valueChange)="filterForm.get('customer')?.setValue($event)">
+        </app-lazy-dropdown>
       </div>
       <div class="form-field">
         <label for="consignee">{{ 'label.consignee' | uiLabel: 'Consignee Name' }}</label>
-        <p-select id="consignee" [options]="consigneeOptions" formControlName="consignee" [placeholder]="'placeholder.selectConsignee' | uiLabel: 'Select Consignee'"
-          [showClear]="true" appendTo="body" class="w-full" optionLabel="label" optionValue="value"
-          [filter]="true" (onFilter)="onConsigneeFilter($event)"></p-select>
+        <app-lazy-dropdown
+          [endpoint]="consigneeEndpoint"
+          [payload]="consigneePayload"
+          [optionLabel]="'nameCode'"
+          [optionValue]="'id'"
+          [labelField]="'nameCode'"
+          [value]="filterForm.get('consignee')?.value"
+          [placeholder]="'placeholder.selectConsignee' | uiLabel: 'Select Consignee'"
+          (valueChange)="filterForm.get('consignee')?.setValue($event)">
+        </app-lazy-dropdown>
       </div>
     </div>
   </form>
@@ -394,7 +456,7 @@
 </p-dialog>
 
 <p-dialog *ngIf="openBookingDialog"
-  header="{{fromPage}} Details - {{fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo }}"
+  [header]="fromPage + ('label.details' | uiLabel: ' Details') + ' - ' + (fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo)"
   [(visible)]="openBookingDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
   [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
   <div class="dialog-body" *ngIf="selectedBookingRequest">
