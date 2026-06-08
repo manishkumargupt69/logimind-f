@@ -50,6 +50,7 @@ export class RoleManagementService {
   private readonly permissionAppliedVersionSignal = signal(0);
   readonly permissionAppliedVersion = computed(() => this.permissionAppliedVersionSignal());
   private readonly permissionContextMetaKey = 'permissionContext';
+  private isHydratingPermissionContext = false;
 
   public userRoles$ = this.userRolesSubject.asObservable();
   public accessControl$ = this.accessControlSubject.asObservable();
@@ -81,6 +82,11 @@ export class RoleManagementService {
   }
 
   private async hydrateFromIndexedDb(): Promise<void> {
+    if (this.isHydratingPermissionContext) {
+      return;
+    }
+
+    this.isHydratingPermissionContext = true;
     try {
       const serialized = await this.indexedDbLanguageService.getMeta(this.permissionContextMetaKey);
       if (!serialized) {
@@ -113,6 +119,8 @@ export class RoleManagementService {
       }
     } catch (error) {
       console.warn('Failed to hydrate permission context from IndexedDB:', error);
+    } finally {
+      this.isHydratingPermissionContext = false;
     }
   }
 
@@ -172,17 +180,30 @@ export class RoleManagementService {
         return;
       }
 
+      const loginInfo = this.readLoginInfo();
+      const storedRoleObject = this.resolveRoleObjectById(loginInfo, roleId);
+      const permissionSource =
+        (Array.isArray(this.currentRoleObject?.roleComponent) && this.currentRoleObject.roleComponent.length > 0
+          ? this.currentRoleObject.roleComponent
+          : null) ||
+        (Array.isArray(storedRoleObject?.roleComponent) ? storedRoleObject.roleComponent : []);
+
+      const mergedRoleComponent = this.mergeTranslatedMenuWithPermissions(
+        cachedMenu as Component[],
+        permissionSource as Component[]
+      );
+
       if (!this.currentRoleObject) {
-        this.currentRoleObject = { roleId, roleComponent: cachedMenu };
+        this.currentRoleObject = { roleId, roleComponent: mergedRoleComponent };
       } else {
         this.currentRoleObject = {
           ...this.currentRoleObject,
           roleId: this.currentRoleObject.roleId || roleId,
-          roleComponent: cachedMenu
+          roleComponent: mergedRoleComponent
         };
       }
 
-      this.accessControlSubject.next(this.buildAccessControlMatrix(cachedMenu as Component[]));
+      this.accessControlSubject.next(this.buildAccessControlMatrix(mergedRoleComponent));
       this.persistPermissionContext();
       this.notifyPermissionApplied();
     } catch (err) {
@@ -236,6 +257,69 @@ export class RoleManagementService {
     }
 
     return null;
+  }
+
+  private mergeTranslatedMenuWithPermissions(
+    translatedComponents: Component[],
+    permissionSourceComponents: Component[]
+  ): Component[] {
+    if (!Array.isArray(translatedComponents) || translatedComponents.length === 0) {
+      return [];
+    }
+
+    const permissionByKey = new Map<string, Component>();
+    const sourceStack: Component[] = Array.isArray(permissionSourceComponents) ? [...permissionSourceComponents] : [];
+
+    while (sourceStack.length > 0) {
+      const source = sourceStack.pop();
+      if (!source) {
+        continue;
+      }
+
+      const key = this.componentIdentityKey(source);
+      if (key) {
+        permissionByKey.set(key, source);
+      }
+
+      if (Array.isArray(source.children) && source.children.length > 0) {
+        sourceStack.push(...source.children);
+      }
+    }
+
+    const mergeNode = (node: Component): Component => {
+      const key = this.componentIdentityKey(node);
+      const source = key ? permissionByKey.get(key) : undefined;
+      const children = Array.isArray(node.children)
+        ? node.children.map((child) => mergeNode(child as Component))
+        : node.children;
+
+      return {
+        ...node,
+        permission: (Array.isArray(node.permission) && node.permission.length > 0)
+          ? node.permission
+          : source?.permission,
+        hasAccess: node.hasAccess ?? source?.hasAccess,
+        children: children as Component[] | undefined
+      };
+    };
+
+    return translatedComponents.map((component) => mergeNode(component));
+  }
+
+  private componentIdentityKey(component: Component | null | undefined): string {
+    if (!component) {
+      return '';
+    }
+
+    const moduleName = (component.moduleName || '').trim().toLowerCase();
+    const componentName = (component.componentName || '').trim().toLowerCase();
+    const componentType = (component.componentType || '').toString().trim().toLowerCase();
+
+    if (!moduleName || !componentName) {
+      return '';
+    }
+
+    return `${moduleName}::${componentName}::${componentType}`;
   }
 
   /**
@@ -298,8 +382,24 @@ export class RoleManagementService {
     let newRoleObj: any = this.currentRoleObject;
 
     if (roleObject) {
-      newRoleObj = roleObject;
-      accessControl = this.buildAccessControlMatrix(roleObject.roleComponent);
+      const loginInfo = this.readLoginInfo();
+      const fallbackRoleObject = this.resolveRoleObjectById(loginInfo, roleObject.roleId || '');
+      const fallbackRoleComponent =
+        (Array.isArray(this.currentRoleObject?.roleComponent) && this.currentRoleObject.roleComponent.length > 0
+          ? this.currentRoleObject.roleComponent
+          : null) ||
+        (Array.isArray(fallbackRoleObject?.roleComponent) ? fallbackRoleObject.roleComponent : []);
+
+      const mergedRoleComponent = this.mergeTranslatedMenuWithPermissions(
+        Array.isArray(roleObject.roleComponent) ? roleObject.roleComponent : [],
+        fallbackRoleComponent as Component[]
+      );
+
+      newRoleObj = {
+        ...roleObject,
+        roleComponent: mergedRoleComponent
+      };
+      accessControl = this.buildAccessControlMatrix(mergedRoleComponent);
 
       localStorage.setItem('selectedRole', JSON.stringify({
         role: roleName,
@@ -471,8 +571,15 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
   }
 
   getPermissionsForComponent(moduleName: string, componentName: string): string[] {
-    if (!Array.isArray(this.currentRoleObject?.roleComponent) || this.currentRoleObject.roleComponent.length === 0) {
+    const hasRoleComponent = Array.isArray(this.currentRoleObject?.roleComponent) && this.currentRoleObject.roleComponent.length > 0;
+    const hasAccessControl = Array.isArray(this.accessControlSubject.value) && this.accessControlSubject.value.length > 0;
+
+    if (!hasRoleComponent) {
       this.hydrateFromStoredSession();
+
+      if (!hasAccessControl) {
+        void this.hydrateFromIndexedDb();
+      }
     }
 
     let resolvedModuleName = (moduleName || '').trim();
@@ -488,8 +595,64 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     }
 
     const roleComponent = this.currentRoleObject?.roleComponent;
-    if (!Array.isArray(roleComponent)) return [];
-    return this.findComponentPermissionsInHierarchy(roleComponent, resolvedModuleName, resolvedComponentName);
+    if (Array.isArray(roleComponent) && roleComponent.length > 0) {
+      const fromRoleComponent = this.findComponentPermissionsInHierarchy(
+        roleComponent,
+        resolvedModuleName,
+        resolvedComponentName
+      );
+
+      if (fromRoleComponent.length > 0) {
+        return fromRoleComponent;
+      }
+    }
+
+    const fromAccessControl = this.getPermissionsFromAccessControl(resolvedModuleName, resolvedComponentName);
+    if (fromAccessControl.length > 0) {
+      return fromAccessControl;
+    }
+
+    const loginInfo = this.readLoginInfo();
+    const selectedRole = this.parseSelectedRole();
+    const fallbackRoleObject =
+      this.resolveRoleObjectById(loginInfo, selectedRole?.roleId || this.currentRoleObject?.roleId || '') ||
+      this.resolveRoleObjectByName(loginInfo, this.currentRoleSubject.value || '');
+
+    if (fallbackRoleObject?.roleComponent && Array.isArray(fallbackRoleObject.roleComponent)) {
+      this.currentRoleObject = fallbackRoleObject;
+      const rebuiltAccessControl = this.buildAccessControlMatrix(fallbackRoleObject.roleComponent);
+      this.accessControlSubject.next(rebuiltAccessControl);
+      this.persistPermissionContext();
+      this.notifyPermissionApplied();
+
+      return this.findComponentPermissionsInHierarchy(
+        fallbackRoleObject.roleComponent,
+        resolvedModuleName,
+        resolvedComponentName
+      );
+    }
+
+    return [];
+  }
+
+  private getPermissionsFromAccessControl(moduleName: string, componentName: string): string[] {
+    const accessControl = this.accessControlSubject.value;
+    if (!Array.isArray(accessControl) || accessControl.length === 0) {
+      return [];
+    }
+
+    const moduleKey = moduleName.trim().toLowerCase();
+    const componentKey = componentName.trim().toLowerCase();
+    if (!moduleKey || !componentKey) {
+      return [];
+    }
+
+    const match = accessControl.find((entry) =>
+      (entry?.moduleName || '').trim().toLowerCase() === moduleKey &&
+      (entry?.componentName || '').trim().toLowerCase() === componentKey
+    );
+
+    return Array.isArray(match?.permission) ? match.permission : [];
   }
 
   private resolveRoleObjectByName(loginInfo: any, roleName: string): any | null {

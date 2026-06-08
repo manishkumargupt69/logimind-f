@@ -1275,6 +1275,7 @@ export class AppTopbar implements OnInit, OnDestroy {
 
             if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
                 this.applyLanguageMenu(translatedMenu);
+                await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
             } else {
                 cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
                 if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
@@ -1319,6 +1320,7 @@ export class AppTopbar implements OnInit, OnDestroy {
 
             if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
                 this.applyLanguageMenu(translatedMenu);
+                await this.translationService.saveLanguageMenu(activeLanguageCode, translatedMenu, activeRoleId);
                 return;
             }
 

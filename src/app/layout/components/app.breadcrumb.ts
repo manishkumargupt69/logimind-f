@@ -8,8 +8,7 @@ import { RippleModule } from 'primeng/ripple';
 import { ButtonModule } from 'primeng/button';
 import { AppMenu } from './app.menu';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { getSidebarMenuTree } from './print-sidebar-menu';
-import { findBreadcrumbPath, BreadcrumbTarget } from './find-breadcrumb-path';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 
 export interface Breadcrumb {
@@ -50,6 +49,7 @@ export interface Breadcrumb {
 export class AppBreadcrumb implements AfterViewInit {
     layoutService = inject(LayoutService);
     private readonly translationService = inject(TranslationService);
+    private readonly roleManagementService = inject(RoleManagementService);
     private readonly _breadcrumbs$ = new BehaviorSubject<Breadcrumb[]>([]);
 
     readonly breadcrumbs$ = this._breadcrumbs$.asObservable();
@@ -58,9 +58,11 @@ export class AppBreadcrumb implements AfterViewInit {
     sidebarMenuTree: any[] = [];
 
     constructor(private router: Router) {
-        // Keep breadcrumb labels synced when backend language is applied.
+        // Keep breadcrumb labels synced when language or role/menu permissions are rehydrated.
         effect(() => {
+            this.translationService.languageCode();
             this.translationService.languageAppliedVersion();
+            this.roleManagementService.permissionAppliedVersion();
 
             if (!this.appMenu) {
                 return;
