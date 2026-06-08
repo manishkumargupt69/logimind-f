@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 type LabelDictionary = Record<string, unknown> | null;
 
@@ -9,6 +10,7 @@ export class UiLabelStoreService {
   private currentUiLabels: LabelDictionary = null;
   private loginUiLabels: LabelDictionary = null;
   private translationCache = new Map<string, string>();
+  private readonly translationService = inject(TranslationService);
 
   constructor() {
     this.refreshFromStorage();
@@ -52,28 +54,27 @@ export class UiLabelStoreService {
   }
 
   refreshFromStorage(): void {
-    const currentLabelsRaw = localStorage.getItem('currentUiLabels');
-    const loginInfoRaw = localStorage.getItem('loginInfo');
-
-    this.currentUiLabels = this.parseObject(currentLabelsRaw);
-    const loginInfo = this.parseObject(loginInfoRaw);
-    const loginLabels = loginInfo && typeof loginInfo === 'object'
-      ? (loginInfo as Record<string, unknown>)['uiLabels']
-      : null;
-
-    this.loginUiLabels = loginLabels && typeof loginLabels === 'object'
-      ? (loginLabels as Record<string, unknown>)
-      : null;
+    // No localStorage-backed language cache. Runtime values are resolved from TranslationService.
+    this.currentUiLabels = null;
+    this.loginUiLabels = null;
     this.clearRuntimeCache();
   }
 
   setCurrentUiLabels(labels: Record<string, unknown> | null | undefined): void {
     this.currentUiLabels = labels && typeof labels === 'object' ? labels : null;
+    if (this.currentUiLabels) {
+      const currentCode = this.translationService.languageCode();
+      void this.translationService.applyBackendLanguage(currentCode, this.currentUiLabels);
+    }
     this.clearRuntimeCache();
   }
 
   setLoginUiLabels(labels: Record<string, unknown> | null | undefined): void {
     this.loginUiLabels = labels && typeof labels === 'object' ? labels : null;
+    if (this.loginUiLabels) {
+      const currentCode = this.translationService.languageCode();
+      void this.translationService.applyBackendLanguage(currentCode, this.loginUiLabels);
+    }
     this.clearRuntimeCache();
   }
 
@@ -84,36 +85,6 @@ export class UiLabelStoreService {
   }
 
   translate(key: string, defaultLabel?: string): string {
-    if (!key) {
-      return defaultLabel ?? '';
-    }
-
-    const cacheKey = `${key}::${defaultLabel ?? ''}`;
-    const cachedValue = this.translationCache.get(cacheKey);
-    if (cachedValue) {
-      return cachedValue;
-    }
-
-    const fromCurrent = this.resolveFromObject(this.currentUiLabels, key);
-    if (fromCurrent) {
-      this.translationCache.set(cacheKey, fromCurrent);
-      return fromCurrent;
-    }
-
-    const fromLogin = this.resolveFromObject(this.loginUiLabels, key);
-    if (fromLogin) {
-      this.translationCache.set(cacheKey, fromLogin);
-      return fromLogin;
-    }
-
-    if (defaultLabel) {
-      this.translationCache.set(cacheKey, defaultLabel);
-      return defaultLabel;
-    }
-
-    const fallback = key.split('.').pop() || key;
-    const normalized = fallback.charAt(0).toUpperCase() + fallback.slice(1);
-    this.translationCache.set(cacheKey, normalized);
-    return normalized;
+    return this.translationService.translate(key, defaultLabel);
   }
 }

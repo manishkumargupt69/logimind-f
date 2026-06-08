@@ -41,6 +41,74 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   private previousPayload: string = '';
   private requestVersion = 0;
 
+  getValueByPath(source: any, path: string): any {
+    if (!source || !path) {
+      return undefined;
+    }
+
+    if (!path.includes('.')) {
+      return source[path];
+    }
+
+    return path.split('.').reduce((current: any, key: string) => {
+      if (current == null) {
+        return undefined;
+      }
+      return current[key];
+    }, source);
+  }
+
+  private buildContainsFilter(fieldPath: string, searchTerm: string): any {
+    if (!fieldPath || !searchTerm) {
+      return {};
+    }
+
+    if (!fieldPath.includes('.')) {
+      return { [fieldPath]: { contains: searchTerm } };
+    }
+
+    const keys = fieldPath.split('.');
+    const root: any = {};
+    let cursor = root;
+
+    keys.forEach((key, index) => {
+      if (index === keys.length - 1) {
+        cursor[key] = { contains: searchTerm };
+        return;
+      }
+      cursor[key] = cursor[key] || {};
+      cursor = cursor[key];
+    });
+
+    return root;
+  }
+
+  private deepMerge(target: any, source: any): any {
+    if (!source || typeof source !== 'object') {
+      return target;
+    }
+    const output = Array.isArray(target) ? [...target] : { ...(target || {}) };
+
+    Object.keys(source).forEach((key) => {
+      const sourceValue = source[key];
+      const targetValue = output[key];
+      if (
+        sourceValue
+        && typeof sourceValue === 'object'
+        && !Array.isArray(sourceValue)
+        && targetValue
+        && typeof targetValue === 'object'
+        && !Array.isArray(targetValue)
+      ) {
+        output[key] = this.deepMerge(targetValue, sourceValue);
+        return;
+      }
+      output[key] = sourceValue;
+    });
+
+    return output;
+  }
+
   constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
@@ -97,7 +165,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   }
 
   setSelectedFromValue(): void {
-    const found = this.options.find(o => o[this.optionValue] === this.value);
+    const found = this.options.find(o => this.getValueByPath(o, this.optionValue) === this.value);
     if (found) {
       this.selectedOption = found;
       return;
@@ -144,10 +212,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
 
     this.isLoading = true;
     const activeRequestVersion = this.requestVersion;
-    const filters = {
-      ...(this.payload?.filters || {}),
-      ...(searchTerm ? { [this.labelField]: { contains: searchTerm } } : {})
-    };
+    const searchFilter = searchTerm ? this.buildContainsFilter(this.labelField, searchTerm) : {};
+    const filters = this.deepMerge(this.payload?.filters || {}, searchFilter);
 
     if(!this.payload?.include && !this.payload?.select) {
       this.payload.select= { [this.optionLabel||this.labelField||'name']: true, [this.optionValue||'id']: true };
@@ -194,7 +260,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
 
   selectOption(option: any): void {
     this.selectedOption = option;
-    this.value = option[this.optionValue];
+    this.value = this.getValueByPath(option, this.optionValue);
     this.valueChange.emit(this.value);
     this.optionSelect.emit(option);
     this.isOpen = false;
@@ -210,10 +276,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   }
 
   getLabel(option: any): string {
-    return option?.[this.optionLabel] || '';
+    return this.getValueByPath(option, this.optionLabel) || '';
   }
 
   getSelectedLabel(): string {
-    return this.selectedOption?.[this.optionLabel] || this.selectedOption?.[this.optionValue] || '';
+    return this.getValueByPath(this.selectedOption, this.optionLabel)
+      || this.getValueByPath(this.selectedOption, this.optionValue)
+      || '';
   }
 }

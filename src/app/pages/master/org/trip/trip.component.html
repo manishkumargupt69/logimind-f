@@ -634,12 +634,17 @@
                         <!-- Role (editable for Own/Dedicated, triggers per-row handler load) -->
                         <!-- Role (editable, triggers per-row handler load) -->
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="roleOptions" [readonly]="readOnly" [disabled]="readOnly"
-                            formControlName="roleId" optionLabel="label" optionValue="value" placeholder="Select Role"
-                            [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)"
-                            (onChange)="onHandlerRowRoleChange($event, i)">
-                          </p-dropdown>
+                          <app-lazy-dropdown
+                            [endpoint]="roleEndpoint"
+                            [payload]="roleDropdownPayload"
+                            [optionLabel]="'roleName'"
+                            [optionValue]="'id'"
+                            [labelField]="'roleName'"
+                            [disabled]="readOnly"
+                            [value]="row.get('roleId')?.value"
+                            placeholder="Select Role"
+                            (valueChange)="row.get('roleId')?.setValue($event); onHandlerRowRoleChange({ value: $event }, i)">
+                          </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">Required</div>
                         </td>
@@ -751,11 +756,17 @@
 
                         <!-- Role -->
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="roleOptions" [readonly]="readOnly" [disabled]="readOnly"
-                            formControlName="roleId" optionLabel="label" optionValue="value" placeholder="Select Role"
-                            [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[160px]" (onFilter)="onRoleTypeahead($event)">
-                          </p-dropdown>
+                          <app-lazy-dropdown
+                            [endpoint]="roleEndpoint"
+                            [payload]="roleDropdownPayload"
+                            [optionLabel]="'roleName'"
+                            [optionValue]="'id'"
+                            [labelField]="'roleName'"
+                            [disabled]="readOnly"
+                            [value]="row.get('roleId')?.value"
+                            placeholder="Select Role"
+                            (valueChange)="row.get('roleId')?.setValue($event)">
+                          </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">
                             Required
@@ -1006,11 +1017,17 @@
 
                         <!-- Equipment Name -->
                         <td class="px-3 py-2">
-                          <p-dropdown [options]="equipmentOptions" [readonly]="readOnly" [disabled]="readOnly"
-                            formControlName="equipmentId" optionLabel="label" optionValue="value"
-                            placeholder="Select Equipment" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[180px]" (onChange)="onEquipmentChange($event, i)">
-                          </p-dropdown>
+                          <app-lazy-dropdown
+                            [endpoint]="equipmentEndpoint"
+                            [payload]="equipmentDropdownPayload"
+                            [optionLabel]="'nameCode'"
+                            [optionValue]="'id'"
+                            [labelField]="'nameCode'"
+                            [disabled]="readOnly"
+                            [value]="row.get('equipmentId')?.value"
+                            placeholder="Select Equipment"
+                            (valueChange)="row.get('equipmentId')?.setValue($event); onEquipmentChange({ value: $event }, i)">
+                          </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('equipmentId')?.value && row.get('equipmentId')?.touched">
                             Required
@@ -2032,12 +2049,16 @@
 
             <!-- Handler Name -->
             <td class="px-3 py-2">
-              <p-dropdown [options]="getHandlerOptionsForRow(handlerDetailRowIndex)" formControlName="handlerId"
-                optionLabel="label" optionValue="value" placeholder="Select Handler" [showClear]="true" [filter]="true"
-                [appendTo]="'body'" styleClass="w-full min-w-[200px]"
-                [emptyMessage]="getHandlerOptionsForRow(handlerDetailRowIndex).length === 0 ? 'Select a role first to load handlers' : 'No handlers found'"
-                (onChange)="onHandlerDetailChange($event, di)">
-              </p-dropdown>
+              <app-lazy-dropdown
+                [endpoint]="handlerEndpoint"
+                [payload]="getHandlerDetailPayload(handlerDetailRowIndex)"
+                [optionLabel]="'nameCode'"
+                [optionValue]="'id'"
+                [labelField]="'nameCode'"
+                [value]="det.get('handlerId')?.value"
+                placeholder="Select Handler"
+                (valueChange)="det.get('handlerId')?.setValue($event); onHandlerDetailChange({ value: $event }, di)">
+              </app-lazy-dropdown>
               <div class="text-red-500 text-xs mt-1 leading-tight"
                 *ngIf="!det.get('handlerId')?.value && det.get('handlerId')?.touched">Required</div>
               <div class="text-orange-600 text-xs mt-1 leading-tight"
@@ -2152,12 +2173,16 @@
             <!-- Serial Number — dropdown for Own, text input for Dedicated -->
             <td class="px-3 py-2">
               <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated';">
-                <p-dropdown [options]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex)"
-                  formControlName="serialId" optionLabel="label" optionValue="value" placeholder="Select Serial No."
-                  [showClear]="true" [filter]="true" [appendTo]="'body'" styleClass="w-full min-w-[180px]"
-                  [emptyMessage]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex).length === 0 ? 'No serials found' : 'No results'"
-                  (onChange)="onEquipmentDetailSerialChange($event, di)">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  [endpoint]="equipmentSerialEndpoint"
+                  [payload]="getEquipmentSerialPayload(equipmentDetailRowIndex)"
+                  [optionLabel]="'serialNumber'"
+                  [optionValue]="'serialNumber'"
+                  [labelField]="'serialNumber'"
+                  [value]="det.get('serialId')?.value"
+                  placeholder="Select Serial No."
+                  (valueChange)="det.get('serialId')?.setValue($event); onEquipmentDetailSerialChange({ value: $event }, di)">
+                </app-lazy-dropdown>
                 <!-- Fallback manual input shown below dropdown if no options available -->
                 <input *ngIf="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex).length === 0" type="text"
                   formControlName="equipmentSrNo" placeholder="Enter serial number manually"

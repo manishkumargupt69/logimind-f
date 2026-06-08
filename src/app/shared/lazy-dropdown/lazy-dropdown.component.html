@@ -38,7 +38,7 @@
       <div
         *ngFor="let option of options"
         class="lazy-dropdown-item"
-        [class.selected]="option[optionValue] === value"
+        [class.selected]="getValueByPath(option, optionValue) === value"
         (click)="selectOption(option)">
         {{ getLabel(option) }}
       </div>

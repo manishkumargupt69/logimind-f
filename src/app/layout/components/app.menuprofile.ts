@@ -9,13 +9,13 @@ import { Subscription, BehaviorSubject } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '@/pages/auth/auth.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 
 @Component({
     selector: '[app-menu-profile]',
     standalone: true,
-    imports: [CommonModule, TooltipModule, ButtonModule,UiLabelPipe, RouterModule],
+    imports: [CommonModule, TooltipModule, ButtonModule, RouterModule],
     template: `
     <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
             <img [src]="profileImageUrl" (error)="onProfileImageError()" alt="avatar" style="width: 32px; height: 32px;" />
@@ -31,7 +31,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
             <li pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
                 <button [routerLink]="['/profile']">
                     <i class="pi pi-user pi-fw"></i>
-                    <span>{{'navbar.profile' | uiLabel}}</span>
+                    <span>{{ tr('navbar.profile', 'Profile') }}</span>
                 </button>
             </li>
             
@@ -39,7 +39,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
                 <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                         (click)="logout()" pRipple>
                     <i class="pi pi-power-off mr-2"></i>
-                    <span>{{'dialogs.logout' | uiLabel}}</span>
+                    <span>{{ tr('dialogs.logout', 'Logout') }}</span>
                 </button>
             </li>
         </ul>`,
@@ -60,6 +60,7 @@ export class AppMenuProfile implements OnDestroy {
     layoutService = inject(LayoutService);
     renderer = inject(Renderer2);
     auth = inject(AuthService);
+    translation = inject(TranslationService);
     el = inject(ElementRef);
 
     isHorizontal = computed(() => this.layoutService.isHorizontal() && this.layoutService.isDesktop());
@@ -212,5 +213,9 @@ export class AppMenuProfile implements OnDestroy {
     setUserData() {
         const loginInfo = this.authService.getLoginInfo();
         this.userData = loginInfo?.userData;
+    }
+
+    tr(key: string, fallback?: string): string {
+        return this.translation.translate(key, fallback ?? key);
     }
 }
