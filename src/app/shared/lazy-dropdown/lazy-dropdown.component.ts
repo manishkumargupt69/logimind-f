@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
-import { ClickOutsideDirective } from '../directives/click-outside.directive';  
+import { ClickOutsideDirective } from '../directives/click-outside.directive';
 
 @Component({
   selector: 'app-lazy-dropdown',
@@ -25,6 +25,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   @Input() selectedOptionData: any = null;
   @Output() valueChange = new EventEmitter<any>();
   @Output() optionSelect = new EventEmitter<any>();
+  @Input() responseTransform?: (res: any) => any[];
 
   options: any[] = [];
   selectedOption: any = null;
@@ -40,6 +41,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   private destroy$ = new Subject<void>();
   private previousPayload: string = '';
   private requestVersion = 0;
+
 
   constructor(private http: HttpClient) { }
 
@@ -149,8 +151,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
       ...(searchTerm ? { [this.labelField]: { contains: searchTerm } } : {})
     };
 
-    if(!this.payload?.include && !this.payload?.select) {
-      this.payload.select= { [this.optionLabel||this.labelField||'name']: true, [this.optionValue||'id']: true };
+    if (!this.payload?.include && !this.payload?.select) {
+      this.payload.select = { [this.optionLabel || this.labelField || 'name']: true, [this.optionValue || 'id']: true };
     }
     const requestPayload = {
       ...this.payload,
@@ -164,10 +166,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
         if (activeRequestVersion !== this.requestVersion) {
           return;
         }
-        const data = res?.data?.data || [];
-        this.totalRecords = res?.data?.totalRecords || 0;
+        const data = this.responseTransform
+          ? this.responseTransform(res)
+          : res?.data?.data || [];
+        this.totalRecords = this.responseTransform ? data.length : (res?.data?.totalRecords || 0);
         this.options = [...this.options, ...data];
-        this.hasMore = this.options.length < this.totalRecords;
+        this.hasMore = this.responseTransform ? false : this.options.length < this.totalRecords;
         this.page++;
         this.isLoading = false;
 
