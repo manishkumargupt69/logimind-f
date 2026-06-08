@@ -44,6 +44,8 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Do not hardcode user-visible text in new components (HTML or TypeScript)
 - Reuse existing translation keys first; add new keys when needed
 - Implement multilingual-ready labels/messages during initial implementation, not as a post-change cleanup
+- For any form (create/edit/view, standard or dynamic), all visible text must come from multilingual keys: labels, placeholders, validation messages, button text, dialog content, tooltips, section/group headers, and tab names.
+- Prefer key reuse from existing translation namespaces (for example `label`, `placeholder`, `errorMessages`, `buttons`, `dialogs`, `tooltips`, `group`, `tabs`, `common`, `info`, `auth`, `verification`, `forgotPassword`, `newPassword`) before creating new keys.
 
 ## Angular Rules
 - Angular 19 patterns throughout
@@ -67,6 +69,7 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Mark all controls touched on failed submit
 - Sticky action bars on long forms
 - Create/edit/view: one shared form structure with mode toggling
+- Form UI and validation copy must be multilingual-key based only; avoid hardcoded strings in templates, validators, toast messages, and confirm dialogs.
 
 ## Dynamic Form Rules
 - Reuse `src/app/shared/dynamic-form/dynamic-form.component.ts`
