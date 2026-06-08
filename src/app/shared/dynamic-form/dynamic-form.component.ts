@@ -892,7 +892,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   private async fetchBranchStateId(branchId: string): Promise<string | null> {
     try {
-      const payload = { filters: { id: { equals: branchId } } };
+      const payload = { filters: { id: { equals: branchId } }, select: { id: true, nameCode: true, stateId: true } };
       const res: any = await this.dynamicOptionsService.getOptions({
         type: 'dynamic',
         endpoint: 'location/search-location',
