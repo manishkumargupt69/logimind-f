@@ -1256,20 +1256,10 @@ export class AppTopbar implements OnInit, OnDestroy {
         const selectedLanguageCode = this.normalizeLanguageCode(this.selectedLanguage?.code) || DEFAULT_LANGUAGE_CODE;
 
         try {
-            // Apply cached language quickly, then force sync from API every time.
-            await this.translationService.switchLanguage(selectedLanguageCode);
-
-            let cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
-
-            if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
-                this.applyLanguageMenu(cachedMenu);
-            }
+            // On explicit language switch, reset language-related IndexedDB cache and use fresh API data only.
+            await this.translationService.clearLanguageRelatedCache();
 
             const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode);
-
-            // Replace cached language/menu/table-settings only after API success.
-            await this.translationService.clearLanguageCache(selectedLanguageCode, activeRoleId);
-            await this.translationService.clearTableSettingsCache();
 
             await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
 
@@ -1277,15 +1267,10 @@ export class AppTopbar implements OnInit, OnDestroy {
                 this.applyLanguageMenu(translatedMenu);
                 await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
             } else {
-                cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
-                if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
-                    this.applyLanguageMenu(cachedMenu);
-                } else {
-                    const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
-                    if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
-                        this.applyLanguageMenu(fallbackMenu);
-                        await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
-                    }
+                const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
+                if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
+                    this.applyLanguageMenu(fallbackMenu);
+                    await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
                 }
             }
 
