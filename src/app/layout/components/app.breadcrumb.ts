@@ -1,5 +1,5 @@
 import { LayoutService } from '@/layout/service/layout.service';
-import { Component, Input, AfterViewInit, ViewChild, inject } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, effect, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { RippleModule } from 'primeng/ripple';
 import { ButtonModule } from 'primeng/button';
 import { AppMenu } from './app.menu';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { getSidebarMenuTree } from './print-sidebar-menu';
 import { findBreadcrumbPath, BreadcrumbTarget } from './find-breadcrumb-path';
 
@@ -48,6 +49,7 @@ export interface Breadcrumb {
 })
 export class AppBreadcrumb implements AfterViewInit {
     layoutService = inject(LayoutService);
+    private readonly translationService = inject(TranslationService);
     private readonly _breadcrumbs$ = new BehaviorSubject<Breadcrumb[]>([]);
 
     readonly breadcrumbs$ = this._breadcrumbs$.asObservable();
@@ -56,14 +58,22 @@ export class AppBreadcrumb implements AfterViewInit {
     sidebarMenuTree: any[] = [];
 
     constructor(private router: Router) {
-        // Wait for menu to be available in ngAfterViewInit
+        // Keep breadcrumb labels synced when backend language is applied.
+        effect(() => {
+            this.translationService.languageAppliedVersion();
+
+            if (!this.appMenu) {
+                return;
+            }
+
+            queueMicrotask(() => this.updateBreadcrumbs());
+        });
     }
 
     ngAfterViewInit() {
         // Get sidebar menu structure from AppMenu
         setTimeout(() => {
             if (!this.appMenu) return;
-            this.sidebarMenuTree = this.appMenu.model[0]?.items || [];
             this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
                 this.updateBreadcrumbs();
             });
@@ -72,6 +82,13 @@ export class AppBreadcrumb implements AfterViewInit {
     }
 
     private updateBreadcrumbs() {
+        if (!this.appMenu) {
+            return;
+        }
+
+        // Always use latest translated sidebar model.
+        this.sidebarMenuTree = this.appMenu.model?.[0]?.items || [];
+
         const url = this.router.url.split('?')[0].split('#')[0];
 
         // Recursively search the menu tree for the deepest match by routeLink or componentName

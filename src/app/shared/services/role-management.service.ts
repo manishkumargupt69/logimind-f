@@ -1,6 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, effect, inject, signal, computed } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environment/environment';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
+import { IndexedDbLanguageService } from '@/core/i18n/indexeddb-language.service';
 
 export interface Component {
   id: string;
@@ -37,16 +40,203 @@ export interface AccessControl {
   providedIn: 'root'
 })
 export class RoleManagementService {
+  private readonly translationService = inject(TranslationService);
+  private readonly indexedDbLanguageService = inject(IndexedDbLanguageService);
   private userRolesSubject = new BehaviorSubject<{ roleId: string; roleName: string }[]>([]);
   private accessControlSubject = new BehaviorSubject<AccessControl[]>([]);
   private currentRoleSubject = new BehaviorSubject<string>('');
   private currentRoleObject: any = null; // stores the current defaultRole object
+  private lastMenuSyncKey = '';
+  private readonly permissionAppliedVersionSignal = signal(0);
+  readonly permissionAppliedVersion = computed(() => this.permissionAppliedVersionSignal());
+  private readonly permissionContextMetaKey = 'permissionContext';
 
   public userRoles$ = this.userRolesSubject.asObservable();
   public accessControl$ = this.accessControlSubject.asObservable();
   public currentRole$ = this.currentRoleSubject.asObservable();
 
-  constructor() {}
+  constructor() {
+    this.hydrateFromStoredSession();
+    void this.hydrateFromIndexedDb();
+
+    effect(() => {
+      const languageCode = this.translationService.languageCode();
+      const appliedVersion = this.translationService.languageAppliedVersion();
+
+      const activeRoleId =
+        this.currentRoleObject?.roleId ||
+        this.parseSelectedRole()?.roleId ||
+        '';
+
+      const syncLanguageCode = (languageCode || DEFAULT_LANGUAGE_CODE).trim().toLowerCase();
+      const syncKey = `${syncLanguageCode}::${activeRoleId}::${appliedVersion}`;
+
+      if (!activeRoleId || this.lastMenuSyncKey === syncKey) {
+        return;
+      }
+
+      this.lastMenuSyncKey = syncKey;
+      void this.syncRoleComponentFromMenuCache(syncLanguageCode, activeRoleId);
+    });
+  }
+
+  private async hydrateFromIndexedDb(): Promise<void> {
+    try {
+      const serialized = await this.indexedDbLanguageService.getMeta(this.permissionContextMetaKey);
+      if (!serialized) {
+        return;
+      }
+
+      const parsed = JSON.parse(serialized);
+      const userRoles = Array.isArray(parsed?.userRoles) ? parsed.userRoles : [];
+      const accessControl = Array.isArray(parsed?.accessControl) ? parsed.accessControl : [];
+      const currentRole = typeof parsed?.currentRole === 'string' ? parsed.currentRole : '';
+      const currentRoleObject = parsed?.currentRoleObject && typeof parsed.currentRoleObject === 'object'
+        ? parsed.currentRoleObject
+        : null;
+
+      if (userRoles.length > 0) {
+        this.userRolesSubject.next(userRoles);
+      }
+      if (currentRole) {
+        this.currentRoleSubject.next(currentRole);
+      }
+      if (currentRoleObject) {
+        this.currentRoleObject = currentRoleObject;
+      }
+      if (accessControl.length > 0) {
+        this.accessControlSubject.next(accessControl);
+      }
+
+      if (userRoles.length > 0 || accessControl.length > 0 || currentRoleObject) {
+        this.permissionAppliedVersionSignal.update((version) => version + 1);
+      }
+    } catch (error) {
+      console.warn('Failed to hydrate permission context from IndexedDB:', error);
+    }
+  }
+
+  private persistPermissionContext(): void {
+    const payload = {
+      userRoles: this.userRolesSubject.value || [],
+      accessControl: this.accessControlSubject.value || [],
+      currentRole: this.currentRoleSubject.value || '',
+      currentRoleObject: this.currentRoleObject || null,
+      updatedAt: Date.now()
+    };
+
+    void this.indexedDbLanguageService
+      .setMeta(this.permissionContextMetaKey, JSON.stringify(payload))
+      .catch((error) => {
+        console.warn('Failed to persist permission context to IndexedDB:', error);
+      });
+  }
+
+  private notifyPermissionApplied(): void {
+    this.permissionAppliedVersionSignal.update((version) => version + 1);
+  }
+
+  private hydrateFromStoredSession(): void {
+    const loginInfo = this.readLoginInfo();
+    if (!loginInfo?.userData) {
+      return;
+    }
+
+    const userRoles = this.extractUserRoles(loginInfo);
+    if (userRoles.length > 0) {
+      this.userRolesSubject.next(userRoles);
+    }
+
+    const selectedRole = this.parseSelectedRole();
+    const fallbackRole = loginInfo.userData.defaultRole;
+
+    const roleId = selectedRole?.roleId || fallbackRole?.roleId || '';
+    const roleName = selectedRole?.role || loginInfo.userData.defaultRoleName || '';
+
+    const resolvedRoleObject = this.resolveRoleObjectById(loginInfo, roleId) || fallbackRole || null;
+    if (!resolvedRoleObject) {
+      return;
+    }
+
+    this.currentRoleObject = resolvedRoleObject;
+    this.currentRoleSubject.next(roleName || resolvedRoleObject.roleName || '');
+    this.accessControlSubject.next(this.buildAccessControlMatrix(resolvedRoleObject.roleComponent || []));
+    this.persistPermissionContext();
+    this.notifyPermissionApplied();
+  }
+
+  private async syncRoleComponentFromMenuCache(languageCode: string, roleId: string): Promise<void> {
+    try {
+      const cachedMenu = await this.translationService.getLanguageMenu(languageCode, roleId);
+      if (!Array.isArray(cachedMenu) || cachedMenu.length === 0) {
+        return;
+      }
+
+      if (!this.currentRoleObject) {
+        this.currentRoleObject = { roleId, roleComponent: cachedMenu };
+      } else {
+        this.currentRoleObject = {
+          ...this.currentRoleObject,
+          roleId: this.currentRoleObject.roleId || roleId,
+          roleComponent: cachedMenu
+        };
+      }
+
+      this.accessControlSubject.next(this.buildAccessControlMatrix(cachedMenu as Component[]));
+      this.persistPermissionContext();
+      this.notifyPermissionApplied();
+    } catch (err) {
+      console.warn('Failed to sync role permissions from cached menu:', err);
+    }
+  }
+
+  private readLoginInfo(): any {
+    try {
+      return JSON.parse(localStorage.getItem('loginInfo') || '{}');
+    } catch {
+      return null;
+    }
+  }
+
+  private parseSelectedRole(): { roleId?: string; role?: string } | null {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('selectedRole') || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private extractUserRoles(loginInfo: any): { roleId: string; roleName: string }[] {
+    const fromUserRole = Array.isArray(loginInfo?.userData?.userRole)
+      ? loginInfo.userData.userRole
+      : [];
+
+    return fromUserRole
+      .map((ur: any) => ({
+        roleId: ur?.roleId || ur?.role?.roleId || '',
+        roleName: ur?.roleName || ur?.role?.roleName || ''
+      }))
+      .filter((r: any) => r.roleId && r.roleName);
+  }
+
+  private resolveRoleObjectById(loginInfo: any, roleId: string): any | null {
+    const userRoles = Array.isArray(loginInfo?.userData?.userRole) ? loginInfo.userData.userRole : [];
+    const match = userRoles.find((ur: any) => {
+      const candidateRoleId = ur?.roleId || ur?.role?.roleId;
+      return candidateRoleId && candidateRoleId === roleId;
+    });
+
+    if (match?.role && Array.isArray(match.role.roleComponent)) {
+      return {
+        roleId: roleId || match.role.roleId,
+        roleName: match.role.roleName,
+        roleComponent: match.role.roleComponent
+      };
+    }
+
+    return null;
+  }
 
   /**
    * Set user roles after login
@@ -88,6 +278,8 @@ export class RoleManagementService {
     this.currentRoleSubject.next(selectedRoleName);
     this.currentRoleObject = selectedRoleObj;
     this.accessControlSubject.next(accessControl);
+    this.persistPermissionContext();
+    this.notifyPermissionApplied();
   }
 
   /**
@@ -103,7 +295,7 @@ export class RoleManagementService {
     if (!Array.isArray(userRoles)) return;
 
     let accessControl: AccessControl[] = [];
-    let newRoleObj: any = null;
+    let newRoleObj: any = this.currentRoleObject;
 
     if (roleObject) {
       newRoleObj = roleObject;
@@ -113,12 +305,35 @@ export class RoleManagementService {
         role: roleName,
         roleId: roleObject.roleId
       }));
+    } else {
+      const loginInfo = this.readLoginInfo();
+      const fromStored = this.resolveRoleObjectByName(loginInfo, roleName);
+
+      if (fromStored) {
+        newRoleObj = fromStored;
+        accessControl = this.buildAccessControlMatrix(fromStored.roleComponent || []);
+        localStorage.setItem('selectedRole', JSON.stringify({
+          role: roleName,
+          roleId: fromStored.roleId || ''
+        }));
+      } else if (newRoleObj?.roleName === roleName && Array.isArray(newRoleObj?.roleComponent)) {
+        accessControl = this.buildAccessControlMatrix(newRoleObj.roleComponent);
+      } else {
+        const selectedRole = this.parseSelectedRole();
+        const fromSelectedId = this.resolveRoleObjectById(loginInfo, selectedRole?.roleId || '');
+        if (fromSelectedId) {
+          newRoleObj = fromSelectedId;
+          accessControl = this.buildAccessControlMatrix(fromSelectedId.roleComponent || []);
+        }
+      }
     }
 
     // Emit once per subject
     this.currentRoleSubject.next(roleName);
     this.currentRoleObject = newRoleObj;
-    this.accessControlSubject.next(accessControl);
+    this.accessControlSubject.next(accessControl.length ? accessControl : this.accessControlSubject.value);
+    this.persistPermissionContext();
+    this.notifyPermissionApplied();
   }
 
   /**
@@ -251,12 +466,53 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     this.accessControlSubject.next([]);
     this.currentRoleSubject.next('');
     this.currentRoleObject = null;
+    this.persistPermissionContext();
+    this.notifyPermissionApplied();
   }
 
   getPermissionsForComponent(moduleName: string, componentName: string): string[] {
+    if (!Array.isArray(this.currentRoleObject?.roleComponent) || this.currentRoleObject.roleComponent.length === 0) {
+      this.hydrateFromStoredSession();
+    }
+
+    let resolvedModuleName = (moduleName || '').trim();
+    let resolvedComponentName = (componentName || '').trim();
+
+    if (!resolvedModuleName || !resolvedComponentName) {
+      resolvedModuleName = sessionStorage.getItem('currentModule') || resolvedModuleName;
+      resolvedComponentName = sessionStorage.getItem('currentComponent') || resolvedComponentName;
+    }
+
+    if (!resolvedModuleName || !resolvedComponentName) {
+      return [];
+    }
+
     const roleComponent = this.currentRoleObject?.roleComponent;
     if (!Array.isArray(roleComponent)) return [];
-    return this.findComponentPermissionsInHierarchy(roleComponent, moduleName, componentName);
+    return this.findComponentPermissionsInHierarchy(roleComponent, resolvedModuleName, resolvedComponentName);
+  }
+
+  private resolveRoleObjectByName(loginInfo: any, roleName: string): any | null {
+    const userRoles = Array.isArray(loginInfo?.userData?.userRole) ? loginInfo.userData.userRole : [];
+    const normalizedRoleName = (roleName || '').trim().toLowerCase();
+    if (!normalizedRoleName) {
+      return null;
+    }
+
+    const match = userRoles.find((ur: any) => {
+      const candidateName = (ur?.roleName || ur?.role?.roleName || '').trim().toLowerCase();
+      return candidateName && candidateName === normalizedRoleName;
+    });
+
+    if (match?.role && Array.isArray(match.role.roleComponent)) {
+      return {
+        roleId: match.roleId || match.role.roleId || '',
+        roleName: match.role.roleName || roleName,
+        roleComponent: match.role.roleComponent
+      };
+    }
+
+    return null;
   }
 
   private findComponentPermissionsInHierarchy(components: Component[], mod: string, comp: string): string[] {
