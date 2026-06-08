@@ -19706,6 +19706,7 @@ export class MasterFieldConfigService {
         ];
       }
 
+
       case 'mechanic': {
         return [
           {
@@ -19922,7 +19923,18 @@ export class MasterFieldConfigService {
                           payload: {
                             page: 0,
                             limit: 10,
-                            include: { itemWorkSubGroup: true },
+                            // include: { itemWorkSubGroup: true },
+                            select: {
+                              id: true,
+                              description: true,
+                              itemWorkSubGroup: {
+                                select: {
+                                  id: true,
+                                  codeValue: true
+
+                                }
+                              }
+                            },
                             filters: {
                               itemWorkGroupMaster: {
                                 itemWorkGroup: { codeValue: 'Maintenance' }
@@ -20015,12 +20027,20 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                  searchKey: 'itemWorkSubGroup.codeValue',
                   payload: {
-                    "page": 0,
-                    "limit": 10,
-                    "include": {
-                      // "itemWorkGroupMaster": {"select" : {"id" : true ,"itemWorkGroup" : {"select" : {"codeValue" : true}}}},
-                      "itemWorkSubGroup": true
+                    page: 0,
+                    limit: 10,
+                    "select": {
+                      "id": true,
+                      "itemWorkGroupMasterId": true,
+                      "itemWorkSubGroup": {
+                        "select": {
+                          "id": true,
+                          "codeType": true,
+                          "codeValue": true
+                        }
+                      }
                     },
                     "filters": {
                       "itemWorkGroupMaster": {
@@ -20093,16 +20113,26 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dynamic',
                           endpoint: 'skillMaster/search-skillMaster',
+                          searchKey: "skillSet.codeValue",
                           payload: {
                             "page": 0,
                             "limit": 10,
-                            "include": {
+                            "select": {
+                              "id": true,
+                              "skillSetId": true,
                               "skillSet": {
                                 "select": {
                                   "codeValue": true
                                 }
                               }
                             },
+                            // "include": {
+                            //   "skillSet": {
+                            //     "select": {
+                            //       "codeValue": true
+                            //     }
+                            //   }
+                            // },
                             "sortBy": "skillDescription",
                             "sortOrder": "asc"
 
@@ -20207,10 +20237,21 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dynamic',
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                          searchKey: "itemWorkSubGroup.codeValue",
                           payload: {
                             page: 0,
                             limit: 25,
-                            include: { itemWorkSubGroup: true },
+                            "select": {
+                              "id": true,
+                              "itemWorkGroupMasterId": true,
+                              "itemWorkSubGroup": {
+                                "select": {
+                                  "id": true,
+                                  "codeType": true,
+                                  "codeValue": true
+                                }
+                              }
+                            },
                             filters: {
                               itemWorkGroupMaster: {
                                 itemWorkGroup: { codeValue: 'Maintenance' }
@@ -20249,11 +20290,19 @@ export class MasterFieldConfigService {
                             limit: 25,
                             sortBy: 'createdAt',
                             sortOrder: 'desc',
-                            include: {
+                            "select": {
+                              id: true,
+                              workGroupId: true,
                               maintenanceWorkItems: {
                                 select: { id: true, workItem: true }
                               }
+
                             }
+                            // include: {
+                            //   maintenanceWorkItems: {
+                            //     select: { id: true, workItem: true }
+                            //   }
+                            // }
                           },
                           optionLabel: 'workItem',
                           optionValue: 'id',
