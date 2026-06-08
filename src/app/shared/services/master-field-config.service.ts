@@ -3211,7 +3211,10 @@ export class MasterFieldConfigService {
                   payload: {
                     filters: { type: { codeValue: 'Area' } },
                     sortBy: 'options',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: {
+                      id: true, typeId: true, options: true
+                    }
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
@@ -3290,7 +3293,8 @@ export class MasterFieldConfigService {
                   payload: {
                     filters: { type: { codeValue: 'Volume' } },
                     sortBy: 'options',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: { id: true, typeId: true, options: true }
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
@@ -3465,7 +3469,12 @@ export class MasterFieldConfigService {
                           endpoint: 'item/search-item',
                           payload: {
                             sortBy: 'nameCode',
-                            sortOrder: 'asc'
+                            sortOrder: 'asc',
+                            select: {
+                              id: true,
+                              nameCode: true,
+                              weightuom: true
+                            }
                           },
                           optionLabel: 'nameCode',
                           optionValue: 'id'
@@ -3513,7 +3522,10 @@ export class MasterFieldConfigService {
                           payload: {
                             filters: { type: { codeValue: 'Inventory' } },
                             sortBy: 'options',
-                            sortOrder: 'asc'
+                            sortOrder: 'asc',
+                            select: {
+                              id: true, typeId: true, options: true
+                            }
                           },
                           optionLabel: 'label',
                           optionValue: 'value',
@@ -3708,6 +3720,14 @@ export class MasterFieldConfigService {
                   endpoint: 'uom/search-uom',
                   payload: {
                     filters: { type: { codeValue: 'Inventory' } },
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+
+                    },
                     sortBy: 'options',
                     sortOrder: 'asc'
                   },
@@ -3837,6 +3857,14 @@ export class MasterFieldConfigService {
                   endpoint: 'uom/search-uom',
                   payload: {
                     filters: { type: { codeValue: 'Weight' } },
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+
+                    },
                     sortBy: 'options',
                     sortOrder: 'asc'
                   },
@@ -3891,10 +3919,19 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
+
                   payload: {
                     filters: { type: { codeValue: 'Volume' } },
                     sortBy: 'options',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true
+
+                    },
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
@@ -3996,6 +4033,7 @@ export class MasterFieldConfigService {
           },
           {
             group: 'group.maintenanceDetail',
+            // item-master
             fields: [
               {
                 name: 'workGroupId',
@@ -4011,13 +4049,29 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g., Electrical',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
+                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
+                  searchKey: 'description',
                   payload: {
-                    filters: { codeType: 'MechanicWorkGroup' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    sortBy: 'description',
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      description: true,
+                      itemWorkGroup: {
+                        select: { id: true, codeValue: true }
+                      }
+                    }
                   },
-                  optionLabel: 'codeValue',
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                      });
+                    }
+                    return data;
+                  },
+                  optionLabel: 'displayLabel',
                   optionValue: 'id'
                 }
               },
@@ -4034,12 +4088,31 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'e.g., Panel',
                 options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
+                  type: 'dependent',
+                  parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
+                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                   payload: {
-                    filters: { codeType: 'ItemWorkSubGroup' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    page: 0,
+                    limit: 50,
+                    select: {
+                      id: true,
+                      itemWorkSubGroup: {
+                        select: {
+                          id: true,
+                          codeValue: true
+                        }
+                      }
+                    },
+
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                      });
+                    }
+                    return data;
                   },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
@@ -4147,7 +4220,12 @@ export class MasterFieldConfigService {
                   endpoint: 'hsnCode/search-hsnCode',
                   payload: {
                     sortBy: 'hsnSacCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    "select": {
+                      "id": true,
+                      "hsnSacCode": true,
+                      "description": true
+                    }
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
@@ -4614,7 +4692,17 @@ export class MasterFieldConfigService {
                   endpoint: 'item/search-item',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc', filters: { ghu: true } }
+                  payload: {
+                    sortBy: 'nameCode', sortOrder: 'asc', filters: { ghu: true },
+                    select: {
+                      id: true,
+                      nameCode: true,
+                      volume: true,
+                      volumeUom: true,
+                      weightKg: true,
+                      weightuom: true
+                    }
+                  }
                 }
               },
               {
@@ -4635,10 +4723,14 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
+
                   payload: {
                     filters: { type: { codeValue: 'Size' } },
                     sortBy: 'options',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: {
+                      id: true, typeId: true, options: true
+                    }
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
@@ -4811,7 +4903,6 @@ export class MasterFieldConfigService {
                       {
                         name: 'description',
                         label: 'label.description',
-                        unique: true,
                         type: 'text',
                         validations: {
                           required: false
@@ -4922,7 +5013,7 @@ export class MasterFieldConfigService {
                 linkedField: 'volume',
                 config: {
                   type: 'number',
-                  editable: false,
+                  editable: true,
                   validations: {
                     required: false,
                     pattern: '^[0-9]+(\\.[0-9]+)?$',
@@ -9776,7 +9867,10 @@ export class MasterFieldConfigService {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
                     page: 1, limit: 500,
-                    include: { category: { select: { codeValue: true } } }
+                    select: {
+                      id: true, nameCode: true, categoryId: true,
+                      category: { select: { codeValue: true } }
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -11466,6 +11560,81 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
+                name: 'vehicleTypeId',
+                label: 'label.vehicleType',
+                colClass: 'col-span-3',
+                linkKey: 'vehicleType',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Vehicle type is required' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vehicleType/search-vehicleType',
+                  optionLabel: 'vehicleType',
+                  optionValue: 'id',
+                  payload: { sortBy: 'vehicleType', sortOrder: 'asc', select: { id: true, vehicleType: true, capacity: true } }
+                },
+                placeholder: 'Select Vehicle Type'
+              },
+              {
+                name: 'makeId',
+                label: 'label.make',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Please select an OEM'
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                },
+                placeholder: 'Select an OEM'
+              },
+              {
+                name: 'modelId',
+                label: 'label.modelNo',
+                colClass: 'col-span-3',
+                linkKey: 'model',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Please select a model number'
+                  }
+                },
+                options: {
+                  type: 'dependent',
+                  parentField: 'makeId',
+                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
+                  optionLabel: 'modelName',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'modelName',
+                    sortOrder: 'asc',
+                    select: { modelName: true, id: true, makeId: true, noOfTyres: true }
+                  },
+                },
+                placeholder: 'Select a model number'
+              },
+              {
                 name: 'vehicleNumber',
                 label: 'label.vehicleNumber',
                 colClass: 'col-span-3',
@@ -11617,26 +11786,6 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'vehicleTypeId',
-                label: 'label.vehicleType',
-                colClass: 'col-span-3',
-                linkKey: 'vehicleType',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Vehicle type is required' }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vehicleType/search-vehicleType',
-                  optionLabel: 'vehicleType',
-                  optionValue: 'id',
-                  payload: { sortBy: 'vehicleType', sortOrder: 'asc' }
-                },
-                placeholder: 'Select Vehicle Type'
-              },
-              {
                 name: 'controllingLocationId',
                 label: 'label.fleetHub',
                 colClass: 'col-span-3',
@@ -11657,7 +11806,7 @@ export class MasterFieldConfigService {
                   payload: {
                     page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
                     include: { branchTypes: { select: { type: { select: { codeValue: true } } } } },
-                    filters: { branchTypes: { some: { type: { codeValue: 'Hub' } } } }
+                    filters: { branchTypes: { some: { type: { codeValue: 'FleetHub' } } } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -11727,7 +11876,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'capacityRcTon',
-                label: 'label.capacityTon',
+                label: 'label.capacity',
                 colClass: 'col-span-3',
                 linkedTo: 'vehicleType',
                 linkedField: 'capacity',
@@ -11820,6 +11969,8 @@ export class MasterFieldConfigService {
                 label: 'label.totalTyres',
                 colClass: 'col-span-3',
                 placeholder: 'e.g. 16',
+                linkedTo: 'model',
+                linkedField: 'noOfTyres',
                 config: {
                   type: 'number', editable: true,
                   validations: {
@@ -11840,63 +11991,6 @@ export class MasterFieldConfigService {
                 },
                 specialCase: 'numbers-only',
                 placeholder: 'e.g. 123456789'
-              },
-              {
-                name: 'modelId',
-                label: 'label.modelNo',
-                colClass: 'col-span-3',
-                linkKey: 'make',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Please select a model number'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
-                  optionLabel: 'modelName',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'modelName',
-                    sortOrder: 'asc'
-                  },
-                  include: { make: { select: { nameCode: true, id: true } } },
-                  select: { modelName: true, id: true, makeId: true }
-                },
-                placeholder: 'Select a model number'
-              },
-              {
-                name: 'makeId',
-                label: 'label.make',
-                colClass: 'col-span-3',
-                linkedTo: 'make',
-                linkedField: 'makeId',
-                config: {
-                  type: 'select',
-                  editable: false,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Please select an OEM'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'oem/search-oem',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  }
-                },
-                placeholder: 'Select an OEM'
               },
               {
                 name: 'yearOfManufacturing',
@@ -12581,7 +12675,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    include: { department: true }
+                    select: { id: true, nameCode: true, description: true, department: { select: { nameCode: true } } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -12597,16 +12691,14 @@ export class MasterFieldConfigService {
                   editable: false,
                   validations: {
                     required: true,
-                    pattern: '^.{2,50}$'
                   },
                   errorMessages: {
                     required: 'Department is required',
-                    pattern: 'Department must be between 2 and 50 characters'
                   }
                 },
                 transformType: 'firstLetterUpper',
                 linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
-                linkedField: 'department.name', // The field from selected object to fill this field
+                linkedField: 'department.nameCode', // The field from selected object to fill this field
                 hidden: false,
                 placeholder: 'Auto-filled from item group',
               },
@@ -12753,8 +12845,7 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'select',
                   editable: true,
-                  validations: { required: true },
-                  linkKey: 'itemListId',
+                  validations: { required: true }
                 },
                 options: {
                   type: 'dynamic',
@@ -12933,7 +13024,10 @@ export class MasterFieldConfigService {
                           parentField: 'itemSubGroupId',
                           endpoint: 'item/search-item',
                           payload: {
-                            include: { preferredVendor: { select: { id: true, code: true, name: true } }, },
+                            select: {
+                              id: true, nameCode: true, itemCode: true, uom: true,
+                              preferredVendorId: true, preferredVendor: { select: { id: true, code: true, name: true } },
+                            },
                             filters: { goodsService: { codeValue: "Goods" } },
                             sortBy: 'nameCode',
                             sortOrder: 'asc'
@@ -13222,6 +13316,10 @@ export class MasterFieldConfigService {
                           parentField: 'itemSubGroupId',
                           endpoint: 'item/search-item',
                           payload: {
+                            select: {
+                              id: true, nameCode: true, itemCode: true, description: true,
+                              uom: true, goodsService: { select: { codeValue: true } }
+                            },
                             filters: { goodsService: { codeValue: "Goods" } },
                             sortBy: 'nameCode',
                             sortOrder: 'asc'
@@ -13358,7 +13456,7 @@ export class MasterFieldConfigService {
                           optionValue: 'id',
                           payload: {
                             sortBy: 'nameCode', sortOrder: 'asc',
-                            include: { status: { select: { codeValue: true } } },
+                            select: { id: true, nameCode: true, code: true, name: true, address1: true, status: { select: { codeValue: true } } },
                             filters: { 'status': { 'codeValue': 'Approved' } }
                           }
                         },
@@ -13532,366 +13630,6 @@ export class MasterFieldConfigService {
             ]
           }
         ]
-      }
-      case 'istnDispatch': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'fromLocationId',
-                label: 'label.fromLocation',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'From location is required'
-                  }
-                },
-                placeholder: 'Select from location',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'location/search-location',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'toLocationId',
-                label: 'label.toLocation',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'To location is required'
-                  }
-                },
-                placeholder: 'Select to location',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'location/search-location',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'istnId',
-                label: 'label.istn',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'ISTN is required'
-                  }
-                },
-                placeholder: 'Select ISTN',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'internalStockTransfer/search-internalStockTransfer',
-                  payload: { sortBy: 'stnNo', sortOrder: 'asc' },
-                  optionLabel: 'stnNo',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'statusId',
-                label: 'label.status',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Status is required'
-                  }
-                },
-                placeholder: 'Select status',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              }
-            ]
-          },
-          {
-            group: 'group.dateAndRemarks',
-            fields: [
-              {
-                name: 'stockTransferDate',
-                label: 'label.stockTransferDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Stock transfer date is required'
-                  }
-                },
-                placeholder: 'Select date',
-              },
-              {
-                name: 'dispatchDate',
-                label: 'label.dispatchDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: { required: true, }
-                },
-                placeholder: 'Select date',
-              },
-              {
-                name: 'receiveDate',
-                label: 'label.receiveDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: {}
-                },
-                placeholder: 'Select date',
-              },
-              {
-                name: 'reason',
-                label: 'label.reason',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Reason is required'
-                  }
-                },
-                placeholder: 'Enter reason for transfer'
-              },
-              {
-                name: 'remarks',
-                label: 'label.remarks',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true
-                },
-                placeholder: 'Enter any remarks'
-              },
-              {
-                name: 'ISTNDispatchDetail',
-                label: 'label.dispatchItems',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'itemCode',
-                        label: 'label.itemCode',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: {
-                            required: 'Item code is required'
-                          }
-                        },
-                        linkKey: 'itemCode',
-                        placeholder: 'Select item code',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'item/search-item',
-                          optionLabel: 'nameCode',
-                          optionValue: 'itemCode',
-                          payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-                        }
-                      },
-                      {
-                        name: 'itemId',
-                        label: 'label.item',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-                        linkedField: 'id', // The key from the selected object to use
-                        hidden: true, // Hide this field from UI
-                        config: {
-                          editable: false
-                        }
-                      },
-                      {
-                        name: 'description',
-                        label: 'label.description',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: {
-
-                          editable: true,
-                          validations: {
-                            maxLength: 500
-                          },
-                          errorMessages: {
-                            maxLength: 'Maximum 500 characters allowed'
-                          }
-                        },
-                        placeholder: 'Enter Service Description'
-                      },
-                      {
-                        name: 'itemGroupId',
-                        label: 'label.itemGroup',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: {
-                            required: 'Item group is required'
-                          }
-                        },
-                        placeholder: 'Select item group',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'itemGroup/search-itemGroup',
-                          payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'itemSubGroupId',
-                        label: 'label.itemSubGroup',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: {
-                            required: 'Item sub group is required'
-                          }
-                        },
-                        placeholder: 'Select item sub group',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'itemSubGroup/search-itemSubGroup',
-                          payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'requestedQty',
-                        label: 'label.requestedQty',
-                        type: 'number',
-                        validations: { required: true, min: 1 },
-                        errorMessages: { required: 'Requested quantity is required' },
-                        placeholder: 'Enter requested quantity'
-                      },
-                      {
-                        name: 'dispatchedQty',
-                        label: 'label.dispatchedQty',
-                        type: 'number',
-                        validations: { min: 0 },
-                        errorMessages: { min: 'Dispatched quantity must be at least 0' },
-                        placeholder: 'Enter dispatched quantity'
-                      },
-                      {
-                        name: 'receivedQty',
-                        label: 'label.receivedQty',
-                        type: 'number',
-                        validations: { min: 0 },
-                        errorMessages: { min: 'Received quantity must be at least 0' },
-                        placeholder: 'Enter received quantity'
-                      },
-                      {
-                        name: 'stockQty',
-                        label: 'label.stockQty',
-                        type: 'number',
-                        validations: { min: 0, required: true, },
-                        errorMessages: { min: 'Stock quantity must be at least 0' },
-                        placeholder: 'Enter Stock quantity'
-                      },
-                      {
-                        name: 'uomId',
-                        label: 'label.uom',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: {
-                            required: 'UOM is required'
-                          }
-                        },
-                        placeholder: 'Select UOM',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'UOM' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'stockStatusId',
-                        label: 'label.stockStatus',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: {
-                            required: 'Stock status is required'
-                          }
-                        },
-                        placeholder: 'Select stock status',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'remarks',
-                        label: 'label.remarks',
-                        type: 'text',
-                        placeholder: 'Enter remarks'
-                      }
-                    ],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true,
-                    allowView: true,
-                    maxRows: 20,
-                    minRows: 0,
-                    defaultData: []
-                  }
-                }
-              }
-            ]
-          }
-        ];
       }
       case 'account-head': {
         return [
@@ -14688,7 +14426,7 @@ export class MasterFieldConfigService {
                   endpoint: 'vendor/search-vendor',
                   payload: {
                     sortBy: 'nameCode', sortOrder: 'asc',
-                    include: { status: { select: { codeValue: true } } },
+                    select: { id: true, nameCode: true, name: true, address1: true, status: { select: { codeValue: true } } },
                     filters: { 'status': { 'codeValue': 'Approved' } }
                   },
                   optionLabel: 'nameCode',
@@ -15015,7 +14753,12 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           parentField: 'itemSubGroupId',
                           endpoint: 'item/search-item',
-                          payload: { include: { hsnSacCode: { select: { hsnSacCode: true, gstRate: true } } }, sortBy: 'nameCode', sortOrder: 'asc' },
+                          payload: {
+                            select: {
+                              id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
+                              hsnSacCode: { select: { hsnSacCode: true, gstRate: true } }
+                            }, sortBy: 'nameCode', sortOrder: 'asc'
+                          },
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         }
@@ -19644,67 +19387,151 @@ export class MasterFieldConfigService {
       case 'skill': {
         return [
           {
-            group: 'Basic Information',
+            group: 'group.basicInformation',
             fields: [
               {
-                name: 'skillSetId',
-                label: 'Skill Set',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Skill Set is required' }
-                },
-                placeholder: 'Select a Skill Set',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
-                  optionValue: 'id',
-                  payload: {
-                    filters: { codeType: 'SkillSet' }
-                  }
-                }
-              },
-              {
                 name: 'workGroupId',
-                label: 'Work Group',
-                colClass: 'col-span-3',
+                label: 'label.workGroup',
+                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
                 config: {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
                   errorMessages: { required: 'Work Group is required' }
                 },
-                placeholder: 'Select a Work Group',
+                placeholder: 'Select Work Group',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
-                  optionValue: 'id',
+                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
+                  searchKey: 'description',
                   payload: {
-                    filters: { codeType: 'ItemWorkGroup' }
-
-                  }
+                    sortBy: 'description',
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      description: true,
+                      itemWorkGroup: {
+                        select: { id: true, codeValue: true }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                      });
+                    }
+                    return data;
+                  },
+                  optionLabel: 'displayLabel',
+                  optionValue: 'id'
                 }
               },
               {
-                name: 'skillDescription',
-                label: 'Skill Description',
-                colClass: 'col-span-3',
+                name: 'details',
+                label: 'label.skillDetails',
+                colClass: 'col-span-12',
                 config: {
-                  type: 'text',
+                  type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Skill Description is required' }
-                },
-                placeholder: 'Enter Skill Description'
+                  errorMessages: { required: 'At least one skill detail is required' },
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'workSubGroupId',
+                        label: 'label.workSubGroup',
+                        colClass: 'col-span-3',
+                        type: 'select',
+                        config: {
+                          editable: true,
+                          validations: { required: true },
+                          errorMessages: { required: 'Work Sub Group is required' }
+                        },
+                        placeholder: 'Select Work Sub Group',
+                        options: {
+                          type: 'dependent',
+                          // parentField: "workGroupId",
+                          parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
+                          // 'itemWorkGroupMasterId',
+                          // searchKey: "itemWorkSubGroup.codeValue",
+                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                          payload: {
+                            page: 0,
+                            limit: 50,
+                            select: {
+                              id: true,
+                              itemWorkSubGroup: {
+                                select: {
+                                  id: true,
+                                  codeValue: true
+                                }
+                              }
+                            },
+
+                          },
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                              });
+                            }
+                            return data;
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        }
+                      },
+                      {
+                        name: 'skillDescription',
+                        label: 'label.skillDescription',
+                        colClass: 'col-span-4',
+                        type: 'text',
+                        config: {
+                          editable: true,
+                          validations: { required: true },
+                          errorMessages: { required: 'Skill Description is required' }
+                        },
+                        placeholder: 'Enter Skill Description'
+                      },
+                      {
+                        name: 'skillSets',
+                        label: 'label.skillSet',
+                        colClass: 'col-span-5',
+                        type: 'multi-select',
+                        config: {
+                          editable: true,
+                          mappingIdKey: 'skillSetId',
+                          validations: { required: true },
+                          errorMessages: { required: 'At least one Skill Set is required' }
+                        },
+                        placeholder: 'Select Skill Sets',
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'quick/search-generalCode',
+                          payload: {
+                            filters: { codeType: 'SkillSet' },
+                            sortBy: 'codeValue',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        }
+                      }
+                    ],
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true
+                  }
+                }
               }
             ]
           }
         ];
       }
+
 
       case 'mechanic': {
         return [
@@ -19922,7 +19749,18 @@ export class MasterFieldConfigService {
                           payload: {
                             page: 0,
                             limit: 10,
-                            include: { itemWorkSubGroup: true },
+                            // include: { itemWorkSubGroup: true },
+                            select: {
+                              id: true,
+                              description: true,
+                              itemWorkSubGroup: {
+                                select: {
+                                  id: true,
+                                  codeValue: true
+
+                                }
+                              }
+                            },
                             filters: {
                               itemWorkGroupMaster: {
                                 itemWorkGroup: { codeValue: 'Maintenance' }
@@ -20015,12 +19853,20 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                  searchKey: 'itemWorkSubGroup.codeValue',
                   payload: {
-                    "page": 0,
-                    "limit": 10,
-                    "include": {
-                      // "itemWorkGroupMaster": {"select" : {"id" : true ,"itemWorkGroup" : {"select" : {"codeValue" : true}}}},
-                      "itemWorkSubGroup": true
+                    page: 0,
+                    limit: 10,
+                    "select": {
+                      "id": true,
+                      "itemWorkGroupMasterId": true,
+                      "itemWorkSubGroup": {
+                        "select": {
+                          "id": true,
+                          "codeType": true,
+                          "codeValue": true
+                        }
+                      }
                     },
                     "filters": {
                       "itemWorkGroupMaster": {
@@ -20057,16 +19903,40 @@ export class MasterFieldConfigService {
                   tabular: {
                     columns: [
                       {
-                        name: 'workItem',
+                        name: 'workItemId',
                         label: 'label.workItem',
                         colClass: 'col-span-3',
-                        type: 'text',
+                        type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true }
                         },
                         errorMessages: { required: 'Work Item is required' },
-                        placeholder: 'e.g. Oil Change'
+                        options: {
+                          type: 'dependent',
+                          endpoint: 'item/search-item',
+                          parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
+                          payload: {
+                            page: 0,
+                            limit: 25,
+                            sortBy: 'createdAt',
+                            sortOrder: 'desc',
+                            select: {
+                              id: true,
+                              nameCode: true,
+                              itemId: true,
+                              workSubGroupId: true,
+                              itemType: {
+                                select: {
+                                  codeValue: true
+                                }
+                              }
+                            }
+                          },
+                          optionLabel: 'nameCode',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Work Item'
                       },
                       {
                         name: 'workItemDescription',
@@ -20091,21 +19961,34 @@ export class MasterFieldConfigService {
                         },
                         errorMessages: { required: 'At least one skill is required' },
                         options: {
-                          type: 'dynamic',
+                          type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
+                          searchKey: "skillSet.codeValue",
+                          parentField: { field: 'workGroupId', mapTo: "details.some.workSubGroup.id" },
                           payload: {
-                            "page": 0,
-                            "limit": 10,
-                            "include": {
-                              "skillSet": {
-                                "select": {
-                                  "codeValue": true
+                            page: 0,
+                            limit: 25,
+                            sortBy: 'createdAt',
+                            sortOrder: 'desc',
+                            select: {
+                              id: true,
+                              details: {
+                                select: {
+                                  id: true,
+                                  skillSets: {
+                                    select: {
+                                      skillSet: {
+                                        select: {
+                                          id: true,
+                                          codeType: true,
+                                          codeValue: true
+                                        }
+                                      }
+                                    }
+                                  }
                                 }
                               }
-                            },
-                            "sortBy": "skillDescription",
-                            "sortOrder": "asc"
-
+                            }
                           },
                           optionLabel: 'codeValue',
                           optionValue: 'id',
@@ -20113,7 +19996,19 @@ export class MasterFieldConfigService {
                             const data = res?.data?.data || res?.data || res || [];
                             if (Array.isArray(data)) {
                               data.forEach((item: any) => {
-                                item.codeValue = item.skillSet?.codeValue || '';
+                                let codeValues: string[] = [];
+                                if (Array.isArray(item.details)) {
+                                  item.details.forEach((d: any) => {
+                                    if (Array.isArray(d.skillSets)) {
+                                      d.skillSets.forEach((s: any) => {
+                                        if (s.skillSet?.codeValue) {
+                                          codeValues.push(s.skillSet.codeValue);
+                                        }
+                                      });
+                                    }
+                                  });
+                                }
+                                item.codeValue = Array.from(new Set(codeValues)).join(', ') || '';
                               });
                             }
                             return data;
@@ -20207,10 +20102,21 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dynamic',
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                          searchKey: "itemWorkSubGroup.codeValue",
                           payload: {
                             page: 0,
                             limit: 25,
-                            include: { itemWorkSubGroup: true },
+                            "select": {
+                              "id": true,
+                              "itemWorkGroupMasterId": true,
+                              "itemWorkSubGroup": {
+                                "select": {
+                                  "id": true,
+                                  "codeType": true,
+                                  "codeValue": true
+                                }
+                              }
+                            },
                             filters: {
                               itemWorkGroupMaster: {
                                 itemWorkGroup: { codeValue: 'Maintenance' }
@@ -20249,11 +20155,19 @@ export class MasterFieldConfigService {
                             limit: 25,
                             sortBy: 'createdAt',
                             sortOrder: 'desc',
-                            include: {
+                            "select": {
+                              id: true,
+                              workGroupId: true,
                               maintenanceWorkItems: {
                                 select: { id: true, workItem: true }
                               }
+
                             }
+                            // include: {
+                            //   maintenanceWorkItems: {
+                            //     select: { id: true, workItem: true }
+                            //   }
+                            // }
                           },
                           optionLabel: 'workItem',
                           optionValue: 'id',

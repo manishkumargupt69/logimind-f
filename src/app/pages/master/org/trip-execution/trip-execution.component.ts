@@ -11,7 +11,6 @@ import { environment } from '../../../../../environment/environment';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
@@ -23,6 +22,8 @@ import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TooltipModule } from 'primeng/tooltip';
 import { finalize } from 'rxjs';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { EVENT_ENDPOINTS } from '@/apiEndPoint';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -133,7 +134,6 @@ type TripExecutionActionForm = FormGroup<{
     ConfirmDialogModule,
     DialogModule,
     InputTextModule,
-    DropdownModule,
     ButtonModule,
     ReactiveFormsModule,
     CommonModule,
@@ -143,7 +143,8 @@ type TripExecutionActionForm = FormGroup<{
     TableModule,
     TextareaModule,
     InputNumberModule,
-    TooltipModule
+    TooltipModule,
+    LazyDropdownComponent,
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -186,6 +187,43 @@ export class TripExecutionComponent implements OnInit {
   tripEventForm: FormGroup;
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
+  currentLatestEventId: string | null = null;
+  eventEndpoint = environment.baseUrls.api + EVENT_ENDPOINTS.GET_ALL;
+
+  get eventPayload(): any {
+    const payload: any = {
+      include: {
+        prerequisite: {
+          include: {
+            event: {
+              select: { nameCode: true }
+            }
+          }
+        },
+        eventName: {
+          select: { codeValue: true }
+        }
+      }
+    };
+
+    if (this.currentLatestEventId) {
+      payload.filters = {
+        prerequisite: {
+          some: {
+            prerequisiteId: this.currentLatestEventId
+          }
+        }
+      };
+    } else {
+      payload.filters = {
+        prerequisite: {
+          none: {}
+        }
+      };
+    }
+
+    return payload;
+  }
 
   // ─── Start / End / Cancel Dialogs ───────────────────────────────────────────
   showStartTripDialog = false;
@@ -324,7 +362,9 @@ export class TripExecutionComponent implements OnInit {
     const selected = Array.isArray(event) ? event[0] : event;
     
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first')
+      );
       return;
     }
     this.selectedTrip = selected;
@@ -823,7 +863,9 @@ export class TripExecutionComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching trip execution data:', err);
-        this.utilityService.showError('Error fetching trip data.');
+        this.utilityService.showError(
+          this.uiLabelPipe.transform('errorMessages.tripDataFetchFailed', 'Error fetching trip data.')
+        );
         this.cdr.markForCheck();
       },
     });
@@ -842,7 +884,9 @@ export class TripExecutionComponent implements OnInit {
   openStartTripDialog(row: any): void {
     const selected = this.resolveSelectedRow(row);
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first')
+      );
       return;
     }
 
@@ -863,7 +907,9 @@ export class TripExecutionComponent implements OnInit {
   confirmStartTrip(): void {
     if (this.startTripForm.invalid) {
       this.startTripForm.markAllAsTouched();
-      this.utilityService.showWarn('Please select start date');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.startDateRequired', 'Please select start date')
+      );
       return;
     }
 
@@ -878,14 +924,18 @@ export class TripExecutionComponent implements OnInit {
     this.orgService.startTrip(this.selectedTrip.id, payload).subscribe({
       next: (res: any) => {
         this.isStartingTrip = false;
-        this.utilityService.showSuccess(res?.message || 'Trip started successfully');
+        this.utilityService.showSuccess(
+          res?.message || this.uiLabelPipe.transform('successMessages.tripStarted', 'Trip started successfully')
+        );
         this.closeStartTripDialog();
         this.getData(this.lastPayload);
         this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.isStartingTrip = false;
-        this.utilityService.showError(err?.error?.message || 'Start trip failed');
+        this.utilityService.showError(
+          err?.error?.message || this.uiLabelPipe.transform('errorMessages.startTripFailed', 'Start trip failed')
+        );
         this.cdr.markForCheck();
       }
     });
@@ -894,7 +944,9 @@ export class TripExecutionComponent implements OnInit {
   openEndTripDialog(row: any): void {
     const selected = this.resolveSelectedRow(row);
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first')
+      );
       return;
     }
 
@@ -915,7 +967,9 @@ export class TripExecutionComponent implements OnInit {
   confirmEndTrip(): void {
     if (this.endTripForm.invalid) {
       this.endTripForm.markAllAsTouched();
-      this.utilityService.showWarn('Please select end date');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.endDateRequired', 'Please select end date')
+      );
       return;
     }
 
@@ -930,14 +984,18 @@ export class TripExecutionComponent implements OnInit {
     this.orgService.endTrip(this.selectedTrip.id, payload).subscribe({
       next: (res: any) => {
         this.isEndingTrip = false;
-        this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
+        this.utilityService.showSuccess(
+          res?.message || this.uiLabelPipe.transform('successMessages.tripEnded', 'Trip ended successfully')
+        );
         this.closeEndTripDialog();
         this.getData(this.lastPayload);
         this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.isEndingTrip = false;
-        this.utilityService.showError(err?.error?.message || 'End trip failed');
+        this.utilityService.showError(
+          err?.error?.message || this.uiLabelPipe.transform('errorMessages.endTripFailed', 'End trip failed')
+        );
         this.cdr.markForCheck();
       }
     });
@@ -946,7 +1004,9 @@ export class TripExecutionComponent implements OnInit {
   openCancelTripDialog(row: any): void {
     const selected = this.resolveSelectedRow(row);
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first')
+      );
       return;
     }
 
@@ -975,7 +1035,9 @@ export class TripExecutionComponent implements OnInit {
   confirmCancelTrip(): void {
     if (this.cancelTripForm.invalid) {
       this.cancelTripForm.markAllAsTouched();
-      this.utilityService.showWarn('Please enter a reason');
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.reasonRequired', 'Please enter a reason')
+      );
       return;
     }
 
@@ -984,14 +1046,18 @@ export class TripExecutionComponent implements OnInit {
     this.orgService.cancelTrip(this.selectedTrip.id, { reason }).subscribe({
       next: (res: any) => {
         this.isCancellingTrip = false;
-        this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
+        this.utilityService.showSuccess(
+          res?.message || this.uiLabelPipe.transform('successMessages.tripCancelled', 'Trip cancelled successfully')
+        );
         this.closeCancelTripDialog();
         this.getData(this.lastPayload);
         this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.isCancellingTrip = false;
-        this.utilityService.showError(err?.error?.message || 'Cancel failed');
+        this.utilityService.showError(
+          err?.error?.message || this.uiLabelPipe.transform('errorMessages.cancelTripFailed', 'Cancel failed')
+        );
         this.cdr.markForCheck();
       }
     });
@@ -1009,11 +1075,13 @@ export class TripExecutionComponent implements OnInit {
     const tripEvents = selected.tripEvents || [];
 
     if (tripEvents.length === 0) {
+      this.currentLatestEventId = null;
       this.loadEvents(null);
     } else {
       const latestEvent = tripEvents.reduce((prev: any, curr: any) => {
         return new Date(curr.eventDate) > new Date(prev.eventDate) ? curr : prev;
       });
+      this.currentLatestEventId = latestEvent.eventId;
       this.loadEvents(latestEvent.eventId);
     }
 
@@ -1056,13 +1124,16 @@ export class TripExecutionComponent implements OnInit {
       next: (response) => {
         const events = response?.data?.data || [];
         this.filteredEventOptions = events.map((event: any) => ({
-          label: event.eventName?.codeValue || event.nameCode,
+          id: event.id,
+          nameCode: event.eventName?.codeValue || event.nameCode,
           value: event.id
         }));
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.utilityService.showError('Error loading events.');
+        this.utilityService.showError(
+          this.uiLabelPipe.transform('errorMessages.loadEventsFailed', 'Error loading events.')
+        );
         this.filteredEventOptions = [];
         this.cdr.markForCheck();
       }
@@ -1086,13 +1157,15 @@ export class TripExecutionComponent implements OnInit {
 
     this.orgService.addTripEvent(payload).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Trip Event added successfully');
+        this.utilityService.showSuccess(
+          res?.message || this.uiLabelPipe.transform('successMessages.tripEventAdded', 'Trip Event added successfully')
+        );
         this.closeTripEventDialog();
         this.getData(this.lastPayload);
         this.cdr.markForCheck();
       },
       error: (err: any) => {
-        const errorMessage = err?.error?.message || 'Error adding trip event';
+        const errorMessage = err?.error?.message || this.uiLabelPipe.transform('errorMessages.tripEventAddFailed', 'Error adding trip event');
         this.utilityService.showError(errorMessage);
         this.cdr.markForCheck();
       }
@@ -1103,6 +1176,7 @@ export class TripExecutionComponent implements OnInit {
     this.showTripEventDialog = false;
     this.tripEventForm.reset();
     this.selectedTrip = null;
+    this.currentLatestEventId = null;
     this.filteredEventOptions = [];
   }
 

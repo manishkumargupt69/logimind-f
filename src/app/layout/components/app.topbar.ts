@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal } from '@angular/core';
+import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
@@ -12,6 +12,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
+import { firstValueFrom } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
@@ -19,15 +20,15 @@ import { TooltipModule } from 'primeng/tooltip';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
-import { UiLabelStoreService } from '@/shared/services/ui-label-store.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
 import { environment } from 'src/environment/environment';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
 
 @Component({
     selector: '[app-topbar]',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, UiLabelPipe, TooltipModule, ActiveSessionsComponent],
+    imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule, ActiveSessionsComponent],
     template: ` <div class="layout-topbar-start topbar-start-shell">
             <a class="layout-topbar-logo topbar-logo-link" [routerLink]="['/dashboards/analytics']">
                 <span class="topbar-logo-badge">
@@ -85,7 +86,7 @@ import { environment } from 'src/environment/environment';
                             <div class="flex flex-wrap">
                                 <div class="w-4/12 flex flex-col items-center p-4">
                                     <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
-                                    <span>{{ 'common.products' | uiLabel: 'Products' }}</span>
+                                    <span>{{ tr('common.products', 'Products') }}</span>
                                 </div>
                             </div>
                         </div>
@@ -104,7 +105,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-lang mr-2">
                                             <i class="pi pi-globe"></i>
                                         </span>
-                                        <span>{{'languageTheme.language' | uiLabel}}</span>
+                                        <span>{{ tr('languageTheme.language', 'Language') }}</span>
                                         <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
                                             <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
                                             {{ selectedLanguage?.name }}
@@ -136,7 +137,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-fy mr-2">
                                             <i class="pi pi-calendar"></i>
                                         </span>
-                                        <span>{{'navbar.financialYear' | uiLabel}}</span>
+                                        <span>{{ tr('navbar.financialYear', 'Financial Year') }}</span>
                                         <span class="ml-auto">{{ selectedYear }}</span>
                                     </button>
 
@@ -164,7 +165,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-company mr-2">
                                             <i class="pi pi-briefcase"></i>
                                         </span>
-                                        <span>{{'navbar.company' | uiLabel}}</span>
+                                        <span>{{ tr('navbar.company', 'Company') }}</span>
                                         <span class="ml-auto" [pTooltip]="selectedCompany" tooltipPosition="top" tooltipStyleClass="company-tooltip">
                                             {{ selectedCompany | truncate: 15 : '...' }}
                                         </span>
@@ -175,9 +176,9 @@ import { environment } from 'src/environment/environment';
 
                                             <!-- Header row -->
                                             <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
-                                                <div class="flex-1">{{ 'navbar.company' | uiLabel: 'Company' }}</div>
+                                                <div class="flex-1">{{ tr('navbar.company', 'Company') }}</div>
                                                 <div class="w-[90px] text-center text-sm">
-                                                    {{ 'common.setDefault' | uiLabel: 'Set default' }}
+                                                    {{ tr('common.setDefault', 'Set default') }}
                                                 </div>
                                             </div>
 
@@ -229,7 +230,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-branch mr-2">
                                             <i class="pi pi-map-marker"></i>
                                         </span>
-                                        <span>{{'navbar.branch' | uiLabel}}</span>
+                                        <span>{{ tr('navbar.branch', 'Branch') }}</span>
                                         <span class="ml-auto" [pTooltip]="selectedBranch" tooltipPosition="top" tooltipStyleClass="branch-tooltip">
                                             {{ selectedBranch | truncate: 15 : '...' }}
                                         </span>
@@ -243,9 +244,9 @@ import { environment } from 'src/environment/environment';
 
                                             <!-- Header row -->
                                             <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
-                                                <div class="flex-1">{{ 'navbar.branch' | uiLabel: 'Branch' }}</div>
+                                                <div class="flex-1">{{ tr('navbar.branch', 'Branch') }}</div>
                                                 <div class="w-[90px] text-center text-sm">
-                                                    {{ 'common.setDefault' | uiLabel: 'Set default' }}
+                                                    {{ tr('common.setDefault', 'Set default') }}
                                                 </div>
                                             </div>
 
@@ -256,7 +257,7 @@ import { environment } from 'src/environment/environment';
                                                     <input
                                                         type="text"
                                                         [(ngModel)]="branchSearchQuery"
-                                                        [placeholder]="'placeholder.searchBranch' | uiLabel: 'Search branch...'"
+                                                        [placeholder]="tr('placeholder.searchBranch', 'Search branch...')"
                                                         class="w-full border-none outline-none text-sm bg-transparent"
                                                         autocomplete="off" />
                                                     <i *ngIf="branchSearchQuery"
@@ -309,7 +310,7 @@ import { environment } from 'src/environment/environment';
                                                 <!-- No results message -->
                                                 <div *ngIf="filteredBranches.length === 0"
                                                      class="px-4 py-3 text-sm text-gray-400 text-center">
-                                                    {{ 'common.noResults' | uiLabel: 'No branches found' }}
+                                                    {{ tr('common.noResults', 'No branches found') }}
                                                 </div>
                                             </div>
 
@@ -323,16 +324,16 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-role mr-2">
                                             <i class="pi pi-user"></i>
                                         </span>
-                                        <span>{{'label.role' | uiLabel}}</span>
-                                        <span class="ml-auto">{{ currentRole || ('common.selectRole' | uiLabel: 'Select Role') }}</span>
+                                        <span>{{ tr('label.role', 'Role') }}</span>
+                                        <span class="ml-auto">{{ currentRole || tr('common.selectRole', 'Select Role') }}</span>
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
 
                                     <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
                                         <div class="w-56 max-h-60 overflow-y-auto py-2">
                                             <div class="px-2 font-semibold text-base mb-2 flex">
-                                                <div class="flex-1">{{ 'common.switchRole' | uiLabel: 'Switch role' }}</div>
-                                                <div class="w-[90px] text-center">{{ 'common.setDefault' | uiLabel: 'Set default' }}</div>
+                                                <div class="flex-1">{{ tr('common.switchRole', 'Switch role') }}</div>
+                                                <div class="w-[90px] text-center">{{ tr('common.setDefault', 'Set default') }}</div>
                                             </div>
 
                                             <div
@@ -344,7 +345,7 @@ import { environment } from 'src/environment/environment';
                                                     'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
                                                 }"
                                                 (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
-                                                [title]="currentRole === role.roleName ? ('common.currentlyActiveRole' | uiLabel: 'Currently active role') : ('common.clickToSwitchRole' | uiLabel: 'Click to switch role')"
+                                                [title]="currentRole === role.roleName ? tr('common.currentlyActiveRole', 'Currently active role') : tr('common.clickToSwitchRole', 'Click to switch role')"
                                             >
                                                 <div
                                                     class="flex-1 flex items-center rounded px-2 py-1"
@@ -355,7 +356,7 @@ import { environment } from 'src/environment/environment';
                                                     <span>{{ role.roleName }}</span>
                                                     <i *ngIf="currentRole === role.roleName && !isRoleSwitching" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
                                                     <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="'common.clickToSwitchThisRole' | uiLabel: 'Click to switch to this role'"></i>
+                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="tr('common.clickToSwitchThisRole', 'Click to switch to this role')"></i>
                                                 </div>
 
                                                 <div class="w-[90px] flex justify-center items-center">
@@ -373,8 +374,8 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-session mr-2">
                                             <i class="pi pi-desktop"></i>
                                         </span>
-                                        <span>{{ 'navbar.activeSessions' | uiLabel: 'Active Sessions' }}</span>
-                                        <span class="ml-auto">{{ 'common.manage' | uiLabel: 'Manage' }}</span>
+                                        <span>{{ tr('navbar.activeSessions', 'Active Sessions') }}</span>
+                                        <span class="ml-auto">{{ tr('common.manage', 'Manage') }}</span>
                                     </button>
 
                                     <p-overlayPanel #sessionsOverlay appendTo="body" [style]="{ minWidth: '360px', maxWidth: '420px' }" (onShow)="activeSessionsComponent.loadSessions(true)">
@@ -388,7 +389,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-switch mr-2">
                                             <i class="pi pi-sync"></i>
                                         </span>
-                                        <span>{{ 'navbar.switchUser' | uiLabel: 'Switch Client' }}</span>
+                                        <span>{{ tr('navbar.switchUser', 'Switch Client') }}</span>
                                         <span class="ml-auto text-xs opacity-60">{{ loggedInUserId | truncate: 18 : '...' }}</span>
                                         <i *ngIf="isSwitchingUser" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
@@ -396,7 +397,7 @@ import { environment } from 'src/environment/environment';
                                     <p-overlayPanel #switchUserOverlay appendTo="body" [style]="{ minWidth: '300px', maxWidth: '360px' }">
                                         <div class="w-full py-2">
                                             <div class="px-3 font-semibold text-base mb-2 border-b pb-2">
-                                                {{ 'common.switchUser' | uiLabel: 'Switch Client' }}
+                                                {{ tr('common.switchUser', 'Switch Client') }}
                                             </div>
 
                                             <div
@@ -409,8 +410,8 @@ import { environment } from 'src/environment/environment';
                                                 }"
                                                 (click)="!isSwitchingUser && loggedInUserId !== u.id && switchUser(u); switchUserOverlay.hide()"
                                                 [title]="loggedInUserId === u.id
-                                                    ? ('common.currentlyLoggedIn' | uiLabel: 'Currently logged in')
-                                                    : ('common.clickToSwitchUser' | uiLabel: 'Click to switch to this user')"
+                                                    ? tr('common.currentlyLoggedIn', 'Currently logged in')
+                                                    : tr('common.clickToSwitchUser', 'Click to switch to this user')"
                                             >
                                                 <i class="pi pi-user text-gray-500 text-sm flex-shrink-0"></i>
                                                 <span class="flex-1 text-sm truncate">{{ u.id }}</span>
@@ -431,7 +432,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-reset mr-2">
                                             <i class="pi pi-key"></i>
                                         </span>
-                                        <span>{{'newPassword.resetPassword' | uiLabel}}</span>
+                                        <span>{{ tr('newPassword.resetPassword', 'Reset Password') }}</span>
                                     </button>
                                 </li>
 
@@ -444,7 +445,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-mpin mr-2">
                                             <i class="pi pi-shield"></i>
                                         </span>
-                                        <span>{{'newPassword.resetMpin' | uiLabel: 'Reset MPIN'}}</span>
+                                        <span>{{ tr('newPassword.resetMpin', 'Reset MPIN') }}</span>
                                     </button>
                                 </li>
 
@@ -457,7 +458,7 @@ import { environment } from 'src/environment/environment';
                                         <span class="menu-icon-badge icon-logout mr-2">
                                             <i class="pi pi-power-off"></i>
                                         </span>
-                                        <span>{{'dialogs.logout' | uiLabel}}</span>
+                                        <span>{{ tr('dialogs.logout', 'Logout') }}</span>
                                     </button>
                                 </li>
 
@@ -718,7 +719,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
-    uiLabelStore = inject(UiLabelStoreService);
+    translationService = inject(TranslationService);
     masterDataService = inject(MasterDataService);
     quickCode: any[] = [];
     errorMessage: string = '';
@@ -772,6 +773,10 @@ export class AppTopbar implements OnInit, OnDestroy {
     isSwitchingUser: boolean = false;
     // ──────────────────────────────────────────────────────────────────────────
 
+    tr(key: string, fallback?: string): string {
+        return this.translationService.translate(key, fallback ?? key);
+    }
+
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
     userImage: string = '/images/tmsLogin.png';
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
@@ -793,6 +798,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.setProfileImage();
         this.setRolesForSelectedCompany();
         this.initializeRoleManagement();
+        void this.hydrateLanguageOnLoad();
         this.initializeSwitchUser();
     }
 
@@ -825,6 +831,42 @@ export class AppTopbar implements OnInit, OnDestroy {
             this.profileImageUrl = url;
             this.hasTriedProfileImageRefresh = false;
         });
+
+        effect(() => {
+            const activeLanguageCode = this.translationService.languageCode();
+            this.syncSelectedLanguage(activeLanguageCode);
+        });
+    }
+
+    private normalizeLanguageCode(code: string | null | undefined): string {
+        return (code || '').toString().trim().toLowerCase();
+    }
+
+    private findLanguageByCode(code: string | null | undefined): any | null {
+        const normalizedCode = this.normalizeLanguageCode(code);
+        if (!normalizedCode || !Array.isArray(this.quickCode) || this.quickCode.length === 0) {
+            return null;
+        }
+
+        return (
+            this.quickCode.find((lang: any) => this.normalizeLanguageCode(lang?.code) === normalizedCode) ||
+            null
+        );
+    }
+
+    private syncSelectedLanguage(preferredCode?: string): void {
+        if (!Array.isArray(this.quickCode) || this.quickCode.length === 0) {
+            return;
+        }
+
+        const loginDefaultLanguage = this.loginInfo?.userData?.defaultLanguage;
+
+        this.selectedLanguage =
+            this.findLanguageByCode(preferredCode) ||
+            this.findLanguageByCode(loginDefaultLanguage) ||
+            this.findLanguageByCode(DEFAULT_LANGUAGE_CODE) ||
+            this.quickCode[0] ||
+            null;
     }
 
     // ─── Switch User Methods ───────────────────────────────────────────────────
@@ -869,10 +911,10 @@ export class AppTopbar implements OnInit, OnDestroy {
                         'selectCompanyId', 'selectedCompany',
                         'selectBranchId', 'selectedBranch',
                         'selectedRole', 'selectedYear',
-                        'selectedLanguageCode', 'selectedLanguage',
-                        'ProfileImage', 'tableSettings',
-                        'currentUiLabels'
+                        'ProfileImage',
                     ].forEach((k) => localStorage.removeItem(k));
+
+                    await this.translationService.clearTableSettingsCache();
 
                     await this.auth.saveLoginInfo(loginData);
 
@@ -890,12 +932,6 @@ export class AppTopbar implements OnInit, OnDestroy {
         });
     }
     // ──────────────────────────────────────────────────────────────────────────
-
-    private persistLanguageSelection(language: { code?: string; name?: string } | null) {
-        if (!language) return;
-        localStorage.setItem('selectedLanguageCode', language.code || '');
-        localStorage.setItem('selectedLanguage', language.name || '');
-    }
 
     private persistFinancialYear(yearCode: string) {
         localStorage.setItem('selectedYear', yearCode || '');
@@ -946,7 +982,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
         setTimeout(() => {
-            localStorage.removeItem('tableSettings');
+            void this.translationService.clearTableSettingsCache();
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();
             });
@@ -1011,7 +1047,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
-                    localStorage.removeItem('tableSettings');
+                    void this.translationService.clearTableSettingsCache();
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });
@@ -1199,65 +1235,174 @@ export class AppTopbar implements OnInit, OnDestroy {
             flag: this.mapLanguageToFlag(lang.code)
         }));
 
-        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-        const userDefaultLangCode = userData?.defaultLanguage;
-        const savedLangCodeCode = localStorage.getItem('selectedLanguageCode');
-        const storedLangCode = savedLangCodeCode || userDefaultLangCode;
-        const storedLangName = localStorage.getItem('selectedLanguage');
-
-        if (storedLangCode) {
-            this.selectedLanguage = this.quickCode.find((l: any) => l.code === storedLangCode) || null;
-        }
-        if (!this.selectedLanguage && storedLangName) {
-            this.selectedLanguage = this.quickCode.find((l: any) => l.name === storedLangName) || null;
-        }
-        if (!this.selectedLanguage) {
-            this.selectedLanguage = this.quickCode.find((l: any) => l.code === 'en') || this.quickCode[0] || null;
-        }
-        if (this.selectedLanguage) {
-            this.persistLanguageSelection(this.selectedLanguage);
-        }
+        const activeCode = this.translationService.languageCode();
+        this.syncSelectedLanguage(activeCode);
     }
 
     mapLanguageToFlag(code: string): string {
+        const normalizedCode = this.normalizeLanguageCode(code);
         const map: Record<string, string> = {
             en: 'us',
             ja: 'jp',
             hi: 'in',
-            'zh-CN': 'cn'
+            'zh-cn': 'cn'
         };
-        return map[code] || code;
+        return map[normalizedCode] || normalizedCode;
     }
 
-    selectLanguage(lang: any) {
+    async selectLanguage(lang: any) {
         this.selectedLanguage = lang;
-        this.persistLanguageSelection(this.selectedLanguage);
+        const activeRoleId = this.getActiveRoleId();
+        const selectedLanguageCode = this.normalizeLanguageCode(this.selectedLanguage?.code) || DEFAULT_LANGUAGE_CODE;
 
-        this.auth.changeLanguage({ langCode: this.selectedLanguage.code }).subscribe({
-            next: (res: any) => {
-                if (res?.data?.uiLabels) {
-                    localStorage.setItem('currentUiLabels', JSON.stringify(res.data.uiLabels));
-                    this.uiLabelStore.setCurrentUiLabels(res.data.uiLabels);
-                    const loginInfo = this.auth.getLoginInfo();
-                    if (loginInfo) {
-                        loginInfo.uiLabels = res.data.uiLabels;
-                        if (loginInfo?.userData && res?.data?.menu) {
-                            loginInfo.userData.defaultRole.roleComponent = res.data.menu;
-                        }
-                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
-                        this.uiLabelStore.setLoginUiLabels(loginInfo.uiLabels);
-                    }
-                    if (this.roleDropdown) this.roleDropdown.hide();
-                    localStorage.removeItem('tableSettings');
-                    this.router.navigate(['/dashboards/analytics']).then(() => {
-                        window.location.reload();
-                    });
+        try {
+            // On explicit language switch, reset language-related IndexedDB cache and use fresh API data only.
+            await this.translationService.clearLanguageRelatedCache();
+
+            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode);
+
+            await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
+
+            if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
+                this.applyLanguageMenu(translatedMenu);
+                await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
+            } else {
+                const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
+                if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
+                    this.applyLanguageMenu(fallbackMenu);
+                    await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
                 }
-            },
-            error: (err) => {
-                console.error('Language change failed:', err);
             }
-        });
+
+            this.syncSelectedLanguage(selectedLanguageCode);
+
+            if (this.roleDropdown) {
+                this.roleDropdown.hide();
+            }
+        } catch (err) {
+            console.error('Language change failed:', err);
+        }
+    }
+
+    private async hydrateLanguageOnLoad(): Promise<void> {
+        const activeLanguageCode =
+            this.normalizeLanguageCode(this.translationService.languageCode()) ||
+            this.normalizeLanguageCode(this.loginInfo?.userData?.defaultLanguage) ||
+            DEFAULT_LANGUAGE_CODE;
+        const activeRoleId = this.getActiveRoleId();
+
+        this.syncSelectedLanguage(activeLanguageCode);
+
+        let cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+        if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
+            this.applyLanguageMenu(cachedMenu);
+            return;
+        }
+
+        try {
+            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(activeLanguageCode);
+            await this.translationService.applyBackendLanguage(activeLanguageCode, uiLabels);
+
+            if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
+                this.applyLanguageMenu(translatedMenu);
+                await this.translationService.saveLanguageMenu(activeLanguageCode, translatedMenu, activeRoleId);
+                return;
+            }
+
+            cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+            if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
+                this.applyLanguageMenu(cachedMenu);
+                return;
+            }
+
+            const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
+            if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
+                this.applyLanguageMenu(fallbackMenu);
+                await this.translationService.saveLanguageMenu(activeLanguageCode, fallbackMenu, activeRoleId);
+            }
+        } catch (err) {
+            console.error('Language hydrate on load failed:', err);
+        }
+    }
+
+    private async fetchLanguageBundleFromApi(
+        languageCode: string
+    ): Promise<{ uiLabels: unknown; translatedMenu: any[] | null }> {
+        const response = await firstValueFrom(
+            this.auth.changeLanguage({ langCode: languageCode })
+        );
+
+        const apiResponse = response as any;
+        const uiLabels = apiResponse?.data?.uiLabels ?? {};
+        const translatedMenu = this.extractMenuFromLanguageResponse(apiResponse);
+
+        return { uiLabels, translatedMenu };
+    }
+
+    private getActiveRoleId(): string {
+        const currentRoleObject = this.roleManagementService.getCurrentRoleObject();
+        const loginInfo = this.auth.getLoginInfo();
+        return (
+            currentRoleObject?.roleId ||
+            loginInfo?.userData?.defaultRole?.roleId ||
+            ''
+        );
+    }
+
+    private extractMenuFromLanguageResponse(apiResponse: any): any[] | null {
+        const data = apiResponse?.data;
+        const candidates = [
+            data?.menu,
+            data?.roleComponent,
+            data?.defaultRole?.roleComponent,
+            data?.userData?.defaultRole?.roleComponent
+        ];
+
+        for (const candidate of candidates) {
+            if (Array.isArray(candidate) && candidate.length > 0) {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private getFallbackLoginMenuForCurrentRole(): any[] | null {
+        const currentRoleObject = this.roleManagementService.getCurrentRoleObject();
+        if (Array.isArray(currentRoleObject?.roleComponent) && currentRoleObject.roleComponent.length > 0) {
+            return currentRoleObject.roleComponent;
+        }
+
+        const loginInfo = this.auth.getLoginInfo();
+        const defaultRoleMenu = loginInfo?.userData?.defaultRole?.roleComponent;
+        if (Array.isArray(defaultRoleMenu) && defaultRoleMenu.length > 0) {
+            return defaultRoleMenu;
+        }
+
+        return null;
+    }
+
+    private applyLanguageMenu(menu: any[]): void {
+        const loginInfo = this.auth.getLoginInfo();
+        if (!loginInfo?.userData?.defaultRole) {
+            return;
+        }
+
+        const currentRoleObject = this.roleManagementService.getCurrentRoleObject() || loginInfo.userData.defaultRole;
+        const updatedRoleObject = {
+            ...currentRoleObject,
+            roleComponent: menu
+        };
+
+        loginInfo.userData.defaultRole = updatedRoleObject;
+
+        const activeRoleName =
+            this.currentRole ||
+            updatedRoleObject?.roleName ||
+            loginInfo.userData.defaultRoleName ||
+            '';
+
+        this.roleManagementService.switchRole(activeRoleName, updatedRoleObject);
     }
 
     financialYear() {
