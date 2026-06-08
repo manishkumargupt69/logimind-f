@@ -3,85 +3,85 @@
     <div class="planning-card">
       <div class="form-grid planning-form-grid">
         <div class="form-field">
-          <label for="mode">Transport Mode<span class="required">*</span></label>
-          <p-select id="mode" [options]="modeOptions" formControlName="mode" placeholder="Select Mode" appendTo="body"
+          <label for="mode">{{ 'label.transportMode' | uiLabel: 'Transport Mode' }}<span class="required">*</span></label>
+          <p-select id="mode" [options]="modeOptions" formControlName="mode" [placeholder]="'placeholder.selectMode' | uiLabel: 'Select Mode'" appendTo="body"
             (onChange)="hubLoadingForm.get('vehicleType')?.reset(); onModeChange($event);" [showClear]="true"
             class="w-full" optionLabel="label" optionValue="value"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
-            Transport Mode is required
+            {{ 'errorMessages.transportModeRequired' | uiLabel: 'Transport Mode is required' }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="legBehavior">Leg Behaviour<span class="required">*</span></label>
+          <label for="legBehavior">{{ 'label.legBehaviour' | uiLabel: 'Leg Behaviour' }}<span class="required">*</span></label>
           <p-multiselect id="legBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
-            placeholder="Select Leg Behaviour" class="w-full" appendTo="body" optionLabel="label"
+            [placeholder]="'placeholder.selectLegBehaviour' | uiLabel: 'Select Leg Behaviour'" class="w-full" appendTo="body" optionLabel="label"
             [showClear]="true" optionValue="label"></p-multiselect>
           <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
-            Leg Behaviour is required
+            {{ 'errorMessages.legBehaviourRequired' | uiLabel: 'Leg Behaviour is required' }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="from">Source<span class="required">*</span></label>
-          <p-select id="from" [options]="locationOptions" formControlName="from" placeholder="Select Source"
+          <label for="from">{{ 'label.source' | uiLabel: 'Source' }}<span class="required">*</span></label>
+          <p-select id="from" [options]="locationOptions" formControlName="from" [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select Source'"
             class="w-full" appendTo="body"
             [showClear]="true" (onFilter)="onLocationFilter($event)" (onChange)="onSourceChange($event)"
             [filter]="true" optionLabel="label" optionValue="value"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
-            Source is required
+            {{ 'errorMessages.sourceRequired' | uiLabel: 'Source is required' }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="destination">Destination<span class="required">*</span></label>
+          <label for="destination">{{ 'label.destination' | uiLabel: 'Destination' }}<span class="required">*</span></label>
           <p-select id="destination" [options]="destinationOptions" formControlName="destination"
-            placeholder="Select Destination" class="w-full" appendTo="body"
+            [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select Destination'" class="w-full" appendTo="body"
             (onChange)="onDestinationChange($event)" optionLabel="label" optionValue="value"
             [showClear]="true" [filter]="true" (onFilter)="onDestinationFilter($event)"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
-            Destination is required
+            {{ 'errorMessages.destinationRequired' | uiLabel: 'Destination is required' }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="to">Via</label>
+          <label for="to">{{ 'label.via' | uiLabel: 'Via' }}</label>
           <p-multiselect id="to" [options]="viaOptions" formControlName="to" appendTo="body"
-            placeholder="Select Via" class="w-full" optionLabel="label" optionValue="value"
+            [placeholder]="'placeholder.selectVia' | uiLabel: 'Select Via'" class="w-full" optionLabel="label" optionValue="value"
             [showClear]="true" [filter]="true" [optionDisabled]="'disabled'"
             (onFilter)="onViaFilter($event)" (onChange)="onViaChange($event)">
           </p-multiselect>
         </div>
 
          <div class="form-field">
-          <label for="ownershipType">Ownership Type</label>
+          <label for="ownershipType">{{ 'label.ownershipType' | uiLabel: 'Ownership Type' }}</label>
           <p-select id="ownershipType" [options]="ownershipOptions" formControlName="ownershipType"
-            placeholder="Select Ownership Type" optionLabel="label" optionValue="value" [showClear]="true"
+            [placeholder]="'placeholder.selectOwnershipType' | uiLabel: 'Select Ownership Type'" optionLabel="label" optionValue="value" [showClear]="true"
             [filter]="true" appendTo="body" class="w-full" (onChange)="onOwnershipTypeChange($event)"
             (onFilter)="onOwnershipTypeFilter($event)"></p-select>
         </div>
 
         <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
-          <label for="vehicleType">Vehicle Type<span class="required">*</span></label>
+          <label for="vehicleType">{{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }}<span class="required">*</span></label>
           <p-select id="vehicleType" [options]="vehicleTypeOptions" formControlName="vehicleType"
-            placeholder="Select Vehicle Type" class="w-full" appendTo="body" (onChange)="onVehicleTypeChange($event)"
+            [placeholder]="'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type'" class="w-full" appendTo="body" (onChange)="onVehicleTypeChange($event)"
             optionLabel="label" optionValue="value" [readonly]="!selectedMode" [disabled]="!selectedMode"
             [showClear]="true" [filter]="true" (onFilter)="onVehicleTypeFilter($event)"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
-            Vehicle Type is required
+            {{ 'errorMessages.vehicleTypeRequired' | uiLabel: 'Vehicle Type is required' }}
           </div>
         </div>
 
         <div *ngIf="showVehicleFields" class="form-field">
-          <label for="vehicleId">Vehicle</label>
-          <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId" placeholder="Select Vehicle"
+          <label for="vehicleId">{{ 'label.vehicle' | uiLabel: 'Vehicle' }}</label>
+          <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId" [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'"
             optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" appendTo="body"
             class="w-full" (onChange)="onVehicleChange($event)" (onFilter)="onVehicleFilter($event)"></p-select>
         </div>
 
         <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
-          <label for="driverId">Driver</label>
-          <p-select id="driverId" [options]="driverOptions" formControlName="driverId" placeholder="Driver"
+          <label for="driverId">{{ 'label.driver' | uiLabel: 'Driver' }}</label>
+          <p-select id="driverId" [options]="driverOptions" formControlName="driverId" [placeholder]="'placeholder.selectDriver' | uiLabel: 'Driver'"
             optionLabel="label" optionValue="value" [disabled]="true" [readonly]="true" appendTo="body"
             class="w-full"></p-select>
         </div>
@@ -91,23 +91,23 @@
       <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
         <div class="route-segment-card__header">
           <div class="route-segment-card__header-left">
-            <h3>Route Planning:</h3>
+            <h3>{{ 'label.routePlanning' | uiLabel: 'Route Planning' }}:</h3>
             <div class="route-segment-card__summary-track">
               <div class="route-segment-card__summary-text route-cell-scroll">{{ routePlanningSummaryText }}</div>
             </div>
           </div>
           <div class="route-segment-card__header-actions">
-            <button pButton type="button" [pTooltip]="routeSegmentCollapsed ? 'Expand' : 'Collapse'"
+            <button pButton type="button" [pTooltip]="routeSegmentCollapsed ? ('buttons.expand' | uiLabel: 'Expand') : ('buttons.collapse' | uiLabel: 'Collapse')"
               [icon]="routeSegmentCollapsed ? 'pi pi-angle-down' : 'pi pi-angle-up'" class="p-button-sm p-button-outlined"
               (click)="routeSegmentCollapsed = !routeSegmentCollapsed"></button>
-            <button pButton type="button" pTooltip="View Map" icon="pi pi-map" class="p-button-sm p-button-outlined"
+            <button pButton type="button" [pTooltip]="'buttons.viewMap' | uiLabel: 'View Map'" icon="pi pi-map" class="p-button-sm p-button-outlined"
               [disabled]="!routeSegments.length" (click)="onOpenRouteMap()"></button>
-            <button pButton type="button" pTooltip="Reshuffle" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
+            <button pButton type="button" [pTooltip]="'buttons.reshuffle' | uiLabel: 'Reshuffle'" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
               [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
           </div>
         </div>
         <div *ngIf="!routeSegmentCollapsed && isRouteLoading" class="route-loading">
-          Optimizing route...
+          {{ 'common.optimizingRoute' | uiLabel: 'Optimizing route...' }}
         </div>
         <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
           <p-table [value]="routeSegmentView()" dataKey="rowKey" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
@@ -160,35 +160,35 @@
             [(ngModel)]="searchText"
             [ngModelOptions]="{standalone: true}"
             (keydown.enter)="triggerTransportationSearch()"
-            placeholder="Search GC, BR, CN, Job" />
+            [placeholder]="'placeholder.searchGcBrCnJob' | uiLabel: 'Search GC, BR, CN, Job'" />
         </span>
-        <button pButton type="button" label="" pTooltip="Search" icon="pi pi-search" class="p-button-primary p-button-sm"
+        <button pButton type="button" label="" [pTooltip]="'buttons.search' | uiLabel: 'Search'" icon="pi pi-search" class="p-button-primary p-button-sm"
           [disabled]="!canSearchTransportationJobs" (click)="triggerTransportationSearch()"></button>
-        <button pButton type="button" label="" pTooltip="Advance filters" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" label="" [pTooltip]="'tooltips.advanceFilters' | uiLabel: 'Advance filters'" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="openAdvancedFilters()"></button>
-        <button pButton type="button" label="" pTooltip="Clear Filters" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" label="" [pTooltip]="'buttons.clearFilter' | uiLabel: 'Clear Filters'" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="clearFormFilters()"></button>
-        <button *ngIf="!isEditMode" pButton type="button" label="" pTooltip="Reset Form" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
+        <button *ngIf="!isEditMode" pButton type="button" label="" [pTooltip]="'buttons.reset' | uiLabel: 'Reset Form'" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
           (click)="clearPlanning()"></button>
       </div>
 
       <div class="planning-inline-stats">
-          <span>Vehicle Capacity: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
-          <span>Route Km: <strong>{{ routeKmLabel }} Km</strong></span>
-          <span>ETA: <strong>{{ routeEtaLabel }}</strong></span>
+          <span>{{ 'label.vehicleCapacity' | uiLabel: 'Vehicle Capacity' }}: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
+          <span>{{ 'label.routeKm' | uiLabel: 'Route Km' }}: <strong>{{ routeKmLabel }} Km</strong></span>
+          <span>{{ 'label.eta' | uiLabel: 'ETA' }}: <strong>{{ routeEtaLabel }}</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
-        <button pButton type="button" label="Plan" icon="pi pi-arrow-right" class="p-button-success p-button-sm"
+        <button pButton type="button" [label]="'buttons.plan' | uiLabel: 'Plan'" icon="pi pi-arrow-right" class="p-button-success p-button-sm"
           (click)="onScanSelected(selectedJobs)" [disabled]="!selectedJobs.length"></button>
-        <button pButton type="button" label="Un Plan" icon="pi pi-undo" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" [label]="'buttons.unPlan' | uiLabel: 'Un Plan'" icon="pi pi-undo" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onUndoScanSelected(selectedPlannedJobs)" [disabled]="!selectedPlannedJobs.length"></button>
       </div>
 
       <div class="view-switch">
-        <button pButton type="button" pTooltip="Focus View" label="" icon="pi pi-table" class="p-button-sm"
+        <button pButton type="button" [pTooltip]="'tooltips.focusView' | uiLabel: 'Focus View'" label="" icon="pi pi-table" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'focus'" (click)="setTableViewMode('focus')"></button>
-        <button pButton type="button" pTooltip="Side View" label="" icon="pi pi-th-large" class="p-button-sm"
+        <button pButton type="button" [pTooltip]="'tooltips.sideView' | uiLabel: 'Side View'" label="" icon="pi pi-th-large" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'side'" (click)="setTableViewMode('side')"></button>
       </div>
     </div>
@@ -330,7 +330,7 @@
 
 <app-dynamic-map-viewer
   [(visible)]="routeMapVisible"
-  [title]="'Route Map'"
+  [title]="'dialogs.routeMap' | uiLabel: 'Route Map'"
   [routeName]="routeSummaryText"
   [routeKm]="routeKm"
   [routeEta]="routeEtaLabel"
@@ -345,50 +345,50 @@
   <div class="flex gap-2 justify-center flex-grow"></div>
   <div class="flex gap-2 justify-end flex-grow">
     <button pButton type="button" [disabled]="hubLoadingForm.invalid || !plannedJobs.length || isRouteLoading || !routeSegments.length"
-      (click)="onFormSubmit()" [label]="isEditMode ? 'Update planning' : 'Save planning'" icon="pi pi-save" class="p-button-primary"></button>
+      (click)="onFormSubmit()" [label]="isEditMode ? ('buttons.updatePlanning' | uiLabel: 'Update planning') : ('buttons.savePlanning' | uiLabel: 'Save planning')" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
 
-<p-dialog header="Advanced Filters" [(visible)]="isAdvancedFilterVisible" [modal]="true" [style]="{width: '72vw'}"
+<p-dialog [header]="'dialogs.advancedFilters' | uiLabel: 'Advanced Filters'" [(visible)]="isAdvancedFilterVisible" [modal]="true" [style]="{width: '72vw'}"
   [draggable]="false" [resizable]="false" styleClass="trip-filter-dialog">
   <form [formGroup]="filterForm">
     <div class="form-grid">
       <div class="form-field">
-        <label for="jobName">Job Name</label>
-        <p-select id="jobName" [options]="jobNameOptions" formControlName="jobName" placeholder="Select Job Name"
+        <label for="jobName">{{ 'label.jobName' | uiLabel: 'Job Name' }}</label>
+        <p-select id="jobName" [options]="jobNameOptions" formControlName="jobName" [placeholder]="'placeholder.selectJobName' | uiLabel: 'Select Job Name'"
           class="w-full" appendTo="body" optionLabel="labelGcNumber" optionValue="label" [showClear]="true"
           [filter]="true" (onFilter)="onJobNameFilter($event)"></p-select>
       </div>
       <div class="form-field">
-        <label for="br">BR #</label>
-        <p-multiselect id="br" [options]="brOptions" formControlName="br" placeholder="Select BR" [showClear]="true"
+        <label for="br">{{ 'label.bookingNumber' | uiLabel: 'BR #' }}</label>
+        <p-multiselect id="br" [options]="brOptions" formControlName="br" [placeholder]="'placeholder.selectBr' | uiLabel: 'Select BR'" [showClear]="true"
           appendTo="body" class="w-full" optionLabel="label" optionValue="value" [filter]="true"
           (onFilter)="onBrFilter($event)"></p-multiselect>
       </div>
       <div class="form-field">
-        <label for="cn">CN #</label>
-        <p-multiselect id="cn" [options]="cnOptions" formControlName="cn" placeholder="Select CN" [showClear]="true"
+        <label for="cn">{{ 'label.gcNumber' | uiLabel: 'CN #' }}</label>
+        <p-multiselect id="cn" [options]="cnOptions" formControlName="cn" [placeholder]="'placeholder.selectCn' | uiLabel: 'Select CN'" [showClear]="true"
           appendTo="body" class="w-full" optionLabel="label" optionValue="value" [filter]="true"
           (onFilter)="onCnFilter($event)"></p-multiselect>
       </div>
       <div class="form-field">
-        <label for="customer">Customer Name</label>
-        <p-select id="customer" [options]="customerOptions" formControlName="customer" placeholder="Select Customer Name"
+        <label for="customer">{{ 'label.customerName' | uiLabel: 'Customer Name' }}</label>
+        <p-select id="customer" [options]="customerOptions" formControlName="customer" [placeholder]="'placeholder.selectCustomer' | uiLabel: 'Select Customer Name'"
           [showClear]="true" appendTo="body" class="w-full" optionLabel="label" optionValue="value"
           [filter]="true" (onFilter)="onCustomerFilter($event)"></p-select>
       </div>
       <div class="form-field">
-        <label for="consignee">Consignee Name</label>
-        <p-select id="consignee" [options]="consigneeOptions" formControlName="consignee" placeholder="Select Consignee"
+        <label for="consignee">{{ 'label.consignee' | uiLabel: 'Consignee Name' }}</label>
+        <p-select id="consignee" [options]="consigneeOptions" formControlName="consignee" [placeholder]="'placeholder.selectConsignee' | uiLabel: 'Select Consignee'"
           [showClear]="true" appendTo="body" class="w-full" optionLabel="label" optionValue="value"
           [filter]="true" (onFilter)="onConsigneeFilter($event)"></p-select>
       </div>
     </div>
   </form>
   <ng-template pTemplate="footer">
-    <button pButton type="button" label="Clear" icon="pi pi-times" class="p-button-outlined p-button-secondary"
+    <button pButton type="button" [label]="'buttons.clearFilter' | uiLabel: 'Clear'" icon="pi pi-times" class="p-button-outlined p-button-secondary"
       (click)="clearFilters()"></button>
-    <button pButton type="button" label="Apply" icon="pi pi-check" class="p-button-primary"
+    <button pButton type="button" [label]="'buttons.apply' | uiLabel: 'Apply'" icon="pi pi-check" class="p-button-primary"
       [disabled]="!canSearchTransportationJobs" (click)="applyAdvancedFilters()"></button>
   </ng-template>
 </p-dialog>
@@ -402,6 +402,6 @@
     </app-booking-request-create>
   </div>
   <ng-template pTemplate="footer">
-    <p-button label="Close" icon="pi pi-times" (onClick)="closeDialog()" styleClass="p-button-primary"></p-button>
+    <p-button [label]="'buttons.close' | uiLabel: 'Close'" icon="pi pi-times" (onClick)="closeDialog()" styleClass="p-button-primary"></p-button>
   </ng-template>
 </p-dialog>

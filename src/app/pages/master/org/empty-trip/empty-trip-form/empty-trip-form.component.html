@@ -4,14 +4,14 @@
 
       <!-- Source -->
       <div class="form-field col-span-3">
-        <label class="form-label">Source <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ 'label.source' | uiLabel: 'Source' }} <span class="text-red-500">*</span></label>
         <p-dropdown
           formControlName="source"
           [options]="sourceOptions"
           optionLabel="label"
           optionValue="value"
           [appendTo]="'body'"
-          placeholder="Select Source"
+          [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select Source'"
           [showClear]="true"
           [filter]="true"
           (onFilter)="onSourceFilter($event)"
@@ -22,14 +22,14 @@
 
       <!-- Destination -->
       <div class="form-field col-span-3">
-        <label class="form-label">Destination <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ 'label.destination' | uiLabel: 'Destination' }} <span class="text-red-500">*</span></label>
         <p-dropdown
           formControlName="destination"
           [options]="destinationOptions"
           optionLabel="label"
           optionValue="value"
           [appendTo]="'body'"
-          placeholder="Select Destination"
+          [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select Destination'"
           [showClear]="true"
           [filter]="true"
           (onFilter)="onDestinationFilter($event)"
@@ -40,14 +40,14 @@
 
       <!-- Route -->
       <div class="form-field col-span-3">
-        <label class="form-label">Route <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ 'label.route' | uiLabel: 'Route' }} <span class="text-red-500">*</span></label>
         <p-dropdown
           formControlName="routeId"
           [options]="routeOptions"
           optionLabel="label"
           optionValue="value"
           [appendTo]="'body'"
-          placeholder="Select Route"
+          [placeholder]="'placeholder.selectRoute' | uiLabel: 'Select Route'"
           [showClear]="true"
           [filter]="true"
           (onFilter)="onRouteFilter($event)"
@@ -58,9 +58,9 @@
 
       <!-- Route KM readonly -->
       <div class="form-field col-span-3">
-        <label class="form-label">Route KM</label>
+        <label class="form-label">{{ 'label.km' | uiLabel: 'Route KM' }}</label>
         <input
-          placeholder="Autofilled from route"
+          [placeholder]="'placeholder.autoFilledFromRoute' | uiLabel: 'Autofilled from route'"
           pInputText
           [value]="routeKm ?? '-'"
           readonly
@@ -69,14 +69,14 @@
 
       <!-- Vehicle -->
       <div class="form-field col-span-3">
-        <label class="form-label">Vehicle <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ 'label.vehicle' | uiLabel: 'Vehicle' }} <span class="text-red-500">*</span></label>
         <p-dropdown
           formControlName="vehicleId"
           [options]="vehicleOptions"
           optionLabel="label"
           optionValue="value"
           [appendTo]="'body'"
-          placeholder="Select Vehicle"
+          [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'"
           [showClear]="true"
           [filter]="true"
           (onFilter)="onVehicleFilter($event)"
@@ -87,9 +87,9 @@
 
       <!-- Driver readonly -->
       <div class="form-field col-span-3">
-        <label class="form-label">Driver</label>
+        <label class="form-label">{{ 'label.driver' | uiLabel: 'Driver' }}</label>
         <input
-          placeholder="Autofilled from vehicle"
+          [placeholder]="'placeholder.autoFilledFromVehicle' | uiLabel: 'Autofilled from vehicle'"
           pInputText
           [value]="driverName || '-'"
           readonly
@@ -98,26 +98,26 @@
 
       <!-- Start Date -->
       <div class="form-field col-span-3">
-        <label class="form-label">Start Date</label>
+        <label class="form-label">{{ 'label.startDate' | uiLabel: 'Start Date' }}</label>
         <p-calendar
           formControlName="startDate"
           [showTime]="true"
           [showIcon]="true"
           [appendTo]="'body'"
-          placeholder="Select Start Date"
+          [placeholder]="'placeholder.selectStartDate' | uiLabel: 'Select Start Date'"
           styleClass="w-full">
         </p-calendar>
       </div>
 
       <!-- End Date -->
       <div class="form-field col-span-3">
-        <label class="form-label">End Date</label>
+        <label class="form-label">{{ 'label.endDate' | uiLabel: 'End Date' }}</label>
         <p-calendar
           formControlName="endDate"
           [showTime]="true"
           [showIcon]="true"
           [appendTo]="'body'"
-          placeholder="Select End Date"
+          [placeholder]="'placeholder.selectEndDate' | uiLabel: 'Select End Date'"
           styleClass="w-full">
         </p-calendar>
       </div>
@@ -127,10 +127,10 @@
     <!-- Buttons -->
     <div *ngIf="!isViewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
       <div class="sticky-actions-left flex gap-2">
-        <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" label="Reset" icon="pi pi-refresh" class="p-button-primary"></button>
+        <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh" class="p-button-primary"></button>
       </div>
       <div class="sticky-actions-right flex gap-2">
-        <button pButton type="button" (click)="onSubmit()" [label]="isEditMode ? 'Update' : 'Save'" icon="pi pi-save" class="p-button-primary" [disabled]="emptyTripForm.invalid || isSubmitting"></button>
+        <button pButton type="button" (click)="onSubmit()" [label]="isEditMode ? ('buttons.update' | uiLabel: 'Update') : ('buttons.save' | uiLabel: 'Save')" icon="pi pi-save" class="p-button-primary" [disabled]="emptyTripForm.invalid || isSubmitting"></button>
       </div>
     </div>
 

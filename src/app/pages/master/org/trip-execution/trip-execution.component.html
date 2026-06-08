@@ -35,25 +35,25 @@
   (button2Function)="openTripExecutionDialog($event)"
 
   [button6Show]="showCancelTrip"
-  [button6Label]="'Cancel'"
+  [button6Label]="'buttons.cancel' | uiLabel: 'Cancel'"
   [button6Icon]="'pi pi-times'"
-  [button6Tooltip]="'Cancel selected trip'"
+  [button6Tooltip]="'tooltips.cancelSelectedTrip' | uiLabel: 'Cancel selected trip'"
   (button6Function)="openCancelTripDialog($event)"
   [button7Show]="showStartTrip"
-  [button7Label]="'Start'"
+  [button7Label]="'buttons.start' | uiLabel: 'Start'"
   [button7Icon]="'pi pi-play'"
-  [button7Tooltip]="'Start selected trip'"
+  [button7Tooltip]="'tooltips.startSelectedTrip' | uiLabel: 'Start selected trip'"
   (button7Function)="openStartTripDialog($event)"
   [button8Show]="showEndTrip"
-  [button8Label]="'End'"
+  [button8Label]="'buttons.end' | uiLabel: 'End'"
   [button8Icon]="'pi pi-stop'"
-  [button8Tooltip]="'End selected trip'"
+  [button8Tooltip]="'tooltips.endSelectedTrip' | uiLabel: 'End selected trip'"
   (button8Function)="openEndTripDialog($event)"
   [button9Show]="showCancelTripFilter"
   [button9Enable]="true"
-  [button9Label]="'View Cancelled'"
+  [button9Label]="'buttons.viewCancelled' | uiLabel: 'View Cancelled'"
   [button9Icon]="'pi pi-eye'"
-  [button9Tooltip]="'View cancelled trips'"
+  [button9Tooltip]="'tooltips.viewCancelledTrips' | uiLabel: 'View cancelled trips'"
   (button9Function)="viewCancelledTrips($event)">
 </app-master-list>
 
@@ -104,7 +104,7 @@
               icon="pi pi-upload"
               [label]="'buttons.load' | uiLabel: 'Load'"
               [disabled]="!isSegmentActionEnabled(segment, 'LOAD')"
-              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
+              [pTooltip]="!segment.vehicleArrivedAt ? ('errorMessages.arriveRequiredFirst' | uiLabel: 'Arrive required first') : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
             </p-button>
             <p-button
@@ -112,7 +112,7 @@
               icon="pi pi-download"
               [label]="'buttons.unload' | uiLabel: 'Unload'"
               [disabled]="!isSegmentActionEnabled(segment, 'UNLOAD')"
-              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
+              [pTooltip]="!segment.vehicleArrivedAt ? ('errorMessages.arriveRequiredFirst' | uiLabel: 'Arrive required first') : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
             </p-button>
             <p-button
@@ -120,7 +120,7 @@
               icon="pi pi-send"
               [label]="'buttons.departure' | uiLabel: 'Departure'"
               [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
-              [pTooltip]="!segment.vehicleArrivedAt ? 'Arrive required first' : ''"
+              [pTooltip]="!segment.vehicleArrivedAt ? ('errorMessages.arriveRequiredFirst' | uiLabel: 'Arrive required first') : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
           </div>
@@ -168,7 +168,7 @@
           [style]="{ width: '100%' }">
         </p-datepicker>
         <small class="text-orange-500" *ngIf="tripExecutionActionForm.controls.eventDateTime.disabled">
-          Already saved — editing not allowed.
+          {{ 'common.alreadySavedReadOnly' | uiLabel: 'Already saved - editing not allowed.' }}
         </small>
       </div>
 
@@ -354,30 +354,30 @@
 <p-dialog
   [(visible)]="showStartTripDialog"
   [modal]="true"
-  header="Start Trip"
+  [header]="'dialogs.startTrip' | uiLabel: 'Start Trip'"
   [style]="{ width: '440px' }"
   (onHide)="closeStartTripDialog()">
 
   <form [formGroup]="startTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
-      <label class="form-label">Start Date <span class="text-red-500">*</span></label>
+      <label class="form-label">{{ 'label.startDate' | uiLabel: 'Start Date' }} <span class="text-red-500">*</span></label>
       <p-calendar
         formControlName="startDate"
         [showTime]="true"
         [showIcon]="true"
         [appendTo]="'body'"
-        placeholder="Select Start Date"
+        [placeholder]="'placeholder.selectStartDate' | uiLabel: 'Select Start Date'"
         styleClass="w-full">
       </p-calendar>
     </div>
 
     <div class="form-field">
-      <label class="form-label">Remark</label>
+      <label class="form-label">{{ 'label.remarks' | uiLabel: 'Remark' }}</label>
       <textarea
         pInputText
         formControlName="remark"
         rows="3"
-        placeholder="Enter remark (optional)"
+        [placeholder]="'placeholder.enterRemarkOptional' | uiLabel: 'Enter remark (optional)'"
         class="w-full">
       </textarea>
     </div>
@@ -387,7 +387,7 @@
     <button
       pButton
       type="button"
-      label="No"
+      [label]="'buttons.no' | uiLabel: 'No'"
       icon="pi pi-times"
       class="p-button-secondary"
       (click)="closeStartTripDialog()">
@@ -395,7 +395,7 @@
     <button
       pButton
       type="button"
-      label="Yes"
+      [label]="'buttons.yes' | uiLabel: 'Yes'"
       icon="pi pi-check"
       class="p-button-primary"
       [loading]="isStartingTrip"
@@ -407,30 +407,30 @@
 <p-dialog
   [(visible)]="showEndTripDialog"
   [modal]="true"
-  header="End Trip"
+  [header]="'dialogs.endTrip' | uiLabel: 'End Trip'"
   [style]="{ width: '440px' }"
   (onHide)="closeEndTripDialog()">
 
   <form [formGroup]="endTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
-      <label class="form-label">End Date <span class="text-red-500">*</span></label>
+      <label class="form-label">{{ 'label.endDate' | uiLabel: 'End Date' }} <span class="text-red-500">*</span></label>
       <p-calendar
         formControlName="endDate"
         [showTime]="true"
         [showIcon]="true"
         [appendTo]="'body'"
-        placeholder="Select End Date"
+        [placeholder]="'placeholder.selectEndDate' | uiLabel: 'Select End Date'"
         styleClass="w-full">
       </p-calendar>
     </div>
 
     <div class="form-field">
-      <label class="form-label">Remark</label>
+      <label class="form-label">{{ 'label.remarks' | uiLabel: 'Remark' }}</label>
       <textarea
         pInputText
         formControlName="remark"
         rows="3"
-        placeholder="Enter remark (optional)"
+        [placeholder]="'placeholder.enterRemarkOptional' | uiLabel: 'Enter remark (optional)'"
         class="w-full">
       </textarea>
     </div>
@@ -440,7 +440,7 @@
     <button
       pButton
       type="button"
-      label="No"
+      [label]="'buttons.no' | uiLabel: 'No'"
       icon="pi pi-times"
       class="p-button-secondary"
       (click)="closeEndTripDialog()">
@@ -448,7 +448,7 @@
     <button
       pButton
       type="button"
-      label="Yes"
+      [label]="'buttons.yes' | uiLabel: 'Yes'"
       icon="pi pi-check"
       class="p-button-primary"
       [loading]="isEndingTrip"
@@ -461,19 +461,19 @@
   [visible]="showCancelTripDialog"
   [modal]="true"
   [closable]="!isCancellingTrip"
-  header="Cancel Trip"
+  [header]="'dialogs.cancelTrip' | uiLabel: 'Cancel Trip'"
   [style]="{ width: '420px' }"
   (visibleChange)="onCancelTripDialogVisibleChange($event)"
   (onHide)="closeCancelTripDialog()">
 
   <form [formGroup]="cancelTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
-      <label class="form-label">Reason <span class="text-red-500">*</span></label>
+      <label class="form-label">{{ 'label.reason' | uiLabel: 'Reason' }} <span class="text-red-500">*</span></label>
       <textarea
         pInputText
         formControlName="reason"
         rows="3"
-        placeholder="Enter reason for cancellation"
+        [placeholder]="'placeholder.enterReason' | uiLabel: 'Enter reason for cancellation'"
         class="w-full">
       </textarea>
     </div>
@@ -483,7 +483,7 @@
     <button
       pButton
       type="button"
-      label="No"
+      [label]="'buttons.no' | uiLabel: 'No'"
       icon="pi pi-times"
       class="p-button-secondary"
       (click)="closeCancelTripDialog()">
@@ -491,7 +491,7 @@
     <button
       pButton
       type="button"
-      label="Yes"
+      [label]="'buttons.yes' | uiLabel: 'Yes'"
       icon="pi pi-check"
       class="p-button-primary"
       [loading]="isCancellingTrip"
