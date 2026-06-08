@@ -18,11 +18,18 @@ interface MetaRecord {
   value: string;
 }
 
+interface TableSettingRecord {
+  key: string;
+  data: unknown;
+  updatedAt: number;
+}
+
 const DB_NAME = 'tms_i18n_db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const LANGUAGE_STORE = 'languages';
 const MENU_STORE = 'language_menus';
 const META_STORE = 'meta';
+const TABLE_SETTINGS_STORE = 'table_settings';
 const ACTIVE_LANG_KEY = 'activeLanguage';
 
 @Injectable({
@@ -87,14 +94,49 @@ export class IndexedDbLanguageService {
     });
   }
 
+  saveTableSetting(tableKey: string, data: unknown): Promise<void> {
+    return this.withStore(TABLE_SETTINGS_STORE, 'readwrite', (store) => {
+      const record: TableSettingRecord = {
+        key: tableKey,
+        data,
+        updatedAt: Date.now()
+      };
+      store.put(record);
+    });
+  }
+
+  getTableSetting(tableKey: string): Promise<unknown | null> {
+    return this.withStore(TABLE_SETTINGS_STORE, 'readonly', (store, resolve) => {
+      const request = store.get(tableKey);
+      request.onsuccess = () => {
+        const result = request.result as TableSettingRecord | undefined;
+        resolve(result?.data ?? null);
+      };
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  deleteTableSetting(tableKey: string): Promise<void> {
+    return this.withStore(TABLE_SETTINGS_STORE, 'readwrite', (store) => {
+      store.delete(tableKey);
+    });
+  }
+
+  clearAllTableSettings(): Promise<void> {
+    return this.withStore(TABLE_SETTINGS_STORE, 'readwrite', (store) => {
+      store.clear();
+    });
+  }
+
   async clearAll(): Promise<void> {
     const db = await this.getDb();
 
     return new Promise<void>((resolve, reject) => {
-      const tx = db.transaction([LANGUAGE_STORE, MENU_STORE, META_STORE], 'readwrite');
+      const tx = db.transaction([LANGUAGE_STORE, MENU_STORE, META_STORE, TABLE_SETTINGS_STORE], 'readwrite');
       tx.objectStore(LANGUAGE_STORE).clear();
       tx.objectStore(MENU_STORE).clear();
       tx.objectStore(META_STORE).clear();
+      tx.objectStore(TABLE_SETTINGS_STORE).clear();
 
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Failed to clear IndexedDB language stores'));
@@ -112,6 +154,24 @@ export class IndexedDbLanguageService {
   getActiveLanguage(): Promise<string | null> {
     return this.withStore(META_STORE, 'readonly', (store, resolve) => {
       const request = store.get(ACTIVE_LANG_KEY);
+      request.onsuccess = () => {
+        const result = request.result as MetaRecord | undefined;
+        resolve(result?.value ?? null);
+      };
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  setMeta(key: string, value: string): Promise<void> {
+    return this.withStore(META_STORE, 'readwrite', (store) => {
+      const record: MetaRecord = { key, value };
+      store.put(record);
+    });
+  }
+
+  getMeta(key: string): Promise<string | null> {
+    return this.withStore(META_STORE, 'readonly', (store, resolve) => {
+      const request = store.get(key);
       request.onsuccess = () => {
         const result = request.result as MetaRecord | undefined;
         resolve(result?.value ?? null);
@@ -142,6 +202,10 @@ export class IndexedDbLanguageService {
 
           if (!db.objectStoreNames.contains(META_STORE)) {
             db.createObjectStore(META_STORE, { keyPath: 'key' });
+          }
+
+          if (!db.objectStoreNames.contains(TABLE_SETTINGS_STORE)) {
+            db.createObjectStore(TABLE_SETTINGS_STORE, { keyPath: 'key' });
           }
         };
 

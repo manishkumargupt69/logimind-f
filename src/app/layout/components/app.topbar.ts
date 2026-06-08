@@ -911,8 +911,10 @@ export class AppTopbar implements OnInit, OnDestroy {
                         'selectCompanyId', 'selectedCompany',
                         'selectBranchId', 'selectedBranch',
                         'selectedRole', 'selectedYear',
-                        'ProfileImage', 'tableSettings',
+                        'ProfileImage',
                     ].forEach((k) => localStorage.removeItem(k));
+
+                    await this.translationService.clearTableSettingsCache();
 
                     await this.auth.saveLoginInfo(loginData);
 
@@ -980,7 +982,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
         setTimeout(() => {
-            localStorage.removeItem('tableSettings');
+            void this.translationService.clearTableSettingsCache();
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();
             });
@@ -1045,7 +1047,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
-                    localStorage.removeItem('tableSettings');
+                    void this.translationService.clearTableSettingsCache();
                     this.router.navigate(['/dashboards/analytics']).then(() => {
                         window.location.reload();
                     });
@@ -1263,11 +1265,17 @@ export class AppTopbar implements OnInit, OnDestroy {
                 this.applyLanguageMenu(cachedMenu);
             }
 
-            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode, activeRoleId);
+            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode);
+
+            // Replace cached language/menu/table-settings only after API success.
+            await this.translationService.clearLanguageCache(selectedLanguageCode, activeRoleId);
+            await this.translationService.clearTableSettingsCache();
+
             await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
 
             if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
                 this.applyLanguageMenu(translatedMenu);
+                await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
             } else {
                 cachedMenu = await this.translationService.getLanguageMenu(selectedLanguageCode, activeRoleId);
                 if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
@@ -1307,11 +1315,12 @@ export class AppTopbar implements OnInit, OnDestroy {
         }
 
         try {
-            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(activeLanguageCode, activeRoleId);
+            const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(activeLanguageCode);
             await this.translationService.applyBackendLanguage(activeLanguageCode, uiLabels);
 
             if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
                 this.applyLanguageMenu(translatedMenu);
+                await this.translationService.saveLanguageMenu(activeLanguageCode, translatedMenu, activeRoleId);
                 return;
             }
 
@@ -1332,8 +1341,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     private async fetchLanguageBundleFromApi(
-        languageCode: string,
-        activeRoleId: string
+        languageCode: string
     ): Promise<{ uiLabels: unknown; translatedMenu: any[] | null }> {
         const response = await firstValueFrom(
             this.auth.changeLanguage({ langCode: languageCode })
@@ -1342,10 +1350,6 @@ export class AppTopbar implements OnInit, OnDestroy {
         const apiResponse = response as any;
         const uiLabels = apiResponse?.data?.uiLabels ?? {};
         const translatedMenu = this.extractMenuFromLanguageResponse(apiResponse);
-
-        if (Array.isArray(translatedMenu)) {
-            await this.translationService.saveLanguageMenu(languageCode, translatedMenu, activeRoleId);
-        }
 
         return { uiLabels, translatedMenu };
     }

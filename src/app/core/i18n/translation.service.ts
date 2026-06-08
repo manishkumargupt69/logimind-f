@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_LANGUAGE_CODE,
@@ -42,9 +42,11 @@ function interpolate(template: string, params?: TranslationParams): string {
 export class TranslationService {
   private readonly languageStore = inject(LanguageStore);
   private readonly indexedDbLanguageService = inject(IndexedDbLanguageService);
+  private readonly languageAppliedVersionSignal = signal(0);
 
   readonly languageCode = computed(() => this.languageStore.languageCodeSignal());
   readonly language = computed(() => this.languageStore.languageSignal());
+  readonly languageAppliedVersion = computed(() => this.languageAppliedVersionSignal());
 
   constructor() {
     effect(() => {
@@ -92,6 +94,7 @@ export class TranslationService {
     await this.indexedDbLanguageService.setActiveLanguage(normalizedCode);
 
     this.languageStore.setLanguage(normalizedCode, merged);
+    this.languageAppliedVersionSignal.update((version) => version + 1);
     return merged;
   }
 
@@ -125,6 +128,22 @@ export class TranslationService {
   async clearAllLanguages(): Promise<void> {
     await this.indexedDbLanguageService.clearAll();
     this.languageStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+  }
+
+  async clearLanguageCache(languageCode: string, roleId?: string): Promise<void> {
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+    const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
+
+    await this.indexedDbLanguageService.deleteLanguage(normalizedCode);
+    await this.indexedDbLanguageService.deleteMenu(normalizedCode);
+
+    if (roleScopedKey !== normalizedCode) {
+      await this.indexedDbLanguageService.deleteMenu(roleScopedKey);
+    }
+  }
+
+  async clearTableSettingsCache(): Promise<void> {
+    await this.indexedDbLanguageService.clearAllTableSettings();
   }
 
   async saveLanguageMenu(languageCode: string, menu: unknown[], roleId?: string): Promise<void> {
