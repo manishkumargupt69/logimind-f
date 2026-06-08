@@ -136,21 +136,25 @@ export class DriverComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/party/driver/driver-form'], {
-      info: {
-        master: 'driver',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+      state: {
+        info: {
+          master: 'driver',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }
 
   async addData() {
     this.router.navigate(['/master/party/driver/driver-form'], {
-      info: {
-        master: 'driver',
-        initialValue: {},
-        returnUrl: this.router.url
+      state: {
+        info: {
+          master: 'driver',
+          initialValue: {},
+          returnUrl: this.router.url
+        }
       }
     });
   }
@@ -166,10 +170,12 @@ export class DriverComponent implements OnDestroy {
       return;
     }
     this.router.navigate(['/master/party/driver/driver-form'], {
-      info: {
-        master: 'driver',
-        initialValue: selected,
-        returnUrl: this.router.url
+      state: {
+        info: {
+          master: 'driver',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
       }
     });
   }

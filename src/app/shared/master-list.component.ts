@@ -1,5 +1,5 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
@@ -15,6 +15,9 @@ import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.componen
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { ColumnSettingDto } from '@/pages/master/geo-location/geo-service.service';
 import { TableSettingDto } from '@/pages/master/geo-location/geo-service.service';
+import { IndexedDbLanguageService } from '@/core/i18n/indexeddb-language.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
@@ -797,6 +800,8 @@ export class MasterListComponent implements OnInit, OnChanges {
   private resizeDebounceTimer: any = null;
   private initGuardTimer: any = null;
   private currentUserId: string | null = null;
+  private lastAppliedLanguageVersion: number | null = null;
+  private hasInitializedGrid = false;
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
@@ -813,8 +818,68 @@ export class MasterListComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private geoService: GeoServiceService,
     private router: Router,
-    private navigationDataService: NavigationDataService
-  ) { }
+    private navigationDataService: NavigationDataService,
+    private indexedDbLanguageService: IndexedDbLanguageService,
+    private translationService: TranslationService,
+    private roleManagementService: RoleManagementService
+  ) {
+    effect(() => {
+      const activeLanguageCode = this.translationService.languageCode();
+      const appliedLanguageVersion = this.translationService.languageAppliedVersion();
+
+      if (!activeLanguageCode) {
+        return;
+      }
+
+      if (this.lastAppliedLanguageVersion == null) {
+        this.lastAppliedLanguageVersion = appliedLanguageVersion;
+        return;
+      }
+
+      if (this.lastAppliedLanguageVersion === appliedLanguageVersion) {
+        return;
+      }
+
+      this.lastAppliedLanguageVersion = appliedLanguageVersion;
+
+      if (!this.hasInitializedGrid || !this.tableKey) {
+        return;
+      }
+
+      this.settingId = null;
+      this.hasAppliedSavedSettings = false;
+      this.isSettingsLoaded = false;
+      this.loadTableSettings();
+
+      if (this.gridApi) {
+        this.gridApi.refreshHeader();
+      }
+    });
+
+    effect(() => {
+      this.roleManagementService.permissionAppliedVersion();
+      this.applyToolbarPermissionsFromStore();
+    });
+  }
+
+  private applyToolbarPermissionsFromStore(): void {
+    const moduleName = (this.moduleName || sessionStorage.getItem('currentModule') || '').trim();
+    const componentName = (this.componentName || sessionStorage.getItem('currentComponent') || '').trim();
+
+    if (!moduleName || !componentName) {
+      return;
+    }
+
+    const permissions = this.roleManagementService.getPermissionsForComponent(moduleName, componentName);
+    if (!Array.isArray(permissions) || permissions.length === 0) {
+      return;
+    }
+
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+  }
 
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
     const orderedSettings = this.withNormalizedOrder(settings);
@@ -852,6 +917,11 @@ export class MasterListComponent implements OnInit, OnChanges {
         ...setting,
         order: index
       }));
+  }
+
+  private getTableSettingsCacheKey(): string {
+    const activeLanguage = (this.translationService.languageCode() || 'en').trim().toLowerCase();
+    return `${activeLanguage}::${this.tableKey}`;
   }
 
   private finishInit() {
@@ -893,6 +963,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+    this.hasInitializedGrid = true;
+    this.applyToolbarPermissionsFromStore();
+
     const loginInfoRaw = localStorage.getItem('loginInfo');
 
     if (loginInfoRaw) {
@@ -951,14 +1024,61 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.limit = changes['limit'].currentValue;
     }
 
-    if (
-      changes['columnDefs'] &&
-      this.columnDefs?.length &&
-      this.isSettingsLoaded &&
-      !this.hasAppliedSavedSettings
-    ) {
+    if (changes['moduleName'] || changes['componentName']) {
+      this.applyToolbarPermissionsFromStore();
+    }
+
+    if (changes['columnDefs'] && this.columnDefs?.length && this.isSettingsLoaded) {
+      this.syncHeaderNamesFromColumnDefs();
+
+      if (!this.hasAppliedSavedSettings) {
+        this.applySettingsToGrid(this.columnSettings);
+        this.hasAppliedSavedSettings = true;
+      }
+    }
+  }
+
+  private syncHeaderNamesFromColumnDefs(): void {
+    if (!Array.isArray(this.columnSettings) || this.columnSettings.length === 0) {
+      return;
+    }
+
+    const localizedHeaderByField = new Map<string, string>();
+    this.columnDefs.forEach((col) => {
+      if (col?.field && typeof col.headerName === 'string' && col.headerName.trim()) {
+        localizedHeaderByField.set(col.field, col.headerName);
+      }
+    });
+
+    if (localizedHeaderByField.size === 0) {
+      return;
+    }
+
+    let hasHeaderChange = false;
+    this.columnSettings = this.columnSettings.map((setting) => {
+      const localizedHeader = localizedHeaderByField.get(setting.field);
+      if (!localizedHeader || localizedHeader === setting.headerName) {
+        return setting;
+      }
+
+      hasHeaderChange = true;
+      return {
+        ...setting,
+        headerName: localizedHeader
+      };
+    });
+
+    if (!hasHeaderChange) {
+      return;
+    }
+
+    this.columnDefs = this.columnDefs.map((col) => {
+      const localizedHeader = col.field ? localizedHeaderByField.get(col.field) : null;
+      return localizedHeader ? { ...col, headerName: localizedHeader } : col;
+    });
+
+    if (this.gridApi) {
       this.applySettingsToGrid(this.columnSettings);
-      this.hasAppliedSavedSettings = true;
     }
   }
 
@@ -1285,9 +1405,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       next: (res: any) => {
         if (res?.data?.id) {
           this.settingId = res.data.id;
-          const tableSettings = JSON.parse(localStorage.getItem('tableSettings') || '{}');
-          tableSettings[this.tableKey] = res?.data || null;
-          localStorage.setItem('tableSettings', JSON.stringify(tableSettings));
+          void this.indexedDbLanguageService.saveTableSetting(this.getTableSettingsCacheKey(), res?.data || null);
         }
       },
       error: (err: any) => {
@@ -1366,25 +1484,38 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.settingId = null;
     this.hasAppliedSavedSettings = false;
     this.isSettingsLoaded = false;
-    const tableSetting = JSON.parse(localStorage.getItem('tableSettings') || '{}')[this.tableKey];
-    if(tableSetting){
-      this.applyTableSettings(tableSetting);
-    }else{
+    const tableSettingsCacheKey = this.getTableSettingsCacheKey();
+    this.indexedDbLanguageService.getTableSetting(tableSettingsCacheKey).then((tableSetting) => {
+      if (tableSetting) {
+        this.applyTableSettings(tableSetting);
+        return;
+      }
+
       this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
-            next: (res) => {
-              this.applyTableSettings(res?.data || null);
-              const tableSettings = JSON.parse(localStorage.getItem('tableSettings') || '{}');
-              tableSettings[this.tableKey] = res?.data || null;
-              localStorage.setItem('tableSettings', JSON.stringify(tableSettings));
-              this.finishInit();
-            },
-            error: (err) => {
-              this.isReadOnlySettings = false;
-              this.isOwner = true;
-              this.finishInit();
-            }
-          });
-    }
+        next: (res) => {
+          this.applyTableSettings(res?.data || null);
+          void this.indexedDbLanguageService.saveTableSetting(tableSettingsCacheKey, res?.data || null);
+          this.finishInit();
+        },
+        error: () => {
+          this.isReadOnlySettings = false;
+          this.isOwner = true;
+          this.finishInit();
+        }
+      });
+    }).catch(() => {
+      this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
+        next: (res) => {
+          this.applyTableSettings(res?.data || null);
+          this.finishInit();
+        },
+        error: () => {
+          this.isReadOnlySettings = false;
+          this.isOwner = true;
+          this.finishInit();
+        }
+      });
+    });
   }
 
   applyTableSettings(settingForCurrentTable: any) {
@@ -1398,9 +1529,16 @@ export class MasterListComponent implements OnInit, OnChanges {
           this.isOwner = true;
           this.isReadOnlySettings = false;
 
+          const currentColumnDefs = [...this.columnDefs];
+          const resolveHeaderName = (field: string, fallback: string): string => {
+            const localizedDef = currentColumnDefs.find((col) => col.field === field);
+            const localizedHeader = typeof localizedDef?.headerName === 'string' ? localizedDef.headerName : '';
+            return fallback || localizedHeader || field;
+          };
+
           this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
             field: s.field,
-            headerName: s.headerName || s.field,
+            headerName: resolveHeaderName(s.field, s.headerName),
             visible: s.hide === false,
             order: s.order ?? null,
             width: s.width ?? null,
