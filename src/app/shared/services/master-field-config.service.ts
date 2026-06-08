@@ -19397,13 +19397,13 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Work Group is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'Select Work Group',
+                placeholder: 'placeholder.selectWorkGroup',
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'description',
+                  searchKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -19436,7 +19436,7 @@ export class MasterFieldConfigService {
                   type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'At least one skill detail is required' },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' },
                   tabular: {
                     columns: [
                       {
@@ -19447,9 +19447,9 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Work Sub Group is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
-                        placeholder: 'Select Work Sub Group',
+                        placeholder: 'placeholder.selectWorkSubGroup',
                         options: {
                           type: 'dependent',
                           // parentField: "workGroupId",
@@ -19459,7 +19459,7 @@ export class MasterFieldConfigService {
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
                             page: 0,
-                            limit: 50,
+                            limit: 100,
                             select: {
                               id: true,
                               itemWorkSubGroup: {
@@ -19492,9 +19492,9 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Skill Description is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
-                        placeholder: 'Enter Skill Description'
+                        placeholder: 'placeholder.enterSkillDescription'
                       },
                       {
                         name: 'skillSets',
@@ -19505,9 +19505,9 @@ export class MasterFieldConfigService {
                           editable: true,
                           mappingIdKey: 'skillSetId',
                           validations: { required: true },
-                          errorMessages: { required: 'At least one Skill Set is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
-                        placeholder: 'Select Skill Sets',
+                        placeholder: 'placeholder.selectSkillSets',
                         options: {
                           type: 'dynamic',
                           endpoint: 'quick/search-generalCode',
@@ -19847,9 +19847,9 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Work Group is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'Select Work Group',
+                placeholder: 'placeholder.selectWorkGroup',
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
@@ -19899,7 +19899,7 @@ export class MasterFieldConfigService {
                   type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'At least one work item is required' },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' },
                   tabular: {
                     columns: [
                       {
@@ -19911,10 +19911,11 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: { required: true }
                         },
-                        errorMessages: { required: 'Work Item is required' },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
                         options: {
                           type: 'dependent',
                           endpoint: 'item/search-item',
+                          searchKey: 'nameCode',
                           parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
                           payload: {
                             page: 0,
@@ -19936,7 +19937,7 @@ export class MasterFieldConfigService {
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Work Item'
+                        placeholder: 'placeholder.selectWorkItem'
                       },
                       {
                         name: 'workItemDescription',
@@ -19947,8 +19948,8 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: { required: true }
                         },
-                        errorMessages: { required: 'Description is required' },
-                        placeholder: 'e.g. Replace engine oil and filter'
+                        errorMessages: { required: 'errorMessages.descriptionRequired' },
+                        placeholder: 'placeholder.enterWorkItemDescription'
                       },
                       {
                         name: 'skills',
@@ -19959,7 +19960,7 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: { required: true }
                         },
-                        errorMessages: { required: 'At least one skill is required' },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
                         options: {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
@@ -20014,7 +20015,7 @@ export class MasterFieldConfigService {
                             return data;
                           }
                         },
-                        placeholder: 'Select Skills'
+                        placeholder: 'placeholder.selectSkills'
                       }
                     ],
                     defaultData: [],
