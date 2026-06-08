@@ -200,20 +200,78 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'item/details-item',
       payload: {
         include: {
-          oem: { select: { nameCode: true } },
-          goodsService: { select: { codeValue: true } },
-          itemType: { select: { codeValue: true } },
-          purpose: { select: { codeValue: true } },
-          workGroup: { select: { codeValue: true } },
-          workSubGroup: { select: { codeValue: true } },
-          itemGroup: { select: { nameCode: true } },
-          itemSubGroup: { select: { nameCode: true } },
-          invTrackingMethod: { select: { codeValue: true } },
-          assetType: { select: { codeValue: true } },
-          fsnCategory: { select: { codeValue: true } },
-          depreciationMethod: { select: { codeValue: true } },
-          hsnSacCode: { select: { hsnSacCode: true } },
-          usedInItemCode: { select: { nameCode: true } }
+          oem: {
+            select: {
+              nameCode: true
+            }
+          },
+          goodsService: {
+            select: {
+              codeValue: true
+            }
+          },
+          itemType: {
+            select: {
+              codeValue: true
+            }
+          },
+          purpose: {
+            select: {
+              codeValue: true
+            }
+          },
+          workGroup: {
+            select: {
+              id: true,
+              itemWorkGroup: {
+                select: {
+                  id: true,
+                  codeValue: true
+                }
+              }
+            }
+          },
+          workSubGroup: { select: { itemWorkSubGroup: { select: { codeValue: true } } } },
+          itemGroup: {
+            select: {
+              nameCode: true
+            }
+          },
+          itemSubGroup: {
+            select: {
+              nameCode: true
+            }
+          },
+          invTrackingMethod: {
+            select: {
+              codeValue: true
+            }
+          },
+          assetType: {
+            select: {
+              codeValue: true
+            }
+          },
+          fsnCategory: {
+            select: {
+              codeValue: true
+            }
+          },
+          depreciationMethod: {
+            select: {
+              codeValue: true
+            }
+          },
+          hsnSacCode: {
+            "select": {
+              "hsnSacCode": true
+            }
+          },
+          "usedInItemCode": {
+            "select": {
+              "nameCode": true
+            }
+          }
         }
       }
     },
@@ -357,15 +415,11 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'maintenanceWorkGroup/details-maintenanceWorkGroup',
       payload: {
         include: {
-          // "workGroup": true,
           "maintenanceWorkItems": {
             "include": {
-              "skills": {
-                "include": {
-                  "skill": { select: { id: true, skillSet: { select: { codeValue: true } } } }
-                }
-              }
+              workItem: true,
             }
+
           }
         }
       }
@@ -494,6 +548,64 @@ export class MasterFormComponent implements OnInit {
           documents: true
         }
       }
+    },
+    'skill': {
+      endpoint: 'skillMaster/details-skillMaster',
+      payload: {
+        include: {
+          "workGroup": {
+            "include": {
+              "itemWorkGroup": true
+            }
+          },
+          details: {
+            include: {
+              workSubGroup: {
+                include: {
+                  itemWorkSubGroup: true
+                }
+              },
+              skillSets: {
+                include: {
+                  skillSet: true
+                }
+              }
+            }
+          }
+        }
+      },
+      responseTransform: (data: any) => {
+        if (data) {
+          if (data.workGroup) {
+            data.workGroupIdOptions = [{
+              id: data.workGroup.id,
+              displayLabel: data.workGroup.description || data.workGroup.itemWorkGroup?.codeValue || '',
+              description: data.workGroup.description,
+              itemWorkGroup: data.workGroup.itemWorkGroup
+            }];
+          }
+          if (Array.isArray(data.details)) {
+            data.details.forEach((detail: any) => {
+              if (detail.workSubGroup) {
+                detail.workSubGroup = {
+                  id: detail.workSubGroup.id,
+                  codeValue: detail.workSubGroup.itemWorkSubGroup?.codeValue || '',
+                  codeType: detail.workSubGroup.itemWorkSubGroup?.codeType || ''
+                };
+              }
+              if (Array.isArray(detail.skillSets)) {
+                detail.skillSets = detail.skillSets.map((ss: any) => ({
+                  id: ss.skillSetId,
+                  skillSetId: ss.skillSetId,
+                  codeValue: ss.skillSet?.codeValue || '',
+                  codeType: ss.skillSet?.codeType || 'SkillSet'
+                }));
+              }
+            });
+          }
+        }
+        return data;
+      }
     }
 
   };
@@ -508,7 +620,11 @@ export class MasterFormComponent implements OnInit {
     const { endpoint, payload } = master;
     this.getMaster(endpoint, id, payload).subscribe({
       next: (res) => {
-        this.initialValue = this.resolveLinkedFields(res?.data?.data || {});
+        let data = res?.data?.data || {};
+        if (master.responseTransform) {
+          data = master.responseTransform(data);
+        }
+        this.initialValue = this.resolveLinkedFields(data);
         (this.fields as any[]).forEach((group: any) => {
           (group.fields as any[]).forEach((field: any) => {
             const idKey = field.config?.mappingIdKey || 'id';

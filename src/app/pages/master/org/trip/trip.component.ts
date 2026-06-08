@@ -27,6 +27,7 @@ import { primeNgModules } from '@/importPrimeNg';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
 import {EmptyTripFormComponent} from "../empty-trip/empty-trip-form/empty-trip-form.component";
+import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import {
   QUICK_CODE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
@@ -40,16 +41,18 @@ import {
   ROLE_ENDPOINTS,
   VENDOR_PORTAL_ENDPOINTS,
   FORM_CONFIG_ENDPOINTS,
-  INSPECTION_FORM_ENDPOINTS
+  INSPECTION_FORM_ENDPOINTS,
+  LOCATION_ENDPOINTS
 } from '../../../../apiEndPoint';
 import { FormConfigRenderComponent, InspectionFormSubmitEvent } from '../../config/form-config/form-config-render.component';
 import { DynamicFormConfig } from '../../config/form-config/form-config.model';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent,EmptyTripFormComponent, FormsModule],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule, LazyDropdownComponent],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -65,7 +68,69 @@ export class TripComponent implements OnInit, OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private commonFunctionService = inject(CommonFunctionService);
+  private uiLabelPipe = inject(UiLabelPipe);
   private destroy$ = new Subject<void>();
+
+  roleEndpoint = environment.baseUrls.api + ROLE_ENDPOINTS.GET_ALL;
+  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
+  equipmentEndpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
+  handlerEndpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
+  equipmentSerialEndpoint = environment.baseUrls.api + ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
+
+  get roleDropdownPayload(): any {
+    return {
+      limit: 25,
+      page: 1,
+      sortBy: 'roleName',
+      sortOrder: 'asc',
+      select: { id: true, roleName: true }
+    };
+  }
+
+  get locationDropdownPayload(): any {
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
+  }
+
+  get equipmentDropdownPayload(): any {
+    return {
+      page: 1,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        itemType: { codeValue: 'Equipment' },
+        serialNumber: true
+      }
+    };
+  }
+
+  getHandlerDetailPayload(rowIndex: number): any {
+    const row = this.handlers?.at(rowIndex);
+    const roleId = row?.get('roleId')?.value;
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(roleId ? { filters: { roleId: { equals: roleId } } } : {})
+    };
+  }
+
+  getEquipmentSerialPayload(rowIndex: number): any {
+    const row = this.equipments?.at(rowIndex);
+    const itemId = row?.get('equipmentId')?.value;
+    return {
+      page: 1,
+      limit: 50,
+      sortBy: 'serialNumber',
+      sortOrder: 'asc',
+      ...(itemId ? { filters: { itemId: { equals: itemId } } } : {})
+    };
+  }
 
   constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) { 
   }
@@ -241,7 +306,9 @@ export class TripComponent implements OnInit, OnDestroy {
   private canExecuteTripAction(row: any, actionLabel: string): boolean {
     const selected = this.normalizeSelectedRow(row) || this.selectedRow;
     if (this.isTripCancelled(selected)) {
-      this.utilityService.showWarn(`Cannot ${actionLabel} on a cancelled trip.`);
+      this.utilityService.showWarn(
+        this.uiLabelPipe.transform('errorMessages.actionNotAllowedOnCancelledTrip', `Cannot ${actionLabel} on a cancelled trip.`)
+      );
       return false;
     }
     return true;
@@ -293,7 +360,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -309,7 +376,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -335,13 +402,13 @@ export class TripComponent implements OnInit, OnDestroy {
 
   confirmStartTrip(): void {
     if (!this.startTripDate) {
-      this.utilityService.showWarn('Please select start date');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.startDateRequired', 'Please select start date'));
       return;
     }
 
     const tripId = this.selectedRow?.id;
     if (!tripId) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -358,25 +425,25 @@ export class TripComponent implements OnInit, OnDestroy {
         this.showStartTripDialog = false;
         this.startTripDate = null;
         this.startTripRemark = '';
-        this.utilityService.showSuccess(res?.message || 'Trip started successfully');
+        this.utilityService.showSuccess(res?.message || this.uiLabelPipe.transform('successMessages.tripStarted', 'Trip started successfully'));
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         this.isStartingTrip = false;
-        this.utilityService.showError(err?.error?.message || 'Start trip failed');
+        this.utilityService.showError(err?.error?.message || this.uiLabelPipe.transform('errorMessages.startTripFailed', 'Start trip failed'));
       }
     });
   }
 
   confirmEndTrip(): void {
     if (!this.endTripDate) {
-      this.utilityService.showWarn('Please select end date');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.endDateRequired', 'Please select end date'));
       return;
     }
 
     const tripId = this.selectedRow?.id;
     if (!tripId) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -393,12 +460,12 @@ export class TripComponent implements OnInit, OnDestroy {
         this.showEndTripDialog = false;
         this.endTripDate = null;
         this.endTripRemark = '';
-        this.utilityService.showSuccess(res?.message || 'Trip ended successfully');
+        this.utilityService.showSuccess(res?.message || this.uiLabelPipe.transform('successMessages.tripEnded', 'Trip ended successfully'));
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         this.isEndingTrip = false;
-        this.utilityService.showError(err?.error?.message || 'End trip failed');
+        this.utilityService.showError(err?.error?.message || this.uiLabelPipe.transform('errorMessages.endTripFailed', 'End trip failed'));
       }
     });
   }
@@ -410,7 +477,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -428,13 +495,13 @@ export class TripComponent implements OnInit, OnDestroy {
   confirmCancelTrip(): void {
     const reason = this.cancelTripReason?.trim();
     if (!reason) {
-      this.utilityService.showWarn('Please enter a reason');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.reasonRequired', 'Please enter a reason'));
       return;
     }
 
     const tripId = this.selectedRow?.id;
     if (!tripId) {
-      this.utilityService.showWarn('Please select a row first');
+      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -444,12 +511,12 @@ export class TripComponent implements OnInit, OnDestroy {
         this.isCancellingTrip = false;
         this.showCancelTripDialog = false;
         this.cancelTripReason = '';
-        this.utilityService.showSuccess(res?.message || 'Trip cancelled successfully');
+        this.utilityService.showSuccess(res?.message || this.uiLabelPipe.transform('successMessages.tripCancelled', 'Trip cancelled successfully'));
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         this.isCancellingTrip = false;
-        this.utilityService.showError(err?.error?.message || 'Cancel failed');
+        this.utilityService.showError(err?.error?.message || this.uiLabelPipe.transform('errorMessages.cancelTripFailed', 'Cancel failed'));
       }
     });
   }

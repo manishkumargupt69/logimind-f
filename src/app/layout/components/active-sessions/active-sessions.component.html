@@ -1,15 +1,15 @@
 <div class="active-sessions-panel">
     <div class="active-sessions-header">
         <div>
-            <div class="active-sessions-title">{{ 'navbar.activeSessions' | uiLabel: 'Active Sessions' }}</div>
-            <div class="active-sessions-subtitle">{{ 'navbar.manageSessions' | uiLabel: 'Manage your logged-in devices' }}</div>
+            <div class="active-sessions-title">{{ tr('navbar.activeSessions', 'Active Sessions') }}</div>
+            <div class="active-sessions-subtitle">{{ tr('navbar.manageSessions', 'Manage your logged-in devices') }}</div>
         </div>
         <button
             type="button"
             class="icon-button"
             (click)="refreshSessions()"
             [disabled]="loading || logoutAllLoading || !!loggingOutSessionId"
-            [title]="'common.refresh' | uiLabel: 'Refresh'"
+            [title]="tr('common.refresh', 'Refresh')"
         >
             <i class="pi pi-refresh" [class.pi-spin]="loading"></i>
         </button>
@@ -23,7 +23,7 @@
                 (change)="toggleSelectAll($any($event.target).checked)"
                 [disabled]="loading || logoutAllLoading || !!loggingOutSessionId"
             />
-            <span>{{ 'common.selectAll' | uiLabel: 'Select All' }}</span>
+            <span>{{ tr('common.selectAll', 'Select All') }}</span>
         </label>
 
         <button
@@ -31,7 +31,7 @@
             type="button"
             severity="danger"
             size="small"
-            [label]="'dialogs.logout' | uiLabel: 'Logout All'"
+            [label]="tr('dialogs.logout', 'Logout All')"
             [loading]="logoutAllLoading"
             [disabled]="!canLogoutAll()"
             (click)="logoutAllSessions()"
@@ -40,11 +40,11 @@
 
     <div *ngIf="loading" class="active-sessions-state">
         <i class="pi pi-spinner pi-spin mr-2"></i>
-        <span>{{ 'common.loading' | uiLabel: 'Loading active sessions...' }}</span>
+        <span>{{ tr('common.loading', 'Loading active sessions...') }}</span>
     </div>
 
     <div *ngIf="!loading && !sessions.length" class="active-sessions-state">
-        {{ 'navbar.noActiveSessions' | uiLabel: 'No active sessions found.' }}
+        {{ tr('navbar.noActiveSessions', 'No active sessions found.') }}
     </div>
 
     <div *ngIf="!loading && sessions.length" class="active-sessions-list">
@@ -61,15 +61,15 @@
             <div class="session-content">
                 <div class="session-topline">
                     <div class="session-title">{{ session.device }}</div>
-                    <span *ngIf="session.current" class="session-badge">{{ 'common.current' | uiLabel: 'Current' }}</span>
+                    <span *ngIf="session.current" class="session-badge">{{ tr('common.current', 'Current') }}</span>
                 </div>
 
-                <div class="session-meta" *ngIf="session.platform">{{ 'common.platform' | uiLabel: 'Platform' }}: {{ session.platform }}</div>
-                <div class="session-meta" *ngIf="session.loginSource">{{ 'common.loginSource' | uiLabel: 'Login Source' }}: {{ session.loginSource }}</div>
-                <div class="session-meta" *ngIf="session.ipAddress">{{ 'common.ipAddress' | uiLabel: 'IP Address' }}: {{ session.ipAddress }}</div>
-                <div class="session-meta" *ngIf="session.timestamp">{{ 'common.loginAt' | uiLabel: 'Login At' }}: {{ session.timestamp }}</div>
-                <div class="session-meta" *ngIf="session.lastActivityAt">{{ 'common.lastActivity' | uiLabel: 'Last Activity' }}: {{ session.lastActivityAt }}</div>
-                <div class="session-meta" *ngIf="session.expiresAt">{{ 'common.expiresAt' | uiLabel: 'Expires At' }}: {{ session.expiresAt }}</div>
+                <div class="session-meta" *ngIf="session.platform">{{ tr('common.platform', 'Platform') }}: {{ session.platform }}</div>
+                <div class="session-meta" *ngIf="session.loginSource">{{ tr('common.loginSource', 'Login Source') }}: {{ session.loginSource }}</div>
+                <div class="session-meta" *ngIf="session.ipAddress">{{ tr('common.ipAddress', 'IP Address') }}: {{ session.ipAddress }}</div>
+                <div class="session-meta" *ngIf="session.timestamp">{{ tr('common.loginAt', 'Login At') }}: {{ session.timestamp }}</div>
+                <div class="session-meta" *ngIf="session.lastActivityAt">{{ tr('common.lastActivity', 'Last Activity') }}: {{ session.lastActivityAt }}</div>
+                <div class="session-meta" *ngIf="session.expiresAt">{{ tr('common.expiresAt', 'Expires At') }}: {{ session.expiresAt }}</div>
             </div>
 
             <button
@@ -78,7 +78,7 @@
                 severity="danger"
                 size="small"
                 class="session-logout-button"
-                [label]="'dialogs.logout' | uiLabel: 'Logout'"
+                [label]="tr('dialogs.logout', 'Logout')"
                 [loading]="loggingOutSessionId === session.id"
                 [disabled]="logoutAllLoading || !session.id || !!loggingOutSessionId && loggingOutSessionId !== session.id"
                 (click)="logoutSession(session)"

@@ -30,9 +30,9 @@ import { FileUploadComponent } from '../components/file-upload';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
-import { UiLabelPipe } from '../pipe/ui-label.pipe';
 import { RoleComponentMapComponent } from '@/pages/master/client/role-component-map/role-component-map.component';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
+import { TranslationService } from '@/core/i18n/translation.service';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -116,7 +116,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, ReactiveFormsModule, UiLabelPipe,
+    CommonModule, ReactiveFormsModule,
     InputTextModule, InputTextarea, DropdownModule,
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
@@ -361,6 +361,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    * Calls API directly (no event emission)
    */
   private procurementService = inject(ProcurementService);
+  private translation = inject(TranslationService);
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
     this.hideUpdateRfqButton = true;
@@ -377,11 +378,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Mark as sent
         item.sentToVendor = true;
         this.sentToVendorMap[vendorId] = true;
-        this.utilityService.showSuccess('Sent to vendor successfully.');
+        this.utilityService.showSuccess(
+          this.translation.translate('common.sentToVendorSuccessfully', 'Sent to vendor successfully.')
+        );
         this.sendToVendorDisabled = false;
       },
       error: () => {
-        this.utilityService.showError('Failed to send to vendor.');
+        this.utilityService.showError(
+          this.translation.translate('errorMessages.sendToVendorFailed', 'Failed to send to vendor.')
+        );
         this.sendToVendorDisabled = false;
       }
     });
@@ -887,7 +892,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   private async fetchBranchStateId(branchId: string): Promise<string | null> {
     try {
-      const payload = { filters: { id: { equals: branchId } } };
+      const payload = { filters: { id: { equals: branchId } }, select: { id: true, nameCode: true, stateId: true } };
       const res: any = await this.dynamicOptionsService.getOptions({
         type: 'dynamic',
         endpoint: 'location/search-location',
@@ -2225,8 +2230,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           }, () => {
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           });
         }
       }
@@ -2256,8 +2263,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           }, () => {
             this.fieldOptionsLoading[key] = false;
+            this.requestViewUpdate();
           });
         }
       }
@@ -2637,7 +2646,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                   if (control) {
                     control.setValue(selectedIds, { emitEvent: false });
                   }
+                  this.requestViewUpdate();
                 });
+              } else {
+                this.requestViewUpdate();
               }
             });
           } else {
@@ -2648,6 +2660,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                 control.setValue(this.initialValue[field.name], { emitEvent: false });
               }
             }
+            this.requestViewUpdate();
           }
         }
       }
@@ -2665,11 +2678,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
                 this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
                   this.fieldOptions[fieldName] = options;
+                  this.requestViewUpdate();
                 });
               }
             } else if (column.options.type === 'static') {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               this.fieldOptions[fieldName] = column.options.data || [];
+              this.requestViewUpdate();
             }
           }
         });
@@ -2767,10 +2782,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private setupTabularDependentField(column: any, tabularFieldName: string) {
     const parentField = column.options.parentField;
 
+    // Support both string and object: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' }
+    const parentFieldName: string = typeof parentField === 'object' && parentField !== null
+      ? parentField.field
+      : parentField;
+
     // Try to get parentControl from the tabular row (if available)
     let parentControl = null;
     if (this.tabularForms && this.tabularForms[tabularFieldName]) {
-      parentControl = this.tabularForms[tabularFieldName].get(parentField);
+      parentControl = this.tabularForms[tabularFieldName].get(parentFieldName);
     }
 
     if (parentControl) {
@@ -2789,8 +2809,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
     } else {
-      // Fallback to main form
-      parentControl = this.form.get(parentField);
+      // Fallback to main form using resolved string field name
+      parentControl = this.form.get(parentFieldName);
       if (parentControl) {
         parentControl.valueChanges.subscribe(parentValue => {
           if (parentValue) {
@@ -2808,7 +2828,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       } else {
         // Parent field is in the same tabular form - set up tabular form dependency
-        this.setupTabularFormDependency(column, tabularFieldName, parentField);
+        this.setupTabularFormDependency(column, tabularFieldName, parentFieldName);
       }
     }
   }
@@ -3043,6 +3063,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             }
           }
         }
+        this.requestViewUpdate();
       });
     } else {
       // Use existing method for regular dependent options
@@ -3079,6 +3100,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               }
             }
           }
+          this.requestViewUpdate();
         });
     }
   }
@@ -3705,7 +3727,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               v = this.flattenObject(v);
             });
             row.options[optionsKey] = structuredClone([...fieldValue]);
-            row[col.name] = structuredClone(fieldValue.map((v: any) => v.id)) || [];
+            const mappingIdKey = col.config?.mappingIdKey || 'id';
+            row[col.name] = structuredClone(fieldValue.map((v: any) => v[mappingIdKey] || v.id)) || [];
           } else {
             row.options[optionsKey] = structuredClone([{ ...row[derivedBase], id: fieldValue }]);
           }
@@ -4832,35 +4855,121 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (!isNaN(googleVal)) {
         const min = (googleVal * 0.9).toFixed(2);
         const max = (googleVal * 1.1).toFixed(2);
-        return `Route distance must be between ${min} and ${max} km (±10% of Google distance).`;
+        return this.translation.translate(
+          'errorMessages.routeDistanceRange',
+          `Route distance must be between ${min} and ${max} km (±10% of Google distance).`,
+          { min, max }
+        );
       }
-      return 'Route distance must be within ±10% of Google distance.';
+      return this.translation.translate(
+        'errorMessages.routeDistanceGoogleRange',
+        'Route distance must be within ±10% of Google distance.'
+      );
     }
     if (control.errors['cantSame']) {
-      return column.errorMessages?.cantSame || 'From and To location cannot be same.';
+      return this.translation.translate(
+        'errorMessages.fromToCannotBeSame',
+        column.errorMessages?.cantSame || 'From and To location cannot be same.'
+      );
     }
     if (control.errors['required']) {
-      return column.errorMessages?.required || `${column.label} is required`;
+      return this.translation.translate(
+        'errorMessages.requiredWithField',
+        column.errorMessages?.required || `${this.translateKey(column.label, column.label)} is required`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['pattern']) {
-      return column.errorMessages?.pattern || `Invalid format for ${column.label}`;
+      return this.translation.translate(
+        'errorMessages.invalidFormatForField',
+        column.errorMessages?.pattern || `Invalid format for ${this.translateKey(column.label, column.label)}`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['min']) {
-      return column.errorMessages?.min || `${column.label} must be at least ${column.validations.min}`;
+      return this.translation.translate(
+        'errorMessages.minValidationWithField',
+        column.errorMessages?.min || `${this.translateKey(column.label, column.label)} must be at least ${column.validations.min}`,
+        { field: this.translateKey(column.label, column.label), min: column.validations.min }
+      );
     }
     if (control.errors['max']) {
-      return column.errorMessages?.max || `${column.label} must be at most ${column.validations.max}`;
+      return this.translation.translate(
+        'errorMessages.maxValidationWithField',
+        column.errorMessages?.max || `${this.translateKey(column.label, column.label)} must be at most ${column.validations.max}`,
+        { field: this.translateKey(column.label, column.label), max: column.validations.max }
+      );
     }
     if (control.errors['email']) {
-      return column.errorMessages?.email || `Invalid email format for ${column.label}`;
+      return this.translation.translate(
+        'errorMessages.invalidEmailForField',
+        column.errorMessages?.email || `Invalid email format for ${this.translateKey(column.label, column.label)}`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['inBetweenDateMin']) {
-      return column.errorMessages?.inBetweenDateMin || `Start/End date for ${column.label} must be after contract start date.`;
+      return this.translation.translate(
+        'errorMessages.inBetweenDateMin',
+        column.errorMessages?.inBetweenDateMin || `Start/End date for ${this.translateKey(column.label, column.label)} must be after contract start date.`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     if (control.errors['inBetweenDateMax']) {
-      return column.errorMessages?.inBetweenDateMax || `Start/End date for ${column.label} must be before contract end date.`;
+      return this.translation.translate(
+        'errorMessages.inBetweenDateMax',
+        column.errorMessages?.inBetweenDateMax || `Start/End date for ${this.translateKey(column.label, column.label)} must be before contract end date.`,
+        { field: this.translateKey(column.label, column.label) }
+      );
     }
     return '';
+  }
+
+  translateKey(
+    key: string | null | undefined,
+    fallback?: string,
+    params?: Record<string, string | number | boolean | null | undefined>
+  ): string {
+    if (!key) {
+      return fallback ?? '';
+    }
+    return this.translation.translate(key, fallback ?? key, params);
+  }
+
+  translateFieldLabel(field: any): string {
+    const label = field?.label;
+    return typeof label === 'string' ? this.translateKey(label, label) : '';
+  }
+
+  translateGroupLabel(group: any): string {
+    const groupLabel = group?.group;
+    return typeof groupLabel === 'string' ? this.translateKey(groupLabel, groupLabel) : '';
+  }
+
+  translateFieldPlaceholder(field: any): string {
+    const placeholder = field?.placeholder;
+    if (typeof placeholder === 'string' && placeholder) {
+      return this.translateKey(placeholder, placeholder);
+    }
+    return '';
+  }
+
+  translateColumnPlaceholder(column: any): string {
+    const placeholder = column?.placeholder;
+    if (typeof placeholder === 'string' && placeholder) {
+      return this.translateKey(placeholder, placeholder);
+    }
+    const label = this.translateKey(column?.label, column?.label);
+    return label;
+  }
+
+  translateSelectColumnPlaceholder(column: any): string {
+    const placeholder = column?.placeholder;
+    if (typeof placeholder === 'string' && placeholder) {
+      return this.translateKey(placeholder, placeholder);
+    }
+    const selectText = this.translateKey('common.select', 'Select');
+    const label = this.translateKey(column?.label, column?.label);
+    return `${selectText} ${label}`.trim();
   }
 
   // Get flattened fields for template rendering (including tabular fields)
