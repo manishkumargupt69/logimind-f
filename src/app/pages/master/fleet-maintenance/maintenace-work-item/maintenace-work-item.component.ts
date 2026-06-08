@@ -74,28 +74,7 @@ export class MaintenaceWorkItemComponent {
       ...(this.lastPayload.search ? { search: { workItem: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      include: {
 
-        "maintenanceWorkItems": {
-          "include": {
-            "skills": {
-              "include": {
-                "skill": {
-                  "select": {
-                    "id": true,
-                    "skillSet": {
-                      "select": {
-                        "codeValue": true
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-
-      },
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };

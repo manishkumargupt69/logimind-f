@@ -2767,10 +2767,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private setupTabularDependentField(column: any, tabularFieldName: string) {
     const parentField = column.options.parentField;
 
+    // Support both string and object: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' }
+    const parentFieldName: string = typeof parentField === 'object' && parentField !== null
+      ? parentField.field
+      : parentField;
+
     // Try to get parentControl from the tabular row (if available)
     let parentControl = null;
     if (this.tabularForms && this.tabularForms[tabularFieldName]) {
-      parentControl = this.tabularForms[tabularFieldName].get(parentField);
+      parentControl = this.tabularForms[tabularFieldName].get(parentFieldName);
     }
 
     if (parentControl) {
@@ -2789,8 +2794,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
     } else {
-      // Fallback to main form
-      parentControl = this.form.get(parentField);
+      // Fallback to main form using resolved string field name
+      parentControl = this.form.get(parentFieldName);
       if (parentControl) {
         parentControl.valueChanges.subscribe(parentValue => {
           if (parentValue) {
@@ -2808,7 +2813,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       } else {
         // Parent field is in the same tabular form - set up tabular form dependency
-        this.setupTabularFormDependency(column, tabularFieldName, parentField);
+        this.setupTabularFormDependency(column, tabularFieldName, parentFieldName);
       }
     }
   }
@@ -3705,7 +3710,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               v = this.flattenObject(v);
             });
             row.options[optionsKey] = structuredClone([...fieldValue]);
-            row[col.name] = structuredClone(fieldValue.map((v: any) => v.id)) || [];
+            const mappingIdKey = col.config?.mappingIdKey || 'id';
+            row[col.name] = structuredClone(fieldValue.map((v: any) => v[mappingIdKey] || v.id)) || [];
           } else {
             row.options[optionsKey] = structuredClone([{ ...row[derivedBase], id: fieldValue }]);
           }
