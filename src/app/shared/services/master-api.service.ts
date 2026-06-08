@@ -173,7 +173,6 @@ export class MasterApiService {
       'account-group': ACCOUNT_GROUP_ENDPOINTS,
       'account-sub-group': ACCOUNT_SUB_GROUP_ENDPOINTS,
       'account': ACCOUNT_MASTER_ENDPOINTS,
-      'istnDispatch': ISTN_DISPATCH_ENDPOINTS,
       'istnReceive': ISTN_RECEIVE_ENDPOINTS,
       'store': STORE_ENDPOINTS,
       'workEngine': WORK_ENGINE_ENDPOINTS,
