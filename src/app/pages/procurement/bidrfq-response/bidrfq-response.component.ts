@@ -15,16 +15,26 @@ import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { environment } from 'src/environment/environment';
+import { UOM_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-bidrfq-response',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule, DropdownModule, DialogModule, FormsModule, TableModule],
+  imports: [MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule, DropdownModule, DialogModule, FormsModule, TableModule, LazyDropdownComponent],
   templateUrl: './bidrfq-response.component.html',
   styleUrl: './bidrfq-response.component.scss'
 })
 export class BidrfqResponseComponent {
+  uomEndpoint = environment.baseUrls.api + UOM_ENDPOINTS.GET_ALL;
+  uomPayload = {
+    page: 1,
+    limit: 100,
+    sortBy: 'nameCode',
+    sortOrder: 'asc'
+  };
   vendorDetail: any;
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
@@ -115,6 +125,10 @@ export class BidrfqResponseComponent {
   showItemsTable = false;
 
   uomOptions: any[] = [];
+  interestedOptions = [
+    { label: 'Yes', value: true },
+    { label: 'No', value: false },
+  ];
 
   // Helper to reset items table state
   private resetItemsTable() {

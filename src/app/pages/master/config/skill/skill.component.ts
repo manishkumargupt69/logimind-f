@@ -19,15 +19,15 @@ import { ConfigService } from '../config.service';
     encapsulation: ViewEncapsulation.None
 })
 export class SkillComponent implements OnInit, OnDestroy {
-    
-  private router = inject(Router);
-  private confirmationService = inject(ConfirmationService);
-  private utilityService = inject(UtilityService);
-  private config_Service = inject(ConfigService);
-  private roleManagementService = inject(RoleManagementService);
-  private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService);
-  private route = inject(ActivatedRoute);
+
+    private router = inject(Router);
+    private confirmationService = inject(ConfirmationService);
+    private utilityService = inject(UtilityService);
+    private config_Service = inject(ConfigService);
+    private roleManagementService = inject(RoleManagementService);
+    private destroy$ = new Subject<void>();
+    private commonfunctionservice = inject(CommonFunctionService);
+    private route = inject(ActivatedRoute);
 
 
     rowData: any[] = [];
@@ -61,14 +61,14 @@ export class SkillComponent implements OnInit, OnDestroy {
     // ];
 
     defaultColDef = {
-    resizable: true,
-    editable: true,
-    sortable: true,
-    filter: true,
-    flex: 1,
-    minWidth: 150,
-    suppressSorting: false,
-    suppressFilterSync: true
+        resizable: true,
+        editable: true,
+        sortable: true,
+        filter: true,
+        flex: 1,
+        minWidth: 150,
+        suppressSorting: false,
+        suppressFilterSync: true
     };
 
     gridOptions = {
@@ -83,22 +83,39 @@ export class SkillComponent implements OnInit, OnDestroy {
         return this.config_Service.getAllSkills(this.buildPayload(payload));
     };
 
-  buildPayload(extra = {}) {
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      include: {
-        skillSet: { select: { codeValue: true }} ,
-        workGroup : { select: { codeValue: true } }
-        
-      },
-      ...extra,
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
-    };
-  }
+    buildPayload(extra = {}) {
+        return {
+            page: this.lastPayload.page,
+            limit: this.lastPayload.limit,
+            ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+            sortBy: this.lastPayload.sortBy || 'createdAt',
+            sortOrder: this.lastPayload.sortOrder || 'desc',
+
+            include: {
+                details: {
+                    select: {
+                        id: true,
+                        skillSets: {
+                            select: {
+                                skillSet:
+                                {
+                                    select: {
+                                        id: true,
+                                        codeType: true,
+                                        codeValue: true
+                                    }
+                                }
+                            }
+                        },
+                        //  workGroups: { select: { workGroup: { select: { codeValue: true } } } }
+                    }
+                }
+
+            },
+            ...extra,
+            ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
+        };
+    }
 
     ngOnInit() {
         // 1. Parse route params for permission check
@@ -162,9 +179,9 @@ export class SkillComponent implements OnInit, OnDestroy {
 
     getData(payload: any) {
         this.config_Service.getAllSkills(this.buildPayload(payload)).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
+            this.rowData = response?.data?.data || [];
+            this.totalItems = response?.data?.totalRecords || 0;
+        });
     }
 
     onTablePayload(payload: any) {
@@ -172,7 +189,7 @@ export class SkillComponent implements OnInit, OnDestroy {
         this.getData(this.lastPayload);
     }
 
-   async addData() {
+    async addData() {
 
         this.router.navigate(['/master/skill/skill-form'], {
             info: {
