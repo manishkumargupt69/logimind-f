@@ -135,17 +135,17 @@ export const PARTY_ROUTES: Routes = [
     },
     {
         path: 'trip-advance-master',
-        data: { breadcrumb: 'Trip Advance Master' },
+        data: { breadcrumb: 'Trip Advance/Sub Advance' },
         loadComponent: () => import('./trip-advance-master/trip-advance-master.component').then((m) => m.TripAdvanceMasterComponent)
     },
     {
         path: 'trip-advance-master/trip-advance-form',
-        data: { breadcrumb: 'Trip Advance Master Form' },
+        data: { breadcrumb: 'Trip Advance/Sub Advance Form' },
         loadComponent: () => import('./trip-advance-master/trip-advance-form/trip-advance-form.component').then((m) => m.TripAdvanceFormComponent)
     },
     {
         path: 'trip-advance-master/sub-advance-type-form',
-        data: { breadcrumb: 'Sub Advance Type Form' },
+        data: { breadcrumb: 'Trip Advance/Sub Advance Form' },
         loadComponent: () => import('./trip-advance-master/sub-advance-type-form/sub-advance-type-form.component').then((m) => m.SubAdvanceTypeFormComponent)
     },
     {

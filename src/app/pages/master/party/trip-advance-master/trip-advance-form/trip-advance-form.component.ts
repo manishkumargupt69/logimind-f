@@ -1,5 +1,4 @@
-import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -11,6 +10,7 @@ import { CommonModule } from '@angular/common';
 import { PartyService } from '../../party.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-trip-advance-form',
@@ -20,10 +20,9 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   styleUrl: './trip-advance-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-
-export class TripAdvanceFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+export class TripAdvanceFormComponent implements OnInit {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   advanceTypeOptions: any[] = [];
@@ -156,6 +155,3 @@ readonly t = this.translationService.translate.bind(this.translationService);
     });
   }
 }
-
-
-
