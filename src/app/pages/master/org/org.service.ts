@@ -218,6 +218,24 @@ export class OrgService {
     return this.http.post(`${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.GET_ALL}`, payload);
   }
 
+  addItemGroup(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.ADD}`,
+      data
+    );
+  }
+
+  updateItemGroup(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.UPDATE}/${id}`,
+      data
+    );
+  }
+
+  detailItemGroup(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}itemGroup/details-itemGroup/${id}`, payload);
+  }
+
   deleteItemGroup(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
@@ -228,6 +246,24 @@ export class OrgService {
   // item sub group
   getItemSubGroup(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.GET_ALL}`, payload);
+  }
+
+  addItemSubGroup(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.ADD}`,
+      data
+    );
+  }
+
+  updateItemSubGroup(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.UPDATE}/${id}`,
+      data
+    );
+  }
+
+  detailItemSubGroup(id: string, payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
   deleteItemSubGroup(ids: string[]): Observable<{ status: string; data: any }> {
