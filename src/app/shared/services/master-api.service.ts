@@ -209,6 +209,7 @@ export class MasterApiService {
       },
       'mechanic': MASTER_MECHANIC,
       'maintenance-work-item': MASTER_MAINTENANCE,
+      'work-item-skill-mapping': MASTER_MAINTENANCE,
       'preventive-schedule': MASTER_PREVENTIVE,
       'vehicle-type-model': VEHICLE_TYPE_MODEL_ENDPOINTS,
       'ledgerConfig': LEDGER_CONFIG_ENDPOINTS
