@@ -287,6 +287,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectWorkSubGroup": "Select Work Sub Group",
         "enterSkillDescription": "Enter Skill Description",
         "selectSkillSets": "Select Skill Sets",
+        "selectSkillLevel": "Select Skill Level",
         "selectModule": "Select Module",
         "selectHub": "Select HUB",
         "selectDeliveryBranch": "Select Delivery Branch",
@@ -479,7 +480,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectInstruction": "Select instruction",
         "enterSuburbName": "Enter Suburb Name",
         "selectConsignor": "Select Consignor",
-        "enterConsignorAddress": "Enter Consignor Address"
+        "enterConsignorAddress": "Enter Consignor Address",
+        "selectMechanicType": "Select Mechanic Type",
+        "selectVendorTeamMember": "Select Vendor Team Member",
+        "enterPhone": "Enter Phone"
     },
     "label": {
         "maintenanceWorkItems": "Maintenance Work Items",
@@ -488,6 +492,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillDetails": "Skill Details",
         "skillDescription": "Skill Description",
         "skillSet": "Skill Set",
+        "skillLevel": "Skill Level",
         "issueTo": "Issue To",
         "area": "Area",
         "assignedToEmployee": "Assigned To Employee",
@@ -1199,7 +1204,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "availableQty": "Available Qty",
         "requestQty": "Request Qty",
         "dispatchQty": "Dispatch Qty",
-        "receiveQty": "Receive Qty"
+        "receiveQty": "Receive Qty",
+        "mechanicType": "Mechanic Type",
+        "vendorTeamMember": "Vendor Team Member",
+        "skillMatrix": "Skill Matrix"
     },
     "errorMessages": {
 
@@ -1346,7 +1354,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "thisFieldRequired": "This field is required",
         "selectRowToAssign": "Please select a row to assign.",
         "endDateBeforeStartDate": "End date cannot be before start date.",
-        "fieldTypeNotSupported": "Field type not supported"
+        "fieldTypeNotSupported": "Field type not supported",
+        "mechanicTypeRequired": "Mechanic Type is required",
+        "vendorTeamMemberRequired": "Vendor Team Member is required",
+        "phoneRequired": "Phone number is required"
     },
     "common": {
         "refresh": "Refresh",

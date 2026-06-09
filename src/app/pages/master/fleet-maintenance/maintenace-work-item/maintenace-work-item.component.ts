@@ -79,18 +79,37 @@ export class MaintenaceWorkItemComponent {
           "select": {
             "itemWorkGroup": {
               "select": {
-
-                "moduleName": true,
-                "codeType": true,
-                "codeValue": true,
-                "description": true
+                "codeValue": true
               }
             }
           }
         },
         "maintenanceWorkItems": {
           "select": {
-            "skills": { "select": { "skill": { "select": { "codeValue": true } } } }
+            "skills": {
+              "select": {
+                "skill": {
+                  "select": {
+                    "codeValue": true
+                  }
+                }
+              }
+            },
+            "workItemDescription": true,
+            "workItem": {
+              "select": {
+                "itemName": true
+              }
+            },
+            "workSubGroup": {
+              "select": {
+                "itemWorkSubGroup": {
+                  "select": {
+                    "codeValue": true
+                  }
+                }
+              }
+            }
           }
         }
       },
