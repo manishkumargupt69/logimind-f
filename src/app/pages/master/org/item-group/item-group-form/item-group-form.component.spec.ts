@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ItemSubGroupComponent } from './item-sub-group.component';
+import { ItemGroupFormComponent } from './item-group-form.component';
 
-describe('ItemSubGroupComponent', () => {
-  let component: ItemSubGroupComponent;
-  let fixture: ComponentFixture<ItemSubGroupComponent>;
+describe('ItemGroupFormComponent', () => {
+  let component: ItemGroupFormComponent;
+  let fixture: ComponentFixture<ItemGroupFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ItemSubGroupComponent]
+      imports: [ItemGroupFormComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ItemSubGroupComponent);
+    fixture = TestBed.createComponent(ItemGroupFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

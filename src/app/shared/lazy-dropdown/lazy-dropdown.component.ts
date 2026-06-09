@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -26,7 +26,11 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   @Output() valueChange = new EventEmitter<any>();
   @Output() optionSelect = new EventEmitter<any>();
   @Input() responseTransform?: (res: any) => any[];
+  @Input() appendToBody: boolean = false;
 
+  @ViewChild('triggerRef') triggerRef!: ElementRef;
+
+  panelPosition: any = {};
   options: any[] = [];
   selectedOption: any = null;
   isOpen: boolean = false;
@@ -185,8 +189,20 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   toggleDropdown(): void {
     if (this.disabled) return;
     this.isOpen = !this.isOpen;
-    if (this.isOpen && !this.options.length) {
-      this.resetAndLoad('');
+    if (this.isOpen) {
+      if (this.appendToBody && this.triggerRef) {
+        const rect = this.triggerRef.nativeElement.getBoundingClientRect();
+        this.panelPosition = {
+          position: 'fixed',
+          top: (rect.bottom + 2) + 'px',
+          left: rect.left + 'px',
+          width: rect.width + 'px',
+          'z-index': '9999'
+        };
+      }
+      if (!this.options.length) {
+        this.resetAndLoad('');
+      }
     }
   }
 

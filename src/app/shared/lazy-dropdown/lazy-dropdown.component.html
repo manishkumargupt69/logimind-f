@@ -2,6 +2,7 @@
 
   <!-- Selected Value Display -->
   <div
+    #triggerRef
     class="lazy-dropdown-trigger"
     [class.disabled]="disabled"
     [class.open]="isOpen"
@@ -18,7 +19,7 @@
   </div>
 
   <!-- Dropdown Panel -->
-  <div *ngIf="isOpen" class="lazy-dropdown-panel">
+  <div *ngIf="isOpen" class="lazy-dropdown-panel" [ngStyle]="appendToBody ? panelPosition : {}">
 
     <!-- Search -->
     <div class="lazy-dropdown-search">

@@ -40,6 +40,7 @@ export class ItemGroupComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showItemSubGroupForm = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -97,6 +98,7 @@ export class ItemGroupComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showItemSubGroupForm = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -126,9 +128,8 @@ export class ItemGroupComponent implements OnDestroy {
 
   async addData() {
     this.router.navigate(['/master/org/item-group/item-group-form'], {
-      info: {
-        master: 'itemGroup',
-        initialValue: {},
+      queryParams: {
+        mode: 'add',
         returnUrl: this.router.url
       }
     });
@@ -146,11 +147,7 @@ export class ItemGroupComponent implements OnDestroy {
       return;
     }
     this.router.navigate(['/master/org/item-group/item-group-form'], {
-      info: {
-        master: 'itemGroup',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
+      state: { row: selected }
     });
   }
   viewData(row: any) {
@@ -162,11 +159,9 @@ export class ItemGroupComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/item/item-form'], {
-      info: {
-        master: 'itemGroup',
-        initialValue: selected,
-        returnUrl: this.router.url,
+    this.router.navigate(['/master/org/item-group/item-group-form'], {
+      state: {
+        row: selected,
         viewOnly: true
       }
     });
@@ -196,6 +191,17 @@ export class ItemGroupComponent implements OnDestroy {
           }
         });
       },
+    });
+  }
+
+  onSubGroup(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/org/item-sub-group/item-sub-group-form'], {
+      state: { row: selected }
     });
   }
 
