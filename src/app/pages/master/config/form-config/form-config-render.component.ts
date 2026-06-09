@@ -11,7 +11,6 @@ import { InputTextarea } from 'primeng/inputtextarea';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
 import { FormConfigService } from './form-config.service';
@@ -50,12 +49,10 @@ export interface InspectionFormSubmitEvent {
     CheckboxModule,
     DatePickerModule,
     ButtonModule,
-    TooltipModule,
-    UiLabelPipe
-  ],
+    TooltipModule],
   templateUrl: './form-config-render.component.html',
   styleUrl: './form-config-render.component.scss',
-  providers: [UiLabelPipe]
+  providers: []
 })
 export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly route = inject(ActivatedRoute);
@@ -63,7 +60,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
 
   @Input() formConfigId: string | null = null;
@@ -279,5 +276,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
 
 

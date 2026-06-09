@@ -13,13 +13,12 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { LOCATION_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRIPSHEET_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-empty-trip-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CalendarModule, ButtonModule, InputTextModule, UiLabelPipe, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, CalendarModule, ButtonModule, InputTextModule, LazyDropdownComponent],
   templateUrl: './empty-trip-form.component.html',
   styleUrl: './empty-trip-form.component.scss'
 })
@@ -45,7 +44,7 @@ export class EmptyTripFormComponent implements OnInit {
   @Input() selectedTrip: any = null;
   @Input() viewOnly = false;
   @Output() formSubmitted = new EventEmitter<any>();
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   get locationPayload(): any {
     return {
@@ -358,4 +357,6 @@ export class EmptyTripFormComponent implements OnInit {
     }
   }
 }
+
+
 

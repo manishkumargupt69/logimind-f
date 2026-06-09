@@ -9,7 +9,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { ConfigService } from '../config.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-charge-hierarchy',
@@ -21,9 +20,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     DropdownModule,
     TableModule,
     ButtonModule,
-    InputNumberModule,
-    UiLabelPipe
-  ],
+    InputNumberModule],
   templateUrl: './charge-hierarchy.component.html',
   styleUrl: './charge-hierarchy.component.scss'
 })
@@ -38,7 +35,7 @@ export class ChargeHierarchyComponent implements OnInit {
     private quickService: QuickCodeService,
     private configService: ConfigService,
     private utilityService: UtilityService,
-    private translationService: TranslationService
+    readonly translationService: TranslationService
   ) {
     this.hierarchyForm = this.fb.group({
       rows: this.fb.array([])
@@ -160,5 +157,7 @@ export class ChargeHierarchyComponent implements OnInit {
     });
   }
 }
+
+
 
 

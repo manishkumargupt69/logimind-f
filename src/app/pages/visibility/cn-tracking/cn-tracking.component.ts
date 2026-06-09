@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,7 +10,6 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { environment } from 'src/environment/environment';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 type MilestoneKey =
   | 'orderReceived'
@@ -69,12 +69,14 @@ interface RouteTrip extends TripSummary {
 @Component({
   selector: 'app-cn-tracking',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, DropdownModule, UiLabelPipe],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, DropdownModule],
   providers: [VisibilityService],
   templateUrl: './cn-tracking.component.html',
   styleUrls: ['./cn-tracking.component.scss']
 })
-export class CnTrackingComponent implements OnInit {
+
+export class CnTrackingComponent {
+readonly translationService = inject(TranslationService);
   gcNumber = '';
   trackingTimeline: any[] = [];
   loading = false;
@@ -109,7 +111,8 @@ export class CnTrackingComponent implements OnInit {
         sortBy: 'nameCode',
         sortOrder: 'asc'
       })
-      .subscribe((res: any) => {
+
+.subscribe((res: any) => {
         const rows = res?.data?.data || [];
         this.customerOptions = rows.map((item: any) => ({
           label: item.nameCode || `${item.name} (${item.code})`,
@@ -136,7 +139,8 @@ export class CnTrackingComponent implements OnInit {
         sortBy: 'brDateTime',
         sortOrder: 'desc'
       })
-      .subscribe({
+
+.subscribe({
         next: (res: any) => {
           const rows = res?.data?.data || [];
           this.bookingOptions = rows.map((item: any) => ({
@@ -233,7 +237,8 @@ export class CnTrackingComponent implements OnInit {
         sortBy: 'nameCode',
         sortOrder: 'asc'
       })
-      .subscribe((res: any) => {
+
+.subscribe((res: any) => {
         const rows = res?.data?.data || [];
         this.customerOptions = rows.map((item: any) => ({
           value: item.id,
@@ -442,3 +447,7 @@ export class CnTrackingComponent implements OnInit {
   }
 
 }
+
+
+
+

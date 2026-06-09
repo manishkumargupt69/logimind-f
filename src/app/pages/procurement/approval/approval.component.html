@@ -44,7 +44,7 @@
   <!-- Amount field — only show for approve -->
   <div class="form-field" *ngIf="dialogType === 'approve'">
     <label for="approvalAmount">
-      {{ 'label.approvalAmount' | uiLabel: 'Approval Amount' }} <span class="required">*</span>
+      {{ translationService.translate('label.approvalAmount', 'Approval Amount') }} <span class="required">*</span>
     </label>
     <p-inputNumber
       inputId="approvalAmount"
@@ -54,46 +54,46 @@
       [max]="maxApprovalAmount"
       [minFractionDigits]="0"
       [maxFractionDigits]="2"
-      [placeholder]="('placeholder.enterApprovalAmount' | uiLabel: ('Enter approval amount'))"
+      [placeholder]="(translationService.translate('placeholder.enterApprovalAmount', ('Enter approval amount')))"
       styleClass="w-full"
       inputStyleClass="w-full"
     />
     <div class="error-message" *ngIf="isApprovalAmountInvalid()" style="color: red; font-size: 12px; margin-top: 4px;">
-      {{ 'errorMessages.approvalAmountRequired' | uiLabel: 'Approval amount is required' }}
+      {{ translationService.translate('errorMessages.approvalAmountRequired', 'Approval amount is required') }}
     </div>
     <div class="error-message" *ngIf="isApprovalAmountExceeded()" style="color: red; font-size: 12px; margin-top: 4px;">
-      {{ 'errorMessages.approvalAmountExceeded' | uiLabel: 'Approval amount cannot exceed original amount' }} 
+      {{ translationService.translate('errorMessages.approvalAmountExceeded', 'Approval amount cannot exceed original amount') }} 
       (Max: {{ maxApprovalAmount }})
     </div>
   </div>
 
   <div class="form-field">
     <label for="remarks">
-      {{ 'label.remarks' | uiLabel: 'Remarks' }} <span class="required">*</span>
+      {{ translationService.translate('label.remarks', 'Remarks') }} <span class="required">*</span>
     </label>
     <input 
       pInputText 
       id="remarks"
       [(ngModel)]="remarks"
-      [placeholder]="('placeholder.enterRemarks' | uiLabel: ('Enter remarks...'))"
+      [placeholder]="(translationService.translate('placeholder.enterRemarks', ('Enter remarks...')))"
       class="w-full"
     />
     <div class="error-message" *ngIf="!remarks || remarks.trim() === ''" style="color: red; font-size: 12px; margin-top: 4px;">
-      {{ 'errorMessages.remarksRequired' | uiLabel: 'Remarks are required' }}
+      {{ translationService.translate('errorMessages.remarksRequired', 'Remarks are required') }}
     </div>
   </div>
   
   <ng-template pTemplate="footer">
     <button 
       pButton 
-      [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
+      [label]="translationService.translate('buttons.cancel', 'Cancel')" 
       icon="pi pi-times" 
       class="p-button-text" 
       (click)="closeRemarksDialog()">
     </button>
     <button 
       pButton 
-      [label]="'buttons.submit' | uiLabel: 'Submit'" 
+      [label]="translationService.translate('buttons.submit', 'Submit')" 
       [disabled]="isSubmitDisabled()"
       icon="pi pi-check" 
       (click)="submitRemarks()">
@@ -138,7 +138,7 @@
 
     <ng-template pTemplate="footer">
       <p-button 
-        [label]="'buttons.close' | uiLabel: 'Close'" 
+        [label]="translationService.translate('buttons.close', 'Close')" 
         icon="pi pi-times" 
         (onClick)="closeDialog()"
         styleClass="p-button-primary">
@@ -149,3 +149,4 @@
 <p-confirmDialog></p-confirmDialog>
 
  
+

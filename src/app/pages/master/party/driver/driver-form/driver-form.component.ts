@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,6 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { PartyService } from '../../party.service';
 
 type DriverFormMode = 'add' | 'edit' | 'view';
@@ -56,14 +56,14 @@ interface DriverField {
     StepperComponent,
     LazyDropdownComponent,
     FileUploadComponent,
-    MobileCountryInputComponent,
-    UiLabelPipe
-  ],
+    MobileCountryInputComponent],
   templateUrl: './driver-form.component.html',
   styleUrl: './driver-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class DriverFormComponent implements OnInit {
+
+export class DriverFormComponent {
+readonly translationService = inject(TranslationService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly partyService = inject(PartyService);
@@ -596,7 +596,8 @@ export class DriverFormComponent implements OnInit {
       sortBy: 'nameCode', sortOrder: 'asc',
       select: { nameCode: true, id: true },
       ...(countryId ? { filters: { countryId: { equals: countryId } } } : {})
-    };
+
+};
   }
 
   get permCityPayload() {
@@ -605,7 +606,8 @@ export class DriverFormComponent implements OnInit {
       sortBy: 'name', sortOrder: 'asc',
       select: { name: true, id: true },
       ...(stateId ? { filters: { stateId: { equals: stateId } } } : {})
-    };
+
+};
   }
 
   get permPostalPayload() {
@@ -613,7 +615,8 @@ export class DriverFormComponent implements OnInit {
     return {
       select: { id: true, cityId: true, area: { orderBy: { code: 'asc' } } },
       ...(cityId ? { filters: { cityId: { equals: cityId } } } : {})
-    };
+
+};
   }
 
   get tempStatePayload() {
@@ -622,7 +625,8 @@ export class DriverFormComponent implements OnInit {
       sortBy: 'nameCode', sortOrder: 'asc',
       select: { nameCode: true, id: true },
       ...(countryId ? { filters: { countryId: { equals: countryId } } } : {})
-    };
+
+};
   }
 
   get tempCityPayload() {
@@ -631,7 +635,8 @@ export class DriverFormComponent implements OnInit {
       sortBy: 'name', sortOrder: 'asc',
       select: { name: true, id: true },
       ...(stateId ? { filters: { stateId: { equals: stateId } } } : {})
-    };
+
+};
   }
 
   get tempPostalPayload() {
@@ -639,7 +644,8 @@ export class DriverFormComponent implements OnInit {
     return {
       select: { id: true, cityId: true, area: { orderBy: { code: 'asc' } } },
       ...(cityId ? { filters: { cityId: { equals: cityId } } } : {})
-    };
+
+};
   }
 
   getFieldPayload(field: DriverField): Record<string, unknown> {
@@ -655,3 +661,7 @@ export class DriverFormComponent implements OnInit {
   }
 
 }
+
+
+
+

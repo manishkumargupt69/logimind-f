@@ -1,7 +1,8 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { environment } from 'src/environment/environment';
 
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit, OnDestroy, ElementRef, Renderer2 } from '@angular/core';
+import {Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit, OnDestroy, ElementRef, Renderer2, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
@@ -22,7 +23,6 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { HttpHeaders } from '@angular/common/http';
 
 @Component({
@@ -32,14 +32,14 @@ import { HttpHeaders } from '@angular/common/http';
     ButtonModule
     , ButtonGroupModule,
     TreeModule,
-    MultiSelectModule, CheckboxModule, NgIf, UiLabelPipe
-  ],
+    MultiSelectModule, CheckboxModule, NgIf],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './role-component-map.component.html',
   styleUrls: ['./role-component-map.component.scss']
 })
 
-export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestroy {
+export class RoleComponentMapComponent {
+readonly translationService = inject(TranslationService);
   @Input() embedMode: boolean = false;
   @Input() selectedRoleId: number | string | null = null;
   @Input() selectedClientId: any = null;
@@ -596,3 +596,7 @@ export class RoleComponentMapComponent implements OnInit, AfterViewInit, OnDestr
   }
 
 }
+
+
+
+

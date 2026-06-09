@@ -1,13 +1,13 @@
 import { NgIf } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
-import { UiLabelPipe } from './pipe/ui-label.pipe';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-action-toolbar',
   standalone: true,
-  imports: [ButtonModule, TooltipModule,UiLabelPipe, NgIf],
+  imports: [ButtonModule, TooltipModule, NgIf],
   template: `
   <div class="action-toolbar">
       <div class="toolbar-group toolbar-group-start">
@@ -39,8 +39,8 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
         <button *ngIf="showRejectApproval" pButton class="p-button-sm bg-red-600 rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Reject" tooltipPosition="top" [disabled]="!enableRejectApproval" (click)="rejectApproval.emit()">
           <i class="pi pi-times" style="margin-right: 8px;"></i> Reject
         </button>
-        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="{{'buttons.addCodeType' | uiLabel}}" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
-          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{'buttons.addCodeType' | uiLabel}}
+        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="translationService.translate('buttons.addCodeType', 'Add Code Type')" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{ translationService.translate('buttons.addCodeType', 'Add Code Type') }}
         </button>
 
         <button *ngIf="showUpsert" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
@@ -164,6 +164,7 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
   `]
 })
 export class ActionToolbarComponent {
+  readonly translationService = inject(TranslationService);
   @Input() showAddCodeType = false;
   @Input() enableAddCodeType = false;
   @Output() addCodeType = new EventEmitter<void>();
@@ -323,3 +324,4 @@ export class ActionToolbarComponent {
   @Output() receive = new EventEmitter<void>();
   @Output() clearFilters = new EventEmitter<void>();
 }
+

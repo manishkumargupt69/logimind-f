@@ -10,7 +10,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { FormConfigService } from './form-config.service';
 import { DynamicFormConfig, FormConfigSearchResponse } from './form-config.model';
 import { FormConfigRenderComponent } from './form-config-render.component';
@@ -18,7 +17,7 @@ import { FormConfigRenderComponent } from './form-config-render.component';
 @Component({
   selector: 'app-form-config',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
   templateUrl: './form-config.component.html',
   styleUrl: './form-config.component.scss',
@@ -236,5 +235,6 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

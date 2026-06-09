@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,6 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { JOB_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { environment } from 'src/environment/environment';
 
 @Component({
@@ -31,10 +31,11 @@ import { environment } from 'src/environment/environment';
     DropdownModule,
     CheckboxModule,
     InputNumberModule,
-    UiLabelPipe,
   ]
 })
-export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
+
+export class ServiceJobsEmbeddedComponent {
+readonly translationService = inject(TranslationService);
   private readonly commonFunctionService = inject(CommonFunctionService);
 
   jobTableDragIndex: number | null = null;
@@ -575,3 +576,7 @@ export class ServiceJobsEmbeddedComponent implements OnInit, OnChanges {
     });
   }
 }
+
+
+
+

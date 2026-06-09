@@ -11,7 +11,6 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-tripsheet',
@@ -220,5 +219,6 @@ export class TripsheetComponent {
   }
 
 }
+
 
 

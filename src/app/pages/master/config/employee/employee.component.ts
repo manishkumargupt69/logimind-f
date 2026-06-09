@@ -11,12 +11,11 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-employee',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './employee.component.html',
   styleUrl: './employee.component.scss',
@@ -210,5 +209,6 @@ export class EmployeeComponent {
   }
 
 }
+
 
 

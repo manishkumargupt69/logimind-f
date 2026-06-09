@@ -3,13 +3,13 @@ import { Component, Input, inject } from '@angular/core';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { ToastMessageOptions } from 'primeng/api';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: 'app-toast',
     standalone: true,
-    imports: [CommonModule, ToastModule, ButtonModule, UiLabelPipe],
+    imports: [CommonModule, ToastModule, ButtonModule],
     template: `
         <p-toast [key]="key" position="bottom-right" [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}">
             <ng-template let-message pTemplate="message">
@@ -32,7 +32,7 @@ import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.serv
                                     size="small"
                                     severity="secondary"
                                     (click)="onViewClick(message)">
-                                    {{ 'common.view' | uiLabel: 'View' }}
+                                    {{ translationService.translate('common.view', 'View') }}
                                 </button>
                             </div>
                         }
@@ -104,6 +104,7 @@ export class AppToastComponent {
     @Input() key: string = 'fcm';
 
     private fcmService = inject(FcmMessagingService);
+    readonly translationService = inject(TranslationService);
 
     onViewClick(message: ToastMessageOptions): void {
         const url = (message as any)?.data?.url as string | undefined;

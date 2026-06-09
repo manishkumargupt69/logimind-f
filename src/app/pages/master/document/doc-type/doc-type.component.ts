@@ -11,12 +11,11 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { DocumentService } from '../document.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-doc-type',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './doc-type.component.html',
   styleUrl: './doc-type.component.scss',
@@ -206,5 +205,6 @@ export class DocTypeComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

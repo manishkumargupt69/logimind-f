@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -9,18 +10,19 @@ import { CommonModule } from '@angular/common';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ProcessService } from '../../process.service';
 import { environment } from 'src/environment/environment';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-process-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, CheckboxModule, UiLabelPipe, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, CheckboxModule, LazyDropdownComponent],
   templateUrl: './process-form.component.html',
   styleUrl: './process-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ProcessFormComponent implements OnInit {
+
+export class ProcessFormComponent {
+readonly translationService = inject(TranslationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   addEditType: 'Save' | 'Update' = 'Save';
@@ -140,3 +142,7 @@ export class ProcessFormComponent implements OnInit {
   }
 
 }
+
+
+
+

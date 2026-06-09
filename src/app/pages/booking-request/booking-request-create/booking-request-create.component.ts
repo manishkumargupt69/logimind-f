@@ -49,7 +49,6 @@ import { BranchCommunicationService } from '@/shared/services/branch-communicati
 import { BOOKING_FORM_TAB_VISIBILITY_CONFIG, BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
 import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-management/cn-management-create/cn-management-form-visibility.config';
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 interface StepItem {
   label: string;
   command: () => void;
@@ -134,9 +133,7 @@ export interface ArticleExcelRow {
     ProgressBarModule,
     TableModule,
     DialogModule,
-    primeNgModules,
-    UiLabelPipe
-  ],
+    primeNgModules],
   providers: [
     ConfirmationService,
     MessageService
@@ -148,7 +145,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
   private networkService = inject(NetworkService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   endpoints = {
     item: 'item/search-item',
@@ -6449,6 +6446,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
 }
+
+
 
 
 

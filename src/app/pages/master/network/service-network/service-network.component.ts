@@ -10,12 +10,11 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-service-network',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './service-network.component.html',
   styleUrl: './service-network.component.scss',
@@ -206,5 +205,6 @@ export class ServiceNetworkComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

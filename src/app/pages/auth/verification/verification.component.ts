@@ -5,12 +5,11 @@ import { Ripple } from 'primeng/ripple';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../auth.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: 'app-verification',
     standalone: true,
-    imports: [ButtonModule, Ripple, RouterModule, FormsModule, UiLabelPipe],
+    imports: [ButtonModule, Ripple, RouterModule, FormsModule],
     templateUrl: './verification.component.html',
     styleUrls: ['./verification.component.scss']
 })
@@ -21,7 +20,7 @@ export class Verification {
     timerInterval: any;
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
-    private translationService = inject(TranslationService);
+    readonly translationService = inject(TranslationService);
 
     constructor(private authService: AuthService, private router: Router) { }
 
@@ -120,5 +119,7 @@ export class Verification {
         if (this.timerInterval) clearInterval(this.timerInterval);
     }
 }
+
+
 
 

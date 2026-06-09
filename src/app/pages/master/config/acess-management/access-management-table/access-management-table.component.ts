@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -8,7 +9,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 interface TableEntry {
   id: string;
@@ -29,12 +29,14 @@ interface TableEntry {
   selector: 'app-access-management-table',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './access-management-table.component.html',
   styleUrls: ['./access-management-table.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class AccessManagementTableComponent implements OnDestroy {
+
+export class AccessManagementTableComponent {
+readonly translationService = inject(TranslationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -125,7 +127,8 @@ getData(payload: any) {
     ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
     ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
     ...(payload.filters ? { filters: payload.filters } : {})
-  };
+
+};
 
   this.geoService.searchTableSettings(apiPayload).subscribe(response => {
     const data = response?.data?.data || [];
@@ -176,3 +179,7 @@ getData(payload: any) {
     this.destroy$.complete();
   }
 }
+
+
+
+

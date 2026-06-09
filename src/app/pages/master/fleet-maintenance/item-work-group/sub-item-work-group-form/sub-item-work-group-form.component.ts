@@ -15,12 +15,11 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FleetMaintenanceService } from '../../fleet-maintenance.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-item-work-group-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, UiLabelPipe],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-item-work-group-form.component.html',
   styleUrl: './sub-item-work-group-form.component.scss'
 })
@@ -36,7 +35,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   private router = inject(Router);
   private navigationDataService = inject(NavigationDataService);
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   isMobile = false;
   showDeleteDialog: boolean = false;
@@ -264,5 +263,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     return item ? item.name : id;
   }
 }
+
+
 
 

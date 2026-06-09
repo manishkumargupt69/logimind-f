@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,6 @@ import { DropdownModule } from 'primeng/dropdown';
 import { TagModule } from 'primeng/tag';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { TableModule } from 'primeng/table';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import type { ColDef, GridOptions } from 'ag-grid-community';
 import {
   DuplicateDashboardUser,
@@ -36,13 +36,14 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
     ButtonModule,
     InputSwitchModule,
     TableModule,
-    UiLabelPipe,
     MasterListComponent
   ],
   templateUrl: './duplicate-image-dashboard.component.html',
   styleUrl: './duplicate-image-dashboard.component.scss'
 })
-export class DuplicateImageDashboardComponent implements OnInit {
+
+export class DuplicateImageDashboardComponent {
+readonly translationService = inject(TranslationService);
   private readonly dataService: DuplicateImageDashboardDataService = inject(DuplicateImageDashboardDataService);
   private readonly commonFunctionService: CommonFunctionService = inject(CommonFunctionService);
 
@@ -271,7 +272,8 @@ export class DuplicateImageDashboardComponent implements OnInit {
         ...(this.activeSelection?.userId ? { userId: this.activeSelection.userId } : {}),
         ...(this.selectedUserId ? { filterUserId: this.selectedUserId } : {}),
         ...(this.selectedFolderName ? { filterFolderName: this.selectedFolderName } : {})
-      },
+
+},
       page: extra.page || this.detailLastPayload.page || 1,
       limit: extra.limit || this.detailLastPayload.limit || 25,
       search: extra.search ?? this.detailLastPayload.search,
@@ -280,7 +282,12 @@ export class DuplicateImageDashboardComponent implements OnInit {
       ...(extra.Excel ? { format: 'Excel' } : {}),
       ...(extra.Csv ? { format: 'Csv' } : {}),
       ...(extra.Pdf ? { format: 'Pdf' } : {})
-    };
+
+};
   }
 }
+
+
+
+
 

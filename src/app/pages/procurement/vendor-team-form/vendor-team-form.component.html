@@ -5,99 +5,99 @@
 
       <!-- First Name -->
       <div class="form-field col-span-3">
-        <label for="firstName" class="form-label">{{ 'label.firstName' | uiLabel: 'First Name' }} <span style="color: red">*</span></label>
+        <label for="firstName" class="form-label">{{ translationService.translate('label.firstName', 'First Name') }} <span style="color: red">*</span></label>
         <input pInputText id="firstName" formControlName="firstName" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterFirstName' | uiLabel: 'Enter first name'" class="form-input" />
+          [placeholder]="translationService.translate('placeholder.enterFirstName', 'Enter first name')" class="form-input" />
         <small *ngIf="editForm.get('firstName')?.hasError('required') && editForm.get('firstName')?.touched"
           class="p-error">
-          {{ 'errorMessages.firstNameRequired' | uiLabel: 'First name is required' }}
+          {{ translationService.translate('errorMessages.firstNameRequired', 'First name is required') }}
         </small>
       </div>
 
       <!-- Last Name -->
       <div class="form-field col-span-3">
-        <label for="lastName" class="form-label">{{ 'label.lastName' | uiLabel: 'Last Name' }} <span style="color: red">*</span></label>
+        <label for="lastName" class="form-label">{{ translationService.translate('label.lastName', 'Last Name') }} <span style="color: red">*</span></label>
         <input pInputText id="lastName" formControlName="lastName" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterLastName' | uiLabel: 'Enter last name'" class="form-input" />
+          [placeholder]="translationService.translate('placeholder.enterLastName', 'Enter last name')" class="form-input" />
         <small *ngIf="editForm.get('lastName')?.hasError('required') && editForm.get('lastName')?.touched"
           class="p-error">
-          {{ 'errorMessages.lastNameRequired' | uiLabel: 'Last name is required' }}
+          {{ translationService.translate('errorMessages.lastNameRequired', 'Last name is required') }}
         </small>
       </div>
 
       <!-- Date of Birth -->
       <div class="form-field col-span-3">
-        <label for="dob" class="form-label">{{ 'label.dob' | uiLabel: 'DOB' }} <span style="color: red">*</span></label>
-        <p-datepicker id="dob" formControlName="dob" dateFormat="dd-M-yy" [placeholder]="'placeholder.selectDob' | uiLabel: 'Select DOB'"
+        <label for="dob" class="form-label">{{ translationService.translate('label.dob', 'DOB') }} <span style="color: red">*</span></label>
+        <p-datepicker id="dob" formControlName="dob" dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.selectDob', 'Select DOB')"
           class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
           [readonlyInput]="isReadOnly" [style]="{ 'width': '100%' }">
         </p-datepicker>
         <small *ngIf="editForm.get('dob')?.hasError('required') && editForm.get('dob')?.touched"
           class="p-error">
-          {{ 'errorMessages.dobRequired' | uiLabel: 'DOB is required' }}
+          {{ translationService.translate('errorMessages.dobRequired', 'DOB is required') }}
         </small>
       </div>
 
       <!-- Father Name -->
       <div class="form-field col-span-3">
-        <label for="fatherName" class="form-label">{{ 'label.fatherName' | uiLabel: 'Father Name' }} <span style="color: red">*</span></label>
+        <label for="fatherName" class="form-label">{{ translationService.translate('label.fatherName', 'Father Name') }} <span style="color: red">*</span></label>
         <input pInputText id="fatherName" formControlName="fatherName" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterFatherName' | uiLabel: 'Enter father name'" class="form-input" />
+          [placeholder]="translationService.translate('placeholder.enterFatherName', 'Enter father name')" class="form-input" />
         <small *ngIf="editForm.get('fatherName')?.hasError('required') && editForm.get('fatherName')?.touched"
           class="p-error">
-          {{ 'errorMessages.fatherNameRequired' | uiLabel: 'Father name is required' }}
+          {{ translationService.translate('errorMessages.fatherNameRequired', 'Father name is required') }}
         </small>
       </div>
 
       <!-- Gender -->
       <div class="form-field col-span-3">
-        <label for="gender" class="form-label">{{ 'label.gender' | uiLabel: 'Gender' }} <span style="color: red">*</span></label>
+        <label for="gender" class="form-label">{{ translationService.translate('label.gender', 'Gender') }} <span style="color: red">*</span></label>
         <p-dropdown id="gender" formControlName="gender" [options]="genderOptions" 
-          [readonly]="isReadOnly" optionLabel="label" optionValue="value" [placeholder]="'placeholder.selectGender' | uiLabel: 'Select gender'" 
+          [readonly]="isReadOnly" optionLabel="label" optionValue="value" [placeholder]="translationService.translate('placeholder.selectGender', 'Select gender')" 
           class="form-dropdown" [showClear]="true"></p-dropdown>
         <small *ngIf="editForm.get('gender')?.hasError('required') && editForm.get('gender')?.touched"
           class="p-error">
-          {{ 'errorMessages.genderRequired' | uiLabel: 'Gender is required' }}
+          {{ translationService.translate('errorMessages.genderRequired', 'Gender is required') }}
         </small>
       </div>
 
       <!-- Role Dropdown -->
       <div class="form-field col-span-3">
-        <label for="roleId" class="form-label">{{ 'label.roleName' | uiLabel: 'Role' }} <span style="color: red">*</span></label>
+        <label for="roleId" class="form-label">{{ translationService.translate('label.roleName', 'Role') }} <span style="color: red">*</span></label>
         <p-dropdown id="roleId" formControlName="roleId" [options]="roleOptions" 
-          [readonly]="isReadOnly" optionLabel="label" optionValue="value" [placeholder]="'placeholder.selectRole' | uiLabel: 'Select role'" 
+          [readonly]="isReadOnly" optionLabel="label" optionValue="value" [placeholder]="translationService.translate('placeholder.selectRole', 'Select role')" 
           class="form-dropdown" (onFilter)="onRoleDropdownTypeahead($event)" filter="true" 
           [showClear]="true"></p-dropdown>
         <small *ngIf="editForm.get('roleId')?.hasError('required') && editForm.get('roleId')?.touched"
           class="p-error">
-          {{ 'errorMessages.roleRequired' | uiLabel: 'Role is required' }}
+          {{ translationService.translate('errorMessages.roleRequired', 'Role is required') }}
         </small>
       </div>
 
       <!-- Aadhar Number -->
       <div class="form-field col-span-3">
-        <label for="aadharNo" class="form-label">{{ 'label.aadharNo' | uiLabel: 'Aadhar No' }} <span style="color: red">*</span></label>
+        <label for="aadharNo" class="form-label">{{ translationService.translate('label.aadharNo', 'Aadhar No') }} <span style="color: red">*</span></label>
         <input pInputText id="aadharNo" formControlName="aadharNo" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterAadharNumber' | uiLabel: 'Enter 12-digit Aadhar number'" class="form-input" maxlength="12" />
+          [placeholder]="translationService.translate('placeholder.enterAadharNumber', 'Enter 12-digit Aadhar number')" class="form-input" maxlength="12" />
         <small *ngIf="editForm.get('aadharNo')?.hasError('pattern') && editForm.get('aadharNo')?.touched"
           class="p-error">
-          {{ 'errorMessages.aadharInvalidFormat' | uiLabel: 'Aadhar number must be 12 digits' }}
+          {{ translationService.translate('errorMessages.aadharInvalidFormat', 'Aadhar number must be 12 digits') }}
         </small>
         <small *ngIf="editForm.get('aadharNo')?.hasError('required') && editForm.get('aadharNo')?.touched"
           class="p-error">
-          {{ 'errorMessages.aadharRequired' | uiLabel: 'Aadhar number is required' }}
+          {{ translationService.translate('errorMessages.aadharRequired', 'Aadhar number is required') }}
         </small>
       </div>
 
       <!-- PAN Number -->
       <div class="form-field col-span-3">
-        <label for="panNo" class="form-label">{{ 'label.panNo' | uiLabel: 'PAN No' }}</label>
+        <label for="panNo" class="form-label">{{ translationService.translate('label.panNo', 'PAN No') }}</label>
         <input pInputText id="panNo" formControlName="panNo" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterPanNo' | uiLabel: 'Enter PAN No (e.g., ABCDE1234F)'" class="form-input" maxlength="10"
+          [placeholder]="translationService.translate('placeholder.enterPanNo', 'Enter PAN No (e.g., ABCDE1234F)')" class="form-input" maxlength="10"
           style="text-transform: uppercase" />
         <small *ngIf="editForm.get('panNo')?.hasError('pattern') && editForm.get('panNo')?.touched" 
           class="p-error">
-          {{ 'errorMessages.panInvalidFormat' | uiLabel: 'Invalid PAN format (e.g., ABCDE1234F)' }}
+          {{ translationService.translate('errorMessages.panInvalidFormat', 'Invalid PAN format (e.g., ABCDE1234F)') }}
         </small>
       </div>
 
@@ -113,19 +113,19 @@
 
       <!-- Email -->
       <div class="form-field col-span-3">
-        <label for="email" class="form-label">{{ 'label.email' | uiLabel: 'Email' }}</label>
+        <label for="email" class="form-label">{{ translationService.translate('label.email', 'Email') }}</label>
         <input pInputText id="email" formControlName="email" [readonly]="isReadOnly" type="email"
-          [placeholder]="'placeholder.enterEmail' | uiLabel: 'Enter email'" class="form-input" />
+          [placeholder]="translationService.translate('placeholder.enterEmail', 'Enter email')" class="form-input" />
         <small *ngIf="editForm.get('email')?.hasError('email') && editForm.get('email')?.touched" 
           class="p-error">
-          {{ 'errorMessages.emailInvalidFormat' | uiLabel: 'Invalid email format' }}
+          {{ translationService.translate('errorMessages.emailInvalidFormat', 'Invalid email format') }}
         </small>
       </div>
 
       <!-- Date of Joining -->
       <div class="form-field col-span-3">
-        <label for="doj" class="form-label">{{ 'label.doj' | uiLabel: 'DOJ' }}</label>
-        <p-datepicker id="doj" formControlName="doj" dateFormat="dd-M-yy" [placeholder]="'placeholder.selectDoj' | uiLabel: 'Select DOJ'"
+        <label for="doj" class="form-label">{{ translationService.translate('label.doj', 'DOJ') }}</label>
+        <p-datepicker id="doj" formControlName="doj" dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.selectDoj', 'Select DOJ')"
           class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
           [readonlyInput]="isReadOnly" [style]="{ 'width': '100%' }">
         </p-datepicker>
@@ -133,9 +133,9 @@
 
       <!-- Last Working Date -->
       <div class="form-field col-span-3">
-        <label for="lastWorkingDate" class="form-label">{{ 'label.lastWorkingDate' | uiLabel: 'Last Working Date' }}</label>
+        <label for="lastWorkingDate" class="form-label">{{ translationService.translate('label.lastWorkingDate', 'Last Working Date') }}</label>
         <p-datepicker id="lastWorkingDate" formControlName="lastWorkingDate" dateFormat="dd-M-yy" 
-          [placeholder]="'placeholder.selectLastWorkingDate' | uiLabel: 'Select Last Working Date'" class="w-full" [disabled]="isReadOnly" appendTo="body" 
+          [placeholder]="translationService.translate('placeholder.selectLastWorkingDate', 'Select Last Working Date')" class="w-full" [disabled]="isReadOnly" appendTo="body" 
           [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" 
           [style]="{ 'width': '100%' }">
         </p-datepicker>
@@ -143,9 +143,9 @@
 
       <!-- Team Member (Optional Field) -->
       <div class="form-field col-span-3">
-        <label for="teamMember" class="form-label">{{ 'label.teamMemberCode' | uiLabel: 'Team Member Code' }}</label>
+        <label for="teamMember" class="form-label">{{ translationService.translate('label.teamMemberCode', 'Team Member Code') }}</label>
         <input pInputText id="teamMember" formControlName="teamMember" [readonly]="isReadOnly"
-          [placeholder]="'placeholder.enterTeamMemberCode' | uiLabel: 'Enter team member code'" class="form-input" />
+          [placeholder]="translationService.translate('placeholder.enterTeamMemberCode', 'Enter team member code')" class="form-input" />
       </div>
 
     </div>
@@ -170,13 +170,14 @@
 <!-- Action Buttons -->
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+    <button pButton type="button" (click)="onCancel()" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
       class="p-button-primary"></button>
-    <button pButton type="reset" (click)="onReset()" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh"
+    <button pButton type="reset" (click)="onReset()" [label]="translationService.translate('buttons.reset', 'Reset')" icon="pi pi-refresh"
       class="p-button-primary"></button>
   </div>
   <div class="sticky-actions-right flex gap-2">
-    <button pButton type="button" (click)="onSubmit()" [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')" icon="pi pi-save" 
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType === 'Save' ? (translationService.translate('buttons.save', 'Save')) : (translationService.translate('buttons.update', 'Update'))" icon="pi pi-save" 
       class="p-button-primary" [disabled]="!editForm.valid"></button>
   </div>
 </div>
+

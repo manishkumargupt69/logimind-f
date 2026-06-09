@@ -25,20 +25,20 @@
             <span
                 class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
                 [ngClass]="getStatusStyle(ticket().status.codeValue)"
-                [pTooltip]="('supportTicket.status' | uiLabel: 'Status') + ': ' + ticket().status.codeValue"
+                [pTooltip]="(translationService.translate('supportTicket.status', 'Status')) + ': ' + ticket().status.codeValue"
                 tooltipPosition="top">
                 <i class="pi pi-dot" [ngClass]="getStatusDot(ticket().status.codeValue)"></i>
                 {{ ticket().status.codeValue }}
             </span>
             <div class="flex items-center gap-1.5"
-                [pTooltip]="('supportTicket.assignedTo' | uiLabel: 'Assigned To') + ': ' + (ticket().assignedTo?.nameCode || ('supportTicket.unassigned' | uiLabel: 'Unassigned'))"
+                [pTooltip]="(translationService.translate('supportTicket.assignedTo', 'Assigned To')) + ': ' + (ticket().assignedTo?.nameCode || (translationService.translate('supportTicket.unassigned', 'Unassigned')))"
                 tooltipPosition="top">
                 <span
                     class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[8px] font-bold flex items-center justify-center shrink-0 uppercase">
                     {{ getInitials(ticket().assignedTo?.nameCode) }}
                 </span>
                 <span class="text-[11px] font-semibold text-slate-700 truncate max-w-[90px]">
-                    {{ ticket().assignedTo?.nameCode || ('supportTicket.unassigned' | uiLabel: 'Unassigned') }}
+                    {{ ticket().assignedTo?.nameCode || (translationService.translate('supportTicket.unassigned', 'Unassigned')) }}
                 </span>
             </div>
         </div>
@@ -57,7 +57,7 @@
 
     <!-- Row 3: App Name alone -->
     <div class="flex items-center gap-1.5"
-        [pTooltip]="('supportTicket.application' | uiLabel: 'Application') + ': ' + ticket().application?.applicationName"
+        [pTooltip]="(translationService.translate('supportTicket.application', 'Application')) + ': ' + ticket().application?.applicationName"
         tooltipPosition="top">
         <i class="pi pi-th-large text-slate-400 text-[11px]"></i>
         <span class="text-[12px] font-semibold text-slate-700">
@@ -71,7 +71,7 @@
         @if (ticket().appEnvironment?.codeValue) {
         <span
             class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-violet-200 bg-violet-50 text-violet-700"
-            [pTooltip]="('supportTicket.environment' | uiLabel: 'Environment') + ': ' + ticket().appEnvironment?.codeValue"
+            [pTooltip]="(translationService.translate('supportTicket.environment', 'Environment')) + ': ' + ticket().appEnvironment?.codeValue"
             tooltipPosition="top">
             <i class="pi pi-server text-[9px]"></i>
             {{ ticket().appEnvironment?.codeValue }}
@@ -81,7 +81,7 @@
         @if (ticket().type) {
         <span class="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 border rounded"
             [ngClass]="[getTypeStyle(ticket().type).bg, getTypeStyle(ticket().type).text, getTypeStyle(ticket().type).border]"
-            [pTooltip]="('supportTicket.type' | uiLabel: 'Type') + ': ' + ticket().type" tooltipPosition="top">
+            [pTooltip]="(translationService.translate('supportTicket.type', 'Type')) + ': ' + ticket().type" tooltipPosition="top">
             <i class="pi pi-tag text-[8px]"></i>
             {{ ticket().type }}
         </span>
@@ -90,7 +90,7 @@
         @if (ticket().severity.codeValue) {
         <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border"
             [ngClass]="getSeverityStyle(ticket().severity.codeValue)"
-            [pTooltip]="('supportTicket.severity' | uiLabel: 'Severity') + ': ' + ticket().severity.codeValue"
+            [pTooltip]="(translationService.translate('supportTicket.severity', 'Severity')) + ': ' + ticket().severity.codeValue"
             tooltipPosition="top">
             <i class="pi pi-exclamation-circle text-[9px]"></i>
             {{ ticket().severity.codeValue }}
@@ -100,7 +100,7 @@
         @if (ticket().priority.codeValue) {
         <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border"
             [ngClass]="getPriorityBadgeStyle(ticket().priority.codeValue)"
-            [pTooltip]="('supportTicket.priority' | uiLabel: 'Priority') + ': ' + ticket().priority.codeValue"
+            [pTooltip]="(translationService.translate('supportTicket.priority', 'Priority')) + ': ' + ticket().priority.codeValue"
             tooltipPosition="top">
             <i class="pi pi-bolt text-[9px]"></i>
             {{ ticket().priority.codeValue }}
@@ -115,7 +115,7 @@
     <div class="flex items-center justify-between gap-2 min-w-0">
 
         <div class="flex items-center gap-1.5 min-w-0"
-            [pTooltip]="('supportTicket.reportedBy' | uiLabel: 'Reported By') + ': ' + ticket().reportedBy?.nameCode"
+            [pTooltip]="(translationService.translate('supportTicket.reportedBy', 'Reported By')) + ': ' + ticket().reportedBy?.nameCode"
             tooltipPosition="top">
             <span
                 class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 text-[8px] font-bold flex items-center justify-center shrink-0 uppercase">
@@ -127,13 +127,13 @@
         </div>
 
         <span class="flex items-center gap-1 text-[10px] text-slate-400 shrink-0"
-            [pTooltip]="('supportTicket.dueDate' | uiLabel: 'Due Date') + ': ' + ((ticket().dueDate | date:'dd MMM yyyy') || 'No due date')"
+            [pTooltip]="(translationService.translate('supportTicket.dueDate', 'Due Date')) + ': ' + ((ticket().dueDate | date:'dd MMM yyyy') || 'No due date')"
             tooltipPosition="top">
             <i class="pi pi-calendar-times text-[10px]"></i>
-            {{ ticket().dueDate ? (ticket().dueDate | date:'dd MMM yyyy') : ('supportTicket.noDueDate' | uiLabel: 'No
-            due date') }}
+            {{ ticket().dueDate ? (ticket().dueDate | date:'dd MMM yyyy') : (translationService.translate('supportTicket.noDueDate', 'No due date')) }}
         </span>
 
     </div>
 
 </div>
+

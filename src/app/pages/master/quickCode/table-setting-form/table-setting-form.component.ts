@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,6 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-table-setting-form',
@@ -18,13 +18,13 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ReactiveFormsModule,
     ButtonModule,
     TextareaModule,
-    InputTextModule,
-    UiLabelPipe
-  ],
+    InputTextModule],
   templateUrl: './table-setting-form.component.html',
   styleUrl: './table-setting-form.component.scss'
 })
-export class TableSettingFormComponent implements OnInit {
+
+export class TableSettingFormComponent {
+readonly translationService = inject(TranslationService);
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private utilityService = inject(UtilityService);
@@ -131,3 +131,7 @@ export class TableSettingFormComponent implements OnInit {
     }
   }
 }
+
+
+
+

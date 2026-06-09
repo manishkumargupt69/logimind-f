@@ -15,12 +15,11 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-event-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, UiLabelPipe, FormsModule, ConfirmDialogModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-event-form.component.html',
   styleUrl: './sub-event-form.component.scss'
 })
@@ -99,7 +98,7 @@ export class SubEventFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
   private partyService = inject(PartyService);
@@ -410,5 +409,7 @@ export class SubEventFormComponent {
   }
 
 }
+
+
 
 

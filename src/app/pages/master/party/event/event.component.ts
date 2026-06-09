@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../layout/service/utility.service';
@@ -10,18 +11,19 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { PartyService } from '../party.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-event',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, UiLabelPipe, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './event.component.html',
   styleUrl: './event.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class EventComponent implements OnDestroy {
+
+export class EventComponent {
+readonly translationService = inject(TranslationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -224,3 +226,7 @@ export class EventComponent implements OnDestroy {
   }
 
 }
+
+
+
+

@@ -22,12 +22,11 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { combineLatest, filter } from 'rxjs';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, SerialNoDialogComponent, FormsModule, DatePickerModule, DropdownModule,UiLabelPipe ,CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
+    imports: [CommonModule, ReactiveFormsModule, SerialNoDialogComponent, FormsModule, DatePickerModule, DropdownModule,CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
     templateUrl: './stock-transfer-form.component.html',
     styleUrls: ['./stock-transfer-form.component.scss']
 
@@ -76,7 +75,7 @@ export class StockTransferFormComponent implements OnInit {
         lines: false,
     };
     locationError: string | null = null;
-    private translationService = inject(TranslationService);
+    readonly translationService = inject(TranslationService);
 
     get headerReadOnly(): boolean {
         return this.isReadOnly || this.isDispatch || this.isReceive;
@@ -938,5 +937,7 @@ export class StockTransferFormComponent implements OnInit {
         this.initialSerials = [];
     }
 }
+
+
 
 

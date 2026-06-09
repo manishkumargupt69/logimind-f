@@ -18,7 +18,6 @@ import { CardModule } from 'primeng/card';
 import { TooltipModule } from 'primeng/tooltip';
 import { TableModule } from 'primeng/table';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { primeNgModules } from '@/importPrimeNg';
 
 type Mode = 'add' | 'edit';
@@ -38,7 +37,7 @@ const RATE_TOKEN: FormulaToken = { type: 'field', value: 'rate', display: 'Rate'
   selector: 'app-formula-master-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [UiLabelPipe],
+  providers: [],
   imports: [
     CommonModule,
     primeNgModules,
@@ -47,9 +46,7 @@ const RATE_TOKEN: FormulaToken = { type: 'field', value: 'rate', display: 'Rate'
     ButtonModule,
     CardModule,
     TooltipModule,
-    TableModule,
-    UiLabelPipe
-  ],
+    TableModule],
   templateUrl: './formula-master-form.component.html',
   styleUrl: './formula-master-form.component.scss'
 })
@@ -59,7 +56,7 @@ export class FormulaMasterFormComponent {
   private readonly fb             = inject(FormBuilder);
   private readonly service        = inject(FormulaMasterService);
   private readonly utilityService = inject(UtilityService);
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   readonly mode      = signal<Mode>('add');
   readonly recordId  = signal<string | null>(null);
@@ -449,4 +446,6 @@ export class FormulaMasterFormComponent {
       .subscribe(opts => this.rateBasisOptions.set(opts || []));
   }
 }
+
+
 

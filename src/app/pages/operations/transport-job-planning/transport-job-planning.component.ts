@@ -23,7 +23,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import {NetworkService} from '@/pages/master/network/network.service';
 import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
@@ -193,7 +192,6 @@ interface RouteSegmentViewRow extends RouteSegmentRow {
     SelectModule,
     MultiSelectModule,
     LazyDropdownComponent,
-    UiLabelPipe,
     DynamicMapViewerComponent,
     BookingRequestCreateComponent,
     primeNgModules
@@ -209,7 +207,7 @@ export class TransportJobPlanningComponent implements OnInit {
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   private networkService = inject(NetworkService);
   private route = inject(Router);
   private http = inject(HttpClient);
@@ -3101,5 +3099,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
 }
+
+
 
 

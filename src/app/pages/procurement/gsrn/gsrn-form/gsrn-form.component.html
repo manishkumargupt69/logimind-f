@@ -195,11 +195,11 @@
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="gsrnDetailsInputForm.invalid"
                         (click)="gsrnDetailsEditIndex !== null ? updateGsrnDetail() : addGsrnDetail()">
-                        {{ gsrnDetailsEditIndex !== null ? ('buttons.update' | uiLabel) : ('buttons.add' | uiLabel) }}
+                        {{ gsrnDetailsEditIndex !== null ? (translationService.translate('buttons.update')) : (translationService.translate('buttons.add')) }}
                     </button>
                     <button *ngIf="!isReadOnly && gsrnDetailsEditIndex !== null" pButton type="button"
                         class="p-button p-button-secondary ml-2" (click)="cancelGsrnDetailEdit()">
-                        {{ 'buttons.cancel' | uiLabel }}
+                        {{ translationService.translate('buttons.cancel') }}
                     </button>
                 </div>
             </div>
@@ -248,7 +248,7 @@
                             <ng-container *ngIf="isSerialRequired(detail)">
                                 <button pButton type="button" class="p-button p-button-sm p-button-info"
                                     (click)="openSerialDialog(i)" [disabled]="!detail.get('gsrnQty')?.value">
-                                    {{ 'buttons.serial' | uiLabel }}
+                                    {{ translationService.translate('buttons.serial') }}
                                 </button>
                                 <div *ngIf="detail.value.serialNo">
                                     <span
@@ -329,7 +329,7 @@
                         <ng-container *ngIf="isSerialRequired(detail)">
                             <button pButton type="button" class="p-button p-button-sm p-button-info"
                                 (click)="openSerialDialog(i, true)" [disabled]="!detail.get('gsrnQty')?.value">
-                                {{ 'buttons.serial' | uiLabel }}
+                                {{ translationService.translate('buttons.serial') }}
                             </button>
                             <div *ngIf="detail.value.serialNo && detail.value.serialNo.length > 0">
                                 <span
@@ -358,28 +358,29 @@
         <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
             created?</div>
         <div class="flex justify-end gap-4 mt-6">
-            <button pButton type="button" label="{{ 'buttons.no' | uiLabel }}" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-            <button pButton type="button" label="{{ 'buttons.yes' | uiLabel }}" class="p-button-primary" (click)="onSubmitGsrn(true)"></button>
+            <button pButton type="button" label="{{ translationService.translate('buttons.no') }}" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+            <button pButton type="button" label="{{ translationService.translate('buttons.yes') }}" class="p-button-primary" (click)="onSubmitGsrn(true)"></button>
         </div>
     </p-dialog>
 </form>
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-            <i class="pi pi-times mr-1"></i> {{ 'buttons.cancel' | uiLabel }}
+            <i class="pi pi-times mr-1"></i> {{ translationService.translate('buttons.cancel') }}
         </button>
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-            <i class="pi pi-refresh mr-1"></i> {{ 'buttons.reset' | uiLabel }}
+            <i class="pi pi-refresh mr-1"></i> {{ translationService.translate('buttons.reset') }}
         </button>
     </div>
     <div class="sticky-actions-right flex gap-2">
         <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
             (click)="onSubmitGsrn()">
-            <i class="pi pi-save mr-1"></i>{{ isEditMode ? ('buttons.update' | uiLabel) : ('buttons.save' | uiLabel) }}
+            <i class="pi pi-save mr-1"></i>{{ isEditMode ? (translationService.translate('buttons.update')) : (translationService.translate('buttons.save')) }}
         </button>
         <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly" [disabled]="isSaveDisabled"
             (click)="isSubmitDialogVisible = true">
-            <i class="pi pi-send mr-1"></i>{{ 'buttons.submit' | uiLabel }}
+            <i class="pi pi-send mr-1"></i>{{ translationService.translate('buttons.submit') }}
         </button>
     </div>
 </div>
+

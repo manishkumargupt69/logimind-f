@@ -18,7 +18,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
 import { MasterDataService } from '../services/master-data.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 
 @Component({
@@ -336,5 +335,6 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

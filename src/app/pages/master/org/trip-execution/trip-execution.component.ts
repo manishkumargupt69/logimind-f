@@ -14,7 +14,6 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { DatePickerModule } from 'primeng/datepicker';
 import { CalendarModule } from 'primeng/calendar';
 import { RoleManagementService } from '@/shared/services/role-management.service';
@@ -129,7 +128,7 @@ type TripExecutionActionForm = FormGroup<{
 @Component({
   selector: 'app-trip-execution',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -138,7 +137,6 @@ type TripExecutionActionForm = FormGroup<{
     ButtonModule,
     ReactiveFormsModule,
     CommonModule,
-    UiLabelPipe,
     DatePickerModule,
     CalendarModule,
     TableModule,
@@ -251,7 +249,7 @@ export class TripExecutionComponent implements OnInit {
   private readonly loadedCnState = new Map<string, LoadedCnState>();
   readonly maxDate = new Date();
 
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   private readonly tripExecutionActionConfigs: Record<TripExecutionActionType, TripExecutionActionConfig> = {
     ARRIVE: {
       titleKey: 'dialogs.arrive',
@@ -1323,5 +1321,7 @@ export class TripExecutionComponent implements OnInit {
     };
   }
 }
+
+
 
 

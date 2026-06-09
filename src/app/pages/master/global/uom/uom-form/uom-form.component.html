@@ -5,7 +5,7 @@
       <!-- Type Dropdown -->
       <div class="form-field col-span-3">
         <label for="typeId" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.type' | uiLabel: 'Type' }} <span class="text-red-500">*</span>
+          {{ translationService.translate('label.type', 'Type') }} <span class="text-red-500">*</span>
         </label>
         <p-dropdown 
           id="typeId" 
@@ -15,25 +15,25 @@
           optionValue="value" 
           filter="true" 
           (onFilter)="onTypeDropdownTypeahead($event)"
-          [placeholder]="'placeholder.selectType' | uiLabel: 'Select type'"
+          [placeholder]="translationService.translate('placeholder.selectType', 'Select type')"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'">
         </p-dropdown>
         <div *ngIf="editForm.get('typeId')?.invalid && editForm.get('typeId')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ 'errorMessages.typeRequired' | uiLabel: 'Type is required.' }}
+          {{ translationService.translate('errorMessages.typeRequired', 'Type is required.') }}
         </div>
       </div>      
 
       <!-- Options Multi-Input -->
       <!-- <div class="form-field col-span-6">
         <label for="options" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.options' | uiLabel: 'Options' }} <span class="text-red-500">*</span>
+          {{ translationService.translate('label.options', 'Options') }} <span class="text-red-500">*</span>
         </label>
         <p-chips 
           id="options"
           formControlName="options" 
-          [placeholder]="'placeholder.enterOptionAndPressEnter' | uiLabel: 'Enter option and press Enter'"
+          [placeholder]="translationService.translate('placeholder.enterOptionAndPressEnter', 'Enter option and press Enter')"
           [disabled]="isReadOnly"
           [allowDuplicate]="false"
           separator=","
@@ -41,7 +41,7 @@
         </p-chips>
         <div *ngIf="editForm.get('options')?.invalid && editForm.get('options')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ 'errorMessages.optionRequired' | uiLabel: 'At least one option is required.' }}
+          {{ translationService.translate('errorMessages.optionRequired', 'At least one option is required.') }}
         </div>
       </div> -->
 
@@ -64,7 +64,7 @@
       <!-- Description Input -->
       <div class="form-field col-span-3">
         <label for="description" class="block text-gray-700 font-medium mb-2">
-          {{ 'label.description' | uiLabel: 'Description' }} <span class="text-red-500">*</span>
+          {{ translationService.translate('label.description', 'Description') }} <span class="text-red-500">*</span>
         </label>
         <input 
           pInputText 
@@ -73,11 +73,11 @@
           formControlName="description"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
           style="min-height:2.5rem;" 
-          [placeholder]="'placeholder.enterDescription' | uiLabel: 'Enter description'" 
+          [placeholder]="translationService.translate('placeholder.enterDescription', 'Enter description')" 
           [readonly]="isReadOnly" />
         <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ 'errorMessages.descriptionRequired' | uiLabel: 'Description is required.' }}
+          {{ translationService.translate('errorMessages.descriptionRequired', 'Description is required.') }}
         </div>
       </div>
 
@@ -91,7 +91,7 @@
       pButton 
       type="button" 
       (click)="onCancel()" 
-      [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
+      [label]="translationService.translate('buttons.cancel', 'Cancel')" 
       icon="pi pi-times"
       class="p-button-primary">
     </button>
@@ -99,7 +99,7 @@
       pButton 
       type="reset" 
       (click)="editForm.reset({ typeId: null, description: '', options: [] })" 
-      [label]="'buttons.reset' | uiLabel: 'Reset'"
+      [label]="translationService.translate('buttons.reset', 'Reset')"
       icon="pi pi-refresh" 
       class="p-button-primary">
     </button>
@@ -109,10 +109,11 @@
       pButton 
       type="button" 
       (click)="onSubmit()" 
-      [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')" 
+      [label]="addEditType === 'Save' ? (translationService.translate('buttons.save', 'Save')) : (translationService.translate('buttons.update', 'Update'))" 
       icon="pi pi-save" 
       class="p-button-primary"
       [disabled]="!editForm.valid">
     </button>
   </div>
 </div>
+

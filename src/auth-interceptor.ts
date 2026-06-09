@@ -6,7 +6,6 @@ import { catchError, finalize, tap } from 'rxjs/operators';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { LoaderService } from './app/shared/loader/loader.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 const HTTP_STATUS = Object.freeze({
   OK: 200,
@@ -168,4 +167,5 @@ export class AuthInterceptor implements HttpInterceptor {
     );
   }
 }
+
 

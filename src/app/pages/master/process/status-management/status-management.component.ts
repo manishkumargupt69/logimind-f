@@ -18,7 +18,6 @@ import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { environment } from 'src/environment/environment';
 import { MultiSelect } from "primeng/multiselect";
 import { DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint'
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-status-management',
@@ -32,9 +31,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     DropdownModule,
     FormsModule,
     CommonModule,
-    MultiSelect,
-    UiLabelPipe
-  ],
+    MultiSelect],
   templateUrl: './status-management.component.html',
   styleUrl: './status-management.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -49,7 +46,7 @@ export class StatusManagementComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -547,5 +544,7 @@ export class StatusManagementComponent {
     this.destroy$.complete();
   }
 }
+
+
 
 

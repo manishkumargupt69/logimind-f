@@ -67,25 +67,25 @@
 
               <div class="form-field" *ngIf="isFieldVisible('customerId') && fromPage==='CN'">
                 <label for="customerId">
-                  {{ 'label.customerName' | uiLabel: 'Customer Name' }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
+                  {{ translationService.translate('label.customerName', 'Customer Name') }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
                 <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
-                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly || isBrCnAddCnPopup" [readonly]="isReadOnly || isBrCnAddCnPopup" class="w-full"
+                  [placeholder]="translationService.translate('placeholder.selectCustomerName', 'Select Customer Name')" [disabled]="isReadOnly || isBrCnAddCnPopup" [readonly]="isReadOnly || isBrCnAddCnPopup" class="w-full"
                   (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
                   (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
-                  {{ 'errorMessages.customerNameRequired' | uiLabel: 'Customer Name is required' }}
+                  {{ translationService.translate('errorMessages.customerNameRequired', 'Customer Name is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="fromPage==='CN' && !isEditMode && !isViewMode">
                 <label for="bookingRequestId">
-                  {{ 'label.bookingList' | uiLabel: 'Booking List' }}
+                  {{ translationService.translate('label.bookingList', 'Booking List') }}
                 </label>
                 <p-dropdown id="bookingRequestId" [options]="bookingRequestOptions" [appendTo]="'body'"
                   formControlName="bookingRequestId" class="w-full" optionLabel="label" showClear="true" optionValue="value"
-                  [placeholder]="'placeholder.searchBookingNo' | uiLabel: 'Search Booking No'" [filter]="true"
+                  [placeholder]="translationService.translate('placeholder.searchBookingNo', 'Search Booking No')" [filter]="true"
                   [disabled]="isBrCnAddCnPopup" [readonly]="isBrCnAddCnPopup" [showClear]="!isBrCnAddCnPopup"
                   (onFilter)="onBookingRequestFilter($event)" (onChange)="onBookingRequestChange($event)">
                 </p-dropdown>
@@ -93,89 +93,89 @@
 
               <div class="form-field" *ngIf="isFieldVisible('gcType') && fromPage==='CN'">
                 <label for="gcType">
-                  {{ 'label.cnType' | uiLabel: 'CN Type' }} <span class="required">*</span>
+                  {{ translationService.translate('label.cnType', 'CN Type') }} <span class="required">*</span>
                 </label>
                 <p-dropdown id="gcType" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcType"
-                  [placeholder]="'placeholder.selectCnType' | uiLabel: 'Select CN Type (Commercial, HHG)'" class="w-full" optionLabel="label" optionValue="value"
+                  [placeholder]="translationService.translate('placeholder.selectCnType', 'Select CN Type (Commercial, HHG)')" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="false" [disabled]="isReadOnly" [readonly]="isReadOnly" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('gcType')?.invalid && bookingForm.get('gcType')?.touched">
-                  {{ 'errorMessages.cnTypeRequired' | uiLabel: 'CN Type is required' }}
+                  {{ translationService.translate('errorMessages.cnTypeRequired', 'CN Type is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('gcDate') && fromPage==='CN'">
                 <label for="gcDate">
-                  {{ 'label.cnDate' | uiLabel: 'CN Date' }} <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
+                  {{ translationService.translate('label.cnDate', 'CN Date') }} <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
                 <p-datepicker id="gcDate" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [disabled]="isReadOnly"
                   [readonlyInput]="isReadOnly" formControlName="gcDate" required dateFormat="dd-M-yy"
-                  [placeholder]="'placeholder.systemDate' | uiLabel: 'System Date'" appendTo="body" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
+                  [placeholder]="translationService.translate('placeholder.systemDate', 'System Date')" appendTo="body" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('gcDate')?.invalid && bookingForm.get('gcDate')?.touched">
-                  {{ 'errorMessages.cnDateRequired' | uiLabel: 'CN Date is required' }}
+                  {{ translationService.translate('errorMessages.cnDateRequired', 'CN Date is required') }}
                 </div>
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('customerPRRef') && fromPage==='BR'">
                 <label for="customerPRRef">
-                  {{ 'label.customerRef' | uiLabel: 'Customer Ref#' }} <span class="required" *ngIf="isFieldRequired('customerPRRef')">*</span>
+                  {{ translationService.translate('label.customerRef', 'Customer Ref#') }} <span class="required" *ngIf="isFieldRequired('customerPRRef')">*</span>
                 </label>
                 <input pInputText id="customerPRRef" [disabled]="isReadOnly" [readonly]="isReadOnly" required
-                  formControlName="customerPRRef" [placeholder]="'placeholder.enterCustomerReference' | uiLabel: 'Enter Customer Reference'" class="w-full" />
+                  formControlName="customerPRRef" [placeholder]="translationService.translate('placeholder.enterCustomerReference', 'Enter Customer Reference')" class="w-full" />
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerPRRef')?.invalid && bookingForm.get('customerPRRef')?.touched">
-                  {{ 'errorMessages.customerReferenceRequired' | uiLabel: 'Customer Reference is required' }}
+                  {{ translationService.translate('errorMessages.customerReferenceRequired', 'Customer Reference is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('brDateTime') && fromPage==='BR'">
                 <label for="brDateTime">
-                  {{ 'label.bookingRequestDate' | uiLabel: 'Booking Request Date' }} <span class="required" *ngIf="isFieldRequired('brDateTime')">*</span>
+                  {{ translationService.translate('label.bookingRequestDate', 'Booking Request Date') }} <span class="required" *ngIf="isFieldRequired('brDateTime')">*</span>
                 </label>
                 <p-datepicker id="brDateTime" (onSelect)="addChargetable()" formControlName="brDateTime"
                   [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" required dateFormat="dd-M-yy" [placeholder]="'placeholder.systemDate' | uiLabel: 'System Date'" class="w-full"
+                  [showIcon]="!isReadOnly" required dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.systemDate', 'System Date')" class="w-full"
                   [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('brDateTime')?.invalid && bookingForm.get('brDateTime')?.touched">
-                  {{ 'errorMessages.bookingRequestDateRequired' | uiLabel: 'BR Date is required' }}
+                  {{ translationService.translate('errorMessages.bookingRequestDateRequired', 'BR Date is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('customerId') && fromPage==='BR'">
                 <label for="customerId">
-                  {{ 'label.customerName' | uiLabel: 'Customer Name' }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
+                  {{ translationService.translate('label.customerName', 'Customer Name') }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
                 <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
-                  [placeholder]="'placeholder.selectCustomerName' | uiLabel: 'Select Customer Name'" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
+                  [placeholder]="translationService.translate('placeholder.selectCustomerName', 'Select Customer Name')" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
                   (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
                   (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
-                  {{ 'errorMessages.customerNameRequired' | uiLabel: 'Customer Name is required' }}
+                  {{ translationService.translate('errorMessages.customerNameRequired', 'Customer Name is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('customerContractId')">
                 <label for="customerContractId">
-                  {{ 'label.customerContract' | uiLabel: 'Customer Contract' }} <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
+                  {{ translationService.translate('label.customerContract', 'Customer Contract') }} <span class="required" *ngIf="isFieldRequired('customerContractId')">*</span>
                 </label>
                 <p-dropdown id="customerContractId" [appendTo]="'body'" [options]="customerContractOptions"
                   [readonly]="true" [disabled]="true" formControlName="customerContractId"
-                  [placeholder]="'placeholder.selectCustomerContract' | uiLabel: 'Select Customer Contract'" class="w-full readonly-field" [showClear]="false"
+                  [placeholder]="translationService.translate('placeholder.selectCustomerContract', 'Select Customer Contract')" class="w-full readonly-field" [showClear]="false"
                   optionLabel="label" optionValue="value"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerContractId')?.invalid && bookingForm.get('customerContractId')?.touched">
-                  {{ 'errorMessages.customerContractRequired' | uiLabel: 'Customer Contract is required' }}
+                  {{ translationService.translate('errorMessages.customerContractRequired', 'Customer Contract is required') }}
                 </div>
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('consignorId')">
                 <label for="consignorId">
-                  {{ 'label.consignor' | uiLabel: 'Consignor Name' }} <span class="required" *ngIf="isFieldRequired('consignorId')">*</span>
+                  {{ translationService.translate('label.consignor', 'Consignor Name') }} <span class="required" *ngIf="isFieldRequired('consignorId')">*</span>
                   <button *ngIf="showConsignorConsigneeAddButton && !isReadOnly" pButton type="button"
                     icon="pi pi-user-plus" class="p-button-rounded p-button-primary" style="
                           width: 20px;
@@ -187,33 +187,33 @@
                   </button>
                 </label>
                 <p-dropdown id="consignorId" [options]="consignorOptions" formControlName="consignorId"
-                  [placeholder]="'placeholder.selectConsignor' | uiLabel: 'Select Consignor'" [appendTo]="'body'" [baseZIndex]="2000" [disabled]="isReadOnly"
+                  [placeholder]="translationService.translate('placeholder.selectConsignor', 'Select Consignor')" [appendTo]="'body'" [baseZIndex]="2000" [disabled]="isReadOnly"
                   [readonly]="isReadOnly" [showClear]="!isReadOnly" class="w-full"
                   (onChange)="onConsignorChange($event)" optionLabel="label" optionValue="value" [filter]="true"
                   (onFilter)="onConsignorDropdownTypeahead($event, 'consignor')">
                 </p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('consignorId')?.invalid && bookingForm.get('consignorId')?.touched">
-                  {{ 'errorMessages.consignorRequired' | uiLabel: 'Consignor Name is required' }}
+                  {{ translationService.translate('errorMessages.consignorRequired', 'Consignor Name is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('consignorAddress')">
                 <label for="consignorAddress">
-                  {{ 'label.consignorAddress' | uiLabel: 'Consignor Address' }} <span class="required" *ngIf="isFieldRequired('consignorAddress')">*</span>
+                  {{ translationService.translate('label.consignorAddress', 'Consignor Address') }} <span class="required" *ngIf="isFieldRequired('consignorAddress')">*</span>
                 </label>
                 <input pInputText id="consignorAddress" [disabled]="isReadOnly" [readonly]="isReadOnly"
-                  formControlName="consignorAddress" [placeholder]="'placeholder.enterConsignorAddress' | uiLabel: 'Enter Consignor Address'" rows="3" class="w-full" />
+                  formControlName="consignorAddress" [placeholder]="translationService.translate('placeholder.enterConsignorAddress', 'Enter Consignor Address')" rows="3" class="w-full" />
                 <div class="error-message"
                   *ngIf="bookingForm.get('consignorAddress')?.invalid && bookingForm.get('consignorAddress')?.touched">
-                  {{ 'errorMessages.consignorAddressRequired' | uiLabel: 'Consignor Address is required' }}
+                  {{ translationService.translate('errorMessages.consignorAddressRequired', 'Consignor Address is required') }}
                 </div>
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('consigneeId')">
                 <label for="consigneeId">
-                  {{ 'label.consignee' | uiLabel: 'Consignee Name' }} <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
+                  {{ translationService.translate('label.consignee', 'Consignee Name') }} <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
                   <button *ngIf="showConsignorConsigneeAddButton && !isReadOnly" pButton type="button"
                     [disabled]="isReadOnly" icon="pi pi-user-plus" class="p-button-rounded p-button-primary" style="
                           width: 20px;
@@ -225,53 +225,53 @@
                   </button>
                 </label>
                 <p-dropdown id="consigneeId" [options]="consigneeOptions" formControlName="consigneeId"
-                  [placeholder]="'placeholder.selectConsignee' | uiLabel: 'Select Consignee'" [appendTo]="'body'" [disabled]="isReadOnly" [readonly]="isReadOnly"
+                  [placeholder]="translationService.translate('placeholder.selectConsignee', 'Select Consignee')" [appendTo]="'body'" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   [showClear]="!isReadOnly" class="w-full" (onChange)="onConsigneeChange($event)" optionLabel="label"
                   optionValue="value" [filter]="true" (onFilter)="onConsigneeDropdownTypeahead($event, 'consignee')">
                 </p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('consigneeId')?.invalid && bookingForm.get('consigneeId')?.touched">
-                  {{ 'errorMessages.consigneeRequired' | uiLabel: 'Consignee Name is required' }}
+                  {{ translationService.translate('errorMessages.consigneeRequired', 'Consignee Name is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('consigneeAddress')">
                 <label for="consigneeAddress">
-                  {{ 'label.consigneeAddress' | uiLabel: 'Consignee Address' }} <span class="required" *ngIf="isFieldRequired('consigneeAddress')">*</span>
+                  {{ translationService.translate('label.consigneeAddress', 'Consignee Address') }} <span class="required" *ngIf="isFieldRequired('consigneeAddress')">*</span>
                 </label>
                 <input pInputText id="consigneeAddress" [disabled]="isReadOnly" [readonly]="isReadOnly"
-                  formControlName="consigneeAddress" [placeholder]="'placeholder.enterConsigneeAddress' | uiLabel: 'Enter Consignee Address'" rows="3" class="w-full">
+                  formControlName="consigneeAddress" [placeholder]="translationService.translate('placeholder.enterConsigneeAddress', 'Enter Consignee Address')" rows="3" class="w-full">
                 <div class="error-message"
                   *ngIf="bookingForm.get('consigneeAddress')?.invalid && bookingForm.get('consigneeAddress')?.touched">
-                  {{ 'errorMessages.consigneeAddressRequired' | uiLabel: 'Consignee Address is required' }}
+                  {{ translationService.translate('errorMessages.consigneeAddressRequired', 'Consignee Address is required') }}
                 </div>
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('loadWeightUom')">
                 <label for="loadWeightUom">
-                  {{ 'label.loadWeightUom' | uiLabel: 'Load Weight UOM' }} <span class="required" *ngIf="isFieldRequired('loadWeightUom')">*</span>
+                  {{ translationService.translate('label.loadWeightUom', 'Load Weight UOM') }} <span class="required" *ngIf="isFieldRequired('loadWeightUom')">*</span>
                 </label>
                 <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions"
-                  formControlName="loadWeightUom" [placeholder]="'placeholder.selectLoadUom' | uiLabel: 'Select Load UOM'" [disabled]="isReadOnly"
+                  formControlName="loadWeightUom" [placeholder]="translationService.translate('placeholder.selectLoadUom', 'Select Load UOM')" [disabled]="isReadOnly"
                   [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="true"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('loadWeightUom')?.invalid && bookingForm.get('loadWeightUom')?.touched">
-                  {{ 'errorMessages.loadWeightUomRequired' | uiLabel: 'Load Weight UOM is required' }}
+                  {{ translationService.translate('errorMessages.loadWeightUomRequired', 'Load Weight UOM is required') }}
                 </div>
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('loadWeight')">
                 <label>
-                  {{ 'label.loadWeight' | uiLabel: 'Load Weight' }}<span class="required" *ngIf="isFieldRequired('loadWeight')"></span>
+                  {{ translationService.translate('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')"></span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
-                  formControlName="loadWeight" [placeholder]="'placeholder.enterLoadWeight' | uiLabel: 'Enter Load Weight'" class="w-full" />
+                  formControlName="loadWeight" [placeholder]="translationService.translate('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
                 <div class="error-message"
                   *ngIf="isFieldRequired('loadWeight') && bookingForm.get('loadWeight')?.invalid && bookingForm.get('loadWeight')?.touched">
-                  {{ 'errorMessages.loadWeightRequired' | uiLabel: 'Load Weight is required' }}
+                  {{ translationService.translate('errorMessages.loadWeightRequired', 'Load Weight is required') }}
                 </div>
               </div>
 
@@ -279,180 +279,180 @@
 
               <div class="form-field" *ngIf="isFieldVisible('transportServiceTypeId')">
                 <label for="transportServiceTypeId">
-                  {{ 'label.service' | uiLabel: 'Service' }} <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
+                  {{ translationService.translate('label.service', 'Service') }} <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
                 <p-dropdown id="transportServiceTypeId" [options]="transportServiceTypeOptions"
                   formControlName="transportServiceTypeId" [appendTo]="'body'" [disabled]="isReadOnly"
-                  [readonly]="isReadOnly" [placeholder]="'placeholder.selectServiceType' | uiLabel: 'Select Service (FTL, PTL etc.)'" class="w-full"
+                  [readonly]="isReadOnly" [placeholder]="translationService.translate('placeholder.selectServiceType', 'Select Service (FTL, PTL etc.)')" class="w-full"
                   optionLabel="label" (onChange)="onServiceChange($event);" optionValue="value" [filter]="'true'"
                   (onFilter)="onTransportServiceTypeTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
-                  {{ 'errorMessages.serviceRequired' | uiLabel: 'Service is required' }}
+                  {{ translationService.translate('errorMessages.serviceRequired', 'Service is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('transportSubService')">
                 <label for="transportSubService">
-                  {{ 'label.subService' | uiLabel: 'Sub Service' }} <span class="required" *ngIf="isFieldRequired('transportSubService')">*</span>
+                  {{ translationService.translate('label.subService', 'Sub Service') }} <span class="required" *ngIf="isFieldRequired('transportSubService')">*</span>
                 </label>
                 <p-multi-select id="transportSubService" [options]="transportSubServiceIdOptions"
-                  formControlName="transportSubService" [placeholder]="'placeholder.selectSubService' | uiLabel: 'Select Sub Service'" class="w-full"
+                  formControlName="transportSubService" [placeholder]="translationService.translate('placeholder.selectSubService', 'Select Sub Service')" class="w-full"
                   optionLabel="label" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   (onChange)="onSubServiceChange($event);" optionValue="value" [filter]="'true'"
                   (onFilter)="onTransportSubServiceIdTypeahead($event)"></p-multi-select>
                 <div class="error-message"
                   *ngIf="bookingForm.get('transportSubService')?.invalid && bookingForm.get('transportSubService')?.touched">
-                  {{ 'errorMessages.subServiceRequired' | uiLabel: 'Sub Service is required' }}
+                  {{ translationService.translate('errorMessages.subServiceRequired', 'Sub Service is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('riskCoverId')">
                 <label for="riskCoverId">
-                  {{ 'label.riskCover' | uiLabel: 'Risk Cover' }} <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
+                  {{ translationService.translate('label.riskCover', 'Risk Cover') }} <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
                 </label>
                 <p-dropdown id="riskCoverId" [options]="riskCoverOptions" formControlName="riskCoverId"
-                  [placeholder]="'placeholder.selectRiskCover' | uiLabel: 'Select Risk Cover (Carrier or Customer)'" class="w-full" optionLabel="label"
+                  [placeholder]="translationService.translate('placeholder.selectRiskCover', 'Select Risk Cover (Carrier or Customer)')" class="w-full" optionLabel="label"
                   [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" optionValue="value"
                   [filter]="'true'" (onFilter)="onRiskCoverTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('riskCoverId')?.invalid && bookingForm.get('riskCoverId')?.touched">
-                  {{ 'errorMessages.riskCoverRequired' | uiLabel: 'Risk Cover is required' }}
+                  {{ translationService.translate('errorMessages.riskCoverRequired', 'Risk Cover is required') }}
                 </div>
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('riskCoverAmount')">
                 <label>
-                  {{ 'label.riskCoverAmount' | uiLabel: 'Risk cover amount' }} <span class="required" *ngIf="isFieldRequired('riskCoverAmount')"></span>
+                  {{ translationService.translate('label.riskCoverAmount', 'Risk cover amount') }} <span class="required" *ngIf="isFieldRequired('riskCoverAmount')"></span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
-                  formControlName="riskCoverAmount" [placeholder]="'placeholder.enterRiskCoverAmount' | uiLabel: 'Enter Risk cover amount'" class="w-full" />
+                  formControlName="riskCoverAmount" [placeholder]="translationService.translate('placeholder.enterRiskCoverAmount', 'Enter Risk cover amount')" class="w-full" />
                 <div class="error-message"
                   *ngIf="isFieldRequired('riskCoverAmount') && bookingForm.get('riskCoverAmount')?.invalid && bookingForm.get('riskCoverAmount')?.touched">
-                  {{ 'errorMessages.riskCoverAmountRequired' | uiLabel: 'Risk cover amount is required' }}
+                  {{ translationService.translate('errorMessages.riskCoverAmountRequired', 'Risk cover amount is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('remarks')">
                 <label>
-                  {{ 'label.remarks' | uiLabel: 'Remarks' }}
+                  {{ translationService.translate('label.remarks', 'Remarks') }}
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="remarks"
-                  [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'" class="w-full" />
+                  [placeholder]="translationService.translate('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
               </div>
 
 
 
               <div class="form-field" *ngIf="isFieldVisible('pickupDateTime')">
                 <label for="pickupDateTime">
-                  {{ 'label.pickupDate' | uiLabel: 'PickUp Date' }} <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
+                  {{ translationService.translate('label.pickupDate', 'PickUp Date') }} <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
-                  [placeholder]="'placeholder.pickupDate' | uiLabel: 'PickUp Date'" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                  [placeholder]="translationService.translate('placeholder.pickupDate', 'PickUp Date')" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                   [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full"
                   [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
-                  {{ 'errorMessages.pickupDateRequired' | uiLabel: 'PickUp Date is required' }}
+                  {{ translationService.translate('errorMessages.pickupDateRequired', 'PickUp Date is required') }}
                 </div>
               </div>
               <div class="form-field" *ngIf="isFieldVisible('edd')">
                 <label for="edd">
-                  {{ 'label.edd' | uiLabel: 'EDD (Expected Delivery Date)' }}<span class="required" *ngIf="isFieldRequired('edd')">*</span>
+                  {{ translationService.translate('label.edd', 'EDD (Expected Delivery Date)') }}<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
                 <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
                   [disabled]="isReadOnly" appendTo="body" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="'placeholder.systemCalculated' | uiLabel: 'System Calculated'"
+                  [showIcon]="!isReadOnly" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="translationService.translate('placeholder.systemCalculated', 'System Calculated')"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('rdd')">
                 <label for="rdd">
-                  {{ 'label.rdd' | uiLabel: 'RDD (Requested Delivery Date)' }} <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
+                  {{ translationService.translate('label.rdd', 'RDD (Requested Delivery Date)') }} <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
                 </label>
                 <p-datepicker id="rdd" formControlName="rdd" dateFormat="dd-M-yy"
-                  [placeholder]="'placeholder.selectRdd' | uiLabel: 'Select RDD (Cannot be earlier than EDD)'" class="w-full" [disabled]="isReadOnly"
+                  [placeholder]="translationService.translate('placeholder.selectRdd', 'Select RDD (Cannot be earlier than EDD)')" class="w-full" [disabled]="isReadOnly"
                   [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly"
                   [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
-                  {{ 'errorMessages.rddRequired' | uiLabel: 'RDD is required and cannot be earlier than EDD' }}
+                  {{ translationService.translate('errorMessages.rddRequired', 'RDD is required and cannot be earlier than EDD') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('bookingBranchId')">
                 <label for="bookingBranchId">
-                  {{ 'label.bookingBranch' | uiLabel: 'Booking Branch' }} <span class="required" *ngIf="isFieldRequired('bookingBranchId')">*</span>
+                  {{ translationService.translate('label.bookingBranch', 'Booking Branch') }} <span class="required" *ngIf="isFieldRequired('bookingBranchId')">*</span>
                 </label>
                 <input pInputText id="bookingBranchId" [value]="bookingLocationDisplay" [disabled]="true"
-                  [readonly]="true" class="w-full readonly-field" [placeholder]="'placeholder.selectBranch' | uiLabel: 'Booking Branch'" />
+                  [readonly]="true" class="w-full readonly-field" [placeholder]="translationService.translate('placeholder.selectBranch', 'Booking Branch')" />
                 <div class="error-message"
                   *ngIf="bookingForm.get('bookingBranchId')?.invalid && bookingForm.get('bookingBranchId')?.touched">
-                  {{ 'errorMessages.bookingBranchRequired' | uiLabel: 'Booking Branch is required' }}
+                  {{ translationService.translate('errorMessages.bookingBranchRequired', 'Booking Branch is required') }}
                 </div>
               </div>
               <div class="form-field" *ngIf="isFieldVisible('servingBranchId')">
                 <label for="servingBranchId">
-                  {{ 'label.servingBranch' | uiLabel: 'Serving/Origin Branch' }} <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
+                  {{ translationService.translate('label.servingBranch', 'Serving/Origin Branch') }} <span class="required" *ngIf="isFieldRequired('servingBranchId')">*</span>
                 </label>
                 <p-dropdown id="servingBranchId" [disabled]="true" [readonly]="true" [options]="servingBranchOptions"
-                  formControlName="servingBranchId" [appendTo]="'body'" [placeholder]="'placeholder.selectServingBranch' | uiLabel: 'Select Serving/Origin Branch'"
+                  formControlName="servingBranchId" [appendTo]="'body'" [placeholder]="translationService.translate('placeholder.selectServingBranch', 'Select Serving/Origin Branch')"
                   class="w-full readonly-field" [showClear]="false" optionLabel="label"
                   optionValue="value"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('servingBranchId')?.invalid && bookingForm.get('servingBranchId')?.touched">
-                  {{ 'errorMessages.servingBranchRequired' | uiLabel: 'Serving/Origin Branch is required' }}
+                  {{ translationService.translate('errorMessages.servingBranchRequired', 'Serving/Origin Branch is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('deliveryBranchId')">
                 <label for="deliveryBranchId">
-                  {{ 'label.deliveryBranch' | uiLabel: 'Delivery Branch' }} <span class="required" *ngIf="isFieldRequired('deliveryBranchId')">*</span>
+                  {{ translationService.translate('label.deliveryBranch', 'Delivery Branch') }} <span class="required" *ngIf="isFieldRequired('deliveryBranchId')">*</span>
                 </label>
                 <p-dropdown id="deliveryBranchId" [appendTo]="'body'" [disabled]="true" [readonly]="true"
                   [options]="deliveryBranchOptions" formControlName="deliveryBranchId"
-                  [placeholder]="'placeholder.selectDeliveryBranch' | uiLabel: 'Select Delivery Branch'" class="w-full readonly-field" optionLabel="label"
+                  [placeholder]="translationService.translate('placeholder.selectDeliveryBranch', 'Select Delivery Branch')" class="w-full readonly-field" optionLabel="label"
                   optionValue="value" [showClear]="false"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
-                  {{ 'errorMessages.deliveryBranchRequired' | uiLabel: 'Delivery Branch is required' }}
+                  {{ translationService.translate('errorMessages.deliveryBranchRequired', 'Delivery Branch is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
                 <label for="vehicleTypeId">
-                  {{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
+                  {{ translationService.translate('label.vehicleType', 'Vehicle Type') }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
                 </label>
                 <p-dropdown id="vehicleTypeId" [appendTo]="'body'" [options]="vehicleTypeOptions"
-                  formControlName="vehicleTypeId" [placeholder]="'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type'"
+                  formControlName="vehicleTypeId" [placeholder]="translationService.translate('placeholder.selectVehicleType', 'Select Vehicle Type')"
                   [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
-                  {{ 'errorMessages.vehicleTypeRequired' | uiLabel: 'Vehicle Type is required' }}
+                  {{ translationService.translate('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
                 </div>
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('brStatusId') && fromPage==='BR' && isEditMode">
                 <label for="brStatusId">
-                  {{ 'label.brStatus' | uiLabel: 'BR Status' }}
+                  {{ translationService.translate('label.brStatus', 'BR Status') }}
                 </label>
                 <input id="brStatusId" pInputText formControlName="brStatusId" [disabled]="true" [readonly]="true"
-                  [placeholder]="'placeholder.enterStatus' | uiLabel: 'Enter Status'" class="w-full" />
+                  [placeholder]="translationService.translate('placeholder.enterStatus', 'Enter Status')" class="w-full" />
               </div>
 
               <div class="form-field" *ngIf="isFieldVisible('gcStatusId') && fromPage==='CN' && isEditMode">
                 <label for="gcStatusId">
-                  {{ 'label.gcStatus' | uiLabel: 'GC Status' }}
+                  {{ translationService.translate('label.gcStatus', 'GC Status') }}
                 </label>
                 <input id="gcStatusId" pInputText formControlName="gcStatusId" [disabled]="true" [readonly]="true"
-                  [placeholder]="'placeholder.enterStatus' | uiLabel: 'Enter Status'" class="w-full" />
+                  [placeholder]="translationService.translate('placeholder.enterStatus', 'Enter Status')" class="w-full" />
               </div>
 
 
               <div class="form-field" *ngIf="isFieldVisible('dropByConsignor')">
                 <label for="dropByConsignor">
-                  {{ 'label.dropByConsignor' | uiLabel: 'Drop By Consignor' }}
+                  {{ translationService.translate('label.dropByConsignor', 'Drop By Consignor') }}
                 </label>
                 <p-checkbox id="dropByConsignor" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="dropByConsignor"
                   (onChange)="onCheckboxNeedPickupChange()" binary="true"></p-checkbox>
@@ -460,7 +460,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('pickupByConsignee')">
                 <label for="pickupByConsignee">
-                  {{ 'label.consigneePickup' | uiLabel: 'Consignee Pickup' }}
+                  {{ translationService.translate('label.consigneePickup', 'Consignee Pickup') }}
                 </label>
                 <p-checkbox id="pickupByConsignee" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   formControlName="pickupByConsignee" (onChange)="onCheckboxPickupByConsigneeChange()"
@@ -477,10 +477,10 @@
                 class="flex justify-between items-center px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
                 <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
                   <i class="pi pi-briefcase"></i>
-                  {{ 'label.additionalServices' | uiLabel: 'Additional Services' }}
+                  {{ translationService.translate('label.additionalServices', 'Additional Services') }}
                 </h3>
                 <button *ngIf="!isReadOnly" pButton type="button"
-                  [disabled]="!bookingForm.get('transportSubService')?.value?.length" [label]="'buttons.addAdditionalService' | uiLabel: 'Add Additional Service'"
+                  [disabled]="!bookingForm.get('transportSubService')?.value?.length" [label]="translationService.translate('buttons.addAdditionalService', 'Add Additional Service')"
                   icon="pi pi-plus" class="p-button-primary p-button-sm" (click)="addBookingService({})">
                 </button>
               </div>
@@ -499,30 +499,30 @@
                       <th
                         class="px-2 py-2 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
                         style="width: 250px;">
-                        {{ 'label.service' | uiLabel: 'Service' }}
+                        {{ translationService.translate('label.service', 'Service') }}
                       </th>
                       <th
                         class="px-2 py-2 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
                         style="width: 250px;">
-                        {{ 'label.subService' | uiLabel: 'Sub Service' }}
+                        {{ translationService.translate('label.subService', 'Sub Service') }}
                       </th>
                       <th
                         class="px-2 py-2 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500">
-                        {{ 'label.jobs' | uiLabel: 'Jobs' }}
+                        {{ translationService.translate('label.jobs', 'Jobs') }}
                       </th>
                       <th
                         class="px-2 py-2 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
                         style="min-width: 200px;">
-                        {{ 'label.startDate' | uiLabel: 'Start Date' }}
+                        {{ translationService.translate('label.startDate', 'Start Date') }}
                       </th>
                       <th
                         class="px-2 py-2 text-left text-xs font-semibold text-white uppercase tracking-wider border-r border-blue-500"
                         style="min-width: 200px;">
-                        {{ 'label.endDate' | uiLabel: 'End Date' }}
+                        {{ translationService.translate('label.endDate', 'End Date') }}
                       </th>
                       <th class="px-2 py-2 text-center text-xs font-semibold text-white uppercase tracking-wider"
                         style="width: 100px;">
-                        {{ 'label.actions' | uiLabel: 'Actions' }}
+                        {{ translationService.translate('label.actions', 'Actions') }}
                       </th>
                     </tr>
                   </thead>
@@ -547,7 +547,7 @@
                       <td class="px-2 py-2 border-r border-gray-200">
                         <p-dropdown [options]="BookingServiceOptions" formControlName="serviceId" optionLabel="label"
                           optionValue="value" [readonly]="isReadOnly || disableServiceRow(idx)"
-                          [disabled]="isReadOnly || disableServiceRow(idx)" [placeholder]="'placeholder.selectService' | uiLabel: 'Select Service'"
+                          [disabled]="isReadOnly || disableServiceRow(idx)" [placeholder]="translationService.translate('placeholder.selectService', 'Select Service')"
                           [appendTo]="'body'" [style]="{ width: '100%' }" [filter]="true"
                           [showClear]="!isReadOnly && !disableServiceRow(idx)"
                           (onChange)="onAdditionalServiceChange(idx)" class="w-full">
@@ -559,7 +559,7 @@
                           optionLabel="label" [appendTo]="'body'" optionValue="value"
                           [readonly]="isReadOnly || disableServiceRow(idx)"
                           [disabled]="isReadOnly || !serviceForm.get('serviceId')?.value || disableServiceRow(idx)"
-                          [placeholder]="'placeholder.selectSubService' | uiLabel: 'Select Sub Service'" [appendTo]="'body'" [style]="{ width: '100%' }"
+                          [placeholder]="translationService.translate('placeholder.selectSubService', 'Select Sub Service')" [appendTo]="'body'" [style]="{ width: '100%' }"
                           [filter]="true" [showClear]="!isReadOnly && !disableServiceRow(idx)"
                           (onChange)="onAdditionalSubServiceChange(idx)" class="w-full">
                         </p-dropdown>
@@ -569,7 +569,7 @@
                         <p-multiSelect [options]="getJobOptions(idx)" formControlName="bookingServiceJob"
                           optionLabel="label" optionValue="value" [readonly]="isReadOnly"
                           (onChange)="onAdditionalJobsChange()"
-                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value" [placeholder]="'placeholder.selectJobs' | uiLabel: 'Select Jobs'"
+                          [disabled]="isReadOnly || !serviceForm.get('subServiceId')?.value" [placeholder]="translationService.translate('placeholder.selectJobs', 'Select Jobs')"
                           [appendTo]="'body'" [style]="{ width: '100%' }" [filter]="true" [showClear]="!isReadOnly"
                           display="chip" class="w-full">
                         </p-multiSelect>
@@ -577,7 +577,7 @@
 
                       <td class="px-2 py-1 border-r border-gray-200" style="width: 320px;">
                         <p-datepicker *ngIf="!isReadOnly && (idx === 0 && showStartDateEndDatepicker(idx))"
-                          id="startDate" formControlName="startDate" dateFormat="dd-M-yy" [placeholder]="'placeholder.startDate' | uiLabel: 'Start Date'"
+                          id="startDate" formControlName="startDate" dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.startDate', 'Start Date')"
                           [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                           [maxDate]="serviceForm.get('endDate')?.value" [readonlyInput]="isReadOnly" appendTo="body"
                           [showIcon]="!isReadOnly" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
@@ -588,7 +588,7 @@
 
                       <td class="px-2 py-1 border-r border-gray-200" style="width: 320px;">
                         <p-datepicker *ngIf="!isReadOnly && (idx === 0 && showStartDateEndDatepicker(idx))" id="endDate"
-                          formControlName="endDate" dateFormat="dd-M-yy" [placeholder]="'placeholder.endDate' | uiLabel: 'End Date'"
+                          formControlName="endDate" dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.endDate', 'End Date')"
                           [minDate]="serviceForm.get('startDate')?.value" [disabled]="isReadOnly"
                           [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" appendTo="body"
                           [showIcon]="!isReadOnly" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
@@ -608,7 +608,7 @@
 
                 <ng-template #noServices>
                   <div class="flex flex-col items-center justify-center text-gray-500 py-12">
-                    <p class="text-sm font-medium">{{ 'label.noServicesAddedYet' | uiLabel: 'No services added yet' }}</p>
+                    <p class="text-sm font-medium">{{ translationService.translate('label.noServicesAddedYet', 'No services added yet') }}</p>
                   </div>
                 </ng-template>
               </div>
@@ -628,22 +628,22 @@
               <div class="tabular-section-header mb-4">
                 <div class="tabular-section-header__toggle">
                   <i class="pi pi-box mr-2"></i>
-                  <h4 class="m-0">{{ 'label.articleDetails' | uiLabel: 'Article Details' }}</h4>
+                  <h4 class="m-0">{{ translationService.translate('label.articleDetails', 'Article Details') }}</h4>
                 </div>
                 <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
                   <span *ngIf="ArticleArray.length > 0" class="excel-upload-bar__count mr-2">
                     {{ ArticleArray.length }} record(s)
                   </span>
                   <button type="button" class="excel-upload-bar__btn-sample"
-                    [pTooltip]="'tooltips.downloadSampleExcel' | uiLabel: 'Download sample Excel with instructions'" (click)="downloadArticleSample()">
-                    <i class="pi pi-download"></i> {{ 'buttons.downloadSample' | uiLabel: 'Download Sample' }}
+                    [pTooltip]="translationService.translate('tooltips.downloadSampleExcel', 'Download sample Excel with instructions')" (click)="downloadArticleSample()">
+                    <i class="pi pi-download"></i> {{ translationService.translate('buttons.downloadSample', 'Download Sample') }}
                   </button>
                   <label class="excel-upload-bar__btn-upload ml-2">
-                    <i class="pi pi-upload"></i> {{ 'buttons.uploadExcel' | uiLabel: 'Upload Excel' }}
+                    <i class="pi pi-upload"></i> {{ translationService.translate('buttons.uploadExcel', 'Upload Excel') }}
                     <input type="file" accept=".xlsx,.xls" style="display:none"
                       (change)="onArticleExcelUpload($event)" />
                   </label>
-                  <button pButton type="button" [label]="'buttons.addArticle' | uiLabel: 'Add Article'" icon="pi pi-plus"
+                  <button pButton type="button" [label]="translationService.translate('buttons.addArticle', 'Add Article')" icon="pi pi-plus"
                     class="p-button-success p-button-sm ml-2" (click)="addArticle()"></button>
                 </div>
               </div>
@@ -651,57 +651,57 @@
 
               <!-- Article Form for Adding/Editing -->
               <div *ngIf="editingArticleIndex !== null" class="charge-form">
-                <h5>{{ editingArticleIndex >= 0 ? ('label.editArticle' | uiLabel: 'Edit Article') : ('label.addNewArticle' | uiLabel: 'Add New Article') }}</h5>
+                <h5>{{ editingArticleIndex >= 0 ? (translationService.translate('label.editArticle', 'Edit Article')) : (translationService.translate('label.addNewArticle', 'Add New Article')) }}</h5>
                 <form [formGroup]="tempArticleForm">
                   <div class="form-grid">
                     <div class="form-field" *ngIf="isFieldVisible('articleCategoryId')">
                       <label>
-                        {{ 'label.articleCategory' | uiLabel: 'Article Category' }} <span class="required"
+                        {{ translationService.translate('label.articleCategory', 'Article Category') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'articleCategoryId')">*</span>
                       </label>
                       <p-dropdown [options]="articleCategoryOptions" [appendTo]="'body'"
-                        formControlName="articleCategoryId" [placeholder]="'placeholder.selectArticleCategory' | uiLabel: 'Select Article Category'" class="w-full"
+                        formControlName="articleCategoryId" [placeholder]="translationService.translate('placeholder.selectArticleCategory', 'Select Article Category')" class="w-full"
                         optionLabel="label" optionValue="value" (onChange)="onArticleCategorySelect($event)"
                         [filter]="true" (onFilter)="onArticleCategoryChange($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('articleId')">
                       <label>
-                        {{ 'label.articleName' | uiLabel: 'Article Name' }} <span class="required"
+                        {{ translationService.translate('label.articleName', 'Article Name') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'articleId')">*</span>
                       </label>
                       <p-dropdown [options]="articleTypeOptions" [appendTo]="'body'" formControlName="articleId"
-                        [placeholder]="'placeholder.selectArticle' | uiLabel: 'Select Article'" class="w-full" optionLabel="label" optionValue="value"
+                        [placeholder]="translationService.translate('placeholder.selectArticle', 'Select Article')" class="w-full" optionLabel="label" optionValue="value"
                         (onChange)="onArticleSelect($event)" [filter]="true"
                         (onFilter)="onArticleChange($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('articleLocationId')">
                       <label>
-                        {{ 'label.articleLocation' | uiLabel: 'Article Location' }} <span class="required"
+                        {{ translationService.translate('label.articleLocation', 'Article Location') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'articleLocationId')">*</span>
                       </label>
                       <p-dropdown [options]="articleLocationOptions" [appendTo]="'body'"
-                        formControlName="articleLocationId" [placeholder]="'placeholder.selectArticleLocation' | uiLabel: 'Select Article Location'" class="w-full"
+                        formControlName="articleLocationId" [placeholder]="translationService.translate('placeholder.selectArticleLocation', 'Select Article Location')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true"
                         (onFilter)="onArticleLocationChange($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('quantity')">
                       <label>
-                        {{ 'label.quantity' | uiLabel: 'Quantity' }} <span class="required"
+                        {{ translationService.translate('label.quantity', 'Quantity') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="quantity" [placeholder]="'placeholder.enterQuantity' | uiLabel: 'Enter Quantity'"
+                      <input pInputText type="number" formControlName="quantity" [placeholder]="translationService.translate('placeholder.enterQuantity', 'Enter Quantity')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3);calculateTotal();" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('unitPrice')">
                       <label>
-                        {{ 'label.unitPrice' | uiLabel: 'Unit Price' }} <span class="required"
+                        {{ translationService.translate('label.unitPrice', 'Unit Price') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'unitPrice')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="unitPrice" [placeholder]="'placeholder.enterUnitPrice' | uiLabel: 'Enter Unit Price'"
+                      <input pInputText type="number" formControlName="unitPrice" [placeholder]="translationService.translate('placeholder.enterUnitPrice', 'Enter Unit Price')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); calculateTotal();" />
                     </div>
 
@@ -710,22 +710,22 @@
                         Total Amount <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'totalPrice')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="totalPrice" [placeholder]="'placeholder.totalPrice' | uiLabel: 'Total Price'"
+                      <input pInputText type="number" formControlName="totalPrice" [placeholder]="translationService.translate('placeholder.totalPrice', 'Total Price')"
                         class="w-full" readonly step="0.001" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('packingRequired')">
                       <label for="packingRequired">
-                        {{ 'label.packingRequired' | uiLabel: 'Packing Required' }} <span class="required"
+                        {{ translationService.translate('label.packingRequired', 'Packing Required') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'packingRequired')">*</span>
                       </label>
                       <p-checkbox id="packingRequired" formControlName="packingRequired" binary="true"></p-checkbox>
                     </div>
 
                     <div class="form-field">
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.add' | uiLabel: 'Add'" icon="pi pi-check"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.add', 'Add')" icon="pi pi-check"
                         class="p-button-success" (click)="saveArticle()"></button>
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
                         class="p-button-danger" (click)="cancelArticleEdit()"></button>
                     </div>
                   </div>
@@ -738,14 +738,14 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th>Sl. No.</th>
-                      <th>{{ 'label.articleCategory' | uiLabel: 'Article Category' }}</th>
-                      <th>{{ 'label.articleName' | uiLabel: 'Article Name' }}</th>
-                      <th>{{ 'label.articleLocation' | uiLabel: 'Article Location' }}</th>
-                      <th>{{ 'label.packingRequired' | uiLabel: 'Packing Required' }}</th>
-                      <th>{{ 'label.articleQty' | uiLabel: 'Article Qty.' }}</th>
-                      <th>{{ 'label.unitPrice' | uiLabel: 'Unit Price' }}</th>
-                      <th>{{ 'label.totalPrice' | uiLabel: 'Total Price' }}</th>
-                      <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                      <th>{{ translationService.translate('label.articleCategory', 'Article Category') }}</th>
+                      <th>{{ translationService.translate('label.articleName', 'Article Name') }}</th>
+                      <th>{{ translationService.translate('label.articleLocation', 'Article Location') }}</th>
+                      <th>{{ translationService.translate('label.packingRequired', 'Packing Required') }}</th>
+                      <th>{{ translationService.translate('label.articleQty', 'Article Qty.') }}</th>
+                      <th>{{ translationService.translate('label.unitPrice', 'Unit Price') }}</th>
+                      <th>{{ translationService.translate('label.totalPrice', 'Total Price') }}</th>
+                      <th>{{ translationService.translate('label.actions', 'Actions') }}</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-article let-i="rowIndex">
@@ -776,87 +776,87 @@
           <div *ngIf="currentStep === 3 && isTabVisible('tab_goods_info')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ 'label.shipmentDetails' | uiLabel: 'Shipment Details' }}</h4>
-                <button pButton *ngIf="!isReadOnly" type="button" [label]="'buttons.addShipment' | uiLabel: 'Add Shipment'" icon="pi pi-plus"
+                <h4>{{ translationService.translate('label.shipmentDetails', 'Shipment Details') }}</h4>
+                <button pButton *ngIf="!isReadOnly" type="button" [label]="translationService.translate('buttons.addShipment', 'Add Shipment')" icon="pi pi-plus"
                   class="p-button-success" (click)="addShipmentDetail()"></button>
               </div>
 
               <!-- Shipment Form for Adding/Editing -->
               <div *ngIf="editingShipmentIndex !== null" class="charge-form">
-                <h5>{{ editingShipmentIndex >= 0 ? ('label.editShipment' | uiLabel: 'Edit Shipment') : ('label.addNewShipment' | uiLabel: 'Add New Shipment') }}</h5>
+                <h5>{{ editingShipmentIndex >= 0 ? (translationService.translate('label.editShipment', 'Edit Shipment')) : (translationService.translate('label.addNewShipment', 'Add New Shipment')) }}</h5>
                 <form [formGroup]="tempShipmentForm">
                   <div class="form-grid">
 
                     <div class="form-field" *ngIf="isFieldVisible('ghuid')">
                       <label>
-                        {{ 'label.ghuNameCode' | uiLabel: 'GHU Name/Code' }} <span class="required"
+                        {{ translationService.translate('label.ghuNameCode', 'GHU Name/Code') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuid')">*</span>
                       </label>
                       <p-dropdown [options]="ghuOptions" [appendTo]="'body'" formControlName="ghuid"
-                        [placeholder]="'placeholder.selectGhu' | uiLabel: 'Select GHU'" (onChange)="onGHUChange($event)" class="w-full" optionLabel="label"
+                        [placeholder]="translationService.translate('placeholder.selectGhu', 'Select GHU')" (onChange)="onGHUChange($event)" class="w-full" optionLabel="label"
                         optionValue="value" [filter]="'true'" (onFilter)="onGHUTypeahead($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('ghuDescription')">
                       <label>
-                        {{ 'label.ghuDescription' | uiLabel: 'GHU Description' }} <span class="required"
+                        {{ translationService.translate('label.ghuDescription', 'GHU Description') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuDescription')">*</span>
                       </label>
-                      <input pInputText formControlName="ghuDescription" [placeholder]="'placeholder.enterGhuDescription' | uiLabel: 'Enter GHU Description'"
+                      <input pInputText formControlName="ghuDescription" [placeholder]="translationService.translate('placeholder.enterGhuDescription', 'Enter GHU Description')"
                         class="w-full" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('quantity')">
                       <label>
-                        {{ 'label.qty' | uiLabel: 'Qty' }} <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
+                        {{ translationService.translate('label.qty', 'Qty') }} <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="quantity" [placeholder]="'placeholder.enterQuantity' | uiLabel: 'Enter Quantity'"
+                      <input pInputText type="number" formControlName="quantity" [placeholder]="translationService.translate('placeholder.enterQuantity', 'Enter Quantity')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange();" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weightUom')">
                       <label>
-                        {{ 'label.weightUom' | uiLabel: 'Weight UOM' }} <span class="required"
+                        {{ translationService.translate('label.weightUom', 'Weight UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'weightUom')">*</span>
                       </label>
                       <p-dropdown [options]="loadUomOptions" [appendTo]="'body'" formControlName="weightUom"
-                        [placeholder]="'placeholder.selectWeightUom' | uiLabel: 'Select Weight UOM'" class="w-full"
+                        [placeholder]="translationService.translate('placeholder.selectWeightUom', 'Select Weight UOM')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onUOMTypeahead($event)">
                       </p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weight')">
                       <label>
-                        {{ 'label.weight' | uiLabel: 'Weight' }} <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
+                        {{ translationService.translate('label.weight', 'Weight') }} <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'weight')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="weight" [placeholder]="'placeholder.enterWeight' | uiLabel: 'Enter Weight'" class="w-full"
+                      <input pInputText type="number" formControlName="weight" [placeholder]="translationService.translate('placeholder.enterWeight', 'Enter Weight')" class="w-full"
                         step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange()" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('totalWeight')">
                       <label>
-                        {{ 'label.totalWeight' | uiLabel: 'Total Weight' }} <span class="required"
+                        {{ translationService.translate('label.totalWeight', 'Total Weight') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'totalWeight')">*</span>
                       </label>
                       <input pInputText type="number" [readonly]="true" formControlName="totalWeight"
-                        [placeholder]="'placeholder.totalWeight' | uiLabel: 'Total Weight'" class="w-full" step="0.001"
+                        [placeholder]="translationService.translate('placeholder.totalWeight', 'Total Weight')" class="w-full" step="0.001"
                         (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('volumeUom')">
                       <label>
-                        {{ 'label.volumeUom' | uiLabel: 'Volume UOM' }} <span class="required"
+                        {{ translationService.translate('label.volumeUom', 'Volume UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'volumeUom')">*</span>
                       </label>
                       <p-dropdown [options]="volumeUomOptions" [appendTo]="'body'" formControlName="volumeUom"
-                        [placeholder]="'placeholder.selectVolumeUom' | uiLabel: 'Select Volume UOM'" class="w-full"
+                        [placeholder]="translationService.translate('placeholder.selectVolumeUom', 'Select Volume UOM')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onVolumeUOMTypeahead($event)">
                       </p-dropdown>
                     </div>
 
                     <div class="form-field">
                       <label>
-                        {{ 'label.lxwxh' | uiLabel: 'LxWxH' }} <span class="required" *ngIf="isFieldVisible('dimensions')">*</span>
+                        {{ translationService.translate('label.lxwxh', 'LxWxH') }} <span class="required" *ngIf="isFieldVisible('dimensions')">*</span>
                       </label>
                       <div class="dimensions-input">
                         <input pInputText #lengthInput placeholder="L" class="dimension-field"
@@ -875,40 +875,40 @@
 
                     <div class="form-field">
                       <label>
-                        {{ 'label.totalVolume' | uiLabel: 'Total Volume' }} <span class="required"
+                        {{ translationService.translate('label.totalVolume', 'Total Volume') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'totalVolume')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="totalVolume"
-                        [placeholder]="'placeholder.autoCalculatedVolume' | uiLabel: 'Volume is auto-calculated'" class="w-full"
+                        [placeholder]="translationService.translate('placeholder.autoCalculatedVolume', 'Volume is auto-calculated')" class="w-full"
                         [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('ghuSrNo')">
                       <label>
-                        {{ 'label.ghuSerialNo' | uiLabel: 'GHU S.No.' }} <span class="required"
+                        {{ translationService.translate('label.ghuSerialNo', 'GHU S.No.') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuSrNo')">*</span>
                       </label>
-                      <input pInputText formControlName="ghuSrNo" [placeholder]="'placeholder.enterGhuSerialNumber' | uiLabel: 'Enter GHU Serial Number'"
+                      <input pInputText formControlName="ghuSrNo" [placeholder]="translationService.translate('placeholder.enterGhuSerialNumber', 'Enter GHU Serial Number')"
                         class="w-full" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('materialId')">
                       <label>
-                        {{ 'label.contains' | uiLabel: 'Contains' }} <span class="required"
+                        {{ translationService.translate('label.contains', 'Contains') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'materialId')">*</span>
                       </label>
                       <p-dropdown [options]="containsOptions" [appendTo]="'body'" formControlName="materialId"
-                        [placeholder]="'placeholder.selectContains' | uiLabel: 'Select Contains'" class="w-full" (onChange)="onContainsChange($event)"
+                        [placeholder]="translationService.translate('placeholder.selectContains', 'Select Contains')" class="w-full" (onChange)="onContainsChange($event)"
                         optionLabel="label" optionValue="value" filter="'true'"
                         (onFilter)="onMaterialMasterDropdownTypeahead($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('goodsValue')">
                       <label>
-                        {{ 'label.goodsValue' | uiLabel: 'Goods Value' }} <span class="required"
+                        {{ translationService.translate('label.goodsValue', 'Goods Value') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'goodsValue')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="goodsValue" [placeholder]="'placeholder.enterValue' | uiLabel: 'Enter Value'"
+                      <input pInputText type="number" formControlName="goodsValue" [placeholder]="translationService.translate('placeholder.enterValue', 'Enter Value')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
@@ -916,7 +916,7 @@
                       <label>
                         HSN Code
                       </label>
-                      <input pInputText formControlName="hsnCode" [placeholder]="'placeholder.enterHsnCodeOptional' | uiLabel: 'Enter HSN Code (Optional)'"
+                      <input pInputText formControlName="hsnCode" [placeholder]="translationService.translate('placeholder.enterHsnCodeOptional', 'Enter HSN Code (Optional)')"
                         class="w-full" />
                     </div>
 
@@ -926,14 +926,14 @@
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'isHazardous')">*</span>
                       </label>
                       <p-dropdown [options]="hazardousOptions" [appendTo]="'body'" formControlName="isHazardous"
-                        [placeholder]="'placeholder.selectYesNo' | uiLabel: 'Select Y/N'" class="w-full" optionLabel="label" optionValue="value"
+                        [placeholder]="translationService.translate('placeholder.selectYesNo', 'Select Y/N')" class="w-full" optionLabel="label" optionValue="value"
                         [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
                     <div class="form-field">
-                      <button pButton *ngIf="!isReadOnly" type="button" [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-check"
+                      <button pButton *ngIf="!isReadOnly" type="button" [label]="translationService.translate('buttons.save', 'Save')" icon="pi pi-check"
                         class="p-button-success" (click)="saveShipmentDetail()"></button>
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
                         class="p-button-danger" (click)="cancelShipmentEdit()"></button>
                     </div>
                   </div>
@@ -945,21 +945,21 @@
                 <p-table [value]="displayShipmentDetailsArray" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>{{ 'label.ghu' | uiLabel: 'GHU' }}</th>
-                      <th>{{ 'label.ghuDescription' | uiLabel: 'GHU Description' }}</th>
-                      <th>{{ 'label.qty' | uiLabel: 'Qty' }}</th>
-                      <th>{{ 'label.weightUom' | uiLabel: 'Weight UOM' }}</th>
-                      <th>{{ 'label.weight' | uiLabel: 'Weight' }}</th>
-                      <th>{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</th>
-                      <th>{{ 'label.volumeUom' | uiLabel: 'Volume UOM' }}</th>
-                      <th>{{ 'label.qxlwxh' | uiLabel: 'QxLxWxH' }}</th>
-                      <th>{{ 'label.totalVolume' | uiLabel: 'Total Volume' }}</th>
-                      <th>{{ 'label.ghuSerialNo' | uiLabel: 'GHU S.No.' }}</th>
-                      <th>{{ 'label.contains' | uiLabel: 'Contains' }}</th>
-                      <th>{{ 'label.goodsValue' | uiLabel: 'Goods Value' }}</th>
-                      <th>{{ 'label.hsnCode' | uiLabel: 'HSN Code' }}</th>
-                      <th>{{ 'label.hazardous' | uiLabel: 'Hazardous' }}</th>
-                      <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                      <th>{{ translationService.translate('label.ghu', 'GHU') }}</th>
+                      <th>{{ translationService.translate('label.ghuDescription', 'GHU Description') }}</th>
+                      <th>{{ translationService.translate('label.qty', 'Qty') }}</th>
+                      <th>{{ translationService.translate('label.weightUom', 'Weight UOM') }}</th>
+                      <th>{{ translationService.translate('label.weight', 'Weight') }}</th>
+                      <th>{{ translationService.translate('label.totalWeight', 'Total Weight') }}</th>
+                      <th>{{ translationService.translate('label.volumeUom', 'Volume UOM') }}</th>
+                      <th>{{ translationService.translate('label.qxlwxh', 'QxLxWxH') }}</th>
+                      <th>{{ translationService.translate('label.totalVolume', 'Total Volume') }}</th>
+                      <th>{{ translationService.translate('label.ghuSerialNo', 'GHU S.No.') }}</th>
+                      <th>{{ translationService.translate('label.contains', 'Contains') }}</th>
+                      <th>{{ translationService.translate('label.goodsValue', 'Goods Value') }}</th>
+                      <th>{{ translationService.translate('label.hsnCode', 'HSN Code') }}</th>
+                      <th>{{ translationService.translate('label.hazardous', 'Hazardous') }}</th>
+                      <th>{{ translationService.translate('label.actions', 'Actions') }}</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-shipment let-i="rowIndex">
@@ -997,76 +997,76 @@
           <div *ngIf="currentStep === 4 && isTabVisible('tab_charges')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ 'label.chargeDetails' | uiLabel: 'Charge Details' }}</h4>
-                <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.refresh' | uiLabel: 'Refresh Charge'" icon="pi pi-refresh"
+                <h4>{{ translationService.translate('label.chargeDetails', 'Charge Details') }}</h4>
+                <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.refresh', 'Refresh Charge')" icon="pi pi-refresh"
                   class="p-button-success" (click)="addChargetable()"></button>
-                <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.addCharge' | uiLabel: 'Add Charge'" icon="pi pi-plus"
+                <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
                   class="p-button-success" (click)="addCharge()"></button>
               </div>
 
 
               <!-- Charge Form for Adding/Editing -->
               <div *ngIf="editingChargeIndex !== null" class="charge-form">
-                <h5>{{ editingChargeIndex >= 0 ? ('label.editCharge' | uiLabel: 'Edit Charge') : ('label.addNewCharge' | uiLabel: 'Add New Charge') }}</h5>
+                <h5>{{ editingChargeIndex >= 0 ? (translationService.translate('label.editCharge', 'Edit Charge')) : (translationService.translate('label.addNewCharge', 'Add New Charge')) }}</h5>
                 <form [formGroup]="tempChargeForm">
                   <div class="form-grid">
                     <div class="form-field" *ngIf="isFieldVisible('chargeTypeId')">
                       <label>
-                        {{ 'label.chargeType' | uiLabel: 'Charge Type' }} <span class="required"
+                        {{ translationService.translate('label.chargeType', 'Charge Type') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeTypeId')">*</span>
                       </label>
                       <p-dropdown [options]="chargeTypeOptions" [appendTo]="'body'" formControlName="chargeTypeId"
-                        [placeholder]="'placeholder.selectChargeType' | uiLabel: 'Select Charge Type'" class="w-full" optionLabel="label" optionValue="value"
+                        [placeholder]="translationService.translate('placeholder.selectChargeType', 'Select Charge Type')" class="w-full" optionLabel="label" optionValue="value"
                         [filter]="true" (onChange)="onChargeTypeChange($event)"
                         (onFilter)="onChargeTypeTypeahead($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('chargeRate')">
                       <label>
-                        {{ 'label.chargeRate' | uiLabel: 'Charge Rate' }} <span class="required"
+                        {{ translationService.translate('label.chargeRate', 'Charge Rate') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeRate')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="chargeRate" [placeholder]="'placeholder.enterChargeRate' | uiLabel: 'Enter Charge Rate'"
+                      <input pInputText type="number" formControlName="chargeRate" [placeholder]="translationService.translate('placeholder.enterChargeRate', 'Enter Charge Rate')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('chargeable')">
                       <label>
-                        {{ 'label.chargeable' | uiLabel: 'Chargeable' }} <span class="required"
+                        {{ translationService.translate('label.chargeable', 'Chargeable') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
                       </label>
                       <p-dropdown id="chargeable" [appendTo]="'body'" [options]="hazardousOptions"
-                        formControlName="chargeable" [placeholder]="'placeholder.selectChargeable' | uiLabel: 'Select Chargeable'" class="w-full" optionLabel="label"
+                        formControlName="chargeable" [placeholder]="translationService.translate('placeholder.selectChargeable', 'Select Chargeable')" class="w-full" optionLabel="label"
                         optionValue="value" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('rateBasisCode')">
                       <label>
-                        {{ 'label.rateBasis' | uiLabel: 'Rate Basis' }} <span class="required"
+                        {{ translationService.translate('label.rateBasis', 'Rate Basis') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCode')">*</span>
                       </label>
                       <p-dropdown [options]="rateBasisCodeIdOptions" [appendTo]="'body'"
-                        formControlName="rateBasisCode" [placeholder]="'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis'" class="w-full"
+                        formControlName="rateBasisCode" [placeholder]="translationService.translate('placeholder.selectRateBasis', 'Select Rate Basis')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true"
                         (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('includingCharge')">
                       <label>
-                        {{ 'label.includingChargeType' | uiLabel: 'Services Included' }}
+                        {{ translationService.translate('label.includingChargeType', 'Services Included') }}
                       </label>
                       <p-multiSelect [options]="chargeTypeOptions" [appendTo]="'body'" formControlName="includingCharge"
-                        [placeholder]="'placeholder.selectIncludingChargeType' | uiLabel: 'Select Included Services'" class="w-full"
+                        [placeholder]="translationService.translate('placeholder.selectIncludingChargeType', 'Select Included Services')" class="w-full"
                         optionLabel="label" optionValue="value" display="chip" [filter]="true"
                         (onFilter)="onChargeTypeTypeahead($event)"></p-multiSelect>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('chargeValue')">
                       <label>
-                        {{ 'label.chargeValue' | uiLabel: 'Charge Value' }} <span class="required"
+                        {{ translationService.translate('label.chargeValue', 'Charge Value') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeValue')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="chargeValue" [placeholder]="'placeholder.enterChargeValue' | uiLabel: 'Enter Charge Value'"
+                      <input pInputText type="number" formControlName="chargeValue" [placeholder]="translationService.translate('placeholder.enterChargeValue', 'Enter Charge Value')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
@@ -1076,7 +1076,7 @@
                           *ngIf="isTempFieldRequired(tempChargeForm, 'taxRate')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="taxRate"
-                        [placeholder]="'placeholder.autoFilledFromChargeType' | uiLabel: 'Auto-filled from Charge Type'" class="w-full readonly-field" readonly />
+                        [placeholder]="translationService.translate('placeholder.autoFilledFromChargeType', 'Auto-filled from Charge Type')" class="w-full readonly-field" readonly />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('taxValue')">
@@ -1084,7 +1084,7 @@
                         Tax Value <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'taxValue')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="taxValue" [placeholder]="'placeholder.enterTaxValue' | uiLabel: 'Enter Tax Value'"
+                      <input pInputText type="number" formControlName="taxValue" [placeholder]="translationService.translate('placeholder.enterTaxValue', 'Enter Tax Value')"
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
@@ -1093,14 +1093,14 @@
                         Total Amount <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'totalAmount')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="totalAmount" [placeholder]="'placeholder.totalAmount' | uiLabel: 'Total Amount'"
+                      <input pInputText type="number" formControlName="totalAmount" [placeholder]="translationService.translate('placeholder.totalAmount', 'Total Amount')"
                         class="w-full" readonly step="0.001" />
                     </div>
 
                     <div class="form-field">
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-check"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.save', 'Save')" icon="pi pi-check"
                         class="p-button-success" (click)="saveCharge()"></button>
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
                         class="p-button-danger" (click)="cancelChargeEdit()"></button>
                     </div>
                   </div>
@@ -1112,16 +1112,16 @@
                 <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</th>
-                      <th>{{ 'label.chargeRate' | uiLabel: 'Charge Rate' }}</th>
-                      <th>{{ 'label.chargeable' | uiLabel: 'Chargeable' }}</th>
-                      <th>{{ 'label.rateBasis' | uiLabel: 'Rate Basis' }}</th>
-                      <th>{{ 'label.includingChargeType' | uiLabel: 'Services Included' }}</th>
-                      <th>{{ 'label.chargeValue' | uiLabel: 'Charge Value' }}</th>
-                      <th>{{ 'label.taxRate' | uiLabel: 'Tax Rate' }}</th>
-                      <th>{{ 'label.taxValue' | uiLabel: 'Tax Value' }}</th>
-                      <th>{{ 'label.totalAmount' | uiLabel: 'Total Amount' }}</th>
-                      <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                      <th>{{ translationService.translate('label.chargeType', 'Charge Type') }}</th>
+                      <th>{{ translationService.translate('label.chargeRate', 'Charge Rate') }}</th>
+                      <th>{{ translationService.translate('label.chargeable', 'Chargeable') }}</th>
+                      <th>{{ translationService.translate('label.rateBasis', 'Rate Basis') }}</th>
+                      <th>{{ translationService.translate('label.includingChargeType', 'Services Included') }}</th>
+                      <th>{{ translationService.translate('label.chargeValue', 'Charge Value') }}</th>
+                      <th>{{ translationService.translate('label.taxRate', 'Tax Rate') }}</th>
+                      <th>{{ translationService.translate('label.taxValue', 'Tax Value') }}</th>
+                      <th>{{ translationService.translate('label.totalAmount', 'Total Amount') }}</th>
+                      <th>{{ translationService.translate('label.actions', 'Actions') }}</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-charge let-i="rowIndex">
@@ -1145,7 +1145,7 @@
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeCharge(i)"></button>
                         <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
-                          <i class="pi pi-lock"></i> {{ 'label.readOnly' | uiLabel: 'Read-only' }}
+                          <i class="pi pi-lock"></i> {{ translationService.translate('label.readOnly', 'Read-only') }}
                         </span>
                       </td>
                     </tr>
@@ -1155,30 +1155,30 @@
 
               <!-- Charge Summary Section -->
               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
-                <h5 class="summary-title">{{ 'label.chargeSummary' | uiLabel: 'Charge Summary' }}</h5>
+                <h5 class="summary-title">{{ translationService.translate('label.chargeSummary', 'Charge Summary') }}</h5>
                 <div class="summary-grid">
                   <div class="summary-item">
-                    <span class="summary-label">{{ 'label.totalWeight' | uiLabel: 'Total Weight (TON):' }}</span>
+                    <span class="summary-label">{{ translationService.translate('label.totalWeight', 'Total Weight (TON, ') }}</span>
                     <span class="summary-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ 'label.totalDistance' | uiLabel: 'Total Distance (KM):' }}</span>
+                    <span class="summary-label">{{ translationService.translate('label.totalDistance', 'Total Distance (KM, ') }}</span>
                     <span class="summary-value">{{ getTotalDistanceKmSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ 'label.totalVolume' | uiLabel: 'Total Volume (CFT):' }}</span>
+                    <span class="summary-label">{{ translationService.translate('label.totalVolume', 'Total Volume (CFT, ') }}</span>
                     <span class="summary-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ 'label.totalChargeValue' | uiLabel: 'Total Charge Value:' }}</span>
+                    <span class="summary-label">{{ translationService.translate('label.totalChargeValue', 'Total Charge Value:') }}</span>
                     <span class="summary-value">{{ getTotalchargeValue() | number:'1.2-2' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ 'label.totalTaxValue' | uiLabel: 'Total Tax Value:' }}</span>
+                    <span class="summary-label">{{ translationService.translate('label.totalTaxValue', 'Total Tax Value:') }}</span>
                     <span class="summary-value">{{ getTotalTaxValue() | number:'1.2-2' }}</span>
                   </div>
                   <div class="summary-item total-item">
-                    <span class="summary-label">{{ 'label.totalAmountLabel' | uiLabel: 'Total Amount:' }}</span>
+                    <span class="summary-label">{{ translationService.translate('label.totalAmountLabel', 'Total Amount:') }}</span>
                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.3-3' }}</span>
                   </div>
                 </div>
@@ -1191,34 +1191,34 @@
           <div *ngIf="currentStep === 5 && isTabVisible('tab_instructions')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ 'label.specialHandlingInstructions' | uiLabel: 'Special Handling Instructions' }}</h4>
-                <button pButton type="button" [label]="'buttons.addInstruction' | uiLabel: 'Add Instruction'" *ngIf="!isReadOnly" icon="pi pi-plus"
+                <h4>{{ translationService.translate('label.specialHandlingInstructions', 'Special Handling Instructions') }}</h4>
+                <button pButton type="button" [label]="translationService.translate('buttons.addInstruction', 'Add Instruction')" *ngIf="!isReadOnly" icon="pi pi-plus"
                   class="p-button-success" (click)="addInstruction()"></button>
               </div>
 
               <!-- Instructions Form for Adding/Editing -->
               <div *ngIf="editingInstructionIndex !== null" class="charge-form">
-                <h5>{{ editingInstructionIndex >= 0 ? ('label.editInstruction' | uiLabel: 'Edit Instruction') : ('label.addNewInstruction' | uiLabel: 'Add New Instruction') }}</h5>
+                <h5>{{ editingInstructionIndex >= 0 ? (translationService.translate('label.editInstruction', 'Edit Instruction')) : (translationService.translate('label.addNewInstruction', 'Add New Instruction')) }}</h5>
                 <form [formGroup]="tempInstructionForm">
                   <div class="form-grid">
                     <div class="form-field" *ngIf="isFieldVisible('instructionType')">
                       <label>
-                        {{ 'label.instructionType' | uiLabel: 'Instruction Type' }} <span class="required"
+                        {{ translationService.translate('label.instructionType', 'Instruction Type') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
                       </label>
                       <p-dropdown [options]="instructionOptions" [appendTo]="'body'" formControlName="instructionType"
-                        [placeholder]="'placeholder.selectInstructionType' | uiLabel: 'Select Instruction Type'" [filter]="true"
+                        [placeholder]="translationService.translate('placeholder.selectInstructionType', 'Select Instruction Type')" [filter]="true"
                         (onChange)="onInstructionTypeChange($event)" (onFilter)="onInstructionTypeahead($event)"
                         class="w-full" optionLabel="label" optionValue="label" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('instructionName')">
                       <label>
-                        {{ 'label.instructionName' | uiLabel: 'Instruction Name' }} <span class="required"
+                        {{ translationService.translate('label.instructionName', 'Instruction Name') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionName')">*</span>
                       </label>
                       <p-dropdown [options]="instructionNameOptions" [appendTo]="'body'"
-                        formControlName="instructionName" [placeholder]="'placeholder.selectInstructions' | uiLabel: 'Select Instructions'" [filter]="true"
+                        formControlName="instructionName" [placeholder]="translationService.translate('placeholder.selectInstructions', 'Select Instructions')" [filter]="true"
                         (onChange)="onInstructionNameChange($event)" (onFilter)="onInstructionnameTypeahead($event)"
                         class="w-full" optionLabel="label" optionValue="label" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
@@ -1228,14 +1228,14 @@
                         Description <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'description')">*</span>
                       </label>
-                      <input pInputText formControlName="description" [placeholder]="'placeholder.enterInstructionDescription' | uiLabel: 'Enter Instruction Description'"
+                      <input pInputText formControlName="description" [placeholder]="translationService.translate('placeholder.enterInstructionDescription', 'Enter Instruction Description')"
                         rows="3" class="w-full">
                     </div>
 
                     <div class="form-field">
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-check"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.save', 'Save')" icon="pi pi-check"
                         class="p-button-success" (click)="saveInstruction()"></button>
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
                         class="p-button-danger" (click)="cancelInstructionEdit()"></button>
                     </div>
                   </div>
@@ -1247,10 +1247,10 @@
                 <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>{{ 'label.instructionType' | uiLabel: 'Instruction Type' }}</th>
-                      <th>{{ 'label.name' | uiLabel: 'Name' }}</th>
-                      <th>{{ 'label.description' | uiLabel: 'Description' }}</th>
-                      <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                      <th>{{ translationService.translate('label.instructionType', 'Instruction Type') }}</th>
+                      <th>{{ translationService.translate('label.name', 'Name') }}</th>
+                      <th>{{ translationService.translate('label.description', 'Description') }}</th>
+                      <th>{{ translationService.translate('label.actions', 'Actions') }}</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-instruction let-i="rowIndex">
@@ -1278,40 +1278,40 @@
           <div *ngIf="currentStep === 6 && isTabVisible('tab_invoice')" class="step-panel">
             <div class="invoice-section">
               <div class="invoice-header">
-                <h4>{{ 'label.invoiceDetails' | uiLabel: 'Invoice Details' }}</h4>
-                <button pButton type="button" [label]="'buttons.addInvoice' | uiLabel: 'Add Invoice'" *ngIf="!isReadOnly" icon="pi pi-plus"
+                <h4>{{ translationService.translate('label.invoiceDetails', 'Invoice Details') }}</h4>
+                <button pButton type="button" [label]="translationService.translate('buttons.addInvoice', 'Add Invoice')" *ngIf="!isReadOnly" icon="pi pi-plus"
                   class="p-button-success" (click)="addInvoice()"></button>
               </div>
 
               <!-- Invoice Form for Adding/Editing -->
               <div *ngIf="editingInvoiceIndex !== null" class="invoice-form">
-                <h5>{{ editingInvoiceIndex >= 0 ? ('label.editInvoice' | uiLabel: 'Edit Invoice') : ('label.addNewInvoice' | uiLabel: 'Add New Invoice') }}</h5>
+                <h5>{{ editingInvoiceIndex >= 0 ? (translationService.translate('label.editInvoice', 'Edit Invoice')) : (translationService.translate('label.addNewInvoice', 'Add New Invoice')) }}</h5>
                 <form [formGroup]="tempInvoiceForm">
                   <div class="form-grid">
                     <div class="form-field" *ngIf="isFieldVisible('invoiceNumber')">
                       <label>
-                        {{ 'label.invoiceNumber' | uiLabel: 'Invoice Number' }} <span class="required"
+                        {{ translationService.translate('label.invoiceNumber', 'Invoice Number') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceNumber')">*</span>
                       </label>
-                      <input pInputText formControlName="invoiceNumber" [placeholder]="'placeholder.enterInvoiceNumber' | uiLabel: 'Enter Invoice Number'"
+                      <input pInputText formControlName="invoiceNumber" [placeholder]="translationService.translate('placeholder.enterInvoiceNumber', 'Enter Invoice Number')"
                         class="w-full" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('invoiceDate')">
                       <label>
-                        {{ 'label.invoiceDate' | uiLabel: 'Invoice Date' }} <span class="required"
+                        {{ translationService.translate('label.invoiceDate', 'Invoice Date') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="invoiceDate" dateFormat="dd-M-yy" [placeholder]="'placeholder.selectInvoiceDate' | uiLabel: 'Select Invoice Date'"
+                      <p-datepicker formControlName="invoiceDate" dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.selectInvoiceDate', 'Select Invoice Date')"
                         class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
                         [readonlyInput]="isReadOnly" [style]="{'width':'100%'}"></p-datepicker>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('value')">
                       <label>
-                        {{ 'label.value' | uiLabel: 'Value' }} <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'value')">*</span>
+                        {{ translationService.translate('label.value', 'Value') }} <span class="required" *ngIf="isTempFieldRequired(tempInvoiceForm, 'value')">*</span>
                       </label>
-                      <input pInputText type="number" formControlName="value" [placeholder]="'placeholder.enterValue' | uiLabel: 'Enter Value'"
+                      <input pInputText type="number" formControlName="value" [placeholder]="translationService.translate('placeholder.enterValue', 'Enter Value')"
                         class="w-full" />
                     </div>
 
@@ -1320,24 +1320,24 @@
                         e-Waybill <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'eWaybill')">*</span>
                       </label>
-                      <input pInputText type="text" formControlName="eWaybill" [placeholder]="'placeholder.enterValue' | uiLabel: 'Enter Value'"
+                      <input pInputText type="text" formControlName="eWaybill" [placeholder]="translationService.translate('placeholder.enterValue', 'Enter Value')"
                         class="w-full" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('expiryDate')">
                       <label>
-                        {{ 'label.expiryDate' | uiLabel: 'Expiry Date' }} <span class="required"
+                        {{ translationService.translate('label.expiryDate', 'Expiry Date') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" [placeholder]="'placeholder.selectExpiryDate' | uiLabel: 'Select Expiry Date'"
+                      <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" [placeholder]="translationService.translate('placeholder.selectExpiryDate', 'Select Expiry Date')"
                         class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
                         [style]="{'width':'100%'}"></p-datepicker>
                     </div>
 
                     <div class="form-field">
-                      <button pButton type="button" [label]="'buttons.save' | uiLabel: 'Save'" *ngIf="!isReadOnly" icon="pi pi-check"
+                      <button pButton type="button" [label]="translationService.translate('buttons.save', 'Save')" *ngIf="!isReadOnly" icon="pi pi-check"
                         class="p-button-success" (click)="saveInvoice()"></button>
-                      <button pButton type="button" *ngIf="!isReadOnly" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+                      <button pButton type="button" *ngIf="!isReadOnly" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
                         class="p-button-danger" (click)="cancelInvoiceEdit()"></button>
                     </div>
                   </div>
@@ -1349,12 +1349,12 @@
                 <p-table [value]="invoiceArray.controls" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>{{ 'label.invoiceNumber' | uiLabel: 'Invoice Number' }}</th>
-                      <th>{{ 'label.invoiceDate' | uiLabel: 'Invoice Date' }}</th>
-                      <th>{{ 'label.value' | uiLabel: 'Value' }}</th>
-                      <th>{{ 'label.eWaybill' | uiLabel: 'e-Waybill' }}</th>
-                      <th>{{ 'label.expiryDate' | uiLabel: 'Expiry Date' }}</th>
-                      <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                      <th>{{ translationService.translate('label.invoiceNumber', 'Invoice Number') }}</th>
+                      <th>{{ translationService.translate('label.invoiceDate', 'Invoice Date') }}</th>
+                      <th>{{ translationService.translate('label.value', 'Value') }}</th>
+                      <th>{{ translationService.translate('label.eWaybill', 'e-Waybill') }}</th>
+                      <th>{{ translationService.translate('label.expiryDate', 'Expiry Date') }}</th>
+                      <th>{{ translationService.translate('label.actions', 'Actions') }}</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-invoice let-i="rowIndex">
@@ -1382,7 +1382,7 @@
           <div *ngIf="currentStep === 7 && isTabVisible('tab_documents')" class="step-panel">
             <div class="documents-section">
               <div class="documents-header">
-                <h4>{{ 'label.uploadSupportingDocuments' | uiLabel: 'Upload Supporting Documents' }}</h4>
+                <h4>{{ translationService.translate('label.uploadSupportingDocuments', 'Upload Supporting Documents') }}</h4>
               </div>
 
               <app-file-upload [config]="fileUploadConfig" [docType]="docType"
@@ -1398,12 +1398,12 @@
             <div class="br-cn-section">
               <div class="br-cn-header">
                 <div>
-                  <p class="br-cn-eyebrow">{{ 'tabs.brCn' | uiLabel: 'BR/CN' }}</p>
+                  <p class="br-cn-eyebrow">{{ translationService.translate('tabs.brCn', 'BR/CN') }}</p>
                   <h4>{{ relatedBrCnListTitle }}</h4>
                 </div>
                 <div class="br-cn-header__actions">
                   <button *ngIf="fromPage === 'BR' && bookingId" pButton type="button"
-                    [label]="'buttons.addCn' | uiLabel: 'Add CN'" icon="pi pi-plus"
+                    [label]="translationService.translate('buttons.addCn', 'Add CN')" icon="pi pi-plus"
                     class="p-button-sm p-button-primary" (click)="openAddCnDialog($event)">
                   </button>
                   <span class="br-cn-count">{{ relatedBrCnItems.length }}</span>
@@ -1415,7 +1415,7 @@
                   (click)="openRelatedBrCnDialog($event, item)">
                   <span class="br-cn-card__index">{{ i + 1 }}</span>
                   <span class="br-cn-card__body">
-                    <span class="br-cn-card__label">{{ item.type === 'CN' ? ('label.cnNumber' | uiLabel: 'CN Number') : ('label.bookingNumber' | uiLabel: 'Booking Number') }}</span>
+                    <span class="br-cn-card__label">{{ item.type === 'CN' ? (translationService.translate('label.cnNumber', 'CN Number')) : (translationService.translate('label.bookingNumber', 'Booking Number')) }}</span>
                     <span class="br-cn-card__number">{{ item.number }}</span>
                   </span>
                   <i class="pi pi-external-link br-cn-card__icon"></i>
@@ -1435,7 +1435,7 @@
           <!-- UPDATED: Hidden when fromPage === 'CN' -->
           <div *ngIf="showBookingExecutionPlanTab && currentStep === bookingExecutionPlanStepNumber && isTabVisible('tab_booking_execution')" class="step-panel">
             <div class="service-jobs-section">
-              <p class="step-description">{{ 'tabs.bookingExecutionPlan' | uiLabel: 'Booking Execution Plan' }}</p>
+              <p class="step-description">{{ translationService.translate('tabs.bookingExecutionPlan', 'Booking Execution Plan') }}</p>
               
               <app-service-jobs-embedded [bookingJobs]="bookingJobs" (bookingJobsChange)="onBookingJobsUpdated($event)"
                 (navigateToStep)="goToStep($event)">
@@ -1450,7 +1450,7 @@
             <!-- Warning about incomplete form -->
             <div *ngIf="!bookingForm.valid" class="warning-message">
               <i class="pi pi-exclamation-triangle"></i>
-              <span>{{ 'errorMessages.reviewIncompleteWarning' | uiLabel: "Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to complete all fields." }}</span>
+              <span>{{ translationService.translate('errorMessages.reviewIncompleteWarning', "Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to complete all fields.") }}</span>
             </div>
 
             <!-- Form completion status -->
@@ -1459,42 +1459,42 @@
                 <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
               </div>
               <div class="completion-text">
-                {{ 'label.formCompletion' | uiLabel: 'Form Completion' }}: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} {{ 'label.fields' | uiLabel: 'fields' }}
+                {{ translationService.translate('label.formCompletion', 'Form Completion') }}: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} {{ translationService.translate('label.fields', 'fields') }}
                 ({{ getFormCompletionStatus().percentage }}%)
               </div>
             </div>
 
             <div class="review-section">
               <div class="review-summary">
-                <h4>{{ 'label.bookingRequestSummary' | uiLabel: 'Booking Request Summary' }}</h4>
+                <h4>{{ translationService.translate('label.bookingRequestSummary', 'Booking Request Summary') }}</h4>
 
                 <!-- Basic Information Summary -->
                 <div class="summary-section">
-                  <h5 class="section-title">{{ 'group.basicInformation' | uiLabel: 'Basic Information' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('group.basicInformation', 'Basic Information') }}</h5>
                   <div class="summary-grid">
                     <div class="summary-item">
-                      <span class="label">{{ 'label.customer' | uiLabel: 'Customer' }}:</span>
+                      <span class="label">{{ translationService.translate('label.customer', 'Customer') }}:</span>
                       <span class="value">{{ bookingForm.get('customerName')?.value }}</span>
                     </div>
                     <div class="summary-item">
-                      <span class="label">{{ 'label.transportServiceType' | uiLabel: 'Transport Service Type' }}:</span>
+                      <span class="label">{{ translationService.translate('label.transportServiceType', 'Transport Service Type') }}:</span>
                       <span class="value">{{
                         getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
                     </div>
                     <div class="summary-item">
-                      <span class="label">{{ 'label.origin' | uiLabel: 'Origin' }}:</span>
+                      <span class="label">{{ translationService.translate('label.origin', 'Origin') }}:</span>
                       <span class="value">{{ bookingForm.get('consignorAddress')?.value }}</span>
                     </div>
                     <div class="summary-item">
-                      <span class="label">{{ 'label.pickupDate' | uiLabel: 'Pickup Date' }}:</span>
+                      <span class="label">{{ translationService.translate('label.pickupDate', 'Pickup Date') }}:</span>
                       <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd-M-yyyy' }}</span>
                     </div>
                     <div class="summary-item">
-                      <span class="label">{{ 'label.rdd' | uiLabel: 'RDD' }}:</span>
+                      <span class="label">{{ translationService.translate('label.rdd', 'RDD') }}:</span>
                       <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd-M-yyyy' }}</span>
                     </div>
                     <div class="summary-item">
-                      <span class="label">{{ 'label.edd' | uiLabel: 'EDD' }}:</span>
+                      <span class="label">{{ translationService.translate('label.edd', 'EDD') }}:</span>
                       <span class="value">{{ bookingForm.get('edd')?.value | date:'dd-M-yyyy' }}</span>
                     </div>
                   </div>
@@ -1502,37 +1502,37 @@
 
                 <!-- Goods Information Summary -->
                 <div class="summary-section" *ngIf="shipmentDetailsArray.length > 0">
-                  <h5 class="section-title">{{ 'tabs.goodsInfo' | uiLabel: 'Goods Info' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('tabs.goodsInfo', 'Goods Info') }}</h5>
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalWeight', 'Total Weight') }}:</span>
                         <span class="stat-value">{{ getTotalWeight() }} kg</span>
                       </div>
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalVolume' | uiLabel: 'Total Volume' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalVolume', 'Total Volume') }}:</span>
                         <span class="stat-value">{{ getTotalVolume() }} cft</span>
                       </div>
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalValue' | uiLabel: 'Total Value' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalValue', 'Total Value') }}:</span>
                         <span class="stat-value">{{ getTotalGoodsValue() | currency:'INR' }}</span>
                       </div>
                     </div>
                     <div class="table-preview">
-                      <h6>{{ 'label.shipmentDetails' | uiLabel: 'Shipment Details' }} ({{ shipmentDetailsArray.length }} {{ 'label.items' | uiLabel: 'items' }})</h6>
+                      <h6>{{ translationService.translate('label.shipmentDetails', 'Shipment Details') }} ({{ shipmentDetailsArray.length }} {{ translationService.translate('label.items', 'items') }})</h6>
                       <div class="preview-table">
                         <div class="preview-header">
-                          <span>{{ 'label.ghu' | uiLabel: 'GHU' }}</span>
-                          <span>{{ 'label.ghuDescription' | uiLabel: 'GHU Description' }}</span>
-                          <span>{{ 'label.qty' | uiLabel: 'Qty' }}</span>
-                          <span>{{ 'label.weight' | uiLabel: 'Weight' }}</span>
-                          <span>{{ 'label.qxlwxh' | uiLabel: 'QxLxWxH' }}</span>
-                          <span>{{ 'label.totalVolume' | uiLabel: 'Total Volume' }}</span>
-                          <span>{{ 'label.ghuSerialNo' | uiLabel: 'GHU S.No.' }}</span>
-                          <span>{{ 'label.contains' | uiLabel: 'Contains' }}</span>
-                          <span>{{ 'label.goodsValue' | uiLabel: 'Goods Value' }}</span>
-                          <span>{{ 'label.hsnCode' | uiLabel: 'HSN Code' }}</span>
-                          <span>{{ 'label.hazardous' | uiLabel: 'Hazardous' }}</span>
+                          <span>{{ translationService.translate('label.ghu', 'GHU') }}</span>
+                          <span>{{ translationService.translate('label.ghuDescription', 'GHU Description') }}</span>
+                          <span>{{ translationService.translate('label.qty', 'Qty') }}</span>
+                          <span>{{ translationService.translate('label.weight', 'Weight') }}</span>
+                          <span>{{ translationService.translate('label.qxlwxh', 'QxLxWxH') }}</span>
+                          <span>{{ translationService.translate('label.totalVolume', 'Total Volume') }}</span>
+                          <span>{{ translationService.translate('label.ghuSerialNo', 'GHU S.No.') }}</span>
+                          <span>{{ translationService.translate('label.contains', 'Contains') }}</span>
+                          <span>{{ translationService.translate('label.goodsValue', 'Goods Value') }}</span>
+                          <span>{{ translationService.translate('label.hsnCode', 'HSN Code') }}</span>
+                          <span>{{ translationService.translate('label.hazardous', 'Hazardous') }}</span>
                         </div>
                         <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
@@ -1555,33 +1555,33 @@
 
                 <!-- Charges Summary -->
                 <div class="summary-section" *ngIf="ChargeArray.length > 0">
-                  <h5 class="section-title">{{ 'label.chargesAndAmounts' | uiLabel: 'Charges & Amounts' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('label.chargesAndAmounts', 'Charges & Amounts') }}</h5>
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalCharges' | uiLabel: 'Total Charges' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalCharges', 'Total Charges') }}:</span>
                         <span class="stat-value">{{ ChargeArray.length }} items</span>
                       </div>
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalChargeValue' | uiLabel: 'Total Charge Value' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalChargeValue', 'Total Charge Value') }}:</span>
                         <span class="stat-value">{{ getTotalchargeValue() | currency:'INR' }}</span>
                       </div>
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalTaxValue' | uiLabel: 'Total Tax Value' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalTaxValue', 'Total Tax Value') }}:</span>
                         <span class="stat-value">{{ getTotalTaxValue() | currency:'INR' }}</span>
                       </div>
                       <div class="stat-item total-amount">
-                        <span class="stat-label">{{ 'label.totalAmount' | uiLabel: 'Total Amount' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalAmount', 'Total Amount') }}:</span>
                         <span class="stat-value">{{ getTotalChargeAmount() | currency:'INR' }}</span>
                       </div>
                     </div>
                     <div class="table-preview">
-                      <h6>{{ 'label.chargeDetails' | uiLabel: 'Charge Details' }}</h6>
+                      <h6>{{ translationService.translate('label.chargeDetails', 'Charge Details') }}</h6>
                       <div class="preview-table">
                         <div class="preview-header">
-                          <span>{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</span>
-                          <span>{{ 'label.rate' | uiLabel: 'Rate' }}</span>
-                          <span>{{ 'label.value' | uiLabel: 'Value' }}</span>
+                          <span>{{ translationService.translate('label.chargeType', 'Charge Type') }}</span>
+                          <span>{{ translationService.translate('label.rate', 'Rate') }}</span>
+                          <span>{{ translationService.translate('label.value', 'Value') }}</span>
                         </div>
                         <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
@@ -1596,25 +1596,25 @@
 
                 <!-- Article Summary -->
                 <div class="summary-section" *ngIf="ArticleArray.length > 0">
-                  <h5 class="section-title">{{ 'label.articles' | uiLabel: 'Articles' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('label.articles', 'Articles') }}</h5>
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalArticles' | uiLabel: 'Total Articles' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalArticles', 'Total Articles') }}:</span>
                         <span class="stat-value">{{ ArticleArray.length }} items</span>
                       </div>
                     </div>
                     <div class="table-preview">
-                      <h6>{{ 'label.articleDetails' | uiLabel: 'Article Details' }}</h6>
+                      <h6>{{ translationService.translate('label.articleDetails', 'Article Details') }}</h6>
                       <div class="preview-table">
                         <div class="preview-header">
-                          <span>{{ 'label.articleCategory' | uiLabel: 'Article Category' }}</span>
-                          <span>{{ 'label.articleName' | uiLabel: 'Article Name' }}</span>
-                          <span>{{ 'label.articleLocation' | uiLabel: 'Article Location' }}</span>
-                          <span>{{ 'label.packingRequired' | uiLabel: 'Packing Required' }}</span>
-                          <span>{{ 'label.articleQty' | uiLabel: 'Article Qty.' }}</span>
-                          <span>{{ 'label.unitPrice' | uiLabel: 'Unit Price' }}</span>
-                          <span>{{ 'label.totalPrice' | uiLabel: 'Total Price' }}</span>
+                          <span>{{ translationService.translate('label.articleCategory', 'Article Category') }}</span>
+                          <span>{{ translationService.translate('label.articleName', 'Article Name') }}</span>
+                          <span>{{ translationService.translate('label.articleLocation', 'Article Location') }}</span>
+                          <span>{{ translationService.translate('label.packingRequired', 'Packing Required') }}</span>
+                          <span>{{ translationService.translate('label.articleQty', 'Article Qty.') }}</span>
+                          <span>{{ translationService.translate('label.unitPrice', 'Unit Price') }}</span>
+                          <span>{{ translationService.translate('label.totalPrice', 'Total Price') }}</span>
                         </div>
                         <div class="preview-row" *ngFor="let article of ArticleArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
@@ -1633,21 +1633,21 @@
 
                 <!-- Instructions Summary -->
                 <div class="summary-section" *ngIf="instructionsArray.length > 0">
-                  <h5 class="section-title">{{ 'label.specialInstructions' | uiLabel: 'Special Instructions' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('label.specialInstructions', 'Special Instructions') }}</h5>
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalInstructions' | uiLabel: 'Total Instructions' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalInstructions', 'Total Instructions') }}:</span>
                         <span class="stat-value">{{ instructionsArray.length }} items</span>
                       </div>
                     </div>
                     <div class="table-preview">
-                      <h6>{{ 'label.instructionDetails' | uiLabel: 'Instruction Details' }}</h6>
+                      <h6>{{ translationService.translate('label.instructionDetails', 'Instruction Details') }}</h6>
                       <div class="preview-table">
                         <div class="preview-header">
-                          <span>{{ 'label.type' | uiLabel: 'Type' }}</span>
-                          <span>{{ 'label.name' | uiLabel: 'Name' }}</span>
-                          <span>{{ 'label.description' | uiLabel: 'Description' }}</span>
+                          <span>{{ translationService.translate('label.type', 'Type') }}</span>
+                          <span>{{ translationService.translate('label.name', 'Name') }}</span>
+                          <span>{{ translationService.translate('label.description', 'Description') }}</span>
                         </div>
                         <div class="preview-row" *ngFor="let instruction of instructionsArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
@@ -1662,26 +1662,26 @@
 
                 <!-- Invoice Summary -->
                 <div class="summary-section" *ngIf="invoiceArray.length > 0">
-                  <h5 class="section-title">{{ 'label.invoices' | uiLabel: 'Invoices' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('label.invoices', 'Invoices') }}</h5>
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalInvoices' | uiLabel: 'Total Invoices' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalInvoices', 'Total Invoices') }}:</span>
                         <span class="stat-value">{{ invoiceArray.length }} items</span>
                       </div>
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalInvoiceValue' | uiLabel: 'Total Invoice Value' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalInvoiceValue', 'Total Invoice Value') }}:</span>
                         <span class="stat-value">{{ getTotalInvoiceValue() | currency:'INR' }}</span>
                       </div>
                     </div>
                     <div class="table-preview">
-                      <h6>{{ 'label.invoiceDetails' | uiLabel: 'Invoice Details' }}</h6>
+                      <h6>{{ translationService.translate('label.invoiceDetails', 'Invoice Details') }}</h6>
                       <div class="preview-table">
                         <div class="preview-header">
-                          <span>{{ 'label.invoiceNumberShort' | uiLabel: 'Invoice #' }}</span>
-                          <span>{{ 'label.date' | uiLabel: 'Date' }}</span>
-                          <span>{{ 'label.value' | uiLabel: 'Value' }}</span>
-                          <span>{{ 'label.eWaybill' | uiLabel: 'e-Waybill' }}</span>
+                          <span>{{ translationService.translate('label.invoiceNumberShort', 'Invoice #') }}</span>
+                          <span>{{ translationService.translate('label.date', 'Date') }}</span>
+                          <span>{{ translationService.translate('label.value', 'Value') }}</span>
+                          <span>{{ translationService.translate('label.eWaybill', 'e-Waybill') }}</span>
                         </div>
                         <div class="preview-row" *ngFor="let invoice of invoiceArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
@@ -1697,30 +1697,30 @@
 
                 <!-- Documents Summary -->
                 <div class="summary-section" *ngIf="documentsArray.length > 0">
-                  <h5 class="section-title">{{ 'tabs.documents' | uiLabel: 'Documents' }}</h5>
+                  <h5 class="section-title">{{ translationService.translate('tabs.documents', 'Documents') }}</h5>
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ 'label.totalDocuments' | uiLabel: 'Total Documents' }}:</span>
+                        <span class="stat-label">{{ translationService.translate('label.totalDocuments', 'Total Documents') }}:</span>
                         <span class="stat-value">{{ documentsArray.length }} items</span>
                       </div>
                     </div>
                     <div class="table-preview">
-                      <h6>{{ 'label.documentDetails' | uiLabel: 'Document Details' }}</h6>
+                      <h6>{{ translationService.translate('label.documentDetails', 'Document Details') }}</h6>
                       <div class="preview-table">
                         <div class="preview-header">
-                          <span>{{ 'label.documentNumber' | uiLabel: 'Document Number' }}</span>
-                          <span>{{ 'label.documentType' | uiLabel: 'Document Type' }}</span>
-                          <span>{{ 'label.fileName' | uiLabel: 'File Name' }}</span>
-                          <span>{{ 'label.description' | uiLabel: 'Description' }}</span>
-                          <span>{{ 'label.uploadDate' | uiLabel: 'Upload Date' }}</span>
+                          <span>{{ translationService.translate('label.documentNumber', 'Document Number') }}</span>
+                          <span>{{ translationService.translate('label.documentType', 'Document Type') }}</span>
+                          <span>{{ translationService.translate('label.fileName', 'File Name') }}</span>
+                          <span>{{ translationService.translate('label.description', 'Description') }}</span>
+                          <span>{{ translationService.translate('label.uploadDate', 'Upload Date') }}</span>
                         </div>
                         <div class="preview-row" *ngFor="let document of documentsArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
                           <span>{{ document.get('documentNumber')?.value }}</span>
                           <span>{{ document.get('documentType')?.value }}</span>
-                          <span>{{ document.get('fileUpload')?.value?.name || ('label.notAvailable' | uiLabel: 'N/A') }}</span>
-                          <span>{{ document.get('description')?.value || ('label.notAvailable' | uiLabel: 'N/A') }}</span>
+                          <span>{{ document.get('fileUpload')?.value?.name || (translationService.translate('label.notAvailable', 'N/A')) }}</span>
+                          <span>{{ document.get('description')?.value || (translationService.translate('label.notAvailable', 'N/A')) }}</span>
                           <span>{{ document.get('createdAt')?.value | date:'dd-M-yyyy' }}</span>
                         </div>
                       </div>
@@ -1740,28 +1740,28 @@
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions mt-8 flex justify-end gap-2">
     <div *ngIf="!isReadOnly" class="flex gap-2 flex-grow justify-start">
       <button pButton *ngIf="!isBookingSubmitted && !isReadOnly" type="button" [disabled]="bookingForm.invalid"
-        [label]="'buttons.save' | uiLabel: 'Save'" icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>
+        [label]="translationService.translate('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>
     </div>
 
     <div *ngIf="!isReadOnly" class="flex gap-2 justify-center flex-grow">
-      <button pButton type="button" [label]="'buttons.submit' | uiLabel: 'Submit'" [disabled]="bookingForm.invalid" icon="pi pi-check"
+      <button pButton type="button" [label]="translationService.translate('buttons.submit', 'Submit')" [disabled]="bookingForm.invalid" icon="pi pi-check"
         [class]="!bookingForm.valid ? 'p-button p-button-warning' : 'p-button p-button-success'"
         (click)="onSubmit()"></button>
     </div>
 
     <div class="flex gap-2 justify-end flex-grow">
-      <button pButton type="button" [label]="'buttons.back' | uiLabel: 'Previous'" icon="pi pi-chevron-left" class="p-button p-button-primary"
+      <button pButton type="button" [label]="translationService.translate('buttons.back', 'Previous')" icon="pi pi-chevron-left" class="p-button p-button-primary"
         (click)="previousStep()" [disabled]="currentStep === 1"></button>
 
-      <button pButton type="button" [label]="'buttons.next' | uiLabel: 'Next'" icon="pi pi-chevron-right" iconPos="right"
+      <button pButton type="button" [label]="translationService.translate('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
         class="p-button p-button-primary" (click)="nextStep()" [disabled]="currentStep === totalSteps"></button>
     </div>
   </div>
 
-  <p-confirmDialog [header]="'dialogs.confirmation' | uiLabel: 'Confirm Action'" icon="pi pi-exclamation-triangle" [acceptLabel]="'buttons.yes' | uiLabel: 'Yes'"
-    [rejectLabel]="'buttons.no' | uiLabel: 'No'"></p-confirmDialog>
+  <p-confirmDialog [header]="translationService.translate('dialogs.confirmation', 'Confirm Action')" icon="pi pi-exclamation-triangle" [acceptLabel]="translationService.translate('buttons.yes', 'Yes')"
+    [rejectLabel]="translationService.translate('buttons.no', 'No')"></p-confirmDialog>
 
-  <p-dialog [header]="'dialogs.addForm' | uiLabel: 'Add Form'" *ngIf="showAddConsignorConsigneeDialog" [(visible)]="showAddConsignorConsigneeDialog"
+  <p-dialog [header]="translationService.translate('dialogs.addForm', 'Add Form')" *ngIf="showAddConsignorConsigneeDialog" [(visible)]="showAddConsignorConsigneeDialog"
     [modal]="true" [closable]="true" [style]="{width: '1200px', height: 'auto' }">
     <app-dynamic-form [fields]="consignorConsigneeFieldConfig" [initialValue]="initialValue" [submitLabel]="submitLabel"
       [master]="master" [isAddMode]="isAddMode" [showSubmitButton]="showSubmitButton"
@@ -1778,7 +1778,7 @@
       </app-booking-request-create>
     </div>
     <ng-template pTemplate="footer">
-      <p-button [label]="'buttons.close' | uiLabel: 'Close'" icon="pi pi-times" (onClick)="closeRelatedBrCnDialog()"
+      <p-button [label]="translationService.translate('buttons.close', 'Close')" icon="pi pi-times" (onClick)="closeRelatedBrCnDialog()"
         styleClass="p-button-primary"></p-button>
     </ng-template>
   </p-dialog>
@@ -1792,7 +1792,7 @@
       </app-booking-request-create>
     </div>
     <ng-template pTemplate="footer">
-      <p-button [label]="'buttons.close' | uiLabel: 'Close'" icon="pi pi-times" (onClick)="closeAddCnDialog()"
+      <p-button [label]="translationService.translate('buttons.close', 'Close')" icon="pi pi-times" (onClick)="closeAddCnDialog()"
         styleClass="p-button-primary"></p-button>
     </ng-template>
   </p-dialog>
@@ -1803,7 +1803,7 @@
 <!-- ═══════════════════════════════════════════════════════════════
      ARTICLE LIST — Excel Import Preview Dialog
 ════════════════════════════════════════════════════════════════ -->
-<p-dialog [header]="'dialogs.articleExcelPreview' | uiLabel: 'Article List - Excel Import Preview'" 
+<p-dialog [header]="translationService.translate('dialogs.articleExcelPreview', 'Article List - Excel Import Preview')" 
     [(visible)]="articleExcelDialogVisible" 
     [modal]="true" 
     [closable]="true"
@@ -1815,13 +1815,13 @@
     <!-- Summary Bar -->
     <div class="excel-dialog-summary">
         <span class="excel-badge excel-badge--green">
-            <i class="pi pi-check-circle"></i> {{ articleValidCount }} {{ 'label.valid' | uiLabel: 'Valid' }}
+            <i class="pi pi-check-circle"></i> {{ articleValidCount }} {{ translationService.translate('label.valid', 'Valid') }}
         </span>
         <span class="excel-badge excel-badge--red">
-            <i class="pi pi-times-circle"></i> {{ articleInvalidCount }} {{ 'label.invalid' | uiLabel: 'Invalid' }}
+            <i class="pi pi-times-circle"></i> {{ articleInvalidCount }} {{ translationService.translate('label.invalid', 'Invalid') }}
         </span>
         <span class="excel-badge excel-badge--blue">
-            <i class="pi pi-check-square"></i> {{ articleSelectedCount }} {{ 'label.selected' | uiLabel: 'Selected' }}
+            <i class="pi pi-check-square"></i> {{ articleSelectedCount }} {{ translationService.translate('label.selected', 'Selected') }}
         </span>
         <div class="excel-dialog-summary__select-all">
             <label class="flex items-center gap-2">
@@ -1829,7 +1829,7 @@
                     [ngModel]="articleExcelRows.length > 0 && articleSelectedCount === articleExcelRows.length"
                     (onChange)="toggleAllArticleRows($event.checked)">
                 </p-checkbox>
-                <span>{{ 'label.selectAll' | uiLabel: 'Select all' }}</span>
+                <span>{{ translationService.translate('label.selectAll', 'Select all') }}</span>
             </label>
         </div>
     </div>
@@ -1840,14 +1840,14 @@
                 <tr>
                     <th class="excel-th excel-th--num">#</th>
                     <th class="excel-th excel-th--cb"></th>
-                    <th class="excel-th">{{ 'label.status' | uiLabel: 'Status' }}</th>
-                    <th class="excel-th">{{ 'label.category' | uiLabel: 'Category' }}</th>
-                    <th class="excel-th">{{ 'label.item' | uiLabel: 'Article' }}</th>
-                    <th class="excel-th" style="min-width: 220px;">{{ 'label.location' | uiLabel: 'Location' }}</th>
-                    <th class="excel-th">{{ 'label.quantity' | uiLabel: 'Qty' }}</th>
-                    <th class="excel-th">{{ 'label.price' | uiLabel: 'Price' }}</th>
-                    <th class="excel-th">{{ 'label.total' | uiLabel: 'Total' }}</th>
-                    <th class="excel-th excel-th--errors">{{ 'label.errors' | uiLabel: 'Errors' }}</th>
+                    <th class="excel-th">{{ translationService.translate('label.status', 'Status') }}</th>
+                    <th class="excel-th">{{ translationService.translate('label.category', 'Category') }}</th>
+                    <th class="excel-th">{{ translationService.translate('label.item', 'Article') }}</th>
+                    <th class="excel-th" style="min-width: 220px;">{{ translationService.translate('label.location', 'Location') }}</th>
+                    <th class="excel-th">{{ translationService.translate('label.quantity', 'Qty') }}</th>
+                    <th class="excel-th">{{ translationService.translate('label.price', 'Price') }}</th>
+                    <th class="excel-th">{{ translationService.translate('label.total', 'Total') }}</th>
+                    <th class="excel-th excel-th--errors">{{ translationService.translate('label.errors', 'Errors') }}</th>
                     <th class="excel-th excel-th--action"></th>
                 </tr>
             </thead>
@@ -1862,13 +1862,13 @@
                     </td>
                     <td class="excel-td">
                         <span *ngIf="row.serverValid && !row.editing" class="excel-status excel-status--ok">
-                            <i class="pi pi-check"></i> {{ 'label.ready' | uiLabel: 'Ready' }}
+                            <i class="pi pi-check"></i> {{ translationService.translate('label.ready', 'Ready') }}
                         </span>
                         <span *ngIf="!row.serverValid && row.validated" class="excel-status excel-status--err">
-                            <i class="pi pi-times"></i> {{ 'label.actionRequired' | uiLabel: 'Action Required' }}
+                            <i class="pi pi-times"></i> {{ translationService.translate('label.actionRequired', 'Action Required') }}
                         </span>
                         <span *ngIf="!row.validated" class="excel-status" style="background:#e5e7eb; color:#6b7280;">
-                            <i class="pi pi-clock"></i> {{ 'label.pending' | uiLabel: 'Pending' }}
+                            <i class="pi pi-clock"></i> {{ translationService.translate('label.pending', 'Pending') }}
                         </span>
                     </td>
 
@@ -1893,7 +1893,7 @@
                             [appendTo]="'body'" 
                             [filter]="true"
                             (onChange)="onExcelLocationChange(row, $event.value)"
-                            [placeholder]="'placeholder.selectLocation' | uiLabel: 'Select Location'"
+                            [placeholder]="translationService.translate('placeholder.selectLocation', 'Select Location')"
                             class="w-full">
                         </p-dropdown>
                     </td>
@@ -1911,7 +1911,7 @@
                             <i class="pi pi-exclamation-circle"></i> {{ err }}
                         </div>
                         <div *ngIf="!row.mapped.articleLocationId" class="excel-error-item" style="color: #92400e;">
-                            <i class="pi pi-info-circle"></i> {{ 'errorMessages.missingLocation' | uiLabel: 'Missing Location' }}
+                            <i class="pi pi-info-circle"></i> {{ translationService.translate('errorMessages.missingLocation', 'Missing Location') }}
                         </div>
                     </td>
 
@@ -1920,12 +1920,12 @@
                             <button type="button" class="excel-row-validate-btn" 
                                 (click)="validateArticleExcel()" 
                                 [disabled]="articleValidating" 
-                                [pTooltip]="'tooltips.validateRowData' | uiLabel: 'Validate Row Data'">
+                                [pTooltip]="translationService.translate('tooltips.validateRowData', 'Validate Row Data')">
                                 <i class="pi pi-refresh"></i>
                             </button>
                             <button type="button" class="excel-remove-btn" 
                                 (click)="removeArticleExcelRow(i)"
-                                [pTooltip]="'tooltips.removeRow' | uiLabel: 'Remove Row'">
+                                [pTooltip]="translationService.translate('tooltips.removeRow', 'Remove Row')">
                                 <i class="pi pi-trash"></i>
                             </button>
                         </div>
@@ -1933,7 +1933,7 @@
                 </tr>
                 <tr *ngIf="articleExcelRows.length === 0">
                     <td colspan="11" class="text-center p-8 text-gray-400">
-                        {{ 'errorMessages.noArticlesInUploadedFile' | uiLabel: 'No articles found in the uploaded file.' }}
+                        {{ translationService.translate('errorMessages.noArticlesInUploadedFile', 'No articles found in the uploaded file.') }}
                     </td>
                 </tr>
             </tbody>
@@ -1948,12 +1948,12 @@
                 <span *ngIf="!articleCanImport && articleExcelRows.length > 0" 
                     style="color: #dc2626; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 4px;">
                     <i class="pi pi-info-circle"></i> 
-                    {{ 'errorMessages.resolveDuplicatesToImport' | uiLabel: 'Resolve duplicates and mandatory fields (including location) to enable Import.' }}
+                    {{ translationService.translate('errorMessages.resolveDuplicatesToImport', 'Resolve duplicates and mandatory fields (including location) to enable Import.') }}
                 </span>
                 <span *ngIf="articleCanImport" 
                     style="color: #16a34a; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 4px;">
                     <i class="pi pi-check-circle"></i> 
-                    {{ 'label.selectionValidForImport' | uiLabel: 'Selection is valid and ready for import.' }}
+                    {{ translationService.translate('label.selectionValidForImport', 'Selection is valid and ready for import.') }}
                 </span>
             </div>
 
@@ -1961,13 +1961,13 @@
             <div class="flex gap-2">
                 <button pButton type="button" 
                     class="p-button-secondary" 
-                    [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
+                    [label]="translationService.translate('buttons.cancel', 'Cancel')" 
                     (click)="articleExcelDialogVisible = false">
                 </button>
                 
                 <button pButton type="button" 
                     class="p-button-warning" 
-                    [label]="'buttons.validate' | uiLabel: 'Validate'" 
+                    [label]="translationService.translate('buttons.validate', 'Validate')" 
                     (click)="validateArticleExcel()" 
                     [loading]="articleValidating"
                     icon="pi pi-shield">
@@ -1984,3 +1984,5 @@
         </div>
     </ng-template>
 </p-dialog>
+
+

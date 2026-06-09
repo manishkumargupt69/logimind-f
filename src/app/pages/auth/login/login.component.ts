@@ -9,12 +9,11 @@ import { NgClass, NgIf, NgFor } from '@angular/common';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from 'src/environment/environment';
 import { AuthFacade } from '../auth.facade';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor, UiLabelPipe],
+  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor],
   providers: [ConfirmationService, MessageService],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
@@ -873,6 +872,7 @@ export class Login implements OnInit, OnDestroy {
     this.clearOtpTimer();
   }
 }
+
 
 
 

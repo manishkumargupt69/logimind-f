@@ -12,7 +12,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GlobalService } from '../global.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { primeNgModules } from '@/importPrimeNg';
 
 @Component({
@@ -290,5 +289,6 @@ export class UomComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

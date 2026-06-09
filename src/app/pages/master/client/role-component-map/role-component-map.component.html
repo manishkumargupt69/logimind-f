@@ -4,7 +4,7 @@
       <div class="grid grid-cols-12 gap-4">
         <!-- Role Dropdown -->
         <div *ngIf="showRoleDropdown" class="col-span-12 md:col-span-4">
-          <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">{{'label.roleName' | uiLabel: 'Role'}}</label>
+          <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">{{translationService.translate('label.roleName', 'Role')}}</label>
           <p-dropdown
             id="mapcontrole"
             formControlName="mapcontrole"
@@ -13,7 +13,7 @@
             optionValue="id"
             [disabled]="selectedClientId && clientId===1000"
             [readonly]="selectedClientId && clientId===1000"
-            placeholder="{{'placeholder.selectRole' |uiLabel:'Select Role'}}"
+            placeholder="{{translationService.translate('placeholder.selectRole', 'Select Role')}}"
             [filter]="clientId != 1000"
             (onFilter)="onRoleDropdownTypeahead($event)"
             [appendTo]="'body'"
@@ -60,7 +60,7 @@
                     [ngModelOptions]="{ standalone: true }"
                     (onChange)="onActionsChange(node)"
                     display="chip"
-                    placeholder="{{ 'placeholder.actions' | uiLabel: 'Actions'}}"
+                    placeholder="{{ translationService.translate('placeholder.actions', 'Actions')}}"
                     class="w-full"
                     [appendTo]="'body'"
                   ></p-multiSelect>
@@ -77,7 +77,7 @@
       <div class="flex gap-2">
         <p-button
           type="button"
-          label="{{ 'buttons.reset' | uiLabel:'Reset'}}"
+          label="{{ translationService.translate('buttons.reset', 'Reset')}}"
           icon="pi pi-refresh"
           class="p-button-secondary"
           (click)="onReset()"
@@ -88,13 +88,13 @@
         <p-button
           *ngIf="embedMode"
           type="button"
-          label="{{'buttons.cancel' | uiLabel:'Cancel'}}"
+          label="{{translationService.translate('buttons.cancel', 'Cancel')}}"
           class="p-button-text"
           (click)="onCancel()"
         ></p-button>
         <p-button
           type="button"
-          label="{{'buttons.submit' | uiLabel:'Submit'}}"
+          label="{{translationService.translate('buttons.submit', 'Submit')}}"
           [disabled]="form.invalid"
           icon="pi pi-check"
           class="p-button-primary"
@@ -105,3 +105,4 @@
 
   </form>
 </div>
+

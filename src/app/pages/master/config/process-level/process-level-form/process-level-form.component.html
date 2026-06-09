@@ -5,91 +5,91 @@
             <!-- Module Dropdown -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="moduleId" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.moduleName' | uiLabel: 'Module' }} <span class="text-red-500">*</span>
+                    {{ translationService.translate('label.moduleName', 'Module') }} <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown id="moduleId" formControlName="moduleId" [options]="moduleOptions" optionLabel="label"
                     optionValue="value" filter="true" (onFilter)="onModuleDropdownTypeahead($event)"
-                    [placeholder]="'placeholder.selectModule' | uiLabel: 'Select a module'"
+                    [placeholder]="translationService.translate('placeholder.selectModule', 'Select a module')"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                     [appendTo]="'body'" [disabled]="isReadOnly">
                 </p-dropdown>
                 <div *ngIf="editForm.get('moduleId')?.invalid && editForm.get('moduleId')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.moduleRequired' | uiLabel: 'Module is required.' }}
+                    {{ translationService.translate('errorMessages.moduleRequired', 'Module is required.') }}
                 </div>
             </div>
 
             <!-- Sub-Module Dropdown (Dependent on Module) -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="subModuleId" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.subModule' | uiLabel: 'Sub-Module' }} <span class="text-red-500">*</span>
+                    {{ translationService.translate('label.subModule', 'Sub-Module') }} <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown id="subModuleId" formControlName="subModuleId" [options]="subModuleOptions"
                     optionLabel="label" optionValue="value" filter="true"
                     (onFilter)="onSubModuleDropdownTypeahead($event)"
-                    [placeholder]="'placeholder.selectSubModule' | uiLabel: 'Select a sub-module'"
+                    [placeholder]="translationService.translate('placeholder.selectSubModule', 'Select a sub-module')"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                     [appendTo]="'body'" [disabled]="!selectedModuleId || isReadOnly">
                 </p-dropdown>
                 <div *ngIf="!selectedModuleId && editForm.get('subModuleId')?.touched"
                     class="text-orange-500 text-sm mt-1">
-                    {{ 'errorMessages.selectModuleFirst' | uiLabel: 'Please select a module first.' }}
+                    {{ translationService.translate('errorMessages.selectModuleFirst', 'Please select a module first.') }}
                 </div>
                 <div *ngIf="editForm.get('subModuleId')?.invalid && editForm.get('subModuleId')?.touched && selectedModuleId"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.subModuleRequired' | uiLabel: 'Sub-Module is required.' }}
+                    {{ translationService.translate('errorMessages.subModuleRequired', 'Sub-Module is required.') }}
                 </div>
             </div>
 
             <!-- Component Dropdown (Dependent on Sub-Module) -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="componentId" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.component' | uiLabel: 'Component' }}
+                    {{ translationService.translate('label.component', 'Component') }}
                 </label>
                 <p-dropdown id="componentId" formControlName="componentId" [options]="componentOptions"
                     optionLabel="label" optionValue="value" filter="true"
                     (onFilter)="onComponentDropdownTypeahead($event)"
-                    [placeholder]="'placeholder.selectComponent' | uiLabel: 'Select a component'"
+                    [placeholder]="translationService.translate('placeholder.selectComponent', 'Select a component')"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                     [appendTo]="'body'" [disabled]="!selectedSubModuleId || isReadOnly">
                 </p-dropdown>
                 <div *ngIf="!selectedSubModuleId && editForm.get('componentId')?.touched"
                     class="text-orange-500 text-sm mt-1">
-                    {{ 'errorMessages.selectSubModuleFirst' | uiLabel: 'Please select a sub-module first.' }}
+                    {{ translationService.translate('errorMessages.selectSubModuleFirst', 'Please select a sub-module first.') }}
                 </div>
             </div>
 
             <!-- Process Scope Dropdown -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="processScope" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.processScope' | uiLabel: 'Process Scope' }} <span class="text-red-500">*</span>
+                    {{ translationService.translate('label.processScope', 'Process Scope') }} <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown id="processScope" formControlName="processScope" [options]="processScopeOptions"
                     optionLabel="label" optionValue="value"
-                    [placeholder]="'placeholder.selectProcessScope' | uiLabel: 'Select process scope'"
+                    [placeholder]="translationService.translate('placeholder.selectProcessScope', 'Select process scope')"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                     [appendTo]="'body'" [disabled]="isReadOnly">
                 </p-dropdown>
                 <div *ngIf="editForm.get('processScope')?.invalid && editForm.get('processScope')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.processScopeRequired' | uiLabel: 'Process Scope is required.' }}
+                    {{ translationService.translate('errorMessages.processScopeRequired', 'Process Scope is required.') }}
                 </div>
             </div>
 
             <!-- Parameter Name Input -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="parameterName" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.parameterName' | uiLabel: 'Parameter Name' }} <span class="text-red-500">*</span>
+                    {{ translationService.translate('label.parameterName', 'Parameter Name') }} <span class="text-red-500">*</span>
                 </label>
                 <input pInputText id="parameterName" type="text" formControlName="parameterName"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
                     style="min-height: 2.5rem;"
-                    [placeholder]="'placeholder.enterParameterName' | uiLabel: 'Enter parameter name'"
+                    [placeholder]="translationService.translate('placeholder.enterParameterName', 'Enter parameter name')"
                     [readonly]="isReadOnly" />
                 <div *ngIf="editForm.get('parameterName')?.invalid && editForm.get('parameterName')?.touched"
                     class="text-red-500 text-sm mt-1">
                     <div *ngIf="editForm.get('parameterName')?.hasError('required')">
-                        {{ 'errorMessages.parameterNameRequired' | uiLabel: 'Parameter Name is required.' }}
+                        {{ translationService.translate('errorMessages.parameterNameRequired', 'Parameter Name is required.') }}
                     </div>
                 </div>
             </div>
@@ -97,48 +97,48 @@
             <!-- Parameter Value Input -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="parameterValue" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.parameterValue' | uiLabel: 'Parameter Value' }} <span class="text-red-500">*</span>
+                    {{ translationService.translate('label.parameterValue', 'Parameter Value') }} <span class="text-red-500">*</span>
                 </label>
                 <input pInputText id="parameterValue" type="text" formControlName="parameterValue"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
                     style="min-height: 2.5rem;"
-                    [placeholder]="'placeholder.parameterValue' | uiLabel: 'Enter parameter value'"
+                    [placeholder]="translationService.translate('placeholder.parameterValue', 'Enter parameter value')"
                     [readonly]="isReadOnly" />
                 <div *ngIf="editForm.get('parameterValue')?.invalid && editForm.get('parameterValue')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.parameterValueRequired' | uiLabel: 'Parameter Value is required.' }}
+                    {{ translationService.translate('errorMessages.parameterValueRequired', 'Parameter Value is required.') }}
                 </div>
             </div>
 
             <!-- Impact Input -->
             <div class="form-field col-span-6 md:col-span-3">
                 <label for="impact" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.impact' | uiLabel: 'Impact' }} <span class="text-red-500">*</span>
+                    {{ translationService.translate('label.impact', 'Impact') }} <span class="text-red-500">*</span>
                 </label>
                 <input pInputText id="impact" type="text" formControlName="impact"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
                     style="min-height: 2.5rem;"
-                    [placeholder]="'placeholder.enterImpact' | uiLabel: 'Enter impact'"
+                    [placeholder]="translationService.translate('placeholder.enterImpact', 'Enter impact')"
                     [readonly]="isReadOnly" />
                 <div *ngIf="editForm.get('impact')?.invalid && editForm.get('impact')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.impactRequired' | uiLabel: 'Impact is required.' }}
+                    {{ translationService.translate('errorMessages.impactRequired', 'Impact is required.') }}
                 </div>
             </div>
 
             <!-- Remark Input -->
             <div class="form-field col-span-12 md:col-span-6">
                 <label for="remark" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.remarks' | uiLabel: 'Remark' }}<span class="text-red-500">*</span>
+                    {{ translationService.translate('label.remarks', 'Remark') }}<span class="text-red-500">*</span>
                 </label>
                 <textarea pInputText id="remark" formControlName="remark"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none px-3 py-2"
                     style="min-height: 100px; resize: vertical;"
-                    [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter remarks'"
+                    [placeholder]="translationService.translate('placeholder.enterRemarks', 'Enter remarks')"
                     [readonly]="isReadOnly"></textarea>
                 <div *ngIf="editForm.get('remark')?.invalid && editForm.get('remark')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.remarkMinLength' | uiLabel: 'Remark must be at least 3 characters.' }}
+                    {{ translationService.translate('errorMessages.remarkMinLength', 'Remark must be at least 3 characters.') }}
                 </div>
             </div>
 
@@ -149,17 +149,18 @@
 <!-- Action Buttons -->
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2">
-        <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+        <button pButton type="button" (click)="onCancel()" [label]="translationService.translate('buttons.cancel', 'Cancel')"
             icon="pi pi-times" class="p-button-primary">
         </button>
-        <button pButton type="reset" (click)="resetForm()" [label]="'buttons.reset' | uiLabel: 'Reset'"
+        <button pButton type="reset" (click)="resetForm()" [label]="translationService.translate('buttons.reset', 'Reset')"
             icon="pi pi-refresh" class="p-button-primary">
         </button>
     </div>
     <div class="sticky-actions-right flex gap-2">
         <button pButton type="button" (click)="onSubmit()"
-            [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')"
+            [label]="addEditType === 'Save' ? (translationService.translate('buttons.save', 'Save')) : (translationService.translate('buttons.update', 'Update'))"
             icon="pi pi-save" class="p-button-primary" [disabled]="!editForm.valid">
         </button>
     </div>
 </div>
+

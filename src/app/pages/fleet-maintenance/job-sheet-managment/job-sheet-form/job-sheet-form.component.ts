@@ -8,7 +8,6 @@ import {
 import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from '@/layout/service/utility.service';
 import { JobSheetFacadeService, VehicleDropdowType } from './job-sheet-facade.service';
 import { buildUpdatePayload } from './job-sheet-utils';
@@ -32,10 +31,9 @@ import type {
     ReactiveFormsModule,
     FormsModule,
     primeNgModules,
-    UiLabelPipe,
     StepperComponent,
   ],
-  providers: [UiLabelPipe],
+  providers: [],
   templateUrl: './job-sheet-form.component.html',
   styleUrl: './job-sheet-form.component.scss'
 })
@@ -46,7 +44,7 @@ export class JobSheetFormComponent implements OnInit {
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   jobSheetForm!: FormGroup;
   isEditMode = false;
@@ -687,5 +685,7 @@ export class JobSheetFormComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
+
+
 
 

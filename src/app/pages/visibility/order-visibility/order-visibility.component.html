@@ -5,8 +5,8 @@
         <i class="pi pi-book"></i>
       </div>
       <div class="cn-tracking-header-content">
-        <div class="cn-tracking-title">{{ 'group.orderTracking' | uiLabel: 'Order Tracking' }}</div>
-        <div class="cn-tracking-subtitle">{{ 'label.orderTrackingSubtitle' | uiLabel: 'Booking visibility with CN-wise milestones and trip movement' }}</div>
+        <div class="cn-tracking-title">{{ translationService.translate('group.orderTracking', 'Order Tracking') }}</div>
+        <div class="cn-tracking-subtitle">{{ translationService.translate('label.orderTrackingSubtitle', 'Booking visibility with CN-wise milestones and trip movement') }}</div>
       </div>
     </div>
 
@@ -20,13 +20,13 @@
             [(ngModel)]="bookingNumber"
             (input)="onBookingInput()"
             (keyup.enter)="onBookingSearch()"
-            [placeholder]="'placeholder.enterBookingNumber' | uiLabel: 'Enter Booking Number'"
+            [placeholder]="translationService.translate('placeholder.enterBookingNumber', 'Enter Booking Number')"
             [ngModelOptions]="{ standalone: true }"
             class="search-input" />
         </div>
 
         <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onBookingSearch()" [disabled]="!bookingNumber || loading">
-          <span *ngIf="!loading">{{ 'buttons.search' | uiLabel: 'Search' }}</span>
+          <span *ngIf="!loading">{{ translationService.translate('buttons.search', 'Search') }}</span>
           <span *ngIf="loading" class="spinner"></span>
         </button>
       </div>
@@ -36,35 +36,35 @@
   <div class="basic-info-card section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-id-card section-title-icon"></i>
-      <span>{{ 'label.bookingBasicInfo' | uiLabel: 'Booking Basic Info' }}</span>
+      <span>{{ translationService.translate('label.bookingBasicInfo', 'Booking Basic Info') }}</span>
     </div>
     <div class="info-row">
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ 'label.bookingNo' | uiLabel: 'Booking No' }}</span>
+        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ translationService.translate('label.bookingNo', 'Booking No') }}</span>
         <span class="chip-value">{{ bookingInfo.bookingNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ 'label.customer' | uiLabel: 'Customer' }}</span>
+        <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ translationService.translate('label.customer', 'Customer') }}</span>
         <span class="chip-value">{{ bookingInfo.customerName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
+        <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ translationService.translate('label.consignor', 'Consignor') }}</span>
         <span class="chip-value">{{ bookingInfo.consignorName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
+        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ translationService.translate('label.consignee', 'Consignee') }}</span>
         <span class="chip-value">{{ bookingInfo.consigneeName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</span>
+        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ translationService.translate('label.totalWeight', 'Total Weight') }}</span>
         <span class="chip-value">{{ bookingInfo.totalWeight }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ 'label.totalPackages' | uiLabel: 'Total Packages' }}</span>
+        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ translationService.translate('label.totalPackages', 'Total Packages') }}</span>
         <span class="chip-value">{{ bookingInfo.totalPackages }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-list chip-label-icon"></i>{{ 'label.noOfCns' | uiLabel: 'No. of CNs' }}</span>
+        <span class="chip-label"><i class="pi pi-list chip-label-icon"></i>{{ translationService.translate('label.noOfCns', 'No. of CNs') }}</span>
         <span class="chip-value">{{ bookingInfo.totalCns }}</span>
       </div>
     </div>
@@ -73,7 +73,7 @@
   <div class="milestone-section section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-flag section-title-icon"></i>
-      <span>{{ 'label.bookingMilestones' | uiLabel: 'Booking Milestones' }}</span>
+      <span>{{ translationService.translate('label.bookingMilestones', 'Booking Milestones') }}</span>
     </div>
     <div class="milestone-strip no-scrollbar">
       <ng-container *ngFor="let milestone of bookingMilestoneTimeline; let i = index">
@@ -95,7 +95,7 @@
   <div class="cn-tabs-section section-card" *ngIf="showInfo && cnCards.length">
     <div class="section-title section-title-outer">
       <i class="pi pi-clone section-title-icon"></i>
-      <span>{{ 'label.cnDetails' | uiLabel: 'CN Details' }}</span>
+      <span>{{ translationService.translate('label.cnDetails', 'CN Details') }}</span>
     </div>
 
     <div class="cn-tab-list no-scrollbar">
@@ -114,31 +114,31 @@
     <div class="basic-info-card section-card">
       <div class="section-title section-title-outer">
         <i class="pi pi-id-card section-title-icon"></i>
-        <span>{{ cnCard.heading }} {{ 'label.basicInfo' | uiLabel: 'Basic Info' }}</span>
+        <span>{{ cnCard.heading }} {{ translationService.translate('label.basicInfo', 'Basic Info') }}</span>
       </div>
       <div class="info-row">
         <div class="info-chip">
-          <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ 'label.cnNo' | uiLabel: 'CN No' }}</span>
+          <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ translationService.translate('label.cnNo', 'CN No') }}</span>
           <span class="chip-value">{{ cnCard.basicInfo.cnNumber }}</span>
         </div>
         <div class="info-chip">
-          <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ 'label.customer' | uiLabel: 'Customer' }}</span>
+          <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ translationService.translate('label.customer', 'Customer') }}</span>
           <span class="chip-value">{{ cnCard.basicInfo.customerName }}</span>
         </div>
         <div class="info-chip">
-          <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ 'label.consignor' | uiLabel: 'Consignor' }}</span>
+          <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ translationService.translate('label.consignor', 'Consignor') }}</span>
           <span class="chip-value">{{ cnCard.basicInfo.consignorName }}</span>
         </div>
         <div class="info-chip">
-          <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ 'label.consignee' | uiLabel: 'Consignee' }}</span>
+          <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ translationService.translate('label.consignee', 'Consignee') }}</span>
           <span class="chip-value">{{ cnCard.basicInfo.consigneeName }}</span>
         </div>
         <div class="info-chip">
-          <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ 'label.noOfPackages' | uiLabel: 'No. of Packages' }}</span>
+          <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ translationService.translate('label.noOfPackages', 'No. of Packages') }}</span>
           <span class="chip-value">{{ cnCard.basicInfo.packageCount }}</span>
         </div>
         <div class="info-chip">
-          <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ 'label.totalWeight' | uiLabel: 'Total Weight' }}</span>
+          <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ translationService.translate('label.totalWeight', 'Total Weight') }}</span>
           <span class="chip-value">{{ cnCard.basicInfo.totalWeight }}</span>
         </div>
       </div>
@@ -147,7 +147,7 @@
     <div class="milestone-section section-card">
       <div class="section-title section-title-outer">
         <i class="pi pi-flag section-title-icon"></i>
-        <span>{{ cnCard.heading }} {{ 'label.milestones' | uiLabel: 'Milestones' }}</span>
+        <span>{{ cnCard.heading }} {{ translationService.translate('label.milestones', 'Milestones') }}</span>
       </div>
       <div class="milestone-strip no-scrollbar">
         <ng-container *ngFor="let milestone of cnCard.milestoneTimeline; let i = index">
@@ -169,7 +169,7 @@
     <div class="route-section section-card">
       <div class="section-title section-title-outer">
         <i class="pi pi-map section-title-icon"></i>
-        <span>{{ cnCard.heading }} {{ 'label.tripDetails' | uiLabel: 'Trip Details' }}</span>
+        <span>{{ cnCard.heading }} {{ translationService.translate('label.tripDetails', 'Trip Details') }}</span>
       </div>
 
       <div class="route-trip-list no-scrollbar">
@@ -193,6 +193,7 @@
 
   <div *ngIf="searched && !showInfo" class="no-data">
     <i class="pi pi-inbox"></i>
-    <p>{{ 'errorMessages.noTrackingInfo' | uiLabel: 'No tracking information found' }}</p>
+    <p>{{ translationService.translate('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
   </div>
 </div>
+

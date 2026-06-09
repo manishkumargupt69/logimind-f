@@ -1,10 +1,10 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 interface CountryOption {
   id: string | null;
@@ -20,12 +20,14 @@ interface CountryOption {
 @Component({
   selector: 'app-mobile-country-input',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, primeNgModules, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, primeNgModules],
   templateUrl: './mobile-country-input.component.html',
   styleUrl: './mobile-country-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MobileCountryInputComponent implements OnInit, OnDestroy {
+
+export class MobileCountryInputComponent {
+readonly translationService = inject(TranslationService);
   @Input({ required: true }) formGroup!: FormGroup;
   @Input() mobileControlName = 'mobile';
   @Input() countryControlName = 'countryId';
@@ -155,7 +157,8 @@ export class MobileCountryInputComponent implements OnInit, OnDestroy {
       sortOrder: 'asc',
       select:{name:true, code:true, callingCode:true, maxMobileLength:true, id:true}
     })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+
+.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => {
           this.loadingCountries = false;
@@ -379,3 +382,6 @@ export class MobileCountryInputComponent implements OnInit, OnDestroy {
     return errorKey ? !!control.errors?.[errorKey] : control.invalid;
   }
 }
+
+
+

@@ -13,7 +13,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { TooltipModule } from 'primeng/tooltip';
 import { CheckboxModule } from 'primeng/checkbox';
 
@@ -27,11 +26,10 @@ import { CheckboxModule } from 'primeng/checkbox';
     InputTextModule,
     ButtonModule,
     ConfirmDialogModule,
-    UiLabelPipe,
     TooltipModule,
     CheckboxModule
   ],
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   templateUrl: './service-network-form.component.html',
   styleUrl: './service-network-form.component.scss'
 })
@@ -49,7 +47,7 @@ export class ServiceNetworkFormComponent implements OnInit {
   routeOptions: any[] = [];
   private commonFunctionService = inject(CommonFunctionService);
   private confirmationService = inject(ConfirmationService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   viewOnly = false;
 
   newLegForm: FormGroup;
@@ -661,5 +659,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     }, 0);
   }
 }
+
+
 
 

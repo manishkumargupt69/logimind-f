@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,18 +17,19 @@ import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { FormConfigService } from '@/pages/master/config/form-config/form-config.service';
 
 @Component({
   selector: 'app-event-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, MultiSelectModule, ButtonModule, DropdownModule, CheckboxModule, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, MultiSelectModule, ButtonModule, DropdownModule, CheckboxModule],
   templateUrl: './event-form.component.html',
   styleUrl: './event-form.component.scss'
 })
+
 export class EventFormComponent {
+readonly translationService = inject(TranslationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   eventsOptions: any[] = [];
@@ -251,3 +253,7 @@ export class EventFormComponent {
     });
   }
 }
+
+
+
+

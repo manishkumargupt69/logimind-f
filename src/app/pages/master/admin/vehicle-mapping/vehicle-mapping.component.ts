@@ -10,7 +10,6 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { AdminService } from '../admin.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-vehicle-mapping',
@@ -206,5 +205,6 @@ export class VehicleMappingComponent {
   }
 
 }
+
 
 

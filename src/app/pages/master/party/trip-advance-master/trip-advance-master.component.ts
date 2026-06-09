@@ -7,7 +7,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Subject } from 'rxjs';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { PartyService } from '../party.service';
@@ -267,5 +266,6 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

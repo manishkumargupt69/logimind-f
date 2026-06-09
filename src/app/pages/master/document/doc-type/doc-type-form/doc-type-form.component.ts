@@ -19,12 +19,11 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { DocumentService } from '../../document.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-doc-type-form',
   standalone: true,
-  providers: [UiLabelPipe],
+  providers: [],
   imports: [
     CommonModule, 
     ReactiveFormsModule, 
@@ -32,15 +31,13 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ButtonModule, 
     DropdownModule, 
     CheckboxModule,
-    ChipsModule,
-    UiLabelPipe
-  ],
+    ChipsModule],
   templateUrl: './doc-type-form.component.html',
   styleUrl: './doc-type-form.component.scss'
 })
 export class DocTypeFormComponent {
   private utilityService = new UtilityService();
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   
   editForm!: FormGroup;
   docOptions: any[] = [];
@@ -172,5 +169,7 @@ export class DocTypeFormComponent {
     });
   }
 }
+
+
 
 

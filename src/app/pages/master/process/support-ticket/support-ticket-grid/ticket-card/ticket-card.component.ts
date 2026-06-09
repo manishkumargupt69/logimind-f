@@ -1,17 +1,19 @@
-import { Component, input, output } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, input, output, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
 import { Ticket } from '../support-ticket-grid.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-ticket-card',
-  imports: [CommonModule, DatePipe, TooltipModule, UiLabelPipe],
+  imports: [CommonModule, DatePipe, TooltipModule],
   templateUrl: './ticket-card.component.html',
   styleUrl: './ticket-card.component.scss'
 })
+
 export class TicketCardComponent {
+readonly translationService = inject(TranslationService);
 
   ticket = input.required<Ticket>();
   isSelected = input<boolean>(false);
@@ -115,4 +117,8 @@ getStatusStyle(status?: string): string {
   return map[status ?? ''] || 'bg-slate-100 text-slate-500 border-slate-200';
 }
 }
+
+
+
+
 

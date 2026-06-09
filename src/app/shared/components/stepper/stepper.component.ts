@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import {
   Component,
   Input,
@@ -9,7 +10,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import type { StepItem, StepChangeEvent } from './stepper.interfaces';
 
 /**
@@ -40,12 +40,14 @@ import type { StepItem, StepChangeEvent } from './stepper.interfaces';
   selector: 'app-stepper',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, primeNgModules, UiLabelPipe],
-  providers: [UiLabelPipe],
+  imports: [CommonModule, primeNgModules],
+  providers: [],
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.scss',
 })
+
 export class StepperComponent {
+readonly translationService = inject(TranslationService);
   private cdr = inject(ChangeDetectorRef);
 
   /**
@@ -94,3 +96,7 @@ export class StepperComponent {
     });
   }
 }
+
+
+
+

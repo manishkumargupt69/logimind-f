@@ -19,12 +19,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-quick-code',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     DialogModule,
@@ -33,9 +32,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ReactiveFormsModule,
     MultiSelectModule,
     ConfirmDialogModule,
-    CommonModule,
-    UiLabelPipe
-  ],
+    CommonModule],
   templateUrl: './quick-code.component.html',
   styleUrl: './quick-code.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -53,7 +50,7 @@ export class QuickCodeComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private orgService = inject(OrgService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -357,5 +354,7 @@ export class QuickCodeComponent implements OnDestroy {
     this.lastSelectedRows = Array.isArray(row) ? row : row ? [row] : [];
   }
 }
+
+
 
 

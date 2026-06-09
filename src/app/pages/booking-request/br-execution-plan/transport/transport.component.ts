@@ -15,7 +15,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterDataService } from '../../services/master-data.service';
 import { BookingService } from '../../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-transport',
@@ -146,4 +145,5 @@ export class TransportComponent {
   }
 
 }
+
 

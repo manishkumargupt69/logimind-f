@@ -12,7 +12,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { Table, TableModule, TablePageEvent } from 'primeng/table';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { PartyService } from '../../party.service';
 
 type AdvanceGoOn = 'NEXT_TRIP' | 'PREVIOUS_TRIP';
@@ -28,7 +27,7 @@ interface SubAdvanceTypeRow {
 @Component({
   selector: 'app-sub-advance-type-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule, UiLabelPipe],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule],
   templateUrl: './sub-advance-type-form.component.html',
   styleUrl: './sub-advance-type-form.component.scss'
 })
@@ -39,7 +38,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private partyService = inject(PartyService);
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   isEditMode = false;
   viewOnly = false;
@@ -306,5 +305,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     window.removeEventListener('resize', () => { });
   }
 }
+
+
 
 

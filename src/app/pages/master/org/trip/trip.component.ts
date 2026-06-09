@@ -28,7 +28,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from '../../../../../environment/environment';
 import {EmptyTripFormComponent} from "../empty-trip/empty-trip-form/empty-trip-form.component";
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import {
   QUICK_CODE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
@@ -3476,5 +3475,6 @@ export class TripComponent implements OnInit, OnDestroy {
     }));
   }
 }
+
 
 

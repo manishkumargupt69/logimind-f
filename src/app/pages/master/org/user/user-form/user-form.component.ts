@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 import { firstValueFrom, map, Observable } from 'rxjs';
 import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { NetworkService } from '@/pages/master/network/network.service';
@@ -33,7 +32,7 @@ type UserType = 'VENDOR' | 'CUSTOMER' | 'EMPLOYEE' | 'DRIVER' | 'VENDORTEAM';
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, primeNgModules, UiLabelPipe, MobileCountryInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, primeNgModules, MobileCountryInputComponent],
   templateUrl: './user-form.component.html',
   styleUrl: './user-form.component.scss'
 })
@@ -47,7 +46,7 @@ export class UserFormComponent implements OnInit {
   private geoService = inject(GeoServiceService);
   private networkService = inject(NetworkService);
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   readonly userTypeOptions: SelectOption[] = [
     { label: this.translationService.translate('label.vendor', 'Vendor'), value: 'VENDOR' },
@@ -1284,5 +1283,7 @@ export class UserFormComponent implements OnInit {
     };
   }
 }
+
+
 
 

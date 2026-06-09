@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,17 +18,18 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import { primeNgModules } from '@/importPrimeNg';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-tripsheet-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules, UiLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, primeNgModules],
   templateUrl: './tripsheet-form.component.html',
   styleUrl: './tripsheet-form.component.scss'
 })
+
 export class TripsheetFormComponent {
+readonly translationService = inject(TranslationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   loading = false;
@@ -264,3 +266,7 @@ export class TripsheetFormComponent {
     });
   }
 }
+
+
+
+

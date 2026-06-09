@@ -2,13 +2,13 @@
 <div class="all-masters-container">
   <!-- Debug: Show if masterTabs has data -->
   <div *ngIf="masterTabs.length === 0" style="padding: 20px; color: red;">
-    {{ 'dialogs.noTabsFound' | uiLabel: 'No tabs found! Check masterTabs array.' }}
+    {{ translationService.translate('dialogs.noTabsFound', 'No tabs found! Check masterTabs array.') }}
   </div>
 
   <div *ngIf="masterTabs.length > 0">
     <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)" [scrollable]="true">
 
-      <p-tabPanel *ngFor="let tab of masterTabs; let i = index" [header]="tab.titleKey | uiLabel: tab.title">
+      <p-tabPanel *ngFor="let tab of masterTabs; let i = index" [header]="translationService.translate(tab.titleKey, tab.title)">
 
         <div class="tab-content">
           <!-- Load content only when tab is clicked -->
@@ -34,7 +34,7 @@
           <ng-template #loading>
             <div class="tab-loading">
               <i class="pi pi-spin pi-spinner" style="font-size: 2rem;"></i>
-              <p>{{ 'dialogs.loadingTab' | uiLabel: 'Loading {tabName}...' }}</p>
+              <p>{{ translationService.translate('dialogs.loadingTab', 'Loading {tabName}...') }}</p>
             </div>
           </ng-template>
         </div>
@@ -44,3 +44,5 @@
     </p-tabView>
   </div>
 </div>
+
+

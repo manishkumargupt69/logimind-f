@@ -16,7 +16,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
 import { OrgService } from '@/pages/master/org/org.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption, FormConfigComponentRef } from './form-config.model';
@@ -69,13 +68,11 @@ type ActiveQuestionEditor = {
     ToggleSwitchModule,
     ButtonModule,
     TooltipModule,
-    FormConfigRenderComponent,
-    UiLabelPipe
-  ],
+    FormConfigRenderComponent],
   templateUrl: './form-config-form.component.html',
   styleUrl: './form-config-form.component.scss',
   encapsulation: ViewEncapsulation.None,
-  providers: [UiLabelPipe]
+  providers: []
 })
 export class FormConfigFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
@@ -84,7 +81,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
   private readonly navigationInfo = this.router.getCurrentNavigation()?.extras?.info as {
     initialValue?: DynamicFormConfig;
@@ -718,5 +715,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
 
 

@@ -15,12 +15,11 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProcessService } from '../../process.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-process-form',
   standalone: true,
- imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, UiLabelPipe],
+ imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-process-form.component.html',
   styleUrl: './sub-process-form.component.scss'
 })
@@ -76,7 +75,7 @@ export class SubProcessFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   selectedProcessSubProcesses: any[] = [];
   editingSubProcess: any = null;
   private http = inject(HttpClient);
@@ -298,5 +297,7 @@ export class SubProcessFormComponent {
 
 
 }
+
+
 
 

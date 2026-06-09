@@ -5,7 +5,7 @@
 <form *ngIf="driverForm" [formGroup]="driverForm" (ngSubmit)="onSubmit()">
   <ng-container *ngIf="currentStep === 1">
     <div *ngFor="let section of sections" class="card w-full mt-4 p-6">
-      <h3 class="driver-form-section-title">{{ section.titleKey | uiLabel: section.titleFallback }}</h3>
+      <h3 class="driver-form-section-title">{{ translationService.translate(section.titleKey, section.titleFallback) }}</h3>
 
       <div class="grid grid-cols-12 gap-4">
         <ng-container *ngFor="let field of section.fields">
@@ -18,27 +18,27 @@
                     [disabled]="isReadOnly">
                   </p-checkbox>
                   <label [for]="field.control" class="form-label">
-                    {{ field.labelKey | uiLabel: field.labelFallback }}
+                    {{ translationService.translate(field.labelKey, field.labelFallback) }}
                   </label>
                 </div>
               </ng-container>
 
               <ng-container *ngSwitchCase="'date'">
                 <label [for]="field.control" class="form-label">
-                  {{ field.labelKey | uiLabel: field.labelFallback }}
+                  {{ translationService.translate(field.labelKey, field.labelFallback) }}
                   <span *ngIf="field.required" class="required">*</span>
                 </label>
                 <p-datepicker [inputId]="field.control" [formControlName]="field.control" dateFormat="dd-M-yy"
                   appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                   [disabled]="isReadOnly"
-                  [placeholder]="(field.placeholderKey || 'placeholder.selectDate') | uiLabel: (field.placeholderFallback || 'Select Date')"
+                  [placeholder]="translationService.translate((field.placeholderKey || 'placeholder.selectDate'), (field.placeholderFallback || 'Select Date'))"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
               </ng-container>
 
               <ng-container *ngSwitchCase="'lazy'">
                 <label [for]="field.control" class="form-label">
-                  {{ field.labelKey | uiLabel: field.labelFallback }}
+                  {{ translationService.translate(field.labelKey, field.labelFallback) }}
                   <span *ngIf="field.required" class="required">*</span>
                 </label>
                 <app-lazy-dropdown [endpoint]="field.endpoint || ''" [payload]="getFieldPayload(field)"
@@ -47,21 +47,21 @@
                   [disabled]="isReadOnly || (!!field.dependsOn && !driverForm.get(field.dependsOn)?.value)"
                   [value]="driverForm.get(field.control)?.value" [responseTransform]="field.responseTransform || undefined"
                   [selectedOptionData]="field.selectedKey ? selectedOptions[field.selectedKey] : null"
-                  [placeholder]="(field.placeholderKey || 'placeholder.select') | uiLabel: (field.placeholderFallback || 'Select')"
+                  [placeholder]="translationService.translate((field.placeholderKey || 'placeholder.select'), (field.placeholderFallback || 'Select'))"
                   (valueChange)="onLazyValueChange(field, $event)" (optionSelect)="onLazySelect(field, $event)">
                 </app-lazy-dropdown>
                 <small *ngIf="isFieldInvalid(field.control)" class="p-error">
-                  {{ 'errorMessages.requiredField' | uiLabel: 'This field is required' }}
+                  {{ translationService.translate('errorMessages.requiredField', 'This field is required') }}
                 </small>
               </ng-container>
 
               <ng-container *ngSwitchCase="'textarea'">
                 <label [for]="field.control" class="form-label">
-                  {{ field.labelKey | uiLabel: field.labelFallback }}
+                  {{ translationService.translate(field.labelKey, field.labelFallback) }}
                   <span *ngIf="field.required" class="required">*</span>
                 </label>
                 <textarea pTextarea [id]="field.control" [formControlName]="field.control" [readonly]="isReadOnly"
-                  [placeholder]="(field.placeholderKey || 'placeholder.enterValue') | uiLabel: (field.placeholderFallback || 'Enter value')"
+                  [placeholder]="translationService.translate((field.placeholderKey || 'placeholder.enterValue'), (field.placeholderFallback || 'Enter value'))"
                   class="w-full">
                 </textarea>
               </ng-container>
@@ -76,15 +76,15 @@
 
                 <ng-template #standardInput>
                   <label [for]="field.control" class="form-label">
-                    {{ field.labelKey | uiLabel: field.labelFallback }}
+                    {{ translationService.translate(field.labelKey, field.labelFallback) }}
                     <span *ngIf="field.required" class="required">*</span>
                   </label>
                   <input pInputText [id]="field.control" [type]="field.type === 'email' ? 'email' : 'text'"
                     [formControlName]="field.control" [readonly]="isReadOnly" [attr.maxlength]="field.maxLength || null"
-                    [placeholder]="(field.placeholderKey || 'placeholder.enterValue') | uiLabel: (field.placeholderFallback || 'Enter value')"
+                    [placeholder]="translationService.translate((field.placeholderKey || 'placeholder.enterValue'), (field.placeholderFallback || 'Enter value'))"
                     class="w-full" (input)="onTextInput(field, $event)" />
                   <small *ngIf="isFieldInvalid(field.control)" class="p-error">
-                    {{ 'errorMessages.invalidOrRequired' | uiLabel: 'Enter a valid value' }}
+                    {{ translationService.translate('errorMessages.invalidOrRequired', 'Enter a valid value') }}
                   </small>
                 </ng-template>
               </ng-container>
@@ -96,7 +96,7 @@
   </ng-container>
 
   <div *ngIf="currentStep === 2" class="card w-full mt-4 p-6">
-    <h3 class="driver-form-section-title">{{ 'group.documentUpload' | uiLabel: 'Document Upload' }}</h3>
+    <h3 class="driver-form-section-title">{{ translationService.translate('group.documentUpload', 'Document Upload') }}</h3>
     <app-file-upload
       [config]="fileUploadConfig"
       [isReadOnly]="isReadOnly"
@@ -113,23 +113,25 @@
 <div
   class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'" icon="pi pi-times"
+    <button pButton type="button" (click)="onCancel()" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
       class="p-button-primary">
     </button>
-    <button *ngIf="!isReadOnly" pButton type="button" (click)="onReset()" [label]="'buttons.reset' | uiLabel: 'Reset'"
+    <button *ngIf="!isReadOnly" pButton type="button" (click)="onReset()" [label]="translationService.translate('buttons.reset', 'Reset')"
       icon="pi pi-refresh" class="p-button-primary">
     </button>
   </div>
 
   <div class="sticky-actions-right flex gap-2">
     <button *ngIf="currentStep === 2" pButton type="button" (click)="previousStep()"
-      [label]="'buttons.previous' | uiLabel: 'Previous'" icon="pi pi-arrow-left" class="p-button-primary">
+      [label]="translationService.translate('buttons.previous', 'Previous')" icon="pi pi-arrow-left" class="p-button-primary">
     </button>
     <button *ngIf="currentStep === 1" pButton type="button" (click)="nextStep()"
-      [label]="'buttons.next' | uiLabel: 'Next'" icon="pi pi-arrow-right" iconPos="right" class="p-button-primary">
+      [label]="translationService.translate('buttons.next', 'Next')" icon="pi pi-arrow-right" iconPos="right" class="p-button-primary">
     </button>
     <button *ngIf="currentStep === 2 && !isReadOnly" pButton type="button" (click)="onSubmit()"
-      [label]="actionLabelKey | uiLabel: actionLabelFallback" icon="pi pi-save" class="p-button-primary">
+      [label]="translationService.translate(actionLabelKey, actionLabelFallback)" icon="pi pi-save" class="p-button-primary">
     </button>
   </div>
 </div>
+
+

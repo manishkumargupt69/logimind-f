@@ -16,7 +16,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { environment } from 'src/environment/environment';
 
 @Component({
@@ -30,9 +29,7 @@ import { environment } from 'src/environment/environment';
     DialogModule,
     ReactiveFormsModule,
     ButtonModule,
-    InputTextModule,
-    UiLabelPipe
-  ],
+    InputTextModule],
   templateUrl: './user.component.html',
   styleUrl: './user.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -495,5 +492,6 @@ export class UserComponent implements OnDestroy {
   }
 
 }
+
 
 

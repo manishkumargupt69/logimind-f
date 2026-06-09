@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, SecurityContext, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -6,17 +7,18 @@ import * as mammoth from 'mammoth';
 import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
 import { AiUtilityService, UserGuidePayload } from '@/pages/utility/aiUtility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-user-guidance',
   standalone: true,
-  imports: [CommonModule, primeNgModules, UiLabelPipe],
+  imports: [CommonModule, primeNgModules],
   templateUrl: './user-guidance.component.html',
   styleUrl: './user-guidance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class UserGuidanceComponent implements OnInit {
+
+export class UserGuidanceComponent {
+readonly translationService = inject(TranslationService);
   private readonly aiUtilityService = inject(AiUtilityService);
   private readonly utilityService = inject(UtilityService);
   private readonly sanitizer = inject(DomSanitizer);
@@ -43,7 +45,8 @@ export class UserGuidanceComponent implements OnInit {
           this.isLoading = false;
           this.cdr.markForCheck();
         })
-      )
+
+)
       .subscribe({
         next: (response) => {
           this.userGuide = response?.data ?? null;
@@ -111,3 +114,7 @@ export class UserGuidanceComponent implements OnInit {
     });
   }
 }
+
+
+
+

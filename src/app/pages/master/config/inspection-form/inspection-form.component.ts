@@ -10,7 +10,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { InspectionFormResponseItem, InspectionFormSearchResponse } from './inspection-form.model';
 import { InspectionFormService } from './inspection-form.service';
 import { DynamicFormConfig } from '../form-config/form-config.model';
@@ -19,7 +18,7 @@ import { FormConfigRenderComponent } from '../form-config/form-config-render.com
 @Component({
   selector: 'app-inspection-form',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
   templateUrl: './inspection-form.component.html',
   styleUrl: './inspection-form.component.scss',
@@ -251,5 +250,6 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
 
 

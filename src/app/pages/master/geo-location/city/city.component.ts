@@ -17,12 +17,11 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { NetworkService } from '../../network/network.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-city',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -30,9 +29,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ButtonModule,
     DropdownModule,
     ReactiveFormsModule,
-    CommonModule,
-    UiLabelPipe
-  ],
+    CommonModule],
   templateUrl: './city.component.html',
   styleUrl: './city.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -49,7 +46,7 @@ export class CityComponent implements OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
   private networkService = inject(NetworkService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -449,5 +446,7 @@ export class CityComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
 
 

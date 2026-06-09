@@ -18,12 +18,11 @@ import { CommonModule } from '@angular/common';
 import { ContractFormComponent } from '../../master/party/customer-contract/contract-form/contract-form.component';
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-approval',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -35,9 +34,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     FormsModule,
     InputTextModule,
     InputNumberModule,
-    GsrnFormComponent,
-    UiLabelPipe
-  ],
+    GsrnFormComponent],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -48,7 +45,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private process_Service = inject(ProcurementService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
@@ -423,4 +420,6 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     };
   }
 }
+
+
 

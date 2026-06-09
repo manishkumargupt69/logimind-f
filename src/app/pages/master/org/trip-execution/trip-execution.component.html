@@ -23,37 +23,37 @@
   [componentName]="componentName"
 
   [button1Show]="showTripEvent"
-  [button1Label]="'buttons.tripEvent' | uiLabel: 'Trip Event'"
+  [button1Label]="translationService.translate('buttons.tripEvent', 'Trip Event')"
   [button1Icon]="'pi pi-calendar'"
-  [button1Tooltip]="'tooltips.tripEvent' | uiLabel: 'Trip Event'"
+  [button1Tooltip]="translationService.translate('tooltips.tripEvent', 'Trip Event')"
   (button1Function)="openTripEventDialog($event)"
 
   [button2Show]="showTripExecution"
-  [button2Label]="'buttons.tripExecution' | uiLabel: 'Execution'"
+  [button2Label]="translationService.translate('buttons.tripExecution', 'Execution')"
   [button2Icon]="'pi pi-send'"
-  [button2Tooltip]="'tooltips.tripExecution' | uiLabel: 'Execution'"
+  [button2Tooltip]="translationService.translate('tooltips.tripExecution', 'Execution')"
   (button2Function)="openTripExecutionDialog($event)"
 
   [button6Show]="showCancelTrip"
-  [button6Label]="'buttons.cancel' | uiLabel: 'Cancel'"
+  [button6Label]="translationService.translate('buttons.cancel', 'Cancel')"
   [button6Icon]="'pi pi-times'"
-  [button6Tooltip]="'tooltips.cancelSelectedTrip' | uiLabel: 'Cancel selected trip'"
+  [button6Tooltip]="translationService.translate('tooltips.cancelSelectedTrip', 'Cancel selected trip')"
   (button6Function)="openCancelTripDialog($event)"
   [button7Show]="showStartTrip"
-  [button7Label]="'buttons.start' | uiLabel: 'Start'"
+  [button7Label]="translationService.translate('buttons.start', 'Start')"
   [button7Icon]="'pi pi-play'"
-  [button7Tooltip]="'tooltips.startSelectedTrip' | uiLabel: 'Start selected trip'"
+  [button7Tooltip]="translationService.translate('tooltips.startSelectedTrip', 'Start selected trip')"
   (button7Function)="openStartTripDialog($event)"
   [button8Show]="showEndTrip"
-  [button8Label]="'buttons.end' | uiLabel: 'End'"
+  [button8Label]="translationService.translate('buttons.end', 'End')"
   [button8Icon]="'pi pi-stop'"
-  [button8Tooltip]="'tooltips.endSelectedTrip' | uiLabel: 'End selected trip'"
+  [button8Tooltip]="translationService.translate('tooltips.endSelectedTrip', 'End selected trip')"
   (button8Function)="openEndTripDialog($event)"
   [button9Show]="showCancelTripFilter"
   [button9Enable]="true"
-  [button9Label]="'buttons.viewCancelled' | uiLabel: 'View Cancelled'"
+  [button9Label]="translationService.translate('buttons.viewCancelled', 'View Cancelled')"
   [button9Icon]="'pi pi-eye'"
-  [button9Tooltip]="'tooltips.viewCancelledTrips' | uiLabel: 'View cancelled trips'"
+  [button9Tooltip]="translationService.translate('tooltips.viewCancelledTrips', 'View cancelled trips')"
   (button9Function)="viewCancelledTrips($event)">
 </app-master-list>
 
@@ -75,12 +75,12 @@
     >
     <ng-template pTemplate="header">
       <tr>
-        <th>{{ 'label.sequence' | uiLabel: 'SL. No.' }}</th>
-        <th>{{ 'label.routeSegment' | uiLabel: 'Location' }}</th>
-        <th>{{ 'label.loadCns' | uiLabel: 'Load CNs' }}</th>
-        <th>{{ 'label.unloadCns' | uiLabel: 'Unload CNs' }}</th>
+        <th>{{ translationService.translate('label.sequence', 'SL. No.') }}</th>
+        <th>{{ translationService.translate('label.routeSegment', 'Location') }}</th>
+        <th>{{ translationService.translate('label.loadCns', 'Load CNs') }}</th>
+        <th>{{ translationService.translate('label.unloadCns', 'Unload CNs') }}</th>
         <th class="text-center">
-          {{ 'label.actions' | uiLabel: 'Actions' }}
+          {{ translationService.translate('label.actions', 'Actions') }}
         </th>
       </tr>
     </ng-template>
@@ -96,31 +96,31 @@
             <p-button
               size="small"
               icon="pi pi-map-marker"
-              [label]="'buttons.arrive' | uiLabel: 'Arrive'"
+              [label]="translationService.translate('buttons.arrive', 'Arrive')"
               (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
             </p-button>
             <p-button
               size="small"
               icon="pi pi-upload"
-              [label]="'buttons.load' | uiLabel: 'Load'"
+              [label]="translationService.translate('buttons.load', 'Load')"
               [disabled]="!isSegmentActionEnabled(segment, 'LOAD')"
-              [pTooltip]="!segment.vehicleArrivedAt ? ('errorMessages.arriveRequiredFirst' | uiLabel: 'Arrive required first') : ''"
+              [pTooltip]="!segment.vehicleArrivedAt ? (translationService.translate('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
             </p-button>
             <p-button
               size="small"
               icon="pi pi-download"
-              [label]="'buttons.unload' | uiLabel: 'Unload'"
+              [label]="translationService.translate('buttons.unload', 'Unload')"
               [disabled]="!isSegmentActionEnabled(segment, 'UNLOAD')"
-              [pTooltip]="!segment.vehicleArrivedAt ? ('errorMessages.arriveRequiredFirst' | uiLabel: 'Arrive required first') : ''"
+              [pTooltip]="!segment.vehicleArrivedAt ? (translationService.translate('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
             </p-button>
             <p-button
               size="small"
               icon="pi pi-send"
-              [label]="'buttons.departure' | uiLabel: 'Departure'"
+              [label]="translationService.translate('buttons.departure', 'Departure')"
               [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
-              [pTooltip]="!segment.vehicleArrivedAt ? ('errorMessages.arriveRequiredFirst' | uiLabel: 'Arrive required first') : ''"
+              [pTooltip]="!segment.vehicleArrivedAt ? (translationService.translate('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
           </div>
@@ -131,7 +131,7 @@
     <ng-template pTemplate="emptymessage">
       <tr>
         <td colspan="9" class="text-center">
-          {{ 'empty.routeSegments' | uiLabel: 'No route segments found' }}
+          {{ translationService.translate('empty.routeSegments', 'No route segments found') }}
         </td>
       </tr>
     </ng-template>
@@ -153,7 +153,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey; else cnActionForm">
       <div class="form-field">
         <label for="eventDateTime" class="form-label">
-          {{ config.dateLabelKey | uiLabel: config.dateLabelFallback }} <span class="text-red-500">*</span>
+          {{ translationService.translate(config.dateLabelKey, config.dateLabelFallback) }} <span class="text-red-500">*</span>
         </label>
         <p-datepicker
           id="eventDateTime"
@@ -163,25 +163,25 @@
           [showIcon]="true"
           dateFormat="dd-M-yy"
           [maxDate]="maxDate"
-          [placeholder]="'placeholder.selectDateTime' | uiLabel: 'Select date time'"
+          [placeholder]="translationService.translate('placeholder.selectDateTime', 'Select date time')"
           class="w-full"
           [style]="{ width: '100%' }">
         </p-datepicker>
         <small class="text-orange-500" *ngIf="tripExecutionActionForm.controls.eventDateTime.disabled">
-          {{ 'common.alreadySavedReadOnly' | uiLabel: 'Already saved - editing not allowed.' }}
+          {{ translationService.translate('common.alreadySavedReadOnly', 'Already saved - editing not allowed.') }}
         </small>
       </div>
 
       <div class="form-field">
         <label for="executionRemarks" class="form-label">
-          {{ 'label.remarks' | uiLabel: 'Remarks' }}
+          {{ translationService.translate('label.remarks', 'Remarks') }}
         </label>
         <textarea
           id="executionRemarks"
           pTextarea
           formControlName="remarks"
           rows="2"
-          [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'"
+          [placeholder]="translationService.translate('placeholder.enterRemarks', 'Enter Remarks')"
           class="w-full">
         </textarea>
       </div>
@@ -198,11 +198,11 @@
 
           <ng-template pTemplate="header">
             <tr>
-              <th>{{ 'label.cnNumber' | uiLabel: 'CN Number' }}</th>
-              <th>{{ config.dateLabelKey | uiLabel: config.dateLabelFallback }}</th>
-              <th *ngIf="currentAction() === 'UNLOAD'">{{ 'label.loadQty' | uiLabel: 'Loaded Qty' }}</th>
-              <th>{{ config.qtyLabelKey || '' | uiLabel: config.qtyLabelFallback || '' }}</th>
-              <th>{{ 'label.remarks' | uiLabel: 'Remarks' }}</th>
+              <th>{{ translationService.translate('label.cnNumber', 'CN Number') }}</th>
+              <th>{{ translationService.translate(config.dateLabelKey, config.dateLabelFallback) }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ translationService.translate('label.loadQty', 'Loaded Qty') }}</th>
+              <th>{{ config.qtyLabelKey || translationService.translate('', config.qtyLabelFallback) || '' }}</th>
+              <th>{{ translationService.translate('label.remarks', 'Remarks') }}</th>
             </tr>
           </ng-template>
 
@@ -219,7 +219,7 @@
                   [showIcon]="true"
                   dateFormat="dd-M-yy"
                   [maxDate]="maxDate"
-                  [placeholder]="'placeholder.selectDateTime' | uiLabel: 'Select date time'"
+                  [placeholder]="translationService.translate('placeholder.selectDateTime', 'Select date time')"
                   class="w-full"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
@@ -235,7 +235,7 @@
                   [min]="0"
                   mode="decimal"
                   [useGrouping]="false"
-                  [placeholder]="config.qtyLabelKey || '' | uiLabel: config.qtyLabelFallback || ''"
+                  [placeholder]="config.qtyLabelKey || translationService.translate('', config.qtyLabelFallback) || ''"
                   styleClass="w-full">
                 </p-inputNumber>
               </td>
@@ -244,7 +244,7 @@
                   pTextarea
                   formControlName="remarks"
                   rows="2"
-                  [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'"
+                  [placeholder]="translationService.translate('placeholder.enterRemarks', 'Enter Remarks')"
                   class="w-full">
                 </textarea>
               </td>
@@ -258,7 +258,7 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button
-        [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+        [label]="translationService.translate('buttons.cancel', 'Cancel')"
         icon="pi pi-times"
         styleClass="p-button-text"
         [disabled]="loading()"
@@ -266,7 +266,7 @@
       </p-button>
       <p-button
         *ngIf="!isCurrentActionAlreadySaved"
-        [label]="'buttons.submit' | uiLabel: 'Submit'"
+        [label]="translationService.translate('buttons.submit', 'Submit')"
         icon="pi pi-check"
         [loading]="loading()"
         [disabled]="(tripExecutionActionForm.invalid && !tripExecutionActionForm.disabled) || loading()"
@@ -283,7 +283,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '500px'}"
-  [header]="'dialogs.tripEvent' | uiLabel: 'Trip Event'">
+  [header]="translationService.translate('dialogs.tripEvent', 'Trip Event')">
 
   <form [formGroup]="tripEventForm">
     <div class="flex flex-col gap-4 p-4">
@@ -291,7 +291,7 @@
       <!-- Event Name Dropdown -->
       <div class="form-field">
         <label for="eventName" class="form-label">
-          {{ 'label.eventName' | uiLabel: 'Event Name' }} <span style="color: rgb(5, 4, 4)">*</span>
+          {{ translationService.translate('label.eventName', 'Event Name') }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <app-lazy-dropdown
           [endpoint]="eventEndpoint"
@@ -300,17 +300,17 @@
           [optionValue]="'id'"
           [labelField]="'nameCode'"
           [value]="tripEventForm.get('eventName')?.value"
-          [placeholder]="'placeholder.selectEventName' | uiLabel: 'Select event name'"
+          [placeholder]="translationService.translate('placeholder.selectEventName', 'Select event name')"
           (valueChange)="tripEventForm.get('eventName')?.setValue($event)">
         </app-lazy-dropdown>
         <small class="text-red-500" *ngIf="tripEventForm.get('eventName')?.invalid && tripEventForm.get('eventName')?.touched">
-          {{ 'errorMessages.eventNameRequired' | uiLabel: 'Event name is required' }}
+          {{ translationService.translate('errorMessages.eventNameRequired', 'Event name is required') }}
         </small>
       </div>
 
       <!-- Event Date Field -->
       <div class="form-field col-span-3">
-        <label for="gsrnDate" class="form-label"> {{ 'label.eventDate' | uiLabel: 'Event Date' }} <span
+        <label for="gsrnDate" class="form-label"> {{ translationService.translate('label.eventDate', 'Event Date') }} <span
             style="color: black">*</span></label>
         <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" dateFormat="dd-M-yy"
           placeholder="Select Event Date" class="w-full" [style]="{'width': '100%'}">
@@ -320,13 +320,13 @@
       <!-- Event Description Field -->
       <div class="form-field">
         <label for="remark" class="form-label">
-          {{ 'label.remarks' | uiLabel: 'Remark' }}
+          {{ translationService.translate('label.remarks', 'Remark') }}
         </label>
         <input
           pInputText
           type="text" 
           formControlName="remark" 
-          [placeholder]="'placeholder.enterRemarks' | uiLabel: 'Enter Remarks'"
+          [placeholder]="translationService.translate('placeholder.enterRemarks', 'Enter Remarks')"
           class="w-full border rounded-md" />
       </div>
 
@@ -336,13 +336,13 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button 
-        [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
+        [label]="translationService.translate('buttons.cancel', 'Cancel')" 
         icon="pi pi-times" 
         (onClick)="closeTripEventDialog()" 
         styleClass="p-button-text">
       </p-button>
       <p-button 
-        [label]="'buttons.submit' | uiLabel: 'Submit'" 
+        [label]="translationService.translate('buttons.submit', 'Submit')" 
         icon="pi pi-check" 
         (onClick)="submitTripEvent()" 
         [disabled]="tripEventForm.invalid">
@@ -355,30 +355,30 @@
 <p-dialog
   [(visible)]="showStartTripDialog"
   [modal]="true"
-  [header]="'dialogs.startTrip' | uiLabel: 'Start Trip'"
+  [header]="translationService.translate('dialogs.startTrip', 'Start Trip')"
   [style]="{ width: '440px' }"
   (onHide)="closeStartTripDialog()">
 
   <form [formGroup]="startTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
-      <label class="form-label">{{ 'label.startDate' | uiLabel: 'Start Date' }} <span class="text-red-500">*</span></label>
+      <label class="form-label">{{ translationService.translate('label.startDate', 'Start Date') }} <span class="text-red-500">*</span></label>
       <p-calendar
         formControlName="startDate"
         [showTime]="true"
         [showIcon]="true"
         [appendTo]="'body'"
-        [placeholder]="'placeholder.selectStartDate' | uiLabel: 'Select Start Date'"
+        [placeholder]="translationService.translate('placeholder.selectStartDate', 'Select Start Date')"
         styleClass="w-full">
       </p-calendar>
     </div>
 
     <div class="form-field">
-      <label class="form-label">{{ 'label.remarks' | uiLabel: 'Remark' }}</label>
+      <label class="form-label">{{ translationService.translate('label.remarks', 'Remark') }}</label>
       <textarea
         pInputText
         formControlName="remark"
         rows="3"
-        [placeholder]="'placeholder.enterRemarkOptional' | uiLabel: 'Enter remark (optional)'"
+        [placeholder]="translationService.translate('placeholder.enterRemarkOptional', 'Enter remark (optional)')"
         class="w-full">
       </textarea>
     </div>
@@ -388,7 +388,7 @@
     <button
       pButton
       type="button"
-      [label]="'buttons.no' | uiLabel: 'No'"
+      [label]="translationService.translate('buttons.no', 'No')"
       icon="pi pi-times"
       class="p-button-secondary"
       (click)="closeStartTripDialog()">
@@ -396,7 +396,7 @@
     <button
       pButton
       type="button"
-      [label]="'buttons.yes' | uiLabel: 'Yes'"
+      [label]="translationService.translate('buttons.yes', 'Yes')"
       icon="pi pi-check"
       class="p-button-primary"
       [loading]="isStartingTrip"
@@ -408,30 +408,30 @@
 <p-dialog
   [(visible)]="showEndTripDialog"
   [modal]="true"
-  [header]="'dialogs.endTrip' | uiLabel: 'End Trip'"
+  [header]="translationService.translate('dialogs.endTrip', 'End Trip')"
   [style]="{ width: '440px' }"
   (onHide)="closeEndTripDialog()">
 
   <form [formGroup]="endTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
-      <label class="form-label">{{ 'label.endDate' | uiLabel: 'End Date' }} <span class="text-red-500">*</span></label>
+      <label class="form-label">{{ translationService.translate('label.endDate', 'End Date') }} <span class="text-red-500">*</span></label>
       <p-calendar
         formControlName="endDate"
         [showTime]="true"
         [showIcon]="true"
         [appendTo]="'body'"
-        [placeholder]="'placeholder.selectEndDate' | uiLabel: 'Select End Date'"
+        [placeholder]="translationService.translate('placeholder.selectEndDate', 'Select End Date')"
         styleClass="w-full">
       </p-calendar>
     </div>
 
     <div class="form-field">
-      <label class="form-label">{{ 'label.remarks' | uiLabel: 'Remark' }}</label>
+      <label class="form-label">{{ translationService.translate('label.remarks', 'Remark') }}</label>
       <textarea
         pInputText
         formControlName="remark"
         rows="3"
-        [placeholder]="'placeholder.enterRemarkOptional' | uiLabel: 'Enter remark (optional)'"
+        [placeholder]="translationService.translate('placeholder.enterRemarkOptional', 'Enter remark (optional)')"
         class="w-full">
       </textarea>
     </div>
@@ -441,7 +441,7 @@
     <button
       pButton
       type="button"
-      [label]="'buttons.no' | uiLabel: 'No'"
+      [label]="translationService.translate('buttons.no', 'No')"
       icon="pi pi-times"
       class="p-button-secondary"
       (click)="closeEndTripDialog()">
@@ -449,7 +449,7 @@
     <button
       pButton
       type="button"
-      [label]="'buttons.yes' | uiLabel: 'Yes'"
+      [label]="translationService.translate('buttons.yes', 'Yes')"
       icon="pi pi-check"
       class="p-button-primary"
       [loading]="isEndingTrip"
@@ -462,19 +462,19 @@
   [visible]="showCancelTripDialog"
   [modal]="true"
   [closable]="!isCancellingTrip"
-  [header]="'dialogs.cancelTrip' | uiLabel: 'Cancel Trip'"
+  [header]="translationService.translate('dialogs.cancelTrip', 'Cancel Trip')"
   [style]="{ width: '420px' }"
   (visibleChange)="onCancelTripDialogVisibleChange($event)"
   (onHide)="closeCancelTripDialog()">
 
   <form [formGroup]="cancelTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
-      <label class="form-label">{{ 'label.reason' | uiLabel: 'Reason' }} <span class="text-red-500">*</span></label>
+      <label class="form-label">{{ translationService.translate('label.reason', 'Reason') }} <span class="text-red-500">*</span></label>
       <textarea
         pInputText
         formControlName="reason"
         rows="3"
-        [placeholder]="'placeholder.enterReason' | uiLabel: 'Enter reason for cancellation'"
+        [placeholder]="translationService.translate('placeholder.enterReason', 'Enter reason for cancellation')"
         class="w-full">
       </textarea>
     </div>
@@ -484,7 +484,7 @@
     <button
       pButton
       type="button"
-      [label]="'buttons.no' | uiLabel: 'No'"
+      [label]="translationService.translate('buttons.no', 'No')"
       icon="pi pi-times"
       class="p-button-secondary"
       (click)="closeCancelTripDialog()">
@@ -492,7 +492,7 @@
     <button
       pButton
       type="button"
-      [label]="'buttons.yes' | uiLabel: 'Yes'"
+      [label]="translationService.translate('buttons.yes', 'Yes')"
       icon="pi pi-check"
       class="p-button-primary"
       [loading]="isCancellingTrip"
@@ -500,3 +500,4 @@
     </button>
   </ng-template>
 </p-dialog>
+

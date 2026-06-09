@@ -11,15 +11,14 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import * as XLSX from 'xlsx';
 import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-bulk-upload',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
-  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './bulk-upload.component.html',
   styleUrl: './bulk-upload.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -35,7 +34,7 @@ export class BulkUploadComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -240,5 +239,7 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
 }
+
+
 
 

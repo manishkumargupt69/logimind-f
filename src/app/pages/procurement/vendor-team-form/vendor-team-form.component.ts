@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,7 +16,6 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '../procurement.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 
 @Component({
@@ -30,14 +30,15 @@ import { MobileCountryInputComponent } from '@/shared/components/mobile-country-
     DropdownModule,
     CheckboxModule,
     DatePickerModule,
-    UiLabelPipe,
     MobileCountryInputComponent
   ],
   templateUrl: './vendor-team-form.component.html',
   styleUrl: './vendor-team-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class VendorTeamFormComponent implements OnInit {
+
+export class VendorTeamFormComponent {
+readonly translationService = inject(TranslationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
 
@@ -299,3 +300,7 @@ export class VendorTeamFormComponent implements OnInit {
     });
   }
 }
+
+
+
+

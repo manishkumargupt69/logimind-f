@@ -25,9 +25,9 @@
   [componentName]="componentName"
 
   [button1Show]="showSubEventForm"
-  [button1Label]=" 'buttons.subEvent' | uiLabel: 'Sub Event' "
+  [button1Label]=" translationService.translate('buttons.subEvent', 'Sub Event') "
   [button1Icon]="'pi pi-calendar-times'"
-  [button1Tooltip]=" 'tooltips.subEvent' | uiLabel: 'Sub Event Form' "
+  [button1Tooltip]=" translationService.translate('tooltips.subEvent', 'Sub Event Form') "
   (button1Function)="onSubEvent($event)"
 ></app-master-list>
 <p-confirmDialog></p-confirmDialog>

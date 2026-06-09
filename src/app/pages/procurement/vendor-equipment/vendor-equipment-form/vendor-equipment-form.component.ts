@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,7 +13,6 @@ import { ProcurementService } from '../../procurement.service';
 import { environment } from '../../../../../environment/environment';
 import { ITEM_ENDPOINTS } from '@/apiEndPoint'; // adjust path as needed
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service'; // adjust path as needed
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-vendor-equipment-form',
@@ -23,14 +23,14 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     InputTextModule,
     ButtonModule,
     DropdownModule,
-    ChipsModule,
-    UiLabelPipe
-  ],
+    ChipsModule],
   templateUrl: './vendor-equipment-form.component.html',
   styleUrl: './vendor-equipment-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class VendorEquipmentFormComponent implements OnInit {
+
+export class VendorEquipmentFormComponent {
+readonly translationService = inject(TranslationService);
   private utilityService = new UtilityService();
 
   editForm!: FormGroup;
@@ -229,3 +229,7 @@ export class VendorEquipmentFormComponent implements OnInit {
     this.selectedQuantity = null;
   }
 }
+
+
+
+
