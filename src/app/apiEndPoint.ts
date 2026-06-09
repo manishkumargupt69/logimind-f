@@ -1119,11 +1119,11 @@ export const MASTER_MECHANIC = {
     DELETE: `mechanicMaster/delete-mechanicMaster`
 };
 export const MASTER_MAINTENANCE = {
-    GET_ALL: `maintenanceWorkGroup/search-maintenanceWorkGroup`,
-    GET_DETAIL: `maintenanceWorkGroup/details-maintenanceWorkGroup`,
-    ADD: `maintenanceWorkGroup/add-maintenanceWorkGroup`,
-    UPDATE: `maintenanceWorkGroup/update-maintenanceWorkGroup`,
-    DELETE: `maintenanceWorkGroup/delete-maintenanceWorkGroup`
+    GET_ALL: `workItemSkillMapping/search-workItemSkillMapping`,
+    GET_DETAIL: `workItemSkillMapping/details-workItemSkillMapping`,
+    ADD: `workItemSkillMapping/add-workItemSkillMapping`,
+    UPDATE: `workItemSkillMapping/update-workItemSkillMapping`,
+    DELETE: `workItemSkillMapping/delete-workItemSkillMapping`
 }
 export const MASTER_PREVENTIVE = {
     GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,

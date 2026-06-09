@@ -75,29 +75,25 @@ export class MaintenaceWorkItemComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       "include": {
-        "maintenanceWorkItems": true,
         "workGroup": {
           "select": {
-            "itemWorkGroupMaster": {
+            "itemWorkGroup": {
               "select": {
-                "itemWorkGroup": {
-                  "select": {
-                    "codeValue": true
-                  }
-                }
+
+                "moduleName": true,
+                "codeType": true,
+                "codeValue": true,
+                "description": true
               }
-            },
-            "itemWorkSubGroup": {
-              "select": {
-                "id": true,
-                "codeValue": true
-              }
-            },
-            "description": true
+            }
+          }
+        },
+        "maintenanceWorkItems": {
+          "select": {
+            "skills": { "select": { "skill": { "select": { "codeValue": true } } } }
           }
         }
       },
-
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };
@@ -148,9 +144,9 @@ export class MaintenaceWorkItemComponent {
 
   async addData() {
 
-    this.router.navigate(['/master/maintenance-work-item/maintenance-work-item-form'], {
+    this.router.navigate(['/master/work-item-skill-mapping/work-item-skill-mapping-form'], {
       info: {
-        master: 'maintenance-work-item',
+        master: 'work-item-skill-mapping',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -167,9 +163,9 @@ export class MaintenaceWorkItemComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/maintenance-work-item/maintenance-work-item-form'], {
+    this.router.navigate(['/master/work-item-skill-mapping/work-item-skill-mapping-form'], {
       info: {
-        master: 'maintenance-work-item',
+        master: 'work-item-skill-mapping',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -182,9 +178,9 @@ export class MaintenaceWorkItemComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/maintenance-work-item/maintenance-work-item-form'], {
+    this.router.navigate(['/master/work-item-skill-mapping/work-item-skill-mapping-form'], {
       info: {
-        master: 'maintenance-work-item',
+        master: 'work-item-skill-mapping',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -196,12 +192,12 @@ export class MaintenaceWorkItemComponent {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one maintenance work item to delete.');
+      this.utilityService.showWarn('Please select at least one work item skill maping to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} maintenance work item(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} work item skill mapping(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
