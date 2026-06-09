@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
@@ -27,6 +27,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 @Component({
   selector: 'app-duplicate-image-dashboard',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -71,34 +72,34 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
   };
 
-  selectedUserId: string | null = null;
-  selectedFolderName: string | null = null;
-  selectedSource: 'ALL' | 'GCS' | 'AWS' = 'ALL';
-  useDummyData = false;
+  selectedUserId = signal<string | null>(null);
+  selectedFolderName = signal<string | null>(null);
+  selectedSource = signal<'ALL' | 'GCS' | 'AWS'>('ALL');
+  useDummyData = signal(false);
 
-  users: DuplicateDashboardUser[] = [];
-  userOptions: SelectOption[] = [];
-  folderOptions: SelectOption[] = [];
+  users = signal<DuplicateDashboardUser[]>([]);
+  userOptions = signal<SelectOption[]>([]);
+  folderOptions = signal<SelectOption[]>([]);
 
-  userFolderGroups: UserFolderDuplicateGroup[] = [];
-  private allUserFolderGroups: UserFolderDuplicateGroup[] = [];
-  summaryTableRows: DuplicateSummaryTableRow[] = [];
-  totalDuplicateCount = 0;
+  userFolderGroups = signal<UserFolderDuplicateGroup[]>([]);
+  private allUserFolderGroups = signal<UserFolderDuplicateGroup[]>([]);
+  summaryTableRows = signal<DuplicateSummaryTableRow[]>([]);
+  totalDuplicateCount = signal(0);
 
-  detailRowData: any[] = [];
-  detailTotalItems = 0;
+  detailRowData = signal<any[]>([]);
+  detailTotalItems = signal(0);
   detailLastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
-  activeSelection: DuplicateSelection | null = null;
+  activeSelection = signal<DuplicateSelection | null>(null);
 
-  isLoading = true;
-  isDetailCollapsed = false;
-  isDetailLoading = false;
+  isLoading = signal(true);
+  isDetailCollapsed = signal(false);
+  isDetailLoading = signal(false);
   private clientId: number | null = null;
 
   ngOnInit(): void {
     this.clientId = this.commonFunctionService.getCurrentUserClientId();
     if (this.clientId === null) {
-      this.isLoading = false;
+      this.isLoading.set(false);
       return;
     }
 
@@ -106,32 +107,32 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onFilterChanged(): void {
-    this.activeSelection = null;
+    this.activeSelection.set(null);
     this.applyFilters();
   }
 
   clearFilters(): void {
-    this.selectedUserId = null;
-    this.selectedFolderName = null;
-    this.selectedSource = 'ALL';
-    this.activeSelection = null;
+    this.selectedUserId.set(null);
+    this.selectedFolderName.set(null);
+    this.selectedSource.set('ALL');
+    this.activeSelection.set(null);
     this.applyFilters();
   }
 
   onDummyToggle(): void {
-    this.activeSelection = null;
-    this.detailRowData = [];
-    this.detailTotalItems = 0;
+    this.activeSelection.set(null);
+    this.detailRowData.set([]);
+    this.detailTotalItems.set(0);
     this.loadSummary();
   }
 
   selectRow(row: DuplicateSummaryTableRow): void {
-    this.activeSelection = {
+    this.activeSelection.set({
       userId: row.userId,
-      userDisplay: row.userDisplay || row.userName || row.userId,
+      userDisplay: this.formatUserDisplay(row.userName, row.userId, row.userDisplay),
       folderName: row.folderName,
       duplicateCount: row.duplicateCount
-    };
+    });
     this.resetDetailListAndLoad();
   }
 
@@ -141,7 +142,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   exportFn = (payload: any): Observable<any> => {
-    return this.dataService.postDetailList(this.buildDetailRequest(payload), this.useDummyData);
+    return this.dataService.postDetailList(this.buildDetailRequest(payload), this.useDummyData());
   };
 
   trackRow(_index: number, item: DuplicateSummaryTableRow): string {
@@ -150,80 +151,85 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   private loadSummary(): void {
     if (this.clientId === null) {
-      this.isLoading = false;
+      this.isLoading.set(false);
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     const filterPayload = {
       clientId: this.clientId
     };
 
-    this.dataService.postUserFolderSummary(filterPayload, this.useDummyData).subscribe({
+    this.dataService.postUserFolderSummary(filterPayload, this.useDummyData()).subscribe({
       next: (response: DuplicateSummaryResponse<UserFolderDuplicateGroup>) => {
-        this.allUserFolderGroups = response.data.rows;
+        this.allUserFolderGroups.set(response.data.rows);
 
-        this.users = this.allUserFolderGroups.map((item) => ({ id: item.userId, name: item.userName }));
-        this.userOptions = this.users.map((item) => ({ label: item.name, value: item.id }));
-        this.folderOptions = this.allUserFolderGroups
+        const users = response.data.rows.map((item) => ({ id: item.userId, name: item.userName }));
+        this.users.set(users);
+        this.userOptions.set(users.map((item) => ({
+          label: this.formatUserDisplay(item.name, item.id),
+          value: item.id
+        })));
+        this.folderOptions.set(response.data.rows
           .flatMap((item) => item.folders.map((folder) => folder.folderName))
           .filter((value, index, arr) => arr.indexOf(value) === index)
-          .map((item) => ({ label: item, value: item }));
+          .map((item) => ({ label: item, value: item })));
 
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.applyFilters();
       },
       error: () => {
-        this.allUserFolderGroups = [];
-        this.userFolderGroups = [];
-        this.summaryTableRows = [];
-        this.totalDuplicateCount = 0;
-        this.isLoading = false;
-        this.detailRowData = [];
-        this.detailTotalItems = 0;
+        this.allUserFolderGroups.set([]);
+        this.userFolderGroups.set([]);
+        this.summaryTableRows.set([]);
+        this.totalDuplicateCount.set(0);
+        this.isLoading.set(false);
+        this.detailRowData.set([]);
+        this.detailTotalItems.set(0);
       }
     });
   }
 
   private applyFilters(): void {
-    let filtered = this.allUserFolderGroups;
+    let filtered = this.allUserFolderGroups();
 
-    if (this.selectedUserId) {
-      filtered = filtered.filter((g) => g.userId === this.selectedUserId);
+    if (this.selectedUserId()) {
+      filtered = filtered.filter((g) => g.userId === this.selectedUserId());
     }
 
-    if (this.selectedFolderName) {
+    if (this.selectedFolderName()) {
       filtered = filtered
-        .map((g) => ({ ...g, folders: g.folders.filter((f) => f.folderName === this.selectedFolderName) }))
+        .map((g) => ({ ...g, folders: g.folders.filter((f) => f.folderName === this.selectedFolderName()) }))
         .filter((g) => g.folders.length > 0);
     }
 
-    if (this.selectedSource !== 'ALL') {
+    if (this.selectedSource() !== 'ALL') {
       filtered = filtered
-        .map((g) => ({ ...g, folders: g.folders.filter((f) => (f as any).source === this.selectedSource) }))
+        .map((g) => ({ ...g, folders: g.folders.filter((f) => (f as any).source === this.selectedSource()) }))
         .filter((g) => g.folders.length > 0);
     }
 
-    this.userFolderGroups = filtered;
+    this.userFolderGroups.set(filtered);
 
-    this.summaryTableRows = filtered.flatMap((userGroup) =>
+    const summaryTableRows = filtered.flatMap((userGroup) =>
       userGroup.folders.map((folder, folderIndex): DuplicateSummaryTableRow => ({
         ...folder,
         userId: userGroup.userId,
         userName: userGroup.userName,
-        userDisplay: userGroup.userDisplay,
+        userDisplay: this.formatUserDisplay(userGroup.userName, userGroup.userId, userGroup.userDisplay),
         showUserCell: folderIndex === 0,
         userRowSpan: userGroup.folders.length
       }))
     );
+    this.summaryTableRows.set(summaryTableRows);
 
-    this.totalDuplicateCount = this.summaryTableRows.reduce(
+    this.totalDuplicateCount.set(summaryTableRows.reduce(
       (sum, row) => sum + (row.duplicateCount || 0), 0
-    );
+    ));
 
-    this.detailRowData = [];
-    this.detailTotalItems = 0;
+    this.detailRowData.set([]);
+    this.detailTotalItems.set(0);
   }
 
   private resetDetailListAndLoad(): void {
@@ -232,47 +238,50 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private loadDetails(): void {
-    if (!this.activeSelection || this.clientId === null) {
-      this.detailRowData = [];
-      this.detailTotalItems = 0;
+    if (!this.activeSelection() || this.clientId === null) {
+      this.detailRowData.set([]);
+      this.detailTotalItems.set(0);
       return;
     }
 
-    this.isDetailLoading = true;
-    this.dataService.postDetailList(this.buildDetailRequest(), this.useDummyData).subscribe({
+    this.isDetailLoading.set(true);
+    this.dataService.postDetailList(this.buildDetailRequest(), this.useDummyData()).subscribe({
       next: (response: DuplicateDetailListResponse) => {
-        this.detailRowData = response.data.data || [];
-        this.detailTotalItems = response.data.totalRecords || 0;
+        this.detailRowData.set(response.data.data || []);
+        this.detailTotalItems.set(response.data.totalRecords || 0);
         this.detailLastPayload = {
           ...this.detailLastPayload,
           page: response.data.currentPage || this.detailLastPayload.page
         };
-        this.isDetailLoading = false;
+        this.isDetailLoading.set(false);
       },
       error: () => {
-        this.detailRowData = [];
-        this.detailTotalItems = 0;
-        this.isDetailLoading = false;
+        this.detailRowData.set([]);
+        this.detailTotalItems.set(0);
+        this.isDetailLoading.set(false);
       }
     });
   }
 
   private buildDetailRequest(extra: any = {}): DuplicateDetailListRequest {
     const clientId = this.clientId as number;
+    const selectedUserId = this.selectedUserId();
+    const selectedFolderName = this.selectedFolderName();
+    const activeSelection = this.activeSelection();
 
     return {
       clientId,
       filters: {
         clientId,
-        ...(this.selectedUserId ? { userId: this.selectedUserId } : {}),
-        ...(this.selectedFolderName ? { folderName: this.selectedFolderName } : {}),
-        source: this.selectedSource
+        ...(selectedUserId ? { userId: selectedUserId } : {}),
+        ...(selectedFolderName ? { folderName: selectedFolderName } : {}),
+        source: this.selectedSource()
       },
       selection: {
-        folderName: this.activeSelection?.folderName || '',
-        ...(this.activeSelection?.userId ? { userId: this.activeSelection.userId } : {}),
-        ...(this.selectedUserId ? { filterUserId: this.selectedUserId } : {}),
-        ...(this.selectedFolderName ? { filterFolderName: this.selectedFolderName } : {})
+        folderName: activeSelection?.folderName || '',
+        ...(activeSelection?.userId ? { userId: activeSelection.userId } : {}),
+        ...(selectedUserId ? { filterUserId: selectedUserId } : {}),
+        ...(selectedFolderName ? { filterFolderName: selectedFolderName } : {})
 
 },
       page: extra.page || this.detailLastPayload.page || 1,
@@ -285,6 +294,18 @@ readonly t = this.translationService.translate.bind(this.translationService);
       ...(extra.Pdf ? { format: 'Pdf' } : {})
 
 };
+  }
+
+  private formatUserDisplay(userName?: string, userId?: string, existingDisplay?: string): string {
+    if (userName && userId) {
+      return `${userName} (${userId})`;
+    }
+
+    if (existingDisplay) {
+      return existingDisplay;
+    }
+
+    return userName || userId || '';
   }
 }
 
