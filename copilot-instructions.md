@@ -55,7 +55,9 @@ Before finalizing any task:
 
 - These rules apply to both Copilot and Codex generated changes.
 - New components must not introduce hardcoded user-visible text in templates or TypeScript.
+- Use the current multilingual implementation based on translation service + app store + IndexedDB persistence; do not reintroduce old pipe-only translation flow for new work.
 - Reuse existing translation keys/patterns where available; add new keys when needed.
+- For every multilingual key used in UI/validation/messages, ensure an entry exists in the default language file. If missing, add it there first as the baseline fallback.
 - Keep labels, messages, and helper text localization-ready from initial implementation (not as a later cleanup).
 
 ## Angular Rules

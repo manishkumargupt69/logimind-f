@@ -720,6 +720,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
     translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
     masterDataService = inject(MasterDataService);
     quickCode: any[] = [];
     errorMessage: string = '';
@@ -774,7 +775,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     // ──────────────────────────────────────────────────────────────────────────
 
     tr(key: string, fallback?: string): string {
-        return this.translationService.translate(key, fallback ?? key);
+        return this.t(key, fallback ?? key);
     }
 
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;

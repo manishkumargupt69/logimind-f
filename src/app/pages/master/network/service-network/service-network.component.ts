@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -9,12 +10,11 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-service-network',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './service-network.component.html',
   styleUrl: './service-network.component.scss',
@@ -29,7 +29,8 @@ export class ServiceNetworkComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -126,7 +127,7 @@ export class ServiceNetworkComponent implements OnDestroy {
   editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
@@ -134,7 +135,7 @@ export class ServiceNetworkComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -149,7 +150,7 @@ export class ServiceNetworkComponent implements OnDestroy {
   viewData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
+        this.t('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
     }
@@ -174,16 +175,16 @@ export class ServiceNetworkComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
-    const messageText = this.uiLabelPipe.transform(
+    const messageText = this.t(
       'dialogs.deleteConfirmationMessage',
       `Are you sure you want to delete ${idArray.length} service network(s)?`
     );
-    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageText,
@@ -205,3 +206,6 @@ export class ServiceNetworkComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

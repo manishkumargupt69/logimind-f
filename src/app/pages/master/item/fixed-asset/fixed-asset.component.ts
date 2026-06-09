@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -12,14 +13,13 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule, DatePipe } from '@angular/common';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ConfigService } from '../../config/config.service';
 
 @Component({
   selector: 'app-fixed-asset',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -27,9 +27,7 @@ import { ConfigService } from '../../config/config.service';
     ButtonModule,
     DropdownModule,
     ReactiveFormsModule,
-    CommonModule,
-    UiLabelPipe
-  ],
+    CommonModule],
   templateUrl: './fixed-asset.component.html',
   styleUrl: './fixed-asset.component.scss'
 })
@@ -40,7 +38,8 @@ export class FixedAssetComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private configService = inject(ConfigService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -143,7 +142,7 @@ export class FixedAssetComponent implements OnDestroy {
   openAssignDialog(row: any): void {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToAssign', 'Please select a row to assign.')
+        this.t('errorMessages.selectRowToAssign', 'Please select a row to assign.')
       );
       return;
     }
@@ -182,7 +181,7 @@ export class FixedAssetComponent implements OnDestroy {
   submitAssign(): void {
     if (this.assignForm.invalid) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }
@@ -217,3 +216,6 @@ export class FixedAssetComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

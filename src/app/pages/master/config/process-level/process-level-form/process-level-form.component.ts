@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewEncapsulation, OnDestroy } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, ViewEncapsulation, OnDestroy, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -11,7 +12,6 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { OrgService } from '@/pages/master/org/org.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { ConfigService } from '../../config.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -26,14 +26,15 @@ import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
     InputTextModule,
     ButtonModule,
     DropdownModule,
-    CheckboxModule,
-    UiLabelPipe
-  ],
+    CheckboxModule],
   templateUrl: './process-level-form.component.html',
   styleUrl: './process-level-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ProcessLevelFormComponent implements OnInit, OnDestroy {
+
+export class ProcessLevelFormComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   private utilityService = new UtilityService();
   private isPopulating = false;
@@ -216,7 +217,8 @@ export class ProcessLevelFormComponent implements OnInit, OnDestroy {
         sortOrder: 'asc',
         filters: { componentType: 'Module' }
       })
-      .pipe(takeUntil(this.destroy$))
+
+.pipe(takeUntil(this.destroy$))
       .subscribe((res: any) => {
         this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
           label: item.componentName,
@@ -400,3 +402,6 @@ export class ProcessLevelFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

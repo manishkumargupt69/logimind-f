@@ -26,9 +26,9 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [button1Show]="documentStatus"
-  button1Label="{{ 'buttons.documentStatus' | uiLabel: 'Document Status' }}"
+  button1Label="{{ t('buttons.documentStatus', 'Document Status') }}"
   [button1Icon]="'pi pi-file'"
-  button1Tooltip="{{ 'tooltips.documentStatus' | uiLabel: 'Document Status' }}"
+  button1Tooltip="{{ t('tooltips.documentStatus', 'Document Status') }}"
   [button1Enable]="true"
   (button1Function)="openDoctypeStatus($event)"
 >
@@ -49,14 +49,14 @@
 
     <!-- Document Type -->
     <div class="field mt-4">
-      <label for="docTypeId" class="block mb-2">{{ 'label.documentType' | uiLabel: 'Document Type' }}<span class="text-red-500">*</span></label>
+      <label for="docTypeId" class="block mb-2">{{ t('label.documentType', 'Document Type') }}<span class="text-red-500">*</span></label>
       <p-dropdown
         id="docTypeId"
         [(ngModel)]="documentStatusData.docTypeId"s
         [options]="documentOptions"
         optionLabel="label"
         optionValue="value"
-        placeholder="{{ 'placeholder.selectDocumentType' | uiLabel: 'Select Document Type' }}"
+        placeholder="{{ t('placeholder.selectDocumentType', 'Select Document Type') }}"
         [filter]="true"
         (onFilter)="onDocDropdownTypeahead($event)"
         [showClear]="true"
@@ -67,14 +67,14 @@
 
     <!-- Status -->
     <div class="field">
-      <label for="statusType" class="block mb-2">{{ 'label.status' | uiLabel: 'Status' }}<span class="text-red-500">*</span></label>
+      <label for="statusType" class="block mb-2">{{ t('label.status', 'Status') }}<span class="text-red-500">*</span></label>
       <p-dropdown
         id="statusType"
         [(ngModel)]="documentStatusData.statusType"
         [options]="statusOptions"
         optionLabel="label"
         optionValue="value"
-        placeholder="{{ 'placeholder.selectStatus' | uiLabel: 'Select Status' }}"
+        placeholder="{{ t('placeholder.selectStatus', 'Select Status') }}"
         [filter]="true"
         filterBy="label"
         [showClear]="true"
@@ -88,14 +88,14 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
       <p-button 
-        label="{{ 'buttons.cancel' | uiLabel: 'Cancel' }}" 
+        label="{{ t('buttons.cancel', 'Cancel') }}" 
         icon="pi pi-times" 
         (onClick)="closeDocumentStatusDialog()"
         [outlined]="true"
         severity="secondary"
       ></p-button>
       <p-button 
-        label="{{ 'buttons.submit' | uiLabel: 'Submit' }}" 
+        label="{{ t('buttons.submit', 'Submit') }}" 
         icon="pi pi-check" 
         (onClick)="submitDocumentStatus()"
         severity="primary"
@@ -122,7 +122,7 @@
       
       <!-- Document Type -->
       <div class="field">
-        <label for="docTypeId" class="block mb-2">{{ 'label.documentType' | uiLabel: 'Document Type' }}<span class="text-red-500">*</span></label>
+        <label for="docTypeId" class="block mb-2">{{ t('label.documentType', 'Document Type') }}<span class="text-red-500">*</span></label>
         <p-dropdown
           id="docTypeId"
           [(ngModel)]="upsertStatusData.docTypeId"
@@ -130,7 +130,7 @@
           optionLabel="label"
           optionValue="value"
           (onChange)="onChangeDocumentType($event)"
-          placeholder="{{ 'placeholder.selectDocumentType' | uiLabel: 'Select Document Type' }}"
+          placeholder="{{ t('placeholder.selectDocumentType', 'Select Document Type') }}"
           [filter]="true"
           [readonly]="readOnlyStatus"
           [disabled]="readOnlyStatus"
@@ -143,7 +143,7 @@
 
       <!-- Current Status -->
       <div class="field">
-        <label for="currentStatusId" class="block mb-2">{{ 'label.currentStatus' | uiLabel: 'Current Status' }}<span class="text-red-500">*</span></label>
+        <label for="currentStatusId" class="block mb-2">{{ t('label.currentStatus', 'Current Status') }}<span class="text-red-500">*</span></label>
         <p-dropdown
           id="currentStatusId"
           [(ngModel)]="upsertStatusData.currentStatusId"
@@ -151,7 +151,7 @@
           optionLabel="codeValue"
           optionValue="id"
           (onChange)="onCurrentstatusChanged($event)"
-          placeholder="{{ 'placeholder.selectStatus' | uiLabel: 'Select Status' }}"
+          placeholder="{{ t('placeholder.selectStatus', 'Select Status') }}"
           [filter]="true"
           [readonly]="readOnlyStatus"
           [disabled]="readOnlyStatus"
@@ -163,14 +163,14 @@
 
       <!-- Next Status -->
       <div class="field">
-        <label for="nextStatusIds" class="block mb-2">{{ 'label.nextStatus' | uiLabel: 'Next Status' }}<span class="text-red-500">*</span></label>
+        <label for="nextStatusIds" class="block mb-2">{{ t('label.nextStatus', 'Next Status') }}<span class="text-red-500">*</span></label>
         <p-multi-select
           id="nextStatusIds"
           [(ngModel)]="upsertStatusData.nextStatusIds"
           [options]="nextStatusOptions"
           optionLabel="codeValue"
           optionValue="id"
-          placeholder="{{ 'placeholder.selectNextStatus' | uiLabel: 'Select Next Status' }}"
+          placeholder="{{ t('placeholder.selectNextStatus', 'Select Next Status') }}"
           [filter]="true"
           [readonly]="readOnlyStatus"
           [disabled]="readOnlyStatus"
@@ -187,14 +187,14 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
       <p-button 
-        label="{{ 'buttons.cancel' | uiLabel: 'Cancel' }}" 
+        label="{{ t('buttons.cancel', 'Cancel') }}" 
         icon="pi pi-times" 
         (onClick)="closeStatusDialog()"
         [outlined]="true"
         severity="secondary"
       ></p-button>
       <p-button 
-        label="{{ 'buttons.submit' | uiLabel: 'Submit' }}" 
+        label="{{ t('buttons.submit', 'Submit') }}" 
         *ngIf="!readOnlyStatus"
         icon="pi pi-check" 
         (onClick)="submitStatus()"

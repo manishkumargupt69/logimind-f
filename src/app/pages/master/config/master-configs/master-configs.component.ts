@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 // master/config/master-configs.component.ts
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +16,6 @@ import { RoleBasedDataSecurityComponent } from '../role-based-data-security/role
 import { TransactionComponent } from '../transaction/transaction.component';
 import { WorkEngineComponent } from '../../org/work-engine/work-engine.component';
 import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
 import {FormulaMasterListComponent} from '../../formula-master/formula-master-list/formula-master-list.component';
 import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
@@ -23,7 +23,7 @@ import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.co
 
 interface MasterTab {
   title: string;
-  titleKey: string; // ✅ Added for uiLabel key
+  titleKey: string;
   selector: string;
   component: any;
   loaded?: boolean;
@@ -48,20 +48,22 @@ interface MasterTab {
     ChangeLogConfigurationComponent,
     AccessManagementTableComponent,
     AutoMailConfigComponent,
-    UiLabelPipe, // ✅ Added UiLabelPipe
     FormulaMasterListComponent
   ],
   templateUrl: './master-configs.component.html',
   styleUrl: './master-configs.component.scss'
 })
-export class MasterConfigsComponent implements OnInit {
+
+export class MasterConfigsComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private route = inject(ActivatedRoute);
   
   activeTabIndex: number = 0;
   moduleName = '';
   componentName = '';
 
-  // Define tabs array with titleKey for uiLabel
+  // Define tabs array with translation keys for localized tab headers.
   masterTabs: MasterTab[] = [
     { 
       title: 'System Parameters', 
@@ -202,3 +204,7 @@ export class MasterConfigsComponent implements OnInit {
     }
   }
 }
+
+
+
+
