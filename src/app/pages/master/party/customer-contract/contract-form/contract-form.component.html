@@ -1,8 +1,8 @@
-﻿<form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
+<form *ngIf="contractForm" [formGroup]="contractForm" (ngSubmit)="onSubmit()" class="card w-full mt-1.5 p-8">
 
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-3 form-field checkbox-field">
-            <label for="standardContract" class="form-label">{{ 'label.standardContract' | uiLabel: 'Standard Contract'
+            <label for="standardContract" class="form-label">{{ t('label.standardContract', 'Standard Contract')
                 }}</label>
             <p-checkbox id="standardContract" [disabled]="isReadOnly"
                 (onChange)="contractForm.get('customerId')?.setValue('')" [readonly]="isReadOnly"
@@ -10,154 +10,153 @@
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="type" class="form-label">{{ 'label.type' | uiLabel: 'Type' }} <span
+            <label for="type" class="form-label">{{ t('label.type', 'Type') }} <span
                     class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="type"
                 [options]="contractTypeOptions" optionLabel="label" (onChange)="onChangeType()" optionValue="value"
-                placeholder="{{ 'placeholder.selectVendor' | uiLabel: 'Select Vendor' }}"></p-dropdown>
+                placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}"></p-dropdown>
         </div>
 
         <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'SELL'"
             class="col-span-3 form-field">
-            <label for="customerId" class="form-label">{{ 'label.customer' | uiLabel: 'Customer' }} <span
+            <label for="customerId" class="form-label">{{ t('label.customer', 'Customer') }} <span
                     class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="customerId"
                 [options]="customers" optionLabel="label" optionValue="value" [filter]="true"
                 (onFilter)="onCustomerDropdownTypeahead($event)"
-                placeholder="{{ 'placeholder.selectCustomer' | uiLabel: 'Select Customer' }}"></p-dropdown>
+                placeholder="{{ t('placeholder.selectCustomer', 'Select Customer') }}"></p-dropdown>
         </div>
 
         <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'BUY'"
             class="col-span-3 form-field">
-            <label for="vendorId" class="form-label">{{ 'label.vendor' | uiLabel: 'Vendor' }} <span
+            <label for="vendorId" class="form-label">{{ t('label.vendor', 'Vendor') }} <span
                     class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" [filter]="true"
                 [showClear]="!isReadOnly" (onFilter)="onVendorDropdownTypeahead($event)" formControlName="vendorId"
                 [options]="vendors" optionLabel="label" optionValue="value"
-                placeholder="{{ 'placeholder.selectVendor' | uiLabel: 'Select Vendor' }}"
+                placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}"
                 class="form-dropdown"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="contractName" class="form-label">{{ 'label.name' | uiLabel: 'Name' }} <span
+            <label for="contractName" class="form-label">{{ t('label.name', 'Name') }} <span
                     class="required-mark">*</span></label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="contractName" type="text"
-                placeholder="{{ 'placeholder.name' | uiLabel: 'Enter Name' }}" class="w-full" />
+                placeholder="{{ t('placeholder.name', 'Enter Name') }}" class="w-full" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="contractDescription" class="form-label">{{ 'label.description' | uiLabel: 'Description' }} <span
+            <label for="contractDescription" class="form-label">{{ t('label.description', 'Description') }} <span
                     class="required-mark">*</span></label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="contractDescription"
-                type="text" placeholder="{{ 'placeholder.contractDescription' | uiLabel: 'Enter Description' }}"
+                type="text" placeholder="{{ t('placeholder.contractDescription', 'Enter Description') }}"
                 class="w-full" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="customerProjectName" class="form-label">{{ 'label.customerProjectName' | uiLabel: 'Customer
-                Project Name' }}<span class="required-mark">*</span></label>
+            <label for="customerProjectName" class="form-label">{{ t('label.customerProjectName', 'Customer
+                Project Name') }}<span class="required-mark">*</span></label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="customerProjectName"
                 type="text"
-                placeholder="{{ 'placeholder.customerProjectName' | uiLabel: 'Enter Customer Project Name' }}"
+                placeholder="{{ t('placeholder.customerProjectName', 'Enter Customer Project Name') }}"
                 class="w-full" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="rfpNumber" class="form-label">{{ 'label.rfpNumber' | uiLabel: 'RFP Number' }} <span
+            <label for="rfpNumber" class="form-label">{{ t('label.rfpNumber', 'RFP Number') }} <span
                     class="required-mark">*</span></label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="rfpNumber" type="text"
-                placeholder="{{ 'placeholder.rfpNumber' | uiLabel: 'Enter RFP Number' }}" class="w-full" />
+                placeholder="{{ t('placeholder.rfpNumber', 'Enter RFP Number') }}" class="w-full" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="rfpDate" class="form-label">{{ 'label.rfpDate' | uiLabel: 'RFP Date' }} <span
+            <label for="rfpDate" class="form-label">{{ t('label.rfpDate', 'RFP Date') }} <span
                     class="required-mark">*</span></label>
             <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="!isReadOnly" dateFormat="dd-M-yy"
-                placeholder="{{ 'placeholder.selectRfpDate' | uiLabel: 'Select RFP Date' }}" [appendTo]="'body'"
+                placeholder="{{ t('placeholder.selectRfpDate', 'Select RFP Date') }}" [appendTo]="'body'"
                 class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                 [style]="{'width': '100%'}">
             </p-datepicker>
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="categoryId" class="form-label">{{ 'label.category' | uiLabel: 'Category' }} <span
+            <label for="categoryId" class="form-label">{{ t('label.category', 'Category') }} <span
                     class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="categoryId"
                 [options]="categories" optionLabel="label" optionValue="value"
-                placeholder="{{ 'placeholder.selectCategory' | uiLabel: 'Select Category' }}"></p-dropdown>
+                placeholder="{{ t('placeholder.selectCategory', 'Select Category') }}"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="contractStartDate" class="form-label">{{ 'label.startDate' | uiLabel: 'Start Date' }} <span
+            <label for="contractStartDate" class="form-label">{{ t('label.startDate', 'Start Date') }} <span
                     class="required-mark">*</span></label>
             <p-datepicker id="contractStartDate" formControlName="contractStartDate" dateFormat="dd-M-yy"
-                placeholder="{{ 'placeholder.selectContractStartDate' | uiLabel: 'Select Contract Start Date' }}"
+                placeholder="{{ t('placeholder.selectContractStartDate', 'Select Contract Start Date') }}"
                 [appendTo]="'body'" class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
                 [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="contractEndDate" class="form-label">{{ 'label.endDate' | uiLabel: 'End Date' }} <span
+            <label for="contractEndDate" class="form-label">{{ t('label.endDate', 'End Date') }} <span
                     class="required-mark">*</span></label>
             <p-datepicker id="contractEndDate" formControlName="contractEndDate" dateFormat="dd-M-yy"
-                placeholder="{{ 'placeholder.selectContractEndDate' | uiLabel: 'Select Contract End Date' }}"
+                placeholder="{{ t('placeholder.selectContractEndDate', 'Select Contract End Date') }}"
                 [appendTo]="'body'" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                 [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
             <small class="text-red-500" *ngIf="contractForm.hasError('startDateAfterEndDate') && contractForm.get('contractStartDate')?.value && contractForm.get('contractEndDate')?.value">
-                {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                {{ t('validation.startDateCannotBeGreaterThanEndDate', 'Start Date cannot be greater than End Date') }}
             </small>
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="loadingCutOffTime" class="form-label">{{ 'label.loadingCutOffTime' | uiLabel: 'Loading Cut Off
-                Time' }}</label>
+            <label for="loadingCutOffTime" class="form-label">{{ t('label.loadingCutOffTime', 'Loading Cut Off
+                Time') }}</label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="loadingCutOffTime"
-                type="time" placeholder="{{ 'placeholder.enterTime' | uiLabel: 'Enter Time' }}" class="w-full" />
+                type="time" placeholder="{{ t('placeholder.enterTime', 'Enter Time') }}" class="w-full" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="arrivalForUnloadingCutOffTime" class="form-label">{{ 'label.arrivalForUnloadingCutOffTime' |
-                uiLabel: 'Arrival For Unloading Cut Off Time' }}</label>
+            <label for="arrivalForUnloadingCutOffTime" class="form-label">{{ t('label.arrivalForUnloadingCutOffTime', 'Arrival For Unloading Cut Off Time') }}</label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                 formControlName="arrivalForUnloadingCutOffTime" type="time"
-                placeholder="{{ 'placeholder.enterTime' | uiLabel: 'Enter Time' }}" class="w-full" />
+                placeholder="{{ t('placeholder.enterTime', 'Enter Time') }}" class="w-full" />
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="minimumChargeUom" class="form-label">{{ 'label.minimumChargeUom' | uiLabel: 'Minimum Charge UOM'
+            <label for="minimumChargeUom" class="form-label">{{ t('label.minimumChargeUom', 'Minimum Charge UOM')
                 }}</label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                 formControlName="minimumChargeUom" [options]="minimumChargeUomOptions" optionLabel="label"
                 optionValue="value" [filter]=true (onFilter)="onMinimumChargeUomTypeahead($event)"
-                placeholder="{{ 'placeholder.selectMinimumChargeUom' | uiLabel: 'Select Minimum Charge UOM' }}"></p-dropdown>
+                placeholder="{{ t('placeholder.selectMinimumChargeUom', 'Select Minimum Charge UOM') }}"></p-dropdown>
         </div>
         <div class="col-span-3 form-field">
-            <label for="minimumCharge" class="form-label">{{ 'label.minimumChargeQty' | uiLabel: 'Minimum Charge Qty' }}</label>
+            <label for="minimumCharge" class="form-label">{{ t('label.minimumChargeQty', 'Minimum Charge Qty') }}</label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="minimumCharge"
-                type="number" placeholder="{{ 'placeholder.minimumChargeQty' | uiLabel: 'Enter Minimum Charge Qty' }}"
+                type="number" placeholder="{{ t('placeholder.minimumChargeQty', 'Enter Minimum Charge Qty') }}"
                 class="w-full" />
         </div>
     </div>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
          Transport & Non-Transport Rate Charts (Tab View)
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <ng-container>
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6">
             <p-tabView>
 
-                <!-- ── Transport Rate Charts Tab ──────────────────────── -->
-                <p-tabPanel header="{{ 'group.transportRateCharts' | uiLabel : 'Transport Rate Charts' }}">
+                <!-- -- Transport Rate Charts Tab ------------------------ -->
+                <p-tabPanel header="{{ t('group.transportRateCharts', 'Transport Rate Charts') }}">
                     <div class="tabular-field-container">
 
                         <div class="tabular-section-header">
                             <div class="tabular-section-header__toggle" (click)="toggleTabularVisibility('rateCharts')">
                                 <i class="pi"
                                     [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                                <span>{{ 'group.transportRateCharts' | uiLabel : 'Transport Rate Charts' }}</span>
+                                <span>{{ t('group.transportRateCharts', 'Transport Rate Charts') }}</span>
                                 <i class="pi"
                                     [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                             </div>
@@ -166,7 +165,7 @@
                                     {{ rateCharts.length }} record(s)
                                 </span>
                                 <button type="button" class="excel-upload-bar__btn-sample"
-                                    pTooltip="{{ 'tooltips.downloadSampleExcel' | uiLabel : 'Download sample Excel with instructions' }}"
+                                    pTooltip="{{ t('tooltips.downloadSampleExcel', 'Download sample Excel with instructions') }}"
                                     (click)="downloadTransportSample()">
                                     <i class="pi pi-download"></i> Download Sample
                                 </button>
@@ -179,216 +178,216 @@
                             </div>
                         </div>
 
-                        <!-- ── Manual input form ─────────────────────── -->
+                        <!-- -- Manual input form ----------------------- -->
                         <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
                             [formGroup]="rateChartInputForm">
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.service' | uiLabel: 'Service' }} <span
+                                <label class="form-label">{{ t('label.service', 'Service') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" [showClear]="!isReadOnly" (onChange)="onChangeService($event)"
                                     (onFilter)="onServiceDropdownTypeahead($event)" formControlName="serviceId"
                                     [options]="serviceIdOptions" optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectService' | uiLabel: 'Select Service' }}"
+                                    placeholder="{{ t('placeholder.selectService', 'Select Service') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.subService' | uiLabel: 'Sub Service' }} <span
+                                <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" [showClear]="!isReadOnly"
                                     (onFilter)="onSubServiceDropdownTypeahead($event)" formControlName="subServiceId"
                                     [options]="subServiceIdOptions" optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectSubService' | uiLabel: 'Select Sub Service' }}"
+                                    placeholder="{{ t('placeholder.selectSubService', 'Select Sub Service') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.materialType' | uiLabel: 'Material Type' }}</label>
+                                <label class="form-label">{{ t('label.materialType', 'Material Type') }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [showClear]="true"
                                     [readonly]="isReadOnly" formControlName="materialTypeId" [filter]="true"
                                     (onFilter)="onMaterialTypeDropdownTypeahead($event)" [options]="materialTypes"
                                     optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectMaterialType' | uiLabel: 'Select Material Type' }}"
+                                    placeholder="{{ t('placeholder.selectMaterialType', 'Select Material Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.vehicleType' | uiLabel : 'Vehicle Type' }}</label>
+                                <label class="form-label">{{ t('label.vehicleType', 'Vehicle Type') }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"
                                     formControlName="vehicleTypeId" [options]="vehicleTypes" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectVehicleType' | uiLabel: 'Select Vehicle Type' }}"
+                                    placeholder="{{ t('placeholder.selectVehicleType', 'Select Vehicle Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.geoType' | uiLabel: 'Geo Type' }} <span
+                                <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="geoType" (onChange)="onChangeGeoTypeT($event)"
                                     [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true"
-                                    placeholder="{{ 'placeholder.selectGeoType' | uiLabel: 'Select Geo Type' }}"
+                                    placeholder="{{ t('placeholder.selectGeoType', 'Select Geo Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.fromGeoName' | uiLabel: 'From Geo Name' }} <span
+                                <label class="form-label">{{ t('label.fromGeoName', 'From Geo Name') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" (onChange)="onChangeFromGeoName($event)"
                                     [appendTo]="'body'" [readonly]="isReadOnly" formControlName="fromGeoName"
                                     [options]="fromGeoNameOptions" optionLabel="label" optionValue="value"
                                     [filter]="true"
-                                    placeholder="{{ 'placeholder.selectFromGeoName' | uiLabel: 'Select From Geo Name' }}"
+                                    placeholder="{{ t('placeholder.selectFromGeoName', 'Select From Geo Name') }}"
                                     class="form-dropdown"
                                     (onFilter)="onFromGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
                             <!-- <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.fromDeliveryZone' | uiLabel: 'From Delivery Zone'
+                                <label class="form-label">{{ t('label.fromDeliveryZone', 'From Delivery Zone')
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="fromDeliveryZone" [options]="fromDeliveryZoneOptions"
                                     optionLabel="label" optionValue="label" [filter]="false"
-                                    placeholder="{{ 'placeholder.selectFromDeliveryZone' | uiLabel: 'Select From Delivery Zone' }}"
+                                    placeholder="{{ t('placeholder.selectFromDeliveryZone', 'Select From Delivery Zone') }}"
                                     class="form-dropdown" (onFilter)="onFromDeliveryZoneChange($event)"></p-dropdown>
                             </div> -->
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.toGeoName' | uiLabel: 'To Geo Name' }} <span
+                                <label class="form-label">{{ t('label.toGeoName', 'To Geo Name') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" (onChange)="onChangeToGeoName($event)"
                                     [appendTo]="'body'" [readonly]="isReadOnly" formControlName="toGeoName"
                                     [options]="toGeoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
-                                    placeholder="{{ 'placeholder.selectToGeoName' | uiLabel: 'Select To Geo Name' }}"
+                                    placeholder="{{ t('placeholder.selectToGeoName', 'Select To Geo Name') }}"
                                     class="form-dropdown"
                                     (onFilter)="onToGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
                             <!-- <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.toDeliveryZone' | uiLabel: 'To Delivery Zone'
+                                <label class="form-label">{{ t('label.toDeliveryZone', 'To Delivery Zone')
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="toDeliveryZone" [options]="toDeliveryZoneOptions"
                                     optionLabel="label" optionValue="label" [filter]="false"
-                                    placeholder="{{ 'placeholder.selectToDeliveryZone' | uiLabel: 'Select To Delivery Zone' }}"
+                                    placeholder="{{ t('placeholder.selectToDeliveryZone', 'Select To Delivery Zone') }}"
                                     class="form-dropdown" (onFilter)="onToDeliveryZoneChange($event)"></p-dropdown>
                             </div> -->
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.km' | uiLabel: 'KM' }} <span
+                                <label class="form-label">{{ t('label.km', 'KM') }} <span
                                         class="required-mark">*</span></label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="km"
                                     type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.kms' | uiLabel: 'KMs' }}" />
+                                    placeholder="{{ t('placeholder.kms', 'KMs') }}" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.transitUom' | uiLabel: 'Transit UOM' }} <span
+                                <label class="form-label">{{ t('label.transitUom', 'Transit UOM') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" (onFilter)="onRateBasisUomTypeahead($event)"
                                     [showClear]="!isReadOnly" formControlName="transitUom" [options]="transitUom"
                                     optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectTransitUom' | uiLabel: 'Select Transit UOM' }}"
+                                    placeholder="{{ t('placeholder.selectTransitUom', 'Select Transit UOM') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.transitTime' | uiLabel: 'Transit Time' }} <span
+                                <label class="form-label">{{ t('label.transitTime', 'Transit Time') }} <span
                                         class="required-mark">*</span></label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="transitTime" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.transitTime' | uiLabel: 'Enter Transit Time' }}" />
+                                    placeholder="{{ t('placeholder.transitTime', 'Enter Transit Time') }}" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.startDate' | uiLabel: 'Start Date' }} <span
+                                <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span
                                         class="required-mark">*</span></label>
                                 <p-datepicker formControlName="startDate" dateFormat="dd-M-yy"
-                                    placeholder="{{ 'placeholder.selectStartDate' | uiLabel: 'Select Start Date' }}"
+                                    placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}"
                                     [appendTo]="'body'" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [dataType]="'date'"
                                     class="w-full" [style]="{'width': '100%'}">
                                 </p-datepicker>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.endDate' | uiLabel: 'End Date' }} <span
+                                <label class="form-label">{{ t('label.endDate', 'End Date') }} <span
                                         class="required-mark">*</span></label>
                                 <p-datepicker formControlName="endDate" dateFormat="dd-M-yy"
-                                    placeholder="{{ 'placeholder.selectEndDate' | uiLabel: 'Select End Date' }}"
+                                    placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}"
                                     [appendTo]="'body'" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [dataType]="'date'"
                                     class="w-full" [style]="{'width': '100%'}">
                                 </p-datepicker>
                                 <small class="text-red-500" *ngIf="rateChartInputForm.hasError('startDateAfterEndDate') && rateChartInputForm.get('startDate')?.value && rateChartInputForm.get('endDate')?.value">
-                                    {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                                    {{ t('validation.startDateCannotBeGreaterThanEndDate', 'Start Date cannot be greater than End Date') }}
                                 </small>
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</label>
+                                <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="chargeTypeId" [options]="chargeTypeOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectChargeType' | uiLabel: 'Select Charge Type' }}"
+                                    placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.rate' | uiLabel: 'Rate' }} <span
+                                <label class="form-label">{{ t('label.rate', 'Rate') }} <span
                                         class="required-mark">*</span></label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="freightRate" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.rate' | uiLabel: 'Enter Rate' }}" />
+                                    placeholder="{{ t('placeholder.rate', 'Enter Rate') }}" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.rateBasis' | uiLabel: 'Rate Basis' }} <span
+                                <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="rateBasisCode" [options]="rateBasisCodeOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectRateBasis' | uiLabel: 'Select Rate Basis' }}"
+                                    placeholder="{{ t('placeholder.selectRateBasis', 'Select Rate Basis') }}"
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.rateBasisUom' | uiLabel: 'Rate Basis UOM' }}</label>
+                                <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" (onFilter)="onRateBasisUomTypeahead($event)"
                                     [showClear]="!isReadOnly" formControlName="rateBasisUom"
                                     [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectRateBasisUom' | uiLabel: 'Select Rate Basis UOM' }}"
+                                    placeholder="{{ t('placeholder.selectRateBasisUom', 'Select Rate Basis UOM') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.baseValue' | uiLabel: 'Base Value' }}</label>
+                                <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="baseValue" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.baseValue' | uiLabel: 'Enter Base Value' }}" />
+                                    placeholder="{{ t('placeholder.baseValue', 'Enter Base Value') }}" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.incrementRate' | uiLabel: 'Increment Rate'
+                                <label class="form-label">{{ t('label.incrementRate', 'Increment Rate')
                                     }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="incrementRate" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.incrementRate' | uiLabel: 'Enter Increment Rate' }}" />
+                                    placeholder="{{ t('placeholder.incrementRate', 'Enter Increment Rate') }}" />
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.incrementBase' | uiLabel: 'Increment Base'
+                                <label class="form-label">{{ t('label.incrementBase', 'Increment Base')
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="baseUom" [options]="incrementBaseOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectIncrementBase' | uiLabel: 'Select Increment Base' }}"
+                                    placeholder="{{ t('placeholder.selectIncrementBase', 'Select Increment Base') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.includingChargeType' | uiLabel: 'Services Included'
+                                <label class="form-label">{{ t('label.includingChargeType', 'Services Included')
                                     }} <span class="required-mark">*</span></label>
                                 <p-multi-select [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="includingChargeType" [options]="chargeTypeOptions"
                                     optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectIncludingChargeType' | uiLabel: 'Select Including Charge Type' }}"
+                                    placeholder="{{ t('placeholder.selectIncludingChargeType', 'Select Including Charge Type') }}"
                                     class="form-dropdown col-span-3"></p-multi-select>
                             </div>
                             <div class="form-actions col-span-3">
                                 <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                                     [disabled]="rateChartInputForm.invalid"
                                     (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
-                                    {{ rateChartEditIndex !== null ? ('buttons.update' | uiLabel: 'Update') :
-                                    ('buttons.add' | uiLabel: 'Add') }}
+                                    {{ rateChartEditIndex !== null ? (t('buttons.update', 'Update')) :
+                                    (t('buttons.add', 'Add')) }}
                                 </button>
                                 <button *ngIf="!isReadOnly && rateChartEditIndex !== null" pButton type="button"
                                     class="p-button p-button-secondary ml-2" (click)="cancelRateChartEdit()">
-                                    {{ 'buttons.cancel' | uiLabel: 'Cancel' }}
+                                    {{ t('buttons.cancel', 'Cancel') }}
                                 </button>
                             </div>
                         </div>
@@ -398,29 +397,29 @@
                             <p-table [value]="rateCharts.controls">
                                 <ng-template pTemplate="header">
                                     <tr>
-                                        <th>{{ 'label.service' | uiLabel: 'Service' }}</th>
-                                        <th>{{ 'label.subService' | uiLabel: 'Sub Service' }}</th>
-                                        <th>{{ 'label.materialType' | uiLabel: 'Material Type' }}</th>
-                                        <th>{{ 'label.vehicleType' | uiLabel: 'Vehicle Type' }}</th>
-                                        <th>{{ 'label.geoType' | uiLabel: 'Geo Type' }}</th>
-                                        <th>{{ 'label.fromGeoName' | uiLabel: 'From Geo Name' }}</th>
-                                        <!-- <th>{{ 'label.fromDeliveryZone' | uiLabel: 'From Delivery Zone' }}</th> -->
-                                        <th>{{ 'label.toGeoName' | uiLabel: 'To Geo Name' }}</th>
-                                        <!-- <th>{{ 'label.toDeliveryZone' | uiLabel: 'To Delivery Zone' }}</th> -->
-                                        <th>{{ 'label.kms' | uiLabel: 'Kms' }}</th>
-                                        <th>{{ 'label.transitUom' | uiLabel: 'Transit Uom' }}</th>
-                                        <th>{{ 'label.transitTime' | uiLabel: 'Transit Time' }}</th>
-                                        <th>{{ 'label.startDate' | uiLabel: 'Start Date' }}</th>
-                                        <th>{{ 'label.endDate' | uiLabel: 'End Date' }}</th>
-                                        <th>{{ 'label.rateBasis' | uiLabel: 'Rate Basis' }}</th>
-                                        <th>{{ 'label.rateBasisUom' | uiLabel: 'Rate Basis UOM' }}</th>
-                                        <th *ngIf="false">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</th>
-                                        <th>{{ 'label.rate' | uiLabel: 'Rate' }}</th>
-                                        <th>{{ 'label.baseValue' | uiLabel: 'Base Value' }}</th>
-                                        <th>{{ 'label.incrementRate' | uiLabel: 'Increment Rate' }}</th>
-                                        <th *ngIf="false">{{ 'label.incrementBase' | uiLabel: 'Increment Base' }}</th>
-                                        <th>{{ 'label.includingChargeType' | uiLabel: 'Including Charge Type' }}</th>
-                                        <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                                        <th>{{ t('label.service', 'Service') }}</th>
+                                        <th>{{ t('label.subService', 'Sub Service') }}</th>
+                                        <th>{{ t('label.materialType', 'Material Type') }}</th>
+                                        <th>{{ t('label.vehicleType', 'Vehicle Type') }}</th>
+                                        <th>{{ t('label.geoType', 'Geo Type') }}</th>
+                                        <th>{{ t('label.fromGeoName', 'From Geo Name') }}</th>
+                                        <!-- <th>{{ t('label.fromDeliveryZone', 'From Delivery Zone') }}</th> -->
+                                        <th>{{ t('label.toGeoName', 'To Geo Name') }}</th>
+                                        <!-- <th>{{ t('label.toDeliveryZone', 'To Delivery Zone') }}</th> -->
+                                        <th>{{ t('label.kms', 'Kms') }}</th>
+                                        <th>{{ t('label.transitUom', 'Transit Uom') }}</th>
+                                        <th>{{ t('label.transitTime', 'Transit Time') }}</th>
+                                        <th>{{ t('label.startDate', 'Start Date') }}</th>
+                                        <th>{{ t('label.endDate', 'End Date') }}</th>
+                                        <th>{{ t('label.rateBasis', 'Rate Basis') }}</th>
+                                        <th>{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</th>
+                                        <th *ngIf="false">{{ t('label.chargeType', 'Charge Type') }}</th>
+                                        <th>{{ t('label.rate', 'Rate') }}</th>
+                                        <th>{{ t('label.baseValue', 'Base Value') }}</th>
+                                        <th>{{ t('label.incrementRate', 'Increment Rate') }}</th>
+                                        <th *ngIf="false">{{ t('label.incrementBase', 'Increment Base') }}</th>
+                                        <th>{{ t('label.includingChargeType', 'Including Charge Type') }}</th>
+                                        <th>{{ t('label.actions', 'Actions') }}</th>
                                     </tr>
                                 </ng-template>
                                 <ng-template pTemplate="body" let-rate let-i="rowIndex">
@@ -467,8 +466,8 @@
                     </div>
                 </p-tabPanel>
 
-                <!-- ── Non-Transport Rate Charts Tab ──────────────────── -->
-                <p-tabPanel header="{{ 'group.nonTransportRateCharts' | uiLabel : 'Non-Transport Rate Charts' }}">
+                <!-- -- Non-Transport Rate Charts Tab -------------------- -->
+                <p-tabPanel header="{{ t('group.nonTransportRateCharts', 'Non-Transport Rate Charts') }}">
                     <div class="tabular-field-container">
 
                         <div class="tabular-section-header">
@@ -476,7 +475,7 @@
                                 (click)="toggleTabularVisibility('ntRateCharts')">
                                 <i class="pi"
                                     [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                                <span>{{ 'group.nonTransportRateCharts' | uiLabel : 'Non-Transport Rate Charts'
+                                <span>{{ t('group.nonTransportRateCharts', 'Non-Transport Rate Charts')
                                     }}</span>
                                 <i class="pi"
                                     [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
@@ -498,163 +497,163 @@
                             </div>
                         </div>
 
-                        <!-- ── Manual input form ─────────────────────── -->
+                        <!-- -- Manual input form ----------------------- -->
                         <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts']" class="tabular-input-form"
                             [formGroup]="ntRateChartInputForm">
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.service' | uiLabel : 'Service' }} <span
+                                <label class="form-label">{{ t('label.service', 'Service') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
                                     [showClear]="!isReadOnly" (onChange)="onChangeNtService($event)"
                                     (onFilter)="onServiceDropdownTypeahead($event)" [appendTo]="'body'"
                                     formControlName="serviceId" [options]="serviceIdOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectService' | uiLabel : 'Select Service' }}"
+                                    placeholder="{{ t('placeholder.selectService', 'Select Service') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.subService' | uiLabel : 'Sub Service' }} <span
+                                <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
                                     [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="subServiceId"
                                     (onFilter)="onNtSubServiceDropdownTypeahead($event)"
                                     [options]="ntSubServiceIdOptions" optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectSubService' | uiLabel : 'Select Sub Service' }}"
+                                    placeholder="{{ t('placeholder.selectSubService', 'Select Sub Service') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.materialType' | uiLabel : 'Material Type'}}</label>
+                                <label class="form-label">{{ t('label.materialType', 'Material Type')}}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [showClear]="true"
                                     [readonly]="isReadOnly" formControlName="materialTypeId" [filter]="true"
                                     (onFilter)="onMaterialTypeDropdownTypeahead($event)" [options]="materialTypes"
                                     optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectMaterialType' | uiLabel : 'Select Material Type' }}"
+                                    placeholder="{{ t('placeholder.selectMaterialType', 'Select Material Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.geoType' | uiLabel : 'Geo Type' }} <span
+                                <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="geoType" (onChange)="onChangeGeoType($event)"
                                     [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true"
-                                    placeholder="{{ 'placeholder.selectGeoType' | uiLabel : 'Select Geo Type' }}"
+                                    placeholder="{{ t('placeholder.selectGeoType', 'Select Geo Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.geoName' | uiLabel : 'Geo Name' }} <span
+                                <label class="form-label">{{ t('label.geoName', 'Geo Name') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="GeoName" (onChange)="onChangeGeoName($event)"
                                     [options]="geoNameOptions" optionLabel="label" optionValue="value" [filter]="true"
-                                    placeholder="{{ 'placeholder.selectGeoName' | uiLabel : 'Select Geo Name' }}"
+                                    placeholder="{{ t('placeholder.selectGeoName', 'Select Geo Name') }}"
                                     class="form-dropdown" (onFilter)="onGeoNameDropdownTypeahead($event)"></p-dropdown>
                             </div>
                             <!-- <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.deliveryZone' | uiLabel : 'Delivery Zone' }}</label>
+                                <label class="form-label">{{ t('label.deliveryZone', 'Delivery Zone') }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="deliveryZone" [options]="deliveryZoneOptions" optionLabel="label"
                                     optionValue="label" [filter]="true"
-                                    placeholder="{{ 'placeholder.selectDeliveryZone' | uiLabel : 'Select Delivery Zone' }}"
+                                    placeholder="{{ t('placeholder.selectDeliveryZone', 'Select Delivery Zone') }}"
                                     class="form-dropdown" (onFilter)="onDeliveryZoneChange($event)"></p-dropdown>
                             </div> -->
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.startDate' | uiLabel : 'Start Date' }} <span
+                                <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span
                                         class="required-mark">*</span></label>
                                 <p-datepicker formControlName="startDate" dateFormat="dd-M-yy"
-                                    placeholder="{{ 'placeholder.selectStartDate' | uiLabel : 'Select Start Date' }}"
+                                    placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}"
                                     [appendTo]="'body'" [showIcon]="!isReadOnly" class="w-full" [disabled]="isReadOnly"
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                                     [style]="{'width': '100%'}">
                                 </p-datepicker>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.endDate' | uiLabel : 'End Date' }} <span
+                                <label class="form-label">{{ t('label.endDate', 'End Date') }} <span
                                         class="required-mark">*</span></label>
                                 <p-datepicker formControlName="endDate" dateFormat="dd-M-yy"
-                                    placeholder="{{ 'placeholder.selectEndDate' | uiLabel : 'Select End Date' }}"
+                                    placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}"
                                     class="w-full" [disabled]="isReadOnly" [appendTo]="'body'" [showIcon]="!isReadOnly"
                                     [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                                     [style]="{'width': '100%'}">
                                 </p-datepicker>
                                 <small class="text-red-500" *ngIf="ntRateChartInputForm.hasError('startDateAfterEndDate') && ntRateChartInputForm.get('startDate')?.value && ntRateChartInputForm.get('endDate')?.value">
-                                    {{ 'validation.startDateCannotBeGreaterThanEndDate' | uiLabel: 'Start Date cannot be greater than End Date' }}
+                                    {{ t('validation.startDateCannotBeGreaterThanEndDate', 'Start Date cannot be greater than End Date') }}
                                 </small>
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.chargeType' | uiLabel : 'Charge Type' }}</label>
+                                <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="chargeTypeId" [options]="chargeTypeOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectChargeType' | uiLabel : 'Select Charge Type' }}"
+                                    placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.rate' | uiLabel : 'Rate' }} <span
+                                <label class="form-label">{{ t('label.rate', 'Rate') }} <span
                                         class="required-mark">*</span></label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="freightRate" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.rate' | uiLabel : 'Rate' }}" />
+                                    placeholder="{{ t('placeholder.rate', 'Rate') }}" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.rateBasis' | uiLabel : 'Rate Basis' }} <span
+                                <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span
                                         class="required-mark">*</span></label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="rateBasisCode" [options]="rateBasisCodeOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectRateBasis' | uiLabel : 'Select Rate Basis' }}"
+                                    placeholder="{{ t('placeholder.selectRateBasis', 'Select Rate Basis') }}"
                                     class="form-dropdown col-span-3"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.rateBasisUom' | uiLabel : 'Rate Basis UOM'
+                                <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM')
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     [filter]="true" (onFilter)="onRateBasisUomTypeahead($event)"
                                     [showClear]="!isReadOnly" formControlName="rateBasisUom"
                                     [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectRateBasisUom' | uiLabel : 'Select Rate Basis UOM' }}"
+                                    placeholder="{{ t('placeholder.selectRateBasisUom', 'Select Rate Basis UOM') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.baseValue' | uiLabel : 'Base Value' }}</label>
+                                <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="baseValue" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.baseValue' | uiLabel : 'Enter Base Value' }}" />
+                                    placeholder="{{ t('placeholder.baseValue', 'Enter Base Value') }}" />
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.incrementRate' | uiLabel : 'Increment Rate'
+                                <label class="form-label">{{ t('label.incrementRate', 'Increment Rate')
                                     }}</label>
                                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                                     formControlName="incrementRate" type="number" step="0.01" min="0" class="form-input"
-                                    placeholder="{{ 'placeholder.incrementRate' | uiLabel : 'Enter Increment Rate' }}" />
+                                    placeholder="{{ t('placeholder.incrementRate', 'Enter Increment Rate') }}" />
                             </div>
                             <div *ngIf="false" class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.incrementBase' | uiLabel : 'Increment Base'
+                                <label class="form-label">{{ t('label.incrementBase', 'Increment Base')
                                     }}</label>
                                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="baseUom" [options]="incrementBaseOptions" optionLabel="label"
                                     optionValue="value"
-                                    placeholder="{{ 'placeholder.selectIncrementBase' | uiLabel : 'Select Increment Base' }}"
+                                    placeholder="{{ t('placeholder.selectIncrementBase', 'Select Increment Base') }}"
                                     class="form-dropdown"></p-dropdown>
                             </div>
                             <div class="form-field col-span-3">
-                                <label class="form-label">{{ 'label.includingChargeType' | uiLabel : 'Including Charge
-                                    Type' }}</label>
+                                <label class="form-label">{{ t('label.includingChargeType', 'Including Charge
+                                    Type') }}</label>
                                 <p-multi-select [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                                     formControlName="includingChargeType" [options]="chargeTypeOptions"
                                     optionLabel="label" optionValue="value"
-                                    placeholder="{{ 'placeholder.selectIncludingChargeType' | uiLabel : 'Select Including Charge Type' }}"
+                                    placeholder="{{ t('placeholder.selectIncludingChargeType', 'Select Including Charge Type') }}"
                                     class="form-dropdown col-span-3"></p-multi-select>
                             </div>
                             <div class="form-actions col-span-3">
                                 <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                                     [disabled]="ntRateChartInputForm.invalid"
                                     (click)="ntRateChartEditIndex !== null ? updateNtRateChart() : addNtRateChart()">
-                                    {{ ntRateChartEditIndex !== null ? ('buttons.update' | uiLabel : 'Update') :
-                                    ('buttons.add' | uiLabel : 'Add') }}
+                                    {{ ntRateChartEditIndex !== null ? (t('buttons.update', 'Update')) :
+                                    (t('buttons.add', 'Add')) }}
                                 </button>
                                 <button *ngIf="!isReadOnly && ntRateChartEditIndex !== null" pButton type="button"
                                     class="p-button p-button-secondary ml-2" (click)="cancelNtRateChartEdit()">
-                                    {{ 'buttons.cancel' | uiLabel : 'Cancel' }}
+                                    {{ t('buttons.cancel', 'Cancel') }}
                                 </button>
                             </div>
                         </div>
@@ -664,23 +663,23 @@
                             <p-table [value]="ntRateCharts.controls">
                                 <ng-template pTemplate="header">
                                     <tr>
-                                        <th>{{ 'label.service' | uiLabel : 'Service' }}</th>
-                                        <th>{{ 'label.subService' | uiLabel : 'Sub Service' }}</th>
-                                        <th>{{ 'label.materialType' | uiLabel : 'Material Type' }}</th>
-                                        <th>{{ 'label.geoType' | uiLabel : 'Geo Type' }}</th>
-                                        <th>{{ 'label.geoName' | uiLabel : 'Geo Name' }}</th>
-                                        <!-- <th>{{ 'label.deliveryZone' | uiLabel : 'Delivery Zone' }}</th> -->
-                                        <th>{{ 'label.startDate' | uiLabel : 'Start Date' }}</th>
-                                        <th>{{ 'label.endDate' | uiLabel : 'End Date' }}</th>
-                                        <th>{{ 'label.rateBasis' | uiLabel : 'Rate Basis' }}</th>
-                                        <th>{{ 'label.rateBasisUom' | uiLabel : 'Rate Basis UOM' }}</th>
-                                        <th *ngIf="false">{{ 'label.chargeType' | uiLabel : 'Charge Type' }}</th>
-                                        <th>{{ 'label.rate' | uiLabel : 'Rate' }}</th>
-                                        <th>{{ 'label.baseValue' | uiLabel : 'Base Value' }}</th>
-                                        <th>{{ 'label.incrementRate' | uiLabel : 'Increment Rate' }}</th>
-                                        <th *ngIf="false">{{ 'label.incrementBase' | uiLabel : 'Increment Base' }}</th>
-                                        <th>{{ 'label.includingChargeType' | uiLabel : 'Including Charge Type' }}</th>
-                                        <th>{{ 'label.actions' | uiLabel : 'Actions' }}</th>
+                                        <th>{{ t('label.service', 'Service') }}</th>
+                                        <th>{{ t('label.subService', 'Sub Service') }}</th>
+                                        <th>{{ t('label.materialType', 'Material Type') }}</th>
+                                        <th>{{ t('label.geoType', 'Geo Type') }}</th>
+                                        <th>{{ t('label.geoName', 'Geo Name') }}</th>
+                                        <!-- <th>{{ t('label.deliveryZone', 'Delivery Zone') }}</th> -->
+                                        <th>{{ t('label.startDate', 'Start Date') }}</th>
+                                        <th>{{ t('label.endDate', 'End Date') }}</th>
+                                        <th>{{ t('label.rateBasis', 'Rate Basis') }}</th>
+                                        <th>{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</th>
+                                        <th *ngIf="false">{{ t('label.chargeType', 'Charge Type') }}</th>
+                                        <th>{{ t('label.rate', 'Rate') }}</th>
+                                        <th>{{ t('label.baseValue', 'Base Value') }}</th>
+                                        <th>{{ t('label.incrementRate', 'Increment Rate') }}</th>
+                                        <th *ngIf="false">{{ t('label.incrementBase', 'Increment Base') }}</th>
+                                        <th>{{ t('label.includingChargeType', 'Including Charge Type') }}</th>
+                                        <th>{{ t('label.actions', 'Actions') }}</th>
                                     </tr>
                                 </ng-template>
                                 <ng-template pTemplate="body" let-rate let-i="rowIndex">
@@ -725,15 +724,15 @@
     </ng-container>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
          Liabilities Section
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <div class="tabular-field-container mt-8">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('liabilities')">
             <div class="flex items-center m-0 ps-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>{{ 'group.slaTermsConditions' | uiLabel: 'Service Label Agreement' }}</span>
+                <span>{{ t('group.slaTermsConditions', 'Service Label Agreement') }}</span>
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
@@ -741,57 +740,57 @@
         <div *ngIf="!isReadOnly && tabularVisibility['liabilities']" class="tabular-input-form"
             [formGroup]="liabilitiesInputForm">
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.type' | uiLabel: 'Type' }} <span
+                <label class="form-label">{{ t('label.type', 'Type') }} <span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="type"
                     [options]="typeOptions" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectType' | uiLabel: 'Select Type' }}" class="w-full"></p-dropdown>
+                    placeholder="{{ t('placeholder.selectType', 'Select Type') }}" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.mainClause' | uiLabel: 'Main Clause' }} <span
+                <label class="form-label">{{ t('label.mainClause', 'Main Clause') }} <span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="mainClauseCodeId" [options]="mainClauseCodeOptions" optionLabel="label"
                     optionValue="value"
-                    placeholder="{{ 'placeholder.selectMainClause' | uiLabel: 'Select Main Clause' }}"
+                    placeholder="{{ t('placeholder.selectMainClause', 'Select Main Clause') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.subClause' | uiLabel: 'Sub Clause' }} <span
+                <label class="form-label">{{ t('label.subClause', 'Sub Clause') }} <span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="subClauseCodeId" [options]="subClauseCodeOptions" optionLabel="label"
-                    optionValue="value" placeholder="{{ 'placeholder.selectSubClause' | uiLabel: 'Select Sub Clause' }}"
+                    optionValue="value" placeholder="{{ t('placeholder.selectSubClause', 'Select Sub Clause') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.clauseDetails' | uiLabel: 'Clause Details' }} <span
+                <label class="form-label">{{ t('label.clauseDetails', 'Clause Details') }} <span
                         class="required-mark">*</span></label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="clauseDetails"
                     type="text" class="w-full"
-                    placeholder="{{ 'placeholder.clauseDetails' | uiLabel: 'Enter Clause Details' }}" />
+                    placeholder="{{ t('placeholder.clauseDetails', 'Enter Clause Details') }}" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</label>
+                <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="chargeType" [options]="chargeTypeOption" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectChargeType' | uiLabel: 'Select Charge Type' }}"
+                    placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.chargeRate' | uiLabel: 'Charge Rate' }}</label>
+                <label class="form-label">{{ t('label.chargeRate', 'Charge Rate') }}</label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeRate"
                     type="number" min="0" class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.chargeBasis' | uiLabel: 'Charge Basis' }}</label>
+                <label class="form-label">{{ t('label.chargeBasis', 'Charge Basis') }}</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="chargeBasis" [options]="chargeBasisOption" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectChargeBasis' | uiLabel: 'Select Charge Basis' }}"
+                    placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.applicable' | uiLabel: 'Applicable' }}</label>
+                <label class="form-label">{{ t('label.applicable', 'Applicable') }}</label>
                 <p-checkbox id="applicable" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="applicable"
                     binary="true"></p-checkbox>
             </div>
@@ -800,12 +799,11 @@
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="liabilitiesInputForm.invalid"
                         (click)="liabilityEditIndex !== null ? updateLiability() : addLiability()">
-                        {{ liabilityEditIndex !== null ? ('buttons.update' | uiLabel: 'Update') : ('buttons.add' |
-                        uiLabel: 'Add') }}
+                        {{ liabilityEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
                     </button>
                     <button *ngIf="!isReadOnly && liabilityEditIndex !== null" pButton type="button"
                         class="p-button p-button-secondary ml-2" (click)="cancelLiabilityEdit()">
-                        {{ 'buttons.cancel' | uiLabel: 'Cancel' }}
+                        {{ t('buttons.cancel', 'Cancel') }}
                     </button>
                 </div>
             </div>
@@ -815,14 +813,14 @@
             <p-table [value]="liabilities.controls">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>{{ 'label.mainClause' | uiLabel: 'Main Clause' }}</th>
-                        <th>{{ 'label.subClause' | uiLabel: 'Sub Clause' }}</th>
-                        <th>{{ 'label.clauseDetails' | uiLabel: 'Clause Details' }}</th>
-                        <th>{{ 'label.chargeRate' | uiLabel: 'Charge Rate' }}</th>
-                        <th>{{ 'label.chargeBasis' | uiLabel: 'Charge Basis' }}</th>
-                        <th>{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</th>
-                        <th>{{ 'label.applicable' | uiLabel: 'Applicable' }}</th>
-                        <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                        <th>{{ t('label.mainClause', 'Main Clause') }}</th>
+                        <th>{{ t('label.subClause', 'Sub Clause') }}</th>
+                        <th>{{ t('label.clauseDetails', 'Clause Details') }}</th>
+                        <th>{{ t('label.chargeRate', 'Charge Rate') }}</th>
+                        <th>{{ t('label.chargeBasis', 'Charge Basis') }}</th>
+                        <th>{{ t('label.chargeType', 'Charge Type') }}</th>
+                        <th>{{ t('label.applicable', 'Applicable') }}</th>
+                        <th>{{ t('label.actions', 'Actions') }}</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-liab let-i="rowIndex">
@@ -849,15 +847,15 @@
     </div>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
          Diesel / Fuel Surcharge Section
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <div class="tabular-field-container mt-8">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('diesels')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['diesels'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>{{ 'group.diesel' | uiLabel: 'Diesel' }}</span>
+                <span>{{ t('group.diesel', 'Diesel') }}</span>
                 <i class="pi" [ngClass]="tabularVisibility['diesels'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
@@ -865,43 +863,43 @@
         <div *ngIf="!isReadOnly && tabularVisibility['diesels']" class="tabular-input-form"
             [formGroup]="dieselInputForm">
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.baseValue' | uiLabel: 'Base Value' }} <span
+                <label class="form-label">{{ t('label.baseValue', 'Base Value') }} <span
                         class="required-mark">*</span></label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="baseValue"
                     type="number" step="0.01" min="0"
-                    placeholder="{{ 'placeholder.baseValue' | uiLabel: 'Base Value' }}" class="w-full" />
+                    placeholder="{{ t('placeholder.baseValue', 'Base Value') }}" class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.baseDate' | uiLabel: 'Base Date' }} <span
+                <label class="form-label">{{ t('label.baseDate', 'Base Date') }} <span
                         class="required-mark">*</span></label>
                 <p-datepicker formControlName="baseDate" dateFormat="dd-M-yy"
-                    placeholder="{{ 'placeholder.selectBaseDate' | uiLabel: 'Select Base Date' }}" [appendTo]="'body'"
+                    placeholder="{{ t('placeholder.selectBaseDate', 'Select Base Date') }}" [appendTo]="'body'"
                     [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                     [readonlyInput]="isReadOnly" class="w-full" [style]="{'width': '100%'}">
                 </p-datepicker>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.fuelPercentageOfFreight' | uiLabel: 'Fuel Percentage Of Freight' }}
+                <label class="form-label">{{ t('label.fuelPercentageOfFreight', 'Fuel Percentage Of Freight') }}
                     <span class="required-mark">*</span></label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                     formControlName="fuelPercentageOfFreight" type="number" step="0.01" min="0"
-                    placeholder="{{ 'placeholder.fuelPercentageOfFreight' | uiLabel: 'Fuel Percentage Of Freight' }}"
+                    placeholder="{{ t('placeholder.fuelPercentageOfFreight', 'Fuel Percentage Of Freight') }}"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.fuelChangePercentage' | uiLabel: 'Fuel Change Percentage' }}</label>
+                <label class="form-label">{{ t('label.fuelChangePercentage', 'Fuel Change Percentage') }}</label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="fuelChangePercentage"
                     type="number" step="0.01"
-                    placeholder="{{ 'placeholder.fuelChangePercentage' | uiLabel: 'Fuel Change Percentage' }}"
+                    placeholder="{{ t('placeholder.fuelChangePercentage', 'Fuel Change Percentage') }}"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.fuelCity' | uiLabel: 'Fuel City' }}<span
+                <label class="form-label">{{ t('label.fuelCity', 'Fuel City') }}<span
                         class="required-mark">*</span></label>
                 <p-multiSelect [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" [filter]="true"
                     (onFilter)="onFuelCityDropdownTypeahead($event)" formControlName="fuelCity"
                     [options]="dieselCityOptions" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectFuelCity' | uiLabel: 'Select Fuel City' }}" class="w-full"
+                    placeholder="{{ t('placeholder.selectFuelCity', 'Select Fuel City') }}" class="w-full"
                     display="chip"></p-multiSelect>
             </div>
             <div class="col-span-3 justify-start">
@@ -909,12 +907,11 @@
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="dieselInputForm.invalid"
                         (click)="dieselEditIndex !== null ? updateDiesel() : addDiesel()">
-                        {{ dieselEditIndex !== null ? ('buttons.update' | uiLabel: 'Update') : ('buttons.add' | uiLabel:
-                        'Add') }}
+                        {{ dieselEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
                     </button>
                     <button *ngIf="!isReadOnly && dieselEditIndex !== null" pButton type="button"
                         class="p-button p-button-secondary ml-2" (click)="cancelDieselEdit()">
-                        {{ 'buttons.cancel' | uiLabel: 'Cancel' }}
+                        {{ t('buttons.cancel', 'Cancel') }}
                     </button>
                 </div>
             </div>
@@ -924,12 +921,12 @@
             <p-table [value]="diesels.controls">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>{{ 'label.baseValue' | uiLabel: 'Base Value' }}</th>
-                        <th>{{ 'label.baseDate' | uiLabel: 'Base Date' }}</th>
-                        <th>{{ 'label.fuelPercentageOfFreight' | uiLabel: 'Fuel Percentage Of Freight' }}</th>
-                        <th>{{ 'label.fuelChangePercentage' | uiLabel: 'Fuel Change Percentage' }}</th>
-                        <th>{{ 'label.fuelCity' | uiLabel: 'Fuel City' }}</th>
-                        <th *ngIf="!isReadOnly">{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                        <th>{{ t('label.baseValue', 'Base Value') }}</th>
+                        <th>{{ t('label.baseDate', 'Base Date') }}</th>
+                        <th>{{ t('label.fuelPercentageOfFreight', 'Fuel Percentage Of Freight') }}</th>
+                        <th>{{ t('label.fuelChangePercentage', 'Fuel Change Percentage') }}</th>
+                        <th>{{ t('label.fuelCity', 'Fuel City') }}</th>
+                        <th *ngIf="!isReadOnly">{{ t('label.actions', 'Actions') }}</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-dies let-i="rowIndex">
@@ -958,15 +955,15 @@
     </div>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
          Exception / Additional Charges Section
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <div class="tabular-field-container mt-8">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('exception')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['exception'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>{{ 'group.additionalChargesTransitTime' | uiLabel: 'Additional Charges Transit Time' }}</span>
+                <span>{{ t('group.additionalChargesTransitTime', 'Additional Charges Transit Time') }}</span>
                 <i class="pi" [ngClass]="tabularVisibility['exception'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
@@ -974,55 +971,55 @@
         <div *ngIf="!isReadOnly && tabularVisibility['exception']" class="tabular-input-form"
             [formGroup]="exceptionInputForm">
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.zoneType' | uiLabel: 'Zone Type' }}<span
+                <label class="form-label">{{ t('label.zoneType', 'Zone Type') }}<span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" (onChange)="onZoneTypeChange($event)" [readonly]="isReadOnly"
                     [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="zoneTypeId"
                     [options]="zoneTypeOptions" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectZoneType' | uiLabel: 'Select Zone Type' }}"
+                    placeholder="{{ t('placeholder.selectZoneType', 'Select Zone Type') }}"
                     class="form-dropdown"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.geoType' | uiLabel: 'Geo Type' }}<span
+                <label class="form-label">{{ t('label.geoType', 'Geo Type') }}<span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" (onChange)="onGeoTypeChange($event)" [readonly]="isReadOnly"
                     [filter]="true" [showClear]="!isReadOnly" [appendTo]="'body'" formControlName="geoType"
                     [options]="geoTypeOptions" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectGeoType' | uiLabel: 'Select Geo Type' }}"
+                    placeholder="{{ t('placeholder.selectGeoType', 'Select Geo Type') }}"
                     class="form-dropdown"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.areaName' | uiLabel: 'Area Name' }}<span
+                <label class="form-label">{{ t('label.areaName', 'Area Name') }}<span
                         class="required-mark">*</span></label>
                 <p-multiSelect [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="!isReadOnly"
                     [appendTo]="'body'" formControlName="areaName" [options]="areaNameOptions" optionLabel="label"
-                    optionValue="value" placeholder="{{ 'placeholder.selectAreaName' | uiLabel: 'Select Area Name' }}"
+                    optionValue="value" placeholder="{{ t('placeholder.selectAreaName', 'Select Area Name') }}"
                     class="form-dropdown" (onFilter)="onAreaNameDropdownTypeahead($event)"></p-multiSelect>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.additionalDays' | uiLabel: 'Additional Transit Days' }}</label>
+                <label class="form-label">{{ t('label.additionalDays', 'Additional Transit Days') }}</label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="additionDays"
-                    type="number" placeholder="{{ 'placeholder.additionalDays' | uiLabel: 'Additional Transit Days' }}"
+                    type="number" placeholder="{{ t('placeholder.additionalDays', 'Additional Transit Days') }}"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</label>
+                <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="chargeType" [options]="chargeTypeOption" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectChargeType' | uiLabel: 'Select Charge Type' }}"
+                    placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.chargeRate' | uiLabel: 'Charge Rate' }}</label>
+                <label class="form-label">{{ t('label.chargeRate', 'Charge Rate') }}</label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="chargeRate"
-                    type="number" placeholder="{{ 'placeholder.chargeRate' | uiLabel: 'Charge Rate' }}"
+                    type="number" placeholder="{{ t('placeholder.chargeRate', 'Charge Rate') }}"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ 'label.chargeBasis' | uiLabel: 'Charge Basis' }}</label>
+                <label class="form-label">{{ t('label.chargeBasis', 'Charge Basis') }}</label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="chargeBasis" [options]="chargeBasisOption" optionLabel="label" optionValue="value"
-                    placeholder="{{ 'placeholder.selectChargeBasis' | uiLabel: 'Select Charge Basis' }}"
+                    placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="col-span-3 justify-start">
@@ -1030,12 +1027,11 @@
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="exceptionInputForm.invalid"
                         (click)="exceptionTimeEditIndex !== null ? updateExceptionTime() : addExceptionTime()">
-                        {{ exceptionTimeEditIndex !== null ? ('buttons.update' | uiLabel: 'Update') : ('buttons.add' |
-                        uiLabel: 'Add') }}
+                        {{ exceptionTimeEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
                     </button>
                     <button *ngIf="!isReadOnly && exceptionTimeEditIndex !== null" pButton type="button"
                         class="p-button p-button-secondary ml-2" (click)="cancelExceptionTimeEdit()">
-                        {{ 'buttons.cancel' | uiLabel: 'Cancel' }}
+                        {{ t('buttons.cancel', 'Cancel') }}
                     </button>
                 </div>
             </div>
@@ -1045,14 +1041,14 @@
             <p-table [value]="exception.controls">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>{{ 'label.zoneType' | uiLabel: 'Zone Type' }}</th>
-                        <th>{{ 'label.geoType' | uiLabel: 'Geo Type' }}</th>
-                        <th>{{ 'label.areaName' | uiLabel: 'Area Name' }}</th>
-                        <th>{{ 'label.additionalDays' | uiLabel: 'Additional Days' }}</th>
-                        <th>{{ 'label.chargeType' | uiLabel: 'Charge Type' }}</th>
-                        <th>{{ 'label.chargeRate' | uiLabel: 'Charge Rate' }}</th>
-                        <th>{{ 'label.chargeBasis' | uiLabel: 'Charge Basis' }}</th>
-                        <th *ngIf="!isReadOnly">{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                        <th>{{ t('label.zoneType', 'Zone Type') }}</th>
+                        <th>{{ t('label.geoType', 'Geo Type') }}</th>
+                        <th>{{ t('label.areaName', 'Area Name') }}</th>
+                        <th>{{ t('label.additionalDays', 'Additional Days') }}</th>
+                        <th>{{ t('label.chargeType', 'Charge Type') }}</th>
+                        <th>{{ t('label.chargeRate', 'Charge Rate') }}</th>
+                        <th>{{ t('label.chargeBasis', 'Charge Basis') }}</th>
+                        <th *ngIf="!isReadOnly">{{ t('label.actions', 'Actions') }}</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-et let-i="rowIndex">
@@ -1082,23 +1078,23 @@
         </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
      Terms & Conditions Section
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <div class="tabular-field-container mt-8">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('termsAndCondition')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi"
                     [ngClass]="tabularVisibility['termsAndCondition'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>{{ 'group.termsAndCondition' | uiLabel: 'Terms & Conditions' }}</span>
+                <span>{{ t('group.termsAndCondition', 'Terms & Conditions') }}</span>
                 <i class="pi" [ngClass]="tabularVisibility['termsAndCondition'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
 
         <div *ngIf="tabularVisibility['termsAndCondition']">
 
-            <!-- Add row section — only in add/edit mode -->
+            <!-- Add row section � only in add/edit mode -->
             <div *ngIf="!isReadOnly" class="flex flex-wrap gap-3 mt-4 mb-4 items-end">
 
                 <!-- QuickCode dropdown se add -->
@@ -1136,7 +1132,7 @@
                             <th style="width: 60px">#</th>
                             <th>Term / Condition</th>
                             <th *ngIf="!isReadOnly" style="width: 80px; text-align: center">
-                                {{ 'label.actions' | uiLabel: 'Actions' }}
+                                {{ t('label.actions', 'Actions') }}
                             </th>
                         </tr>
                     </ng-template>
@@ -1164,9 +1160,9 @@
 
         </div>
     </div>
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
          File Upload
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <div class="mt-8">
         <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'Contract'"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
@@ -1176,17 +1172,17 @@
     </div>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ---------------------------------------------------------------
          Contract Versions (read-only)
-    ════════════════════════════════════════════════════════════════ -->
+    ---------------------------------------------------------------- -->
     <div *ngIf="isReadOnly" class="tabular-field-container mt-8">
         <div class="tabular-table-container mt-4">
             <p-table [value]="contractVersions">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>{{ 'label.contractVersion' | uiLabel: 'Contract Version' }}</th>
-                        <th>{{ 'label.versionDate' | uiLabel: 'Version Date' }}</th>
-                        <th>{{ 'label.actions' | uiLabel: 'Actions' }}</th>
+                        <th>{{ t('label.contractVersion', 'Contract Version') }}</th>
+                        <th>{{ t('label.versionDate', 'Version Date') }}</th>
+                        <th>{{ t('label.actions', 'Actions') }}</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-c let-i="rowIndex">
@@ -1196,7 +1192,7 @@
                         <td>
                             <div class="action-btn-group">
                                 <button pButton type="button"
-                                    pTooltip="{{ 'buttons.viewVersion' | uiLabel: 'View Version' }}"
+                                    pTooltip="{{ t('buttons.viewVersion', 'View Version') }}"
                                     class="action-btn action-btn-blue" (click)="showContractVersion(i)">
                                     <i class="pi pi-eye"></i>
                                 </button>
@@ -1209,10 +1205,10 @@
     </div>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
-         TRANSPORT RATE CHART — Excel Preview Dialog
-    ════════════════════════════════════════════════════════════════ -->
-    <p-dialog header="Transport Rate Chart — Excel Import Preview" [(visible)]="transportExcelDialogVisible"
+    <!-- ---------------------------------------------------------------
+         TRANSPORT RATE CHART � Excel Preview Dialog
+    ---------------------------------------------------------------- -->
+    <p-dialog header="Transport Rate Chart � Excel Import Preview" [(visible)]="transportExcelDialogVisible"
         [modal]="true" [closable]="true" [draggable]="true" [resizable]="true"
         [style]="{'width': '96vw', 'max-width': '1600px'}"
         [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'padding': '0'}"
@@ -1429,7 +1425,7 @@
                                 <i class="pi pi-check-circle"></i> Validated successfully
                             </span>
                             <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)"
-                                style="color:#16a34a;">—</span>
+                                style="color:#16a34a;">�</span>
                         </td>
 
                         <td class="excel-td excel-td--action">
@@ -1482,10 +1478,10 @@
     </p-dialog>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
-         NON-TRANSPORT RATE CHART — Excel Preview Dialog
-    ════════════════════════════════════════════════════════════════ -->
-    <p-dialog header="Non-Transport Rate Chart — Excel Import Preview" [(visible)]="ntExcelDialogVisible" [modal]="true"
+    <!-- ---------------------------------------------------------------
+         NON-TRANSPORT RATE CHART � Excel Preview Dialog
+    ---------------------------------------------------------------- -->
+    <p-dialog header="Non-Transport Rate Chart � Excel Import Preview" [(visible)]="ntExcelDialogVisible" [modal]="true"
         [closable]="true" [draggable]="true" [resizable]="true" [style]="{'width': '96vw', 'max-width': '1400px'}"
         [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'padding': '0'}" (onHide)="closeNtExcelDialog()">
 
@@ -1651,7 +1647,7 @@
                                 <i class="pi pi-check-circle"></i> Validated successfully
                             </span>
                             <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)"
-                                style="color:#16a34a;">—</span>
+                                style="color:#16a34a;">�</span>
                         </td>
 
                         <td class="excel-td excel-td--action">
@@ -1704,30 +1700,33 @@
 </form>
 
 
-<!-- ═══════════════════════════════════════════════════════════════
+<!-- ---------------------------------------------------------------
      Sticky bottom action bar
-════════════════════════════════════════════════════════════════ -->
+---------------------------------------------------------------- -->
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-            <i class="pi pi-times mr-1"></i> {{ 'buttons.cancel' | uiLabel: 'Cancel' }}
+            <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
         </button>
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-            <i class="pi pi-refresh mr-1"></i> {{ 'buttons.reset' | uiLabel: 'Reset' }}
+            <i class="pi pi-refresh mr-1"></i> {{ t('buttons.reset', 'Reset') }}
         </button>
     </div>
     <div class="sticky-actions-right flex gap-2">
         <button *ngIf="isEditMode && !isReadOnly" pButton type="button" (click)="onSubmit()"
             class="p-button p-button-primary" [disabled]="!isFormValid() || (isEditMode && isSubmitted)">
-            <i class="pi pi-save mr-1"></i> {{ 'buttons.update' | uiLabel: 'Update' }}
+            <i class="pi pi-save mr-1"></i> {{ t('buttons.update', 'Update') }}
         </button>
         <button *ngIf="!isReadOnly && !isEditMode" pButton type="button" (click)="onSubmit()"
             class="p-button p-button-primary" [disabled]="!isFormValid()">
-            <i class="pi pi-save mr-1"></i> {{ 'buttons.save' | uiLabel: 'Save' }}
+            <i class="pi pi-save mr-1"></i> {{ t('buttons.save', 'Save') }}
         </button>
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary"
             [disabled]="!isFormValid() || (isEditMode && isSubmitted)" (click)="onSubmit(true)">
-            <i class="pi pi-send mr-1"></i> {{ 'buttons.submit' | uiLabel: 'Submit' }}
+            <i class="pi pi-send mr-1"></i> {{ t('buttons.submit', 'Submit') }}
         </button>
     </div>
 </div>
+
+
+

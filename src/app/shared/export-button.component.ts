@@ -5,20 +5,21 @@ import {
   EventEmitter,
   ElementRef,
   ViewChild,
-  HostListener
+  HostListener,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
-import { UiLabelPipe } from './pipe/ui-label.pipe';
+import { TranslationService } from '@/core/i18n/translation.service';
 @Component({
   selector: 'app-export-buttons',
   standalone: true,
-  imports: [CommonModule,UiLabelPipe],
+  imports: [CommonModule],
   template:  `<div class="export-wrapper">
       <!-- Export Limit Dropdown Button -->
       <button pButton type="button" class="dropdown-toggle p-button-sm" (click)="toggleLimitDropdown()" #toggleBtn>
-        {{ 'buttons.exportLimit' | uiLabel }}: {{ selectedLabel }}
+        {{ t('buttons.exportLimit', 'Export Limit') }}: {{ selectedLabel }}
       </button>
 
       <!-- Export Limit Dropdown (opens upwards) -->
@@ -35,7 +36,7 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
       <!-- Download Dropdown Button with Icon -->
       <div class="download-dropdown" #downloadBtnWrapper>
      <button pButton type="button" class="export-btn p-button-sm" (click)="toggleDownloadDropdown()">
-       {{ 'buttons.download' | uiLabel }}
+       {{ t('buttons.download', 'Download') }}
   <svg
     class="icon"
     width="12"
@@ -58,9 +59,9 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
           *ngIf="downloadDropdownOpen"
           [ngStyle]="{ left: downloadLeft + 'px', top: downloadTop + 'px' }"
         >
-          <li (click)="exportExcel()">{{ 'buttons.excel' | uiLabel }}</li>
-          <li (click)="exportCsv()">{{ 'buttons.csv' | uiLabel }}</li>
-          <li (click)="exportPDF()">{{ 'buttons.pdf' | uiLabel }}</li>
+          <li (click)="exportExcel()">{{ t('buttons.excel', 'Excel') }}</li>
+          <li (click)="exportCsv()">{{ t('buttons.csv', 'CSV') }}</li>
+          <li (click)="exportPDF()">{{ t('buttons.pdf', 'PDF') }}</li>
         </ul>
       </div>
     </div>
@@ -165,6 +166,8 @@ import { UiLabelPipe } from './pipe/ui-label.pipe';
     }
   `]})
 export class ExportButtonsComponent {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   @Input() exportFn!: (payload: any) => Observable<{ data: { url: string } }>;
 
   @Input() sortBy = '';
@@ -293,3 +296,4 @@ export class ExportButtonsComponent {
     this.download('pdf');
   }
 }
+

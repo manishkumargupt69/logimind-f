@@ -5,30 +5,30 @@
             <!-- Advance Type Dropdown -->
             <div class="form-field col-span-3">
                 <label for="advanceTypeId" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.advanceType' | uiLabel: 'Advance Type' }} <span class="text-red-500">*</span>
+                    {{ t('label.advanceType', 'Advance Type') }} <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown id="advanceTypeId" formControlName="advanceTypeId" [options]="advanceTypeOptions"
                     optionLabel="label" optionValue="value" filter="true"
                     (onFilter)="onAdvanceTypeDropdownTypeahead($event)"
-                    [placeholder]="'placeholder.advanceType' | uiLabel: 'Select Trip Advance Type'"
+                    [placeholder]="t('placeholder.advanceType', 'Select Trip Advance Type')"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
                     [appendTo]="'body'">
                 </p-dropdown>
                 <div *ngIf="editForm.get('advanceTypeId')?.invalid && editForm.get('advanceTypeId')?.touched"
                     class="text-red-500 text-sm mt-1">
-                    {{ 'errorMessages.advanceTypeRequired' | uiLabel: 'Advance Type is required.' }}
+                    {{ t('errorMessages.advanceTypeRequired', 'Advance Type is required.') }}
                 </div>
             </div>
 
             <!-- Description Input -->
             <div class="form-field col-span-3">
                 <label for="description" class="block text-gray-700 font-medium mb-2">
-                    {{ 'label.description' | uiLabel: 'Description' }}
+                    {{ t('label.description', 'Description') }}
                 </label>
                 <input pInputText id="description" type="text" formControlName="description"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
                     style="min-height:2.5rem;"
-                    [placeholder]="'placeholder.description' | uiLabel: 'Enter description'"
+                    [placeholder]="t('placeholder.description', 'Enter description')"
                     [readonly]="isReadOnly" />
             </div>
 
@@ -39,14 +39,14 @@
 <div *ngIf="!isReadOnly"
     class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2">
-        <button pButton type="button" (click)="onCancel()" [label]="'buttons.cancel' | uiLabel: 'Cancel'"
+        <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')"
             icon="pi pi-times" class="p-button-primary"></button>
         <button pButton type="reset" (click)="editForm.reset({ advanceTypeId: '', description: '' })"
-            [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh" class="p-button-primary"></button>
+            [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button-primary"></button>
     </div>
     <div class="sticky-actions-right flex gap-2">
         <button pButton type="button" (click)="onSubmit()"
-            [label]="addEditType === 'Save' ? ('buttons.save' | uiLabel: 'Save') : ('buttons.update' | uiLabel: 'Update')"
+            [label]="addEditType === 'Save' ? (t('buttons.save', 'Save')) : (t('buttons.update', 'Update'))"
             icon="pi pi-save" class="p-button-primary" [disabled]="!editForm.valid"></button>
     </div>
 </div>

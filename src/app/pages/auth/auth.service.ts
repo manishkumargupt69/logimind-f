@@ -24,6 +24,7 @@ export class AuthService {
   private authSync = inject(AuthSyncService);
   private commonFunctionService = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   constructor(
     private router: Router,
@@ -179,7 +180,7 @@ export class AuthService {
 
   removeToken() {
     this.sessionFacade.clear();
-    void this.translationService.clearAllLanguages();
+    void this.translationService.clearAllLanguagesOnLogout();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
     this.authSync.broadcastLogout();

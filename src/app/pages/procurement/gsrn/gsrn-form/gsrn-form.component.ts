@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -30,7 +31,6 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { primeNgModules } from '@/importPrimeNg';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -49,7 +49,6 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     CheckboxModule,
     MultiSelectModule,
     ConfirmDialogModule,
-    UiLabelPipe,
     ToastModule,
     TooltipModule,
     ProgressBarModule,
@@ -61,7 +60,10 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
   templateUrl: './gsrn-form.component.html',
   styleUrl: './gsrn-form.component.scss'
 })
-export class GsrnFormComponent implements OnInit {
+
+export class GsrnFormComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
 
   serialQty: number = 0;
   serialRowIndex: number | null = null;
@@ -1053,3 +1055,7 @@ export class GsrnFormComponent implements OnInit {
     }
   }
 }
+
+
+
+

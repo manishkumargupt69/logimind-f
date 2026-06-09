@@ -42,7 +42,9 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 ## Multilingual Rules (Copilot and Codex)
 - Applies to all AI-generated changes (Copilot and Codex)
 - Do not hardcode user-visible text in new components (HTML or TypeScript)
+- Use the current multilingual implementation via translation service with store + IndexedDB persistence; do not use or reintroduce the previous pipe-only translation pattern for new implementation work.
 - Reuse existing translation keys first; add new keys when needed
+- Every multilingual key used in UI, validation, dialogs, toasts, and tooltips must exist in the default language file; add missing default entries as baseline fallback before using the key.
 - Implement multilingual-ready labels/messages during initial implementation, not as a post-change cleanup
 - For any form (create/edit/view, standard or dynamic), all visible text must come from multilingual keys: labels, placeholders, validation messages, button text, dialog content, tooltips, section/group headers, and tab names.
 - Prefer key reuse from existing translation namespaces (for example `label`, `placeholder`, `errorMessages`, `buttons`, `dialogs`, `tooltips`, `group`, `tabs`, `common`, `info`, `auth`, `verification`, `forgotPassword`, `newPassword`) before creating new keys.

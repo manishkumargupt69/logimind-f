@@ -7,7 +7,7 @@
         [class.stepper__step--active]="i === currentStep - 1"
         [class.stepper__step--completed]="i < currentStep - 1"
         [attr.aria-current]="i === currentStep - 1 ? 'step' : null"
-        [attr.aria-label]="('aria.step' | uiLabel:'Step') + ' ' + (i + 1) + ': ' + step.label"
+        [attr.aria-label]="(t('aria.step', 'Step')) + ' ' + (i + 1) + ': ' + step.label"
         (click)="onStepClick(i + 1)">
         <span class="stepper__icon" *ngIf="i < currentStep - 1">
           <i class="pi pi-check"></i>
@@ -26,3 +26,4 @@
     [style]="{ height: '0.6rem' }">
   </p-progressBar>
 </div>
+

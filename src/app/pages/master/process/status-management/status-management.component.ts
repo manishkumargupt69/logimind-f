@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -17,7 +18,6 @@ import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { environment } from 'src/environment/environment';
 import { MultiSelect } from "primeng/multiselect";
 import { DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint'
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-status-management',
@@ -31,9 +31,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     DropdownModule,
     FormsModule,
     CommonModule,
-    MultiSelect,
-    UiLabelPipe
-  ],
+    MultiSelect],
   templateUrl: './status-management.component.html',
   styleUrl: './status-management.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -48,7 +46,8 @@ export class StatusManagementComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -183,14 +182,14 @@ export class StatusManagementComponent {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -227,17 +226,17 @@ export class StatusManagementComponent {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform(
+      message: this.t(
         'dialogs.deleteConfirmMessage',
         `Are you sure you want to delete ${idArray.length} status(es)?`
       ),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteStatus(idArray).subscribe({
@@ -307,7 +306,7 @@ export class StatusManagementComponent {
     // Validate inputs
     if (!this.documentStatusData.statusType || !this.documentStatusData.docTypeId) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.fillAllFields', 'Please fill in all fields.')
+        this.t('errorMessages.fillAllFields', 'Please fill in all fields.')
       );
       return;
     }
@@ -383,14 +382,14 @@ export class StatusManagementComponent {
     this.readOnlyStatus = false;
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -414,7 +413,7 @@ export class StatusManagementComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToView', 'You are not allowed to view this record.')
+        this.t('errorMessages.notAllowedToView', 'You are not allowed to view this record.')
       );
       return;
     }
@@ -523,7 +522,7 @@ export class StatusManagementComponent {
 
     if (!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all mandatory fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all mandatory fields.')
       );
       return;
     }
@@ -546,3 +545,7 @@ export class StatusManagementComponent {
     this.destroy$.complete();
   }
 }
+
+
+
+
