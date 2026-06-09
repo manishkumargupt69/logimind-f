@@ -84,18 +84,20 @@ export interface DuplicateSummaryResponse<T> {
 }
 
 export interface DuplicateDetailListRequest {
-  clientId: number;
-  filters: DuplicateSummaryFilterPayload;
-  selection: {
+  detailFilter: {
+    userId: string;
     folderName: string;
-    userId?: string;
   };
   page: number;
   limit: number;
-  search?: string;
+  search?: string | Record<string, string>;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
-  format?: 'Excel' | 'Csv' | 'Pdf';
+  filters?: Record<string, unknown>;
+  Excel?: boolean;
+  Csv?: boolean;
+  Pdf?: boolean;
+  download?: boolean;
 }
 
 export interface DuplicateDetailListItem {

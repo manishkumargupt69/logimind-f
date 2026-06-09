@@ -380,3 +380,45 @@ $ajf-row-mb: 0.9rem;     // row bottom margin
     margin: 0.25rem 0 $ajf-row-mb;
   }
 }
+
+.services-table {
+  .seq-col {
+    width: 3.5rem;
+    max-width: 3.5rem;
+  }
+
+  .actions-col {
+    width: 11rem;
+    min-width: 11rem;
+    white-space: nowrap;
+  }
+
+  .action-buttons-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+
+  .task-toggle-btn {
+    white-space: nowrap;
+  }
+}
+
+.inner-tasks {
+  .task-seq-col {
+    width: 5rem;
+    max-width: 5rem;
+    white-space: nowrap;
+  }
+
+  .task-name-col {
+    width: 48%;
+  }
+
+  .task-bool-col {
+    width: 16%;
+    white-space: nowrap;
+    text-align: center;
+  }
+}

@@ -92,6 +92,20 @@ export class SkillComponent implements OnInit, OnDestroy {
             sortOrder: this.lastPayload.sortOrder || 'desc',
 
             include: {
+                "workGroup": {
+                    "select": {
+                        "itemWorkGroup": {
+                            "select": {
+                                "id": true,
+                                "moduleName": true,
+                                "codeType": true,
+                                "codeValue": true,
+                                "description": true,
+                            }
+                        },
+                        "description": true
+                    }
+                },
                 details: {
                     select: {
                         id: true,

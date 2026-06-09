@@ -7,10 +7,12 @@
         <label class="form-label">{{ t('label.source', 'Source') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="locationEndpoint"
+          [selectedOptionData]="sourceSelectedOptionData"
           [payload]="locationPayload"
           [optionLabel]="'branchName'"
           [optionValue]="'branchName'"
           [labelField]="'branchName'"
+          [disabled]="isViewOnly"
           [value]="emptyTripForm.get('source')?.value"
           [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
           (valueChange)="emptyTripForm.get('source')?.setValue($event); onSourceChange($event)">
@@ -22,10 +24,12 @@
         <label class="form-label">{{ t('label.destination', 'Destination') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="locationEndpoint"
+          [selectedOptionData]="destinationSelectedOptionData"
           [payload]="locationPayload"
           [optionLabel]="'branchName'"
           [optionValue]="'branchName'"
           [labelField]="'branchName'"
+          [disabled]="isViewOnly"
           [value]="emptyTripForm.get('destination')?.value"
           [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
           (valueChange)="emptyTripForm.get('destination')?.setValue($event); onDestinationChange($event)">
@@ -37,10 +41,12 @@
         <label class="form-label">{{ t('label.route', 'Route') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="routeEndpoint"
+          [selectedOptionData]="routeSelectedOptionData"
           [payload]="routePayload"
           [optionLabel]="'name'"
           [optionValue]="'id'"
           [labelField]="'name'"
+          [disabled]="isViewOnly"
           [value]="emptyTripForm.get('routeId')?.value"
           [placeholder]="t('placeholder.selectRoute', 'Select Route')"
           (valueChange)="emptyTripForm.get('routeId')?.setValue($event); onRouteChange($event)">
@@ -63,10 +69,12 @@
         <label class="form-label">{{ t('label.vehicle', 'Vehicle') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="vehicleEndpoint"
+          [selectedOptionData]="vehicleSelectedOptionData"
           [payload]="vehiclePayload"
           [optionLabel]="'vehicleNumber'"
           [optionValue]="'id'"
           [labelField]="'vehicleNumber'"
+          [disabled]="isViewOnly"
           [value]="emptyTripForm.get('vehicleId')?.value"
           [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
           (valueChange)="emptyTripForm.get('vehicleId')?.setValue($event); onVehicleChange($event)">

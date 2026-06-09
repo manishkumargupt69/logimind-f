@@ -113,36 +113,35 @@ export class DuplicateImageDashboardDataService {
   }
 
   postDetailList(payload: DuplicateDetailListRequest, useDummy = true): Observable<any> {
+    const isExportRequest = !!(payload.Excel || payload.Csv || payload.Pdf);
+    const searchTerm = this.getSearchTerm(payload.search);
+
     if (useDummy) {
       let data = JSON.parse(JSON.stringify(MOCK_DETAIL_LIST));
 
-      // filter by selection
-      if (payload.selection.folderName) {
-        data = data.filter((item: any) => item.folderName === payload.selection.folderName);
+      // filter by selected user + folder from summary row
+      if (payload.detailFilter.folderName) {
+        data = data.filter((item: any) => item.folderName === payload.detailFilter.folderName);
       }
-      if (payload.selection.userId) {
-        data = data.filter((item: any) => item.userDisplay.includes(payload.selection.userId));
-      }
-
-      // filter by global filters
-      if (payload.filters.source && payload.filters.source !== 'ALL') {
-        data = data.filter((item: any) => item.source === payload.filters.source);
+      if (payload.detailFilter.userId) {
+        data = data.filter((item: any) => item.userDisplay.includes(payload.detailFilter.userId));
       }
 
       // filter by search (pHash)
-      if (payload.search) {
-        const searchLower = payload.search.toLowerCase();
+      if (searchTerm) {
+        const searchLower = searchTerm.toLowerCase();
         data = data.filter((item: any) =>
           item.pHash.toLowerCase().includes(searchLower) ||
           item.imageName.toLowerCase().includes(searchLower)
         );
       }
 
-      // handle format export
-      if (payload.format) {
+      // handle export
+      if (isExportRequest) {
+        const extension = payload.Excel ? 'xlsx' : payload.Csv ? 'csv' : 'pdf';
         return of({
           data: {
-            url: 'https://mock-export-url.com/report.' + payload.format.toLowerCase()
+            url: 'https://mock-export-url.com/report.' + extension
           }
         });
       }
@@ -170,7 +169,7 @@ export class DuplicateImageDashboardDataService {
       .post<any>(DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS.DETAIL_LIST, apiPayload)
       .pipe(
         map((response) => {
-          if (payload.format) {
+          if (isExportRequest) {
             return {
               data: {
                 url: response?.data?.url || response?.url || ''
@@ -208,7 +207,7 @@ export class DuplicateImageDashboardDataService {
           };
         }),
         catchError(() => {
-          if (payload.format) {
+          if (isExportRequest) {
             return of({ data: { url: '' } });
           }
           return of({ data: { data: [], totalRecords: 0, totalPages: 0, currentPage: payload.page || 1 } });
@@ -230,29 +229,29 @@ export class DuplicateImageDashboardDataService {
   }
 
   private buildDetailApiPayload(payload: DuplicateDetailListRequest): any {
+    const { detailFilter, ...restPayload } = payload;
+
     return {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.format
-        ? {
-            download: true,
-            Excel: payload.format === 'Excel',
-            Csv: payload.format === 'Csv',
-            Pdf: payload.format === 'Pdf'
-          }
-        : {}),
-      filters: {
-        clientId: {
-          equals: payload.clientId
-        }
+      detailFilter: {
+        userId: detailFilter.userId,
+        folderName: detailFilter.folderName
       },
-      ...(payload.selection.folderName ? { folderName: payload.selection.folderName } : {}),
-      ...(payload.filters.source && payload.filters.source !== 'ALL' ? { source: payload.filters.source } : {}),
-      ...(payload.selection.userId ? { userId: payload.selection.userId } : {}),
-      ...(payload.search ? { pHash: payload.search } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {})
+      ...restPayload
     };
+  }
+
+  private getSearchTerm(search: unknown): string {
+    if (typeof search === 'string') {
+      return search.trim();
+    }
+
+    if (search && typeof search === 'object') {
+      const values = Object.values(search as Record<string, unknown>)
+        .filter((value) => typeof value === 'string') as string[];
+      return (values[0] || '').trim();
+    }
+
+    return '';
   }
 
   private extractRows(response: any): any[] {

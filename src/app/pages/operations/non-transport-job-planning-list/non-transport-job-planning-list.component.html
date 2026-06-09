@@ -1,0 +1,232 @@
+<app-master-list
+  [tableKey]="'BR-EXECUTION-PLAN'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  (add)="addData()"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [button1Show]="showPlanning"
+  [button1Label]="t('buttons.jobPlanning', 'Planning')"
+  [button1Icon]="'pi pi-send'"
+  [button1Tooltip]="t('tooltips.jobPlanning', 'Job Planning')"
+  (button1Function)="planJob($event)"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+>
+</app-master-list>
+
+<p-dialog
+  [header]="t('dialogs.jobPlanningDetails', 'Job Planning Details')"
+  [(visible)]="planningDialogVisible"
+  [modal]="true"
+  [style]="{ width: '75vw' }"
+  [draggable]="false"
+  [resizable]="true"
+  [maximizable]="true"
+  (onHide)="closePlanningDialog()"
+>
+  <div *ngIf="selectedPlanningRow" class="planning-dialog-content">
+    <div class="planning-dialog-summary">
+      <div class="planning-summary-item"><strong>{{ t('label.serviceName', 'Service Name') }}:</strong> {{ selectedPlanningRow.serviceName || '-' }}</div>
+      <div class="planning-summary-item"><strong>{{ t('label.subServiceName', 'Sub Service Name') }}:</strong> {{ selectedPlanningRow.subServiceName || '-' }}</div>
+      <div class="planning-summary-item"><strong>{{ t('label.jobName', 'Job Name') }}:</strong> {{ selectedPlanningRow.jobName || '-' }}</div>
+    </div>
+
+    <p-table
+      *ngIf="hasTasks()"
+      [value]="selectedPlanningRow.bookingTask || []"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ t('label.sequence', 'Sequence') }}</th>
+          <th>{{ t('label.name', 'Name') }}</th>
+          <th>{{ t('label.mandatory', 'Mandatory') }}</th>
+          <th>{{ t('label.status', 'Status') }}</th>
+          <th>{{ t('label.remarks', 'Remarks') }}</th>
+          <th>{{ t('buttons.instructions', 'Instructions') }}</th>
+          <th>{{ t('buttons.actions', 'Actions') }}</th>
+          <th>{{ t('label.startEnd', 'Start/End') }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-task>
+        <tr>
+          <td>{{ task.sequence }}</td>
+          <td>{{ task.name || '-' }}</td>
+          <td>{{ task.mandatory ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
+          <td>{{ task.status || '-' }}</td>
+          <td>{{ task.remarks || '-' }}</td>
+          <td>
+            <button
+              pButton
+              type="button"
+              class="p-button-sm p-button-outlined"
+              [label]="t('buttons.view', 'View')"
+              [icon]="'pi pi-eye'"
+              (click)="openInstructionsDialog(task)"
+            ></button>
+          </td>
+          <td>
+            <button
+              pButton
+              type="button"
+              class="p-button-sm p-button-outlined"
+              [label]="t('buttons.view', 'View')"
+              [icon]="'pi pi-eye'"
+              (click)="openActionsDialog(task)"
+            ></button>
+          </td>
+          <td class="planning-task-actions-cell">
+            <button
+              pButton
+              type="button"
+              class="p-button-sm p-button-success"
+              [label]="t('buttons.start', 'Start')"
+              (click)="startTask(task)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              class="p-button-sm p-button-outlined p-button-secondary"
+              [label]="t('buttons.end', 'End')"
+              (click)="endTask(task)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="empty-nested-table">{{ t('messages.noTasksFound', 'No booking tasks found.') }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <div *ngIf="!hasTasks()" class="empty-nested-table">
+      {{ t('messages.noTasksFound', 'No booking tasks found.') }}
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      class="p-button-outlined"
+      [label]="t('buttons.close', 'Close')"
+      (click)="closePlanningDialog()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="t('label.taskInstructions', 'Task Instructions')"
+  [(visible)]="instructionDialogVisible"
+  [modal]="true"
+  [style]="{ width: '60vw' }"
+  [draggable]="false"
+  [resizable]="true"
+  [maximizable]="true"
+  (onHide)="closeInstructionsDialog()"
+>
+  <p-table
+    [value]="selectedInstructionTask?.taskInstructions || []"
+    dataKey="id"
+    styleClass="p-datatable-sm p-datatable-gridlines"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ t('label.instructionName', 'Instruction Name') }}</th>
+        <th>{{ t('label.code', 'Code') }}</th>
+        <th>{{ t('label.instructionType', 'Instruction Type') }}</th>
+        <th>{{ t('label.description', 'Description') }}</th>
+        <th>{{ t('label.remarks', 'Remarks') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+      <tr>
+        <td>{{ item.instruction?.name || '-' }}</td>
+        <td>{{ item.instruction?.code || '-' }}</td>
+        <td>{{ item.instruction?.instructionType?.codeValue || '-' }}</td>
+        <td>{{ item.instruction?.description || '-' }}</td>
+        <td>{{ item.remarks || '-' }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      class="p-button-outlined"
+      [label]="t('buttons.close', 'Close')"
+      (click)="closeInstructionsDialog()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [header]="t('label.taskActions', 'Task Actions')"
+  [(visible)]="actionDialogVisible"
+  [modal]="true"
+  [style]="{ width: '50vw' }"
+  [draggable]="false"
+  [resizable]="true"
+  [maximizable]="true"
+  (onHide)="closeActionsDialog()"
+>
+  <p-table
+    [value]="selectedActionTask?.taskActions || []"
+    dataKey="id"
+    styleClass="p-datatable-sm p-datatable-gridlines"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ t('label.actionType', 'Action Type') }}</th>
+        <th>{{ t('label.actionText', 'Action Text') }}</th>
+        <th>{{ t('label.mandatory', 'Mandatory') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+      <tr>
+        <td>{{ item.actionType || '-' }}</td>
+        <td>{{ item.actionText || '-' }}</td>
+        <td>{{ item.mandatory ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="3" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      class="p-button-outlined"
+      [label]="t('buttons.close', 'Close')"
+      (click)="closeActionsDialog()"
+    ></button>
+  </ng-template>
+</p-dialog>

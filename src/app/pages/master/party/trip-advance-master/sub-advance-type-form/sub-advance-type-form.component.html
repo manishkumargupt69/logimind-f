@@ -35,6 +35,8 @@
                     <th style="background-color: #3b82f6; color: #fff;">{{ t('label.subAdvanceType', 'Sub Advance Type') }} <span class="text-red-500">*</span></th>
                     <th style="background-color: #3b82f6; color: #fff;">{{ t('label.withoutTrip', 'Without Trip') }}</th>
                     <th style="background-color: #3b82f6; color: #fff;">{{ t('label.advanceGoOn', 'Advance Go On') }}</th>
+                    <th style="background-color: #3b82f6; color: #fff;">{{ t('label.budgeted', 'Budgeted') }}</th>
+                    <th style="background-color: #3b82f6; color: #fff;">{{ t('label.perDayApproveLimit', 'Per Day Approve Limit') }}</th>
                     <th *ngIf="!viewOnly" style="width:140px; background-color: #3b82f6; color: #fff;">{{ t('label.actions', 'Actions') }}</th>
                 </tr>
             </ng-template>
@@ -50,37 +52,46 @@
                         <ng-template #viewSubAdvanceType>{{ sub.subAdvType }}</ng-template>
                     </td>
                     <td>
-                        <p-checkbox [(ngModel)]="sub.withoutTripAllow" [binary]="true" [disabled]="!sub.editing"></p-checkbox>
+                        <p-checkbox [(ngModel)]="sub.withoutTripAllow" [binary]="true" [disabled]="!sub.editing" (onChange)="onWithoutTripChange(sub)"></p-checkbox>
                     </td>
                     <td>
                         <div class="flex gap-4">
                             <div *ngFor="let option of advanceGoOnOptions" class="flex items-center gap-2">
                                 <p-radioButton [inputId]="option.value + i" [name]="'advanceGoOn' + i" [value]="option.value"
-                                    [(ngModel)]="sub.advanceGoOn" [disabled]="!sub.editing"></p-radioButton>
+                                    [(ngModel)]="sub.advanceGoOn" [disabled]="!sub.editing || !sub.withoutTripAllow"></p-radioButton>
                                 <label [for]="option.value + i">{{ t(option.labelKey, option.fallback) }}</label>
                             </div>
                         </div>
+                    </td>
+                    <td>
+                        <p-checkbox [(ngModel)]="sub.budgeted" [binary]="true" [disabled]="!sub.editing"></p-checkbox>
+                    </td>
+                    <td>
+                        <ng-container *ngIf="sub.editing; else viewPerDayLimit">
+                            <p-inputNumber [(ngModel)]="sub.perDayApproveLimit" [placeholder]="t('placeholder.amount', 'Amount')" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" class="w-full" styleClass="w-full"></p-inputNumber>
+                        </ng-container>
+                        <ng-template #viewPerDayLimit>{{ sub.perDayApproveLimit !== null ? sub.perDayApproveLimit : '-' }}</ng-template>
                     </td>
                     <td *ngIf="!viewOnly">
                         <div class="flex gap-2">
                             <ng-container *ngIf="sub.editing; else subActionBtns">
                                 <button pButton type="button" icon="pi pi-check"
                                     class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
-                                    (click)="saveSubAdvanceTypeEdit(sub)" pTooltip="t('tooltips.save', 'Save')" tooltipPosition="top"
+                                    (click)="saveSubAdvanceTypeEdit(sub)" [pTooltip]="t('tooltips.save', 'Save')" tooltipPosition="top"
                                     style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
                                 <button pButton type="button" icon="pi pi-times"
                                     class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
-                                    (click)="cancelSubAdvanceTypeEdit(sub)" pTooltip="t('tooltips.cancel', 'Cancel')" tooltipPosition="top"
+                                    (click)="cancelSubAdvanceTypeEdit(sub)" [pTooltip]="t('tooltips.cancel', 'Cancel')" tooltipPosition="top"
                                     style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
                             </ng-container>
                             <ng-template #subActionBtns>
                                 <button pButton type="button" icon="pi pi-pencil"
                                     class="p-button-sm p-button-info p-button-outlined p-button-rounded"
-                                    (click)="editSubAdvanceTypeRow(sub)" pTooltip="t('tooltips.edit', 'Edit')" tooltipPosition="top"
+                                    (click)="editSubAdvanceTypeRow(sub)" [pTooltip]="t('tooltips.edit', 'Edit')" tooltipPosition="top"
                                     style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
                                 <button pButton type="button" icon="pi pi-trash"
                                     class="p-button-sm p-button-danger p-button-outlined p-button-rounded"
-                                    (click)="confirmDeleteSubAdvanceTypeRow(sub)" pTooltip="t('tooltips.delete', 'Delete')" tooltipPosition="top"
+                                    (click)="confirmDeleteSubAdvanceTypeRow(sub)" [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top"
                                     style="background: #fff !important; color:#e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
                             </ng-template>
                         </div>
@@ -106,4 +117,3 @@
         </p-table>
     </div>
 </div>
-
