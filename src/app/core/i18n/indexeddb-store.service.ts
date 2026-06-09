@@ -26,7 +26,6 @@ interface TableSettingRecord {
 
 const DB_NAME = 'tms_db';
 const DB_VERSION = 3;
-const LEGACY_DB_NAMES = ['tms_i18n_db'];
 const LANGUAGE_STORE = 'languages';
 const MENU_STORE = 'language_menus';
 const META_STORE = 'meta';
@@ -38,7 +37,19 @@ const ACTIVE_LANG_KEY = 'activeLanguage';
 })
 export class IndexedDbStoreService {
   private dbPromise: Promise<IDBDatabase> | null = null;
-  private legacyCleanupPromise: Promise<void> | null = null;
+
+  async deleteCurrentDatabase(): Promise<void> {
+    // Best-effort in-store wipe first in case full delete gets blocked by other open tabs.
+    try {
+      await this.clearAll();
+    } catch {
+      // Ignore and continue with hard delete.
+    }
+
+    await this.closeCurrentDbConnection();
+    await this.deleteDatabaseByName(DB_NAME);
+    this.dbPromise = null;
+  }
 
   saveLanguage(lang: string, data: LanguageDictionary): Promise<void> {
     return this.withStore(LANGUAGE_STORE, 'readwrite', (store) => {
@@ -238,8 +249,6 @@ export class IndexedDbStoreService {
       throw new Error('IndexedDB is not supported in this environment');
     }
 
-    await this.cleanupLegacyDatabases();
-
     if (!this.dbPromise) {
       this.dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
         const openRequest = indexedDB.open(DB_NAME, DB_VERSION);
@@ -272,25 +281,24 @@ export class IndexedDbStoreService {
     return this.dbPromise;
   }
 
-  private async cleanupLegacyDatabases(): Promise<void> {
-    if (this.legacyCleanupPromise) {
-      return this.legacyCleanupPromise;
+  private async closeCurrentDbConnection(): Promise<void> {
+    if (!this.dbPromise) {
+      return;
     }
 
-    this.legacyCleanupPromise = Promise.all(
-      LEGACY_DB_NAMES.map((name) => this.deleteDatabaseByName(name))
-    )
-      .then(() => undefined)
-      .catch((error) => {
-        console.warn('Failed to cleanup legacy IndexedDB databases:', error);
-      });
-
-    return this.legacyCleanupPromise;
+    try {
+      const db = await this.dbPromise;
+      db.close();
+    } catch {
+      // Ignore close failures and proceed with cleanup.
+    } finally {
+      this.dbPromise = null;
+    }
   }
 
   private deleteDatabaseByName(name: string): Promise<void> {
     return new Promise<void>((resolve) => {
-      if (!name || name === DB_NAME) {
+      if (!name) {
         resolve();
         return;
       }

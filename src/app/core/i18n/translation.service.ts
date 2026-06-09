@@ -130,6 +130,11 @@ export class TranslationService {
     this.appStateStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
   }
 
+  async clearAllLanguagesOnLogout(): Promise<void> {
+    await this.indexedDbStoreService.deleteCurrentDatabase();
+    this.appStateStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+  }
+
   async clearLanguageCache(languageCode: string, roleId?: string): Promise<void> {
     const normalizedCode = this.normalizeLanguageCode(languageCode);
     const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);

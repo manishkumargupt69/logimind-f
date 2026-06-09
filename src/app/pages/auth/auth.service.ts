@@ -180,7 +180,7 @@ export class AuthService {
 
   removeToken() {
     this.sessionFacade.clear();
-    void this.translationService.clearAllLanguages();
+    void this.translationService.clearAllLanguagesOnLogout();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
     this.authSync.broadcastLogout();
