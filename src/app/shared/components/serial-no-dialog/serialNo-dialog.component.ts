@@ -1,12 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular/forms';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: 'app-serial-no-dialog',
     standalone: true,
-    imports: [CommonModule, UiLabelPipe, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule],
     template: `
         <div *ngIf="visible" class="modal-backdrop">
             <div class="serial-popup">
@@ -19,9 +19,9 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
                         Enter serial numbers as singles or ranges. Total must match <span>{{ serialQty }}</span>.
                     </div>
                     <div class="serial-actions" *ngIf="!readonly">
-                        <button type="button" (click)="addSingleEntry()">+ {{ 'buttons.single' | uiLabel }}</button>
-                        <button type="button" (click)="addRangeEntry()">+ {{ 'buttons.range' | uiLabel }}</button>
-                        <button type="button" (click)="activateRandomMode()">+ {{ 'buttons.random' | uiLabel }}</button>
+                        <button type="button" (click)="addSingleEntry()">+ {{ t('buttons.single', 'Single') }}</button>
+                        <button type="button" (click)="addRangeEntry()">+ {{ t('buttons.range', 'Range') }}</button>
+                        <button type="button" (click)="activateRandomMode()">+ {{ t('buttons.random', 'Random') }}</button>
                     </div>
                     <div formArrayName="entries">
                         <div *ngFor="let entry of serialEntryControls; let idx = index" [formGroupName]="idx"
@@ -53,10 +53,10 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
                     </div>
                 </form>
                 <div class="serial-popup-footer" *ngIf="!readonly">
-                    <button type="button" class="btn-delete" (click)="onDeleteAll()">{{ 'buttons.delete' | uiLabel }}</button>
+                    <button type="button" class="btn-delete" (click)="onDeleteAll()">{{ t('buttons.delete', 'Delete') }}</button>
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn-cancel" (click)="close()">{{ 'buttons.cancel' | uiLabel }}</button>
-                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ 'buttons.save' | uiLabel }}</button>
+                        <button type="button" class="btn-cancel" (click)="close()">{{ t('buttons.cancel', 'Cancel') }}</button>
+                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ t('buttons.save', 'Save') }}</button>
                     </div>
                 </div>
             </div>
@@ -65,6 +65,8 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     styleUrls: ['./serialNo-dialog.component.scss']
 })
 export class SerialNoDialogComponent implements OnInit, OnChanges {
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
     @Input() visible: boolean = false;
     @Input() title: string = 'Serial Number Entry';
     @Input() serialQty: number = 0;

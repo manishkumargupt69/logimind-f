@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -10,15 +11,14 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import * as XLSX from 'xlsx';
 import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-bulk-upload',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
-  imports: [MasterListComponent, ConfirmDialogModule, UiLabelPipe],
+  providers: [ConfirmationService],
+  imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './bulk-upload.component.html',
   styleUrl: './bulk-upload.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -34,7 +34,8 @@ export class BulkUploadComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -154,16 +155,16 @@ export class BulkUploadComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
-    const messageText = this.uiLabelPipe.transform(
+    const messageText = this.t(
       'dialogs.deleteConfirmationMessage',
       `Are you sure you want to delete ${idArray.length} support ticket(s)?`
     );
-    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageText,
@@ -239,3 +240,7 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
 }
+
+
+
+

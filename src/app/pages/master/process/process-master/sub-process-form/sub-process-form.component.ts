@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -14,12 +15,11 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProcessService } from '../../process.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-process-form',
   standalone: true,
- imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, UiLabelPipe],
+ imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-process-form.component.html',
   styleUrl: './sub-process-form.component.scss'
 })
@@ -75,7 +75,8 @@ export class SubProcessFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private uilabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   selectedProcessSubProcesses: any[] = [];
   editingSubProcess: any = null;
   private http = inject(HttpClient);
@@ -187,7 +188,7 @@ export class SubProcessFormComponent {
       const last = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
       if (!last.name || !last.description) {
         this.utilityService.showWarn(
-         this.uilabelPipe.transform( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
+         this.t( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
         );
         return;
       }
@@ -215,7 +216,7 @@ export class SubProcessFormComponent {
   saveSubProcessEdit(sub: any) {
     if (!sub.name || sub.name.trim() === '') {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
+        this.t('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
       );
       return;
     }
@@ -224,7 +225,7 @@ export class SubProcessFormComponent {
     const isDuplicate = this.selectedProcessSubProcesses.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
+        this.t('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
       );
       return;
     }
@@ -286,7 +287,7 @@ export class SubProcessFormComponent {
       this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
       updateTabularFromField();
       this.utilityService.showSuccess(
-        this.uilabelPipe.transform('successMessages.subProcessDeleted', 'Sub process deleted successfully')
+        this.t('successMessages.subProcessDeleted', 'Sub process deleted successfully')
       );
     }
   }
@@ -297,3 +298,7 @@ export class SubProcessFormComponent {
 
 
 }
+
+
+
+

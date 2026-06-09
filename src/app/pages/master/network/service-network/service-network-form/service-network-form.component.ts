@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { ConfirmationService } from 'primeng/api';
 import { Router } from '@angular/router';
@@ -12,7 +13,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { TooltipModule } from 'primeng/tooltip';
 import { CheckboxModule } from 'primeng/checkbox';
 
@@ -26,11 +26,10 @@ import { CheckboxModule } from 'primeng/checkbox';
     InputTextModule,
     ButtonModule,
     ConfirmDialogModule,
-    UiLabelPipe,
     TooltipModule,
     CheckboxModule
   ],
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   templateUrl: './service-network-form.component.html',
   styleUrl: './service-network-form.component.scss'
 })
@@ -48,7 +47,8 @@ export class ServiceNetworkFormComponent implements OnInit {
   routeOptions: any[] = [];
   private commonFunctionService = inject(CommonFunctionService);
   private confirmationService = inject(ConfirmationService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   viewOnly = false;
 
   newLegForm: FormGroup;
@@ -391,10 +391,10 @@ export class ServiceNetworkFormComponent implements OnInit {
     const rowsToDelete = arr.length - index;
 
     const messageTemplate = rowsToDelete > 1
-      ? this.uiLabelPipe.transform('dialogs.deleteRowAndBelow', `Deleting this row will also delete ${rowsToDelete - 1} row(s) below. Are you sure?`)
-      : this.uiLabelPipe.transform('dialogs.deleteRowConfirmation', 'Are you sure you want to delete this row?');
+      ? this.t('dialogs.deleteRowAndBelow', `Deleting this row will also delete ${rowsToDelete - 1} row(s) below. Are you sure?`)
+      : this.t('dialogs.deleteRowConfirmation', 'Are you sure you want to delete this row?');
 
-    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageTemplate,
@@ -452,7 +452,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       const mainFrom = this.form.get('fromGeoName')?.value;
       if (mainFrom && newLeg.from && mainFrom !== newLeg.from) {
         this.utilityService.showSuccess(
-          this.uiLabelPipe.transform('errorMessages.fromPointShouldBeSame', 'From point should be same')
+          this.t('errorMessages.fromPointShouldBeSame', 'From point should be same')
         );
         return;
       }
@@ -461,7 +461,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       const prevTo = prevLeg.get('to')?.value;
       if (prevTo && newLeg.from && prevTo !== newLeg.from) {
         this.utilityService.showSuccess(
-          this.uiLabelPipe.transform('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
+          this.t('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
         );
         return;
       }
@@ -660,3 +660,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     }, 0);
   }
 }
+
+
+
+

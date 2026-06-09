@@ -14,7 +14,7 @@
         type="button"
         icon="pi pi-times"
         class="p-button-rounded p-button-text"
-        [pTooltip]="'buttons.close' | uiLabel: 'Close'"
+        [pTooltip]="t('buttons.close', 'Close')"
         (click)="onBack()">
       </button>
     </div>
@@ -23,7 +23,7 @@
   <form [formGroup]="responseForm" (ngSubmit)="onSubmit()" class="render-form">
     <div *ngIf="config.inspectionDate" class="card render-section render-section-intro">
       <label class="form-label">
-        {{ 'label.inspectionDate' | uiLabel: 'Inspection Date' }} <span class="text-red-500">*</span>
+        {{ t('label.inspectionDate', 'Inspection Date') }} <span class="text-red-500">*</span>
       </label>
       <p-datePicker formControlName="inspectionDate" [showIcon]="!readOnlyMode" [showTime]="true" [readonlyInput]="readOnlyMode" [disabled]="readOnlyMode" hourFormat="12" [appendTo]="'body'" class="w-full"></p-datePicker>
     </div>
@@ -36,7 +36,7 @@
 
       <div *ngFor="let question of section.questions; let questionIndex = index" class="render-question">
         <label class="form-label">
-          {{ 'label.question' | uiLabel: 'Q. No.' }} {{ questionIndex + 1 }}: {{ question.question }}
+          {{ t('label.question', 'Q. No.') }} {{ questionIndex + 1 }}: {{ question.question }}
           <span *ngIf="question.mandatory" class="text-red-500">*</span>
         </label>
 
@@ -73,7 +73,7 @@
         </div>
 
         <small *ngIf="isInvalid(question)" class="text-red-500">
-          {{ 'errorMessages.questionRequired' | uiLabel: 'This question is required.' }}
+          {{ t('errorMessages.questionRequired', 'This question is required.') }}
         </small>
       </div>
     </div>
@@ -81,8 +81,9 @@
 
   <div class="dynamic-form-sticky-actions mt-4 flex justify-between">
     <button pButton type="button" icon="pi pi-arrow-left"
-      [label]="embeddedMode ? ('buttons.close' | uiLabel: 'Close') : ('buttons.back' | uiLabel: 'Back')"
+      [label]="embeddedMode ? (t('buttons.close', 'Close')) : (t('buttons.back', 'Back'))"
       (click)="onBack()"></button>
-    <button *ngIf="!previewMode && !readOnlyMode" pButton type="button" icon="pi pi-check" [label]="'buttons.submit' | uiLabel: 'Submit'" (click)="onSubmit()"></button>
+    <button *ngIf="!previewMode && !readOnlyMode" pButton type="button" icon="pi pi-check" [label]="t('buttons.submit', 'Submit')" (click)="onSubmit()"></button>
   </div>
 </div>
+

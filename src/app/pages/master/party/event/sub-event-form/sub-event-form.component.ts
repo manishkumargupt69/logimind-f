@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PartyService } from '../../party.service';
@@ -14,12 +15,11 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-event-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, UiLabelPipe, FormsModule, ConfirmDialogModule],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-event-form.component.html',
   styleUrl: './sub-event-form.component.scss'
 })
@@ -98,7 +98,8 @@ export class SubEventFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
   private partyService = inject(PartyService);
@@ -245,7 +246,7 @@ export class SubEventFormComponent {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subEventNameId) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
+          this.t('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
         );
         return;
       }
@@ -265,7 +266,7 @@ export class SubEventFormComponent {
   saveSubServiceEdit(sub: any) {
     if (!sub.subEventNameId) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event.')
+        this.t('errorMessages.selectSubEvent', 'Please select a sub event.')
       );
       return;
     }
@@ -273,7 +274,7 @@ export class SubEventFormComponent {
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subEventNameId === sub.subEventNameId);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
+        this.t('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
       );
       return;
     }
@@ -409,3 +410,7 @@ export class SubEventFormComponent {
   }
 
 }
+
+
+
+

@@ -1,6 +1,6 @@
 <div class="form-field mobile-country-field">
   <label [attr.for]="inputId" class="form-label">
-    {{ labelKey | uiLabel: labelFallback }}
+    {{ t(labelKey, labelFallback) }}
     <span *ngIf="required" class="text-red-500">*</span>
   </label>
 
@@ -16,7 +16,7 @@
         [showClear]="!required"
         [loading]="loadingCountries"
         [appendTo]="'body'"
-        [placeholder]="countryPlaceholderKey | uiLabel: countryPlaceholderFallback"
+        [placeholder]="t(countryPlaceholderKey, countryPlaceholderFallback)"
         styleClass="mobile-country-field__country-dropdown">
         <ng-template pTemplate="selectedItem">
           <div *ngIf="selectedCountry; else countryPlaceholder" class="mobile-country-field__selected">
@@ -52,7 +52,7 @@
         pInputText
         [formControl]="mobileControl"
         [attr.maxlength]="maxMobileLength || null"
-        [placeholder]="mobilePlaceholderKey | uiLabel: mobilePlaceholderFallback"
+        [placeholder]="t(mobilePlaceholderKey, mobilePlaceholderFallback)"
         class="w-full mobile-country-field__number-input"
         inputmode="numeric"
         autocomplete="off"
@@ -61,7 +61,7 @@
   </div>
 
   <div *ngIf="hasCountryError('required')" class="form-error">
-    {{ 'errorMessages.countryRequired' | uiLabel: 'Please select a country.' }}
+    {{ t('errorMessages.countryRequired', 'Please select a country.') }}
   </div>
 
   <div *ngIf="hasMobileError()" class="form-error">
@@ -74,3 +74,5 @@
     <i class="pi pi-globe mobile-country-field__placeholder-icon"></i>
   </div>
 </ng-template>
+
+

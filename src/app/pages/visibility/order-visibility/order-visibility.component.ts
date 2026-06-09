@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { VisibilityService } from '../cn-tracking.service';
 
 type BookingMilestoneKey =
@@ -117,11 +117,14 @@ interface OrderVisibilityResponse {
 @Component({
   selector: 'app-order-visibility',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, UiLabelPipe],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule],
   templateUrl: './order-visibility.component.html',
   styleUrl: './order-visibility.component.scss'
 })
+
 export class OrderVisibilityComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   bookingNumber = '';
   loading = false;
   searched = false;
@@ -474,3 +477,7 @@ export class OrderVisibilityComponent {
     return Number.isFinite(parsed) ? parsed : 0;
   }
 }
+
+
+
+

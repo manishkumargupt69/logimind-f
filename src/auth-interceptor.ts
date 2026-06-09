@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Injectable } from '@angular/core';
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -5,7 +6,6 @@ import { catchError, finalize, tap } from 'rxjs/operators';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { LoaderService } from './app/shared/loader/loader.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 const HTTP_STATUS = Object.freeze({
   OK: 200,
@@ -27,8 +27,12 @@ export class AuthInterceptor implements HttpInterceptor {
     private utilityService: UtilityService,
     private auth: AuthService,
     private loader: LoaderService,
-    private uiLabelPipe: UiLabelPipe
+    private translationService: TranslationService
   ) { }
+
+  t(key: string, fallback?: string): string {
+    return this.translationService.translate(key, fallback);
+  }
 
   private getSystemTimeZone(): string {
     try {
@@ -50,7 +54,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private handleHttpStatusMessage(status: number, message: string): void {
     const t = (key: string, fallback: string) =>
-      message || this.uiLabelPipe.transform(key, fallback);
+      message || this.t(key, fallback);
 
     switch (status) {
       case HTTP_STATUS.OK:
@@ -152,7 +156,7 @@ export class AuthInterceptor implements HttpInterceptor {
       }),
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message
-          || this.uiLabelPipe.transform('http.unknownError', 'An error occurred');
+          || this.t('http.unknownError', 'An error occurred');
         this.handleHttpStatusMessage(error.status, message);
 
         if (error.status === HTTP_STATUS.UNAUTHORIZED && this.auth.isLoggedIn()) {
@@ -167,3 +171,5 @@ export class AuthInterceptor implements HttpInterceptor {
     );
   }
 }
+
+

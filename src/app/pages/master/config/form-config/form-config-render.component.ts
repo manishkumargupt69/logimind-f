@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,6 @@ import { InputTextarea } from 'primeng/inputtextarea';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
 import { FormConfigService } from './form-config.service';
@@ -49,12 +49,10 @@ export interface InspectionFormSubmitEvent {
     CheckboxModule,
     DatePickerModule,
     ButtonModule,
-    TooltipModule,
-    UiLabelPipe
-  ],
+    TooltipModule],
   templateUrl: './form-config-render.component.html',
   styleUrl: './form-config-render.component.scss',
-  providers: [UiLabelPipe]
+  providers: []
 })
 export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly route = inject(ActivatedRoute);
@@ -62,7 +60,8 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
 
   @Input() formConfigId: string | null = null;
@@ -126,7 +125,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     if (this.responseForm.invalid || !this.config) {
       this.responseForm.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
+        this.t('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
       );
       return;
     }
@@ -143,7 +142,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
     if (!this.formSubmitted.observers.length) {
       this.utilityService.showSuccess(
-        this.uiLabelPipe.transform('messages.formResponseValidated', 'Form response validated successfully.')
+        this.t('messages.formResponseValidated', 'Form response validated successfully.')
       );
     }
   }
@@ -190,7 +189,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
       next: (config) => {
         if (!config) {
           this.utilityService.showWarn(
-            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
+            this.t('errorMessages.formConfigNotFound', 'Form configuration was not found.')
           );
           return;
         }
@@ -278,3 +277,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+
+

@@ -12553,199 +12553,6 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'itemGroup': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'itemGroupName',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^.{2,100}$'  // Adjust length as needed
-                  },
-                  errorMessages: {
-                    required: 'Item Group name is required',
-                    pattern: 'Item Group name must be between 2 and 100 characters'
-                  }
-                },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Item Group Name'
-              },
-              {
-                name: 'description',
-                label: 'label.description',
-                colClass: 'col-span-6',
-                config: {
-                  type: 'textarea',
-                  editable: true,
-                  validations: {
-                    maxLength: 500
-                  },
-                  errorMessages: {
-                    maxLength: 'Description cannot exceed 500 characters'
-                  }
-                },
-                placeholder: 'Description of the Item Group',
-                transformType: 'firstLetterUpper'
-              }
-            ]
-          },
-          {
-            group: 'group.additionalInformation',
-            fields: [
-              {
-                name: 'departmentId',
-                label: 'label.department',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Department is required'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'department/search-department', // ✅ replace with your actual API endpoint
-                  payload: {
-                    sortBy: 'nameCode', // or 'departmentName' depending on your backend schema
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'nameCode', // ✅ what the user sees in the dropdown
-                  optionValue: 'id'    // ✅ what is stored in the form value
-                },
-                placeholder: 'Select Department'
-              }
-
-            ]
-          }
-        ];
-      }
-      case 'itemSubGroup': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'itemSubGroupName',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^.{2,100}$'
-                  },
-                  errorMessages: {
-                    required: 'Item Sub Group name is required',
-                    pattern: 'Item Sub Group name must be between 2 and 100 characters'
-                  }
-                },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Item Sub Group Name'
-              },
-              {
-                name: 'itemGroupId',
-                label: 'label.itemGroup',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Item Group selection is required'
-                  }
-                },
-                linkKey: 'itemGroup',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'itemGroup/search-itemGroup',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    select: { id: true, nameCode: true, description: true, department: { select: { nameCode: true } } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Item Group'
-              },
-              {
-                name: 'itemGroupDepartment',
-                label: 'label.department',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Department is required',
-                  }
-                },
-                transformType: 'firstLetterUpper',
-                linkedTo: 'itemGroup',     // Reference the linkKey from itemGroupId field
-                linkedField: 'department.nameCode', // The field from selected object to fill this field
-                hidden: false,
-                placeholder: 'Auto-filled from item group',
-              },
-              {
-                name: 'itemGroupDesc',
-                label: 'label.itemGroupDescription',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  required: true,
-                },
-                placeholder: 'Auto-filled from item group',
-                linkedTo: 'itemGroup',
-                linkedField: 'description',
-                hidden: false
-              },
-              {
-                name: 'ledgerId',
-                label: 'label.ledgerAccount',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Ledger Account is required'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'accountMaster/search-account-master',
-                  payload: {
-                    sortBy: 'accountLedgerName',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'accountLedgerName',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Ledger Account'
-              }
-            ]
-          }
-        ];
-      }
       case 'department': {
         return [
           {
@@ -19397,13 +19204,13 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Work Group is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'Select Work Group',
+                placeholder: 'placeholder.selectWorkGroup',
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'description',
+                  searchKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -19436,7 +19243,7 @@ export class MasterFieldConfigService {
                   type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'At least one skill detail is required' },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' },
                   tabular: {
                     columns: [
                       {
@@ -19447,9 +19254,9 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Work Sub Group is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
-                        placeholder: 'Select Work Sub Group',
+                        placeholder: 'placeholder.selectWorkSubGroup',
                         options: {
                           type: 'dependent',
                           // parentField: "workGroupId",
@@ -19459,7 +19266,7 @@ export class MasterFieldConfigService {
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
                             page: 0,
-                            limit: 50,
+                            limit: 100,
                             select: {
                               id: true,
                               itemWorkSubGroup: {
@@ -19492,9 +19299,9 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Skill Description is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
-                        placeholder: 'Enter Skill Description'
+                        placeholder: 'placeholder.enterSkillDescription'
                       },
                       {
                         name: 'skillSets',
@@ -19505,9 +19312,9 @@ export class MasterFieldConfigService {
                           editable: true,
                           mappingIdKey: 'skillSetId',
                           validations: { required: true },
-                          errorMessages: { required: 'At least one Skill Set is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
-                        placeholder: 'Select Skill Sets',
+                        placeholder: 'placeholder.selectSkillSets',
                         options: {
                           type: 'dynamic',
                           endpoint: 'quick/search-generalCode',
@@ -19847,9 +19654,9 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Work Group is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'Select Work Group',
+                placeholder: 'placeholder.selectWorkGroup',
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
@@ -19899,7 +19706,7 @@ export class MasterFieldConfigService {
                   type: 'tabular',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'At least one work item is required' },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' },
                   tabular: {
                     columns: [
                       {
@@ -19911,10 +19718,11 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: { required: true }
                         },
-                        errorMessages: { required: 'Work Item is required' },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
                         options: {
                           type: 'dependent',
                           endpoint: 'item/search-item',
+                          searchKey: 'nameCode',
                           parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
                           payload: {
                             page: 0,
@@ -19936,7 +19744,7 @@ export class MasterFieldConfigService {
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Work Item'
+                        placeholder: 'placeholder.selectWorkItem'
                       },
                       {
                         name: 'workItemDescription',
@@ -19947,8 +19755,8 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: { required: true }
                         },
-                        errorMessages: { required: 'Description is required' },
-                        placeholder: 'e.g. Replace engine oil and filter'
+                        errorMessages: { required: 'errorMessages.descriptionRequired' },
+                        placeholder: 'placeholder.enterWorkItemDescription'
                       },
                       {
                         name: 'skills',
@@ -19959,7 +19767,7 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: { required: true }
                         },
-                        errorMessages: { required: 'At least one skill is required' },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
                         options: {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
@@ -20014,7 +19822,7 @@ export class MasterFieldConfigService {
                             return data;
                           }
                         },
-                        placeholder: 'Select Skills'
+                        placeholder: 'placeholder.selectSkills'
                       }
                     ],
                     defaultData: [],

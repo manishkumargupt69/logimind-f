@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, ViewChild, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -14,12 +15,11 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FleetMaintenanceService } from '../../fleet-maintenance.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-sub-item-work-group-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, UiLabelPipe],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-item-work-group-form.component.html',
   styleUrl: './sub-item-work-group-form.component.scss'
 })
@@ -35,7 +35,8 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   private router = inject(Router);
   private navigationDataService = inject(NavigationDataService);
   private utilityService = inject(UtilityService);
-  private uilabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   isMobile = false;
   showDeleteDialog: boolean = false;
@@ -145,7 +146,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       const last = this.selectedSubItemGroups[this.selectedSubItemGroups.length - 1];
       if (!last.itemWorkSubGroupId) {
         this.utilityService.showWarn(
-          this.uilabelPipe.transform('errorMessages.subItemAddValidation', 'Please fill all required fields in the current row before adding a new one.')
+          this.t('errorMessages.subItemAddValidation', 'Please fill all required fields in the current row before adding a new one.')
         );
         return;
       }
@@ -173,7 +174,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   saveSubItemEdit(sub: any) {
     if (!sub.itemWorkSubGroupId) {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subItemRequired', 'Please select an Item Work Sub Group.')
+        this.t('errorMessages.subItemRequired', 'Please select an Item Work Sub Group.')
       );
       return;
     }
@@ -182,7 +183,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     const isDuplicate = this.selectedSubItemGroups.some((s: any) => s !== sub && s.itemWorkSubGroupId === sub.itemWorkSubGroupId);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subItemDuplicate', 'Duplicate sub group selection is not allowed.')
+        this.t('errorMessages.subItemDuplicate', 'Duplicate sub group selection is not allowed.')
       );
       return;
     }
@@ -247,13 +248,13 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       this.fleetMaintenanceService.deleteItemWorkSubGroup(sub.id).subscribe(() => {
         this.selectedSubItemGroups = this.selectedSubItemGroups.filter(s => s !== sub);
         this.utilityService.showSuccess(
-          this.uilabelPipe.transform('successMessages.subItemDeleted', 'Sub group deleted successfully')
+          this.t('successMessages.subItemDeleted', 'Sub group deleted successfully')
         );
       });
     } else {
       this.selectedSubItemGroups = this.selectedSubItemGroups.filter(s => s !== sub);
       this.utilityService.showSuccess(
-        this.uilabelPipe.transform('successMessages.subItemDeleted', 'Sub group deleted successfully')
+        this.t('successMessages.subItemDeleted', 'Sub group deleted successfully')
       );
     }
   }
@@ -263,3 +264,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     return item ? item.name : id;
   }
 }
+
+
+
+

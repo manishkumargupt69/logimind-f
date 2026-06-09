@@ -4,7 +4,7 @@
     (click)="toggleTabularVisibility('documentDetails')">
     <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
       <i class="pi" [ngClass]="tabularVisibility['documentDetails'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-      <span>{{'group.uploadDocumentDetails' | uiLabel}}</span>
+      <span>{{t('group.uploadDocumentDetails')}}</span>
       <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['documentDetails'] ? 'pi-eye-slash' : 'pi-eye'"></i>
     </div>
   </div>
@@ -13,7 +13,7 @@
       <div *ngIf="!isReadOnly" class="form-row">
         <div class="form-field">
           <label>
-            {{ 'label.documentType' | uiLabel }} <span class="required">*</span>
+            {{ t('label.documentType') }} <span class="required">*</span>
           </label>
           <p-select formControlName="documentType" [options]="documentTypeOptions" placeholder="Select document type"
             class="w-full">
@@ -26,7 +26,7 @@
 
         <div class="form-field">
           <label>
-           {{ 'label.documentNumber' | uiLabel }}<span class="required">*</span>
+           {{ t('label.documentNumber') }}<span class="required">*</span>
           </label>
           <input pInputText formControlName="documentNumber" placeholder="Enter document number" class="w-full" />
           <div class="error-message"
@@ -36,7 +36,7 @@
         </div>
 
         <div class="form-field">
-          <label>{{ 'label.description' | uiLabel }}</label>
+          <label>{{ t('label.description') }}</label>
           <div class="description-input-group">
             <input pInputText formControlName="description" placeholder="Enter description (optional)" class="w-full" />
 
@@ -79,7 +79,7 @@
   <!-- View Mode Toggle -->
   <div *ngIf="config.viewMode === 'both'" class="view-mode-toggle mb-4">
     <div class="flex items-center justify-between">
-      <h5 class="font-semibold">{{ 'group.uploadedFiles' | uiLabel }}</h5>
+      <h5 class="font-semibold">{{ t('group.uploadedFiles') }}</h5>
       <div class="view-toggle-buttons">
         <button pButton type="button" icon="pi pi-th-large"
           [class]="currentViewMode === 'grid' ? 'p-button-primary' : 'p-button-outlined'" (click)="setViewMode('grid')"
@@ -94,7 +94,7 @@
   </div>
 
   <div *ngIf="config.viewMode !== 'both'">
-    <h5 class="text-lg font-semibold mb-3">{{ 'group.uploadedFiles' | uiLabel }}</h5>
+    <h5 class="text-lg font-semibold mb-3">{{ t('group.uploadedFiles') }}</h5>
   </div>
 
   <!-- Save Actions (appears after files are uploaded) -->
@@ -112,7 +112,7 @@
               <i class="pi pi-folder text-white mr-2"></i>
               {{ getDocumentTypeLabel(group.key) }}
             </h6>
-            <span class="file-count">{{ group.value.length }} {{ 'label.files' | uiLabel }}</span>
+            <span class="file-count">{{ group.value.length }} {{ t('label.files') }}</span>
           </div>
           <div *ngIf="!isReadOnly && false" class="document-type-actions">
             <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
