@@ -631,7 +631,24 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() showGlobalSearch: boolean = true;
   @Input() showExportButtons: boolean = true;
   @Input() showPagination: boolean = true;
-  @Input() showAdd = true;
+  private baseShowAdd = true;
+  private baseShowEdit = true;
+  private baseShowDelete = true;
+  private baseShowView = true;
+
+  private _showAdd = true;
+  private _showEdit = true;
+  private _showDelete = true;
+  private _showView = true;
+
+  @Input()
+  set showAdd(value: boolean) {
+    this.baseShowAdd = value;
+    this._showAdd = value;
+  }
+  get showAdd(): boolean {
+    return this._showAdd;
+  }
   @Input() showUpsert = false;
   @Input() upsertButtonLabel!: string;
   @Input() upsertButtonIcon: string = 'pi pi-plus';
@@ -730,9 +747,30 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button10Function = new EventEmitter<void>();
 
   @Input() showAddCodeType = false;
-  @Input() showEdit = true;
-  @Input() showDelete = true;
-  @Input() showView = true;
+  @Input()
+  set showEdit(value: boolean) {
+    this.baseShowEdit = value;
+    this._showEdit = value;
+  }
+  get showEdit(): boolean {
+    return this._showEdit;
+  }
+  @Input()
+  set showDelete(value: boolean) {
+    this.baseShowDelete = value;
+    this._showDelete = value;
+  }
+  get showDelete(): boolean {
+    return this._showDelete;
+  }
+  @Input()
+  set showView(value: boolean) {
+    this.baseShowView = value;
+    this._showView = value;
+  }
+  get showView(): boolean {
+    return this._showView;
+  }
   @Input() showAddLabel = 'Add';
   @Input() showEditLabel = 'Edit';
   @Input() showDeleteLabel = 'Delete';
@@ -867,18 +905,26 @@ export class MasterListComponent implements OnInit, OnChanges {
     const componentName = (this.componentName || sessionStorage.getItem('currentComponent') || '').trim();
 
     if (!moduleName || !componentName) {
+      this._showView = this.baseShowView;
+      this._showAdd = this.baseShowAdd;
+      this._showEdit = this.baseShowEdit;
+      this._showDelete = this.baseShowDelete;
       return;
     }
 
     const permissions = this.roleManagementService.getPermissionsForComponent(moduleName, componentName);
     if (!Array.isArray(permissions) || permissions.length === 0) {
+      this._showView = this.baseShowView;
+      this._showAdd = this.baseShowAdd;
+      this._showEdit = this.baseShowEdit;
+      this._showDelete = this.baseShowDelete;
       return;
     }
 
-    this.showView = permissions.includes('read');
-    this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
+    this._showView = this.baseShowView && permissions.includes('read');
+    this._showAdd = this.baseShowAdd && permissions.includes('write');
+    this._showEdit = this.baseShowEdit && permissions.includes('write');
+    this._showDelete = this.baseShowDelete && permissions.includes('delete');
   }
 
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
