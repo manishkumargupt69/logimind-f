@@ -398,17 +398,52 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'mechanicMaster/details-mechanicMaster',
       payload: {
         include: {
+          workGroup: {
+            select: {
+              id: true,
+              description: true,
+              itemWorkGroup: { select: { id: true, codeValue: true } }
+            }
+          },
           skillMatrix: {
             select: {
               id: true,
               skillLevel: { select: { id: true, codeValue: true } },
-              workGroup: { select: { id: true, codeValue: true } },
+              workSubGroup: {
+                select: {
+                  id: true,
+                  itemWorkSubGroup: { select: { id: true, codeValue: true } }
+                }
+              },
               fromDate: true,
               toDate: true
             }
           },
           employee: { select: { id: true, nameCode: true } }
         }
+      },
+      responseTransform: (data: any) => {
+        if (data) {
+          if (data.workGroup) {
+            data.workGroupId = data.workGroup.id;
+            data.workGroupIdOptions = [{
+              id: data.workGroup.id,
+              displayLabel: data.workGroup.description || data.workGroup.itemWorkGroup?.codeValue || ''
+            }];
+          }
+          if (Array.isArray(data.skillMatrix)) {
+            data.skillMatrix.forEach((item: any) => {
+              if (item.workSubGroup) {
+                item.workSubGroupId = item.workSubGroup.id;
+                item.workSubGroupIdOptions = [{
+                  id: item.workSubGroup.id,
+                  codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
+                }];
+              }
+            });
+          }
+        }
+        return data;
       }
     },
     'work-item-skill-mapping': {

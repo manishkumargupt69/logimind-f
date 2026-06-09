@@ -77,22 +77,60 @@ export class MechanicComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      include: {
-        // skillMatrix : true,
-        skillMatrix: {
-          select:
-          {
-            id: true,
-            skillLevel: { select: { id: true, codeValue: true } },
-            workGroup: { select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } } },
-            fromDate: true, toDate: true
-
-          },
+      "include": {
+        "mechanicType": {
+          "select": {
+            "codeValue": true
+          }
         },
-        vendorTeam: { select: { id: true, nameCode: true } },
-        vendor: { select: { id: true, code: true, name: true, nameCode: true } },
-        employee: { select: { id: true, nameCode: true } },
+        "workGroup": {
+          "select": {
+            "itemWorkGroup": {
+              "select": {
+                "codeValue": true
+              }
+            }
+          }
+        },
 
+        "skillMatrix": {
+          "select": {
+            "fromDate": true,
+            "toDate": true,
+            "workSubGroup": {
+              "select": {
+                "itemWorkSubGroup": {
+                  "select": {
+                    "codeValue": true
+                  }
+                }
+              }
+            },
+            "skillLevel": {
+              "select": {
+                "codeValue": true
+              }
+            }
+          }
+        },
+        "vendorTeam": {
+          "select": {
+            "id": true,
+            "nameCode": true
+          }
+        },
+        "vendor": {
+          "select": {
+            "id": true,
+            "nameCode": true
+          }
+        },
+        "employee": {
+          "select": {
+            "id": true,
+            "nameCode": true
+          }
+        }
       },
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
