@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
@@ -17,12 +18,11 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { NetworkService } from '../../network/network.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-suburb',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     ConfirmDialogModule,
@@ -30,9 +30,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ButtonModule,
     DropdownModule,
     ReactiveFormsModule,
-    CommonModule,
-    UiLabelPipe
-  ],
+    CommonModule],
   templateUrl: './suburb.component.html',
   styleUrl: './suburb.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -50,7 +48,8 @@ export class SuburbComponent implements OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
   private networkService = inject(NetworkService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -173,14 +172,14 @@ export class SuburbComponent implements OnDestroy {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -217,7 +216,7 @@ export class SuburbComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -255,17 +254,17 @@ export class SuburbComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform(
+      message: this.t(
         'dialogs.deleteConfirmationMessage',
         `Are you sure you want to delete ${idArray.length} suburb(s)?`
       ),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.geoService.deleteSuburb(idArray).subscribe({
@@ -284,7 +283,7 @@ export class SuburbComponent implements OnDestroy {
   openDialog(row: any): void {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
+        this.t('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
       );
       return;
     }
@@ -384,7 +383,7 @@ export class SuburbComponent implements OnDestroy {
   submitFacilityUpdate(): void {
     if (this.facilityForm.invalid) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }
@@ -423,3 +422,6 @@ export class SuburbComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

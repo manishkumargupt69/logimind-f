@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -8,7 +9,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { ConfigService } from '../config.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-charge-hierarchy',
@@ -20,9 +20,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     DropdownModule,
     TableModule,
     ButtonModule,
-    InputNumberModule,
-    UiLabelPipe
-  ],
+    InputNumberModule],
   templateUrl: './charge-hierarchy.component.html',
   styleUrl: './charge-hierarchy.component.scss'
 })
@@ -37,11 +35,15 @@ export class ChargeHierarchyComponent implements OnInit {
     private quickService: QuickCodeService,
     private configService: ConfigService,
     private utilityService: UtilityService,
-    private uiLabelPipe: UiLabelPipe
+    readonly translationService: TranslationService
   ) {
     this.hierarchyForm = this.fb.group({
       rows: this.fb.array([])
     });
+  }
+
+  t(key: string, fallback?: string): string {
+    return this.translationService.translate(key, fallback);
   }
 
   ngOnInit() {
@@ -97,7 +99,7 @@ export class ChargeHierarchyComponent implements OnInit {
     const alreadyExists = this.rows.controls.some(row => row.get('hierarchy')?.value === selectedValue);
     if (alreadyExists) {
       this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
+          this.t('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
       );
       // Clear dropdown immediately after selection
       setTimeout(() => {
@@ -137,7 +139,7 @@ export class ChargeHierarchyComponent implements OnInit {
   onSubmit() {
     if (this.hierarchyForm.invalid) {
       this.utilityService.showError(
-        this.uiLabelPipe.transform('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.'),
+        this.t('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.'),
         'error'
       );
       return;
@@ -159,3 +161,7 @@ export class ChargeHierarchyComponent implements OnInit {
     });
   }
 }
+
+
+
+

@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -22,7 +23,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import {NetworkService} from '@/pages/master/network/network.service';
 import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { 
   VEHICLE_TYPE_ENDPOINTS, 
@@ -192,7 +192,6 @@ interface RouteSegmentViewRow extends RouteSegmentRow {
     SelectModule,
     MultiSelectModule,
     LazyDropdownComponent,
-    UiLabelPipe,
     DynamicMapViewerComponent,
     BookingRequestCreateComponent,
     primeNgModules
@@ -208,7 +207,8 @@ export class TransportJobPlanningComponent implements OnInit {
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private networkService = inject(NetworkService);
   private route = inject(Router);
   private http = inject(HttpClient);
@@ -358,15 +358,15 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   modeOptions = [
-    { label: this.uiLabelPipe.transform('label.air', 'Air'), value: 'Air' },
-    { label: this.uiLabelPipe.transform('label.road', 'Road'), value: 'Road' },
+    { label: this.t('label.air', 'Air'), value: 'Air' },
+    { label: this.t('label.road', 'Road'), value: 'Road' },
   ];
 
   legBehaviourOptions = [
-    { label: this.uiLabelPipe.transform('label.pickup', 'Pickup'), value: 'Pickup' },
-    { label: this.uiLabelPipe.transform('label.linehaul', 'Linehaul'), value: 'Linehaul' },
-    { label: this.uiLabelPipe.transform('label.delivery', 'Delivery'), value: 'Delivery' },
-    { label: this.uiLabelPipe.transform('label.pickupAndDelivery', 'Pickup and Delivery'), value: 'Pickup and Delivery' }
+    { label: this.t('label.pickup', 'Pickup'), value: 'Pickup' },
+    { label: this.t('label.linehaul', 'Linehaul'), value: 'Linehaul' },
+    { label: this.t('label.delivery', 'Delivery'), value: 'Delivery' },
+    { label: this.t('label.pickupAndDelivery', 'Pickup and Delivery'), value: 'Pickup and Delivery' }
   ];
 
   selectedBranch:string = '';
@@ -976,13 +976,13 @@ export class TransportJobPlanningComponent implements OnInit {
       next: (res: any) => {
         const tripData = res?.data?.data || res?.data || {};
         if (!tripData || Object.keys(tripData).length === 0) {
-          this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.unableToPrefillTripDetails', 'Unable to prefill trip details'));
+          this.utilityService.showWarn(this.t('errorMessages.unableToPrefillTripDetails', 'Unable to prefill trip details'));
           return;
         }
         this.patchTripPlanningForm(tripData);
       },
       error: () => {
-        this.utilityService.showError(this.uiLabelPipe.transform('errorMessages.loadTripDetailsForEditFailed', 'Failed to load trip details for edit'));
+        this.utilityService.showError(this.t('errorMessages.loadTripDetailsForEditFailed', 'Failed to load trip details for edit'));
       }
     });
   }
@@ -1684,7 +1684,7 @@ export class TransportJobPlanningComponent implements OnInit {
     if (sanitizedVia.length !== selectedVia.length) {
       this.hubLoadingForm.patchValue({ to: sanitizedVia }, { emitEvent: false });
       if (showWarn) {
-        this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.sourceDestinationNotAllowedInVia', 'Source and Destination cannot be selected in Via'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+        this.utilityService.showWarn(this.t('errorMessages.sourceDestinationNotAllowedInVia', 'Source and Destination cannot be selected in Via'), this.t('buttons.close', 'Close'));
       }
     }
   }
@@ -1755,7 +1755,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const touchesSourceOrDestination = [dragIndex, dropIndex].some((index) => index === 0 || index === lastIndex);
     if (touchesSourceOrDestination) {
       this.setRoutePathAndSegments([...this.routePath]);
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.sourceDestinationCannotBeReordered', 'Source and Destination cannot be reordered.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.t('errorMessages.sourceDestinationCannotBeReordered', 'Source and Destination cannot be reordered.'), this.t('buttons.close', 'Close'));
       return;
     }
 
@@ -1787,7 +1787,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   onOpenRouteMap(): void {
     if (!this.routeSegments.length) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.noRouteLocationsForMap', 'No route locations available to show on map.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.t('errorMessages.noRouteLocationsForMap', 'No route locations available to show on map.'), this.t('buttons.close', 'Close'));
       return;
     }
     this.routeMapVisible = true;
@@ -1834,7 +1834,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
     const validation = this.validateRouteSequence(reordered);
     if (!validation.valid) {
-      this.utilityService.showWarn(validation.message, this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(validation.message, this.t('buttons.close', 'Close'));
       return false;
     }
 
@@ -1854,14 +1854,14 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
     if (!(this.plannedJobs || []).length) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.scanJobsBeforeReshuffle', 'Please scan jobs before reshuffle.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.t('errorMessages.scanJobsBeforeReshuffle', 'Please scan jobs before reshuffle.'), this.t('buttons.close', 'Close'));
       return;
     }
 
     const sourcePoint = this.getBoundaryPoint('source');
     const destinationPoint = this.getBoundaryPoint('destination');
     if (!sourcePoint || !destinationPoint) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectValidSourceDestination', 'Please select valid source and destination.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.t('errorMessages.selectValidSourceDestination', 'Please select valid source and destination.'), this.t('buttons.close', 'Close'));
       return;
     }
 
@@ -3100,3 +3100,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
 }
+
+
+
+

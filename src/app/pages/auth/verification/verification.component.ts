@@ -1,15 +1,15 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { Ripple } from 'primeng/ripple';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../auth.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
     selector: 'app-verification',
     standalone: true,
-    imports: [ButtonModule, Ripple, RouterModule, FormsModule, UiLabelPipe],
+    imports: [ButtonModule, Ripple, RouterModule, FormsModule],
     templateUrl: './verification.component.html',
     styleUrls: ['./verification.component.scss']
 })
@@ -20,7 +20,8 @@ export class Verification {
     timerInterval: any;
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
-    private uiLabel = inject(UiLabelPipe);
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     constructor(private authService: AuthService, private router: Router) { }
 
@@ -105,7 +106,7 @@ export class Verification {
                 });
             },
             error: (err) => {
-                alert(this.uiLabel.transform('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
+                alert(this.t('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
             }
         });
     }
@@ -119,3 +120,7 @@ export class Verification {
         if (this.timerInterval) clearInterval(this.timerInterval);
     }
 }
+
+
+
+

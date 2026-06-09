@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -18,12 +19,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   selector: 'app-quick-code',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [
     MasterListComponent,
     DialogModule,
@@ -32,9 +32,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     ReactiveFormsModule,
     MultiSelectModule,
     ConfirmDialogModule,
-    CommonModule,
-    UiLabelPipe
-  ],
+    CommonModule],
   templateUrl: './quick-code.component.html',
   styleUrl: './quick-code.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -52,7 +50,8 @@ export class QuickCodeComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private orgService = inject(OrgService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -187,7 +186,7 @@ export class QuickCodeComponent implements OnDestroy {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
@@ -195,7 +194,7 @@ export class QuickCodeComponent implements OnDestroy {
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -237,14 +236,14 @@ export class QuickCodeComponent implements OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.quickService.deleteQuickCode(idArray).subscribe({
@@ -306,7 +305,7 @@ export class QuickCodeComponent implements OnDestroy {
   submitAliasUpdate(): void {
     if (this.aliasForm.invalid) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }
@@ -356,3 +355,7 @@ export class QuickCodeComponent implements OnDestroy {
     this.lastSelectedRows = Array.isArray(row) ? row : row ? [row] : [];
   }
 }
+
+
+
+

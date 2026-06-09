@@ -27,9 +27,9 @@
   [showAddCodeType]="showAddCodeType"
   (addCodeType)="addCodeType()"
   [button1Show]="updateRole"
-  [button1Label]="'buttons.btnAlias' | uiLabel: 'Alias'"
+  [button1Label]="t('buttons.btnAlias', 'Alias')"
   [button1Icon]="'pi pi-user'"
-  [button1Tooltip]="'tooltips.aliasName' | uiLabel: 'Alias Name'"
+  [button1Tooltip]="t('tooltips.aliasName', 'Alias Name')"
   (button1Function)="openAliasDialog($event)">
 </app-master-list>
 
@@ -42,7 +42,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '500px'}"
-  [header]="'dialogs.updateAlias' | uiLabel: 'Update Alias'">
+  [header]="t('dialogs.updateAlias', 'Update Alias')">
   
   <form [formGroup]="aliasForm">
     <div class="flex flex-col gap-4 p-4">
@@ -50,7 +50,7 @@
       <!-- Role Dropdown -->
       <div class="form-field col-span-3">
         <label for="roleIds" class="form-label">
-          {{ 'label.roleName' | uiLabel: 'Role' }} <span style="color: rgb(5, 4, 4)">*</span>
+          {{ t('label.roleName', 'Role') }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <p-multiSelect 
           formControlName="roleIds" 
@@ -58,7 +58,7 @@
           optionLabel="label"
           optionValue="value" 
           [appendTo]="'body'"
-          [placeholder]="'placeholder.selectRoles' | uiLabel: 'Select Roles'" 
+          [placeholder]="t('placeholder.selectRoles', 'Select Roles')" 
           class="w-full border rounded-md"
           filter="true"
           (onFilter)="onRoleDropdownTypeahead($event)">
@@ -68,16 +68,16 @@
       <!-- Alias Field -->
       <div class="form-field col-span-3">
         <label for="aliasName" class="form-label">
-          {{ 'label.alias' | uiLabel: 'Alias' }} <span style="color: rgb(5, 4, 4)">*</span>
+          {{ t('label.alias', 'Alias') }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
         <input
           pInputText
           type="text" 
           formControlName="aliasName" 
-          [placeholder]="'placeholder.enterAlias' | uiLabel: 'Enter alias'"
+          [placeholder]="t('placeholder.enterAlias', 'Enter alias')"
           class="w-full border rounded-md" />
         <small class="text-red-500" *ngIf="aliasForm.get('aliasName')?.invalid && aliasForm.get('aliasName')?.touched">
-          {{ 'errorMessages.aliasRequired' | uiLabel: 'Alias is required' }}
+          {{ t('errorMessages.aliasRequired', 'Alias is required') }}
         </small>
       </div>
 
@@ -87,13 +87,13 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button 
-        [label]="'buttons.cancel' | uiLabel: 'Cancel'" 
+        [label]="t('buttons.cancel', 'Cancel')" 
         icon="pi pi-times" 
         (onClick)="closeAliasDialog()" 
         styleClass="p-button-text">
       </p-button>
       <p-button 
-        [label]="'buttons.update' | uiLabel: 'Update'" 
+        [label]="t('buttons.update', 'Update')" 
         icon="pi pi-check" 
         (onClick)="submitAliasUpdate()" 
         [disabled]="aliasForm.invalid">
@@ -102,3 +102,4 @@
   </ng-template>
   
 </p-dialog>
+

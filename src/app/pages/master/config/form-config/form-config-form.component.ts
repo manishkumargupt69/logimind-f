@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,7 +16,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
 import { OrgService } from '@/pages/master/org/org.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption, FormConfigComponentRef } from './form-config.model';
@@ -68,13 +68,11 @@ type ActiveQuestionEditor = {
     ToggleSwitchModule,
     ButtonModule,
     TooltipModule,
-    FormConfigRenderComponent,
-    UiLabelPipe
-  ],
+    FormConfigRenderComponent],
   templateUrl: './form-config-form.component.html',
   styleUrl: './form-config-form.component.scss',
   encapsulation: ViewEncapsulation.None,
-  providers: [UiLabelPipe]
+  providers: []
 })
 export class FormConfigFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
@@ -83,7 +81,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
   private readonly navigationInfo = this.router.getCurrentNavigation()?.extras?.info as {
     initialValue?: DynamicFormConfig;
@@ -92,10 +91,10 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   } | undefined;
 
   readonly fieldTypeOptions: SelectOption[] = [
-    { label: this.uiLabelPipe.transform('label.text', 'Text'), value: 'text' },
-    { label: this.uiLabelPipe.transform('label.paragraph', 'Paragraph'), value: 'textarea' },
-    { label: this.uiLabelPipe.transform('label.singleChoice', 'Single Choice'), value: 'radio' },
-    { label: this.uiLabelPipe.transform('label.multiChoice', 'Multi Choice'), value: 'checkbox' }
+    { label: this.t('label.text', 'Text'), value: 'text' },
+    { label: this.t('label.paragraph', 'Paragraph'), value: 'textarea' },
+    { label: this.t('label.singleChoice', 'Single Choice'), value: 'radio' },
+    { label: this.t('label.multiChoice', 'Multi Choice'), value: 'checkbox' }
   ];
 
   form!: FormGroup<{
@@ -184,7 +183,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   removeSection(sectionIndex: number): void {
     if (this.sections.length === 1) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.oneSectionRequired', 'At least one section is required.')
+        this.t('errorMessages.oneSectionRequired', 'At least one section is required.')
       );
       return;
     }
@@ -200,7 +199,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     const questions = this.questions(sectionIndex);
     if (questions.length === 1) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.oneQuestionRequired', 'At least one question is required in each section.')
+        this.t('errorMessages.oneQuestionRequired', 'At least one question is required in each section.')
       );
       return;
     }
@@ -282,7 +281,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     if (questionForm.invalid || !hasValidOptions) {
       questionForm.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.questionRequired', 'Please complete question details before updating.')
+        this.t('errorMessages.questionRequired', 'Please complete question details before updating.')
       );
       return;
     }
@@ -302,7 +301,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     const options = this.optionControls(sectionIndex, questionIndex);
     if (options.length <= 1) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.oneOptionRequired', 'At least one option is required.')
+        this.t('errorMessages.oneOptionRequired', 'At least one option is required.')
       );
       return;
     }
@@ -327,7 +326,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     if (this.form.invalid || !this.hasValidSections()) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.formConfigRequired', 'Please fill all mandatory form configuration fields.')
+        this.t('errorMessages.formConfigRequired', 'Please fill all mandatory form configuration fields.')
       );
       return;
     }
@@ -340,8 +339,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.formConfigId
-          ? this.uiLabelPipe.transform('messages.formConfigUpdated', 'Form configuration updated successfully')
-          : this.uiLabelPipe.transform('messages.formConfigCreated', 'Form configuration created successfully'));
+          ? this.t('messages.formConfigUpdated', 'Form configuration updated successfully')
+          : this.t('messages.formConfigCreated', 'Form configuration created successfully'));
         this.router.navigateByUrl(this.returnUrl);
       },
       error: (error) => {
@@ -358,7 +357,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     if (!this.hasValidSections()) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.previewConfigRequired', 'Please add section titles, questions, and options before preview.')
+        this.t('errorMessages.previewConfigRequired', 'Please add section titles, questions, and options before preview.')
       );
       return;
     }
@@ -717,3 +716,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+
+

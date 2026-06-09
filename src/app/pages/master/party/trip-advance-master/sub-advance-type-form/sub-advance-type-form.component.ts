@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { Table, TableModule, TablePageEvent } from 'primeng/table';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { PartyService } from '../../party.service';
 
 type AdvanceGoOn = 'NEXT_TRIP' | 'PREVIOUS_TRIP';
@@ -27,7 +27,7 @@ interface SubAdvanceTypeRow {
 @Component({
   selector: 'app-sub-advance-type-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule, UiLabelPipe],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule],
   templateUrl: './sub-advance-type-form.component.html',
   styleUrl: './sub-advance-type-form.component.scss'
 })
@@ -38,7 +38,8 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private partyService = inject(PartyService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   isEditMode = false;
   viewOnly = false;
@@ -158,7 +159,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
       const last = this.selectedSubAdvanceTypes[this.selectedSubAdvanceTypes.length - 1];
       if (!last.subAdvType?.trim()) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.subAdvanceTypeAddValidation', 'Please fill all fields in the current row before adding a new one.')
+          this.t('errorMessages.subAdvanceTypeAddValidation', 'Please fill all fields in the current row before adding a new one.')
         );
         return;
       }
@@ -192,7 +193,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   saveSubAdvanceTypeEdit(sub: SubAdvanceTypeRow): void {
     if (!sub.subAdvType?.trim()) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.subAdvanceTypeRequired', 'Please enter a sub advance type.')
+        this.t('errorMessages.subAdvanceTypeRequired', 'Please enter a sub advance type.')
       );
       return;
     }
@@ -201,7 +202,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     const isDuplicate = this.selectedSubAdvanceTypes.some((row) => row !== sub && row.subAdvType?.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.subAdvanceTypeDuplicate', 'Duplicate sub advance type is not allowed.')
+        this.t('errorMessages.subAdvanceTypeDuplicate', 'Duplicate sub advance type is not allowed.')
       );
       return;
     }
@@ -263,7 +264,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     } else {
       this.selectedSubAdvanceTypes = this.selectedSubAdvanceTypes.filter((row) => row !== sub);
       this.utilityService.showSuccess(
-        this.uiLabelPipe.transform('successMessages.subAdvanceTypeDeleted', 'Sub advance type deleted successfully')
+        this.t('successMessages.subAdvanceTypeDeleted', 'Sub advance type deleted successfully')
       );
     }
   }
@@ -305,3 +306,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     window.removeEventListener('resize', () => { });
   }
 }
+
+
+
+
