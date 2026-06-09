@@ -6,7 +6,7 @@
 		<!-- Item Group Dropdown -->
 		<div class="form-field w-full">
 			<label for="itemGroup" class="font-medium block mb-2">
-				{{ 'label.itemGroup' | uiLabel: 'Item Group' }}
+				{{ t('label.itemGroup', 'Item Group') }}
 			</label>
 			<app-lazy-dropdown
 				[endpoint]="itemGroupEndpoint"
@@ -17,7 +17,7 @@
 				[disabled]="isEditMode"
 				[value]="model.itemGroupId"
 				[selectedOptionData]="selectedItemGroupOption"
-				[placeholder]="'placeholder.itemGroup' | uiLabel: 'Select Item Group'"
+				[placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')"
 				(valueChange)="onItemGroupValueChange($event)"
 				(optionSelect)="onItemGroupSelect($event)"
 				class="w-full">
@@ -27,10 +27,10 @@
 		<!-- Department (auto-filled) -->
 		<div *ngIf="model.itemGroupId" class="form-field w-full">
 			<label class="font-medium block mb-2">
-				{{ 'label.department' | uiLabel: 'Department' }}
+				{{ t('label.department', 'Department') }}
 			</label>
 			<input pInputText [value]="itemGroupDepartment"
-				[placeholder]="'placeholder.department' | uiLabel: 'Auto-filled from item group'"
+				[placeholder]="t('placeholder.autoFilledDepartment', 'Auto-filled from item group')"
 				class="w-full" [readonly]="true"
 				style="background:#f1f5f9; color:#64748b;" />
 		</div>
@@ -38,10 +38,10 @@
 		<!-- Item Group Description (auto-filled) -->
 		<div *ngIf="model.itemGroupId" class="form-field w-full">
 			<label class="font-medium block mb-2">
-				{{ 'label.description' | uiLabel: 'Description' }}
+				{{ t('label.description', 'Description') }}
 			</label>
 			<input pInputText [value]="itemGroupDesc"
-				[placeholder]="'placeholder.description' | uiLabel: 'Auto-filled from item group'"
+				[placeholder]="t('placeholder.autoFilledDescription', 'Auto-filled from item group')"
 				class="w-full" [readonly]="true"
 				style="background:#f1f5f9; color:#64748b;" />
 		</div>
@@ -51,9 +51,8 @@
 	<!-- Sub Group Table (shown only when an item group is selected) -->
 	<div *ngIf="model.itemGroupId" class="subprocess-card" style="border-radius:8px; padding:1.5rem; overflow:visible;">
 		<div class="flex justify-end mb-4">
-			<button pButton type="button" [label]="'buttons.addSubGroup' | uiLabel: 'Add Sub Group'"
-				icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem;"
-				(click)="addNewSubGroupRow()">
+			<button pButton type="button" icon="pi pi-plus" class="p-button-sm" style="margin-top:1rem;"
+				(click)="addNewSubGroupRow()" [label]="t('buttons.addSubGroup', 'Add Sub Group')">
 			</button>
 		</div>
 
@@ -68,13 +67,13 @@
 				<tr>
 					<th style="background-color: #3b82f6; color: #fff;">#</th>
 					<th style="background-color: #3b82f6; color: #fff;">
-						{{ 'label.name' | uiLabel: 'Name' }} <span class="text-red-500">*</span>
+						{{ t('label.name', 'Name') }} <span class="text-red-500">*</span>
 					</th>
 					<th style="background-color: #3b82f6; color: #fff;">
-						{{ 'label.ledgerAccount' | uiLabel: 'Ledger Account' }} <span class="text-red-500">*</span>
+						{{ t('label.ledgerAccount', 'Ledger Account') }} <span class="text-red-500">*</span>
 					</th>
 					<th style="width:140px; background-color: #3b82f6; color: #fff;">
-						{{ 'label.actions' | uiLabel: 'Actions' }}
+						{{ t('label.actions', 'Actions') }}
 					</th>
 				</tr>
 			</ng-template>
@@ -90,7 +89,7 @@
 					<td>
 						<ng-container *ngIf="sub.editing; else viewSubName">
 							<input pInputText [(ngModel)]="sub.itemSubGroupName"
-								[placeholder]="'placeholder.name' | uiLabel: 'Name'" />
+								[placeholder]="t('placeholder.name', 'Name')" />
 						</ng-container>
 						<ng-template #viewSubName>{{ sub.itemSubGroupName }}</ng-template>
 					</td>
@@ -107,7 +106,7 @@
 								[labelField]="'accountLedgerName'"
 								[value]="sub.ledgerId"
 								[selectedOptionData]="sub.selectedLedgerOption"
-								[placeholder]="'placeholder.ledger' | uiLabel: 'Select Ledger Account'"
+								[placeholder]="t('placeholder.selectLedgerAccount', 'Select Ledger Account')"
 								(valueChange)="onLedgerValueChange(sub, $event)"
 								(optionSelect)="onLedgerSelect(sub, $event)">
 							</app-lazy-dropdown>
@@ -122,13 +121,13 @@
 								<button pButton type="button" icon="pi pi-check"
 									class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
 									(click)="saveSubGroupEdit(sub)"
-									[pTooltip]="'tooltips.save' | uiLabel: 'Save'" tooltipPosition="top"
-									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
-								</button>
-								<button pButton type="button" icon="pi pi-times"
-									class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
-									(click)="cancelSubGroupEdit(sub)"
-									[pTooltip]="'tooltips.cancel' | uiLabel: 'Cancel'" tooltipPosition="top"
+								[pTooltip]="t('tooltips.save', 'Save')" tooltipPosition="top"
+								style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+							</button>
+							<button pButton type="button" icon="pi pi-times"
+								class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
+								(click)="cancelSubGroupEdit(sub)"
+								[pTooltip]="t('tooltips.cancel', 'Cancel')" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
 								</button>
 							</ng-container>
@@ -136,35 +135,33 @@
 								<button pButton type="button" icon="pi pi-pencil"
 									class="p-button-sm p-button-info p-button-outlined p-button-rounded"
 									(click)="editSubGroupRow(sub)"
-									[pTooltip]="'tooltips.edit' | uiLabel: 'Edit'" tooltipPosition="top"
+									[pTooltip]="t('tooltips.edit', 'Edit')" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
 								</button>
 								<button pButton type="button" icon="pi pi-trash"
 									class="p-button-sm p-button-danger p-button-outlined p-button-rounded"
 									(click)="confirmDeleteSubGroupRow(sub)"
-									[pTooltip]="'tooltips.delete' | uiLabel: 'Delete'" tooltipPosition="top"
+									[pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top"
 									style="background: #fff !important; color:#e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">
 								</button>
 							</ng-template>
 						</div>
 
 						<!-- Delete Confirmation Dialog -->
-						<p-dialog [header]="'dialogs.confirmDelete' | uiLabel: 'Confirm Delete'"
+						<p-dialog [header]="t('dialogs.confirmDelete', 'Confirm Delete')"
 							[(visible)]="showDeleteDialog" [modal]="true" [closable]="false"
 							[style]="{width: '350px'}">
 							<div style="text-align:center; padding:1rem;">
 								<span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
 								<div style="margin-top:1rem; font-weight:600;">
-									{{ 'dialogs.deleteConfirmMessage' | uiLabel: 'Are you sure you want to delete this item sub group?' }}
+									{{ t('dialogs.deleteConfirmMessage', 'Are you sure you want to delete this item sub group?') }}
 								</div>
 								<div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem;">
-									<button pButton type="button" [label]="'buttons.yesDelete' | uiLabel: 'Yes, Delete'"
-										icon="pi pi-check" class="p-button-primary"
-										(click)="handleDeleteConfirmed()">
+									<button pButton type="button" icon="pi pi-check" class="p-button-primary"
+										(click)="handleDeleteConfirmed()" [label]="t('buttons.yesDelete', 'Yes, Delete')">
 									</button>
-									<button pButton type="button" [label]="'buttons.cancel' | uiLabel: 'Cancel'"
-										icon="pi pi-times" class="p-button-secondary"
-										(click)="handleDeleteCancelled()">
+									<button pButton type="button" icon="pi pi-times" class="p-button-secondary"
+										(click)="handleDeleteCancelled()" [label]="t('buttons.cancel', 'Cancel')">
 									</button>
 								</div>
 							</div>

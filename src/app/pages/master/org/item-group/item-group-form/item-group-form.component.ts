@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,10 +6,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { OrgService } from '../../org.service';
 import { Textarea } from 'primeng/inputtextarea';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-item-group-form',
@@ -20,7 +20,6 @@ import { Textarea } from 'primeng/inputtextarea';
     InputTextModule,
     Textarea,
     ButtonModule,
-    UiLabelPipe,
     LazyDropdownComponent
   ],
   templateUrl: './item-group-form.component.html',
@@ -28,6 +27,9 @@ import { Textarea } from 'primeng/inputtextarea';
   encapsulation: ViewEncapsulation.None
 })
 export class ItemGroupFormComponent implements OnInit {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   editForm!: FormGroup;
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;

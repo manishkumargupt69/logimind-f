@@ -9,9 +9,9 @@ import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { OrgService } from '../../org.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-item-sub-group-form',
@@ -24,7 +24,6 @@ import { OrgService } from '../../org.service';
     InputTextModule,
     DialogModule,
     TooltipModule,
-    UiLabelPipe,
     LazyDropdownComponent
   ],
   templateUrl: './item-sub-group-form.component.html',
@@ -37,7 +36,8 @@ export class ItemSubGroupFormComponent implements OnInit {
   private orgService = inject(OrgService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
-  private uilabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   model: any = { itemGroupId: null };
   selectedItemGroupSubGroups: any[] = [];
@@ -137,10 +137,7 @@ export class ItemSubGroupFormComponent implements OnInit {
       const last = this.selectedItemGroupSubGroups[this.selectedItemGroupSubGroups.length - 1];
       if (!last.itemSubGroupName || !last.ledgerId) {
         this.utilityService.showWarn(
-          this.uilabelPipe.transform(
-            'errorMessages.subGroupAddValidation',
-            'Please fill all fields in the current row before adding a new one.'
-          )
+          this.t('errorMessages.subGroupAddValidation', 'Please fill all fields in the current row before adding a new one.')
         );
         return;
       }
@@ -197,13 +194,13 @@ export class ItemSubGroupFormComponent implements OnInit {
   saveSubGroupEdit(sub: any): void {
     if (!sub.itemSubGroupName || sub.itemSubGroupName.trim() === '') {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subGroupNameRequired', 'Please enter a name for the item sub group.')
+        this.t('errorMessages.subGroupNameRequired', 'Please enter a name for the item sub group.')
       );
       return;
     }
     if (!sub.ledgerId) {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subGroupLedgerRequired', 'Please select a ledger account.')
+        this.t('errorMessages.subGroupLedgerRequired', 'Please select a ledger account.')
       );
       return;
     }
@@ -213,7 +210,7 @@ export class ItemSubGroupFormComponent implements OnInit {
     );
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subGroupDuplicate', 'Duplicate sub group name is not allowed.')
+        this.t('errorMessages.subGroupDuplicate', 'Duplicate sub group name is not allowed.')
       );
       return;
     }
@@ -272,7 +269,7 @@ export class ItemSubGroupFormComponent implements OnInit {
       this.orgService.deleteItemSubGroup([sub.id]).subscribe(() => {
         this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
         this.utilityService.showSuccess(
-          this.uilabelPipe.transform('successMessages.subGroupDeleted', 'Item sub group deleted successfully')
+          this.t('successMessages.subGroupDeleted', 'Item sub group deleted successfully')
         );
       });
     } else {
