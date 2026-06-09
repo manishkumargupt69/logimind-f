@@ -1959,7 +1959,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '- /.:\|#$%"&',
                 placeholder: 'Enter Code Value'
               },
               {
@@ -15445,12 +15444,10 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^\\d{4}$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'HSN/SAC code is required',
-                    pattern: 'HSN/SAC code must be at least 4 digits'
+                    required: 'HSN/SAC code is required'
                   }
                 }
               },
