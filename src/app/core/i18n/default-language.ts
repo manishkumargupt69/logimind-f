@@ -280,6 +280,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "customerGoodsTracking": "Customer Goods Tracking"
     },
     "placeholder": {
+        "selectWorkItem": "Select Work Item",
+        "enterWorkItemDescription": "e.g. Replace engine oil and filter",
+        "selectSkills": "Select Skills",
+        "selectWorkGroup": "Select Work Group",
+        "selectWorkSubGroup": "Select Work Sub Group",
+        "enterSkillDescription": "Enter Skill Description",
+        "selectSkillSets": "Select Skill Sets",
         "selectModule": "Select Module",
         "selectHub": "Select HUB",
         "selectDeliveryBranch": "Select Delivery Branch",
@@ -475,6 +482,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterConsignorAddress": "Enter Consignor Address"
     },
     "label": {
+        "maintenanceWorkItems": "Maintenance Work Items",
+        "workItem": "Work Item",
+        "workItemDescription": "Work Item Description",
+        "skillDetails": "Skill Details",
+        "skillDescription": "Skill Description",
+        "skillSet": "Skill Set",
         "issueTo": "Issue To",
         "area": "Area",
         "assignedToEmployee": "Assigned To Employee",
@@ -1189,6 +1202,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "receiveQty": "Receive Qty"
     },
     "errorMessages": {
+
         "subModuleNameRequired": "Please enter a name for the submodule.",
         "moduleRequired": "Module is required.",
         "subModuleAddValidation": "Please fill all fields in the current row before adding a new one.",
