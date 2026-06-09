@@ -113,6 +113,9 @@ export class DuplicateImageDashboardDataService {
   }
 
   postDetailList(payload: DuplicateDetailListRequest, useDummy = true): Observable<any> {
+    const isExportRequest = !!(payload.Excel || payload.Csv || payload.Pdf);
+    const searchTerm = this.getSearchTerm(payload.search);
+
     if (useDummy) {
       let data = JSON.parse(JSON.stringify(MOCK_DETAIL_LIST));
 
@@ -125,19 +128,20 @@ export class DuplicateImageDashboardDataService {
       }
 
       // filter by search (pHash)
-      if (payload.search) {
-        const searchLower = payload.search.toLowerCase();
+      if (searchTerm) {
+        const searchLower = searchTerm.toLowerCase();
         data = data.filter((item: any) =>
           item.pHash.toLowerCase().includes(searchLower) ||
           item.imageName.toLowerCase().includes(searchLower)
         );
       }
 
-      // handle format export
-      if (payload.format) {
+      // handle export
+      if (isExportRequest) {
+        const extension = payload.Excel ? 'xlsx' : payload.Csv ? 'csv' : 'pdf';
         return of({
           data: {
-            url: 'https://mock-export-url.com/report.' + payload.format.toLowerCase()
+            url: 'https://mock-export-url.com/report.' + extension
           }
         });
       }
@@ -165,7 +169,7 @@ export class DuplicateImageDashboardDataService {
       .post<any>(DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS.DETAIL_LIST, apiPayload)
       .pipe(
         map((response) => {
-          if (payload.format) {
+          if (isExportRequest) {
             return {
               data: {
                 url: response?.data?.url || response?.url || ''
@@ -203,7 +207,7 @@ export class DuplicateImageDashboardDataService {
           };
         }),
         catchError(() => {
-          if (payload.format) {
+          if (isExportRequest) {
             return of({ data: { url: '' } });
           }
           return of({ data: { data: [], totalRecords: 0, totalPages: 0, currentPage: payload.page || 1 } });
@@ -225,14 +229,29 @@ export class DuplicateImageDashboardDataService {
   }
 
   private buildDetailApiPayload(payload: DuplicateDetailListRequest): any {
+    const { detailFilter, ...restPayload } = payload;
+
     return {
       detailFilter: {
-        userId: payload.detailFilter.userId,
-        folderName: payload.detailFilter.folderName
+        userId: detailFilter.userId,
+        folderName: detailFilter.folderName
       },
-      page: payload.page,
-      limit: payload.limit
+      ...restPayload
     };
+  }
+
+  private getSearchTerm(search: unknown): string {
+    if (typeof search === 'string') {
+      return search.trim();
+    }
+
+    if (search && typeof search === 'object') {
+      const values = Object.values(search as Record<string, unknown>)
+        .filter((value) => typeof value === 'string') as string[];
+      return (values[0] || '').trim();
+    }
+
+    return '';
   }
 
   private extractRows(response: any): any[] {

@@ -90,10 +90,14 @@ export interface DuplicateDetailListRequest {
   };
   page: number;
   limit: number;
-  search?: string;
+  search?: string | Record<string, string>;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
-  format?: 'Excel' | 'Csv' | 'Pdf';
+  filters?: Record<string, unknown>;
+  Excel?: boolean;
+  Csv?: boolean;
+  Pdf?: boolean;
+  download?: boolean;
 }
 
 export interface DuplicateDetailListItem {
