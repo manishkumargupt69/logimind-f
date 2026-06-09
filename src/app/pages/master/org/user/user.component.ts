@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -47,7 +48,7 @@ export class UserComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService)
   private fb = inject(FormBuilder);
-  uiLabel = inject(UiLabelPipe);
+  translationService = inject(TranslationService);
 
   rowData: any[] = [];
   moduleName = '';
@@ -339,7 +340,7 @@ export class UserComponent implements OnDestroy {
     const rows = Array.isArray(row) ? row : row ? [row] : [];
     if (rows.length !== 1) {
       this.utilityService.showWarn(
-        this.uiLabel.transform('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
+        this.translationService.translate('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
       );
       return;
     }
@@ -367,7 +368,7 @@ export class UserComponent implements OnDestroy {
 
     if (!this.resetPasswordTarget?.id) {
       this.utilityService.showWarn(
-        this.uiLabel.transform('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
+        this.translationService.translate('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
       );
       return;
     }
@@ -390,7 +391,7 @@ export class UserComponent implements OnDestroy {
       next: () => {
         this.resetPasswordSubmitting = false;
         this.utilityService.showSuccess(
-          this.uiLabel.transform('successMessages.passwordResetSuccess', 'Password reset successfully.')
+          this.translationService.translate('successMessages.passwordResetSuccess', 'Password reset successfully.')
         );
         this.onResetPasswordDialogHide();
       },
@@ -494,3 +495,5 @@ export class UserComponent implements OnDestroy {
   }
 
 }
+
+

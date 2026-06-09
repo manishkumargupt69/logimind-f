@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import {
@@ -46,14 +47,14 @@ export class UserFormComponent implements OnInit {
   private geoService = inject(GeoServiceService);
   private networkService = inject(NetworkService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   readonly userTypeOptions: SelectOption[] = [
-    { label: this.uiLabelPipe.transform('label.vendor', 'Vendor'), value: 'VENDOR' },
-    { label: this.uiLabelPipe.transform('label.customer', 'Customer'), value: 'CUSTOMER' },
-    { label: this.uiLabelPipe.transform('label.employee', 'Employee'), value: 'EMPLOYEE' },
-    { label: this.uiLabelPipe.transform('label.driver', 'Driver'), value: 'DRIVER' },
-    { label: this.uiLabelPipe.transform('label.vendorTeam', 'Vendor Team'), value: 'VENDORTEAM' }
+    { label: this.translationService.translate('label.vendor', 'Vendor'), value: 'VENDOR' },
+    { label: this.translationService.translate('label.customer', 'Customer'), value: 'CUSTOMER' },
+    { label: this.translationService.translate('label.employee', 'Employee'), value: 'EMPLOYEE' },
+    { label: this.translationService.translate('label.driver', 'Driver'), value: 'DRIVER' },
+    { label: this.translationService.translate('label.vendorTeam', 'Vendor Team'), value: 'VENDORTEAM' }
   ];
 
   userForm!: FormGroup;
@@ -954,7 +955,7 @@ export class UserFormComponent implements OnInit {
         this.utilityService.showSuccess(
           res?.data?.message ||
           res?.message ||
-          this.uiLabelPipe.transform(
+          this.translationService.translate(
             this.userId ? 'common.userUpdatedSuccessfully' : 'common.userCreatedSuccessfully',
             this.userId ? 'User updated successfully' : 'User created successfully'
           )
@@ -965,7 +966,7 @@ export class UserFormComponent implements OnInit {
         this.loading = false;
         this.utilityService.showError(
           err?.error?.message ||
-          this.uiLabelPipe.transform(
+          this.translationService.translate(
             this.userId ? 'common.userUpdateFailed' : 'common.userCreateFailed',
             this.userId ? 'Failed to update user.' : 'Failed to create user.'
           )
@@ -1283,3 +1284,5 @@ export class UserFormComponent implements OnInit {
     };
   }
 }
+
+

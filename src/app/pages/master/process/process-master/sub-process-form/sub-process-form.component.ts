@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -75,7 +76,7 @@ export class SubProcessFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private uilabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
   selectedProcessSubProcesses: any[] = [];
   editingSubProcess: any = null;
   private http = inject(HttpClient);
@@ -187,7 +188,7 @@ export class SubProcessFormComponent {
       const last = this.selectedProcessSubProcesses[this.selectedProcessSubProcesses.length - 1];
       if (!last.name || !last.description) {
         this.utilityService.showWarn(
-         this.uilabelPipe.transform( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
+         this.translationService.translate( 'errorMessages.subProcessAddValidation','Please fill all fields in the current row before adding a new one.')
         );
         return;
       }
@@ -215,7 +216,7 @@ export class SubProcessFormComponent {
   saveSubProcessEdit(sub: any) {
     if (!sub.name || sub.name.trim() === '') {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
+        this.translationService.translate('errorMessages.subProcessNameRequired', 'Please enter a name for the subprocess.')
       );
       return;
     }
@@ -224,7 +225,7 @@ export class SubProcessFormComponent {
     const isDuplicate = this.selectedProcessSubProcesses.some((s: any) => s !== sub && s.name && s.name.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uilabelPipe.transform('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
+        this.translationService.translate('errorMessages.subProcessDuplicate', 'Duplicate subprocess name is not allowed.')
       );
       return;
     }
@@ -286,7 +287,7 @@ export class SubProcessFormComponent {
       this.selectedProcessSubProcesses = this.selectedProcessSubProcesses.filter(s => s !== sub);
       updateTabularFromField();
       this.utilityService.showSuccess(
-        this.uilabelPipe.transform('successMessages.subProcessDeleted', 'Sub process deleted successfully')
+        this.translationService.translate('successMessages.subProcessDeleted', 'Sub process deleted successfully')
       );
     }
   }
@@ -297,3 +298,5 @@ export class SubProcessFormComponent {
 
 
 }
+
+

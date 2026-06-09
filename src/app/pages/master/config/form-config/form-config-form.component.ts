@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -83,7 +84,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
   private readonly navigationInfo = this.router.getCurrentNavigation()?.extras?.info as {
     initialValue?: DynamicFormConfig;
@@ -92,10 +93,10 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   } | undefined;
 
   readonly fieldTypeOptions: SelectOption[] = [
-    { label: this.uiLabelPipe.transform('label.text', 'Text'), value: 'text' },
-    { label: this.uiLabelPipe.transform('label.paragraph', 'Paragraph'), value: 'textarea' },
-    { label: this.uiLabelPipe.transform('label.singleChoice', 'Single Choice'), value: 'radio' },
-    { label: this.uiLabelPipe.transform('label.multiChoice', 'Multi Choice'), value: 'checkbox' }
+    { label: this.translationService.translate('label.text', 'Text'), value: 'text' },
+    { label: this.translationService.translate('label.paragraph', 'Paragraph'), value: 'textarea' },
+    { label: this.translationService.translate('label.singleChoice', 'Single Choice'), value: 'radio' },
+    { label: this.translationService.translate('label.multiChoice', 'Multi Choice'), value: 'checkbox' }
   ];
 
   form!: FormGroup<{
@@ -184,7 +185,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   removeSection(sectionIndex: number): void {
     if (this.sections.length === 1) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.oneSectionRequired', 'At least one section is required.')
+        this.translationService.translate('errorMessages.oneSectionRequired', 'At least one section is required.')
       );
       return;
     }
@@ -200,7 +201,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     const questions = this.questions(sectionIndex);
     if (questions.length === 1) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.oneQuestionRequired', 'At least one question is required in each section.')
+        this.translationService.translate('errorMessages.oneQuestionRequired', 'At least one question is required in each section.')
       );
       return;
     }
@@ -282,7 +283,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     if (questionForm.invalid || !hasValidOptions) {
       questionForm.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.questionRequired', 'Please complete question details before updating.')
+        this.translationService.translate('errorMessages.questionRequired', 'Please complete question details before updating.')
       );
       return;
     }
@@ -302,7 +303,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     const options = this.optionControls(sectionIndex, questionIndex);
     if (options.length <= 1) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.oneOptionRequired', 'At least one option is required.')
+        this.translationService.translate('errorMessages.oneOptionRequired', 'At least one option is required.')
       );
       return;
     }
@@ -327,7 +328,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     if (this.form.invalid || !this.hasValidSections()) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.formConfigRequired', 'Please fill all mandatory form configuration fields.')
+        this.translationService.translate('errorMessages.formConfigRequired', 'Please fill all mandatory form configuration fields.')
       );
       return;
     }
@@ -340,8 +341,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.formConfigId
-          ? this.uiLabelPipe.transform('messages.formConfigUpdated', 'Form configuration updated successfully')
-          : this.uiLabelPipe.transform('messages.formConfigCreated', 'Form configuration created successfully'));
+          ? this.translationService.translate('messages.formConfigUpdated', 'Form configuration updated successfully')
+          : this.translationService.translate('messages.formConfigCreated', 'Form configuration created successfully'));
         this.router.navigateByUrl(this.returnUrl);
       },
       error: (error) => {
@@ -358,7 +359,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     if (!this.hasValidSections()) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.previewConfigRequired', 'Please add section titles, questions, and options before preview.')
+        this.translationService.translate('errorMessages.previewConfigRequired', 'Please add section titles, questions, and options before preview.')
       );
       return;
     }
@@ -717,3 +718,5 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+

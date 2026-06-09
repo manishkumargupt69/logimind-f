@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 
 
 import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
@@ -147,7 +148,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
   private networkService = inject(NetworkService);
-  private uiLabel = inject(UiLabelPipe)
+  private translationService = inject(TranslationService);
 
   endpoints = {
     item: 'item/search-item',
@@ -501,26 +502,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   get relatedBrCnListTitle(): string {
     return this.fromPage === 'BR'
-      ? this.uiLabel.transform('label.attachedCn', 'Attached CN')
-      : this.uiLabel.transform('label.attachedBr', 'Attached BR');
+      ? this.translationService.translate('label.attachedCn', 'Attached CN')
+      : this.translationService.translate('label.attachedBr', 'Attached BR');
   }
 
   get relatedBrCnEmptyMessage(): string {
     return this.fromPage === 'BR'
-      ? this.uiLabel.transform('label.noAttachedCn', 'No attached CN found')
-      : this.uiLabel.transform('label.noAttachedBr', 'No attached BR found');
+      ? this.translationService.translate('label.noAttachedCn', 'No attached CN found')
+      : this.translationService.translate('label.noAttachedBr', 'No attached BR found');
   }
 
   get relatedDialogHeader(): string {
     const number = this.relatedDialogFromPage === 'CN'
       ? this.selectedRelatedBrCn?.gcNumber
       : this.selectedRelatedBrCn?.bookingNo;
-    return `${this.relatedDialogFromPage} ${this.uiLabel.transform('label.details', 'Details')} - ${number || ''}`;
+    return `${this.relatedDialogFromPage} ${this.translationService.translate('label.details', 'Details')} - ${number || ''}`;
   }
 
   get addCnDialogHeader(): string {
     const bookingNo = this.addCnPrefillBookingRequest?.bookingNo || this.currentBookingNo || '';
-    return `${this.uiLabel.transform('buttons.addCn', 'Add CN')} - ${bookingNo}`;
+    return `${this.translationService.translate('buttons.addCn', 'Add CN')} - ${bookingNo}`;
   }
 
   get isBrCnAddCnPopup(): boolean {
@@ -529,21 +530,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private rebuildSteps(): void {
     const steps: StepItem[] = [
-      { label: this.uiLabel.transform('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-      { label: this.uiLabel.transform('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
-      { label: this.uiLabel.transform('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
-      { label: this.uiLabel.transform('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
-      { label: this.uiLabel.transform('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
-      { label: this.uiLabel.transform('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
-      { label: this.uiLabel.transform('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' }
+      { label: this.translationService.translate('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+      { label: this.translationService.translate('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+      { label: this.translationService.translate('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+      { label: this.translationService.translate('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
+      { label: this.translationService.translate('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
+      { label: this.translationService.translate('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
+      { label: this.translationService.translate('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' }
     ];
 
     if (this.showBookingExecutionPlanTab) {
-      steps.push({ label: this.uiLabel.transform('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(this.bookingExecutionPlanStepNumber), tabKey: 'tab_booking_execution' });
+      steps.push({ label: this.translationService.translate('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(this.bookingExecutionPlanStepNumber), tabKey: 'tab_booking_execution' });
     }
 
-    steps.push({ label: this.uiLabel.transform('tabs.brCn', 'BR/CN'), command: () => this.goToStep(this.brCnStepNumber), tabKey: 'tab_br_cn' });
-    steps.push({ label: this.uiLabel.transform('tabs.review', 'Review'), command: () => this.goToStep(this.reviewStepNumber), tabKey: 'tab_review' });
+    steps.push({ label: this.translationService.translate('tabs.brCn', 'BR/CN'), command: () => this.goToStep(this.brCnStepNumber), tabKey: 'tab_br_cn' });
+    steps.push({ label: this.translationService.translate('tabs.review', 'Review'), command: () => this.goToStep(this.reviewStepNumber), tabKey: 'tab_review' });
 
     this.steps = steps;
     this.totalSteps = steps.length;
@@ -658,7 +659,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const typeId = this.shipPointType?.value;
     const typeLabel = this.shipPointType?.label;
     if (!typeId) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
       return;
     }
     this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId } };
@@ -1157,7 +1158,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const serviceFormGroup = this.bookingServiceArray.at(index) as FormGroup;
     const serviceid = serviceFormGroup.get('serviceId')?.value;
     if (this.isDuplicateService(serviceid, index)) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.duplicateService', 'This Service is already added. Please select a different Service.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.duplicateService', 'This Service is already added. Please select a different Service.'));
       serviceFormGroup.patchValue({
         subServiceId: null,
         serviceId: null,
@@ -1199,7 +1200,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isDuplicateServiceSubService(serviceid, subServiceid, index)) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.duplicateServiceSubService', 'This Service and Sub-Service combination is already added. Please select a different Sub-Service.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.duplicateServiceSubService', 'This Service and Sub-Service combination is already added. Please select a different Sub-Service.'));
       serviceFormGroup.patchValue({
         subServiceId: null
       }, { emitEvent: false });
@@ -6448,5 +6449,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   }
 }
+
 
 

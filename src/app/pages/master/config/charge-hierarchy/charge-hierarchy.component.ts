@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -37,7 +38,7 @@ export class ChargeHierarchyComponent implements OnInit {
     private quickService: QuickCodeService,
     private configService: ConfigService,
     private utilityService: UtilityService,
-    private uiLabelPipe: UiLabelPipe
+    private translationService: TranslationService
   ) {
     this.hierarchyForm = this.fb.group({
       rows: this.fb.array([])
@@ -97,7 +98,7 @@ export class ChargeHierarchyComponent implements OnInit {
     const alreadyExists = this.rows.controls.some(row => row.get('hierarchy')?.value === selectedValue);
     if (alreadyExists) {
       this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
+          this.translationService.translate('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
       );
       // Clear dropdown immediately after selection
       setTimeout(() => {
@@ -137,7 +138,7 @@ export class ChargeHierarchyComponent implements OnInit {
   onSubmit() {
     if (this.hierarchyForm.invalid) {
       this.utilityService.showError(
-        this.uiLabelPipe.transform('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.'),
+        this.translationService.translate('errorMessages.invalidForm', 'Please fix validation errors before submitting the form.'),
         'error'
       );
       return;
@@ -159,3 +160,5 @@ export class ChargeHierarchyComponent implements OnInit {
     });
   }
 }
+
+

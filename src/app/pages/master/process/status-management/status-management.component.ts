@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -48,7 +49,7 @@ export class StatusManagementComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -183,14 +184,14 @@ export class StatusManagementComponent {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -227,17 +228,17 @@ export class StatusManagementComponent {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform(
+      message: this.translationService.translate(
         'dialogs.deleteConfirmMessage',
         `Are you sure you want to delete ${idArray.length} status(es)?`
       ),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.processService.deleteStatus(idArray).subscribe({
@@ -307,7 +308,7 @@ export class StatusManagementComponent {
     // Validate inputs
     if (!this.documentStatusData.statusType || !this.documentStatusData.docTypeId) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.fillAllFields', 'Please fill in all fields.')
+        this.translationService.translate('errorMessages.fillAllFields', 'Please fill in all fields.')
       );
       return;
     }
@@ -383,14 +384,14 @@ export class StatusManagementComponent {
     this.readOnlyStatus = false;
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -414,7 +415,7 @@ export class StatusManagementComponent {
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToView', 'You are not allowed to view this record.')
+        this.translationService.translate('errorMessages.notAllowedToView', 'You are not allowed to view this record.')
       );
       return;
     }
@@ -523,7 +524,7 @@ export class StatusManagementComponent {
 
     if (!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all mandatory fields.')
+        this.translationService.translate('errorMessages.requiredValidation', 'Please fill all mandatory fields.')
       );
       return;
     }
@@ -546,3 +547,5 @@ export class StatusManagementComponent {
     this.destroy$.complete();
   }
 }
+
+

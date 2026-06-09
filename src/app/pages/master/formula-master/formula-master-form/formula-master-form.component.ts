@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -58,7 +59,7 @@ export class FormulaMasterFormComponent {
   private readonly fb             = inject(FormBuilder);
   private readonly service        = inject(FormulaMasterService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe    = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
 
   readonly mode      = signal<Mode>('add');
   readonly recordId  = signal<string | null>(null);
@@ -108,7 +109,7 @@ export class FormulaMasterFormComponent {
       this.service.getById(id).subscribe((row) => {
         if (!row) {
           this.utilityService.showWarn(
-            this.uiLabelPipe.transform('messages.recordNotFound', 'Record not found.')
+            this.translationService.translate('messages.recordNotFound', 'Record not found.')
           );
           this.router.navigate(['/master/formula-master']);
           return;
@@ -227,7 +228,7 @@ export class FormulaMasterFormComponent {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.tokens().length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform(
+        this.translationService.translate(
           'errorMessages.requiredValidation',
           'Please fill all required fields and build a formula.'
         )
@@ -311,11 +312,11 @@ export class FormulaMasterFormComponent {
       this.service.update(id, patch).subscribe((res) => {
         if (res) {
           this.utilityService.showSuccess(
-            res?.message || this.uiLabelPipe.transform('messages.updatedSuccessfully', 'Updated successfully.')
+            res?.message || this.translationService.translate('messages.updatedSuccessfully', 'Updated successfully.')
           );
           this.router.navigate(['/master/config/master-configs']);
         } else {
-          this.utilityService.showError(this.uiLabelPipe.transform('messages.updateFailed', 'Update failed.'));
+          this.utilityService.showError(this.translationService.translate('messages.updateFailed', 'Update failed.'));
         }
       });
       return;
@@ -324,7 +325,7 @@ export class FormulaMasterFormComponent {
     const rows = this.buildCreateRows();
     if (rows.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('messages.noFormulasToSave', 'Please add at least one formula before saving.')
+        this.translationService.translate('messages.noFormulasToSave', 'Please add at least one formula before saving.')
       );
       return;
     }
@@ -333,14 +334,14 @@ export class FormulaMasterFormComponent {
       next: (res: any) => {
         this.utilityService.showSuccess(
           res?.message ||
-          this.uiLabelPipe.transform('messages.savedSuccessfully', 'Saved successfully.')
+          this.translationService.translate('messages.savedSuccessfully', 'Saved successfully.')
         );
         this.router.navigate(['/master/config/master-configs']);
       },
       error: (err: any) => {
         this.utilityService.showError(
           err?.error?.message ||
-          this.uiLabelPipe.transform('messages.saveFailed', 'Save failed.')
+          this.translationService.translate('messages.saveFailed', 'Save failed.')
         );
       }
     });
@@ -422,7 +423,7 @@ export class FormulaMasterFormComponent {
     if (!source) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform(
+        this.translationService.translate(
           'errorMessages.requiredValidation',
           'Please fill all required fields and build a formula.'
         )
@@ -448,3 +449,4 @@ export class FormulaMasterFormComponent {
       .subscribe(opts => this.rateBasisOptions.set(opts || []));
   }
 }
+

@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -62,7 +63,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
 
   @Input() formConfigId: string | null = null;
@@ -126,7 +127,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     if (this.responseForm.invalid || !this.config) {
       this.responseForm.markAllAsTouched();
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
+        this.translationService.translate('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
       );
       return;
     }
@@ -143,7 +144,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
     if (!this.formSubmitted.observers.length) {
       this.utilityService.showSuccess(
-        this.uiLabelPipe.transform('messages.formResponseValidated', 'Form response validated successfully.')
+        this.translationService.translate('messages.formResponseValidated', 'Form response validated successfully.')
       );
     }
   }
@@ -190,7 +191,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
       next: (config) => {
         if (!config) {
           this.utilityService.showWarn(
-            this.uiLabelPipe.transform('errorMessages.formConfigNotFound', 'Form configuration was not found.')
+            this.translationService.translate('errorMessages.formConfigNotFound', 'Form configuration was not found.')
           );
           return;
         }
@@ -278,3 +279,5 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+

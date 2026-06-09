@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -40,7 +41,7 @@ export class FixedAssetComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private configService = inject(ConfigService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -143,7 +144,7 @@ export class FixedAssetComponent implements OnDestroy {
   openAssignDialog(row: any): void {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToAssign', 'Please select a row to assign.')
+        this.translationService.translate('errorMessages.selectRowToAssign', 'Please select a row to assign.')
       );
       return;
     }
@@ -182,7 +183,7 @@ export class FixedAssetComponent implements OnDestroy {
   submitAssign(): void {
     if (this.assignForm.invalid) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.translationService.translate('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }
@@ -217,3 +218,4 @@ export class FixedAssetComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+

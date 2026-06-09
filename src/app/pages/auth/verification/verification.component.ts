@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { Ripple } from 'primeng/ripple';
@@ -20,7 +21,7 @@ export class Verification {
     timerInterval: any;
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
-    private uiLabel = inject(UiLabelPipe);
+    private translationService = inject(TranslationService);
 
     constructor(private authService: AuthService, private router: Router) { }
 
@@ -105,7 +106,7 @@ export class Verification {
                 });
             },
             error: (err) => {
-                alert(this.uiLabel.transform('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
+                alert(this.translationService.translate('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
             }
         });
     }
@@ -119,3 +120,5 @@ export class Verification {
         if (this.timerInterval) clearInterval(this.timerInterval);
     }
 }
+
+

@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -30,7 +31,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
   private readonly inspectionFormService = inject(InspectionFormService);
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
 
   rowData: InspectionFormResponseItem[] = [];
@@ -143,20 +144,20 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this inspection form response?'),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.translationService.translate('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this inspection form response?'),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inspectionFormService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
             this.utilityService.showSuccess(
-              this.uiLabelPipe.transform('messages.deletedSuccessfully', 'Deleted successfully')
+              this.translationService.translate('messages.deletedSuccessfully', 'Deleted successfully')
             );
             this.getData();
           },
@@ -250,3 +251,5 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+

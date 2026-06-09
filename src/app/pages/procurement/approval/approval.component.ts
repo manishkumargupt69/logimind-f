@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -47,7 +48,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private process_Service = inject(ProcurementService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
@@ -204,7 +205,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length !== 1) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.')
+          this.translationService.translate('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.')
         );
         return;
       }
@@ -217,7 +218,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
     if (!id) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.noRowSelection', 'No row selected for approval.')
+        this.translationService.translate('errorMessages.noRowSelection', 'No row selected for approval.')
       );
       return;
     }
@@ -236,7 +237,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length !== 1) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.rejectApproval', 'Please select exactly one row to reject.')
+          this.translationService.translate('errorMessages.rejectApproval', 'Please select exactly one row to reject.')
         );
         return;
       }
@@ -249,7 +250,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
     if (!id) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToReject', 'No row selected for reject.')
+        this.translationService.translate('errorMessages.selectRowToReject', 'No row selected for reject.')
       );
       return;
     }
@@ -264,7 +265,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   submitRemarks() {
     if (!this.remarks || this.remarks.trim() === '') {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.remarksRequired', 'Remarks are mandatory.')
+        this.translationService.translate('errorMessages.remarksRequired', 'Remarks are mandatory.')
       );
       return;
     }
@@ -272,13 +273,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (this.dialogType === 'approve') {
       if (this.isApprovalAmountInvalid()) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.approvalAmountRequired', 'Approval amount is mandatory.')
+          this.translationService.translate('errorMessages.approvalAmountRequired', 'Approval amount is mandatory.')
         );
         return;
       }
       if (this.isApprovalAmountExceeded()) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.approvalAmountExceeded', 'Approval amount cannot exceed original amount.')
+          this.translationService.translate('errorMessages.approvalAmountExceeded', 'Approval amount cannot exceed original amount.')
         );
         return;
       }
@@ -422,3 +423,4 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     };
   }
 }
+

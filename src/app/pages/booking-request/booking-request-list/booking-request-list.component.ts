@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -43,7 +44,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private bookingService = inject(BookingService);
   private roleManagementService = inject(RoleManagementService);
-  private uiLabel = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -113,7 +114,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
     if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return this.utilityService.showWarn(this.translationService.translate('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
     this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'Submitted';
   }
@@ -239,7 +240,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToView', 'Please select a row to view.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -261,7 +262,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -283,7 +284,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   async confirmBr(row: any) {
     if (!row) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
       return;
     }
     // Before calling api, resolve your options:
@@ -307,13 +308,13 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectAtLeastOneBr', 'Please select at least one BR to delete.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectAtLeastOneBr', 'Please select at least one BR to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabel.transform('dialogs.deleteConfirmationMessage', `Are you sure you want to delete ${idArray.length} Br(s)?`),
-      header: this.uiLabel.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.translationService.translate('dialogs.deleteConfirmationMessage', `Are you sure you want to delete ${idArray.length} Br(s)?`),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.bookingService.deleteBooking(idArray).subscribe({
@@ -335,3 +336,5 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+

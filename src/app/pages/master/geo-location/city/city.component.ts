@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
@@ -48,7 +49,7 @@ export class CityComponent implements OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
   private networkService = inject(NetworkService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -177,14 +178,14 @@ export class CityComponent implements OnDestroy {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -227,17 +228,17 @@ export class CityComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform(
+      message: this.translationService.translate(
         'dialogs.deleteConfirmationMessage',
         `Are you sure you want to delete ${idArray.length} city(s)?`
       ),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.geoService.deleteCity(idArray).subscribe({
@@ -260,7 +261,7 @@ export class CityComponent implements OnDestroy {
   openDialog(row: any): void {
     if (!row) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
+        this.translationService.translate('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
       );
       return;
     }
@@ -409,7 +410,7 @@ export class CityComponent implements OnDestroy {
   submitFacilityUpdate(): void {
     if (this.facilityForm.invalid) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.translationService.translate('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }
@@ -448,3 +449,5 @@ export class CityComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
+
+

@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -34,7 +35,7 @@ export class BulkUploadComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -154,16 +155,16 @@ export class BulkUploadComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
-    const messageText = this.uiLabelPipe.transform(
+    const messageText = this.translationService.translate(
       'dialogs.deleteConfirmationMessage',
       `Are you sure you want to delete ${idArray.length} support ticket(s)?`
     );
-    const headerText = this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageText,
@@ -239,3 +240,5 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
 }
+
+

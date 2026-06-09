@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PartyService } from '../../party.service';
@@ -98,7 +99,7 @@ export class SubEventFormComponent {
   }
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
   private partyService = inject(PartyService);
@@ -245,7 +246,7 @@ export class SubEventFormComponent {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subEventNameId) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
+          this.translationService.translate('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
         );
         return;
       }
@@ -265,7 +266,7 @@ export class SubEventFormComponent {
   saveSubServiceEdit(sub: any) {
     if (!sub.subEventNameId) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectSubEvent', 'Please select a sub event.')
+        this.translationService.translate('errorMessages.selectSubEvent', 'Please select a sub event.')
       );
       return;
     }
@@ -273,7 +274,7 @@ export class SubEventFormComponent {
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subEventNameId === sub.subEventNameId);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
+        this.translationService.translate('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
       );
       return;
     }
@@ -409,3 +410,5 @@ export class SubEventFormComponent {
   }
 
 }
+
+

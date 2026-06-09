@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -31,7 +32,7 @@ export class EmployeeComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -140,13 +141,13 @@ export class EmployeeComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/master/config/employee/employee-form'], {
@@ -180,13 +181,13 @@ export class EmployeeComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `${this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this data?')} (${idArray.length})`,
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: `${this.translationService.translate('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this data?')} (${idArray.length})`,
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteEmployee(idArray).subscribe({
@@ -194,7 +195,7 @@ export class EmployeeComponent {
             this.getData(this.lastPayload);
           },
           error: (err) => {
-            this.utilityService.showError(this.uiLabelPipe.transform('errorMessages.operationFailed', 'Failed'));
+            this.utilityService.showError(this.translationService.translate('errorMessages.operationFailed', 'Failed'));
           }
         });
       },
@@ -209,3 +210,5 @@ export class EmployeeComponent {
   }
 
 }
+
+

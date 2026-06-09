@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -30,7 +31,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   private readonly formConfigService = inject(FormConfigService);
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
 
   rowData: DynamicFormConfig[] = [];
@@ -121,7 +122,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     const selected = this.getSingleRow(row);
     if (!selected) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
@@ -154,20 +155,20 @@ export class FormConfigComponent implements OnInit, OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this form configuration?'),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.translationService.translate('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this form configuration?'),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.formConfigService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
             this.utilityService.showSuccess(
-              this.uiLabelPipe.transform('messages.deletedSuccessfully', 'Deleted successfully')
+              this.translationService.translate('messages.deletedSuccessfully', 'Deleted successfully')
             );
             this.getData();
           },
@@ -192,7 +193,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     const id = selected?.id || selected?.formId;
     if (!id) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
+        this.translationService.translate('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
     }
@@ -235,3 +236,5 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+

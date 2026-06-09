@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -208,7 +209,7 @@ export class TransportJobPlanningComponent implements OnInit {
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
   private networkService = inject(NetworkService);
   private route = inject(Router);
   private http = inject(HttpClient);
@@ -358,15 +359,15 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   modeOptions = [
-    { label: this.uiLabelPipe.transform('label.air', 'Air'), value: 'Air' },
-    { label: this.uiLabelPipe.transform('label.road', 'Road'), value: 'Road' },
+    { label: this.translationService.translate('label.air', 'Air'), value: 'Air' },
+    { label: this.translationService.translate('label.road', 'Road'), value: 'Road' },
   ];
 
   legBehaviourOptions = [
-    { label: this.uiLabelPipe.transform('label.pickup', 'Pickup'), value: 'Pickup' },
-    { label: this.uiLabelPipe.transform('label.linehaul', 'Linehaul'), value: 'Linehaul' },
-    { label: this.uiLabelPipe.transform('label.delivery', 'Delivery'), value: 'Delivery' },
-    { label: this.uiLabelPipe.transform('label.pickupAndDelivery', 'Pickup and Delivery'), value: 'Pickup and Delivery' }
+    { label: this.translationService.translate('label.pickup', 'Pickup'), value: 'Pickup' },
+    { label: this.translationService.translate('label.linehaul', 'Linehaul'), value: 'Linehaul' },
+    { label: this.translationService.translate('label.delivery', 'Delivery'), value: 'Delivery' },
+    { label: this.translationService.translate('label.pickupAndDelivery', 'Pickup and Delivery'), value: 'Pickup and Delivery' }
   ];
 
   selectedBranch:string = '';
@@ -976,13 +977,13 @@ export class TransportJobPlanningComponent implements OnInit {
       next: (res: any) => {
         const tripData = res?.data?.data || res?.data || {};
         if (!tripData || Object.keys(tripData).length === 0) {
-          this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.unableToPrefillTripDetails', 'Unable to prefill trip details'));
+          this.utilityService.showWarn(this.translationService.translate('errorMessages.unableToPrefillTripDetails', 'Unable to prefill trip details'));
           return;
         }
         this.patchTripPlanningForm(tripData);
       },
       error: () => {
-        this.utilityService.showError(this.uiLabelPipe.transform('errorMessages.loadTripDetailsForEditFailed', 'Failed to load trip details for edit'));
+        this.utilityService.showError(this.translationService.translate('errorMessages.loadTripDetailsForEditFailed', 'Failed to load trip details for edit'));
       }
     });
   }
@@ -1684,7 +1685,7 @@ export class TransportJobPlanningComponent implements OnInit {
     if (sanitizedVia.length !== selectedVia.length) {
       this.hubLoadingForm.patchValue({ to: sanitizedVia }, { emitEvent: false });
       if (showWarn) {
-        this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.sourceDestinationNotAllowedInVia', 'Source and Destination cannot be selected in Via'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+        this.utilityService.showWarn(this.translationService.translate('errorMessages.sourceDestinationNotAllowedInVia', 'Source and Destination cannot be selected in Via'), this.translationService.translate('buttons.close', 'Close'));
       }
     }
   }
@@ -1755,7 +1756,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const touchesSourceOrDestination = [dragIndex, dropIndex].some((index) => index === 0 || index === lastIndex);
     if (touchesSourceOrDestination) {
       this.setRoutePathAndSegments([...this.routePath]);
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.sourceDestinationCannotBeReordered', 'Source and Destination cannot be reordered.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.sourceDestinationCannotBeReordered', 'Source and Destination cannot be reordered.'), this.translationService.translate('buttons.close', 'Close'));
       return;
     }
 
@@ -1787,7 +1788,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   onOpenRouteMap(): void {
     if (!this.routeSegments.length) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.noRouteLocationsForMap', 'No route locations available to show on map.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.noRouteLocationsForMap', 'No route locations available to show on map.'), this.translationService.translate('buttons.close', 'Close'));
       return;
     }
     this.routeMapVisible = true;
@@ -1834,7 +1835,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
     const validation = this.validateRouteSequence(reordered);
     if (!validation.valid) {
-      this.utilityService.showWarn(validation.message, this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(validation.message, this.translationService.translate('buttons.close', 'Close'));
       return false;
     }
 
@@ -1854,14 +1855,14 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
     if (!(this.plannedJobs || []).length) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.scanJobsBeforeReshuffle', 'Please scan jobs before reshuffle.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.scanJobsBeforeReshuffle', 'Please scan jobs before reshuffle.'), this.translationService.translate('buttons.close', 'Close'));
       return;
     }
 
     const sourcePoint = this.getBoundaryPoint('source');
     const destinationPoint = this.getBoundaryPoint('destination');
     if (!sourcePoint || !destinationPoint) {
-      this.utilityService.showWarn(this.uiLabelPipe.transform('errorMessages.selectValidSourceDestination', 'Please select valid source and destination.'), this.uiLabelPipe.transform('buttons.close', 'Close'));
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectValidSourceDestination', 'Please select valid source and destination.'), this.translationService.translate('buttons.close', 'Close'));
       return;
     }
 
@@ -3100,3 +3101,5 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
 }
+
+

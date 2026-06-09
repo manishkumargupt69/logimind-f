@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -39,7 +40,7 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 })
 export class DocTypeFormComponent {
   private utilityService = new UtilityService();
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
   
   editForm!: FormGroup;
   docOptions: any[] = [];
@@ -171,3 +172,5 @@ export class DocTypeFormComponent {
     });
   }
 }
+
+

@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -38,7 +39,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private partyService = inject(PartyService);
   private utilityService = inject(UtilityService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
 
   isEditMode = false;
   viewOnly = false;
@@ -158,7 +159,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
       const last = this.selectedSubAdvanceTypes[this.selectedSubAdvanceTypes.length - 1];
       if (!last.subAdvType?.trim()) {
         this.utilityService.showWarn(
-          this.uiLabelPipe.transform('errorMessages.subAdvanceTypeAddValidation', 'Please fill all fields in the current row before adding a new one.')
+          this.translationService.translate('errorMessages.subAdvanceTypeAddValidation', 'Please fill all fields in the current row before adding a new one.')
         );
         return;
       }
@@ -192,7 +193,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   saveSubAdvanceTypeEdit(sub: SubAdvanceTypeRow): void {
     if (!sub.subAdvType?.trim()) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.subAdvanceTypeRequired', 'Please enter a sub advance type.')
+        this.translationService.translate('errorMessages.subAdvanceTypeRequired', 'Please enter a sub advance type.')
       );
       return;
     }
@@ -201,7 +202,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     const isDuplicate = this.selectedSubAdvanceTypes.some((row) => row !== sub && row.subAdvType?.trim().toLowerCase() === nameToCheck);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.subAdvanceTypeDuplicate', 'Duplicate sub advance type is not allowed.')
+        this.translationService.translate('errorMessages.subAdvanceTypeDuplicate', 'Duplicate sub advance type is not allowed.')
       );
       return;
     }
@@ -263,7 +264,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     } else {
       this.selectedSubAdvanceTypes = this.selectedSubAdvanceTypes.filter((row) => row !== sub);
       this.utilityService.showSuccess(
-        this.uiLabelPipe.transform('successMessages.subAdvanceTypeDeleted', 'Sub advance type deleted successfully')
+        this.translationService.translate('successMessages.subAdvanceTypeDeleted', 'Sub advance type deleted successfully')
       );
     }
   }
@@ -305,3 +306,5 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     window.removeEventListener('resize', () => { });
   }
 }
+
+

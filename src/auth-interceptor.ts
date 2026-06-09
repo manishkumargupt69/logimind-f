@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Injectable } from '@angular/core';
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -27,7 +28,7 @@ export class AuthInterceptor implements HttpInterceptor {
     private utilityService: UtilityService,
     private auth: AuthService,
     private loader: LoaderService,
-    private uiLabelPipe: UiLabelPipe
+    private translationService: TranslationService
   ) { }
 
   private getSystemTimeZone(): string {
@@ -50,7 +51,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private handleHttpStatusMessage(status: number, message: string): void {
     const t = (key: string, fallback: string) =>
-      message || this.uiLabelPipe.transform(key, fallback);
+      message || this.translationService.translate(key, fallback);
 
     switch (status) {
       case HTTP_STATUS.OK:
@@ -152,7 +153,7 @@ export class AuthInterceptor implements HttpInterceptor {
       }),
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message
-          || this.uiLabelPipe.transform('http.unknownError', 'An error occurred');
+          || this.translationService.translate('http.unknownError', 'An error occurred');
         this.handleHttpStatusMessage(error.status, message);
 
         if (error.status === HTTP_STATUS.UNAUTHORIZED && this.auth.isLoggedIn()) {
@@ -167,3 +168,4 @@ export class AuthInterceptor implements HttpInterceptor {
     );
   }
 }
+
