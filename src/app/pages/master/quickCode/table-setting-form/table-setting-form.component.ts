@@ -25,6 +25,7 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
 
 export class TableSettingFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private utilityService = inject(UtilityService);

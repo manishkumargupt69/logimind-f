@@ -48,6 +48,7 @@ export class ServiceNetworkFormComponent implements OnInit {
   private commonFunctionService = inject(CommonFunctionService);
   private confirmationService = inject(ConfirmationService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   viewOnly = false;
 
   newLegForm: FormGroup;
@@ -390,10 +391,10 @@ export class ServiceNetworkFormComponent implements OnInit {
     const rowsToDelete = arr.length - index;
 
     const messageTemplate = rowsToDelete > 1
-      ? this.translationService.translate('dialogs.deleteRowAndBelow', `Deleting this row will also delete ${rowsToDelete - 1} row(s) below. Are you sure?`)
-      : this.translationService.translate('dialogs.deleteRowConfirmation', 'Are you sure you want to delete this row?');
+      ? this.t('dialogs.deleteRowAndBelow', `Deleting this row will also delete ${rowsToDelete - 1} row(s) below. Are you sure?`)
+      : this.t('dialogs.deleteRowConfirmation', 'Are you sure you want to delete this row?');
 
-    const headerText = this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageTemplate,
@@ -451,7 +452,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       const mainFrom = this.form.get('fromGeoName')?.value;
       if (mainFrom && newLeg.from && mainFrom !== newLeg.from) {
         this.utilityService.showSuccess(
-          this.translationService.translate('errorMessages.fromPointShouldBeSame', 'From point should be same')
+          this.t('errorMessages.fromPointShouldBeSame', 'From point should be same')
         );
         return;
       }
@@ -460,7 +461,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       const prevTo = prevLeg.get('to')?.value;
       if (prevTo && newLeg.from && prevTo !== newLeg.from) {
         this.utilityService.showSuccess(
-          this.translationService.translate('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
+          this.t('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
         );
         return;
       }

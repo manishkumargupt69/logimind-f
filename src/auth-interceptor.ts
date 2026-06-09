@@ -30,6 +30,10 @@ export class AuthInterceptor implements HttpInterceptor {
     private translationService: TranslationService
   ) { }
 
+  t(key: string, fallback?: string): string {
+    return this.translationService.translate(key, fallback);
+  }
+
   private getSystemTimeZone(): string {
     try {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -50,7 +54,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private handleHttpStatusMessage(status: number, message: string): void {
     const t = (key: string, fallback: string) =>
-      message || this.translationService.translate(key, fallback);
+      message || this.t(key, fallback);
 
     switch (status) {
       case HTTP_STATUS.OK:
@@ -152,7 +156,7 @@ export class AuthInterceptor implements HttpInterceptor {
       }),
       catchError((error: HttpErrorResponse) => {
         const message = error?.error?.message || error?.message
-          || this.translationService.translate('http.unknownError', 'An error occurred');
+          || this.t('http.unknownError', 'An error occurred');
         this.handleHttpStatusMessage(error.status, message);
 
         if (error.status === HTTP_STATUS.UNAUTHORIZED && this.auth.isLoggedIn()) {

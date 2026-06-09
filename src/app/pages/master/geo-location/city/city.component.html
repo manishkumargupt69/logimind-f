@@ -24,9 +24,9 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [button1Show]="facilityType"
-  [button1Label]="translationService.translate('buttons.facilityType', 'Facility Type')"
+  [button1Label]="t('buttons.facilityType', 'Facility Type')"
   [button1Icon]="'pi pi-building'"
-  [button1Tooltip]="translationService.translate('tooltips.updateFacilityType', 'Update Facility Type')"
+  [button1Tooltip]="t('tooltips.updateFacilityType', 'Update Facility Type')"
   (button1Function)="openDialog($event)">
 </app-master-list>
 
@@ -40,7 +40,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '600px'}"
-  [header]="translationService.translate('dialogs.updateFacilityType', 'Update Facility Type')">
+  [header]="t('dialogs.updateFacilityType', 'Update Facility Type')">
   
   <form [formGroup]="facilityForm">
     <div class="grid grid-cols-6 gap-4 p-4">
@@ -48,14 +48,14 @@
       <!-- 1. Sales Office -->
       <div class="form-field col-span-3">
         <label for="salesOfficeId" class="form-label">
-          {{ translationService.translate('label.salesOffice', 'Sales Office') }} <span style="color: red">*</span>
+          {{ t('label.salesOffice', 'Sales Office') }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="salesOfficeId" 
           [options]="salesOfficeOptions" 
           optionLabel="label"
           optionValue="value" 
-          [placeholder]="translationService.translate('placeholder.selectSalesOffice', 'Select Sales Office')" 
+          [placeholder]="t('placeholder.selectSalesOffice', 'Select Sales Office')" 
           class="w-full"
           [filter]="true"
           (onFilter)="onSalesOfficeTypeahead($event)"
@@ -64,21 +64,21 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('salesOfficeId')?.invalid && facilityForm.get('salesOfficeId')?.touched">
-          {{ translationService.translate('errorMessages.salesOfficeRequired', 'Sales Office is required') }}
+          {{ t('errorMessages.salesOfficeRequired', 'Sales Office is required') }}
         </small>
       </div>
 
       <!-- 3. Pickup Branch -->
       <div class="form-field col-span-3">
         <label for="pickupBranchId" class="form-label">
-          {{ translationService.translate('label.pickupBranch', 'Pickup Branch') }} <span style="color: red">*</span>
+          {{ t('label.pickupBranch', 'Pickup Branch') }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="pickupBranchId" 
           [options]="pickupBranchOptions" 
           optionLabel="label"
           optionValue="value" 
-          [placeholder]="translationService.translate('placeholder.selectPickupBranch', 'Select Pickup Branch')" 
+          [placeholder]="t('placeholder.selectPickupBranch', 'Select Pickup Branch')" 
           class="w-full"
           [filter]="true"
           (onFilter)="onPickupBranchTypeahead($event)"
@@ -87,21 +87,21 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('pickupBranchId')?.invalid && facilityForm.get('pickupBranchId')?.touched">
-          {{ translationService.translate('errorMessages.pickupBranchRequired', 'Pickup Branch is required') }}
+          {{ t('errorMessages.pickupBranchRequired', 'Pickup Branch is required') }}
         </small>
       </div>
 
       <!-- 4. Delivery Branch -->
       <div class="form-field col-span-3">
         <label for="deliveryBranchId" class="form-label">
-          {{ translationService.translate('label.deliveryBranch', 'Delivery Branch') }} <span style="color: red">*</span>
+          {{ t('label.deliveryBranch', 'Delivery Branch') }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="deliveryBranchId" 
           [options]="deliveryBranchOptions" 
           optionLabel="label"
           optionValue="value" 
-          [placeholder]="translationService.translate('placeholder.selectDeliveryBranch', 'Select Delivery Branch')" 
+          [placeholder]="t('placeholder.selectDeliveryBranch', 'Select Delivery Branch')" 
           class="w-full"
           [filter]="true"
           (onFilter)="onDeliveryBranchTypeahead($event)"
@@ -110,21 +110,21 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('deliveryBranchId')?.invalid && facilityForm.get('deliveryBranchId')?.touched">
-          {{ translationService.translate('errorMessages.deliveryBranchRequired', 'Delivery Branch is required') }}
+          {{ t('errorMessages.deliveryBranchRequired', 'Delivery Branch is required') }}
         </small>
       </div>
 
       <!-- 5. HUB -->
       <div class="form-field col-span-3">
         <label for="hubId" class="form-label">
-          {{ translationService.translate('label.hub', 'HUB') }} <span style="color: red">*</span>
+          {{ t('label.hub', 'HUB') }} <span style="color: red">*</span>
         </label>
         <p-dropdown 
           formControlName="hubId" 
           [options]="hubOptions" 
           optionLabel="label"
           optionValue="value" 
-          [placeholder]="translationService.translate('placeholder.selectHub', 'Select HUB')" 
+          [placeholder]="t('placeholder.selectHub', 'Select HUB')" 
           class="w-full"
           [filter]="true"
           (onFilter)="onHubTypeahead($event)"
@@ -133,7 +133,7 @@
         <small 
           class="text-red-500" 
           *ngIf="facilityForm.get('hubId')?.invalid && facilityForm.get('hubId')?.touched">
-          {{ translationService.translate('errorMessages.hubRequired', 'HUB is required') }}
+          {{ t('errorMessages.hubRequired', 'HUB is required') }}
         </small>
       </div>
 
@@ -143,13 +143,13 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button 
-        [label]="translationService.translate('buttons.cancel', 'Cancel')" 
+        [label]="t('buttons.cancel', 'Cancel')" 
         icon="pi pi-times" 
         (onClick)="closeFacilityDialog()" 
         styleClass="p-button-text">
       </p-button>
       <p-button 
-        [label]="translationService.translate('buttons.update', 'Update')" 
+        [label]="t('buttons.update', 'Update')" 
         icon="pi pi-check" 
         (onClick)="submitFacilityUpdate()" 
         [disabled]="facilityForm.invalid">

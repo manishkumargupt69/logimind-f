@@ -45,6 +45,7 @@ export class EmptyTripFormComponent implements OnInit {
   @Input() viewOnly = false;
   @Output() formSubmitted = new EventEmitter<any>();
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   get locationPayload(): any {
     return {
@@ -327,14 +328,14 @@ export class EmptyTripFormComponent implements OnInit {
         next: (res: any) => {
           this.isSubmitting = false;
           this.utilityService.showSuccess(
-            res?.message || this.translationService.translate('successMessages.emptyTripUpdated', 'Empty trip updated successfully')
+            res?.message || this.t('successMessages.emptyTripUpdated', 'Empty trip updated successfully')
           );
           this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
           this.utilityService.showError(
-            err?.error?.message || this.translationService.translate('errorMessages.updateFailed', 'Update failed')
+            err?.error?.message || this.t('errorMessages.updateFailed', 'Update failed')
           );
         }
       });
@@ -343,14 +344,14 @@ export class EmptyTripFormComponent implements OnInit {
         next: (res: any) => {
           this.isSubmitting = false;
           this.utilityService.showSuccess(
-            res?.message || this.translationService.translate('successMessages.emptyTripCreated', 'Empty trip created successfully')
+            res?.message || this.t('successMessages.emptyTripCreated', 'Empty trip created successfully')
           );
           this.formSubmitted.emit();
         },
         error: (err: any) => {
           this.isSubmitting = false;
           this.utilityService.showError(
-            err?.error?.message || this.translationService.translate('errorMessages.emptyTripCreateFailed', 'Failed to create empty trip')
+            err?.error?.message || this.t('errorMessages.emptyTripCreateFailed', 'Failed to create empty trip')
           );
         }
       });

@@ -39,6 +39,7 @@ export class FixedAssetComponent implements OnDestroy {
   private configService = inject(ConfigService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -141,7 +142,7 @@ export class FixedAssetComponent implements OnDestroy {
   openAssignDialog(row: any): void {
     if (!row) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToAssign', 'Please select a row to assign.')
+        this.t('errorMessages.selectRowToAssign', 'Please select a row to assign.')
       );
       return;
     }
@@ -180,7 +181,7 @@ export class FixedAssetComponent implements OnDestroy {
   submitAssign(): void {
     if (this.assignForm.invalid) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }

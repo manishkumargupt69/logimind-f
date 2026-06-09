@@ -25,6 +25,7 @@ export class Login implements OnInit, OnDestroy {
   fb = inject(FormBuilder);
   authFacade = inject(AuthFacade);
   translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private fcmMessaging = inject(FcmMessagingService);
 
   constructor(private confirmationService: ConfirmationService,
@@ -123,20 +124,20 @@ export class Login implements OnInit, OnDestroy {
 
   get forgotTitle() {
     return this.forgotType === 'mpin'
-      ? this.translationService.translate('forgotPassword.forgotMpinTitle', 'Forgot MPIN')
-      : this.translationService.translate('forgotPassword.title', 'Forgot Password');
+      ? this.t('forgotPassword.forgotMpinTitle', 'Forgot MPIN')
+      : this.t('forgotPassword.title', 'Forgot Password');
   }
 
   get resetTitle() {
     return this.resetType === 'mpin'
-      ? this.translationService.translate('newPassword.createNewMpin', 'Choose your new MPIN!')
-      : this.translationService.translate('newPassword.createNewPassword', 'Choose your new password!');
+      ? this.t('newPassword.createNewMpin', 'Choose your new MPIN!')
+      : this.t('newPassword.createNewPassword', 'Choose your new password!');
   }
 
   get resetPlaceholderText() {
     return this.resetType === 'mpin'
-      ? this.translationService.translate('label.mpin4Digits', 'MPIN (4 digits)')
-      : this.translationService.translate('newPassword.newPassword', 'Password');
+      ? this.t('label.mpin4Digits', 'MPIN (4 digits)')
+      : this.t('newPassword.newPassword', 'Password');
   }
 
   get resetPasswordMismatch(): boolean {
@@ -159,8 +160,8 @@ export class Login implements OnInit, OnDestroy {
 
   get resetBackText() {
     return this.isLoggedInResetFlow
-      ? this.translationService.translate('dialogs.backToDashboard', 'Back to Dashboard')
-      : this.translationService.translate('dialogs.goToLogin', 'Back to Login');
+      ? this.t('dialogs.backToDashboard', 'Back to Dashboard')
+      : this.t('dialogs.goToLogin', 'Back to Login');
   }
 
   switchLoginMethod(method: 'password' | 'otp' | 'mpin') {
@@ -515,7 +516,7 @@ export class Login implements OnInit, OnDestroy {
         this.isLoading = false;
         this.messageService.add({
           severity: 'warn',
-          summary: this.translationService.translate('errorMessages.failedToSendOtp', 'Failed to send OTP'),
+          summary: this.t('errorMessages.failedToSendOtp', 'Failed to send OTP'),
           detail: err?.error?.message || err?.message,
           life: 3000,
         });
@@ -554,7 +555,7 @@ export class Login implements OnInit, OnDestroy {
 
     if (this.resetType === 'mpin' &&
       (this.resetPassword1.length !== 4 || !/^\d{4}$/.test(this.resetPassword1))) {
-      alert(this.translationService.translate('errorMessages.mpinMustBe4Digits', 'MPIN must be exactly 4 digits'));
+      alert(this.t('errorMessages.mpinMustBe4Digits', 'MPIN must be exactly 4 digits'));
       return;
     }
 
@@ -580,7 +581,7 @@ export class Login implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading = false;
           alert(
-            this.translationService.translate('errorMessages.failedToResetPassword', 'Failed to reset password') +
+            this.t('errorMessages.failedToResetPassword', 'Failed to reset password') +
             ': ' + (err?.error?.message || err.message)
           );
         }
@@ -618,7 +619,7 @@ export class Login implements OnInit, OnDestroy {
           error: (err) => {
             this.isLoading = false;
             alert(
-              this.translationService.translate('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
+              this.t('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
               ': ' + (err?.error?.message || err.message)
             );
           }
@@ -655,7 +656,7 @@ export class Login implements OnInit, OnDestroy {
           error: (err) => {
             this.isLoading = false;
             alert(
-              this.translationService.translate('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
+              this.t('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
               ': ' + (err?.error?.message || err.message)
             );
           }
@@ -691,7 +692,7 @@ export class Login implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading = false;
           alert(
-            this.translationService.translate('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
+            this.t('errorMessages.failedToResetMpin', 'Failed to reset MPIN') +
             ': ' + (err?.error?.message || err.message)
           );
         }
@@ -713,7 +714,7 @@ export class Login implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading = false;
           alert(
-            this.translationService.translate('errorMessages.failedToResetPassword', 'Failed to reset password') +
+            this.t('errorMessages.failedToResetPassword', 'Failed to reset password') +
             ': ' + (err?.error?.message || err.message)
           );
         }
@@ -758,7 +759,7 @@ export class Login implements OnInit, OnDestroy {
           this.isLoading = false;
           this.messageService.add({
             severity: 'warn',
-            summary: this.translationService.translate('errorMessages.loginFailed', 'Failed to login'),
+            summary: this.t('errorMessages.loginFailed', 'Failed to login'),
             detail: err?.error?.message,
             life: 3000,
           });
@@ -792,7 +793,7 @@ export class Login implements OnInit, OnDestroy {
           this.isLoading = false;
           this.messageService.add({
             severity: 'warn',
-            summary: this.translationService.translate('errorMessages.operationFailed', 'Failed'),
+            summary: this.t('errorMessages.operationFailed', 'Failed'),
             detail: err?.error?.message,
             life: 3000,
           });
@@ -832,7 +833,7 @@ export class Login implements OnInit, OnDestroy {
         this.isLoading = false;
         this.messageService.add({
           severity: 'warn',
-          summary: this.translationService.translate('errorMessages.operationFailed', 'Failed'),
+          summary: this.t('errorMessages.operationFailed', 'Failed'),
           detail: err?.error?.message,
           life: 3000,
         });

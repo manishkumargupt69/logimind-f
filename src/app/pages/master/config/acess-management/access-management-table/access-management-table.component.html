@@ -22,9 +22,9 @@
   [showView]="showView"
   [button1Show]="show1Button"
   [button1Enable]="true"
-  [button1Label]="translationService.translate('buttons.tableSetting', 'Table Setting')"
+  [button1Label]="t('buttons.tableSetting', 'Table Setting')"
   [button1Icon]="'pi pi-table'"
-  [button1Tooltip]="translationService.translate('tooltips.tableSetting', 'Table Setting')"
+  [button1Tooltip]="t('tooltips.tableSetting', 'Table Setting')"
   (button1Function)="openTableSettingForm()"
   [moduleName]="moduleName"
   [componentName]="componentName">

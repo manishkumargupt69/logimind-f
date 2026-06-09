@@ -61,6 +61,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
 
   @Input() formConfigId: string | null = null;
@@ -124,7 +125,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     if (this.responseForm.invalid || !this.config) {
       this.responseForm.markAllAsTouched();
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
+        this.t('errorMessages.mandatoryQuestions', 'Please answer all mandatory questions.')
       );
       return;
     }
@@ -141,7 +142,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
     if (!this.formSubmitted.observers.length) {
       this.utilityService.showSuccess(
-        this.translationService.translate('messages.formResponseValidated', 'Form response validated successfully.')
+        this.t('messages.formResponseValidated', 'Form response validated successfully.')
       );
     }
   }
@@ -188,7 +189,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
       next: (config) => {
         if (!config) {
           this.utilityService.showWarn(
-            this.translationService.translate('errorMessages.formConfigNotFound', 'Form configuration was not found.')
+            this.t('errorMessages.formConfigNotFound', 'Form configuration was not found.')
           );
           return;
         }

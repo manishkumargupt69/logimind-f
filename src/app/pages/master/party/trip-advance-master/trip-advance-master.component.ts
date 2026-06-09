@@ -29,6 +29,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private commonFunctionService = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -44,21 +45,21 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       field: 'subAdvTypes',
-      headerName: this.translationService.translate('label.subAdvanceType', 'Sub Advance Type'),
+      headerName: this.t('label.subAdvanceType', 'Sub Advance Type'),
       isNested: true,
       insertAfter: 'description',
       nestedHeaders: [
         {
           field: 'subAdvType',
-          headerName: this.translationService.translate('label.subAdvanceType', 'Sub Advance Type')
+          headerName: this.t('label.subAdvanceType', 'Sub Advance Type')
         },
         {
           field: 'withoutTripAllow',
-          headerName: this.translationService.translate('label.withoutTrip', 'Without Trip')
+          headerName: this.t('label.withoutTrip', 'Without Trip')
         },
         {
           field: 'advanceGoOn',
-          headerName: this.translationService.translate('label.advanceGoOn', 'Advance Go On')
+          headerName: this.t('label.advanceGoOn', 'Advance Go On')
         }
       ]
     } as ColDef
@@ -253,11 +254,11 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     return subAdvTypes.map((sub) => ({
       subAdvType: sub.subAdvType || '',
       withoutTripAllow: sub.withoutTripAllow
-        ? this.translationService.translate('label.yes', 'Yes')
-        : this.translationService.translate('label.no', 'No'),
+        ? this.t('label.yes', 'Yes')
+        : this.t('label.no', 'No'),
       advanceGoOn: sub.previousTripAdvance
-        ? this.translationService.translate('label.previousTrip', 'Previous Trip')
-        : this.translationService.translate('label.nextTrip', 'Next Trip')
+        ? this.t('label.previousTrip', 'Previous Trip')
+        : this.t('label.nextTrip', 'Next Trip')
     }));
   }
 

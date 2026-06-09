@@ -32,6 +32,7 @@ export class TripsheetComponent {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -153,14 +154,14 @@ export class TripsheetComponent {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -183,16 +184,16 @@ export class TripsheetComponent {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one tripsheet to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one tripsheet to delete.')
       );
       return;
     }
 
-    const messageText = this.translationService.translate(
+    const messageText = this.t(
       'dialogs.deleteConfirmationMessage',
       `Are you sure you want to delete ${idArray.length} tripsheet(s)?`
     );
-    const headerText = this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageText,

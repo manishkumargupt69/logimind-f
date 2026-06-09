@@ -34,6 +34,7 @@ import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
 
 export class ProcessLevelFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   private utilityService = new UtilityService();
   private isPopulating = false;

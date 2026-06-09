@@ -52,7 +52,7 @@
   <ng-template pTemplate="header">
     <div class="tms-reset-password-header">
       <i class="pi pi-key"></i>
-      <span>{{ translationService.translate('newPassword.resetPassword', 'Reset Password') }}</span>
+      <span>{{ t('newPassword.resetPassword', 'Reset Password') }}</span>
     </div>
   </ng-template>
 
@@ -68,7 +68,7 @@
 
     <div class="tms-reset-password-field">
       <label class="tms-reset-password-label" for="newPassword">
-        {{ translationService.translate('newPassword.newPassword', 'Password') }}
+        {{ t('newPassword.newPassword', 'Password') }}
       </label>
 
       <div class="tms-reset-password-input-wrapper">
@@ -79,7 +79,7 @@
           [type]="showResetPasswordValue ? 'text' : 'password'"
           class="tms-reset-password-input"
           formControlName="newPassword"
-          [placeholder]="translationService.translate('newPassword.createNewPassword', 'Choose your new password!')"
+          [placeholder]="t('newPassword.createNewPassword', 'Choose your new password!')"
           [maxlength]="100"
           autocomplete="new-password"
         />
@@ -95,7 +95,7 @@
       </div>
 
       <small class="p-error" *ngIf="resetPasswordForm.controls.newPassword.touched && resetPasswordForm.controls.newPassword.invalid">
-        {{ translationService.translate('errorMessages.thisFieldRequired', 'This field is required') }}
+        {{ t('errorMessages.thisFieldRequired', 'This field is required') }}
       </small>
     </div>
   </form>
@@ -106,14 +106,14 @@
         pButton
         type="button"
         severity="secondary"
-        [label]="translationService.translate('buttons.cancel', 'Cancel')"
+        [label]="t('buttons.cancel', 'Cancel')"
         (click)="onResetPasswordDialogHide()"
         [disabled]="resetPasswordSubmitting"
       ></button>
       <button
         pButton
         type="button"
-        [label]="translationService.translate('newPassword.resetPassword', 'Reset Password')"
+        [label]="t('newPassword.resetPassword', 'Reset Password')"
         icon="pi pi-check"
         (click)="submitResetPassword()"
         [disabled]="resetPasswordSubmitting"

@@ -51,6 +51,7 @@ export class QuickCodeComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private orgService = inject(OrgService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -185,7 +186,7 @@ export class QuickCodeComponent implements OnDestroy {
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
@@ -193,7 +194,7 @@ export class QuickCodeComponent implements OnDestroy {
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -235,14 +236,14 @@ export class QuickCodeComponent implements OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.translationService.translate('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
-      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.quickService.deleteQuickCode(idArray).subscribe({
@@ -304,7 +305,7 @@ export class QuickCodeComponent implements OnDestroy {
   submitAliasUpdate(): void {
     if (this.aliasForm.invalid) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }

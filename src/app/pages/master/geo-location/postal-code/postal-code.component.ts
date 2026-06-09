@@ -49,6 +49,7 @@ export class PostalCodeComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private networkService = inject(NetworkService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   showAdd = false;
@@ -196,14 +197,14 @@ export class PostalCodeComponent implements OnDestroy {
   editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
       );
       return;
     }
@@ -227,17 +228,17 @@ export class PostalCodeComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.translationService.translate(
+      message: this.t(
         'dialogs.deleteConfirmationMessage',
         `Are you sure you want to delete ${idArray.length} item(s)?`
       ),
-      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.geoService.deletePostalCode(idArray).subscribe({
@@ -256,7 +257,7 @@ export class PostalCodeComponent implements OnDestroy {
   openDialog(row: any): void {
     if (!row) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
+        this.t('errorMessages.selectRowToUpdateFacility', 'Please select a row to update facility type.')
       );
       return;
     }
@@ -377,7 +378,7 @@ export class PostalCodeComponent implements OnDestroy {
   submitFacilityUpdate(): void {
     if (this.facilityForm.invalid) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.requiredValidation', 'Please fill all required fields.')
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
     }

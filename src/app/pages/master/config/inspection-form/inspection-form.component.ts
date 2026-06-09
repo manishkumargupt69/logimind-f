@@ -31,6 +31,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
   private readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
 
   rowData: InspectionFormResponseItem[] = [];
@@ -143,20 +144,20 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.translationService.translate('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this inspection form response?'),
-      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this inspection form response?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inspectionFormService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
             this.utilityService.showSuccess(
-              this.translationService.translate('messages.deletedSuccessfully', 'Deleted successfully')
+              this.t('messages.deletedSuccessfully', 'Deleted successfully')
             );
             this.getData();
           },

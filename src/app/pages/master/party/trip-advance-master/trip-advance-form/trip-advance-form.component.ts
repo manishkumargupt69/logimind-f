@@ -23,6 +23,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 
 export class TripAdvanceFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   advanceTypeOptions: any[] = [];

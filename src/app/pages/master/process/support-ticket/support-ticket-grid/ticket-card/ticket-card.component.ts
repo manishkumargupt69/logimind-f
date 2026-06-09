@@ -14,6 +14,7 @@ import { Ticket } from '../support-ticket-grid.component';
 
 export class TicketCardComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
 
   ticket = input.required<Ticket>();
   isSelected = input<boolean>(false);

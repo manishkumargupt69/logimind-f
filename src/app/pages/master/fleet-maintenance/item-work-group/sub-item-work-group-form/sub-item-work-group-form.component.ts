@@ -36,6 +36,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   private navigationDataService = inject(NavigationDataService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   isMobile = false;
   showDeleteDialog: boolean = false;
@@ -145,7 +146,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       const last = this.selectedSubItemGroups[this.selectedSubItemGroups.length - 1];
       if (!last.itemWorkSubGroupId) {
         this.utilityService.showWarn(
-          this.translationService.translate('errorMessages.subItemAddValidation', 'Please fill all required fields in the current row before adding a new one.')
+          this.t('errorMessages.subItemAddValidation', 'Please fill all required fields in the current row before adding a new one.')
         );
         return;
       }
@@ -173,7 +174,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   saveSubItemEdit(sub: any) {
     if (!sub.itemWorkSubGroupId) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.subItemRequired', 'Please select an Item Work Sub Group.')
+        this.t('errorMessages.subItemRequired', 'Please select an Item Work Sub Group.')
       );
       return;
     }
@@ -182,7 +183,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     const isDuplicate = this.selectedSubItemGroups.some((s: any) => s !== sub && s.itemWorkSubGroupId === sub.itemWorkSubGroupId);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.subItemDuplicate', 'Duplicate sub group selection is not allowed.')
+        this.t('errorMessages.subItemDuplicate', 'Duplicate sub group selection is not allowed.')
       );
       return;
     }
@@ -247,13 +248,13 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       this.fleetMaintenanceService.deleteItemWorkSubGroup(sub.id).subscribe(() => {
         this.selectedSubItemGroups = this.selectedSubItemGroups.filter(s => s !== sub);
         this.utilityService.showSuccess(
-          this.translationService.translate('successMessages.subItemDeleted', 'Sub group deleted successfully')
+          this.t('successMessages.subItemDeleted', 'Sub group deleted successfully')
         );
       });
     } else {
       this.selectedSubItemGroups = this.selectedSubItemGroups.filter(s => s !== sub);
       this.utilityService.showSuccess(
-        this.translationService.translate('successMessages.subItemDeleted', 'Sub group deleted successfully')
+        this.t('successMessages.subItemDeleted', 'Sub group deleted successfully')
       );
     }
   }

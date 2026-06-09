@@ -47,13 +47,14 @@ export class UserFormComponent implements OnInit {
   private networkService = inject(NetworkService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly userTypeOptions: SelectOption[] = [
-    { label: this.translationService.translate('label.vendor', 'Vendor'), value: 'VENDOR' },
-    { label: this.translationService.translate('label.customer', 'Customer'), value: 'CUSTOMER' },
-    { label: this.translationService.translate('label.employee', 'Employee'), value: 'EMPLOYEE' },
-    { label: this.translationService.translate('label.driver', 'Driver'), value: 'DRIVER' },
-    { label: this.translationService.translate('label.vendorTeam', 'Vendor Team'), value: 'VENDORTEAM' }
+    { label: this.t('label.vendor', 'Vendor'), value: 'VENDOR' },
+    { label: this.t('label.customer', 'Customer'), value: 'CUSTOMER' },
+    { label: this.t('label.employee', 'Employee'), value: 'EMPLOYEE' },
+    { label: this.t('label.driver', 'Driver'), value: 'DRIVER' },
+    { label: this.t('label.vendorTeam', 'Vendor Team'), value: 'VENDORTEAM' }
   ];
 
   userForm!: FormGroup;
@@ -954,7 +955,7 @@ export class UserFormComponent implements OnInit {
         this.utilityService.showSuccess(
           res?.data?.message ||
           res?.message ||
-          this.translationService.translate(
+          this.t(
             this.userId ? 'common.userUpdatedSuccessfully' : 'common.userCreatedSuccessfully',
             this.userId ? 'User updated successfully' : 'User created successfully'
           )
@@ -965,7 +966,7 @@ export class UserFormComponent implements OnInit {
         this.loading = false;
         this.utilityService.showError(
           err?.error?.message ||
-          this.translationService.translate(
+          this.t(
             this.userId ? 'common.userUpdateFailed' : 'common.userCreateFailed',
             this.userId ? 'Failed to update user.' : 'Failed to create user.'
           )

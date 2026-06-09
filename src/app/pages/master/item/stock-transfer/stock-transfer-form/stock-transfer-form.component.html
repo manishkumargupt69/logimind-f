@@ -2,9 +2,9 @@
   <div class="grid grid-cols-12 gap-4">
 
     <div class="form-field col-span-3">
-      <label for="stockTransferDate" class="form-label">{{ translationService.translate('label.stockTransferDate', 'Stock Transfer Date') }} <span style="color: black">*</span></label>
+      <label for="stockTransferDate" class="form-label">{{ t('label.stockTransferDate', 'Stock Transfer Date') }} <span style="color: black">*</span></label>
       <p-datepicker id="stockTransferDate" appendTo="body" formControlName="stockTransferDate" dateFormat="dd-M-yy"
-        [placeholder]="translationService.translate('placeholder.selectDate', 'Select Date')" class="w-full"
+        [placeholder]="t('placeholder.selectDate', 'Select Date')" class="w-full"
         [showOnFocus]="!headerReadOnly" [readonlyInput]="headerReadOnly" [showIcon]="!headerReadOnly" [disabled]="headerReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -12,7 +12,7 @@
     </div>
 
     <div *ngIf="isDispatch" class="form-field col-span-3">
-      <label for="dispatchDate" class="form-label">{{ translationService.translate('label.dispatchDate', 'Dispatch Date') }}</label>
+      <label for="dispatchDate" class="form-label">{{ t('label.dispatchDate', 'Dispatch Date') }}</label>
       <p-datepicker id="dispatchDate" appendTo="body" [(ngModel)]="dispatchDate" [ngModelOptions]="{standalone: true}"
         dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="false"
         [showOnFocus]="false" [style]="{ 'width': '100%' }">
@@ -20,7 +20,7 @@
     </div>
 
     <div *ngIf="isReceive" class="form-field col-span-3">
-      <label for="receiveDate" class="form-label">{{ translationService.translate('label.receiveDate', 'Receive Date') }}</label>
+      <label for="receiveDate" class="form-label">{{ t('label.receiveDate', 'Receive Date') }}</label>
       <p-datepicker id="receiveDate" appendTo="body" [(ngModel)]="receiveDate" [ngModelOptions]="{standalone: true}"
         dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="false"
         [showOnFocus]="false" [style]="{ 'width': '100%' }">
@@ -28,54 +28,54 @@
     </div>
 
     <div class="form-field col-span-3">
-      <label for="fromLocationId" class="form-label">{{ translationService.translate('label.fromLocation', 'From Location') }} <span style="color: black">*</span></label>
+      <label for="fromLocationId" class="form-label">{{ t('label.fromLocation', 'From Location') }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="fromLocationId" [options]="fromBranchOptions" optionLabel="label" optionValue="value"
-        [placeholder]="translationService.translate('placeholder.selectFromLocation', 'Select From Location')" class="form-dropdown col-span-3"
+        [placeholder]="t('placeholder.selectFromLocation', 'Select From Location')" class="form-dropdown col-span-3"
         [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)=" onBranchDropdownTypeahead($event,'from')" filter="true"
         [showClear]="!headerReadOnly"></p-dropdown>
     </div>
 
     <div class="col-span-3 form-field">
-      <label for="fromStoreId" class="form-label">{{ translationService.translate('label.fromStore', 'From Store') }} <span style="color: black">*</span></label>
+      <label for="fromStoreId" class="form-label">{{ t('label.fromStore', 'From Store') }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="fromStoreId" [options]="fromStoreOptions" optionLabel="label" optionValue="value"
-        [placeholder]="translationService.translate('placeholder.selectFromStore', 'Select from store')" [showClear]="!headerReadOnly" (onFilter)="onFromStoreDropdownTypeahead($event)"
+        [placeholder]="t('placeholder.selectFromStore', 'Select from store')" [showClear]="!headerReadOnly" (onFilter)="onFromStoreDropdownTypeahead($event)"
         filter="true" [readonly]="headerReadOnly" [disabled]="headerReadOnly" class=" form-dropdown col-span-3"></p-dropdown>
 
     </div>
 
     <div class="form-field col-span-3">
-      <label for="toLocationId" class="form-label">{{ translationService.translate('label.toLocation', 'To Location') }} <span style="color: black">*</span></label>
+      <label for="toLocationId" class="form-label">{{ t('label.toLocation', 'To Location') }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="toLocationId" [options]="toBranchOptions" optionLabel="label" optionValue="value"
-        [readonly]="headerReadOnly" [disabled]="headerReadOnly" [placeholder]="translationService.translate('placeholder.selectToLocation', 'Select To Location')"
+        [readonly]="headerReadOnly" [disabled]="headerReadOnly" [placeholder]="t('placeholder.selectToLocation', 'Select To Location')"
         class="form-dropdown col-span-3" (onFilter)="onBranchDropdownTypeahead($event,'to')" filter="true"
         [showClear]="!headerReadOnly"></p-dropdown>
     </div>
 
     <div class="col-span-3 form-field">
-      <label for="toStoreId" class="form-label">{{ translationService.translate('label.toStore', 'To Store') }} <span style="color: black">*</span></label>
+      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
-        [placeholder]="translationService.translate('placeholder.selectToStore', 'Select to store')" [showClear]="!headerReadOnly" class="form-dropdown col-span-3"
+        [placeholder]="t('placeholder.selectToStore', 'Select to store')" [showClear]="!headerReadOnly" class="form-dropdown col-span-3"
         [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)="onToStoreDropdownTypeahead($event)"
         filter="true"></p-dropdown>
     </div>
 
     <div class="form-field col-span-3">
-      <label for="itemGroupId" class="form-label">{{ translationService.translate('label.itemGroup', 'Item Group') }} <span style="color: black">*</span></label>
+      <label for="itemGroupId" class="form-label">{{ t('label.itemGroup', 'Item Group') }} <span style="color: black">*</span></label>
       <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
         [readonly]="headerReadOnly" [disabled]="headerReadOnly" optionLabel="label" optionValue="value"
-        [placeholder]="translationService.translate('placeholder.selectItemGroup', 'Select Item Group')" class="form-dropdown col-span-3"
+        [placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')" class="form-dropdown col-span-3"
         (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!headerReadOnly"></p-dropdown>
     </div>
 
     <div class="form-field col-span-3">
-      <label for="reason" class="form-label">{{ translationService.translate('label.reason', 'Reason') }}</label>
-      <input id="reason" pInputTextarea formControlName="reason" rows="3" cols="30" [placeholder]="translationService.translate('placeholder.enterReason', 'Enter Reason')"
+      <label for="reason" class="form-label">{{ t('label.reason', 'Reason') }}</label>
+      <input id="reason" pInputTextarea formControlName="reason" rows="3" cols="30" [placeholder]="t('placeholder.enterReason', 'Enter Reason')"
         pInputText [readonly]="headerReadOnly" class="w-full" />
     </div>
 
     <div class="form-field col-span-3">
-      <label for="remarks" class="form-label">{{ translationService.translate('label.remarks', 'Remarks') }}</label>
-      <input id="remarks" pInputTextarea formControlName="remarks" rows="3" cols="30" [placeholder]="translationService.translate('placeholder.enterRemarks', 'Enter Remarks')"
+      <label for="remarks" class="form-label">{{ t('label.remarks', 'Remarks') }}</label>
+      <input id="remarks" pInputTextarea formControlName="remarks" rows="3" cols="30" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
         pInputText [readonly]="headerReadOnly" class="w-full" />
     </div>
   </div>
@@ -87,43 +87,43 @@
       (click)="toggleTabularVisibility('lines')">
       <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
         <i class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        <span>{{ translationService.translate('label.stockTransferDetails', 'Stock Transfer Details') }}</span>
+        <span>{{ t('label.stockTransferDetails', 'Stock Transfer Details') }}</span>
         <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-eye-slash' : 'pi-eye'"></i>
       </div>
     </div>
     <div *ngIf="!isReadOnly && tabularVisibility['lines'] && !isDispatch && !isReceive" class="tabular-input-form"
       [formGroup]="stockTransferDetailsForm">
       <div class="form-field col-span-3">
-        <label for="itemSubGroupId" class="form-label">{{ translationService.translate('label.itemSubGroup', 'Item Sub Group') }} <span style="color: black">*</span></label>
+        <label for="itemSubGroupId" class="form-label">{{ t('label.itemSubGroup', 'Item Sub Group') }} <span style="color: black">*</span></label>
         <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" [placeholder]="translationService.translate('placeholder.selectItemSubGroup', 'Select Item Sub Group')" class="form-dropdown col-span-3"
+          optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')" class="form-dropdown col-span-3"
           (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
       </div>
       <div class="form-field col-span-3">
-        <label for="itemId" class="form-label">{{ translationService.translate('label.item', 'Item') }} <span style="color: black">*</span></label>
+        <label for="itemId" class="form-label">{{ t('label.item', 'Item') }} <span style="color: black">*</span></label>
         <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId" [options]="itemOptions"
-          optionLabel="label" optionValue="value" [placeholder]="translationService.translate('placeholder.selectItem', 'Select Item')" class="w-full" filter="true"
+          optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectItem', 'Select Item')" class="w-full" filter="true"
           (onFilter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
       </div>
       <div class="form-field col-span-3">
-        <label for="uom" class="form-label">{{ translationService.translate('label.uom', 'UOM') }}</label>
-        <input id="uom" type="text" pInputText formControlName="uom" [placeholder]="translationService.translate('placeholder.enterUom', 'Enter UOM')" class="w-full" readonly />
+        <label for="uom" class="form-label">{{ t('label.uom', 'UOM') }}</label>
+        <input id="uom" type="text" pInputText formControlName="uom" [placeholder]="t('placeholder.enterUom', 'Enter UOM')" class="w-full" readonly />
       </div>
       <div class="form-field col-span-3">
-        <label for="stockStatusId" class="form-label">{{ translationService.translate('label.stockStatus', 'Stock Status') }} <span style="color: black">*</span></label>
+        <label for="stockStatusId" class="form-label">{{ t('label.stockStatus', 'Stock Status') }} <span style="color: black">*</span></label>
         <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="stockStatusId"
-          [options]="itemStatusOptions" optionLabel="label" optionValue="value" [placeholder]="translationService.translate('placeholder.selectStockStatus', 'Select Stock Status')"
+          [options]="itemStatusOptions" optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
           class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)" filter="true"
           [showClear]="true"></p-dropdown>
       </div>
       <div class="form-field col-span-3">
-        <label for="availableQty" class="form-label">{{ translationService.translate('label.availableQty', 'Available Qty') }} <span style="color: black">*</span></label>
+        <label for="availableQty" class="form-label">{{ t('label.availableQty', 'Available Qty') }} <span style="color: black">*</span></label>
         <input id="availableQty" type="number" readonly pInputText formControlName="availableQty"
-          [placeholder]="translationService.translate('placeholder.enterAvailableQty', 'Enter Available Qty')" class="w-full" />
+          [placeholder]="t('placeholder.enterAvailableQty', 'Enter Available Qty')" class="w-full" />
       </div>
       <div class="form-field col-span-3">
-        <label for="requestedQty" class="form-label">{{ translationService.translate('label.requestQty', 'Request Qty') }} <span style="color: black">*</span></label>
-        <input id="requestedQty" type="number" pInputText formControlName="requestedQty" [placeholder]="translationService.translate('placeholder.enterRequestQty', 'Enter Request Qty')"
+        <label for="requestedQty" class="form-label">{{ t('label.requestQty', 'Request Qty') }} <span style="color: black">*</span></label>
+        <input id="requestedQty" type="number" pInputText formControlName="requestedQty" [placeholder]="t('placeholder.enterRequestQty', 'Enter Request Qty')"
           class="w-full" />
       </div>
       <div class="col-span-3">
@@ -131,11 +131,11 @@
           <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
             [disabled]="stockTransferDetailsForm.invalid"
             (click)="DetailsEditIndex !== null ? updateStockTransferDetail() : addStockTransferDetail()">
-            {{ DetailsEditIndex !== null ? (translationService.translate('buttons.update', 'Update')) : (translationService.translate('buttons.add', 'Add')) }}
+            {{ DetailsEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
           </button>
           <button *ngIf="!isReadOnly && DetailsEditIndex !== null" pButton type="button"
             class="p-button p-button-secondary ml-2" (click)="cancelStockTransferDetailEdit()">
-            {{ translationService.translate('buttons.cancel', 'Cancel') }}
+            {{ t('buttons.cancel', 'Cancel') }}
           </button>
         </div>
       </div>
@@ -145,17 +145,17 @@
       <p-table [value]="lines.controls">
         <ng-template pTemplate="header">
           <tr>
-            <th>{{ translationService.translate('label.srNo', 'Sr No') }}</th>
-            <th>{{ translationService.translate('label.itemSubGroup', 'Item Sub Group') }}</th>
-            <th>{{ translationService.translate('label.item', 'Item') }}</th>
-            <th>{{ translationService.translate('label.uom', 'UOM') }}</th>
-            <th>{{ translationService.translate('label.stockStatus', 'Stock Status') }}</th>
-            <th>{{ translationService.translate('label.availableQty', 'Available Qty') }}</th>
-            <th>{{ translationService.translate('label.requestQty', 'Request Qty') }}</th>
-            <th>{{ translationService.translate('label.serialNo', 'Serial No') }}</th>
-            <th *ngIf="isDispatch || isReceive">{{ translationService.translate('label.dispatchQty', 'Dispatch Qty') }}</th>
-            <th *ngIf="isReceive">{{ translationService.translate('label.receiveQty', 'Receive Qty') }}</th>
-            <th *ngIf="!isDispatch && !isReceive">{{ translationService.translate('label.actions', 'Actions') }}</th>
+            <th>{{ t('label.srNo', 'Sr No') }}</th>
+            <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
+            <th>{{ t('label.item', 'Item') }}</th>
+            <th>{{ t('label.uom', 'UOM') }}</th>
+            <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+            <th>{{ t('label.availableQty', 'Available Qty') }}</th>
+            <th>{{ t('label.requestQty', 'Request Qty') }}</th>
+            <th>{{ t('label.serialNo', 'Serial No') }}</th>
+            <th *ngIf="isDispatch || isReceive">{{ t('label.dispatchQty', 'Dispatch Qty') }}</th>
+            <th *ngIf="isReceive">{{ t('label.receiveQty', 'Receive Qty') }}</th>
+            <th *ngIf="!isDispatch && !isReceive">{{ t('label.actions', 'Actions') }}</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -171,7 +171,7 @@
               <ng-container *ngIf="isSerialRequired(detail)">
                 <button pButton type="button" class="p-button p-button-sm p-button-info" (click)="openSerialDialog(i)"
                   [disabled]="!detail.get('requestedQty')?.value">
-                  {{ translationService.translate('buttons.addSerialNumbers', 'Add Serial Numbers') }}
+                  {{ t('buttons.addSerialNumbers', 'Add Serial Numbers') }}
                 </button>
                 <div *ngIf="detail.value.serialNo && detail.value.serialNo.length > 0">
                   <span
@@ -203,7 +203,7 @@
     </div>
   </div>
   <div *ngIf="serialDialogVisible" class="modal-backdrop">
-    <app-serial-no-dialog [visible]="serialDialogVisible" [title]="translationService.translate('dialogs.addSerialNumbers', 'Add Serial Numbers')" [serialQty]="serialQty"
+    <app-serial-no-dialog [visible]="serialDialogVisible" [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')" [serialQty]="serialQty"
       [initialSerials]="initialSerials" [readonly]="isReadOnly" (onClose)="closeSerialDialog()"
       (onSave)="saveSerials($event)">
     </app-serial-no-dialog>
@@ -212,10 +212,10 @@
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
   <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-      <i class="pi pi-times mr-1"></i> {{ translationService.translate('buttons.cancel', 'Cancel') }}
+      <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
     </button>
     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
-      <i class="pi pi-refresh mr-1"></i> {{ translationService.translate('buttons.reset', 'Reset') }}
+      <i class="pi pi-refresh mr-1"></i> {{ t('buttons.reset', 'Reset') }}
     </button>
   </div>
 
@@ -223,29 +223,29 @@
     <!-- Save/Update/Submit for normal mode -->
     <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
       [disabled]="isSaveDisabled || isDispatch || isReceive" (click)="onSubmitStockTransfer()">
-      <i class="pi pi-save mr-1"></i>{{ isEditMode ? (translationService.translate('buttons.update', 'Update')) : (translationService.translate('buttons.save', 'Save')) }}
+      <i class="pi pi-save mr-1"></i>{{ isEditMode ? (t('buttons.update', 'Update')) : (t('buttons.save', 'Save')) }}
     </button>
     <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
       [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
-      <i class="pi pi-send mr-1"></i>{{ translationService.translate('buttons.submit', 'Submit') }}
+      <i class="pi pi-send mr-1"></i>{{ t('buttons.submit', 'Submit') }}
     </button>
     <!-- Dispatch buttons -->
     <button pButton type="button" class="p-button p-button-primary" *ngIf="isDispatch && !isReadOnly"
       [disabled]="lines.length === 0" (click)="onDispatchStockTransfer()">
-      <i class="pi pi-send mr-1"></i>{{ translationService.translate('buttons.dispatch', 'Dispatch') }}
+      <i class="pi pi-send mr-1"></i>{{ t('buttons.dispatch', 'Dispatch') }}
     </button>
     <button pButton type="button" class="p-button p-button-primary" *ngIf="isReceive && !isReadOnly"
       [disabled]="lines.length === 0" (click)="onReceiveStockTransfer()">
-      <i class="pi pi-save mr-1"></i>{{ translationService.translate('buttons.receive', 'Receive') }}
+      <i class="pi pi-save mr-1"></i>{{ t('buttons.receive', 'Receive') }}
     </button>
   </div>
 
-  <p-dialog [header]="translationService.translate('dialogs.confirmation', 'Confirmation')" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+  <p-dialog [header]="t('dialogs.confirmation', 'Confirmation')" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
     [style]="{width: '400px'}">
-    <div class="pi pi-exclamation-triangle">{{ translationService.translate('dialogs.submitFormConfirmation', 'Are you sure you want to submit this form ?') }}</div>
+    <div class="pi pi-exclamation-triangle">{{ t('dialogs.submitFormConfirmation', 'Are you sure you want to submit this form ?') }}</div>
     <div class="flex justify-end gap-4 mt-6">
-      <button pButton type="button" [label]="translationService.translate('buttons.no', 'No')" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
-      <button pButton type="button" [label]="translationService.translate('buttons.yes', 'Yes')" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
+      <button pButton type="button" [label]="t('buttons.no', 'No')" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
+      <button pButton type="button" [label]="t('buttons.yes', 'Yes')" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
     </div>
   </p-dialog>
 

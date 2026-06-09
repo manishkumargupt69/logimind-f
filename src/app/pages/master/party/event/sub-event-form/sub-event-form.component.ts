@@ -99,6 +99,7 @@ export class SubEventFormComponent {
   errorMessage: string = '';
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
   private partyService = inject(PartyService);
@@ -245,7 +246,7 @@ export class SubEventFormComponent {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
       if (!last.subEventNameId) {
         this.utilityService.showWarn(
-          this.translationService.translate('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
+          this.t('errorMessages.selectSubEvent', 'Please select a sub event in the current row before adding a new one.')
         );
         return;
       }
@@ -265,7 +266,7 @@ export class SubEventFormComponent {
   saveSubServiceEdit(sub: any) {
     if (!sub.subEventNameId) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectSubEvent', 'Please select a sub event.')
+        this.t('errorMessages.selectSubEvent', 'Please select a sub event.')
       );
       return;
     }
@@ -273,7 +274,7 @@ export class SubEventFormComponent {
     const isDuplicate = this.selectedServiceSubServices.some((s: any) => s !== sub && s.subEventNameId === sub.subEventNameId);
     if (isDuplicate) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
+        this.t('errorMessages.duplicateSubEvent', 'Duplicate sub event is not allowed.')
       );
       return;
     }

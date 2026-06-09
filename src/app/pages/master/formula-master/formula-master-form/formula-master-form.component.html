@@ -9,7 +9,7 @@
 
         <div class="fm-field">
           <label class="fm-label">
-            {{ translationService.translate('label.type', 'Type') }}
+            {{ t('label.type', 'Type') }}
             <span class="required">*</span>
           </label>
           <p-dropdown
@@ -17,21 +17,21 @@
             optionLabel="label"
             optionValue="value"
             [filter]="false"
-            [placeholder]="translationService.translate('placeholder.selectType', 'Select Type')"
+            [placeholder]="t('placeholder.selectType', 'Select Type')"
             formControlName="type"
             styleClass="w-full p-inputtext-sm"
             [appendTo]="'body'">
           </p-dropdown>
           <small class="p-error"
             *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
-            {{ translationService.translate('errorMessages.required', 'Required') }}
+            {{ t('errorMessages.required', 'Required') }}
           </small>
         </div>
 
 
         <div class="fm-field">
           <label class="fm-label">
-            {{ translationService.translate('label.rateBasis', 'Rate Basis') }}
+            {{ t('label.rateBasis', 'Rate Basis') }}
             <span class="required">*</span>
           </label>
           <p-dropdown
@@ -39,7 +39,7 @@
             optionLabel="label"
             optionValue="value"
             [filter]="true"
-            [placeholder]="translationService.translate('placeholder.selectRateBasis', 'Select Rate Basis')"
+            [placeholder]="t('placeholder.selectRateBasis', 'Select Rate Basis')"
             formControlName="rateBasis"
             [showClear]="true"
             (onFilter)="onRateBasisFilter($event)"
@@ -48,13 +48,13 @@
           </p-dropdown>
           <small class="p-error"
             *ngIf="form.get('rateBasis')?.invalid && form.get('rateBasis')?.touched">
-            {{ translationService.translate('errorMessages.required', 'Required') }}
+            {{ t('errorMessages.required', 'Required') }}
           </small>
         </div>
 
         <div class="fm-field">
           <label class="fm-label">
-            {{ translationService.translate('label.documentType', 'Transaction Document') }}
+            {{ t('label.documentType', 'Transaction Document') }}
             <span class="required">*</span>
           </label>
           <p-dropdown
@@ -63,7 +63,7 @@
             optionValue="value"
             [filter]="true"
             (onChange)="onDocTypeChange($event)"
-            [placeholder]="translationService.translate('placeholder.selectDocumentType', 'Select Document Type')"
+            [placeholder]="t('placeholder.selectDocumentType', 'Select Document Type')"
             formControlName="documentTypeId"
             [showClear]="true"
             (onFilter)="onDocumentTypeFilter($event)"
@@ -72,7 +72,7 @@
           </p-dropdown>
           <small class="p-error"
             *ngIf="form.get('documentTypeId')?.invalid && form.get('documentTypeId')?.touched">
-            {{ translationService.translate('errorMessages.required', 'Required') }}
+            {{ t('errorMessages.required', 'Required') }}
           </small>
         </div>
 
@@ -80,7 +80,7 @@
 
         <div class="fm-left-hint" *ngIf="!form.get('documentTypeId')?.value">
           <i class="pi pi-info-circle"></i>
-          <span>{{ translationService.translate('messages.selectDocTypeHint', 'Select Document Type to load formula fields') }}</span>
+          <span>{{ t('messages.selectDocTypeHint', 'Select Document Type to load formula fields') }}</span>
         </div>
       </div>
 
@@ -107,7 +107,7 @@
             </ng-container>
             <ng-template #emptyScreen>
               <span class="fm-screen-hint">
-                {{ translationService.translate('messages.clickToBuildFormula', 'Use fields and operators below...') }}
+                {{ t('messages.clickToBuildFormula', 'Use fields and operators below...') }}
               </span>
             </ng-template>
           </div>
@@ -116,8 +116,8 @@
             type="button"
             icon="pi pi-plus"
             [label]="editingIndex() !== null
-              ? (translationService.translate('buttons.update', 'Update'))
-              : (translationService.translate('buttons.add', 'Add'))"
+              ? (t('buttons.update', 'Update'))
+              : (t('buttons.add', 'Add'))"
             class="p-button-sm fm-add-btn"
             (click)="addToList()"
             [disabled]="form.invalid || (tokens().length === 0 && !numberBuffer())">
@@ -139,7 +139,7 @@
               class="fm-key fm-key--util"
               (click)="backspace()"
               [disabled]="tokens().length === 0 && numberBuffer().length === 0"
-              [title]="translationService.translate('buttons.backspace', 'Backspace')">
+              [title]="t('buttons.backspace', 'Backspace')">
               <i class="pi pi-delete-left"></i>
             </button>
             <button
@@ -147,7 +147,7 @@
               class="fm-key fm-key--util fm-key--danger"
               (click)="clearTokens()"
               [disabled]="tokens().length === 0 && numberBuffer().length === 0"
-              [title]="translationService.translate('buttons.clearFormula', 'Clear')">
+              [title]="t('buttons.clearFormula', 'Clear')">
               <i class="pi pi-times"></i>
             </button>
           </div>
@@ -169,7 +169,7 @@
               class="fm-key fm-key--num-commit"
               (click)="commitNumberToken()"
               [disabled]="!numberBuffer() || numberBuffer() === '.' || numberBuffer() === '0.'"
-              [title]="translationService.translate('buttons.addNumber', 'Add Number')">
+              [title]="t('buttons.addNumber', 'Add Number')">
               <i class="pi pi-check"></i>
               {{ numberBuffer() || '—' }}
             </button>
@@ -198,13 +198,13 @@
               type="button"
               class="fm-key fm-key--field"
               (click)="addFieldFromConfig(f)">
-              {{ translationService.translate(f.label, f.label) }}
+              {{ t(f.label, f.label) }}
             </button>
 
             <!-- Placeholder when no doc type selected -->
             <span class="fm-fields-placeholder" *ngIf="getConfigFields().length === 0">
               <i class="pi pi-arrow-left"></i>
-              {{ translationService.translate('messages.selectDocType', 'Select Document Type to load more fields') }}
+              {{ t('messages.selectDocType', 'Select Document Type to load more fields') }}
             </span>
 
           </div>
@@ -216,7 +216,7 @@
     <!-- ── Saved Formulas Table ─────────────────────────────────────── -->
     <div class="fm-saved-section">
       <div class="fm-saved-header">
-        <span>{{ translationService.translate('titles.savedFormulas', 'SAVED FORMULAS') }}</span>
+        <span>{{ t('titles.savedFormulas', 'SAVED FORMULAS') }}</span>
         <span class="fm-saved-count" *ngIf="savedFormulas().length > 0">
           {{ savedFormulas().length }}
         </span>
@@ -228,12 +228,12 @@
         scrollHeight="11rem">
         <ng-template pTemplate="header">
           <tr>
-            <th style="width:20%">{{ translationService.translate('label.type', 'Type') }}</th>
-            <th style="width:20%">{{ translationService.translate('label.rateBasis', 'Rate Basis') }}</th>
-            <th style="width:20%">{{ translationService.translate('label.documentType', 'Doc Type')   }}</th>
-            <th>{{ translationService.translate('label.formula', 'Formula') }}</th>
+            <th style="width:20%">{{ t('label.type', 'Type') }}</th>
+            <th style="width:20%">{{ t('label.rateBasis', 'Rate Basis') }}</th>
+            <th style="width:20%">{{ t('label.documentType', 'Doc Type')   }}</th>
+            <th>{{ t('label.formula', 'Formula') }}</th>
             <th style="width:6rem;text-align:center">
-              {{ translationService.translate('label.action', 'Action') }}
+              {{ t('label.action', 'Action') }}
             </th>
           </tr>
         </ng-template>
@@ -279,7 +279,7 @@
           <tr>
             <td colspan="4" class="fm-empty-msg">
               <i class="pi pi-info-circle"></i>
-              {{ translationService.translate('messages.noRecords', 'No records added. Build a formula and click Add.') }}
+              {{ t('messages.noRecords', 'No records added. Build a formula and click Add.') }}
             </td>
           </tr>
         </ng-template>
@@ -292,7 +292,7 @@
         pButton
         type="button"
         icon="pi pi-refresh"
-        [label]="translationService.translate('buttons.reset', 'Reset')"
+        [label]="t('buttons.reset', 'Reset')"
         class="p-button-sm p-button-outlined p-button-secondary"
         (click)="clear()">
       </button>
@@ -301,7 +301,7 @@
           pButton
           type="button"
           icon="pi pi-arrow-left"
-          [label]="translationService.translate('buttons.cancel', 'Cancel')"
+          [label]="t('buttons.cancel', 'Cancel')"
           class="p-button-sm p-button-outlined p-button-secondary"
           (click)="cancel()">
         </button>
@@ -309,7 +309,7 @@
           pButton
           type="button"
           icon="pi pi-save"
-          [label]="translationService.translate('buttons.save', 'Save')"
+          [label]="t('buttons.save', 'Save')"
           class="p-button-sm"
           (click)="saveAll()"
           [disabled]="savedFormulas().length === 0 && (form.invalid || (tokens().length === 0 && !numberBuffer()))">

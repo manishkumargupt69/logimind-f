@@ -21,6 +21,7 @@ export class Verification {
     expiryTime: number | null = null;
     resetType: 'password' | 'mpin' = 'password';
     readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     constructor(private authService: AuthService, private router: Router) { }
 
@@ -105,7 +106,7 @@ export class Verification {
                 });
             },
             error: (err) => {
-                alert(this.translationService.translate('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
+                alert(this.t('errorMessages.otpVerificationFailed', 'OTP verification failed') + ': ' + (err?.error?.message || err.message));
             }
         });
     }

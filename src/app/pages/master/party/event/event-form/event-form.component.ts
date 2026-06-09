@@ -30,6 +30,7 @@ import { FormConfigService } from '@/pages/master/config/form-config/form-config
 
 export class EventFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   eventsOptions: any[] = [];

@@ -3,27 +3,27 @@
     <div class="planning-card">
       <div class="form-grid planning-form-grid">
         <div class="form-field">
-          <label for="mode">{{ translationService.translate('label.transportMode', 'Transport Mode') }}<span class="required">*</span></label>
-          <p-select id="mode" [options]="modeOptions" formControlName="mode" [placeholder]="translationService.translate('placeholder.selectMode', 'Select Mode')" appendTo="body"
+          <label for="mode">{{ t('label.transportMode', 'Transport Mode') }}<span class="required">*</span></label>
+          <p-select id="mode" [options]="modeOptions" formControlName="mode" [placeholder]="t('placeholder.selectMode', 'Select Mode')" appendTo="body"
             (onChange)="hubLoadingForm.get('vehicleType')?.reset(); onModeChange($event);" [showClear]="true"
             class="w-full" optionLabel="label" optionValue="value"></p-select>
           <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
-            {{ translationService.translate('errorMessages.transportModeRequired', 'Transport Mode is required') }}
+            {{ t('errorMessages.transportModeRequired', 'Transport Mode is required') }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="legBehavior">{{ translationService.translate('label.legBehaviour', 'Leg Behaviour') }}<span class="required">*</span></label>
+          <label for="legBehavior">{{ t('label.legBehaviour', 'Leg Behaviour') }}<span class="required">*</span></label>
           <p-multiselect id="legBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
-            [placeholder]="translationService.translate('placeholder.selectLegBehaviour', 'Select Leg Behaviour')" class="w-full" appendTo="body" optionLabel="label"
+            [placeholder]="t('placeholder.selectLegBehaviour', 'Select Leg Behaviour')" class="w-full" appendTo="body" optionLabel="label"
             [showClear]="true" optionValue="label"></p-multiselect>
           <div class="error-message" *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
-            {{ translationService.translate('errorMessages.legBehaviourRequired', 'Leg Behaviour is required') }}
+            {{ t('errorMessages.legBehaviourRequired', 'Leg Behaviour is required') }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="from">{{ translationService.translate('label.source', 'Source') }}<span class="required">*</span></label>
+          <label for="from">{{ t('label.source', 'Source') }}<span class="required">*</span></label>
           <app-lazy-dropdown
             [endpoint]="locationEndpoint"
             [payload]="locationPayload"
@@ -31,16 +31,16 @@
             [optionValue]="'branchName'"
             [labelField]="'branchName'"
             [value]="hubLoadingForm.get('from')?.value"
-            [placeholder]="translationService.translate('placeholder.selectFromLocation', 'Select Source')"
+            [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
             (valueChange)="hubLoadingForm.get('from')?.setValue($event); onSourceChange({ value: $event })">
           </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
-            {{ translationService.translate('errorMessages.sourceRequired', 'Source is required') }}
+            {{ t('errorMessages.sourceRequired', 'Source is required') }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="destination">{{ translationService.translate('label.destination', 'Destination') }}<span class="required">*</span></label>
+          <label for="destination">{{ t('label.destination', 'Destination') }}<span class="required">*</span></label>
           <app-lazy-dropdown
             [endpoint]="locationEndpoint"
             [payload]="locationPayload"
@@ -48,25 +48,25 @@
             [optionValue]="'branchName'"
             [labelField]="'branchName'"
             [value]="hubLoadingForm.get('destination')?.value"
-            [placeholder]="translationService.translate('placeholder.selectToLocation', 'Select Destination')"
+            [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
             (valueChange)="hubLoadingForm.get('destination')?.setValue($event); onDestinationChange({ value: $event })">
           </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
-            {{ translationService.translate('errorMessages.destinationRequired', 'Destination is required') }}
+            {{ t('errorMessages.destinationRequired', 'Destination is required') }}
           </div>
         </div>
 
         <div class="form-field">
-          <label for="to">{{ translationService.translate('label.via', 'Via') }}</label>
+          <label for="to">{{ t('label.via', 'Via') }}</label>
           <p-multiselect id="to" [options]="viaOptions" formControlName="to" appendTo="body"
-            [placeholder]="translationService.translate('placeholder.selectVia', 'Select Via')" class="w-full" optionLabel="label" optionValue="value"
+            [placeholder]="t('placeholder.selectVia', 'Select Via')" class="w-full" optionLabel="label" optionValue="value"
             [showClear]="true" [filter]="true" [optionDisabled]="'disabled'"
             (onFilter)="onViaFilter($event)" (onChange)="onViaChange($event)">
           </p-multiselect>
         </div>
 
          <div class="form-field">
-          <label for="ownershipType">{{ translationService.translate('label.ownershipType', 'Ownership Type') }}</label>
+          <label for="ownershipType">{{ t('label.ownershipType', 'Ownership Type') }}</label>
           <app-lazy-dropdown
             [endpoint]="quickCodeEndpoint"
             [payload]="ownershipPayload"
@@ -74,13 +74,13 @@
             [optionValue]="'id'"
             [labelField]="'codeValue'"
             [value]="hubLoadingForm.get('ownershipType')?.value"
-            [placeholder]="translationService.translate('placeholder.selectOwnershipType', 'Select Ownership Type')"
+            [placeholder]="t('placeholder.selectOwnershipType', 'Select Ownership Type')"
             (valueChange)="hubLoadingForm.get('ownershipType')?.setValue($event); onOwnershipTypeChange({ value: $event })">
           </app-lazy-dropdown>
         </div>
 
         <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
-          <label for="vehicleType">{{ translationService.translate('label.vehicleType', 'Vehicle Type') }}<span class="required">*</span></label>
+          <label for="vehicleType">{{ t('label.vehicleType', 'Vehicle Type') }}<span class="required">*</span></label>
           <app-lazy-dropdown
             [endpoint]="vehicleTypeEndpoint"
             [payload]="vehicleTypePayload"
@@ -88,17 +88,17 @@
             [optionValue]="'id'"
             [labelField]="'vehicleType'"
             [value]="hubLoadingForm.get('vehicleType')?.value"
-            [placeholder]="translationService.translate('placeholder.selectVehicleType', 'Select Vehicle Type')"
+            [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
             [disabled]="!selectedMode"
             (valueChange)="hubLoadingForm.get('vehicleType')?.setValue($event); onVehicleTypeChange({ value: $event })">
           </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
-            {{ translationService.translate('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
+            {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
           </div>
         </div>
 
         <div *ngIf="showVehicleFields" class="form-field">
-          <label for="vehicleId">{{ translationService.translate('label.vehicle', 'Vehicle') }}</label>
+          <label for="vehicleId">{{ t('label.vehicle', 'Vehicle') }}</label>
           <app-lazy-dropdown
             [endpoint]="vehicleDropdownEndpoint"
             [payload]="vehicleDropdownPayload"
@@ -106,14 +106,14 @@
             [optionValue]="vehicleDropdownOptionValue"
             [labelField]="vehicleDropdownLabelField"
             [value]="hubLoadingForm.get('vehicleId')?.value"
-            [placeholder]="translationService.translate('placeholder.selectVehicle', 'Select Vehicle')"
+            [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
             (optionSelect)="onVehicleOptionSelect($event)"
             (valueChange)="hubLoadingForm.get('vehicleId')?.setValue($event); onVehicleChange({ value: $event })">
           </app-lazy-dropdown>
         </div>
 
         <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
-          <label for="driverId">{{ translationService.translate('label.driver', 'Driver') }}</label>
+          <label for="driverId">{{ t('label.driver', 'Driver') }}</label>
           <app-lazy-dropdown
             [endpoint]="vehicleEndpoint"
             [payload]="vehiclePayload"
@@ -121,7 +121,7 @@
             [optionValue]="'value'"
             [labelField]="'label'"
             [value]="hubLoadingForm.get('driverId')?.value"
-            [placeholder]="translationService.translate('placeholder.selectDriver', 'Driver')"
+            [placeholder]="t('placeholder.selectDriver', 'Driver')"
             [disabled]="true"
             (valueChange)="hubLoadingForm.get('driverId')?.setValue($event)">
           </app-lazy-dropdown>
@@ -132,23 +132,23 @@
       <div class="route-segment-card" *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
         <div class="route-segment-card__header">
           <div class="route-segment-card__header-left">
-            <h3>{{ translationService.translate('label.routePlanning', 'Route Planning') }}:</h3>
+            <h3>{{ t('label.routePlanning', 'Route Planning') }}:</h3>
             <div class="route-segment-card__summary-track">
               <div class="route-segment-card__summary-text route-cell-scroll">{{ routePlanningSummaryText }}</div>
             </div>
           </div>
           <div class="route-segment-card__header-actions">
-            <button pButton type="button" [pTooltip]="routeSegmentCollapsed ? (translationService.translate('buttons.expand', 'Expand')) : (translationService.translate('buttons.collapse', 'Collapse'))"
+            <button pButton type="button" [pTooltip]="routeSegmentCollapsed ? (t('buttons.expand', 'Expand')) : (t('buttons.collapse', 'Collapse'))"
               [icon]="routeSegmentCollapsed ? 'pi pi-angle-down' : 'pi pi-angle-up'" class="p-button-sm p-button-outlined"
               (click)="routeSegmentCollapsed = !routeSegmentCollapsed"></button>
-            <button pButton type="button" [pTooltip]="translationService.translate('buttons.viewMap', 'View Map')" icon="pi pi-map" class="p-button-sm p-button-outlined"
+            <button pButton type="button" [pTooltip]="t('buttons.viewMap', 'View Map')" icon="pi pi-map" class="p-button-sm p-button-outlined"
               [disabled]="!routeSegments.length" (click)="onOpenRouteMap()"></button>
-            <button pButton type="button" [pTooltip]="translationService.translate('buttons.reshuffle', 'Reshuffle')" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
+            <button pButton type="button" [pTooltip]="t('buttons.reshuffle', 'Reshuffle')" icon="pi pi-refresh" class="p-button-sm p-button-outlined"
               [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
           </div>
         </div>
         <div *ngIf="!routeSegmentCollapsed && isRouteLoading" class="route-loading">
-          {{ translationService.translate('common.optimizingRoute', 'Optimizing route...') }}
+          {{ t('common.optimizingRoute', 'Optimizing route...') }}
         </div>
         <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
           <p-table [value]="routeSegmentView()" dataKey="rowKey" styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
@@ -201,35 +201,35 @@
             [(ngModel)]="searchText"
             [ngModelOptions]="{standalone: true}"
             (keydown.enter)="triggerTransportationSearch()"
-            [placeholder]="translationService.translate('placeholder.searchGcBrCnJob', 'Search GC, BR, CN, Job')" />
+            [placeholder]="t('placeholder.searchGcBrCnJob', 'Search GC, BR, CN, Job')" />
         </span>
-        <button pButton type="button" label="" [pTooltip]="translationService.translate('buttons.search', 'Search')" icon="pi pi-search" class="p-button-primary p-button-sm"
+        <button pButton type="button" label="" [pTooltip]="t('buttons.search', 'Search')" icon="pi pi-search" class="p-button-primary p-button-sm"
           [disabled]="!canSearchTransportationJobs" (click)="triggerTransportationSearch()"></button>
-        <button pButton type="button" label="" [pTooltip]="translationService.translate('tooltips.advanceFilters', 'Advance filters')" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" label="" [pTooltip]="t('tooltips.advanceFilters', 'Advance filters')" icon="pi pi-filter" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="openAdvancedFilters()"></button>
-        <button pButton type="button" label="" [pTooltip]="translationService.translate('buttons.clearFilter', 'Clear Filters')" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" label="" [pTooltip]="t('buttons.clearFilter', 'Clear Filters')" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="clearFormFilters()"></button>
-        <button *ngIf="!isEditMode" pButton type="button" label="" [pTooltip]="translationService.translate('buttons.reset', 'Reset Form')" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
+        <button *ngIf="!isEditMode" pButton type="button" label="" [pTooltip]="t('buttons.reset', 'Reset Form')" icon="pi pi-refresh" class="p-button-outlined p-button-danger p-button-sm"
           (click)="clearPlanning()"></button>
       </div>
 
       <div class="planning-inline-stats">
-          <span>{{ translationService.translate('label.vehicleCapacity', 'Vehicle Capacity') }}: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
-          <span>{{ translationService.translate('label.routeKm', 'Route Km') }}: <strong>{{ routeKmLabel }} Km</strong></span>
-          <span>{{ translationService.translate('label.eta', 'ETA') }}: <strong>{{ routeEtaLabel }}</strong></span>
+          <span>{{ t('label.vehicleCapacity', 'Vehicle Capacity') }}: <strong>{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong></span>
+          <span>{{ t('label.routeKm', 'Route Km') }}: <strong>{{ routeKmLabel }} Km</strong></span>
+          <span>{{ t('label.eta', 'ETA') }}: <strong>{{ routeEtaLabel }}</strong></span>
       </div>
 
       <div class="trip-action-group" *ngIf="tableViewMode === 'side'">
-        <button pButton type="button" [label]="translationService.translate('buttons.plan', 'Plan')" icon="pi pi-arrow-right" class="p-button-success p-button-sm"
+        <button pButton type="button" [label]="t('buttons.plan', 'Plan')" icon="pi pi-arrow-right" class="p-button-success p-button-sm"
           (click)="onScanSelected(selectedJobs)" [disabled]="!selectedJobs.length"></button>
-        <button pButton type="button" [label]="translationService.translate('buttons.unPlan', 'Un Plan')" icon="pi pi-undo" class="p-button-outlined p-button-secondary p-button-sm"
+        <button pButton type="button" [label]="t('buttons.unPlan', 'Un Plan')" icon="pi pi-undo" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onUndoScanSelected(selectedPlannedJobs)" [disabled]="!selectedPlannedJobs.length"></button>
       </div>
 
       <div class="view-switch">
-        <button pButton type="button" [pTooltip]="translationService.translate('tooltips.focusView', 'Focus View')" label="" icon="pi pi-table" class="p-button-sm"
+        <button pButton type="button" [pTooltip]="t('tooltips.focusView', 'Focus View')" label="" icon="pi pi-table" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'focus'" (click)="setTableViewMode('focus')"></button>
-        <button pButton type="button" [pTooltip]="translationService.translate('tooltips.sideView', 'Side View')" label="" icon="pi pi-th-large" class="p-button-sm"
+        <button pButton type="button" [pTooltip]="t('tooltips.sideView', 'Side View')" label="" icon="pi pi-th-large" class="p-button-sm"
           [class.p-button-outlined]="tableViewMode !== 'side'" (click)="setTableViewMode('side')"></button>
       </div>
     </div>
@@ -238,10 +238,10 @@
       <div [ngClass]="getTablePanelClass('eligible')">
         <button *ngIf="tableViewMode === 'side' && expandedTable === 'planned'" pButton type="button"
           icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--eligible"
-          (click)="toggleTableExpansion('planned')" [title]="translationService.translate('tooltips.showSideBySide', 'Show side by side')"></button>
+          (click)="toggleTableExpansion('planned')" [title]="t('tooltips.showSideBySide', 'Show side by side')"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
-            <h3>{{ translationService.translate('label.eligibleJobs', 'Eligible Jobs') }} ({{filteredEligibleJobs.length || 0}})</h3>
+            <h3>{{ t('label.eligibleJobs', 'Eligible Jobs') }} ({{filteredEligibleJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
             <span>{{ eligibleTotalWeight || 0 }} {{ weightUomLabel }}</span>
@@ -249,7 +249,7 @@
             <span>{{ eligibleTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
-            <button *ngIf="tableViewMode === 'focus'" pButton type="button" [label]="translationService.translate('buttons.plan', 'Plan')" icon="pi pi-arrow-right"
+            <button *ngIf="tableViewMode === 'focus'" pButton type="button" [label]="t('buttons.plan', 'Plan')" icon="pi pi-arrow-right"
               class="p-button-success p-button-sm" (click)="onScanSelected(selectedJobs)" [disabled]="!selectedJobs.length"></button>
             <button *ngIf="tableViewMode === 'side'" pButton type="button"
               [icon]="expandedTable === 'eligible' ? 'pi pi-window-minimize' : 'pi pi-window-maximize'"
@@ -294,7 +294,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">{{ translationService.translate('messages.noEligibleJobsFound', 'No eligible jobs found.') }}</td></tr>
+              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">{{ t('messages.noEligibleJobsFound', 'No eligible jobs found.') }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -303,10 +303,10 @@
       <div [ngClass]="getTablePanelClass('planned')">
         <button *ngIf="tableViewMode === 'side' && expandedTable === 'eligible'" pButton type="button"
           icon="pi pi-angle-double-right" class="p-button-text p-button-secondary p-button-sm hidden-table-restore hidden-table-restore--planned"
-          (click)="toggleTableExpansion('eligible')" [title]="translationService.translate('tooltips.showSideBySide', 'Show side by side')"></button>
+          (click)="toggleTableExpansion('eligible')" [title]="t('tooltips.showSideBySide', 'Show side by side')"></button>
         <div class="trip-table-header">
           <div class="trip-table-title">
-            <h3>{{ translationService.translate('label.scannedJobs', 'Scanned Jobs') }} ({{plannedJobs.length || 0}})</h3>
+            <h3>{{ t('label.scannedJobs', 'Scanned Jobs') }} ({{plannedJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary">
             <span>Max Load: {{ maxWeight || 0 }} {{ weightUomLabel }}</span>
@@ -314,7 +314,7 @@
             <span>{{ plannedTotalDistance || 0 }} Km</span>
           </div>
           <div class="table-header-actions">
-            <button *ngIf="tableViewMode === 'focus'" pButton type="button" [label]="translationService.translate('buttons.unPlan', 'Un Plan')" icon="pi pi-undo"
+            <button *ngIf="tableViewMode === 'focus'" pButton type="button" [label]="t('buttons.unPlan', 'Un Plan')" icon="pi pi-undo"
               class="p-button-outlined p-button-secondary p-button-sm" (click)="onUndoScanSelected(selectedPlannedJobs)"
               [disabled]="!selectedPlannedJobs.length"></button>
             <button *ngIf="tableViewMode === 'side'" pButton type="button"
@@ -360,7 +360,7 @@
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
-              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">{{ translationService.translate('messages.noScannedJobsFound', 'No scanned jobs found.') }}</td></tr>
+              <tr><td colspan="13" class="text-center p-6 text-gray-500 italic">{{ t('messages.noScannedJobsFound', 'No scanned jobs found.') }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -371,7 +371,7 @@
 
 <app-dynamic-map-viewer
   [(visible)]="routeMapVisible"
-  [title]="translationService.translate('dialogs.routeMap', 'Route Map')"
+  [title]="t('dialogs.routeMap', 'Route Map')"
   [routeName]="routeSummaryText"
   [routeKm]="routeKm"
   [routeEta]="routeEtaLabel"
@@ -386,16 +386,16 @@
   <div class="flex gap-2 justify-center flex-grow"></div>
   <div class="flex gap-2 justify-end flex-grow">
     <button pButton type="button" [disabled]="hubLoadingForm.invalid || !plannedJobs.length || isRouteLoading || !routeSegments.length"
-      (click)="onFormSubmit()" [label]="isEditMode ? (translationService.translate('buttons.updatePlanning', 'Update planning')) : (translationService.translate('buttons.savePlanning', 'Save planning'))" icon="pi pi-save" class="p-button-primary"></button>
+      (click)="onFormSubmit()" [label]="isEditMode ? (t('buttons.updatePlanning', 'Update planning')) : (t('buttons.savePlanning', 'Save planning'))" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
 
-<p-dialog [header]="translationService.translate('dialogs.advancedFilters', 'Advanced Filters')" [(visible)]="isAdvancedFilterVisible" [modal]="true" [style]="{width: '72vw'}"
+<p-dialog [header]="t('dialogs.advancedFilters', 'Advanced Filters')" [(visible)]="isAdvancedFilterVisible" [modal]="true" [style]="{width: '72vw'}"
   [draggable]="false" [resizable]="false" styleClass="trip-filter-dialog">
   <form [formGroup]="filterForm">
     <div class="form-grid">
       <div class="form-field">
-        <label for="jobName">{{ translationService.translate('label.jobName', 'Job Name') }}</label>
+        <label for="jobName">{{ t('label.jobName', 'Job Name') }}</label>
         <app-lazy-dropdown
           [endpoint]="bookingJobEndpoint"
           [payload]="jobNamePayload"
@@ -403,24 +403,24 @@
           [optionValue]="'id'"
           [labelField]="'jobName'"
           [value]="filterForm.get('jobName')?.value"
-          [placeholder]="translationService.translate('placeholder.selectJobName', 'Select Job Name')"
+          [placeholder]="t('placeholder.selectJobName', 'Select Job Name')"
           (valueChange)="filterForm.get('jobName')?.setValue($event)">
         </app-lazy-dropdown>
       </div>
       <div class="form-field">
-        <label for="br">{{ translationService.translate('label.bookingNumber', 'BR #') }}</label>
-        <p-multiselect id="br" [options]="brOptions" formControlName="br" [placeholder]="translationService.translate('placeholder.selectBr', 'Select BR')" [showClear]="true"
+        <label for="br">{{ t('label.bookingNumber', 'BR #') }}</label>
+        <p-multiselect id="br" [options]="brOptions" formControlName="br" [placeholder]="t('placeholder.selectBr', 'Select BR')" [showClear]="true"
           appendTo="body" class="w-full" optionLabel="label" optionValue="value" [filter]="true"
           (onFilter)="onBrFilter($event)"></p-multiselect>
       </div>
       <div class="form-field">
-        <label for="cn">{{ translationService.translate('label.gcNumber', 'CN #') }}</label>
-        <p-multiselect id="cn" [options]="cnOptions" formControlName="cn" [placeholder]="translationService.translate('placeholder.selectCn', 'Select CN')" [showClear]="true"
+        <label for="cn">{{ t('label.gcNumber', 'CN #') }}</label>
+        <p-multiselect id="cn" [options]="cnOptions" formControlName="cn" [placeholder]="t('placeholder.selectCn', 'Select CN')" [showClear]="true"
           appendTo="body" class="w-full" optionLabel="label" optionValue="value" [filter]="true"
           (onFilter)="onCnFilter($event)"></p-multiselect>
       </div>
       <div class="form-field">
-        <label for="customer">{{ translationService.translate('label.customerName', 'Customer Name') }}</label>
+        <label for="customer">{{ t('label.customerName', 'Customer Name') }}</label>
         <app-lazy-dropdown
           [endpoint]="customerEndpoint"
           [payload]="customerPayload"
@@ -428,12 +428,12 @@
           [optionValue]="'id'"
           [labelField]="'nameCode'"
           [value]="filterForm.get('customer')?.value"
-          [placeholder]="translationService.translate('placeholder.selectCustomer', 'Select Customer Name')"
+          [placeholder]="t('placeholder.selectCustomer', 'Select Customer Name')"
           (valueChange)="filterForm.get('customer')?.setValue($event)">
         </app-lazy-dropdown>
       </div>
       <div class="form-field">
-        <label for="consignee">{{ translationService.translate('label.consignee', 'Consignee Name') }}</label>
+        <label for="consignee">{{ t('label.consignee', 'Consignee Name') }}</label>
         <app-lazy-dropdown
           [endpoint]="consigneeEndpoint"
           [payload]="consigneePayload"
@@ -441,22 +441,22 @@
           [optionValue]="'id'"
           [labelField]="'nameCode'"
           [value]="filterForm.get('consignee')?.value"
-          [placeholder]="translationService.translate('placeholder.selectConsignee', 'Select Consignee')"
+          [placeholder]="t('placeholder.selectConsignee', 'Select Consignee')"
           (valueChange)="filterForm.get('consignee')?.setValue($event)">
         </app-lazy-dropdown>
       </div>
     </div>
   </form>
   <ng-template pTemplate="footer">
-    <button pButton type="button" [label]="translationService.translate('buttons.clearFilter', 'Clear')" icon="pi pi-times" class="p-button-outlined p-button-secondary"
+    <button pButton type="button" [label]="t('buttons.clearFilter', 'Clear')" icon="pi pi-times" class="p-button-outlined p-button-secondary"
       (click)="clearFilters()"></button>
-    <button pButton type="button" [label]="translationService.translate('buttons.apply', 'Apply')" icon="pi pi-check" class="p-button-primary"
+    <button pButton type="button" [label]="t('buttons.apply', 'Apply')" icon="pi pi-check" class="p-button-primary"
       [disabled]="!canSearchTransportationJobs" (click)="applyAdvancedFilters()"></button>
   </ng-template>
 </p-dialog>
 
 <p-dialog *ngIf="openBookingDialog"
-  [header]="fromPage + (translationService.translate('label.details', ' Details')) + ' - ' + (fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo)"
+  [header]="fromPage + (t('label.details', ' Details')) + ' - ' + (fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo)"
   [(visible)]="openBookingDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
   [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
   <div class="dialog-body" *ngIf="selectedBookingRequest">
@@ -464,7 +464,7 @@
     </app-booking-request-create>
   </div>
   <ng-template pTemplate="footer">
-    <p-button [label]="translationService.translate('buttons.close', 'Close')" icon="pi pi-times" (onClick)="closeDialog()" styleClass="p-button-primary"></p-button>
+    <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" (onClick)="closeDialog()" styleClass="p-button-primary"></p-button>
   </ng-template>
 </p-dialog>
 

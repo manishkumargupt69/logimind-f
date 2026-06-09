@@ -19,7 +19,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
   template:  `<div class="export-wrapper">
       <!-- Export Limit Dropdown Button -->
       <button pButton type="button" class="dropdown-toggle p-button-sm" (click)="toggleLimitDropdown()" #toggleBtn>
-        {{ translationService.translate('buttons.exportLimit', 'Export Limit') }}: {{ selectedLabel }}
+        {{ t('buttons.exportLimit', 'Export Limit') }}: {{ selectedLabel }}
       </button>
 
       <!-- Export Limit Dropdown (opens upwards) -->
@@ -36,7 +36,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
       <!-- Download Dropdown Button with Icon -->
       <div class="download-dropdown" #downloadBtnWrapper>
      <button pButton type="button" class="export-btn p-button-sm" (click)="toggleDownloadDropdown()">
-       {{ translationService.translate('buttons.download', 'Download') }}
+       {{ t('buttons.download', 'Download') }}
   <svg
     class="icon"
     width="12"
@@ -59,9 +59,9 @@ import { TranslationService } from '@/core/i18n/translation.service';
           *ngIf="downloadDropdownOpen"
           [ngStyle]="{ left: downloadLeft + 'px', top: downloadTop + 'px' }"
         >
-          <li (click)="exportExcel()">{{ translationService.translate('buttons.excel', 'Excel') }}</li>
-          <li (click)="exportCsv()">{{ translationService.translate('buttons.csv', 'CSV') }}</li>
-          <li (click)="exportPDF()">{{ translationService.translate('buttons.pdf', 'PDF') }}</li>
+          <li (click)="exportExcel()">{{ t('buttons.excel', 'Excel') }}</li>
+          <li (click)="exportCsv()">{{ t('buttons.csv', 'CSV') }}</li>
+          <li (click)="exportPDF()">{{ t('buttons.pdf', 'PDF') }}</li>
         </ul>
       </div>
     </div>
@@ -167,6 +167,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
   `]})
 export class ExportButtonsComponent {
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   @Input() exportFn!: (payload: any) => Observable<{ data: { url: string } }>;
 
   @Input() sortBy = '';

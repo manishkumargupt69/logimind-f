@@ -163,7 +163,7 @@
 
     <!-- ADD JOB DIALOG -->
     <p-dialog
-      [header]="translationService.translate('label.addJob', 'Add Job')"
+      [header]="t('label.addJob', 'Add Job')"
       [(visible)]="showAddJobDialog"
       [modal]="true"
       [dismissableMask]="true"
@@ -177,7 +177,7 @@
         <!-- ROW 1 : Is Linehaul | Job -->
         <div class="ajf-row">
           <div class="ajf-field">
-            <label class="ajf-label">{{ translationService.translate('label.isLinehaul', 'Is Linehaul') }}</label>
+            <label class="ajf-label">{{ t('label.isLinehaul', 'Is Linehaul') }}</label>
             <div class="ajf-ctrl-box">
               <p-checkbox
                 [(ngModel)]="addJobFormData.isLinehaul"
@@ -190,7 +190,7 @@
             </div>
           </div>
           <div class="ajf-field">
-            <label class="ajf-label">{{ translationService.translate('label.job', 'Job') }}<span class="ajf-req"> *</span></label>
+            <label class="ajf-label">{{ t('label.job', 'Job') }}<span class="ajf-req"> *</span></label>
             <p-dropdown
               [(ngModel)]="addJobFormData.jobId"
               name="jobId"
@@ -200,7 +200,7 @@
               [filter]="true"
               [loading]="isJobOptionsLoading"
               [showClear]="true"
-              [placeholder]="translationService.translate('placeholder.selectJob', 'Select Job')"
+              [placeholder]="t('placeholder.selectJob', 'Select Job')"
               appendTo="body"
               (onChange)="onJobChange()"
               (onFilter)="onJobDropdownTypeahead($event)">
@@ -211,7 +211,7 @@
         <!-- ROW 2 : Mandatory | Transit Time -->
         <div class="ajf-row">
           <div class="ajf-field">
-            <label class="ajf-label">{{ translationService.translate('label.mandatory', 'Mandatory') }}</label>
+            <label class="ajf-label">{{ t('label.mandatory', 'Mandatory') }}</label>
             <div class="ajf-ctrl-box">
               <p-checkbox
                 [(ngModel)]="addJobFormData.mandatory"
@@ -223,7 +223,7 @@
             </div>
           </div>
           <div class="ajf-field">
-            <label class="ajf-label">{{ translationService.translate('label.transitTime', 'Transit Time') }}</label>
+            <label class="ajf-label">{{ t('label.transitTime', 'Transit Time') }}</label>
             <p-inputNumber
               [(ngModel)]="addJobFormData.transitTime"
               name="transitTime"
@@ -235,7 +235,7 @@
         <!-- ROW 3 : Sequence | (empty) -->
         <div class="ajf-row">
           <div class="ajf-field">
-            <label class="ajf-label">{{ translationService.translate('label.sequence', 'Sequence') }}</label>
+            <label class="ajf-label">{{ t('label.sequence', 'Sequence') }}</label>
             <p-inputNumber
               [(ngModel)]="addJobFormData.sequence"
               name="sequence"
@@ -254,7 +254,7 @@
           <!-- ROW 4 : Geo Type | Location -->
           <div class="ajf-row">
             <div class="ajf-field">
-              <label class="ajf-label">{{ translationService.translate('label.geoType', 'Geo Type') }}<span class="ajf-req"> *</span></label>
+              <label class="ajf-label">{{ t('label.geoType', 'Geo Type') }}<span class="ajf-req"> *</span></label>
               <p-dropdown
                 [(ngModel)]="addJobFormData.geoType"
                 name="geoType"
@@ -263,13 +263,13 @@
                 optionValue="value"
                 [filter]="true"
                 [showClear]="true"
-                [placeholder]="translationService.translate('placeholder.selectGeoType', 'Select Geo Type')"
+                [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')"
                 appendTo="body"
                 (onChange)="onGeoTypeChange()">
               </p-dropdown>
             </div>
             <div class="ajf-field">
-              <label class="ajf-label">{{ translationService.translate('label.location', 'Location') }}<span class="ajf-req"> *</span></label>
+              <label class="ajf-label">{{ t('label.location', 'Location') }}<span class="ajf-req"> *</span></label>
               <p-dropdown
                 [(ngModel)]="addJobFormData.location"
                 name="location"
@@ -278,7 +278,7 @@
                 optionValue="value"
                 [filter]="true"
                 [showClear]="true"
-                [placeholder]="translationService.translate('placeholder.selectLocation', 'Select Location')"
+                [placeholder]="t('placeholder.selectLocation', 'Select Location')"
                 appendTo="body"
                 [disabled]="!addJobFormData.geoType"
                 (onFilter)="onLocationDropdownTypeahead($event)"
@@ -290,11 +290,11 @@
           <!-- ROW 5 : KM | Transit Time -->
           <div class="ajf-row">
             <div class="ajf-field">
-              <label class="ajf-label">{{ translationService.translate('label.km', 'KM') }}<span class="ajf-req"> *</span></label>
+              <label class="ajf-label">{{ t('label.km', 'KM') }}<span class="ajf-req"> *</span></label>
               <p-inputNumber [(ngModel)]="addJobFormData.km1" name="km1" [min]="0"></p-inputNumber>
             </div>
             <div class="ajf-field">
-              <label class="ajf-label">{{ translationService.translate('label.transitTime', 'Transit Time') }}<span class="ajf-req"> *</span></label>
+              <label class="ajf-label">{{ t('label.transitTime', 'Transit Time') }}<span class="ajf-req"> *</span></label>
               <p-inputNumber [(ngModel)]="addJobFormData.transitTime1" name="transitTime1" [min]="0"></p-inputNumber>
             </div>
           </div>
@@ -303,11 +303,11 @@
           <ng-container *ngIf="addJobFormData.splitSecondLeg">
             <div class="ajf-row">
               <div class="ajf-field">
-                <label class="ajf-label">{{ translationService.translate('label.nextLegKm', 'Next Leg KM') }}<span class="ajf-req"> *</span></label>
+                <label class="ajf-label">{{ t('label.nextLegKm', 'Next Leg KM') }}<span class="ajf-req"> *</span></label>
                 <p-inputNumber [(ngModel)]="addJobFormData.km2" name="km2" [min]="0"></p-inputNumber>
               </div>
               <div class="ajf-field">
-                <label class="ajf-label">{{ translationService.translate('label.nextLegTransitTime', 'Next Leg Transit Time') }}<span class="ajf-req"> *</span></label>
+                <label class="ajf-label">{{ t('label.nextLegTransitTime', 'Next Leg Transit Time') }}<span class="ajf-req"> *</span></label>
                 <p-inputNumber [(ngModel)]="addJobFormData.transitTime2" name="transitTime2" [min]="0"></p-inputNumber>
               </div>
             </div>
@@ -319,12 +319,12 @@
 
       <ng-template pTemplate="footer">
         <button pButton type="button"
-          label="{{ translationService.translate('button.cancel', 'Cancel') }}"
+          label="{{ t('button.cancel', 'Cancel') }}"
           class="p-button-text"
           (click)="closeAddJobDialog()">
         </button>
         <button pButton type="button"
-          label="{{ translationService.translate('button.add', 'Add') }}"
+          label="{{ t('button.add', 'Add') }}"
           class="p-button-success"
           [disabled]="!addJobFormData.jobId"
           (click)="addJob()">

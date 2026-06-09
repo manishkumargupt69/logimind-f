@@ -4,35 +4,35 @@
     <div class="filter-container">
       <div class="filter-inputs">
         <div class="filter-item">
-          <label>{{ translationService.translate('USER', 'User') }}</label>
+          <label>{{ t('USER', 'User') }}</label>
           <p-dropdown
             [options]="userOptions"
             optionLabel="label"
             optionValue="value"
             [(ngModel)]="selectedUserId"
             [showClear]="true"
-            placeholder="{{ translationService.translate('ALL_USERS', 'All users') }}"
+            placeholder="{{ t('ALL_USERS', 'All users') }}"
             (onChange)="onFilterChanged()"
             appendTo="body"
           ></p-dropdown>
         </div>
 
         <div class="filter-item">
-          <label>{{ translationService.translate('FOLDER', 'Folder') }}</label>
+          <label>{{ t('FOLDER', 'Folder') }}</label>
           <p-dropdown
             [options]="folderOptions"
             optionLabel="label"
             optionValue="value"
             [(ngModel)]="selectedFolderName"
             [showClear]="true"
-            placeholder="{{ translationService.translate('ALL_FOLDERS', 'All folders') }}"
+            placeholder="{{ t('ALL_FOLDERS', 'All folders') }}"
             (onChange)="onFilterChanged()"
             appendTo="body"
           ></p-dropdown>
         </div>
 
         <div *ngIf="false" class="filter-item">
-          <label>{{ translationService.translate('SOURCE', 'Source') }}</label>
+          <label>{{ t('SOURCE', 'Source') }}</label>
           <p-dropdown
             [options]="sourceOptions"
             optionLabel="label"
@@ -48,7 +48,7 @@
           <button
             pButton
             type="button"
-            label="{{ translationService.translate('RESET', 'Reset') }}"
+            label="{{ t('RESET', 'Reset') }}"
             icon="pi pi-refresh"
             class="p-button-outlined"
             (click)="clearFilters()"
@@ -56,7 +56,7 @@
         </div>
 
         <div *ngIf="false" class="filter-item toggle-item">
-          <label>{{ translationService.translate('USE_MOCK_DATA', 'Use Mock Data') }}</label>
+          <label>{{ t('USE_MOCK_DATA', 'Use Mock Data') }}</label>
           <div class="toggle-switch-wrapper">
             <p-inputSwitch
               [(ngModel)]="useDummyData"
@@ -74,10 +74,10 @@
     <ng-template pTemplate="header">
       <div class="panel-header">
         <div>
-          <h3>{{ translationService.translate('DUPLICATE_SUMMARY', 'Duplicate Summary') }}</h3>
+          <h3>{{ t('DUPLICATE_SUMMARY', 'Duplicate Summary') }}</h3>
         </div>
         <div class="header-metrics">
-          <p-tag [value]="(translationService.translate('IMAGES', 'Total Duplicate Images')) + ': ' + (totalDuplicateCount | number)" severity="danger"></p-tag>
+          <p-tag [value]="(t('IMAGES', 'Total Duplicate Images')) + ': ' + (totalDuplicateCount | number)" severity="danger"></p-tag>
         </div>
       </div>
     </ng-template>
@@ -93,14 +93,14 @@
       >
         <ng-template pTemplate="header">
           <tr>
-            <th>{{ translationService.translate('USER', 'User') }}</th>
-            <th>{{ translationService.translate('FOLDER', 'Folder') }}</th>
-            <th class="text-right">{{ translationService.translate('TOTAL_IMAGES', 'Total Images') }}</th>
-            <th class="text-right">{{ translationService.translate('TOTAL_DUPLICATE', 'Total Duplicate') }}</th>
-            <th class="text-right">{{ translationService.translate('COUNT_OF_SET', 'Count of Set') }}</th>
-            <th class="text-right">{{ translationService.translate('MAX_DUPLICATE', 'Max Set') }}</th>
-            <th class="text-right">{{ translationService.translate('MIN_DUPLICATE', 'Min Set') }}</th>
-            <th class="text-right">{{ translationService.translate('AVG_DUPLICATE_SET', 'Average Set') }}</th>
+            <th>{{ t('USER', 'User') }}</th>
+            <th>{{ t('FOLDER', 'Folder') }}</th>
+            <th class="text-right">{{ t('TOTAL_IMAGES', 'Total Images') }}</th>
+            <th class="text-right">{{ t('TOTAL_DUPLICATE', 'Total Duplicate') }}</th>
+            <th class="text-right">{{ t('COUNT_OF_SET', 'Count of Set') }}</th>
+            <th class="text-right">{{ t('MAX_DUPLICATE', 'Max Set') }}</th>
+            <th class="text-right">{{ t('MIN_DUPLICATE', 'Min Set') }}</th>
+            <th class="text-right">{{ t('AVG_DUPLICATE_SET', 'Average Set') }}</th>
           </tr>
         </ng-template>
 
@@ -132,7 +132,7 @@
         <ng-template pTemplate="emptymessage">
           <tr>
             <td colspan="8" class="text-center p-4">
-              <span class="text-muted">{{ translationService.translate('NO_DATA_FOUND', 'No duplicate data for current filter.') }}</span>
+              <span class="text-muted">{{ t('NO_DATA_FOUND', 'No duplicate data for current filter.') }}</span>
             </td>
           </tr>
         </ng-template>
@@ -152,7 +152,7 @@
             class="p-button-text p-button-sm"
             (click)="isDetailCollapsed = !isDetailCollapsed"
           ></button>
-          <h3>{{ translationService.translate('DUPLICATE_DETAIL_LIST', 'Duplicate Detail List') }}</h3>
+          <h3>{{ t('DUPLICATE_DETAIL_LIST', 'Duplicate Detail List') }}</h3>
           <small *ngIf="activeSelection" class="detail-context text-muted">
             {{ activeSelection.userDisplay ? activeSelection.userDisplay + ' > ' : '' }}{{ activeSelection.folderName }}
           </small>
@@ -160,7 +160,7 @@
         <div class="header-actions">
           <p-tag
             *ngIf="activeSelection"
-            [value]="(activeSelection.duplicateCount | number) + ' ' + (translationService.translate('IMAGES', 'images'))"
+            [value]="(activeSelection.duplicateCount | number) + ' ' + (t('IMAGES', 'images'))"
             severity="danger"
           ></p-tag>
           </div>

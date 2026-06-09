@@ -63,6 +63,7 @@ import { primeNgModules } from '@/importPrimeNg';
 
 export class GsrnFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
 
   serialQty: number = 0;
   serialRowIndex: number | null = null;

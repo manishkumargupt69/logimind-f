@@ -30,6 +30,7 @@ import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHI
 
 export class TripsheetFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   loading = false;

@@ -48,6 +48,7 @@ import type { StepItem, StepChangeEvent } from './stepper.interfaces';
 
 export class StepperComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private cdr = inject(ChangeDetectorRef);
 
   /**

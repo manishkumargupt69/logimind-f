@@ -69,6 +69,7 @@ export class TripComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private commonFunctionService = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   roleEndpoint = environment.baseUrls.api + ROLE_ENDPOINTS.GET_ALL;
@@ -307,7 +308,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const selected = this.normalizeSelectedRow(row) || this.selectedRow;
     if (this.isTripCancelled(selected)) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.actionNotAllowedOnCancelledTrip', `Cannot ${actionLabel} on a cancelled trip.`)
+        this.t('errorMessages.actionNotAllowedOnCancelledTrip', `Cannot ${actionLabel} on a cancelled trip.`)
       );
       return false;
     }
@@ -360,7 +361,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     if (!selected?.id) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -376,7 +377,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     if (!selected?.id) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -402,13 +403,13 @@ export class TripComponent implements OnInit, OnDestroy {
 
   confirmStartTrip(): void {
     if (!this.startTripDate) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.startDateRequired', 'Please select start date'));
+      this.utilityService.showWarn(this.t('errorMessages.startDateRequired', 'Please select start date'));
       return;
     }
 
     const tripId = this.selectedRow?.id;
     if (!tripId) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -425,25 +426,25 @@ export class TripComponent implements OnInit, OnDestroy {
         this.showStartTripDialog = false;
         this.startTripDate = null;
         this.startTripRemark = '';
-        this.utilityService.showSuccess(res?.message || this.translationService.translate('successMessages.tripStarted', 'Trip started successfully'));
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.tripStarted', 'Trip started successfully'));
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         this.isStartingTrip = false;
-        this.utilityService.showError(err?.error?.message || this.translationService.translate('errorMessages.startTripFailed', 'Start trip failed'));
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.startTripFailed', 'Start trip failed'));
       }
     });
   }
 
   confirmEndTrip(): void {
     if (!this.endTripDate) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.endDateRequired', 'Please select end date'));
+      this.utilityService.showWarn(this.t('errorMessages.endDateRequired', 'Please select end date'));
       return;
     }
 
     const tripId = this.selectedRow?.id;
     if (!tripId) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -460,12 +461,12 @@ export class TripComponent implements OnInit, OnDestroy {
         this.showEndTripDialog = false;
         this.endTripDate = null;
         this.endTripRemark = '';
-        this.utilityService.showSuccess(res?.message || this.translationService.translate('successMessages.tripEnded', 'Trip ended successfully'));
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.tripEnded', 'Trip ended successfully'));
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         this.isEndingTrip = false;
-        this.utilityService.showError(err?.error?.message || this.translationService.translate('errorMessages.endTripFailed', 'End trip failed'));
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.endTripFailed', 'End trip failed'));
       }
     });
   }
@@ -477,7 +478,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     if (!selected?.id) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -495,13 +496,13 @@ export class TripComponent implements OnInit, OnDestroy {
   confirmCancelTrip(): void {
     const reason = this.cancelTripReason?.trim();
     if (!reason) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.reasonRequired', 'Please enter a reason'));
+      this.utilityService.showWarn(this.t('errorMessages.reasonRequired', 'Please enter a reason'));
       return;
     }
 
     const tripId = this.selectedRow?.id;
     if (!tripId) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
       return;
     }
 
@@ -511,12 +512,12 @@ export class TripComponent implements OnInit, OnDestroy {
         this.isCancellingTrip = false;
         this.showCancelTripDialog = false;
         this.cancelTripReason = '';
-        this.utilityService.showSuccess(res?.message || this.translationService.translate('successMessages.tripCancelled', 'Trip cancelled successfully'));
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.tripCancelled', 'Trip cancelled successfully'));
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
         this.isCancellingTrip = false;
-        this.utilityService.showError(err?.error?.message || this.translationService.translate('errorMessages.cancelTripFailed', 'Cancel failed'));
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.cancelTripFailed', 'Cancel failed'));
       }
     });
   }

@@ -5,8 +5,8 @@
         <i class="pi pi-truck"></i>
       </div>
       <div class="cn-tracking-header-content">
-        <div class="cn-tracking-title">{{ translationService.translate('group.tripTracking', 'Trip Tracking') }}</div>
-        <div class="cn-tracking-subtitle">{{ translationService.translate('label.liveTripTrackingInsights', 'Live trip status, milestones, and visibility details') }}</div>
+        <div class="cn-tracking-title">{{ t('group.tripTracking', 'Trip Tracking') }}</div>
+        <div class="cn-tracking-subtitle">{{ t('label.liveTripTrackingInsights', 'Live trip status, milestones, and visibility details') }}</div>
       </div>
     </div>
 
@@ -20,13 +20,13 @@
             [(ngModel)]="tripNumber"
             (input)="onTripInput()"
             (keyup.enter)="onTripSearch()"
-            [placeholder]="translationService.translate('placeholder.enterTripNumber', 'Enter Trip Number')"
+            [placeholder]="t('placeholder.enterTripNumber', 'Enter Trip Number')"
             [ngModelOptions]="{ standalone: true }"
             class="search-input" />
         </div>
 
         <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onTripSearch()" [disabled]="!tripNumber || loading">
-          <span *ngIf="!loading">{{ translationService.translate('buttons.search', 'Search') }}</span>
+          <span *ngIf="!loading">{{ t('buttons.search', 'Search') }}</span>
           <span *ngIf="loading" class="spinner"></span>
         </button>
       </div>
@@ -36,47 +36,47 @@
   <div class="basic-info-card section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-id-card section-title-icon"></i>
-      <span>{{ translationService.translate('label.basicInfo', 'Basic Info') }}</span>
+      <span>{{ t('label.basicInfo', 'Basic Info') }}</span>
     </div>
     <div class="info-row">
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ translationService.translate('label.tripNumber', 'Trip Number') }}</span>
+        <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ t('label.tripNumber', 'Trip Number') }}</span>
         <span class="chip-value">{{ basicInfo.tripNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-truck chip-label-icon"></i>{{ translationService.translate('label.vehicleNo', 'Vehicle No') }}</span>
+        <span class="chip-label"><i class="pi pi-truck chip-label-icon"></i>{{ t('label.vehicleNo', 'Vehicle No') }}</span>
         <span class="chip-value">{{ basicInfo.vehicleNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ translationService.translate('label.driver', 'Driver') }}</span>
+        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ t('label.driver', 'Driver') }}</span>
         <span class="chip-value">{{ basicInfo.driverName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ translationService.translate('label.totalWeight', 'Total Weight') }}</span>
+        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ t('label.totalWeight', 'Total Weight') }}</span>
         <span class="chip-value">{{ basicInfo.totalWeight }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ translationService.translate('label.noOfPackages', 'No. of Packages') }}</span>
+        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ t('label.noOfPackages', 'No. of Packages') }}</span>
         <span class="chip-value">{{ basicInfo.packageCount }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-list chip-label-icon"></i>{{ translationService.translate('label.totalCns', 'Total CNs') }}</span>
+        <span class="chip-label"><i class="pi pi-list chip-label-icon"></i>{{ t('label.totalCns', 'Total CNs') }}</span>
         <span class="chip-value">{{ basicInfo.totalCns }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-file chip-label-icon"></i>{{ translationService.translate('label.fcaNos', 'FCA Nos') }}</span>
+        <span class="chip-label"><i class="pi pi-file chip-label-icon"></i>{{ t('label.fcaNos', 'FCA Nos') }}</span>
         <span class="chip-value">{{ basicInfo.fcaNumbers }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ translationService.translate('label.bookingNos', 'Booking Nos') }}</span>
+        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ t('label.bookingNos', 'Booking Nos') }}</span>
         <span class="chip-value">{{ basicInfo.bookingNumbers }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ translationService.translate('label.cnNos', 'CN Nos') }}</span>
+        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ t('label.cnNos', 'CN Nos') }}</span>
         <span class="chip-value">{{ basicInfo.cnNumbers }}</span>
       </div>
       <div class="info-chip route-info-chip">
-        <span class="chip-label"><i class="pi pi-map-marker chip-label-icon"></i>{{ translationService.translate('label.routeInfo', 'Route Info') }}</span>
+        <span class="chip-label"><i class="pi pi-map-marker chip-label-icon"></i>{{ t('label.routeInfo', 'Route Info') }}</span>
         <span class="chip-value">{{ basicInfo.routeInfo }}</span>
       </div>
     </div>
@@ -85,7 +85,7 @@
   <div class="milestone-section section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-flag section-title-icon"></i>
-      <span>{{ translationService.translate('label.milestones', 'Milestones') }}</span>
+      <span>{{ t('label.milestones', 'Milestones') }}</span>
     </div>
     <div class="milestone-strip no-scrollbar">
       <ng-container *ngFor="let milestone of milestoneTimeline; let i = index">
@@ -106,7 +106,7 @@
 
   <div *ngIf="searched && !showInfo" class="no-data">
     <i class="pi pi-inbox"></i>
-    <p>{{ translationService.translate('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
+    <p>{{ t('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
   </div>
 </div>
 

@@ -37,6 +37,7 @@ import { TooltipModule } from 'primeng/tooltip';
 
 export class TicketDetailsComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   /** The shared ticket manager service instance passed from the parent */
   @Input({ required: true }) ticketManager!: TicketManagerService;
 

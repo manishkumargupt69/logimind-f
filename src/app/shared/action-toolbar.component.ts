@@ -39,8 +39,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
         <button *ngIf="showRejectApproval" pButton class="p-button-sm bg-red-600 rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" pTooltip="Reject" tooltipPosition="top" [disabled]="!enableRejectApproval" (click)="rejectApproval.emit()">
           <i class="pi pi-times" style="margin-right: 8px;"></i> Reject
         </button>
-        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="translationService.translate('buttons.addCodeType', 'Add Code Type')" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
-          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{ translationService.translate('buttons.addCodeType', 'Add Code Type') }}
+        <button *ngIf="showAddCodeType" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="t('buttons.addCodeType', 'Add Code Type')" tooltipPosition="top" [disabled]="!enableAddCodeType" (click)="addCodeType.emit()">
+          <i class="pi pi-plus" style="margin-right: 8px;"></i> {{ t('buttons.addCodeType', 'Add Code Type') }}
         </button>
 
         <button *ngIf="showUpsert" pButton class="p-button-sm bg-primary rounded-lg px-5 py-2 font-bold transition-all" style="min-width:120px;" [pTooltip]="upsertButtonLabel" tooltipPosition="top" [disabled]="!enableUpsert" (click)="upsert.emit()">
@@ -165,6 +165,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 })
 export class ActionToolbarComponent {
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   @Input() showAddCodeType = false;
   @Input() enableAddCodeType = false;
   @Output() addCodeType = new EventEmitter<void>();

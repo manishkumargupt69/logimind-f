@@ -87,7 +87,7 @@
         pButton
         type="button"
         (click)="onCancel()"
-        [label]="translationService.translate('buttons.cancel', 'Cancel')"
+        [label]="t('buttons.cancel', 'Cancel')"
         icon="pi pi-times"
         class="p-button-primary">
       </button>
@@ -95,7 +95,7 @@
         pButton
         type="button"
         (click)="onReset()"
-        [label]="translationService.translate('buttons.reset', 'Reset')"
+        [label]="t('buttons.reset', 'Reset')"
         icon="pi pi-refresh"
         class="p-button-primary">
       </button>
@@ -104,7 +104,7 @@
       <button
         pButton
         type="submit"
-        [label]="translationService.translate('buttons.save', 'Save')"
+        [label]="t('buttons.save', 'Save')"
         icon="pi pi-save"
         class="p-button-primary"
         [disabled]="form.invalid || !!jsonError || isSubmitting">

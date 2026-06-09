@@ -57,6 +57,7 @@ export class FormulaMasterFormComponent {
   private readonly service        = inject(FormulaMasterService);
   private readonly utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly mode      = signal<Mode>('add');
   readonly recordId  = signal<string | null>(null);
@@ -106,7 +107,7 @@ export class FormulaMasterFormComponent {
       this.service.getById(id).subscribe((row) => {
         if (!row) {
           this.utilityService.showWarn(
-            this.translationService.translate('messages.recordNotFound', 'Record not found.')
+            this.t('messages.recordNotFound', 'Record not found.')
           );
           this.router.navigate(['/master/formula-master']);
           return;
@@ -225,7 +226,7 @@ export class FormulaMasterFormComponent {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.tokens().length === 0) {
       this.utilityService.showWarn(
-        this.translationService.translate(
+        this.t(
           'errorMessages.requiredValidation',
           'Please fill all required fields and build a formula.'
         )
@@ -309,11 +310,11 @@ export class FormulaMasterFormComponent {
       this.service.update(id, patch).subscribe((res) => {
         if (res) {
           this.utilityService.showSuccess(
-            res?.message || this.translationService.translate('messages.updatedSuccessfully', 'Updated successfully.')
+            res?.message || this.t('messages.updatedSuccessfully', 'Updated successfully.')
           );
           this.router.navigate(['/master/config/master-configs']);
         } else {
-          this.utilityService.showError(this.translationService.translate('messages.updateFailed', 'Update failed.'));
+          this.utilityService.showError(this.t('messages.updateFailed', 'Update failed.'));
         }
       });
       return;
@@ -322,7 +323,7 @@ export class FormulaMasterFormComponent {
     const rows = this.buildCreateRows();
     if (rows.length === 0) {
       this.utilityService.showWarn(
-        this.translationService.translate('messages.noFormulasToSave', 'Please add at least one formula before saving.')
+        this.t('messages.noFormulasToSave', 'Please add at least one formula before saving.')
       );
       return;
     }
@@ -331,14 +332,14 @@ export class FormulaMasterFormComponent {
       next: (res: any) => {
         this.utilityService.showSuccess(
           res?.message ||
-          this.translationService.translate('messages.savedSuccessfully', 'Saved successfully.')
+          this.t('messages.savedSuccessfully', 'Saved successfully.')
         );
         this.router.navigate(['/master/config/master-configs']);
       },
       error: (err: any) => {
         this.utilityService.showError(
           err?.error?.message ||
-          this.translationService.translate('messages.saveFailed', 'Save failed.')
+          this.t('messages.saveFailed', 'Save failed.')
         );
       }
     });
@@ -420,7 +421,7 @@ export class FormulaMasterFormComponent {
     if (!source) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
-        this.translationService.translate(
+        this.t(
           'errorMessages.requiredValidation',
           'Please fill all required fields and build a formula.'
         )

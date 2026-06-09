@@ -77,6 +77,7 @@ interface RouteTrip extends TripSummary {
 
 export class CnTrackingComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   gcNumber = '';
   trackingTimeline: any[] = [];
   loading = false;

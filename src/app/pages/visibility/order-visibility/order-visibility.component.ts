@@ -124,6 +124,7 @@ interface OrderVisibilityResponse {
 
 export class OrderVisibilityComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   bookingNumber = '';
   loading = false;
   searched = false;

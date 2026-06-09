@@ -36,6 +36,7 @@ import { environment } from 'src/environment/environment';
 
 export class ServiceJobsEmbeddedComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private readonly commonFunctionService = inject(CommonFunctionService);
 
   jobTableDragIndex: number | null = null;

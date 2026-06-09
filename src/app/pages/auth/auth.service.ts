@@ -24,6 +24,7 @@ export class AuthService {
   private authSync = inject(AuthSyncService);
   private commonFunctionService = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   constructor(
     private router: Router,

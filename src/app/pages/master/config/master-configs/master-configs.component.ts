@@ -56,6 +56,7 @@ interface MasterTab {
 
 export class MasterConfigsComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private route = inject(ActivatedRoute);
   
   activeTabIndex: number = 0;

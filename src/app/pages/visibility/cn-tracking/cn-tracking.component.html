@@ -5,8 +5,8 @@
         <i class="pi pi-box"></i>
       </div>
       <div class="cn-tracking-header-content">
-        <div class="cn-tracking-title">{{ translationService.translate('group.cnTracking', 'CN Tracking') }}</div>
-        <div class="cn-tracking-subtitle">{{ translationService.translate('label.liveTrackingInsights', 'Live shipment status, milestones, and route visibility') }}</div>
+        <div class="cn-tracking-title">{{ t('group.cnTracking', 'CN Tracking') }}</div>
+        <div class="cn-tracking-subtitle">{{ t('label.liveTrackingInsights', 'Live shipment status, milestones, and route visibility') }}</div>
       </div>
     </div>
 
@@ -16,7 +16,7 @@
           [options]="customerOptions"
           [(ngModel)]="selectedCustomerId"
           [ngModelOptions]="{ standalone: true }"
-          [placeholder]="translationService.translate('placeholder.selectCustomer', 'Select Customer')"
+          [placeholder]="t('placeholder.selectCustomer', 'Select Customer')"
           [filter]="true"
           [showClear]="true"
           (onChange)="onCustomerSelect($event.value)"
@@ -29,7 +29,7 @@
           [options]="bookingOptions"
           [(ngModel)]="selectedBookingId"
           [ngModelOptions]="{ standalone: true }"
-          [placeholder]="bookingLoading ? 'Loading...' : (translationService.translate('placeholder.selectBooking', 'Select Booking'))"
+          [placeholder]="bookingLoading ? 'Loading...' : (t('placeholder.selectBooking', 'Select Booking'))"
           [filter]="true"
           [showClear]="true"
           [disabled]="bookingLoading"
@@ -39,7 +39,7 @@
         </p-dropdown>
 
         <div class="or-divider">
-          <span>{{ translationService.translate('label.or', 'OR') }}</span>
+          <span>{{ t('label.or', 'OR') }}</span>
         </div>
 
         <div class="search-group">
@@ -50,12 +50,12 @@
             (input)="onGcInput()"
             (keyup.enter)="onGcSearch()"
             [ngModelOptions]="{ standalone: true }"
-            [placeholder]="translationService.translate('placeholder.enterGcNumber', 'Enter GC Number')"
+            [placeholder]="t('placeholder.enterGcNumber', 'Enter GC Number')"
             class="search-input" />
         </div>
 
         <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading">
-          <span *ngIf="!loading">{{ translationService.translate('buttons.search', 'Search') }}</span>
+          <span *ngIf="!loading">{{ t('buttons.search', 'Search') }}</span>
           <span *ngIf="loading" class="spinner"></span>
         </button>
       </div>
@@ -65,35 +65,35 @@
   <div class="basic-info-card section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-id-card section-title-icon"></i>
-      <span>{{ translationService.translate('label.basicInfo', 'Basic Info') }}</span>
+      <span>{{ t('label.basicInfo', 'Basic Info') }}</span>
     </div>
     <div class="info-row">
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ translationService.translate('label.customer', 'Customer') }}</span>
+        <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ t('label.customer', 'Customer') }}</span>
         <span class="chip-value">{{ basicInfo.customerName }} <small>({{ basicInfo.customerCode }})</small></span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ translationService.translate('label.consignor', 'Consignor') }}</span>
+        <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ t('label.consignor', 'Consignor') }}</span>
         <span class="chip-value">{{ basicInfo.consignorName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ translationService.translate('label.consignee', 'Consignee') }}</span>
+        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ t('label.consignee', 'Consignee') }}</span>
         <span class="chip-value">{{ basicInfo.consigneeName }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ translationService.translate('label.gcNumber', 'GC No') }}</span>
+        <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ t('label.gcNumber', 'GC No') }}</span>
         <span class="chip-value">{{ basicInfo.cnNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ translationService.translate('label.bookingNo', 'Booking No') }}</span>
+        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ t('label.bookingNo', 'Booking No') }}</span>
         <span class="chip-value">{{ basicInfo.bookingNumber }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ translationService.translate('label.noOfPackages', 'No. of Packages') }}</span>
+        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ t('label.noOfPackages', 'No. of Packages') }}</span>
         <span class="chip-value">{{ basicInfo.packageCount }}</span>
       </div>
       <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ translationService.translate('label.totalWeight', 'Total Weight') }}</span>
+        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ t('label.totalWeight', 'Total Weight') }}</span>
         <span class="chip-value">{{ basicInfo.totalWeight }}</span>
       </div>
     </div>
@@ -102,7 +102,7 @@
   <div class="milestone-section section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-flag section-title-icon"></i>
-      <span>{{ translationService.translate('label.milestones', 'Milestones') }}</span>
+      <span>{{ t('label.milestones', 'Milestones') }}</span>
     </div>
     <div class="milestone-strip no-scrollbar">
       <ng-container *ngFor="let milestone of milestoneTimeline; let i = index">
@@ -124,7 +124,7 @@
   <div class="route-section section-card" *ngIf="showInfo">
     <div class="section-title section-title-outer">
       <i class="pi pi-map section-title-icon"></i>
-      <span>{{ translationService.translate('label.routeHistory', 'Route History') }}</span>
+      <span>{{ t('label.routeHistory', 'Route History') }}</span>
     </div>
 
     <div class="route-trip-list no-scrollbar">
@@ -147,7 +147,7 @@
 
   <div *ngIf="searched && !showInfo" class="no-data">
     <i class="pi pi-inbox"></i>
-    <p>{{ translationService.translate('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
+    <p>{{ t('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
   </div>
 
 </div>

@@ -17,6 +17,7 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 
 export class CustomerGoodsTrackingComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   showAllDetails: boolean = false;
   gcNumber: string = '';
   trackingTimeline: any[] = [];

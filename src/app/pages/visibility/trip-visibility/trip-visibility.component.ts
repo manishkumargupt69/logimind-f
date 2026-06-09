@@ -64,6 +64,7 @@ interface TripVisibilityResponse {
 
 export class TripVisibilityComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   tripNumber = '';
   loading = false;
   searched = false;

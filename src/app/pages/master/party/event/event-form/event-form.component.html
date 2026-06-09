@@ -5,74 +5,74 @@
       <!-- Document Type Dropdown -->
       <div class="form-field col-span-3">
         <label for="documentTypeId" class="block text-gray-700 font-medium mb-2">
-          {{ translationService.translate('label.documentType', 'Document Type') }} <span class="text-red-500">*</span>
+          {{ t('label.documentType', 'Document Type') }} <span class="text-red-500">*</span>
         </label>
         <p-dropdown id="documentTypeId" formControlName="documentTypeId" [options]="docOptions" optionLabel="label"
           optionValue="value" filter="true" (onFilter)="onDocTypeDropdownTypeahead($event)"
-          [placeholder]="translationService.translate('placeholder.selectDocumentType', 'Select document type')"
+          [placeholder]="t('placeholder.selectDocumentType', 'Select document type')"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'"></p-dropdown>
         <div *ngIf="editForm.get('documentTypeId')?.invalid && editForm.get('documentTypeId')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ translationService.translate('errorMessages.documentTypeRequired', 'Document type is required.') }}
+          {{ t('errorMessages.documentTypeRequired', 'Document type is required.') }}
         </div>
       </div>
 
       <!-- Event Name Dropdown -->
       <div class="form-field col-span-3">
         <label for="eventNameId" class="block text-gray-700 font-medium mb-2">
-          {{ translationService.translate('label.eventName', 'Event Name') }} <span class="text-red-500">*</span>
+          {{ t('label.eventName', 'Event Name') }} <span class="text-red-500">*</span>
         </label>
         <p-dropdown id="eventNameId" formControlName="eventNameId" [options]="eventsOptions" optionLabel="label"
           optionValue="value" filter="true" (onFilter)="onEventNameDropdownTypeahead($event)"
-          [placeholder]="translationService.translate('placeholder.selectEventName', 'Select event name')"
+          [placeholder]="t('placeholder.selectEventName', 'Select event name')"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'"></p-dropdown>
         <div *ngIf="editForm.get('eventNameId')?.invalid && editForm.get('eventNameId')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ translationService.translate('errorMessages.eventNameRequired', 'Event name is required.') }}
+          {{ t('errorMessages.eventNameRequired', 'Event name is required.') }}
         </div>
       </div>
 
       <!-- prerequisite -->
       <div class="form-field col-span-3">
         <label for="prerequisiteIds" class="block text-gray-700 font-medium mb-2">
-          {{ translationService.translate('label.prerequisite', 'Prerequisite') }}
+          {{ t('label.prerequisite', 'Prerequisite') }}
         </label>
         <p-multiselect id="prerequisiteIds" formControlName="prerequisiteIds" [options]="prerequisiteOptions"
           optionLabel="label" optionValue="value" filter="true" (onFilter)="onPrerequisiteDropdownTypeahead($event)"
-          [placeholder]="translationService.translate('placeholder.selectEventName', 'Select event name')" type="multiselect"
+          [placeholder]="t('placeholder.selectEventName', 'Select event name')" type="multiselect"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'"></p-multiselect>
       </div>
 
       <div class="form-field col-span-3">
         <label for="questionnaireId" class="block text-gray-700 font-medium mb-2">
-          {{ translationService.translate('label.questionnaire', 'Questionnaire') }}
+          {{ t('label.questionnaire', 'Questionnaire') }}
         </label>
         <p-dropdown id="questionnaireId" formControlName="questionnaireId" [options]="questionnaireOptions" optionLabel="label"
           optionValue="value" filter="true" (onFilter)="onQuestionnaireDropdownTypeahead($event)"
-          [placeholder]="translationService.translate('placeholder.selectQuestionnaire', 'Select questionnaire')"
+          [placeholder]="t('placeholder.selectQuestionnaire', 'Select questionnaire')"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
           [appendTo]="'body'"></p-dropdown>
         <div *ngIf="editForm.get('questionnaireId')?.invalid && editForm.get('questionnaireId')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ translationService.translate('errorMessages.questionnaireRequired', 'Questionnaire is required.') }}
+          {{ t('errorMessages.questionnaireRequired', 'Questionnaire is required.') }}
         </div>
       </div>
 
       <!-- Description Input -->
       <div class="form-field col-span-3">
         <label for="description" class="block text-gray-700 font-medium mb-2">
-          {{ translationService.translate('label.description', 'Description') }} <span class="text-red-500">*</span>
+          {{ t('label.description', 'Description') }} <span class="text-red-500">*</span>
         </label>
         <input pInputText id="description" type="text" formControlName="description"
           class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2"
-          style="min-height:2.5rem;" [placeholder]="translationService.translate('placeholder.description', 'Enter description')"
+          style="min-height:2.5rem;" [placeholder]="t('placeholder.description', 'Enter description')"
           [readonly]="isReadOnly" />
         <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched"
           class="text-red-500 text-sm mt-1">
-          {{ translationService.translate('errorMessages.descriptionRequired', 'Description is required.') }}
+          {{ t('errorMessages.descriptionRequired', 'Description is required.') }}
         </div>
       </div>
     </div>
@@ -82,14 +82,14 @@
 <div *ngIf="!isReadOnly"
   class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
+    <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
       class="p-button-primary"></button>
     <button pButton type="reset" (click)="editForm.reset({ eventNameId: '', description: '' })"
-      [label]="translationService.translate('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button-primary"></button>
+      [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button-primary"></button>
   </div>
   <div class="sticky-actions-right flex gap-2">
     <button pButton type="button" (click)="onSubmit()"
-      [label]="addEditType === 'Save' ? (translationService.translate('buttons.save', 'Save')) : (translationService.translate('buttons.update', 'Update'))"
+      [label]="addEditType === 'Save' ? (t('buttons.save', 'Save')) : (t('buttons.update', 'Update'))"
       icon="pi pi-save" class="p-button-primary" [disabled]="!editForm.valid"></button>
   </div>
 </div>

@@ -2,7 +2,7 @@
 	<!-- Add button below header at right -->
 	<div class="relative w-full" style="height: 0;">
 		<!-- Desktop button -->
-		<button *ngIf="!isMobile && !isEditMode" pButton type="button" [label]="translationService.translate('buttons.addService', 'Add Service')" icon="pi pi-plus"
+		<button *ngIf="!isMobile && !isEditMode" pButton type="button" [label]="t('buttons.addService', 'Add Service')" icon="pi pi-plus"
 			class="p-button-sm" (click)="openAddServiceDialog()" style="position: absolute; top: -26px; right: 0px;">
 		</button>
 		<!-- Mobile button -->
@@ -16,7 +16,7 @@
 
 			<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
 				<label for="event" class="font-medium block" style="margin-bottom: 0;">
-					{{ translationService.translate('label.event', 'Event') }}
+					{{ t('label.event', 'Event') }}
 				</label>
 			</div>
 
@@ -24,7 +24,7 @@
 			<div style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem;">
 				<!-- Dropdown -->
 				<p-dropdown [options]="optionsMap['eventId']" [(ngModel)]="model.eventId"
-					optionLabel="nameCode" optionValue="id" [placeholder]="translationService.translate('placeholder.selectEvent', 'Select an event')"
+					optionLabel="nameCode" optionValue="id" [placeholder]="t('placeholder.selectEvent', 'Select an event')"
 					(onChange)="onServiceChange()" inputId="event" [appendTo]="'body'" [filter]="true"
 					(onFilter)="onServiceDropdownTypeahead($event)" [disabled]="isEditMode"
 					class="w-full">
@@ -38,7 +38,7 @@
 	<!-- Card for SubService Table -->
 	<div *ngIf="model.eventId" class="subservice-card" style="border-radius:8px; padding:1.5rem; overflow:visible;">
 		<div class="ali flex justify-end mb-4">
-				<button pButton type="button" [label]="translationService.translate('buttons.addSubEvent', 'Add Sub Event')" icon="pi pi-plus" class="p-button-sm"
+				<button pButton type="button" [label]="t('buttons.addSubEvent', 'Add Sub Event')" icon="pi pi-plus" class="p-button-sm"
 					style="margin-top:1rem;" (click)="addNewSubServiceRow()"></button>
 		</div>
 		<p-table [value]="selectedServiceSubServices" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
@@ -49,8 +49,8 @@
 			<ng-template pTemplate="header">
 				<tr>
 					<th style="background-color: #3b82f6; color: #fff;">#</th>
-					<th style="background-color: #3b82f6; color: #fff;">{{ translationService.translate('label.subEvent', 'Sub Event') }}</th>
-					<th style="width:140px; background-color: #3b82f6; color: #fff;">{{ translationService.translate('label.actions', 'Actions') }}</th>
+					<th style="background-color: #3b82f6; color: #fff;">{{ t('label.subEvent', 'Sub Event') }}</th>
+					<th style="width:140px; background-color: #3b82f6; color: #fff;">{{ t('label.actions', 'Actions') }}</th>
 				</tr>
 			</ng-template>
 			<ng-template pTemplate="body" let-sub let-i="rowIndex">
@@ -61,7 +61,7 @@
 					<td>
 						<ng-container *ngIf="sub.editing; else viewSubEvent">
 							<p-dropdown [options]="subEventOptions" [(ngModel)]="sub.subEventNameId"
-								optionLabel="codeValue" optionValue="id" [placeholder]="translationService.translate('placeholder.selectSubEvent', 'Select Sub Event')" [appendTo]="'body'"
+								optionLabel="codeValue" optionValue="id" [placeholder]="t('placeholder.selectSubEvent', 'Select Sub Event')" [appendTo]="'body'"
 								[filter]="true" (onFilter)="onSubEventDropdownTypeahead($event)" class="w-full">
 							</p-dropdown>
 						</ng-container>
@@ -72,36 +72,36 @@
 							<ng-container *ngIf="sub.editing; else subActionBtns">
 								<button pButton type="button" icon="pi pi-check"
 									class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
-									(click)="saveSubServiceEdit(sub)" pTooltip="translationService.translate('tooltips.save', 'Save')" tooltipPosition="top"
+									(click)="saveSubServiceEdit(sub)" pTooltip="t('tooltips.save', 'Save')" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 								<button pButton type="button" icon="pi pi-times"
 									class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
-									(click)="cancelSubServiceEdit(sub)" pTooltip="translationService.translate('tooltips.cancel', 'Cancel')" tooltipPosition="top"
+									(click)="cancelSubServiceEdit(sub)" pTooltip="t('tooltips.cancel', 'Cancel')" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 							</ng-container>
 							<ng-template #subActionBtns>
 								<button pButton type="button" icon="pi pi-pencil"
 									class="p-button-sm p-button-info p-button-outlined p-button-rounded"
-									(click)="editSubServiceRow(sub)" pTooltip="translationService.translate('tooltips.edit', 'Edit')" tooltipPosition="top"
+									(click)="editSubServiceRow(sub)" pTooltip="t('tooltips.edit', 'Edit')" tooltipPosition="top"
 									style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 								<button pButton type="button" icon="pi pi-trash"
 									class="p-button-sm p-button-danger p-button-outlined p-button-rounded"
-									(click)="confirmDeleteSubServiceRow(sub)" pTooltip="translationService.translate('tooltips.delete', 'Delete')" tooltipPosition="top"
+									(click)="confirmDeleteSubServiceRow(sub)" pTooltip="t('tooltips.delete', 'Delete')" tooltipPosition="top"
 									style="background: #fff !important; color: #e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
 							</ng-template>
 						</div>
 						<!-- Delete Confirmation Dialog -->
-						<p-dialog [header]="translationService.translate('dialogs.confirmDelete', 'Confirm Delete')" [(visible)]="showDeleteDialog" [modal]="true"
+						<p-dialog [header]="t('dialogs.confirmDelete', 'Confirm Delete')" [(visible)]="showDeleteDialog" [modal]="true"
 							[closable]="false" [style]="{width: '350px'}">
 							<div style="text-align:center; padding:1rem;">
 								<span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
 								<div style="margin-top:1rem; font-weight:600;">
-									{{ translationService.translate('dialogs.deleteSubEventConfirmMessage', 'Are you sure you want to delete this sub event?') }}
+									{{ t('dialogs.deleteSubEventConfirmMessage', 'Are you sure you want to delete this sub event?') }}
 								</div>
 								<div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem;">
-									<button pButton type="button" [label]="translationService.translate('buttons.yesDelete', 'Yes, Delete')" icon="pi pi-check"
+									<button pButton type="button" [label]="t('buttons.yesDelete', 'Yes, Delete')" icon="pi pi-check"
 										class="p-button-primary" (click)="handleDeleteConfirmed()"></button>
-									<button pButton type="button" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times"
+									<button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
 										class="p-button-secondary" (click)="handleDeleteCancelled()"></button>
 								</div>
 							</div>
@@ -112,7 +112,7 @@
 		</p-table>
 	</div>
 
-	<p-dialog [header]="translationService.translate('dialogs.addService', 'Add Service')" [(visible)]="showAddServiceDialog" [modal]="true" [closable]="false"
+	<p-dialog [header]="t('dialogs.addService', 'Add Service')" [(visible)]="showAddServiceDialog" [modal]="true" [closable]="false"
 		[style]="{width: '600px', maxWidth: '90vw', height: '500px', maxHeight: '90vh'}">
 		<div *ngIf="errorMessage" class="error-text"
 			style="margin-bottom:1rem; color:#F25C05; text-align:center; font-weight:600;">
@@ -122,10 +122,10 @@
 			<div class="form-group w-full mb-3">
 				<div class="flex flex-col w-full">
 					<label for="quickCode" class="mb-2 font-medium block w-full text-left">
-						{{ translationService.translate('label.serviceName', 'Service Name') }}
+						{{ t('label.serviceName', 'Service Name') }}
 					</label>
 					<p-dropdown [options]="quickCodeOptions" [(ngModel)]="selectedQuickCode" optionLabel="codeValue"
-						optionValue="id" [placeholder]="translationService.translate('placeholder.selectService', 'Select Service')" inputId="quickCode" [filter]="true"
+						optionValue="id" [placeholder]="t('placeholder.selectService', 'Select Service')" inputId="quickCode" [filter]="true"
 						(onFilter)="onQuickCodeDropdownTypeahead($event)" class="w-full">
 					</p-dropdown>
 				</div>
@@ -134,22 +134,22 @@
 		<ng-template #desktopPopupServiceField>
 			<div class="form-group w-full mb-3 flex items-center">
 				<label for="quickCode" class="font-medium block text-left mr-3" style="min-width:120px;">
-					{{ translationService.translate('label.serviceName', 'Service Name') }}
+					{{ t('label.serviceName', 'Service Name') }}
 				</label>
 				<p-dropdown [options]="quickCodeOptions" [(ngModel)]="selectedQuickCode" optionLabel="codeValue"
-					optionValue="id" [placeholder]="translationService.translate('placeholder.selectService', 'Select Service')" inputId="quickCode" [filter]="true"
+					optionValue="id" [placeholder]="t('placeholder.selectService', 'Select Service')" inputId="quickCode" [filter]="true"
 					(onFilter)="onQuickCodeDropdownTypeahead($event)" class="w-full">
 				</p-dropdown>
 			</div>
 		</ng-template>
 		<div class="form-group flex flex-col w-full">
-			<label for="serviceDesc" class="mb-2 font-medium block">{{ translationService.translate('label.description', 'Description') }}</label>
-			<input pInputText id="serviceDesc" [(ngModel)]="newServiceDescription" [placeholder]="translationService.translate('placeholder.description', 'Description')"
+			<label for="serviceDesc" class="mb-2 font-medium block">{{ t('label.description', 'Description') }}</label>
+			<input pInputText id="serviceDesc" [(ngModel)]="newServiceDescription" [placeholder]="t('placeholder.description', 'Description')"
 				class="w-full" />
 		</div>
 		<div class="dialog-actions" style="margin-top:1rem; display:flex; gap:1rem;">
-			<button pButton type="button" [label]="translationService.translate('buttons.add', 'Add')" icon="pi pi-check" (click)="saveNewService()"></button>
-			<button pButton type="button" [label]="translationService.translate('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-secondary"
+			<button pButton type="button" [label]="t('buttons.add', 'Add')" icon="pi pi-check" (click)="saveNewService()"></button>
+			<button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-secondary"
 				(click)="closeAddServiceDialog()"></button>
 		</div>
 	</p-dialog>

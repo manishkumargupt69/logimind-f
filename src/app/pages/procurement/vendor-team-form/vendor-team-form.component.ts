@@ -39,6 +39,7 @@ import { MobileCountryInputComponent } from '@/shared/components/mobile-country-
 
 export class VendorTeamFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
 

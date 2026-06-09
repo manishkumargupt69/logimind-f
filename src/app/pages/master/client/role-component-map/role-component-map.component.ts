@@ -40,6 +40,7 @@ import { HttpHeaders } from '@angular/common/http';
 
 export class RoleComponentMapComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   @Input() embedMode: boolean = false;
   @Input() selectedRoleId: number | string | null = null;
   @Input() selectedClientId: any = null;

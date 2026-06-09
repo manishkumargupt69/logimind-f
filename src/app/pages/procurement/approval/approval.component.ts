@@ -46,6 +46,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private process_Service = inject(ProcurementService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
@@ -202,7 +203,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length !== 1) {
         this.utilityService.showWarn(
-          this.translationService.translate('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.')
+          this.t('errorMessages.selectRowToApprove', 'Please select exactly one row to approve.')
         );
         return;
       }
@@ -215,7 +216,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
     if (!id) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.noRowSelection', 'No row selected for approval.')
+        this.t('errorMessages.noRowSelection', 'No row selected for approval.')
       );
       return;
     }
@@ -234,7 +235,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length !== 1) {
         this.utilityService.showWarn(
-          this.translationService.translate('errorMessages.rejectApproval', 'Please select exactly one row to reject.')
+          this.t('errorMessages.rejectApproval', 'Please select exactly one row to reject.')
         );
         return;
       }
@@ -247,7 +248,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
     if (!id) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToReject', 'No row selected for reject.')
+        this.t('errorMessages.selectRowToReject', 'No row selected for reject.')
       );
       return;
     }
@@ -262,7 +263,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   submitRemarks() {
     if (!this.remarks || this.remarks.trim() === '') {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.remarksRequired', 'Remarks are mandatory.')
+        this.t('errorMessages.remarksRequired', 'Remarks are mandatory.')
       );
       return;
     }
@@ -270,13 +271,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (this.dialogType === 'approve') {
       if (this.isApprovalAmountInvalid()) {
         this.utilityService.showWarn(
-          this.translationService.translate('errorMessages.approvalAmountRequired', 'Approval amount is mandatory.')
+          this.t('errorMessages.approvalAmountRequired', 'Approval amount is mandatory.')
         );
         return;
       }
       if (this.isApprovalAmountExceeded()) {
         this.utilityService.showWarn(
-          this.translationService.translate('errorMessages.approvalAmountExceeded', 'Approval amount cannot exceed original amount.')
+          this.t('errorMessages.approvalAmountExceeded', 'Approval amount cannot exceed original amount.')
         );
         return;
       }

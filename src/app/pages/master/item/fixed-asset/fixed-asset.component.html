@@ -22,9 +22,9 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [button1Show]="showAssign"
-  [button1Label]="translationService.translate('buttons.assign', 'Assign')"
+  [button1Label]="t('buttons.assign', 'Assign')"
   [button1Icon]="'pi pi-user-plus'"
-  [button1Tooltip]="translationService.translate('tooltips.assignAsset', 'Assign Asset')"
+  [button1Tooltip]="t('tooltips.assignAsset', 'Assign Asset')"
   (button1Function)="openAssignDialog($event)">
 </app-master-list>
 
@@ -36,7 +36,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '480px'}"
-  [header]="translationService.translate('dialogs.assignAsset', 'Assign Fixed Asset')">
+  [header]="t('dialogs.assignAsset', 'Assign Fixed Asset')">
 
   <form [formGroup]="assignForm">
     <div class="grid grid-cols-1 gap-4 p-4">
@@ -44,7 +44,7 @@
       <!-- Assignment Date (read-only, shows today's date) -->
       <div class="form-field">
         <label class="form-label">
-          {{ translationService.translate('label.assignmentDate', 'Assignment Date') }}
+          {{ t('label.assignmentDate', 'Assignment Date') }}
         </label>
         <input
           type="text"
@@ -53,14 +53,14 @@
           readonly
           disabled />
         <small class="text-gray-400">
-          {{ translationService.translate('info.assignmentDateAuto', 'Assignment date will be set to today automatically.') }}
+          {{ t('info.assignmentDateAuto', 'Assignment date will be set to today automatically.') }}
         </small>
       </div>
 
       <!-- Assigned To Employee -->
       <div class="form-field">
         <label for="assignedToEmployeeId" class="form-label">
-          {{ translationService.translate('label.assignedToEmployee', 'Assign To Employee') }}
+          {{ t('label.assignedToEmployee', 'Assign To Employee') }}
           <span style="color: red">*</span>
         </label>
         <p-dropdown
@@ -68,7 +68,7 @@
           [options]="employeeOptions"
           optionLabel="label"
           optionValue="value"
-          [placeholder]="translationService.translate('placeholder.selectEmployee', 'Select Employee')"
+          [placeholder]="t('placeholder.selectEmployee', 'Select Employee')"
           class="w-full"
           [filter]="true"
           (onFilter)="onEmployeeTypeahead($event)"
@@ -77,7 +77,7 @@
         <small
           class="text-red-500"
           *ngIf="assignForm.get('assignedToEmployeeId')?.invalid && assignForm.get('assignedToEmployeeId')?.touched">
-          {{ translationService.translate('errorMessages.employeeRequired', 'Employee is required') }}
+          {{ t('errorMessages.employeeRequired', 'Employee is required') }}
         </small>
       </div>
 
@@ -87,13 +87,13 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <p-button
-        [label]="translationService.translate('buttons.cancel', 'Cancel')"
+        [label]="t('buttons.cancel', 'Cancel')"
         icon="pi pi-times"
         (onClick)="closeAssignDialog()"
         styleClass="p-button-text">
       </p-button>
       <p-button
-        [label]="translationService.translate('buttons.assign', 'Assign')"
+        [label]="t('buttons.assign', 'Assign')"
         icon="pi pi-user-plus"
         (onClick)="submitAssign()"
         [disabled]="assignForm.invalid">

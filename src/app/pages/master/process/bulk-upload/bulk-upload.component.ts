@@ -35,6 +35,7 @@ export class BulkUploadComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -154,16 +155,16 @@ export class BulkUploadComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
-    const messageText = this.translationService.translate(
+    const messageText = this.t(
       'dialogs.deleteConfirmationMessage',
       `Are you sure you want to delete ${idArray.length} support ticket(s)?`
     );
-    const headerText = this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation');
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
     this.confirmationService.confirm({
       message: messageText,

@@ -28,6 +28,7 @@ interface CountryOption {
 
 export class MobileCountryInputComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   @Input({ required: true }) formGroup!: FormGroup;
   @Input() mobileControlName = 'mobile';
   @Input() countryControlName = 'countryId';

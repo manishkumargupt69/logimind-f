@@ -36,29 +36,29 @@
                     <!-- Actions Row — always fits, no overflow -->
                     <div class="ticket-action-bar">
                         <button id="action-edit-issue" type="button" (click)="onEdit()" class="ticket-action-button"
-                            [pTooltip]="translationService.translate('supportTicket.editTicket', 'Edit ticket')" tooltipPosition="top">
+                            [pTooltip]="t('supportTicket.editTicket', 'Edit ticket')" tooltipPosition="top">
                             <span class="pi pi-pencil text-sm text-slate-500"></span>
-                            <span>{{ translationService.translate('buttons.edit', 'Edit') }}</span>
+                            <span>{{ t('buttons.edit', 'Edit') }}</span>
                         </button>
                         <button id="action-toggle-assign" type="button" (click)="openAssignModal(ticket)"
                             class="ticket-action-button min-w-0"
-                            [pTooltip]="(translationService.translate('supportTicket.assignedTo', 'Assigned to')) + ': ' + ticketManager.getAssignedCode(ticket)"
+                            [pTooltip]="(t('supportTicket.assignedTo', 'Assigned to')) + ': ' + ticketManager.getAssignedCode(ticket)"
                             tooltipPosition="top">
                             <span class="pi pi-user text-sm text-slate-500"></span>
-                            <span class="truncate max-w-[100px]">{{ translationService.translate('buttons.assign', 'Assign') }}</span>
+                            <span class="truncate max-w-[100px]">{{ t('buttons.assign', 'Assign') }}</span>
                         </button>
                         <button id="action-toggle-status" type="button" (click)="openStatusModal(ticket)"
                             class="ticket-action-button ticket-action-button--status theme-solid-box"
-                            [pTooltip]="(translationService.translate('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
+                            [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
                             tooltipPosition="top">
                             <span class="pi pi-refresh text-xs"></span>
-                            <span>{{ translationService.translate('buttons.changeStatus', 'Change Status') }}</span>
+                            <span>{{ t('buttons.changeStatus', 'Change Status') }}</span>
                         </button>
                         <button id="action-view-history" type="button" (click)="openHistoryDialog(ticket)"
                             class="ticket-action-button"
-                            [pTooltip]="translationService.translate('supportTicket.viewHistory', 'View History')" tooltipPosition="top">
+                            [pTooltip]="t('supportTicket.viewHistory', 'View History')" tooltipPosition="top">
                             <span class="pi pi-history text-sm text-slate-500"></span>
-                            <span>{{ translationService.translate('buttons.activity', 'Activity') }}</span>
+                            <span>{{ t('buttons.activity', 'Activity') }}</span>
                         </button>
                     </div>
                 </div>
@@ -98,7 +98,7 @@
                     <!-- Status -->
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border"
                         [ngClass]="getStatusBadgeClass(ticket.status.codeValue)"
-                        [pTooltip]="(translationService.translate('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
+                        [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
                         tooltipPosition="top">
                         <span class="w-1.5 h-1.5 rounded-full inline-block"
                             [ngClass]="getStatusDotClass(ticket.status.codeValue)"></span>
@@ -109,7 +109,7 @@
                     @if (ticket.severity.codeValue) {
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border"
                         [ngClass]="getSeverityBadgeClass(ticket.severity.codeValue)"
-                        [pTooltip]="(translationService.translate('supportTicket.severity', 'Severity')) + ': ' + ticket.severity.codeValue"
+                        [pTooltip]="(t('supportTicket.severity', 'Severity')) + ': ' + ticket.severity.codeValue"
                         tooltipPosition="top">
                         {{ ticket.severity.codeValue }}
                     </span>
@@ -118,7 +118,7 @@
                     <!-- Priority -->
                     <span
                         class="text-[10px] font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 bg-white border-slate-200 text-slate-600"
-                        [pTooltip]="(translationService.translate('supportTicket.priority', 'Priority')) + ': ' + ticket.priority.codeValue"
+                        [pTooltip]="(t('supportTicket.priority', 'Priority')) + ': ' + ticket.priority.codeValue"
                         tooltipPosition="top">
                         <span class="pi pi-exclamation-circle text-[10px]"
                             [ngClass]="getPriorityDotClass(ticket.priority.codeValue)"></span>
@@ -128,7 +128,7 @@
                     <!-- Type -->
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border"
                         [ngClass]="[ticketManager.getTypeStyle(ticket.type).bg, ticketManager.getTypeStyle(ticket.type).text, ticketManager.getTypeStyle(ticket.type).border]"
-                        [pTooltip]="(translationService.translate('supportTicket.type', 'Type')) + ': ' + ticket.type"
+                        [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket.type"
                         tooltipPosition="top">
                         {{ ticket.type }}
                     </span>
@@ -137,7 +137,7 @@
                     @if (ticket.appEnvironment?.codeValue) {
                     <span
                         class="text-[10px] font-medium px-2.5 py-1 rounded-full border bg-slate-100 border-slate-200 text-slate-600 ml-auto"
-                        [pTooltip]="(translationService.translate('supportTicket.environment', 'Environment')) + ': ' + ticket.appEnvironment?.codeValue"
+                        [pTooltip]="(t('supportTicket.environment', 'Environment')) + ': ' + ticket.appEnvironment?.codeValue"
                         tooltipPosition="top">
                         {{ ticket.appEnvironment?.codeValue }}
                     </span>
@@ -146,7 +146,7 @@
                     <!-- Status -->
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border"
                         [ngClass]="getStatusBadgeClass(ticket.status.codeValue)"
-                        [pTooltip]="(translationService.translate('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
+                        [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
                         tooltipPosition="top">
                         <span class="w-1.5 h-1.5 rounded-full inline-block"
                             [ngClass]="getStatusDotClass(ticket.status.codeValue)"></span>
@@ -155,7 +155,7 @@
 
                     <!-- Department -->
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border"
-                        [pTooltip]="(translationService.translate('supportTicket.department', 'Department')) + ': ' + ticket.department?.nameCode"
+                        [pTooltip]="(t('supportTicket.department', 'Department')) + ': ' + ticket.department?.nameCode"
                         tooltipPosition="top">
                         <span class="pi text-[10px]"
                             [ngClass]="ticket.department?.nameCode"></span>
@@ -196,7 +196,7 @@
     ════════════════════════════════════════════════════════ -->
     <!-- History Dialog -->
     <p-dialog [(visible)]="showHistoryDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
-        [style]="{width: 'min(1200px, 94vw)'}" [header]="translationService.translate('supportTicket.ticketHistory', 'Ticket History')"
+        [style]="{width: 'min(1200px, 94vw)'}" [header]="t('supportTicket.ticketHistory', 'Ticket History')"
         [appendTo]="'body'">
 
         <div class="p-history-table-container">
@@ -204,12 +204,12 @@
                 styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th style="width: 160px">{{ translationService.translate('supportTicket.changedAt', 'Changed At') }}</th>
-                        <th style="width: 220px">{{ translationService.translate('supportTicket.changedBy', 'Changed By') }}</th>
-                        <th style="width: 120px">{{ translationService.translate('supportTicket.status', 'Status') }}</th>
-                        <th style="width: 180px">{{ translationService.translate('supportTicket.assignedTo', 'Assigned To') }}</th>
-                        <th>{{ translationService.translate('supportTicket.changes', 'Changes') }}</th>
-                        <th style="width: 130px">{{ translationService.translate('supportTicket.remarks', 'Remarks') }}</th>
+                        <th style="width: 160px">{{ t('supportTicket.changedAt', 'Changed At') }}</th>
+                        <th style="width: 220px">{{ t('supportTicket.changedBy', 'Changed By') }}</th>
+                        <th style="width: 120px">{{ t('supportTicket.status', 'Status') }}</th>
+                        <th style="width: 180px">{{ t('supportTicket.assignedTo', 'Assigned To') }}</th>
+                        <th>{{ t('supportTicket.changes', 'Changes') }}</th>
+                        <th style="width: 130px">{{ t('supportTicket.remarks', 'Remarks') }}</th>
                     </tr>
                 </ng-template>
 
@@ -239,7 +239,7 @@
                 <ng-template pTemplate="emptymessage">
                     <tr>
                         <td colspan="6" class="text-center p-4 text-xs text-slate-400">
-                            {{ translationService.translate('supportTicket.noHistoryRecords', 'No history records found.') }}
+                            {{ t('supportTicket.noHistoryRecords', 'No history records found.') }}
                         </td>
                     </tr>
                 </ng-template>

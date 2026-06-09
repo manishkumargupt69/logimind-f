@@ -64,6 +64,7 @@ interface DriverField {
 
 export class DriverFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly partyService = inject(PartyService);

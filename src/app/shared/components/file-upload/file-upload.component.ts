@@ -74,6 +74,7 @@ export interface UploadedFile {
 
 export class FileUploadComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
 

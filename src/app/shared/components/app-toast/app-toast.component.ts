@@ -32,7 +32,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
                                     size="small"
                                     severity="secondary"
                                     (click)="onViewClick(message)">
-                                    {{ translationService.translate('common.view', 'View') }}
+                                    {{ t('common.view', 'View') }}
                                 </button>
                             </div>
                         }
@@ -105,6 +105,7 @@ export class AppToastComponent {
 
     private fcmService = inject(FcmMessagingService);
     readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     onViewClick(message: ToastMessageOptions): void {
         const url = (message as any)?.data?.url as string | undefined;

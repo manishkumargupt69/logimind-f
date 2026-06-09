@@ -19,9 +19,9 @@ import { TranslationService } from '@/core/i18n/translation.service';
                         Enter serial numbers as singles or ranges. Total must match <span>{{ serialQty }}</span>.
                     </div>
                     <div class="serial-actions" *ngIf="!readonly">
-                        <button type="button" (click)="addSingleEntry()">+ {{ translationService.translate('buttons.single', 'Single') }}</button>
-                        <button type="button" (click)="addRangeEntry()">+ {{ translationService.translate('buttons.range', 'Range') }}</button>
-                        <button type="button" (click)="activateRandomMode()">+ {{ translationService.translate('buttons.random', 'Random') }}</button>
+                        <button type="button" (click)="addSingleEntry()">+ {{ t('buttons.single', 'Single') }}</button>
+                        <button type="button" (click)="addRangeEntry()">+ {{ t('buttons.range', 'Range') }}</button>
+                        <button type="button" (click)="activateRandomMode()">+ {{ t('buttons.random', 'Random') }}</button>
                     </div>
                     <div formArrayName="entries">
                         <div *ngFor="let entry of serialEntryControls; let idx = index" [formGroupName]="idx"
@@ -53,10 +53,10 @@ import { TranslationService } from '@/core/i18n/translation.service';
                     </div>
                 </form>
                 <div class="serial-popup-footer" *ngIf="!readonly">
-                    <button type="button" class="btn-delete" (click)="onDeleteAll()">{{ translationService.translate('buttons.delete', 'Delete') }}</button>
+                    <button type="button" class="btn-delete" (click)="onDeleteAll()">{{ t('buttons.delete', 'Delete') }}</button>
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn-cancel" (click)="close()">{{ translationService.translate('buttons.cancel', 'Cancel') }}</button>
-                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ translationService.translate('buttons.save', 'Save') }}</button>
+                        <button type="button" class="btn-cancel" (click)="close()">{{ t('buttons.cancel', 'Cancel') }}</button>
+                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ t('buttons.save', 'Save') }}</button>
                     </div>
                 </div>
             </div>
@@ -66,6 +66,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 })
 export class SerialNoDialogComponent implements OnInit, OnChanges {
     readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
     @Input() visible: boolean = false;
     @Input() title: string = 'Serial Number Entry';
     @Input() serialQty: number = 0;

@@ -38,6 +38,7 @@ import { DocumentService } from '../../document.service';
 export class DocTypeFormComponent {
   private utilityService = new UtilityService();
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   
   editForm!: FormGroup;
   docOptions: any[] = [];

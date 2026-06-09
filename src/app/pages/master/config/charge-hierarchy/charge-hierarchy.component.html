@@ -1,13 +1,13 @@
 <div class="charge-hierarchy-container">
   <!-- Geo Dropdown -->
   <div class="dropdown-section">
-    <label for="geoDropdown">{{ translationService.translate('label.selectGeo', 'Select Geo') }}</label>
+    <label for="geoDropdown">{{ t('label.selectGeo', 'Select Geo') }}</label>
     <p-dropdown
       id="geoDropdown"
       [options]="geoOptions"
       [(ngModel)]="selectedGeo"
       (onChange)="onGeoSelect($event)"
-      [placeholder]="translationService.translate('placeholder.selectGeo', 'Select a Geo')"
+      [placeholder]="t('placeholder.selectGeo', 'Select a Geo')"
       optionLabel="label"
       optionValue="value"
       [showClear]="true">
@@ -24,9 +24,9 @@
         responsiveLayout="scroll">
         <ng-template pTemplate="header">
           <tr>
-            <th style="width: 120px">{{ translationService.translate('label.sequence', 'Sequence') }}</th>
-            <th>{{ translationService.translate('label.hierarchy', 'Hierarchy') }}</th>
-            <th style="width: 80px; text-align: center">{{ translationService.translate('label.actions', 'Actions') }}</th>
+            <th style="width: 120px">{{ t('label.sequence', 'Sequence') }}</th>
+            <th>{{ t('label.hierarchy', 'Hierarchy') }}</th>
+            <th style="width: 80px; text-align: center">{{ t('label.actions', 'Actions') }}</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
@@ -44,7 +44,7 @@
                   [text]="true"
                   size="small"
                   (onClick)="deleteRow(rowIndex)"
-                  pTooltip="translationService.translate('tooltips.delete', 'Delete')">
+                  pTooltip="t('tooltips.delete', 'Delete')">
                 </p-button>
               </td>
             </ng-container>
@@ -56,18 +56,18 @@
 
   <!-- Loading State -->
   <div class="loading-state" *ngIf="isLoading">
-    <p>{{ translationService.translate('errorMessages.loadingHierarchy', 'Loading hierarchy...') }}</p>
+    <p>{{ t('errorMessages.loadingHierarchy', 'Loading hierarchy...') }}</p>
   </div>
 
   <!-- No Data Message -->
   <div class="no-data" *ngIf="rows.length === 0 && !isLoading">
-    <p>{{ translationService.translate('errorMessages.noHierarchyData', 'No hierarchy entries added yet. Please select a Geo from the dropdown above.') }}</p>
+    <p>{{ t('errorMessages.noHierarchyData', 'No hierarchy entries added yet. Please select a Geo from the dropdown above.') }}</p>
   </div>
 
   <!-- Submit Button -->
   <div class="submit-section" *ngIf="rows.length > 0">
     <p-button
-      [label]="translationService.translate('buttons.submit', 'Submit')"
+      [label]="t('buttons.submit', 'Submit')"
       icon="pi pi-check"
       (onClick)="onSubmit()"
       [disabled]="hierarchyForm.invalid">

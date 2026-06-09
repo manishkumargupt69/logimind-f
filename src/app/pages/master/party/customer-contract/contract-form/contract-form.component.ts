@@ -118,6 +118,7 @@ interface NtValidationResult {
 
 export class ContractFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   contractId: string | null = null;
   isSubmitted: boolean = false;
   mainClauseCodeOptions: any[] = [];

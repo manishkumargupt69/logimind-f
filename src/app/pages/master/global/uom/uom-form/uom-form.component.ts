@@ -41,6 +41,7 @@ import { primeNgModules } from '@/importPrimeNg';
 
 export class UomFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   typeOptions: any[] = [];

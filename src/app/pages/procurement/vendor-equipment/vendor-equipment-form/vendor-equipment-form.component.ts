@@ -31,6 +31,7 @@ import { CommonFunctionService } from 'src/app/shared/services/common-function.s
 
 export class VendorEquipmentFormComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
 
   editForm!: FormGroup;

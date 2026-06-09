@@ -41,6 +41,7 @@ export interface AccessControl {
 })
 export class RoleManagementService {
   private readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly indexedDbStoreService = inject(IndexedDbStoreService);
   private userRolesSubject = new BehaviorSubject<{ roleId: string; roleName: string }[]>([]);
   private accessControlSubject = new BehaviorSubject<AccessControl[]>([]);

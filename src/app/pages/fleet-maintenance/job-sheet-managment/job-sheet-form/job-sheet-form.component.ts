@@ -45,6 +45,7 @@ export class JobSheetFormComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   jobSheetForm!: FormGroup;
   isEditMode = false;
@@ -345,7 +346,7 @@ export class JobSheetFormComponent implements OnInit {
         this.patchJobSheetForm(this.initialValue);
       },
       error: () => {
-        this.utilityService.showError(this.translationService.translate('errorMessages.failedToLoadDetails', 'Failed to load details'));
+        this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
       }
     });
   }
@@ -467,7 +468,7 @@ export class JobSheetFormComponent implements OnInit {
           onSuccess();
         },
         error: (err) => {
-          this.utilityService.showError(err?.error?.message || this.translationService.translate('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
         }
       });
     } else {
@@ -483,11 +484,11 @@ export class JobSheetFormComponent implements OnInit {
               basic_info: { jobSheetNumber: createdData.jobSheetNumber }
             }, { emitEvent: false });
           }
-          this.utilityService.showSuccess(this.translationService.translate('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
+          this.utilityService.showSuccess(this.t('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
           onSuccess();
         },
         error: (err) => {
-          this.utilityService.showError(err?.error?.message || this.translationService.translate('errorMessages.failedToCreateJobSheet', 'Failed to create Job Sheet'));
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToCreateJobSheet', 'Failed to create Job Sheet'));
         }
       });
     }
@@ -496,26 +497,26 @@ export class JobSheetFormComponent implements OnInit {
   onSubmit(): void {
     if (this.jobSheetForm.invalid && this.currentStep === 1) {
       this.jobSheetForm.markAllAsTouched();
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
       return;
     }
 
     if (this.currentStep === 1) {
       this.saveStep1(() => {
         if (this.currentStep === this.totalSteps) {
-          this.utilityService.showSuccess(this.translationService.translate('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+          this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
         }
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 2) {
       this.saveStep2(() => {
         if (this.currentStep === this.totalSteps) {
-          this.utilityService.showSuccess(this.translationService.translate('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+          this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
         }
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else {
-      this.utilityService.showSuccess(this.translationService.translate('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+      this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
       this.router.navigate([this.returnUrl?.split("?")?.[0]]);
     }
   }
@@ -545,7 +546,7 @@ export class JobSheetFormComponent implements OnInit {
         onSuccess();
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || this.translationService.translate('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
       }
     });
   }
@@ -554,7 +555,7 @@ export class JobSheetFormComponent implements OnInit {
     const complaintsGroup = this.jobSheetForm.get('step_complaints');
     if (complaintsGroup && complaintsGroup.invalid) {
       complaintsGroup.markAllAsTouched();
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
       return false;
     }
     return true;
@@ -676,7 +677,7 @@ export class JobSheetFormComponent implements OnInit {
       }
     });
     if (!isValid) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
     }
     return isValid;
   }

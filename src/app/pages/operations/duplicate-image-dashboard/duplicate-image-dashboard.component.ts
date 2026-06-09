@@ -44,6 +44,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 
 export class DuplicateImageDashboardComponent {
 readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private readonly dataService: DuplicateImageDashboardDataService = inject(DuplicateImageDashboardDataService);
   private readonly commonFunctionService: CommonFunctionService = inject(CommonFunctionService);
 

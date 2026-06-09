@@ -46,6 +46,7 @@ export class UserComponent implements OnDestroy {
   private commonFunctionService = inject(CommonFunctionService)
   private fb = inject(FormBuilder);
   translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   moduleName = '';
@@ -337,7 +338,7 @@ export class UserComponent implements OnDestroy {
     const rows = Array.isArray(row) ? row : row ? [row] : [];
     if (rows.length !== 1) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
+        this.t('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
       );
       return;
     }
@@ -365,7 +366,7 @@ export class UserComponent implements OnDestroy {
 
     if (!this.resetPasswordTarget?.id) {
       this.utilityService.showWarn(
-        this.translationService.translate('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
+        this.t('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
       );
       return;
     }
@@ -388,7 +389,7 @@ export class UserComponent implements OnDestroy {
       next: () => {
         this.resetPasswordSubmitting = false;
         this.utilityService.showSuccess(
-          this.translationService.translate('successMessages.passwordResetSuccess', 'Password reset successfully.')
+          this.t('successMessages.passwordResetSuccess', 'Password reset successfully.')
         );
         this.onResetPasswordDialogHide();
       },
