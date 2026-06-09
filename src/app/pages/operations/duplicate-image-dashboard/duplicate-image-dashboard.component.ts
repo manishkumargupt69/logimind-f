@@ -264,36 +264,48 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private buildDetailRequest(extra: any = {}): DuplicateDetailListRequest {
-    const clientId = this.clientId as number;
-    const selectedUserId = this.selectedUserId();
-    const selectedFolderName = this.selectedFolderName();
     const activeSelection = this.activeSelection();
+    const resolvedSearch = extra.search ?? this.detailLastPayload.search;
+    const resolvedFilters = extra.filters ?? this.detailLastPayload.filters;
 
-    return {
-      clientId,
-      filters: {
-        clientId,
-        ...(selectedUserId ? { userId: selectedUserId } : {}),
-        ...(selectedFolderName ? { folderName: selectedFolderName } : {}),
-        source: this.selectedSource()
-      },
-      selection: {
+    const request: DuplicateDetailListRequest = {
+      detailFilter: {
+        userId: activeSelection?.userId || '',
         folderName: activeSelection?.folderName || '',
-        ...(activeSelection?.userId ? { userId: activeSelection.userId } : {}),
-        ...(selectedUserId ? { filterUserId: selectedUserId } : {}),
-        ...(selectedFolderName ? { filterFolderName: selectedFolderName } : {})
-
-},
+      },
       page: extra.page || this.detailLastPayload.page || 1,
       limit: extra.limit || this.detailLastPayload.limit || 25,
-      search: extra.search ?? this.detailLastPayload.search,
       sortBy: extra.sortBy || this.detailLastPayload.sortBy,
       sortOrder: extra.sortOrder || this.detailLastPayload.sortOrder || 'desc',
-      ...(extra.Excel ? { format: 'Excel' } : {}),
-      ...(extra.Csv ? { format: 'Csv' } : {}),
-      ...(extra.Pdf ? { format: 'Pdf' } : {})
+      ...extra
+    };
 
-};
+    if (resolvedSearch) {
+      request.search = this.toSearchPayload(resolvedSearch);
+    } else {
+      delete request.search;
+    }
+
+    if (resolvedFilters && Object.keys(resolvedFilters).length > 0) {
+      request.filters = resolvedFilters;
+    } else {
+      delete request.filters;
+    }
+
+    return request;
+  }
+
+  private toSearchPayload(search: unknown): string | Record<string, string> {
+    if (typeof search === 'object' && search !== null) {
+      return search as Record<string, string>;
+    }
+
+    const value = String(search || '').trim();
+    if (!value) {
+      return '';
+    }
+
+    return { name: value };
   }
 
   private formatUserDisplay(userName?: string, userId?: string, existingDisplay?: string): string {

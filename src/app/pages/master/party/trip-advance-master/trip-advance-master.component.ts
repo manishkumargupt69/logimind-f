@@ -1,4 +1,3 @@
-import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { ColDef } from 'ag-grid-community';
@@ -10,6 +9,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { PartyService } from '../party.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-trip-advance-master',
@@ -267,6 +267,3 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
-
-
-

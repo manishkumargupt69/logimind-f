@@ -106,8 +106,8 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./fleet-maintenance/mechanic/mechanic.routes').then((c) => c.MECHANIC_ROUTES)
       },
       {
-        path: 'maintenance-work-item',
-        data: { breadcrumb: 'Maintenance work item' },
+        path: 'work-item-skill-mapping',
+        data: { breadcrumb: 'Work Item Skill Mapping' },
         loadChildren: () => import('./fleet-maintenance/maintenace-work-item/maintenance-work.routes').then((c) => c.MAINTENANCE_WORK_ITEM_ROUTES)
       },
       {
