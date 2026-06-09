@@ -46,7 +46,7 @@
     </div>
     <div class="sticky-actions-right flex gap-2">
         <button pButton type="button" (click)="onSubmit()"
-            [label]="addEditType === 'Save' ? (t('buttons.save', 'Save')) : (t('buttons.update', 'Update'))"
+            [label]="addEditType === 'Save' ? t('buttons.save', 'Save') : t('buttons.update', 'Update')"
             icon="pi pi-save" class="p-button-primary" [disabled]="!editForm.valid"></button>
     </div>
 </div>

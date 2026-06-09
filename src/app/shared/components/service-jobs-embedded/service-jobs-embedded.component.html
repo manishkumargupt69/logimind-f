@@ -61,7 +61,7 @@
       <table class="min-w-full table-fixed border-collapse services-table">
         <thead class="header">
           <tr>
-            <th class="px-1 py-1 whitespace-nowrap text-center border">Sl.</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border seq-col">Sl.</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Service</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">SubService</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Job</th>
@@ -75,7 +75,7 @@
             <th class="px-1 py-1 whitespace-nowrap text-center border">Distance</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Status</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Mandatory</th>
-            <th class="px-1 py-1 whitespace-nowrap text-center border">Actions</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border actions-col">Actions</th>
           </tr>
         </thead>
 
@@ -94,7 +94,7 @@
               (dragleave)="onJobTableDragLeave($event, i)"
               (dragend)="onJobTableDragEnd($event)"
             >
-              <td class="px-3 py-2 text-center border font-semibold">{{ row.sequence }}</td>
+              <td class="px-3 py-2 text-center border font-semibold seq-col">{{ row.sequence }}</td>
               <td class="px-3 py-2 border text-left">{{ row.serviceName }}</td>
               <td class="px-3 py-2 border text-left">{{ row.subServiceName }}</td>
               <td class="px-3 py-2 border text-left">{{ row.jobName }}</td>
@@ -108,49 +108,51 @@
               <td class="px-3 py-2 border text-left">{{ row.distance }}</td>
               <td class="px-3 py-2 border text-left">{{ row.status }}</td>
               <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
-              <td class="px-3 py-2 border space-x-2">
-                <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
+              <td class="px-3 py-2 border actions-col">
+                <div class="action-buttons-wrap">
+                  <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
+                    <button
+                      pButton
+                      type="button"
+                      class="p-button-sm task-toggle-btn"
+                      (click)="toggleRowTasks(i)"
+                      [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                      [label]="'Task(' + row.bookingTask.length + ')'">
+                    </button>
+                  </ng-container>
                   <button
                     pButton
                     type="button"
-                    class="px-3 py-1 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700"
-                    (click)="toggleRowTasks(i)"
-                    [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-                    [label]="'Task(' + row.bookingTask.length + ')'">
-                  </button>
-                </ng-container>
-                <button
-                  pButton
-                  type="button"
-                  icon="pi pi-trash"
-                  class="p-button-sm p-button-outlined p-button-danger"
-                  (click)="$event.stopPropagation(); deleteJobRow(i)"
-                  pTooltip="Delete"
-                  tooltipPosition="top"
-                ></button>
+                    icon="pi pi-trash"
+                    class="p-button-sm p-button-outlined p-button-danger"
+                    (click)="$event.stopPropagation(); deleteJobRow(i)"
+                    pTooltip="Delete"
+                    tooltipPosition="top"
+                  ></button>
+                </div>
               </td>
             </tr>
 
             <!-- TASK ROW -->
             <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
-              <td colspan="14" class="p-3 border">
+              <td colspan="15" class="p-3 border">
                 <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
                   <thead class="bg-indigo-600 text-white">
                     <tr>
-                      <th class="px-3 py-2 border">Sequence</th>
-                      <th class="px-3 py-2 border">Title</th>
-                      <th class="px-3 py-2 border">Name</th>
-                      <th class="px-3 py-2 border">Description</th>
-                      <th class="px-3 py-2 border">Mandatory</th>
+                      <th class="px-3 py-2 border task-seq-col">Sequence</th>
+                      <th class="px-3 py-2 border task-name-col">Name</th>
+                      <th class="px-3 py-2 border task-bool-col">Mandatory</th>
+                      <th class="px-3 py-2 border task-bool-col">Multi User</th>
+                      <th class="px-3 py-2 border task-bool-col">Repeat</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-gray-200">
                     <tr *ngFor="let t of row.bookingTask">
-                      <td class="px-3 py-2 border">{{ t.sequence }}</td>
-                      <td class="px-3 py-2 border">{{ t.title }}</td>
-                      <td class="px-3 py-2 border">{{ t.name }}</td>
-                      <td class="px-3 py-2 border">{{ t.descriptions }}</td>
-                      <td class="px-3 py-2 border">{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                      <td class="px-3 py-2 border text-center task-seq-col">{{ t.sequence }}</td>
+                      <td class="px-3 py-2 border">{{ t.name || '-' }}</td>
+                      <td class="px-3 py-2 border text-center">{{ t.mandatory ? 'Yes' : 'No' }}</td>
+                      <td class="px-3 py-2 border text-center">{{ t.multiUser ? 'Yes' : 'No' }}</td>
+                      <td class="px-3 py-2 border text-center">{{ t.repeat ? 'Yes' : 'No' }}</td>
                     </tr>
                   </tbody>
                 </table>

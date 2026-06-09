@@ -1,0 +1,250 @@
+import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { MasterListComponent } from '@/shared/master-list.component';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
+import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { ConfigService } from '@/pages/master/config/config.service';
+import { BookingService } from '@/pages/booking-request/services/booking.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { UtilityService } from '@/layout/service/utility.service';
+
+interface BookingTaskInstruction {
+  id: string;
+  remarks: string | null;
+  instruction?: {
+    id: string;
+    name: string;
+    code: string;
+    nameCode: string;
+    description: string;
+    instructionType?: {
+      id: string;
+      codeValue: string;
+    };
+  };
+}
+
+interface BookingTaskAction {
+  id: string;
+  actionType: string;
+  actionText: string;
+  mandatory: boolean;
+}
+
+interface BookingTask {
+  id: string;
+  sequence: number;
+  name: string;
+  mandatory: boolean;
+  status: string;
+  remarks: string | null;
+  taskInstructions?: BookingTaskInstruction[];
+  taskActions?: BookingTaskAction[];
+}
+
+interface BookingJobRow {
+  id: string;
+  serviceName?: string;
+  subServiceName?: string;
+  jobName?: string;
+  bookingTask?: BookingTask[];
+}
+
+@Component({
+  selector: 'app-non-transport-job-planning-list',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MasterListComponent,
+    ButtonModule,
+    TooltipModule,
+    DialogModule,
+    TableModule
+  ],
+  templateUrl: './non-transport-job-planning-list.component.html',
+  styleUrl: './non-transport-job-planning-list.component.scss',
+  encapsulation: ViewEncapsulation.None
+})
+export class NonTransportJobPlanningListComponent {
+  private router = inject(Router);
+  private roleManagementService = inject(RoleManagementService);
+  private configService = inject(ConfigService);
+  private bookingService = inject(BookingService);
+  private utilityService = inject(UtilityService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+
+  rowData: any[] = [];
+  totalItems = 0;
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+
+  showAdd = false;
+  showEdit = false;
+  showDelete = false;
+  showView = false;
+  showPlanning = false;
+  planningDialogVisible = false;
+  selectedPlanningRow: BookingJobRow | null = null;
+  instructionDialogVisible = false;
+  actionDialogVisible = false;
+  selectedInstructionTask: BookingTask | null = null;
+  selectedActionTask: BookingTask | null = null;
+
+  moduleName = '';
+  componentName = '';
+
+  columnDefs: any[] = [];
+  defaultColDef = {
+    resizable: true,
+    editable: true,
+    sortable: true,
+    filter: true,
+    flex: 1,
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
+  };
+
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
+  };
+
+  exportFn = (payload: any) => this.configService.getJob(payload);
+
+  constructor(private route: ActivatedRoute) {}
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+  }
+
+  planJob(selectedRow: BookingJobRow | BookingJobRow[] | null | void): void {
+    if (!selectedRow) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecord', 'Please select at least one record.'));
+      return;
+    }
+
+    const selectedRows = Array.isArray(selectedRow) ? selectedRow : [selectedRow];
+    if (selectedRows.length !== 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please select exactly one record.'));
+      return;
+    }
+
+    this.selectedPlanningRow = selectedRows[0];
+    this.instructionDialogVisible = false;
+    this.actionDialogVisible = false;
+    this.selectedInstructionTask = null;
+    this.selectedActionTask = null;
+    this.planningDialogVisible = true;
+  }
+
+  closePlanningDialog(): void {
+    this.planningDialogVisible = false;
+    this.selectedPlanningRow = null;
+    this.instructionDialogVisible = false;
+    this.actionDialogVisible = false;
+    this.selectedInstructionTask = null;
+    this.selectedActionTask = null;
+  }
+
+  openInstructionsDialog(task: BookingTask): void {
+    this.selectedInstructionTask = task;
+    this.instructionDialogVisible = true;
+  }
+
+  closeInstructionsDialog(): void {
+    this.instructionDialogVisible = false;
+    this.selectedInstructionTask = null;
+  }
+
+  openActionsDialog(task: BookingTask): void {
+    this.selectedActionTask = task;
+    this.actionDialogVisible = true;
+  }
+
+  closeActionsDialog(): void {
+    this.actionDialogVisible = false;
+    this.selectedActionTask = null;
+  }
+
+  startTask(task: BookingTask): void {
+    this.utilityService.showInfo(
+      this.t('info.taskStartTriggered', `Start clicked for task ${task.sequence}: ${task.name}`)
+    );
+  }
+
+  endTask(task: BookingTask): void {
+    this.utilityService.showInfo(
+      this.t('info.taskEndTriggered', `End clicked for task ${task.sequence}: ${task.name}`)
+    );
+  }
+
+  hasTasks(): boolean {
+    return Array.isArray(this.selectedPlanningRow?.bookingTask) && this.selectedPlanningRow!.bookingTask!.length > 0;
+  }
+
+  onTablePayload(payload: any): void {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  addData(): void {
+    const navInfo = {
+      master: 'non-transport-job-planning',
+      initialValue: {},
+      returnUrl: this.router.url
+    };
+
+    this.router.navigate(['/operations/non-transport-job-planning/add'], {
+      info: navInfo,
+      state: { info: navInfo }
+    });
+  }
+
+  private setToolbarPermissions(): void {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = false
+    this.showAdd = false;
+    this.showEdit = false;
+    this.showDelete = false;
+    this.showPlanning = permissions.includes('write');
+  }
+
+  private getData(payload: any): void {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      filters: { jobType: 'NON_TRANSPORT', status:'Due' }
+    };
+
+    this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe((response) => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+}

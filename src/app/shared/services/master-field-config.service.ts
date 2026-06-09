@@ -1959,7 +1959,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '- /.:\|#$%"&',
                 placeholder: 'Enter Code Value'
               },
               {
@@ -15445,12 +15444,10 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^\\d{4}$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'HSN/SAC code is required',
-                    pattern: 'HSN/SAC code must be at least 4 digits'
+                    required: 'HSN/SAC code is required'
                   }
                 }
               },
@@ -19356,10 +19353,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Mechanic Type is required'
+                    required: 'errorMessages.mechanicTypeRequired'
                   }
                 },
-                placeholder: 'Select Mechanic Type',
+                placeholder: 'placeholder.selectMechanicType',
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
@@ -19385,10 +19382,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Employee is required'
+                    required: 'errorMessages.employeeRequired'
                   }
                 },
-                placeholder: 'Select Employee',
+                placeholder: 'placeholder.selectEmployee',
                 options: {
                   type: 'dynamic',
                   endpoint: 'employee/search-employee',
@@ -19419,10 +19416,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Vendor is required'
+                    required: 'errorMessages.vendorRequired'
                   }
                 },
-                placeholder: 'Select Vendor',
+                placeholder: 'placeholder.selectVendor',
                 options: {
                   type: 'dynamic',
                   endpoint: 'vendor/search-vendor',
@@ -19450,10 +19447,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Vendor Team Member is required'
+                    required: 'errorMessages.vendorTeamMemberRequired'
                   }
                 },
-                placeholder: 'Select Vendor Team Member',
+                placeholder: 'placeholder.selectVendorTeamMember',
                 options: {
                   type: 'dependent',
                   endpoint: 'vendorTeam/search-vendorTeam',
@@ -19461,6 +19458,12 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
+                    select: {
+                      "nameCode": true,
+                      "id": true,
+                      "email": true,
+                      "mobile": true
+                    }
 
                   },
                   optionLabel: 'nameCode',
@@ -19488,10 +19491,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Name is required'
+                    required: 'errorMessages.nameRequired'
                   }
                 },
-                placeholder: 'Enter Name'
+                placeholder: 'placeholder.enterName'
               },
               {
                 name: 'email',
@@ -19507,11 +19510,11 @@ export class MasterFieldConfigService {
                     email: true
                   },
                   errorMessages: {
-                    required: 'Email is required',
-                    email: 'Please enter a valid email address'
+                    required: 'errorMessages.emailRequired',
+                    email: 'errorMessages.emailInvalidFormat'
                   }
                 },
-                placeholder: 'Enter Email'
+                placeholder: 'placeholder.enterEmail'
               },
               {
                 name: 'phone',
@@ -19526,10 +19529,49 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Phone number is required'
+                    required: 'errorMessages.phoneRequired'
                   }
                 },
-                placeholder: 'Enter Phone'
+                placeholder: 'placeholder.enterPhone'
+              },
+              {
+                name: 'workGroupId',
+                label: 'label.workGroup',
+                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                },
+                placeholder: 'placeholder.selectWorkGroup',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
+                  searchKey: 'itemWorkGroup.codeValue',
+                  payload: {
+                    sortBy: 'description',
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      description: true,
+                      itemWorkGroup: {
+                        select: { id: true, codeValue: true }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                      });
+                    }
+                    return data;
+                  },
+                  optionLabel: 'displayLabel',
+                  optionValue: 'id'
+                }
               },
               {
                 name: 'skillMatrix',
@@ -19541,36 +19583,177 @@ export class MasterFieldConfigService {
                   tabular: {
                     columns: [
                       {
-                        name: 'workGroupId',
-                        label: 'label.workGroup',
+                        name: 'workSubGroupId',
+                        label: 'label.workSubGroup',
+                        colClass: 'col-span-4',
+                        type: 'select',
+                        config: {
+                          editable: true,
+                          validations: { required: true },
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                        },
+                        placeholder: 'placeholder.selectWorkSubGroup',
+                        options: {
+                          type: 'dependent',
+                          parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
+                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                          payload: {
+                            page: 0,
+                            limit: 100,
+                            select: {
+                              id: true,
+                              itemWorkSubGroup: {
+                                select: {
+                                  id: true,
+                                  codeValue: true
+                                }
+                              }
+                            }
+                          },
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                              });
+                            }
+                            return data;
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        }
+                      },
+                      {
+                        name: 'skillLevelId',
+                        label: 'label.skillLevel',
                         colClass: 'col-span-3',
                         type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Work Group is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
                         options: {
                           type: 'dynamic',
+                          endpoint: 'quick/search-generalCode',
+                          payload: {
+                            filters: { codeType: 'SkillLevel' },
+                            sortBy: 'codeValue',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'placeholder.selectSkillLevel'
+                      },
+                      {
+                        name: 'fromDate',
+                        label: 'label.fromDate',
+                        type: 'date',
+                        colClass: 'col-span-2',
+                        validations: { required: true },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        placeholder: 'placeholder.selectFromDate'
+                      },
+                      {
+                        name: 'toDate',
+                        label: 'label.toDate',
+                        type: 'date',
+                        colClass: 'col-span-3',
+                        validations: { required: false },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        placeholder: 'placeholder.selectToDate'
+                      }
+                    ],
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true
+                  }
+                }
+              }
+            ]
+          }
+        ];
+      }
+      case 'work-item-skill-mapping': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'workGroupId',
+                label: 'label.workGroup',
+                colClass: 'col-span-12 md:col-span-4',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                },
+                placeholder: 'placeholder.selectWorkGroup',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
+                  searchKey: 'itemWorkGroup.codeValue',
+                  payload: {
+                    sortBy: 'description',
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      description: true,
+                      itemWorkGroup: {
+                        select: { id: true, codeValue: true }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                      });
+                    }
+                    return data;
+                  },
+                  optionLabel: 'displayLabel',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'maintenanceWorkItems',
+                label: 'label.maintenanceWorkItems',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'tabular',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'workSubGroupId',
+                        label: 'label.workSubGroup',
+                        colClass: 'col-span-3',
+                        type: 'select',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        options: {
+                          type: 'dependent',
+                          parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
                             page: 0,
-                            limit: 10,
-                            // include: { itemWorkSubGroup: true },
+                            limit: 100,
                             select: {
                               id: true,
-                              description: true,
                               itemWorkSubGroup: {
                                 select: {
                                   id: true,
                                   codeValue: true
-
                                 }
-                              }
-                            },
-                            filters: {
-                              itemWorkGroupMaster: {
-                                itemWorkGroup: { codeValue: 'Maintenance' }
                               }
                             }
                           },
@@ -19586,129 +19769,8 @@ export class MasterFieldConfigService {
                           optionLabel: 'codeValue',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Work Group'
+                        placeholder: 'placeholder.selectWorkSubGroup'
                       },
-                      {
-                        name: 'skillLevelId',
-                        label: 'label.skillLevel',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'Skill Level is required' }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: {
-                            filters: { codeType: 'SkillLevel' },
-                            sortBy: 'codeValue',
-                            sortOrder: 'asc'
-                          },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Select Skill Level'
-                      },
-                      {
-                        name: 'fromDate',
-                        label: 'label.fromDate',
-                        type: 'date',
-                        colClass: 'col-span-3',
-                        validations: { required: true },
-                        errorMessages: { required: 'From date is required' },
-                        placeholder: 'Select From Date'
-                      },
-                      {
-                        name: 'toDate',
-                        label: 'label.toDate',
-                        type: 'date',
-                        colClass: 'col-span-3',
-                        validations: { required: false },
-                        errorMessages: { required: 'To date is required' },
-                        placeholder: 'Select To Date'
-                      }
-                    ],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true
-                  }
-                }
-              }
-            ]
-          }
-        ];
-      }
-      case 'maintenance-work-item': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-
-              {
-                name: 'workGroupId',
-                label: 'label.workGroup',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                },
-                placeholder: 'placeholder.selectWorkGroup',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                  searchKey: 'itemWorkSubGroup.codeValue',
-                  payload: {
-                    page: 0,
-                    limit: 10,
-                    "select": {
-                      "id": true,
-                      "itemWorkGroupMasterId": true,
-                      "itemWorkSubGroup": {
-                        "select": {
-                          "id": true,
-                          "codeType": true,
-                          "codeValue": true
-                        }
-                      }
-                    },
-                    "filters": {
-                      "itemWorkGroupMaster": {
-                        "itemWorkGroup": {
-                          "codeValue": "Maintenance"
-                        }
-                      }
-                    }
-                  },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.codeValue = item.itemWorkSubGroup?.codeValue;
-                        item.workGroupId = item.itemWorkSubGroupId; // just in case it's needed
-                        item.itemWorkSubGroupId = item.id;
-                      });
-                    }
-                    return data;
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'itemWorkSubGroupId'
-                }
-              },
-              {
-                name: 'maintenanceWorkItems',
-                label: 'label.maintenanceWorkItems',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' },
-                  tabular: {
-                    columns: [
                       {
                         name: 'workItemId',
                         label: 'label.workItem',
@@ -19723,7 +19785,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           endpoint: 'item/search-item',
                           searchKey: 'nameCode',
-                          parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
+                          parentField: { field: 'workSubGroupId', mapTo: 'workSubGroupId' },
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19749,7 +19811,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'workItemDescription',
                         label: 'label.workItemDescription',
-                        colClass: 'col-span-4',
+                        colClass: 'col-span-3',
                         type: 'text',
                         config: {
                           editable: true,
@@ -19761,7 +19823,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'skills',
                         label: 'label.skills',
-                        colClass: 'col-span-5',
+                        colClass: 'col-span-3',
                         type: 'multi-select',
                         config: {
                           editable: true,
@@ -19772,7 +19834,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
                           searchKey: "skillSet.codeValue",
-                          parentField: { field: 'workGroupId', mapTo: "details.some.workSubGroup.id" },
+                          parentField: { field: 'workSubGroupId', mapTo: "details.some.workSubGroup.id" },
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19802,24 +19864,24 @@ export class MasterFieldConfigService {
                           optionValue: 'id',
                           responseTransform: (res: any) => {
                             const data = res?.data?.data || res?.data || res || [];
+                            let allSkillSets: any[] = [];
                             if (Array.isArray(data)) {
                               data.forEach((item: any) => {
-                                let codeValues: string[] = [];
                                 if (Array.isArray(item.details)) {
                                   item.details.forEach((d: any) => {
                                     if (Array.isArray(d.skillSets)) {
                                       d.skillSets.forEach((s: any) => {
-                                        if (s.skillSet?.codeValue) {
-                                          codeValues.push(s.skillSet.codeValue);
+                                        if (s.skillSet && s.skillSet.id) {
+                                          allSkillSets.push(s.skillSet);
                                         }
                                       });
                                     }
                                   });
                                 }
-                                item.codeValue = Array.from(new Set(codeValues)).join(', ') || '';
                               });
                             }
-                            return data;
+                            const uniqueSkillSets = Array.from(new Map(allSkillSets.map(item => [item.id, item])).values());
+                            return uniqueSkillSets;
                           }
                         },
                         placeholder: 'placeholder.selectSkills'
