@@ -19640,12 +19640,11 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'maintenance-work-item': {
+      case 'work-item-skill-mapping': {
         return [
           {
             group: 'group.basicInformation',
             fields: [
-
               {
                 name: 'workGroupId',
                 label: 'label.workGroup',
@@ -19659,27 +19658,16 @@ export class MasterFieldConfigService {
                 placeholder: 'placeholder.selectWorkGroup',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                  searchKey: 'itemWorkSubGroup.codeValue',
+                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
+                  searchKey: 'itemWorkGroup.codeValue',
                   payload: {
-                    page: 0,
-                    limit: 10,
-                    "select": {
-                      "id": true,
-                      "itemWorkGroupMasterId": true,
-                      "itemWorkSubGroup": {
-                        "select": {
-                          "id": true,
-                          "codeType": true,
-                          "codeValue": true
-                        }
-                      }
-                    },
-                    "filters": {
-                      "itemWorkGroupMaster": {
-                        "itemWorkGroup": {
-                          "codeValue": "Maintenance"
-                        }
+                    sortBy: 'description',
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      description: true,
+                      itemWorkGroup: {
+                        select: { id: true, codeValue: true }
                       }
                     }
                   },
@@ -19687,15 +19675,13 @@ export class MasterFieldConfigService {
                     const data = res?.data?.data || res?.data || res || [];
                     if (Array.isArray(data)) {
                       data.forEach((item: any) => {
-                        item.codeValue = item.itemWorkSubGroup?.codeValue;
-                        item.workGroupId = item.itemWorkSubGroupId; // just in case it's needed
-                        item.itemWorkSubGroupId = item.id;
+                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
                       });
                     }
                     return data;
                   },
-                  optionLabel: 'codeValue',
-                  optionValue: 'itemWorkSubGroupId'
+                  optionLabel: 'displayLabel',
+                  optionValue: 'id'
                 }
               },
               {
@@ -19710,6 +19696,47 @@ export class MasterFieldConfigService {
                   tabular: {
                     columns: [
                       {
+                        name: 'workSubGroupId',
+                        label: 'label.workSubGroup',
+                        colClass: 'col-span-3',
+                        type: 'select',
+                        config: {
+                          editable: true,
+                          validations: { required: true }
+                        },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        options: {
+                          type: 'dependent',
+                          parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
+                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                          payload: {
+                            page: 0,
+                            limit: 100,
+                            select: {
+                              id: true,
+                              itemWorkSubGroup: {
+                                select: {
+                                  id: true,
+                                  codeValue: true
+                                }
+                              }
+                            }
+                          },
+                          responseTransform: (res: any) => {
+                            const data = res?.data?.data || res?.data || res || [];
+                            if (Array.isArray(data)) {
+                              data.forEach((item: any) => {
+                                item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                              });
+                            }
+                            return data;
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'placeholder.selectWorkSubGroup'
+                      },
+                      {
                         name: 'workItemId',
                         label: 'label.workItem',
                         colClass: 'col-span-3',
@@ -19723,7 +19750,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           endpoint: 'item/search-item',
                           searchKey: 'nameCode',
-                          parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
+                          parentField: { field: 'workSubGroupId', mapTo: 'workSubGroupId' },
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19749,7 +19776,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'workItemDescription',
                         label: 'label.workItemDescription',
-                        colClass: 'col-span-4',
+                        colClass: 'col-span-3',
                         type: 'text',
                         config: {
                           editable: true,
@@ -19761,7 +19788,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'skills',
                         label: 'label.skills',
-                        colClass: 'col-span-5',
+                        colClass: 'col-span-3',
                         type: 'multi-select',
                         config: {
                           editable: true,
@@ -19772,7 +19799,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
                           searchKey: "skillSet.codeValue",
-                          parentField: { field: 'workGroupId', mapTo: "details.some.workSubGroup.id" },
+                          parentField: { field: 'workSubGroupId', mapTo: "details.some.workSubGroup.id" },
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19802,24 +19829,24 @@ export class MasterFieldConfigService {
                           optionValue: 'id',
                           responseTransform: (res: any) => {
                             const data = res?.data?.data || res?.data || res || [];
+                            let allSkillSets: any[] = [];
                             if (Array.isArray(data)) {
                               data.forEach((item: any) => {
-                                let codeValues: string[] = [];
                                 if (Array.isArray(item.details)) {
                                   item.details.forEach((d: any) => {
                                     if (Array.isArray(d.skillSets)) {
                                       d.skillSets.forEach((s: any) => {
-                                        if (s.skillSet?.codeValue) {
-                                          codeValues.push(s.skillSet.codeValue);
+                                        if (s.skillSet && s.skillSet.id) {
+                                          allSkillSets.push(s.skillSet);
                                         }
                                       });
                                     }
                                   });
                                 }
-                                item.codeValue = Array.from(new Set(codeValues)).join(', ') || '';
                               });
                             }
-                            return data;
+                            const uniqueSkillSets = Array.from(new Map(allSkillSets.map(item => [item.id, item])).values());
+                            return uniqueSkillSets;
                           }
                         },
                         placeholder: 'placeholder.selectSkills'
