@@ -54,7 +54,7 @@ export const UTILITIES_ENDPOINTS = {
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
     SUMMARY_FOLDER: `ai/folder-duplicate-summary`,
     SUMMARY_USER_FOLDER: `ai/user-folder-duplicate-summary`,
-    DETAIL_LIST: `ai/duplicate-image-details`
+    DETAIL_LIST: `ai/user-folder-duplicate-details`
 };
 
 export const COUNTRY_ENDPOINTS = {

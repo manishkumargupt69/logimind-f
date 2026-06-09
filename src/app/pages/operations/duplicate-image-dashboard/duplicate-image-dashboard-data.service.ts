@@ -116,17 +116,12 @@ export class DuplicateImageDashboardDataService {
     if (useDummy) {
       let data = JSON.parse(JSON.stringify(MOCK_DETAIL_LIST));
 
-      // filter by selection
-      if (payload.selection.folderName) {
-        data = data.filter((item: any) => item.folderName === payload.selection.folderName);
+      // filter by selected user + folder from summary row
+      if (payload.detailFilter.folderName) {
+        data = data.filter((item: any) => item.folderName === payload.detailFilter.folderName);
       }
-      if (payload.selection.userId) {
-        data = data.filter((item: any) => item.userDisplay.includes(payload.selection.userId));
-      }
-
-      // filter by global filters
-      if (payload.filters.source && payload.filters.source !== 'ALL') {
-        data = data.filter((item: any) => item.source === payload.filters.source);
+      if (payload.detailFilter.userId) {
+        data = data.filter((item: any) => item.userDisplay.includes(payload.detailFilter.userId));
       }
 
       // filter by search (pHash)
@@ -231,27 +226,12 @@ export class DuplicateImageDashboardDataService {
 
   private buildDetailApiPayload(payload: DuplicateDetailListRequest): any {
     return {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.format
-        ? {
-            download: true,
-            Excel: payload.format === 'Excel',
-            Csv: payload.format === 'Csv',
-            Pdf: payload.format === 'Pdf'
-          }
-        : {}),
-      filters: {
-        clientId: {
-          equals: payload.clientId
-        }
+      detailFilter: {
+        userId: payload.detailFilter.userId,
+        folderName: payload.detailFilter.folderName
       },
-      ...(payload.selection.folderName ? { folderName: payload.selection.folderName } : {}),
-      ...(payload.filters.source && payload.filters.source !== 'ALL' ? { source: payload.filters.source } : {}),
-      ...(payload.selection.userId ? { userId: payload.selection.userId } : {}),
-      ...(payload.search ? { pHash: payload.search } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {})
+      page: payload.page,
+      limit: payload.limit
     };
   }
 
