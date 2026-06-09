@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,7 +16,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { environment } from 'src/environment/environment';
 
 @Component({
@@ -29,9 +29,7 @@ import { environment } from 'src/environment/environment';
     DialogModule,
     ReactiveFormsModule,
     ButtonModule,
-    InputTextModule,
-    UiLabelPipe
-  ],
+    InputTextModule],
   templateUrl: './user.component.html',
   styleUrl: './user.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -47,7 +45,8 @@ export class UserComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService)
   private fb = inject(FormBuilder);
-  uiLabel = inject(UiLabelPipe);
+  translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   moduleName = '';
@@ -339,7 +338,7 @@ export class UserComponent implements OnDestroy {
     const rows = Array.isArray(row) ? row : row ? [row] : [];
     if (rows.length !== 1) {
       this.utilityService.showWarn(
-        this.uiLabel.transform('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
+        this.t('errorMessages.selectExactlyOneUser', 'Please select exactly one user to reset password.')
       );
       return;
     }
@@ -367,7 +366,7 @@ export class UserComponent implements OnDestroy {
 
     if (!this.resetPasswordTarget?.id) {
       this.utilityService.showWarn(
-        this.uiLabel.transform('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
+        this.t('errorMessages.selectUserToResetPassword', 'Please select a user to reset password.')
       );
       return;
     }
@@ -390,7 +389,7 @@ export class UserComponent implements OnDestroy {
       next: () => {
         this.resetPasswordSubmitting = false;
         this.utilityService.showSuccess(
-          this.uiLabel.transform('successMessages.passwordResetSuccess', 'Password reset successfully.')
+          this.t('successMessages.passwordResetSuccess', 'Password reset successfully.')
         );
         this.onResetPasswordDialogHide();
       },
@@ -494,3 +493,6 @@ export class UserComponent implements OnDestroy {
   }
 
 }
+
+
+

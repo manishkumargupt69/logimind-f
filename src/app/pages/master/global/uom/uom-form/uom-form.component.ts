@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,7 +19,6 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { GlobalService } from '../../global.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { primeNgModules } from '@/importPrimeNg';
 // import { ChipOption } from '../../../../../shared/components/mixed-chips.component';
 
@@ -33,13 +33,15 @@ import { primeNgModules } from '@/importPrimeNg';
     DropdownModule, 
     CheckboxModule,
     ChipsModule,
-    UiLabelPipe,
     primeNgModules
   ],
   templateUrl: './uom-form.component.html',
   styleUrl: './uom-form.component.scss'
 })
+
 export class UomFormComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   typeOptions: any[] = [];
@@ -193,3 +195,7 @@ export class UomFormComponent {
     });
   }
 }
+
+
+
+

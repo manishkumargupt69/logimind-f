@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { ColDef } from 'ag-grid-community';
@@ -6,7 +7,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Subject } from 'rxjs';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { PartyService } from '../party.service';
@@ -28,7 +28,8 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   private partyService = inject(PartyService);
   private roleManagementService = inject(RoleManagementService);
   private commonFunctionService = inject(CommonFunctionService);
-  private uiLabelPipe = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -44,21 +45,21 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       field: 'subAdvTypes',
-      headerName: this.uiLabelPipe.transform('label.subAdvanceType', 'Sub Advance Type'),
+      headerName: this.t('label.subAdvanceType', 'Sub Advance Type'),
       isNested: true,
       insertAfter: 'description',
       nestedHeaders: [
         {
           field: 'subAdvType',
-          headerName: this.uiLabelPipe.transform('label.subAdvanceType', 'Sub Advance Type')
+          headerName: this.t('label.subAdvanceType', 'Sub Advance Type')
         },
         {
           field: 'withoutTripAllow',
-          headerName: this.uiLabelPipe.transform('label.withoutTrip', 'Without Trip')
+          headerName: this.t('label.withoutTrip', 'Without Trip')
         },
         {
           field: 'advanceGoOn',
-          headerName: this.uiLabelPipe.transform('label.advanceGoOn', 'Advance Go On')
+          headerName: this.t('label.advanceGoOn', 'Advance Go On')
         }
       ]
     } as ColDef
@@ -253,11 +254,11 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     return subAdvTypes.map((sub) => ({
       subAdvType: sub.subAdvType || '',
       withoutTripAllow: sub.withoutTripAllow
-        ? this.uiLabelPipe.transform('label.yes', 'Yes')
-        : this.uiLabelPipe.transform('label.no', 'No'),
+        ? this.t('label.yes', 'Yes')
+        : this.t('label.no', 'No'),
       advanceGoOn: sub.previousTripAdvance
-        ? this.uiLabelPipe.transform('label.previousTrip', 'Previous Trip')
-        : this.uiLabelPipe.transform('label.nextTrip', 'Next Trip')
+        ? this.t('label.previousTrip', 'Previous Trip')
+        : this.t('label.nextTrip', 'Next Trip')
     }));
   }
 
@@ -266,3 +267,6 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

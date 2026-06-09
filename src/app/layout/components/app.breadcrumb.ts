@@ -49,6 +49,7 @@ export interface Breadcrumb {
 export class AppBreadcrumb implements AfterViewInit {
     layoutService = inject(LayoutService);
     private readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
     private readonly roleManagementService = inject(RoleManagementService);
     private readonly _breadcrumbs$ = new BehaviorSubject<Breadcrumb[]>([]);
 

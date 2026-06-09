@@ -109,25 +109,18 @@ export const ORG_ROUTES: Routes = [
     },
     {
         path: 'item-group',
-        data: { breadcrumb: 'Item Group' },
+        data: { breadcrumb: 'Item Group/Sub Group' },
         loadComponent: () => import('./item-group/item-group.component').then((m) => m.ItemGroupComponent)
     },
     {
         path: 'item-group/item-group-form',
-        data: { breadcrumb: 'Item Group Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'item-sub-group',
-        data: { breadcrumb: 'Item Sub Group' },
-        loadComponent: () => import('./item-sub-group/item-sub-group.component').then((m) => m.ItemSubGroupComponent)
+        data: { breadcrumb: 'Item Group/Sub Group Form' },
+        loadComponent: () => import('./item-group/item-group-form/item-group-form.component').then((m) => m.ItemGroupFormComponent)
     },
     {
         path: 'item-sub-group/item-sub-group-form',
-        data: { breadcrumb: 'Item Sub Group Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
+        data: { breadcrumb: 'Item Group/Sub Group' },
+        loadComponent: () => import('./item-group/item-sub-group-form/item-sub-group-form.component').then((m) => m.ItemSubGroupFormComponent)
     },
     {
         path: 'department',
