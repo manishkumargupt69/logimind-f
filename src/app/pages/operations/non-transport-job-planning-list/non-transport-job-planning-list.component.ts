@@ -4,10 +4,55 @@ import { CommonModule } from '@angular/common';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { UtilityService } from '@/layout/service/utility.service';
+
+interface BookingTaskInstruction {
+  id: string;
+  remarks: string | null;
+  instruction?: {
+    id: string;
+    name: string;
+    code: string;
+    nameCode: string;
+    description: string;
+    instructionType?: {
+      id: string;
+      codeValue: string;
+    };
+  };
+}
+
+interface BookingTaskAction {
+  id: string;
+  actionType: string;
+  actionText: string;
+  mandatory: boolean;
+}
+
+interface BookingTask {
+  id: string;
+  sequence: number;
+  name: string;
+  mandatory: boolean;
+  status: string;
+  remarks: string | null;
+  taskInstructions?: BookingTaskInstruction[];
+  taskActions?: BookingTaskAction[];
+}
+
+interface BookingJobRow {
+  id: string;
+  serviceName?: string;
+  subServiceName?: string;
+  jobName?: string;
+  bookingTask?: BookingTask[];
+}
 
 @Component({
   selector: 'app-non-transport-job-planning-list',
@@ -16,7 +61,9 @@ import { TranslationService } from '@/core/i18n/translation.service';
     CommonModule,
     MasterListComponent,
     ButtonModule,
-    TooltipModule
+    TooltipModule,
+    DialogModule,
+    TableModule
   ],
   templateUrl: './non-transport-job-planning-list.component.html',
   styleUrl: './non-transport-job-planning-list.component.scss',
@@ -27,6 +74,7 @@ export class NonTransportJobPlanningListComponent {
   private roleManagementService = inject(RoleManagementService);
   private configService = inject(ConfigService);
   private bookingService = inject(BookingService);
+  private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -40,6 +88,12 @@ export class NonTransportJobPlanningListComponent {
   showDelete = false;
   showView = false;
   showPlanning = false;
+  planningDialogVisible = false;
+  selectedPlanningRow: BookingJobRow | null = null;
+  instructionDialogVisible = false;
+  actionDialogVisible = false;
+  selectedInstructionTask: BookingTask | null = null;
+  selectedActionTask: BookingTask | null = null;
 
   moduleName = '';
   componentName = '';
@@ -85,9 +139,69 @@ export class NonTransportJobPlanningListComponent {
     this.setToolbarPermissions();
   }
 
-  planJob(event: any): void {
-    const selectedRows = event?.selectedRows || [];
+  planJob(selectedRow: BookingJobRow | BookingJobRow[] | null | void): void {
+    if (!selectedRow) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecord', 'Please select at least one record.'));
+      return;
+    }
 
+    const selectedRows = Array.isArray(selectedRow) ? selectedRow : [selectedRow];
+    if (selectedRows.length !== 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please select exactly one record.'));
+      return;
+    }
+
+    this.selectedPlanningRow = selectedRows[0];
+    this.instructionDialogVisible = false;
+    this.actionDialogVisible = false;
+    this.selectedInstructionTask = null;
+    this.selectedActionTask = null;
+    this.planningDialogVisible = true;
+  }
+
+  closePlanningDialog(): void {
+    this.planningDialogVisible = false;
+    this.selectedPlanningRow = null;
+    this.instructionDialogVisible = false;
+    this.actionDialogVisible = false;
+    this.selectedInstructionTask = null;
+    this.selectedActionTask = null;
+  }
+
+  openInstructionsDialog(task: BookingTask): void {
+    this.selectedInstructionTask = task;
+    this.instructionDialogVisible = true;
+  }
+
+  closeInstructionsDialog(): void {
+    this.instructionDialogVisible = false;
+    this.selectedInstructionTask = null;
+  }
+
+  openActionsDialog(task: BookingTask): void {
+    this.selectedActionTask = task;
+    this.actionDialogVisible = true;
+  }
+
+  closeActionsDialog(): void {
+    this.actionDialogVisible = false;
+    this.selectedActionTask = null;
+  }
+
+  startTask(task: BookingTask): void {
+    this.utilityService.showInfo(
+      this.t('info.taskStartTriggered', `Start clicked for task ${task.sequence}: ${task.name}`)
+    );
+  }
+
+  endTask(task: BookingTask): void {
+    this.utilityService.showInfo(
+      this.t('info.taskEndTriggered', `End clicked for task ${task.sequence}: ${task.name}`)
+    );
+  }
+
+  hasTasks(): boolean {
+    return Array.isArray(this.selectedPlanningRow?.bookingTask) && this.selectedPlanningRow!.bookingTask!.length > 0;
   }
 
   onTablePayload(payload: any): void {
