@@ -84,11 +84,9 @@ export interface DuplicateSummaryResponse<T> {
 }
 
 export interface DuplicateDetailListRequest {
-  clientId: number;
-  filters: DuplicateSummaryFilterPayload;
-  selection: {
+  detailFilter: {
+    userId: string;
     folderName: string;
-    userId?: string;
   };
   page: number;
   limit: number;

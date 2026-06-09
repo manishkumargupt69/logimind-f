@@ -264,26 +264,13 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private buildDetailRequest(extra: any = {}): DuplicateDetailListRequest {
-    const clientId = this.clientId as number;
-    const selectedUserId = this.selectedUserId();
-    const selectedFolderName = this.selectedFolderName();
     const activeSelection = this.activeSelection();
 
     return {
-      clientId,
-      filters: {
-        clientId,
-        ...(selectedUserId ? { userId: selectedUserId } : {}),
-        ...(selectedFolderName ? { folderName: selectedFolderName } : {}),
-        source: this.selectedSource()
-      },
-      selection: {
+      detailFilter: {
+        userId: activeSelection?.userId || '',
         folderName: activeSelection?.folderName || '',
-        ...(activeSelection?.userId ? { userId: activeSelection.userId } : {}),
-        ...(selectedUserId ? { filterUserId: selectedUserId } : {}),
-        ...(selectedFolderName ? { filterFolderName: selectedFolderName } : {})
-
-},
+      },
       page: extra.page || this.detailLastPayload.page || 1,
       limit: extra.limit || this.detailLastPayload.limit || 25,
       search: extra.search ?? this.detailLastPayload.search,
