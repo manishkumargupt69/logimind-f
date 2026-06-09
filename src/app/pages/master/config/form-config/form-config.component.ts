@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,7 +10,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { FormConfigService } from './form-config.service';
 import { DynamicFormConfig, FormConfigSearchResponse } from './form-config.model';
 import { FormConfigRenderComponent } from './form-config-render.component';
@@ -17,7 +17,7 @@ import { FormConfigRenderComponent } from './form-config-render.component';
 @Component({
   selector: 'app-form-config',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
   templateUrl: './form-config.component.html',
   styleUrl: './form-config.component.scss',
@@ -30,7 +30,8 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   private readonly formConfigService = inject(FormConfigService);
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
 
   rowData: DynamicFormConfig[] = [];
@@ -121,7 +122,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     const selected = this.getSingleRow(row);
     if (!selected) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
       return;
     }
@@ -154,20 +155,20 @@ export class FormConfigComponent implements OnInit, OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this form configuration?'),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this form configuration?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.formConfigService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
             this.utilityService.showSuccess(
-              this.uiLabelPipe.transform('messages.deletedSuccessfully', 'Deleted successfully')
+              this.t('messages.deletedSuccessfully', 'Deleted successfully')
             );
             this.getData();
           },
@@ -192,7 +193,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     const id = selected?.id || selected?.formId;
     if (!id) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToView', 'Please select a row to view.')
+        this.t('errorMessages.selectRowToView', 'Please select a row to view.')
       );
       return;
     }
@@ -235,3 +236,6 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

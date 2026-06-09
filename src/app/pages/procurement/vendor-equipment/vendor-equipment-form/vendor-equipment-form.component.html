@@ -5,30 +5,30 @@
 
       <!-- Equipment Name -->
       <div class="form-field col-span-6">
-        <label for="equipmentId" class="form-label">{{ 'label.equipment' | uiLabel:'Equipment'}}<span style="color: red">*</span></label>
+        <label for="equipmentId" class="form-label">{{ t('label.equipment', 'Equipment')}}<span style="color: red">*</span></label>
         <p-dropdown id="equipmentId" formControlName="equipmentId" [options]="equipmentOptions" optionLabel="label"
-          optionValue="value" placeholder="{{'placeholder.selectEquipment' | uiLabel:'Select Equipment'}}" [showClear]="true" [filter]="true" [appendTo]="'body'"
-          styleClass="w-full" emptyMessage="{{'placeholder.noEquipmentFound' | uiLabel:'No equipment found'}}" emptyFilterMessage="{{'placeholder.noResultsMatch' | uiLabel:'No results match your search'}}"
+          optionValue="value" placeholder="{{t('placeholder.selectEquipment', 'Select Equipment')}}" [showClear]="true" [filter]="true" [appendTo]="'body'"
+          styleClass="w-full" emptyMessage="{{t('placeholder.noEquipmentFound', 'No equipment found')}}" emptyFilterMessage="{{t('placeholder.noResultsMatch', 'No results match your search')}}"
           [disabled]="isReadOnly" (onFilter)="onEquipmentSearch($event)" (onChange)="onEquipmentChange($event)">
         </p-dropdown>
         <small *ngIf="editForm.get('equipmentId')?.hasError('required') && editForm.get('equipmentId')?.touched"
           class="p-error">
-          {{'errorMessages.equipmentRequired' | uiLabel:'Equipment is required'}}
+          {{t('errorMessages.equipmentRequired', 'Equipment is required')}}
         </small>
       </div>
 
       <!-- Serials -->
       <div class="form-field col-span-6">
         <label for="serials" class="form-label">
-          {{ 'label.serialNumbers' | uiLabel:'Serial Numbers'}} <span style="color: red">*</span>
+          {{ t('label.serialNumbers', 'Serial Numbers')}} <span style="color: red">*</span>
         </label>
-        <p-chips id="serials" formControlName="serials" placeholder="{{'placeholder.enterSerial' | uiLabel:'Enter serial and press Enter or comma'}}"
+        <p-chips id="serials" formControlName="serials" placeholder="{{t('placeholder.enterSerial', 'Enter serial and press Enter or comma')}}"
           [disabled]="isReadOnly" [allowDuplicate]="false" separator="," styleClass="w-full"
           (onAdd)="onSerialAdd($event)">
         </p-chips>
         <small *ngIf="editForm.get('serials')?.hasError('required') && editForm.get('serials')?.touched"
           class="p-error">
-          {{'errorMessages.serialsRequired' | uiLabel:'At least one serial number is required'}}
+          {{t('errorMessages.serialsRequired', 'At least one serial number is required')}}
         </small>
       </div>
 
@@ -40,9 +40,9 @@
 <!-- Action Buttons -->
 <div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" label="{{'buttons.cancel' | uiLabel:'Cancel'}}" icon="pi pi-times"
+    <button pButton type="button" (click)="onCancel()" label="{{t('buttons.cancel', 'Cancel')}}" icon="pi pi-times"
       class="p-button-primary"></button>
-    <button pButton type="reset" (click)="onReset()" label="{{'buttons.reset' | uiLabel:'Reset'}}" icon="pi pi-refresh"
+    <button pButton type="reset" (click)="onReset()" label="{{t('buttons.reset', 'Reset')}}" icon="pi pi-refresh"
       class="p-button-primary"></button>
   </div>
   <div class="sticky-actions-right flex gap-2">
@@ -50,3 +50,4 @@
       [disabled]="!editForm.valid"></button>
   </div>
 </div>
+

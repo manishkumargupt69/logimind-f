@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, signal, inject, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
@@ -15,7 +16,6 @@ import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,13 +30,14 @@ import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
     TagModule,
     ButtonModule,
     TextareaModule,
-    TooltipModule,
-    UiLabelPipe
-  ],
+    TooltipModule],
   templateUrl: './ticket-details.component.html',
   styleUrl: './ticket-details.component.scss'
 })
+
 export class TicketDetailsComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   /** The shared ticket manager service instance passed from the parent */
   @Input({ required: true }) ticketManager!: TicketManagerService;
 
@@ -153,7 +154,8 @@ export class TicketDetailsComponent {
         }
         return t;
       })
-    );
+
+);
   }
 
   formatChanges(changesJson: string): string {
@@ -183,7 +185,8 @@ export class TicketDetailsComponent {
               : String(v);
           return `${label}: Changed from "${from}" to "${to}"`;
         })
-        .join(', ');
+
+.join(', ');
     } catch {
       return changesJson || 'Modified properties';
     }
@@ -369,7 +372,8 @@ export class TicketDetailsComponent {
       },
       filters: {
         ...(currentStatusId ? { currentStatusId } : {})
-      }
+
+}
     }).subscribe((res: any) => {
       let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
         Array.isArray(item.nextStatusIds)
@@ -431,3 +435,7 @@ export class TicketDetailsComponent {
     });
   }
 }
+
+
+
+

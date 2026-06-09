@@ -3,7 +3,7 @@
     <ng-template pTemplate="header">
       <div class="user-guidance-header">
         <div class="user-guidance-header-text">
-          <h2>{{ 'utility.userGuidance.title' | uiLabel: 'User Guidance' }}</h2>
+          <h2>{{ t('utility.userGuidance.title', 'User Guidance') }}</h2>
         </div>
 
         <div class="user-guidance-actions">
@@ -13,14 +13,14 @@
             [text]="true"
             severity="secondary"
             [disabled]="isLoading"
-            [pTooltip]="'common.refresh' | uiLabel: 'Refresh'"
+            [pTooltip]="t('common.refresh', 'Refresh')"
             tooltipPosition="bottom"
             (onClick)="loadUserGuide()"
           ></p-button>
 
           <p-button
             icon="pi pi-download"
-            [label]="'common.download' | uiLabel: 'Download'"
+            [label]="t('common.download', 'Download')"
             size="small"
             [loading]="isDownloading"
             [disabled]="isLoading || !userGuide"
@@ -33,7 +33,7 @@
     <div class="user-guidance-content">
       <div *ngIf="isLoading" class="state-block">
         <p-progressSpinner strokeWidth="4"></p-progressSpinner>
-        <p>{{ 'utility.userGuidance.loading' | uiLabel: 'Loading user guide...' }}</p>
+        <p>{{ t('utility.userGuidance.loading', 'Loading user guide...') }}</p>
       </div>
 
       <div *ngIf="!isLoading && userGuide" class="user-guidance-body">
@@ -49,8 +49,9 @@
 
       <div *ngIf="!isLoading && !userGuide" class="state-block empty-state">
         <i class="pi pi-file-word"></i>
-        <p>{{ 'utility.userGuidance.empty' | uiLabel: 'No user guide is available right now.' }}</p>
+        <p>{{ t('utility.userGuidance.empty', 'No user guide is available right now.') }}</p>
       </div>
     </div>
   </p-card>
 </div>
+

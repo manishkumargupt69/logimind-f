@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil, Observable, filter } from 'rxjs';
@@ -14,7 +15,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterDataService } from '../../services/master-data.service';
 import { BookingService } from '../../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 @Component({
   selector: 'app-non-transport',
   imports: [
@@ -36,7 +36,8 @@ export class NonTransportComponent {
   private config_Service = inject(ConfigService);
   private bookingService = inject(BookingService);
   private roleManagementService = inject(RoleManagementService);
-  private uiLabel = inject(UiLabelPipe);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -93,7 +94,7 @@ export class NonTransportComponent {
 
   inpProgressJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectValidJobInProgress', 'Please select a valid job to In Progress.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectValidJobInProgress', 'Please select a valid job to In Progress.'));
       return;
     }
     this.bookingService.inprogressBookingJob(row).subscribe(response => {
@@ -104,7 +105,7 @@ export class NonTransportComponent {
 
   completeJob(row: any) {
     if (!row || !row.id) {
-      this.utilityService.showWarn(this.uiLabel.transform('errorMessages.selectValidJobComplete', 'Please select a valid job to complete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectValidJobComplete', 'Please select a valid job to complete.'));
       return;
     }
     this.bookingService.completeBookingJob(row).subscribe(response => {
@@ -144,3 +145,6 @@ export class NonTransportComponent {
   }
 
 }
+
+
+

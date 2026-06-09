@@ -4,7 +4,7 @@
 
       <!-- Source -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.source' | uiLabel: 'Source' }} <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ t('label.source', 'Source') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="locationEndpoint"
           [payload]="locationPayload"
@@ -12,14 +12,14 @@
           [optionValue]="'branchName'"
           [labelField]="'branchName'"
           [value]="emptyTripForm.get('source')?.value"
-          [placeholder]="'placeholder.selectFromLocation' | uiLabel: 'Select Source'"
+          [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
           (valueChange)="emptyTripForm.get('source')?.setValue($event); onSourceChange($event)">
         </app-lazy-dropdown>
       </div>
 
       <!-- Destination -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.destination' | uiLabel: 'Destination' }} <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ t('label.destination', 'Destination') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="locationEndpoint"
           [payload]="locationPayload"
@@ -27,14 +27,14 @@
           [optionValue]="'branchName'"
           [labelField]="'branchName'"
           [value]="emptyTripForm.get('destination')?.value"
-          [placeholder]="'placeholder.selectToLocation' | uiLabel: 'Select Destination'"
+          [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
           (valueChange)="emptyTripForm.get('destination')?.setValue($event); onDestinationChange($event)">
         </app-lazy-dropdown>
       </div>
 
       <!-- Route -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.route' | uiLabel: 'Route' }} <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ t('label.route', 'Route') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="routeEndpoint"
           [payload]="routePayload"
@@ -42,16 +42,16 @@
           [optionValue]="'id'"
           [labelField]="'name'"
           [value]="emptyTripForm.get('routeId')?.value"
-          [placeholder]="'placeholder.selectRoute' | uiLabel: 'Select Route'"
+          [placeholder]="t('placeholder.selectRoute', 'Select Route')"
           (valueChange)="emptyTripForm.get('routeId')?.setValue($event); onRouteChange($event)">
         </app-lazy-dropdown>
       </div>
 
       <!-- Route KM readonly -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.km' | uiLabel: 'Route KM' }}</label>
+        <label class="form-label">{{ t('label.km', 'Route KM') }}</label>
         <input
-          [placeholder]="'placeholder.autoFilledFromRoute' | uiLabel: 'Autofilled from route'"
+          [placeholder]="t('placeholder.autoFilledFromRoute', 'Autofilled from route')"
           pInputText
           [value]="routeKm ?? '-'"
           readonly
@@ -60,7 +60,7 @@
 
       <!-- Vehicle -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.vehicle' | uiLabel: 'Vehicle' }} <span class="text-red-500">*</span></label>
+        <label class="form-label">{{ t('label.vehicle', 'Vehicle') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
           [endpoint]="vehicleEndpoint"
           [payload]="vehiclePayload"
@@ -68,16 +68,16 @@
           [optionValue]="'id'"
           [labelField]="'vehicleNumber'"
           [value]="emptyTripForm.get('vehicleId')?.value"
-          [placeholder]="'placeholder.selectVehicle' | uiLabel: 'Select Vehicle'"
+          [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
           (valueChange)="emptyTripForm.get('vehicleId')?.setValue($event); onVehicleChange($event)">
         </app-lazy-dropdown>
       </div>
 
       <!-- Driver readonly -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.driver' | uiLabel: 'Driver' }}</label>
+        <label class="form-label">{{ t('label.driver', 'Driver') }}</label>
         <input
-          [placeholder]="'placeholder.autoFilledFromVehicle' | uiLabel: 'Autofilled from vehicle'"
+          [placeholder]="t('placeholder.autoFilledFromVehicle', 'Autofilled from vehicle')"
           pInputText
           [value]="driverName || '-'"
           readonly
@@ -86,26 +86,26 @@
 
       <!-- Start Date -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.startDate' | uiLabel: 'Start Date' }}</label>
+        <label class="form-label">{{ t('label.startDate', 'Start Date') }}</label>
         <p-calendar
           formControlName="startDate"
           [showTime]="true"
           [showIcon]="true"
           [appendTo]="'body'"
-          [placeholder]="'placeholder.selectStartDate' | uiLabel: 'Select Start Date'"
+          [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')"
           styleClass="w-full">
         </p-calendar>
       </div>
 
       <!-- End Date -->
       <div class="form-field col-span-3">
-        <label class="form-label">{{ 'label.endDate' | uiLabel: 'End Date' }}</label>
+        <label class="form-label">{{ t('label.endDate', 'End Date') }}</label>
         <p-calendar
           formControlName="endDate"
           [showTime]="true"
           [showIcon]="true"
           [appendTo]="'body'"
-          [placeholder]="'placeholder.selectEndDate' | uiLabel: 'Select End Date'"
+          [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"
           styleClass="w-full">
         </p-calendar>
       </div>
@@ -115,10 +115,10 @@
     <!-- Buttons -->
     <div *ngIf="!isViewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
       <div class="sticky-actions-left flex gap-2">
-        <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" [label]="'buttons.reset' | uiLabel: 'Reset'" icon="pi pi-refresh" class="p-button-primary"></button>
+        <button pButton type="button" (click)="emptyTripForm.reset(); driverName = ''; routeKm = null" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button-primary"></button>
       </div>
       <div class="sticky-actions-right flex gap-2">
-        <button pButton type="button" (click)="onSubmit()" [label]="isEditMode ? ('buttons.update' | uiLabel: 'Update') : ('buttons.save' | uiLabel: 'Save')" icon="pi pi-save" class="p-button-primary" [disabled]="emptyTripForm.invalid || isSubmitting"></button>
+        <button pButton type="button" (click)="onSubmit()" [label]="isEditMode ? (t('buttons.update', 'Update')) : (t('buttons.save', 'Save'))" icon="pi pi-save" class="p-button-primary" [disabled]="emptyTripForm.invalid || isSubmitting"></button>
       </div>
     </div>
 

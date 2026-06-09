@@ -24,7 +24,7 @@ interface TableSettingRecord {
   updatedAt: number;
 }
 
-const DB_NAME = 'tms_i18n_db';
+const DB_NAME = 'tms_db';
 const DB_VERSION = 3;
 const LANGUAGE_STORE = 'languages';
 const MENU_STORE = 'language_menus';
@@ -35,8 +35,21 @@ const ACTIVE_LANG_KEY = 'activeLanguage';
 @Injectable({
   providedIn: 'root'
 })
-export class IndexedDbLanguageService {
+export class IndexedDbStoreService {
   private dbPromise: Promise<IDBDatabase> | null = null;
+
+  async deleteCurrentDatabase(): Promise<void> {
+    // Best-effort in-store wipe first in case full delete gets blocked by other open tabs.
+    try {
+      await this.clearAll();
+    } catch {
+      // Ignore and continue with hard delete.
+    }
+
+    await this.closeCurrentDbConnection();
+    await this.deleteDatabaseByName(DB_NAME);
+    this.dbPromise = null;
+  }
 
   saveLanguage(lang: string, data: LanguageDictionary): Promise<void> {
     return this.withStore(LANGUAGE_STORE, 'readwrite', (store) => {
@@ -155,7 +168,7 @@ export class IndexedDbLanguageService {
       tx.objectStore(TABLE_SETTINGS_STORE).clear();
 
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to clear IndexedDB language stores'));
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to clear IndexedDB stores'));
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB clear operation was aborted'));
     });
   }
@@ -196,6 +209,41 @@ export class IndexedDbLanguageService {
     });
   }
 
+  // Generic helpers for future non-i18n usage.
+  saveRecord<T extends Record<string, unknown>>(storeName: string, record: T): Promise<void> {
+    return this.withStore(storeName, 'readwrite', (store) => {
+      store.put(record);
+    });
+  }
+
+  getRecord<T>(storeName: string, key: IDBValidKey): Promise<T | null> {
+    return this.withStore(storeName, 'readonly', (store, resolve) => {
+      const request = store.get(key);
+      request.onsuccess = () => resolve((request.result as T | undefined) ?? null);
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  getAllRecords<T>(storeName: string): Promise<T[]> {
+    return this.withStore(storeName, 'readonly', (store, resolve) => {
+      const request = store.getAll();
+      request.onsuccess = () => resolve((request.result as T[] | undefined) ?? []);
+      request.onerror = () => resolve([]);
+    });
+  }
+
+  deleteRecord(storeName: string, key: IDBValidKey): Promise<void> {
+    return this.withStore(storeName, 'readwrite', (store) => {
+      store.delete(key);
+    });
+  }
+
+  clearStore(storeName: string): Promise<void> {
+    return this.withStore(storeName, 'readwrite', (store) => {
+      store.clear();
+    });
+  }
+
   private async getDb(): Promise<IDBDatabase> {
     if (!('indexedDB' in globalThis)) {
       throw new Error('IndexedDB is not supported in this environment');
@@ -231,6 +279,39 @@ export class IndexedDbLanguageService {
     }
 
     return this.dbPromise;
+  }
+
+  private async closeCurrentDbConnection(): Promise<void> {
+    if (!this.dbPromise) {
+      return;
+    }
+
+    try {
+      const db = await this.dbPromise;
+      db.close();
+    } catch {
+      // Ignore close failures and proceed with cleanup.
+    } finally {
+      this.dbPromise = null;
+    }
+  }
+
+  private deleteDatabaseByName(name: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      if (!name) {
+        resolve();
+        return;
+      }
+
+      try {
+        const request = indexedDB.deleteDatabase(name);
+        request.onsuccess = () => resolve();
+        request.onerror = () => resolve();
+        request.onblocked = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
   }
 
   private async withStore<T>(

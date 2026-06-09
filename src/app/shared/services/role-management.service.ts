@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
-import { IndexedDbLanguageService } from '@/core/i18n/indexeddb-language.service';
+import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 
 export interface Component {
   id: string;
@@ -41,7 +41,8 @@ export interface AccessControl {
 })
 export class RoleManagementService {
   private readonly translationService = inject(TranslationService);
-  private readonly indexedDbLanguageService = inject(IndexedDbLanguageService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+  private readonly indexedDbStoreService = inject(IndexedDbStoreService);
   private userRolesSubject = new BehaviorSubject<{ roleId: string; roleName: string }[]>([]);
   private accessControlSubject = new BehaviorSubject<AccessControl[]>([]);
   private currentRoleSubject = new BehaviorSubject<string>('');
@@ -88,7 +89,7 @@ export class RoleManagementService {
 
     this.isHydratingPermissionContext = true;
     try {
-      const serialized = await this.indexedDbLanguageService.getMeta(this.permissionContextMetaKey);
+      const serialized = await this.indexedDbStoreService.getMeta(this.permissionContextMetaKey);
       if (!serialized) {
         return;
       }
@@ -133,7 +134,7 @@ export class RoleManagementService {
       updatedAt: Date.now()
     };
 
-    void this.indexedDbLanguageService
+    void this.indexedDbStoreService
       .setMeta(this.permissionContextMetaKey, JSON.stringify(payload))
       .catch((error) => {
         console.warn('Failed to persist permission context to IndexedDB:', error);

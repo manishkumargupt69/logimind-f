@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -9,7 +10,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 import { InspectionFormResponseItem, InspectionFormSearchResponse } from './inspection-form.model';
 import { InspectionFormService } from './inspection-form.service';
 import { DynamicFormConfig } from '../form-config/form-config.model';
@@ -18,7 +18,7 @@ import { FormConfigRenderComponent } from '../form-config/form-config-render.com
 @Component({
   selector: 'app-inspection-form',
   standalone: true,
-  providers: [ConfirmationService, UiLabelPipe],
+  providers: [ConfirmationService],
   imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
   templateUrl: './inspection-form.component.html',
   styleUrl: './inspection-form.component.scss',
@@ -30,7 +30,8 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
   private readonly inspectionFormService = inject(InspectionFormService);
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
-  private readonly uiLabelPipe = inject(UiLabelPipe);
+  private readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
 
   rowData: InspectionFormResponseItem[] = [];
@@ -143,20 +144,20 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.uiLabelPipe.transform('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.uiLabelPipe.transform('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this inspection form response?'),
-      header: this.uiLabelPipe.transform('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this inspection form response?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inspectionFormService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
             this.utilityService.showSuccess(
-              this.uiLabelPipe.transform('messages.deletedSuccessfully', 'Deleted successfully')
+              this.t('messages.deletedSuccessfully', 'Deleted successfully')
             );
             this.getData();
           },
@@ -250,3 +251,6 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
+
+
+

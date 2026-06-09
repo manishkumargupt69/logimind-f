@@ -1,3 +1,4 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormGroup, FormBuilder, FormArray, FormControl, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -17,7 +18,6 @@ import { c } from "../../../../../node_modules/@angular/cdk/a11y-module.d-DBHGyK
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
-import { UiLabelPipe } from '@/shared/pipe/ui-label.pipe';
 
 export interface DropdownOptionsConfig {
   apiUrl?: string; // If provided, fetch options from here
@@ -69,11 +69,12 @@ export interface UploadedFile {
     SelectModule,
     TableModule,
     DialogModule,
-    TooltipModule,
-    UiLabelPipe
-  ]
+    TooltipModule]
 })
-export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
+
+export class FileUploadComponent {
+readonly translationService = inject(TranslationService);
+readonly t = this.translationService.translate.bind(this.translationService);
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
 
@@ -669,3 +670,7 @@ export class FileUploadComponent implements OnInit, OnDestroy, OnChanges {
     });
   }
 }
+
+
+
+
