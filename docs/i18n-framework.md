@@ -12,8 +12,8 @@ It supports:
 
 - `src/app/core/i18n/default-language.ts`
 - `src/app/core/i18n/deep-merge-language.util.ts`
-- `src/app/core/i18n/indexeddb-language.service.ts`
-- `src/app/core/i18n/language.store.ts`
+- `src/app/core/i18n/indexeddb-store.service.ts`
+- `src/app/core/i18n/app-state.store.ts`
 - `src/app/core/i18n/translation.service.ts`
 - `src/app/core/i18n/translate.directive.ts`
 - `src/app/core/i18n/placeholder.directive.ts`
@@ -28,7 +28,7 @@ It supports:
 1. `TranslationService.initializeLanguage()` runs from app initializer (`src/app.config.ts`).
 2. Active language code is read from IndexedDB meta store.
 3. Language dictionary is loaded from IndexedDB and merged with `DEFAULT_LANGUAGE`.
-4. `LanguageStore` signal is updated before rendering.
+4. `AppStateStore` signal is updated before rendering.
 
 ### 2) Login success
 

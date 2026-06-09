@@ -5,8 +5,8 @@ import {
   LanguageDictionary,
   LANGUAGE_ROOT_KEYS
 } from './default-language';
-import { LanguageStore } from './language.store';
-import { IndexedDbLanguageService } from './indexeddb-language.service';
+import { AppStateStore } from './app-state.store';
+import { IndexedDbStoreService } from './indexeddb-store.service';
 import { deepMergeLanguage } from './deep-merge-language.util';
 
 type TranslationParams = Record<string, string | number | boolean | null | undefined>;
@@ -40,12 +40,12 @@ function interpolate(template: string, params?: TranslationParams): string {
   providedIn: 'root'
 })
 export class TranslationService {
-  private readonly languageStore = inject(LanguageStore);
-  private readonly indexedDbLanguageService = inject(IndexedDbLanguageService);
+  private readonly appStateStore = inject(AppStateStore);
+  private readonly indexedDbStoreService = inject(IndexedDbStoreService);
   private readonly languageAppliedVersionSignal = signal(0);
 
-  readonly languageCode = computed(() => this.languageStore.languageCodeSignal());
-  readonly language = computed(() => this.languageStore.languageSignal());
+  readonly languageCode = computed(() => this.appStateStore.languageCodeSignal());
+  readonly language = computed(() => this.appStateStore.languageSignal());
   readonly languageAppliedVersion = computed(() => this.languageAppliedVersionSignal());
 
   constructor() {
@@ -68,32 +68,32 @@ export class TranslationService {
 
   async initializeLanguage(): Promise<void> {
     const activeLangRaw =
-      (await this.indexedDbLanguageService.getActiveLanguage()) ??
+      (await this.indexedDbStoreService.getActiveLanguage()) ??
       DEFAULT_LANGUAGE_CODE;
     const activeLang = this.normalizeLanguageCode(activeLangRaw);
 
     const fromDb =
-      (await this.indexedDbLanguageService.getLanguage(activeLang)) ??
-      (activeLang !== activeLangRaw ? await this.indexedDbLanguageService.getLanguage(activeLangRaw) : null);
+      (await this.indexedDbStoreService.getLanguage(activeLang)) ??
+      (activeLang !== activeLangRaw ? await this.indexedDbStoreService.getLanguage(activeLangRaw) : null);
     const merged = deepMergeLanguage(DEFAULT_LANGUAGE, fromDb ?? {});
 
-    this.languageStore.setLanguage(activeLang, merged);
+    this.appStateStore.setLanguage(activeLang, merged);
 
     // Keep English dictionary cached for guaranteed offline fallback.
     if (activeLang === DEFAULT_LANGUAGE_CODE && !fromDb) {
-      await this.indexedDbLanguageService.saveLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+      await this.indexedDbStoreService.saveLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
     }
-    await this.indexedDbLanguageService.setActiveLanguage(activeLang);
+    await this.indexedDbStoreService.setActiveLanguage(activeLang);
   }
 
   async applyBackendLanguage(languageCode: string, payload: unknown): Promise<LanguageDictionary> {
     const normalizedCode = this.normalizeLanguageCode(languageCode);
     const merged = deepMergeLanguage(DEFAULT_LANGUAGE, payload);
 
-    await this.indexedDbLanguageService.saveLanguage(normalizedCode, merged);
-    await this.indexedDbLanguageService.setActiveLanguage(normalizedCode);
+    await this.indexedDbStoreService.saveLanguage(normalizedCode, merged);
+    await this.indexedDbStoreService.setActiveLanguage(normalizedCode);
 
-    this.languageStore.setLanguage(normalizedCode, merged);
+    this.appStateStore.setLanguage(normalizedCode, merged);
     this.languageAppliedVersionSignal.update((version) => version + 1);
     return merged;
   }
@@ -104,20 +104,20 @@ export class TranslationService {
   ): Promise<LanguageDictionary> {
     const targetCodeRaw = languageCode || DEFAULT_LANGUAGE_CODE;
     const targetCode = this.normalizeLanguageCode(targetCodeRaw);
-    const currentCode = this.normalizeLanguageCode(this.languageStore.currentLanguageCode());
+    const currentCode = this.normalizeLanguageCode(this.appStateStore.currentLanguageCode());
 
     if (currentCode === targetCode) {
-      return this.languageStore.currentLanguage();
+      return this.appStateStore.currentLanguage();
     }
 
     const cached =
-      (await this.indexedDbLanguageService.getLanguage(targetCode)) ??
-      (targetCode !== targetCodeRaw ? await this.indexedDbLanguageService.getLanguage(targetCodeRaw) : null);
+      (await this.indexedDbStoreService.getLanguage(targetCode)) ??
+      (targetCode !== targetCodeRaw ? await this.indexedDbStoreService.getLanguage(targetCodeRaw) : null);
 
     if (cached) {
       const mergedCached = deepMergeLanguage(DEFAULT_LANGUAGE, cached);
-      this.languageStore.setLanguage(targetCode, mergedCached);
-      await this.indexedDbLanguageService.setActiveLanguage(targetCode);
+      this.appStateStore.setLanguage(targetCode, mergedCached);
+      await this.indexedDbStoreService.setActiveLanguage(targetCode);
       return mergedCached;
     }
 
@@ -126,28 +126,28 @@ export class TranslationService {
   }
 
   async clearAllLanguages(): Promise<void> {
-    await this.indexedDbLanguageService.clearAll();
-    this.languageStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+    await this.indexedDbStoreService.clearAll();
+    this.appStateStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
   }
 
   async clearLanguageCache(languageCode: string, roleId?: string): Promise<void> {
     const normalizedCode = this.normalizeLanguageCode(languageCode);
     const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
 
-    await this.indexedDbLanguageService.deleteLanguage(normalizedCode);
-    await this.indexedDbLanguageService.deleteMenu(normalizedCode);
+    await this.indexedDbStoreService.deleteLanguage(normalizedCode);
+    await this.indexedDbStoreService.deleteMenu(normalizedCode);
 
     if (roleScopedKey !== normalizedCode) {
-      await this.indexedDbLanguageService.deleteMenu(roleScopedKey);
+      await this.indexedDbStoreService.deleteMenu(roleScopedKey);
     }
   }
 
   async clearTableSettingsCache(): Promise<void> {
-    await this.indexedDbLanguageService.clearAllTableSettings();
+    await this.indexedDbStoreService.clearAllTableSettings();
   }
 
   async clearLanguageRelatedCache(): Promise<void> {
-    await this.indexedDbLanguageService.clearLanguageRelatedData();
+    await this.indexedDbStoreService.clearLanguageRelatedData();
   }
 
   async saveLanguageMenu(languageCode: string, menu: unknown[], roleId?: string): Promise<void> {
@@ -159,10 +159,10 @@ export class TranslationService {
     const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
 
     // Keep plain language key for backward compatibility with existing records.
-    await this.indexedDbLanguageService.saveMenu(normalizedCode, menu);
+    await this.indexedDbStoreService.saveMenu(normalizedCode, menu);
 
     if (roleScopedKey !== normalizedCode) {
-      await this.indexedDbLanguageService.saveMenu(roleScopedKey, menu);
+      await this.indexedDbStoreService.saveMenu(roleScopedKey, menu);
     }
   }
 
@@ -171,25 +171,25 @@ export class TranslationService {
 
     const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
     if (roleScopedKey !== normalizedCode) {
-      const roleScoped = await this.indexedDbLanguageService.getMenu(roleScopedKey);
+      const roleScoped = await this.indexedDbStoreService.getMenu(roleScopedKey);
       if (roleScoped) {
         return roleScoped;
       }
     }
 
-    const normalizedCached = await this.indexedDbLanguageService.getMenu(normalizedCode);
+    const normalizedCached = await this.indexedDbStoreService.getMenu(normalizedCode);
     if (normalizedCached) {
       return normalizedCached;
     }
 
     if (normalizedCode !== languageCode) {
-      const legacyRaw = await this.indexedDbLanguageService.getMenu(languageCode);
+      const legacyRaw = await this.indexedDbStoreService.getMenu(languageCode);
       if (legacyRaw) {
         return legacyRaw;
       }
 
       if (roleId) {
-        const legacyRawRoleScoped = await this.indexedDbLanguageService.getMenu(
+        const legacyRawRoleScoped = await this.indexedDbStoreService.getMenu(
           this.buildMenuCacheKey(languageCode, roleId)
         );
         if (legacyRawRoleScoped) {
@@ -279,7 +279,7 @@ export class TranslationService {
   }
 
   private resolveFromStore(key: string): string | null {
-    const current = this.languageStore.currentLanguage() as unknown as Record<string, unknown>;
+    const current = this.appStateStore.currentLanguage() as unknown as Record<string, unknown>;
     const value = getValueByPath(current, key);
     return typeof value === 'string' ? value : null;
   }

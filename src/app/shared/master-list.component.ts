@@ -15,7 +15,7 @@ import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.componen
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { ColumnSettingDto } from '@/pages/master/geo-location/geo-service.service';
 import { TableSettingDto } from '@/pages/master/geo-location/geo-service.service';
-import { IndexedDbLanguageService } from '@/core/i18n/indexeddb-language.service';
+import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { SortAlwaysHeaderComponent } from './sortingIcons.components';
@@ -819,7 +819,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     private geoService: GeoServiceService,
     private router: Router,
     private navigationDataService: NavigationDataService,
-    private indexedDbLanguageService: IndexedDbLanguageService,
+    private indexedDbStoreService: IndexedDbStoreService,
     private translationService: TranslationService,
     private roleManagementService: RoleManagementService
   ) {
@@ -1405,7 +1405,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       next: (res: any) => {
         if (res?.data?.id) {
           this.settingId = res.data.id;
-          void this.indexedDbLanguageService.saveTableSetting(this.getTableSettingsCacheKey(), res?.data || null);
+          void this.indexedDbStoreService.saveTableSetting(this.getTableSettingsCacheKey(), res?.data || null);
         }
       },
       error: (err: any) => {
@@ -1485,7 +1485,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.hasAppliedSavedSettings = false;
     this.isSettingsLoaded = false;
     const tableSettingsCacheKey = this.getTableSettingsCacheKey();
-    this.indexedDbLanguageService.getTableSetting(tableSettingsCacheKey).then((tableSetting) => {
+    this.indexedDbStoreService.getTableSetting(tableSettingsCacheKey).then((tableSetting) => {
       if (tableSetting) {
         this.applyTableSettings(tableSetting);
         return;
@@ -1494,7 +1494,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.geoService.getEffectiveSettingByTableName({ tableName: this.tableKey }).subscribe({
         next: (res) => {
           this.applyTableSettings(res?.data || null);
-          void this.indexedDbLanguageService.saveTableSetting(tableSettingsCacheKey, res?.data || null);
+          void this.indexedDbStoreService.saveTableSetting(tableSettingsCacheKey, res?.data || null);
           this.finishInit();
         },
         error: () => {
