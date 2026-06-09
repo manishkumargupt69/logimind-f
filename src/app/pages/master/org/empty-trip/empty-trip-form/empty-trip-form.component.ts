@@ -35,6 +35,10 @@ export class EmptyTripFormComponent implements OnInit {
   destinationOptions: any[] = [];
   routeOptions: any[] = [];
   vehicleOptions: any[] = [];
+  sourceSelectedOptionData: any = null;
+  destinationSelectedOptionData: any = null;
+  routeSelectedOptionData: any = null;
+  vehicleSelectedOptionData: any = null;
   selectedFrom = '';
   selectedTo = '';
   driverName = '';
@@ -112,12 +116,14 @@ export class EmptyTripFormComponent implements OnInit {
     if (!this.rowData) {
       this.isEditMode = false;
       this.editId = '';
+      this.resetSelectedOptionData();
       this.loadSourceOptions();
       this.loadDestinationOptions();
       this.loadVehicleOptions();
     } else {
       this.isEditMode = true;
       this.editId = this.rowData.id;
+      this.prepareSelectedOptionDataFromRow(this.rowData);
       this.orgService.detailTrip(this.rowData.id, {
         include: {
           vehicle: { select: { vehicleNumber: true, id: true } },
@@ -132,6 +138,7 @@ export class EmptyTripFormComponent implements OnInit {
           this.selectedTo = data?.destination || '';
           this.driverName = data?.driver?.nameCode || '';
           this.routeKm = data?.routeKm || null;
+          this.prepareSelectedOptionDataFromRow(data);
           this.sourceOptions = [{ label: data?.source, value: data?.source }];
           this.destinationOptions = [{ label: data?.destination, value: data?.destination }];
           this.routeOptions = [{
@@ -186,8 +193,10 @@ export class EmptyTripFormComponent implements OnInit {
 
   onSourceChange(event: any): void {
     this.selectedFrom = event || '';
+    this.sourceSelectedOptionData = this.selectedFrom ? { branchName: this.selectedFrom } : null;
     this.emptyTripForm.patchValue({ routeId: null });
     this.routeOptions = [];
+    this.routeSelectedOptionData = null;
     this.routeKm = null;
     if (this.selectedFrom) this.loadRouteOptions();
   }
@@ -216,8 +225,10 @@ export class EmptyTripFormComponent implements OnInit {
 
   onDestinationChange(event: any): void {
     this.selectedTo = event || '';
+    this.destinationSelectedOptionData = this.selectedTo ? { branchName: this.selectedTo } : null;
     this.emptyTripForm.patchValue({ routeId: null });
     this.routeOptions = [];
+    this.routeSelectedOptionData = null;
     this.routeKm = null;
     if (this.selectedTo) this.loadRouteOptions();
   }
@@ -248,6 +259,9 @@ export class EmptyTripFormComponent implements OnInit {
 
   onRouteChange(event: any): void {
     const selected = this.routeOptions.find(r => r.value === event);
+    this.routeSelectedOptionData = event
+      ? { id: event, name: selected?.data?.name || selected?.label || '' }
+      : null;
     this.routeKm = selected?.data?.routeKm || null;
   }
 
@@ -282,7 +296,34 @@ export class EmptyTripFormComponent implements OnInit {
 
   onVehicleChange(event: any): void {
     const selected = this.vehicleOptions.find(v => v.value === event);
+    this.vehicleSelectedOptionData = event
+      ? {
+          id: event,
+          vehicleNumber: selected?.data?.vehicle?.vehicleNumber || selected?.label || ''
+        }
+      : null;
     this.driverName = selected?.data?.driver?.nameCode || '';
+  }
+
+  private resetSelectedOptionData(): void {
+    this.sourceSelectedOptionData = null;
+    this.destinationSelectedOptionData = null;
+    this.routeSelectedOptionData = null;
+    this.vehicleSelectedOptionData = null;
+  }
+
+  private prepareSelectedOptionDataFromRow(row: any): void {
+    this.sourceSelectedOptionData = row?.source ? { branchName: row.source } : null;
+    this.destinationSelectedOptionData = row?.destination ? { branchName: row.destination } : null;
+    this.routeSelectedOptionData = row?.routeId
+      ? { id: row.routeId, name: row.routeName || row?.route?.name || '' }
+      : null;
+    this.vehicleSelectedOptionData = row?.vehicleId
+      ? {
+          id: row.vehicleId,
+          vehicleNumber: row?.vehicle?.vehicleNumber || ''
+        }
+      : null;
   }
 
   buildPayload(): any {
