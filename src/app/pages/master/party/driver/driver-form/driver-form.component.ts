@@ -16,6 +16,7 @@ import { MobileCountryInputComponent } from '@/shared/components/mobile-country-
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
 import { PartyService } from '../../party.service';
+import { DropdownModule } from 'primeng/dropdown';
 
 type DriverFormMode = 'add' | 'edit' | 'view';
 
@@ -25,8 +26,8 @@ interface DriverField {
   labelFallback: string;
   placeholderKey?: string;
   placeholderFallback?: string;
-  type: 'text' | 'email' | 'date' | 'checkbox' | 'textarea' | 'lazy';
-  required?: boolean;
+  type: 'text' | 'email' | 'date' | 'checkbox' | 'textarea' | 'lazy' | 'static-select';
+  options?: { label: string; value: string }[]; required?: boolean;
   colClass?: string;
   endpoint?: string;
   optionLabel?: string;
@@ -49,6 +50,7 @@ interface DriverField {
     CommonModule,
     ReactiveFormsModule,
     InputTextModule,
+    DropdownModule,
     TextareaModule,
     CheckboxModule,
     DatePickerModule,
@@ -63,8 +65,8 @@ interface DriverField {
 })
 
 export class DriverFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly partyService = inject(PartyService);
@@ -87,7 +89,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
   displayDocumentArray: any[] = [];
 
   steps: StepItem[] = [
-    { label: 'Driver Information' },
+    { label: 'Basic Information' },
+    { label: 'Address Details' },
+    { label: 'License Details' },
+    { label: 'Guarantor Details' },
     { label: 'Documents' }
   ];
 
@@ -112,6 +117,13 @@ readonly t = this.translationService.translate.bind(this.translationService);
     labelField: 'codeValue',
     valueField: 'id'
   };
+
+  readonly maritalStatusOptions = [
+    { label: 'Single', value: 'Single' },
+    { label: 'Married', value: 'Married' },
+    { label: 'Divorced', value: 'Divorced' },
+    { label: 'Widowed', value: 'Widowed' }
+  ];
 
   selectedOptions: Record<string, Record<string, unknown> | null> = {};
 
@@ -159,11 +171,43 @@ readonly t = this.translationService.translate.bind(this.translationService);
         { control: 'autoCodeGenerated', labelKey: 'label.autoCodeGenerated', labelFallback: 'Auto Code Generated', type: 'checkbox', colClass: 'col-span-12 md:col-span-3' },
         { control: 'code', labelKey: 'label.code', labelFallback: 'Code', placeholderKey: 'placeholder.code', placeholderFallback: 'e.g. CODE-101', type: 'text', required: true, uppercase: true, visibleWhen: () => !this.autoCodeGenerated },
         { control: 'name', labelKey: 'label.name', labelFallback: 'Name', placeholderKey: 'placeholder.name', placeholderFallback: 'Enter Name', type: 'text', required: true },
+        { control: 'fatherName', labelKey: 'label.fatherName', labelFallback: 'Father Name', placeholderKey: 'placeholder.fatherName', placeholderFallback: 'Enter Father Name', type: 'text' },
+        { control: 'motherName', labelKey: 'label.motherName', labelFallback: 'Mother Name', placeholderKey: 'placeholder.motherName', placeholderFallback: 'Enter Mother Name', type: 'text' },
         { control: 'dateOfBirth', labelKey: 'label.dob', labelFallback: 'DOB', placeholderKey: 'placeholder.selectDob', placeholderFallback: 'Select DOB', type: 'date' },
+        { control: 'dateOfJoining', labelKey: 'label.dateOfJoining', labelFallback: 'Date of Joining', placeholderKey: 'placeholder.dateOfJoining', placeholderFallback: 'Select Date of Joining', type: 'date' },
+        { control: 'lastWorkingDay', labelKey: 'label.lastWorkingDay', labelFallback: 'Last Working Day', placeholderKey: 'placeholder.lastWorkingDay', placeholderFallback: 'Select Last Working Day', type: 'date' },
+        { control: 'maritalStatusId', labelKey: 'label.maritalStatus', labelFallback: 'Marital Status', placeholderKey: 'placeholder.maritalStatus', placeholderFallback: 'Select Marital Status', type: 'static-select', options: this.maritalStatusOptions },
+        { control: 'religion', labelKey: 'label.religion', labelFallback: 'Religion', placeholderKey: 'placeholder.religion', placeholderFallback: 'Enter Religion', type: 'text' },
+        { control: 'passportNumber', labelKey: 'label.passportNumber', labelFallback: 'Passport Number', placeholderKey: 'placeholder.passportNumber', placeholderFallback: 'Enter Passport Number', type: 'text', uppercase: true },
         { control: 'mobile', labelKey: 'label.mobile', labelFallback: 'Mobile', type: 'text', required: true },
         { control: 'email', labelKey: 'label.email', labelFallback: 'Email', placeholderKey: 'placeholder.email', placeholderFallback: 'e.g. example@email.com', type: 'email' },
         { control: 'alternateContact1', labelKey: 'label.alternateContact1', labelFallback: 'Alternate Contact 1', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 },
-        { control: 'alternateContact2', labelKey: 'label.alternateContact2', labelFallback: 'Alternate Contact 2', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 }
+        { control: 'alternateContact2', labelKey: 'label.alternateContact2', labelFallback: 'Alternate Contact 2', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 },
+        { control: 'assignedVehicleId', labelKey: 'label.assignedVehicle', labelFallback: 'Assigned Vehicle', placeholderKey: 'placeholder.assignedVehicle', placeholderFallback: 'Select Vehicle', type: 'lazy', required: true, endpoint: this.vehicleEndpoint, payload: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { vehicleNumber: true, id: true } }, optionLabel: 'vehicleNumber', optionValue: 'id', labelField: 'vehicleNumber', selectedKey: 'vehicleMaster' }
+      ]
+    },
+    {
+      titleKey: 'group.permanentAddressDetails',
+      titleFallback: 'Permanent Address Details',
+      fields: [
+        { control: 'permAddressLine1', labelKey: 'label.address1', labelFallback: 'Address 1', placeholderKey: 'placeholder.address1', placeholderFallback: 'Enter Address 1', type: 'text' },
+        { control: 'permAddressLine2', labelKey: 'label.address2', labelFallback: 'Address 2', placeholderKey: 'placeholder.address2', placeholderFallback: 'Enter Address 2', type: 'text' },
+        { control: 'permCountryId', labelKey: 'label.countryCode', labelFallback: 'Country', placeholderKey: 'placeholder.country', placeholderFallback: 'Select Country', type: 'lazy', endpoint: this.countryEndpoint, payload: this.nameCodePayload(), optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'permCountry', visibleWhen: () => false },
+        { control: 'permStateId', labelKey: 'label.stateName', labelFallback: 'State', placeholderKey: 'placeholder.state', placeholderFallback: 'Select State', type: 'lazy', endpoint: this.stateEndpoint, payload: {}, optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'permState', dependsOn: 'permCountryId' },
+        { control: 'permCityId', labelKey: 'label.cityName', labelFallback: 'City', placeholderKey: 'placeholder.city', placeholderFallback: 'Select City', type: 'lazy', endpoint: this.cityEndpoint, payload: {}, optionLabel: 'name', optionValue: 'id', labelField: 'name', selectedKey: 'permCity', dependsOn: 'permStateId' },
+        { control: 'permPincodeId', labelKey: 'label.postalCode', labelFallback: 'Postal Code', placeholderKey: 'placeholder.postalCode', placeholderFallback: 'Select Postal Code', type: 'lazy', endpoint: this.postalCodeEndpoint, payload: {}, optionLabel: 'code', optionValue: 'id', labelField: 'code', selectedKey: 'permPincode', dependsOn: 'permCityId', responseTransform: this.postalResponseTransform }
+      ]
+    },
+    {
+      titleKey: 'group.temporaryAddressDetails',
+      titleFallback: 'Temporary Address Details',
+      fields: [
+        { control: 'tempAddressLine1', labelKey: 'label.address1', labelFallback: 'Address 1', placeholderKey: 'placeholder.address1', placeholderFallback: 'Enter Address 1', type: 'text' },
+        { control: 'tempAddressLine2', labelKey: 'label.address2', labelFallback: 'Address 2', placeholderKey: 'placeholder.address2', placeholderFallback: 'Enter Address 2', type: 'text' },
+        { control: 'tempCountryId', labelKey: 'label.countryCode', labelFallback: 'Country', placeholderKey: 'placeholder.country', placeholderFallback: 'Select Country', type: 'lazy', endpoint: this.countryEndpoint, payload: this.nameCodePayload(), optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'tempCountry' },
+        { control: 'tempStateId', labelKey: 'label.stateName', labelFallback: 'State', placeholderKey: 'placeholder.state', placeholderFallback: 'Select State', type: 'lazy', endpoint: this.stateEndpoint, payload: {}, optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'tempState', dependsOn: 'tempCountryId' },
+        { control: 'tempCityId', labelKey: 'label.cityName', labelFallback: 'City', placeholderKey: 'placeholder.city', placeholderFallback: 'Select City', type: 'lazy', endpoint: this.cityEndpoint, payload: {}, optionLabel: 'name', optionValue: 'id', labelField: 'name', selectedKey: 'tempCity', dependsOn: 'tempStateId' },
+        { control: 'tempPincodeId', labelKey: 'label.postalCode', labelFallback: 'Postal Code', placeholderKey: 'placeholder.postalCode', placeholderFallback: 'Select Postal Code', type: 'lazy', endpoint: this.postalCodeEndpoint, payload: {}, optionLabel: 'code', optionValue: 'id', labelField: 'code', selectedKey: 'tempPincode', dependsOn: 'tempCityId', responseTransform: this.postalResponseTransform }
       ]
     },
     {
@@ -180,71 +224,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
       ]
     },
     {
-      titleKey: 'group.permanentAddressDetails',
-      titleFallback: 'Permanent Address Details',
-      fields: [
-        { control: 'permAddressLine1', labelKey: 'label.address1', labelFallback: 'Address 1', placeholderKey: 'placeholder.address1', placeholderFallback: 'Enter Address 1', type: 'text' },
-        { control: 'permAddressLine2', labelKey: 'label.address2', labelFallback: 'Address 2', placeholderKey: 'placeholder.address2', placeholderFallback: 'Enter Address 2', type: 'text' },
-        { control: 'permCountryId', labelKey: 'label.countryCode', labelFallback: 'Country', placeholderKey: 'placeholder.country', placeholderFallback: 'Select Country', type: 'lazy', endpoint: this.countryEndpoint, payload: this.nameCodePayload(), optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'permCountry', visibleWhen: () => false },
-        { control: 'permStateId', labelKey: 'label.stateName', labelFallback: 'State', placeholderKey: 'placeholder.state', placeholderFallback: 'Select State', type: 'lazy', endpoint: this.stateEndpoint, payload: {}, optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'permState', dependsOn: 'permCountryId' },
-        { control: 'permCityId', labelKey: 'label.cityName', labelFallback: 'City', placeholderKey: 'placeholder.city', placeholderFallback: 'Select City', type: 'lazy', endpoint: this.cityEndpoint, payload: {}, optionLabel: 'name', optionValue: 'id', labelField: 'name', selectedKey: 'permCity', dependsOn: 'permStateId' },
-        { control: 'permPincodeId', labelKey: 'label.postalCode', labelFallback: 'Postal Code', placeholderKey: 'placeholder.postalCode', placeholderFallback: 'Select Postal Code', type: 'lazy', endpoint: this.postalCodeEndpoint, payload: {}, optionLabel: 'code', optionValue: 'id', labelField: 'code', selectedKey: 'permPincode', dependsOn: 'permCityId', responseTransform: this.postalResponseTransform, }
-      ]
-    },
-    {
-      titleKey: 'group.temporaryAddressDetails',
-      titleFallback: 'Temporary Address Details',
-      fields: [
-        { control: 'tempAddressLine1', labelKey: 'label.address1', labelFallback: 'Address 1', placeholderKey: 'placeholder.address1', placeholderFallback: 'Enter Address 1', type: 'text' },
-        { control: 'tempAddressLine2', labelKey: 'label.address2', labelFallback: 'Address 2', placeholderKey: 'placeholder.address2', placeholderFallback: 'Enter Address 2', type: 'text' },
-        { control: 'tempCountryId', labelKey: 'label.countryCode', labelFallback: 'Country', placeholderKey: 'placeholder.country', placeholderFallback: 'Select Country', type: 'lazy', endpoint: this.countryEndpoint, payload: this.nameCodePayload(), optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'tempCountry' },
-        { control: 'tempStateId', labelKey: 'label.stateName', labelFallback: 'State', placeholderKey: 'placeholder.state', placeholderFallback: 'Select State', type: 'lazy', endpoint: this.stateEndpoint, payload: {}, optionLabel: 'nameCode', optionValue: 'id', labelField: 'nameCode', selectedKey: 'tempState', dependsOn: 'tempCountryId' },
-        { control: 'tempCityId', labelKey: 'label.cityName', labelFallback: 'City', placeholderKey: 'placeholder.city', placeholderFallback: 'Select City', type: 'lazy', endpoint: this.cityEndpoint, payload: {}, optionLabel: 'name', optionValue: 'id', labelField: 'name', selectedKey: 'tempCity', dependsOn: 'tempStateId' },
-        { control: 'tempPincodeId', labelKey: 'label.postalCode', labelFallback: 'Postal Code', placeholderKey: 'placeholder.postalCode', placeholderFallback: 'Select Postal Code', type: 'lazy', endpoint: this.postalCodeEndpoint, payload: {}, optionLabel: 'code', optionValue: 'id', labelField: 'code', selectedKey: 'tempPincode', dependsOn: 'tempCityId', responseTransform: this.postalResponseTransform, }
-      ]
-    },
-    {
-      titleKey: 'group.referenceDetails',
-      titleFallback: 'Reference Details',
-      fields: [
-        { control: 'reference1Name', labelKey: 'label.name', labelFallback: 'Name', placeholderKey: 'placeholder.reference1Name', placeholderFallback: 'Enter Reference 1 Name', type: 'text' },
-        { control: 'reference1Contact', labelKey: 'label.mobile', labelFallback: 'Mobile', placeholderKey: 'placeholder.mobile', placeholderFallback: 'Enter Mobile Number', type: 'text', numbersOnly: true, maxLength: 10 },
-        { control: 'reference1Address', labelKey: 'label.address1', labelFallback: 'Address 1', placeholderKey: 'placeholder.address', placeholderFallback: 'Enter Address', type: 'text' },
-        { control: 'reference1EmpCode', labelKey: 'label.employeeCode', labelFallback: 'Employee Code', placeholderKey: 'placeholder.employeeCode', placeholderFallback: 'e.g. EMP-12345', type: 'text', uppercase: true },
-        { control: 'reference1Relation', labelKey: 'label.relation', labelFallback: 'Relation', placeholderKey: 'placeholder.relation', placeholderFallback: 'Enter Relation', type: 'text' },
-        { control: 'reference2Name', labelKey: 'label.name2', labelFallback: 'Name 2', placeholderKey: 'placeholder.reference2Name', placeholderFallback: 'Enter Reference 2 Name', type: 'text' },
-        { control: 'reference2Contact', labelKey: 'label.mobile2', labelFallback: 'Mobile 2', placeholderKey: 'placeholder.mobile', placeholderFallback: 'Enter Mobile Number', type: 'text', numbersOnly: true, maxLength: 10 },
-        { control: 'reference2Address', labelKey: 'label.address2', labelFallback: 'Address 2', placeholderKey: 'placeholder.address', placeholderFallback: 'Enter Address', type: 'text' },
-        { control: 'reference2EmpCode', labelKey: 'label.employeeCode2', labelFallback: 'Employee Code 2', placeholderKey: 'placeholder.employeeCode', placeholderFallback: 'e.g. EMP-67890', type: 'text', uppercase: true },
-        { control: 'reference2Relation', labelKey: 'label.relation2', labelFallback: 'Relation 2', placeholderKey: 'placeholder.relation', placeholderFallback: 'Enter Relation', type: 'text' },
-        { control: 'addressProofNo', labelKey: 'label.addressProof', labelFallback: 'Address Proof', placeholderKey: 'placeholder.addressProof', placeholderFallback: 'Enter Address Proof', type: 'text' }
-      ]
-    },
-    {
-      titleKey: 'group.employmentDetails',
-      titleFallback: 'Employment Details',
-      fields: [
-        { control: 'prevCompanyName', labelKey: 'label.previousCompanyName', labelFallback: 'Previous Company Name', placeholderKey: 'placeholder.name', placeholderFallback: 'Enter Name', type: 'text' },
-        { control: 'prevCompanyContactName', labelKey: 'label.previousCompanyContactName', labelFallback: 'Previous Company Contact Name', placeholderKey: 'placeholder.name', placeholderFallback: 'Enter Name', type: 'text' },
-        { control: 'prevCompanyContactNumber', labelKey: 'label.previousCompanyContactNumber', labelFallback: 'Previous Company Contact Number', placeholderKey: 'placeholder.mobile', placeholderFallback: 'Enter Mobile Number', type: 'text', numbersOnly: true, maxLength: 10 },
-        { control: 'prevCompanyAddress', labelKey: 'label.previousCompanyAddress', labelFallback: 'Previous Company Address', placeholderKey: 'placeholder.address', placeholderFallback: 'Enter Address', type: 'text' },
-        { control: 'employmentTypeId', labelKey: 'label.employmentType', labelFallback: 'Employment Type', placeholderKey: 'placeholder.employmentType', placeholderFallback: 'Select Employment Type', type: 'lazy', endpoint: this.quickCodeEndpoint, payload: this.quickPayload('EmploymentType'), optionLabel: 'codeValue', optionValue: 'id', labelField: 'codeValue', selectedKey: 'employmentType' }
-      ]
-    },
-    {
       titleKey: 'group.guarantorDetails',
       titleFallback: 'Guarantor Details',
       fields: [
         { control: 'guarantorName', labelKey: 'label.name', labelFallback: 'Name', placeholderKey: 'placeholder.guarantorName', placeholderFallback: 'Enter Guarantor Name', type: 'text' },
         { control: 'guarantorContact', labelKey: 'label.mobile', labelFallback: 'Mobile', placeholderKey: 'placeholder.mobile', placeholderFallback: 'Enter Mobile Number', type: 'text', numbersOnly: true, maxLength: 10 },
         { control: 'guarantorAddress', labelKey: 'label.address', labelFallback: 'Address', placeholderKey: 'placeholder.address', placeholderFallback: 'Enter Address', type: 'text' }
-      ]
-    },
-    {
-      titleKey: 'group.assignment',
-      titleFallback: 'Assignment',
-      fields: [
-        { control: 'assignedVehicleId', labelKey: 'label.assignedVehicle', labelFallback: 'Assigned Vehicle', placeholderKey: 'placeholder.assignedVehicle', placeholderFallback: 'Select Vehicle', type: 'lazy', required: true, endpoint: this.vehicleEndpoint, payload: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { vehicleNumber: true, id: true } }, optionLabel: 'vehicleNumber', optionValue: 'id', labelField: 'vehicleNumber', selectedKey: 'vehicleMaster' }
       ]
     }
   ];
@@ -254,7 +239,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
       autoCodeGenerated: [true],
       code: [''],
       name: ['', Validators.required],
+      fatherName: [''],
+      motherName: [''],
       dateOfBirth: [null],
+      dateOfJoining: [null],
+      lastWorkingDay: [null],
+      maritalStatusId: [null],
+      religion: [''],
+      passportNumber: [''],
       permCountryId: [null],
       mobile: ['', Validators.required],
       email: ['', Validators.email],
@@ -278,22 +270,6 @@ readonly t = this.translationService.translate.bind(this.translationService);
       tempStateId: [null],
       tempCityId: [null],
       tempPincodeId: [null],
-      reference1Name: [''],
-      reference1Contact: ['', Validators.pattern(/^[6-9]\d{9}$/)],
-      reference1Address: [''],
-      reference1EmpCode: [''],
-      reference1Relation: [''],
-      reference2Name: [''],
-      reference2Contact: ['', Validators.pattern(/^[6-9]\d{9}$/)],
-      reference2Address: [''],
-      reference2EmpCode: [''],
-      reference2Relation: [''],
-      addressProofNo: [''],
-      prevCompanyName: [''],
-      prevCompanyContactName: [''],
-      prevCompanyContactNumber: ['', Validators.pattern(/^[6-9]\d{9}$/)],
-      prevCompanyAddress: [''],
-      employmentTypeId: [null],
       guarantorName: [''],
       guarantorContact: ['', Validators.pattern(/^[6-9]\d{9}$/)],
       guarantorAddress: [''],
@@ -341,7 +317,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
       ...data,
       dateOfBirth: this.toDate(data['dateOfBirth']),
       licenseIssueDate: this.toDate(data['licenseIssueDate']),
-      licenseValidTill: this.toDate(data['licenseValidTill'])
+      licenseValidTill: this.toDate(data['licenseValidTill']),
+      dateOfJoining: this.toDate(data['dateOfJoining']),
+      lastWorkingDay: this.toDate(data['lastWorkingDay']),
     }, { emitEvent: false });
 
     const attachments = data['attachments'] || data['documents'];
@@ -371,18 +349,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
       event.proceed(false);
       return;
     }
-
     this.currentStep = event.to;
     event.proceed(true);
   }
 
   nextStep(): void {
-    if (!this.validateDriverInfo()) return;
-    this.currentStep = 2;
+    if (this.currentStep === 1 && !this.validateDriverInfo()) return;
+    if (this.currentStep < 5) this.currentStep++;
   }
 
   previousStep(): void {
-    this.currentStep = 1;
+    if (this.currentStep > 1) this.currentStep--;
   }
 
   onSubmit(): void {
@@ -598,7 +575,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       select: { nameCode: true, id: true },
       ...(countryId ? { filters: { countryId: { equals: countryId } } } : {})
 
-};
+    };
   }
 
   get permCityPayload() {
@@ -608,16 +585,19 @@ readonly t = this.translationService.translate.bind(this.translationService);
       select: { name: true, id: true },
       ...(stateId ? { filters: { stateId: { equals: stateId } } } : {})
 
-};
+    };
   }
 
   get permPostalPayload() {
     const cityId = this.driverForm?.get('permCityId')?.value;
     return {
-      select: { id: true, cityId: true, area: { orderBy: { code: 'asc' } } },
+      select: {
+        id: true,
+        cityId: true,
+        area: { orderBy: { code: 'asc' } }
+      },
       ...(cityId ? { filters: { cityId: { equals: cityId } } } : {})
-
-};
+    };
   }
 
   get tempStatePayload() {
@@ -627,7 +607,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       select: { nameCode: true, id: true },
       ...(countryId ? { filters: { countryId: { equals: countryId } } } : {})
 
-};
+    };
   }
 
   get tempCityPayload() {
@@ -637,7 +617,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       select: { name: true, id: true },
       ...(stateId ? { filters: { stateId: { equals: stateId } } } : {})
 
-};
+    };
   }
 
   get tempPostalPayload() {
@@ -646,7 +626,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       select: { id: true, cityId: true, area: { orderBy: { code: 'asc' } } },
       ...(cityId ? { filters: { cityId: { equals: cityId } } } : {})
 
-};
+    };
   }
 
   getFieldPayload(field: DriverField): Record<string, unknown> {
