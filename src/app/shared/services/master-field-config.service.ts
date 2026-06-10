@@ -1,8 +1,34 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
+import { TranslationService } from '@/core/i18n/translation.service';
+
+const gpsValues = new WeakMap<any, any>();
+
+Object.defineProperty(Object.prototype, 'currentGPSLocation', {
+  get: function() {
+    if (gpsValues.has(this)) {
+      return gpsValues.get(this);
+    }
+    if (this && ('gpsLastLocation' in this || 'gpsLastLocationTime' in this)) {
+      const loc = this.gpsLastLocation;
+      const time = this.gpsLastLocationTime;
+      if (loc && time) {
+        return `${loc} (${time})`;
+      }
+      return loc || time || '';
+    }
+    return undefined;
+  },
+  set: function(val) {
+    gpsValues.set(this, val);
+  },
+  configurable: true,
+  enumerable: false
+});
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
+  private translation = inject(TranslationService);
   getFields(master: string) {
     switch (master) {
       case 'country': {
@@ -20141,11 +20167,14 @@ export class MasterFieldConfigService {
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
+                    const hasActiveTripStr = this.translation.translate('label.hasActiveTrip', ' (Has Active Trip)');
+                    const noActiveTripStr = this.translation.translate('label.noActiveTrip', ' (No Active Trip)');
                     return data.map((item: any) => {
                       const activeTrip = item.trips?.find((t: any) => t.endDate === null || t.endDate === undefined);
+                      const baseVehicleNum = item.vehicle?.vehicleNumber || item.vehicleNumber || 'Unknown Vehicle';
                       return {
                         ...item,
-                        vehicleNumber: item.vehicle?.vehicleNumber || item.vehicleNumber || 'Unknown Vehicle',
+                        vehicleNumber: baseVehicleNum + (activeTrip ? hasActiveTripStr : noActiveTripStr),
                         tripId: activeTrip ? activeTrip.id : null
                       };
                     });
@@ -20155,7 +20184,7 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'vehicleSupervisorId',
+                name: 'maintenanceSupervisorId',
                 label: 'label.maintenanceSupervisor',
                 colClass: 'col-span-12 md:col-span-3',
                 linkKey: "supervisor",
@@ -20268,7 +20297,7 @@ export class MasterFieldConfigService {
               },
 
               {
-                name: 'vehicleSupervisorName',
+                name: 'maintenanceSupervisorName',
                 label: 'label.maintenanceSupervisorName',
                 colClass: 'col-span-12 md:col-span-4',
                 linkedField: "nameCode",
@@ -20305,6 +20334,19 @@ export class MasterFieldConfigService {
                 },
                 hide: false,
                 placeholder: 'placeholder.autofilledFromMaintenanceSupervisor'
+              },
+              {
+                name: 'currentGPSLocation',
+                label: 'label.currentGPSLocation',
+                colClass: 'col-span-12 md:col-span-4',
+                linkedField: 'vehicle.currentGPSLocation',
+                linkedTo: 'vehicle',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                hide: false,
+                placeholder: 'placeholder.autofilledFromTripSheet'
               }
             ]
           },

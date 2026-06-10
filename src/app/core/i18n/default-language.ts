@@ -1252,7 +1252,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
         "attachments": "Attachments",
         "partsList": "Parts List",
-        "oldPartsRequired": "Old Parts Required"
+        "oldPartsRequired": "Old Parts Required",
+        "hasActiveTrip": " (Has Active Trip)",
+        "noActiveTrip": " (No Active Trip)",
+        "currentGPSLocation": "Current GPS Location"
     },
     "errorMessages": {
 
