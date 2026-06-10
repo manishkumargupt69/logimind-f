@@ -21,8 +21,10 @@ import { TableModule } from 'primeng/table';
 import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TooltipModule } from 'primeng/tooltip';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { finalize } from 'rxjs';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { EVENT_ENDPOINTS } from '@/apiEndPoint';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
@@ -90,6 +92,16 @@ interface TripExecutionUnloadData {
   cnNumber: string;
   unloadDateTime: string;
   unloadQty: number;
+  podOk: boolean;
+  podStatus: 'OK' | 'NOT_OK';
+  podDocuments?: Array<{
+    id?: string;
+    documentType?: string;
+    documentNumber?: string;
+    description?: string;
+    uniqueId?: string;
+    cnNumber?: string;
+  }>;
   remarks: string;
 }
 
@@ -116,6 +128,7 @@ type TripExecutionItemFormGroup = FormGroup<{
   loadQty: FormControl<number | null>;
   unloadDateTime: FormControl<Date | null>;
   unloadQty: FormControl<number | null>;
+  podOk: FormControl<boolean>;
   remarks: FormControl<string | null>;
 }>;
 
@@ -143,7 +156,9 @@ type TripExecutionActionForm = FormGroup<{
     TextareaModule,
     InputNumberModule,
     TooltipModule,
+    ToggleSwitchModule,
     LazyDropdownComponent,
+    FileUploadComponent,
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -238,6 +253,7 @@ export class TripExecutionComponent implements OnInit {
   showTripExecution = false;
   showTripExecutionDialog = signal(false);
   showTripExecutionActionDialog = signal(false);
+  showPodUploadDialog = signal(false);
   showTripEvent = false;
   startTripForm: FormGroup;
   endTripForm: FormGroup;
@@ -245,9 +261,22 @@ export class TripExecutionComponent implements OnInit {
   tripExecutionActionForm: TripExecutionActionForm;
   selectedRouteSegment = signal<TripRouteSegment | null>(null);
   currentAction = signal<TripExecutionActionType | null>(null);
+  currentPodUploadCnNumber = signal<string | null>(null);
   loading = signal(false);
   private readonly loadedCnState = new Map<string, LoadedCnState>();
+  private readonly podFilesByCn = new Map<string, UploadedFile[]>();
   readonly maxDate = new Date();
+  readonly podFileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+  podDocType: string | null = 'CN';
 
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -444,6 +473,12 @@ export class TripExecutionComponent implements OnInit {
     return this.executionItems.length > 0 && this.executionItems.controls.every((itemForm) => itemForm.disabled);
   }
 
+  get podUploadDialogHeader(): string {
+    const title = this.t('dialogs.uploadPod', 'Upload POD');
+    const cnNumber = this.currentPodUploadCnNumber();
+    return cnNumber ? `${title} - ${cnNumber}` : title;
+  }
+
   get tripExecutionActionDialogHeader(): string {
     const config = this.currentActionConfig;
     return config ? this.t(config.titleKey, config.titleFallback) : '';
@@ -473,6 +508,8 @@ export class TripExecutionComponent implements OnInit {
 
   closeTripExecutionActionDialog(): void {
     this.showTripExecutionActionDialog.set(false);
+    this.showPodUploadDialog.set(false);
+    this.currentPodUploadCnNumber.set(null);
     this.selectedRouteSegment.set(null);
     this.currentAction.set(null);
     this.loading.set(false);
@@ -543,7 +580,9 @@ export class TripExecutionComponent implements OnInit {
       return;
     }
 
-    if (this.tripExecutionActionForm.invalid) {
+    const isSegmentLevelAction = actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE';
+
+    if (isSegmentLevelAction && this.tripExecutionActionForm.invalid) {
       this.tripExecutionActionForm.markAllAsTouched();
       this.utilityService.showWarn(
         this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
@@ -587,11 +626,13 @@ export class TripExecutionComponent implements OnInit {
   }
 
   private submitTripExecutionPayload(payload: TripExecutionSubmitPayload, actionInput: TripExecutionActionDialogInput) {
+    const requestBody = this.buildTripExecutionRequestBody(payload, actionInput);
+
     if (this.isTripExecutionEditAction(actionInput)) {
-      return this.orgService.updateTripExecution(payload.routeSegmentId, payload);
+      return this.orgService.updateTripExecution(payload.routeSegmentId, requestBody);
     }
 
-    return this.orgService.saveTripExecution(payload);
+    return this.orgService.saveTripExecution(requestBody);
   }
 
   private isTripExecutionEditAction(actionInput: TripExecutionActionDialogInput): boolean {
@@ -606,7 +647,7 @@ export class TripExecutionComponent implements OnInit {
   private buildTripExecutionActionForm(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): void {
     this.resetTripExecutionActionForm();
     const config = this.tripExecutionActionConfigs[actionType];
-    this.tripExecutionActionForm.controls.remarks.setValue(routeSegment.remarks || '');
+    // this.tripExecutionActionForm.controls.remarks.setValue(routeSegment.remarks || '');
 
     if (!config.sourceKey) {
       const existingEvent = ((routeSegment as any).operationEvents || []).find((e: any) => e.eventType === actionType && e.cnNumber === null);
@@ -647,7 +688,8 @@ export class TripExecutionComponent implements OnInit {
         actionType === 'UNLOAD' ? this.toOptionalDate(existingEvent?.eventDateTime) : null
       ),
       unloadQty: this.fb.control<number | null>(actionType === 'UNLOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
-      remarks: this.fb.control<string | null>(existingEvent?.remarks || routeSegment.remarks || ''),
+      podOk: this.fb.nonNullable.control(actionType === 'UNLOAD' ? existingEvent?.podOk !== false : true),
+      remarks: this.fb.control<string | null>(existingEvent?.remarks || ''),
     }) as unknown as TripExecutionItemFormGroup;
 
     if (alreadySaved) {
@@ -656,21 +698,21 @@ export class TripExecutionComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
-      itemForm.controls.loadDateTime.setValidators([Validators.required]);
-      itemForm.controls.loadQty.setValidators([Validators.required, Validators.min(0.01)]);
+      itemForm.controls.loadQty.setValidators([Validators.min(0.01)]);
       itemForm.controls.loadDateTime.updateValueAndValidity();
       itemForm.controls.loadQty.updateValueAndValidity();
     }
 
     if (actionType === 'UNLOAD') {
-      itemForm.controls.unloadDateTime.setValidators([Validators.required]);
       itemForm.controls.unloadQty.setValidators([
-        Validators.required,
         Validators.min(0.01),
         ...this.getUnloadQuantityValidators(cnNumber)
       ]);
       itemForm.controls.unloadDateTime.updateValueAndValidity();
       itemForm.controls.unloadQty.updateValueAndValidity();
+
+      const podFiles = this.mapExistingPodFiles(existingEvent?.podDocuments || existingEvent?.attachments || []);
+      this.podFilesByCn.set(cnNumber, podFiles);
     }
 
     return itemForm;
@@ -728,9 +770,75 @@ export class TripExecutionComponent implements OnInit {
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
-    if (actionInput.actionType !== 'UNLOAD') return true;
+    if (actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE') {
+      return true;
+    }
 
-    const invalidCn = this.executionItems.controls.find((itemForm) => {
+    const cnActionType: 'LOAD' | 'UNLOAD' = actionInput.actionType === 'LOAD' ? 'LOAD' : 'UNLOAD';
+
+    const rowsToSubmit = this.getRowsToSubmit(cnActionType);
+    if (!rowsToSubmit.length) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.fillAnyCnToSubmit', 'Please fill at least one CN row to submit.')
+      );
+      return false;
+    }
+
+    const incompleteRow = rowsToSubmit.find((itemForm) => {
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      return !values.dateValue || !values.qtyValue;
+    });
+
+    if (incompleteRow) {
+      const values = this.getActionRowValues(incompleteRow, cnActionType);
+      if (!values.dateValue) {
+        values.dateControl.setErrors({ ...(values.dateControl.errors || {}), required: true });
+        values.dateControl.markAsTouched();
+      }
+
+      if (!values.qtyValue) {
+        values.qtyControl.setErrors({ ...(values.qtyControl.errors || {}), required: true });
+        values.qtyControl.markAsTouched();
+      }
+
+      this.utilityService.showWarn(
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return false;
+    }
+
+    const invalidInputRow = rowsToSubmit.find((itemForm) => {
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      values.qtyControl.updateValueAndValidity({ emitEvent: false });
+      return values.qtyControl.invalid;
+    });
+
+    if (invalidInputRow) {
+      const values = this.getActionRowValues(invalidInputRow, cnActionType);
+      values.qtyControl.markAsTouched();
+      this.utilityService.showWarn(
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return false;
+    }
+
+    if (cnActionType !== 'UNLOAD') {
+      return true;
+    }
+
+    const missingPodDocuments = rowsToSubmit.find((itemForm) => {
+      const cnNumber = itemForm.controls.cnNumber.value;
+      return this.getPodFilesForCn(cnNumber).length === 0;
+    });
+
+    if (missingPodDocuments) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for this CN.')
+      );
+      return false;
+    }
+
+    const invalidCn = rowsToSubmit.find((itemForm) => {
       const cnNumber = itemForm.controls.cnNumber.value;
       return !this.isConsignmentLoadedBeforeSegment(cnNumber, actionInput.routeSegment);
     });
@@ -746,7 +854,7 @@ export class TripExecutionComponent implements OnInit {
       return false;
     }
 
-    const overQtyCn = this.executionItems.controls.find((itemForm) => {
+    const overQtyCn = rowsToSubmit.find((itemForm) => {
       const cnNumber = itemForm.controls.cnNumber.value;
       const loadedState = this.loadedCnState.get(cnNumber);
       const unloadQty = Number(itemForm.controls.unloadQty.value || 0);
@@ -801,6 +909,9 @@ export class TripExecutionComponent implements OnInit {
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.executionItems.clear();
+    this.podFilesByCn.clear();
+    this.showPodUploadDialog.set(false);
+    this.currentPodUploadCnNumber.set(null);
   }
 
   private getTripExecutionActionDialogInput(): TripExecutionActionDialogInput | null {
@@ -825,20 +936,226 @@ export class TripExecutionComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
-      return formValue.items.map((item) => ({
-        cnNumber: item.cnNumber,
-        loadDateTime: this.toIsoDateTime(item.loadDateTime),
-        loadQty: Number(item.loadQty),
-        remarks: item.remarks?.trim() || ''
+      return this.getRowsToSubmit('LOAD').map((itemForm) => ({
+        cnNumber: itemForm.controls.cnNumber.value,
+        loadDateTime: this.toIsoDateTime(itemForm.controls.loadDateTime.value),
+        loadQty: Number(itemForm.controls.loadQty.value),
+        remarks: itemForm.controls.remarks.value?.trim() || ''
       }));
     }
 
-    return formValue.items.map((item) => ({
-      cnNumber: item.cnNumber,
-      unloadDateTime: this.toIsoDateTime(item.unloadDateTime),
-      unloadQty: Number(item.unloadQty),
-      remarks: item.remarks?.trim() || ''
+    return this.getRowsToSubmit('UNLOAD').map((itemForm) => ({
+      cnNumber: itemForm.controls.cnNumber.value,
+      unloadDateTime: this.toIsoDateTime(itemForm.controls.unloadDateTime.value),
+      unloadQty: Number(itemForm.controls.unloadQty.value),
+      podOk: !!itemForm.controls.podOk.value,
+      podStatus: itemForm.controls.podOk.value ? 'OK' as const : 'NOT_OK' as const,
+      podDocuments: this.buildPodDocumentsMeta(itemForm.controls.cnNumber.value),
+      remarks: itemForm.controls.remarks.value?.trim() || ''
     }));
+  }
+
+  private getRowsToSubmit(actionType: 'LOAD' | 'UNLOAD'): TripExecutionItemFormGroup[] {
+    return this.executionItems.controls.filter((itemForm) => {
+      if (itemForm.disabled) return false;
+
+      if (actionType === 'LOAD') {
+        const hasDate = !!itemForm.controls.loadDateTime.value;
+        const hasQty = !!itemForm.controls.loadQty.value;
+        return hasDate || hasQty;
+      }
+
+      const hasDate = !!itemForm.controls.unloadDateTime.value;
+      const hasQty = !!itemForm.controls.unloadQty.value;
+      return hasDate || hasQty;
+    });
+  }
+
+  private getActionRowValues(itemForm: TripExecutionItemFormGroup, actionType: 'LOAD' | 'UNLOAD') {
+    if (actionType === 'LOAD') {
+      return {
+        dateValue: itemForm.controls.loadDateTime.value,
+        qtyValue: itemForm.controls.loadQty.value,
+        dateControl: itemForm.controls.loadDateTime,
+        qtyControl: itemForm.controls.loadQty,
+      };
+    }
+
+    return {
+      dateValue: itemForm.controls.unloadDateTime.value,
+      qtyValue: itemForm.controls.unloadQty.value,
+      dateControl: itemForm.controls.unloadDateTime,
+      qtyControl: itemForm.controls.unloadQty,
+    };
+  }
+
+  openPodUploadDialog(rowIndex: number): void {
+    const itemForm = this.executionItems.at(rowIndex);
+    const cnNumber = itemForm?.controls.cnNumber.value;
+    if (!cnNumber || itemForm.disabled) return;
+
+    this.currentPodUploadCnNumber.set(cnNumber);
+    this.showPodUploadDialog.set(true);
+    this.cdr.markForCheck();
+  }
+
+  closePodUploadDialog(): void {
+    this.showPodUploadDialog.set(false);
+    this.currentPodUploadCnNumber.set(null);
+    this.cdr.markForCheck();
+  }
+
+  onPodUploadDialogVisibleChange(visible: boolean): void {
+    if (!visible) {
+      this.closePodUploadDialog();
+      return;
+    }
+
+    this.showPodUploadDialog.set(true);
+  }
+
+  onPodFilesChange(files: UploadedFile[]): void {
+    const cnNumber = this.currentPodUploadCnNumber();
+    if (!cnNumber) return;
+
+    this.podFilesByCn.set(cnNumber, [...files]);
+    this.cdr.markForCheck();
+  }
+
+  onPodFilePreview(_file: UploadedFile): void {
+    // Preview is handled inside shared file upload component.
+  }
+
+  onPodFileDownload(_file: UploadedFile): void {
+    // Download is handled inside shared file upload component.
+  }
+
+  onPodFileDelete(_fileId: string): void {
+    // filesChange emits the latest list; no extra handling needed.
+  }
+
+  getCurrentPodFiles(): UploadedFile[] {
+    const cnNumber = this.currentPodUploadCnNumber();
+    return cnNumber ? this.getPodFilesForCn(cnNumber) : [];
+  }
+
+  getPodFilesForCn(cnNumber: string): UploadedFile[] {
+    return this.podFilesByCn.get(cnNumber) || [];
+  }
+
+  getPodFileCount(cnNumber: string): number {
+    return this.getPodFilesForCn(cnNumber).length;
+  }
+
+  isExecutionRowSaved(rowIndex: number): boolean {
+    return this.executionItems.at(rowIndex)?.disabled || false;
+  }
+
+  getExecutionRowSubmitStatusLabel(rowIndex: number): string {
+    return this.isExecutionRowSaved(rowIndex)
+      ? this.t('label.saved', 'Saved')
+      : this.t('label.pending', 'Pending');
+  }
+
+  getPodStatusLabel(rowIndex: number): string {
+    const podOk = this.executionItems.at(rowIndex)?.controls.podOk.value;
+    return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
+  }
+
+  private mapExistingPodFiles(files: any[]): UploadedFile[] {
+    if (!Array.isArray(files)) return [];
+
+    return files.map((file: any) => ({
+      id: file.id || crypto.randomUUID(),
+      name: file.name || file.documentName || file.documentNumber || this.t('label.document', 'Document'),
+      size: file.size && file.size > 0 ? file.size : 1,
+      type: file.type || '',
+      lastModified: file.lastModified || 0,
+      objectURL: file.signedUrl || file.attachmentUrl || '',
+      originalFile: null,
+      documentType: file.documentType,
+      documentNumber: file.documentNumber || file.documentName,
+      description: file.description,
+      attachmentUrl: file.attachmentUrl,
+      signedUrl: file.signedUrl
+    }));
+  }
+
+  private buildPodDocumentsMeta(cnNumber: string): Array<{
+    id?: string;
+    documentType?: string;
+    documentNumber?: string;
+    description?: string;
+    uniqueId?: string;
+    cnNumber?: string;
+  }> {
+    return this.getPodFilesForCn(cnNumber).map((file) => ({
+      id: file.id,
+      documentType: file.documentType,
+      documentNumber: file.documentNumber || file.name,
+      description: file.description,
+      cnNumber
+    }));
+  }
+
+  private buildTripExecutionRequestBody(
+    payload: TripExecutionSubmitPayload,
+    actionInput: TripExecutionActionDialogInput
+  ): TripExecutionSubmitPayload | FormData {
+    if (actionInput.actionType !== 'UNLOAD' || !Array.isArray(payload.data)) {
+      return payload;
+    }
+
+    const unloadData = payload.data as TripExecutionUnloadData[];
+    const filesWithMeta: Array<{
+      file: File;
+      meta: { documentType?: string; documentNumber?: string; description?: string; cnNumber?: string; id?: string; uniqueId?: string };
+    }> = [];
+
+    unloadData.forEach((item) => {
+      const files = this.getPodFilesForCn(item.cnNumber);
+      const podDocuments: Array<{ id?: string; documentType?: string; documentNumber?: string; description?: string; uniqueId?: string; cnNumber?: string }> = [];
+
+      files.forEach((file) => {
+        const meta = {
+          id: file.id,
+          documentType: file.documentType,
+          documentNumber: file.documentNumber || file.name,
+          description: file.description,
+          cnNumber: item.cnNumber
+        };
+
+        if (file.originalFile instanceof File) {
+          const uniqueId = crypto.randomUUID();
+          filesWithMeta.push({
+            file: file.originalFile,
+            meta: { ...meta, uniqueId }
+          });
+          podDocuments.push({ ...meta, uniqueId });
+          return;
+        }
+
+        podDocuments.push(meta);
+      });
+
+      item.podDocuments = podDocuments;
+    });
+
+    if (!filesWithMeta.length) {
+      return payload;
+    }
+
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payload));
+
+    filesWithMeta.forEach((item) => {
+      const fileName = item.file.name || 'pod-file';
+      const uniqueName = item.meta.uniqueId ? `${item.meta.uniqueId}_${fileName}` : fileName;
+      formData.append('files', item.file, uniqueName);
+      formData.append('filesMeta', JSON.stringify(item.meta));
+    });
+
+    return formData;
   }
 
   private toIsoDateTime(value: Date | string | null): string {

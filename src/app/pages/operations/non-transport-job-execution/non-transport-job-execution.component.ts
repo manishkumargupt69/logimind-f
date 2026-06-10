@@ -55,7 +55,7 @@ interface BookingJobRow {
 }
 
 @Component({
-  selector: 'app-non-transport-job-planning-list',
+  selector: 'app-non-transport-job-execution',
   standalone: true,
   imports: [
     CommonModule,
@@ -65,11 +65,11 @@ interface BookingJobRow {
     DialogModule,
     TableModule
   ],
-  templateUrl: './non-transport-job-planning-list.component.html',
-  styleUrl: './non-transport-job-planning-list.component.scss',
+  templateUrl: './non-transport-job-execution.component.html',
+  styleUrl: './non-transport-job-execution.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class NonTransportJobPlanningListComponent {
+export class NonTransportJobExecutionComponent {
   private router = inject(Router);
   private roleManagementService = inject(RoleManagementService);
   private configService = inject(ConfigService);
