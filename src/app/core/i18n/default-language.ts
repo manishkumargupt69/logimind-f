@@ -892,6 +892,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "documentNumber": "Document Number",
         "files": "Files",
         "status": "Status",
+        "fleetType": "Fleet Type",
         "customerName": "Customer Name",
         "customerCode": "Customer Code",
         "product": "Product",

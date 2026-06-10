@@ -996,12 +996,10 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^[A-Z]{2}$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'Zone code is required',
-                    pattern: 'Zone code must be exactly 2 uppercase letters (e.g., DL)'
+                    required: 'Zone code is required'
                   }
                 },
                 transformType: 'allUppercase',
@@ -15979,10 +15977,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a fleet type'
+                    required: false
                   }
                 },
                 placeholder: 'Select a fleet type',
@@ -16018,7 +16013,9 @@ export class MasterFieldConfigService {
                   endpoint: 'zone/search-zone',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: { id: true, nameCode: true, typeId: true, type: { select: { id: true, codeValue: true } } },
+                    filters: { type: { codeValue: 'Operational Zone' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -16044,7 +16041,9 @@ export class MasterFieldConfigService {
                   endpoint: 'zone/search-zone',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: { id: true, nameCode: true, typeId: true, type: { select: { id: true, codeValue: true } } },
+                    filters: { type: { codeValue: 'Operational Zone' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
