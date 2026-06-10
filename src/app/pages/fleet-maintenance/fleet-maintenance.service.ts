@@ -25,9 +25,7 @@ export class FleetMaintenanceService {
     return this.apiClient.put<any>(`${ORM_FLEET_MAINTENANCE.UPDATE}/${id}`, data);
   }
 
-  deleteOrm(ids: string[]): Observable<any> {
-    return this.apiClient.delete<any>(ORM_FLEET_MAINTENANCE.DELETE, 'api', {
-      body: { ids }
-    });
+  deleteOrm(id: string): Observable<any> {
+    return this.apiClient.delete<any>(`${ORM_FLEET_MAINTENANCE.DELETE}/${id}`);
   }
 }

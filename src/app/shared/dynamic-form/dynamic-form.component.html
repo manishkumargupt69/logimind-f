@@ -39,6 +39,9 @@
           <ng-container *ngSwitchCase="'text'" [ngTemplateOutlet]="textField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
+          <ng-container *ngSwitchCase="'location-search'" [ngTemplateOutlet]="locationSearchField"
+            [ngTemplateOutletContext]="{ $implicit: field }">
+          </ng-container>
           <ng-container *ngSwitchCase="'textarea'" [ngTemplateOutlet]="textareaField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
@@ -99,6 +102,42 @@
         class="dynamic-form-control w-full"
         (blur)="field.name === 'branchAddress1' ? onAddressBlur() : null"
       />
+    </ng-template>
+
+    <ng-template #locationSearchField let-field>
+      <ng-container *ngIf="!viewOnly; else locationSearchViewOnly">
+        <span class="p-input-icon-right w-full" style="position:relative; display:block;">
+          <i *ngIf="locationSearchLoading[field.name]" class="pi pi-spin pi-spinner" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);z-index:1;"></i>
+          <p-autocomplete
+            [id]="field.name"
+            [formControlName]="field.name"
+            [suggestions]="locationSearchSuggestions[field.name] || []"
+            [field]="'formattedAddress'"
+            (completeMethod)="onLocationSearch($event, field)"
+            (onSelect)="onLocationSelect($event, field)"
+            [placeholder]="translateFieldPlaceholder(field)"
+            [minLength]="2"
+            [delay]="0"
+            [appendTo]="'body'"
+            [disabled]="viewOnly || field.config?.editable === false"
+            styleClass="w-full"
+            inputStyleClass="w-full dynamic-form-control"
+          >
+            <ng-template #item let-loc>
+              <div class="flex flex-column">
+                <span class="font-medium">{{ loc.formattedAddress }}</span>
+                <small class="text-color-secondary" *ngIf="loc.city || loc.state">
+                  {{ loc.city }}{{ loc.city && loc.state ? ', ' : '' }}{{ loc.state }}
+                </small>
+              </div>
+            </ng-template>
+          </p-autocomplete>
+        </span>
+      </ng-container>
+      <ng-template #locationSearchViewOnly>
+        <input pInputText [id]="field.name" [formControlName]="field.name" [readonly]="true"
+          [disabled]="true" class="dynamic-form-control w-full" />
+      </ng-template>
     </ng-template>
 
     <ng-template #textareaField let-field>

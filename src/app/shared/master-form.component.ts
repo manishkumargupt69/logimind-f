@@ -574,29 +574,106 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'onRoadMaintenance/details-onRoadMaintenance',
 
       payload: {
-        "parts": {
-          "include": {
-            "item": {
-              "include": {
-                "itemSubGroup": true
+        "include": {
+          "attachments": true,
+          "parts": {
+            "select": {
+              "qty": true,
+              "itemSubGroup": {
+                "select": {
+                  "nameCode": true,
+                  "id": true
+                }
+              },
+              "itemGroup": {
+                "select": {
+                  "nameCode": true,
+                  "id": true
+                }
+              },
+              "item": {
+                "select": {
+                  "nameCode": true,
+                  "id": true
+                }
+              },
+              "oldPartsRequired": true
+            }
+          },
+          "ormNature": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "ormType": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "vehicle": {
+            "select": {
+              "fleetTraffic": {
+                "select": {
+                  "fleetTrafficName": true,
+                  "fleetSupervisor": true,
+                  "email": true
+                }
+              }
+            }
+          },
+          "driver": {
+            "select": {
+              "id": true,
+              "name": true,
+              "code": true,
+              "nameCode": true
+            }
+          },
+          "workGroup": {
+            "select": {
+              "id": true,
+              "itemWorkSubGroup": {
+                "select": {
+                  "id": true,
+                  "codeValue": true,
+                  "codeType": true
+                }
               }
             }
           }
-        },
-        include: {
-          ormNature: true,
-          // vehicle: true,
-          vehicle: {
-            select: {
-              id: true, vehicleNumber: true, vehicleTypeId: true,
-              fleetTraffic: true,
-            }
-          },
-          ormType: true,
-          status: true,
-          jobGroup: true
-
         }
+      },
+      responseTransform: (data: any) => {
+        if (data) {
+          if (data.workGroup) {
+            data.workGroupId = data.workGroup.id;
+            data.workGroupIdOptions = [{
+              id: data.workGroup.id,
+              codeValue: data.workGroup.itemWorkSubGroup?.codeValue || ''
+            }];
+          } else if (data.jobGroup) {
+            data.workGroupId = data.jobGroup.id;
+            data.workGroupIdOptions = [{
+              id: data.jobGroup.id,
+              codeValue: data.jobGroup.codeValue || ''
+            }];
+          }
+          if (data.workItem) {
+            data.workItemId = data.workItem.id;
+            data.workItemIdOptions = [{
+              id: data.workItem.id,
+              nameCode: data.workItem.nameCode || data.workItem.itemName || data.workItem.itemCode || ''
+            }];
+          }
+          if (data.nearestCity) {
+            data.nearestCityId = data.nearestCity.id;
+            data.nearestCityIdOptions = [{
+              id: data.nearestCity.id,
+              name: data.nearestCity.name || ''
+            }];
+          }
+        }
+        return data;
       }
     },
     'vehicle': {
