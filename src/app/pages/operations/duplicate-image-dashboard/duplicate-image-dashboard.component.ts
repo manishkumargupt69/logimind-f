@@ -7,7 +7,6 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { DropdownModule } from 'primeng/dropdown';
 import { TagModule } from 'primeng/tag';
-import { InputSwitchModule } from 'primeng/inputswitch';
 import { TableModule } from 'primeng/table';
 import type { ColDef, GridOptions } from 'ag-grid-community';
 import {
@@ -35,7 +34,6 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
     DropdownModule,
     TagModule,
     ButtonModule,
-    InputSwitchModule,
     TableModule,
     MasterListComponent
   ],
@@ -75,7 +73,6 @@ readonly t = this.translationService.translate.bind(this.translationService);
   selectedUserId = signal<string | null>(null);
   selectedFolderName = signal<string | null>(null);
   selectedSource = signal<'ALL' | 'GCS' | 'AWS'>('ALL');
-  useDummyData = signal(false);
 
   users = signal<DuplicateDashboardUser[]>([]);
   userOptions = signal<SelectOption[]>([]);
@@ -119,13 +116,6 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.applyFilters();
   }
 
-  onDummyToggle(): void {
-    this.activeSelection.set(null);
-    this.detailRowData.set([]);
-    this.detailTotalItems.set(0);
-    this.loadSummary();
-  }
-
   selectRow(row: DuplicateSummaryTableRow): void {
     this.activeSelection.set({
       userId: row.userId,
@@ -142,7 +132,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   exportFn = (payload: any): Observable<any> => {
-    return this.dataService.postDetailList(this.buildDetailRequest(payload), this.useDummyData());
+    return this.dataService.postDetailList(this.buildDetailRequest(payload));
   };
 
   trackRow(_index: number, item: DuplicateSummaryTableRow): string {
@@ -161,7 +151,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       clientId: this.clientId
     };
 
-    this.dataService.postUserFolderSummary(filterPayload, this.useDummyData()).subscribe({
+    this.dataService.postUserFolderSummary(filterPayload).subscribe({
       next: (response: DuplicateSummaryResponse<UserFolderDuplicateGroup>) => {
         this.allUserFolderGroups.set(response.data.rows);
 
@@ -245,7 +235,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
 
     this.isDetailLoading.set(true);
-    this.dataService.postDetailList(this.buildDetailRequest(), this.useDummyData()).subscribe({
+    this.dataService.postDetailList(this.buildDetailRequest()).subscribe({
       next: (response: DuplicateDetailListResponse) => {
         this.detailRowData.set(response.data.data || []);
         this.detailTotalItems.set(response.data.totalRecords || 0);

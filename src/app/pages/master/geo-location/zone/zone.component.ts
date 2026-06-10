@@ -92,6 +92,7 @@ export class ZoneComponent implements OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       include: {
+        type: { select: { id: true, codeValue: true } },
         geo: {
           include: {
             state: { select: { nameCode: true } },
