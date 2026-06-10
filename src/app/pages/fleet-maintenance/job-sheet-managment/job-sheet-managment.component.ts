@@ -101,7 +101,7 @@ export class JobSheetManagmentComponent implements OnInit {
   onDeleteAction(item: any): void {
     if (!item) return;
     const selected = Array.isArray(item) ? item : [item];
-    const ids = selected.map(i => i.id).filter(Boolean);
+    const ids = selected.map(i => typeof i === 'string' ? i : i?.id).filter(Boolean);
     if (ids.length === 0) return;
 
     this.confirmationService.confirm({
