@@ -142,7 +142,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "loadingTab": "Loading {tabName}...",
         "addForm": "Add Form",
         "assignAsset": "Assign Asset",
-        "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created."
+        "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created.",
+        "uploadPod": "Upload POD"
     },
     "tabs": {
         "access": "Access",
@@ -229,7 +230,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "viewVersion": "View Version",
         "delete": "Delete",
         "addInvoice": "Add Invoice",
-        "assign": "Assign"
+        "assign": "Assign",
+        "uploadPod": "Upload POD"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -506,6 +508,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillLevel": "Skill Level",
         "issueTo": "Issue To",
         "unloadQty": "Unload Qty",
+        "podStatus": "POD Status",
+        "podUpload": "POD Upload",
+        "podOk": "OK",
+        "podNotOk": "Not OK",
         "area": "Area",
         "assignedToEmployee": "Assigned To Employee",
         "assignmentDate": "Assignment Date",
@@ -831,7 +837,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "checkVolumeConstraints": "Check Volume Constraints",
         "handlingEquipments": "Handling Equipments",
         "equipment": "Handling Equipments",
-        "quantity": "Equipment Quantity",
+        "quantity": "Quantity",
+        "cnQuantity": "Quantity",
         "tripIncompatibility": "Trip Incompatibility",
         "tareWeight": "Tare Weight",
         "maxWeight": "Max Weight",
@@ -1036,6 +1043,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ready": "Ready",
         "actionRequired": "Action Required",
         "pending": "Pending",
+        "saved": "Saved",
         "selectAll": "Select all",
         "selected": "Selected",
         "selectionValidForImport": "Selection is valid and ready for import.",
@@ -1391,7 +1399,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "workGroupRequired": "Work Group is required",
         "workItemRequired": "Work Item is required",
         "everyRunKmRequired": "Every Run KM is required",
-        "periodDaysRequired": "Period Days is required"
+        "periodDaysRequired": "Period Days is required",
+        "fillAnyCnToSubmit": "Please fill at least one CN row to submit.",
+        "podDocumentRequired": "Please upload POD documents for this CN."
     },
     "common": {
         "refresh": "Refresh",
