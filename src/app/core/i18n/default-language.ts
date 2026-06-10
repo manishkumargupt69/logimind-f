@@ -288,6 +288,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectWorkSubGroup": "Select Work Sub Group",
         "enterSkillDescription": "Enter Skill Description",
         "selectSkillSets": "Select Skill Sets",
+        "selectSkillLevel": "Select Skill Level",
         "selectModule": "Select Module",
         "selectHub": "Select HUB",
         "selectDeliveryBranch": "Select Delivery Branch",
@@ -492,7 +493,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectInstruction": "Select instruction",
         "enterSuburbName": "Enter Suburb Name",
         "selectConsignor": "Select Consignor",
-        "enterConsignorAddress": "Enter Consignor Address"
+        "enterConsignorAddress": "Enter Consignor Address",
+        "selectMechanicType": "Select Mechanic Type",
+        "selectVendorTeamMember": "Select Vendor Team Member",
+        "enterPhone": "Enter Phone",
+        "vehicleMakePlaceholder": "e.g. Tata",
+        "vehicleModelPlaceholder": "e.g. Signa",
+        "everyRunKmPlaceholder": "e.g. 10000",
+        "periodDaysPlaceholder": "e.g. 180"
     },
     "label": {
         "maintenanceWorkItems": "Maintenance Work Items",
@@ -501,7 +509,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillDetails": "Skill Details",
         "skillDescription": "Skill Description",
         "skillSet": "Skill Set",
+        "skillLevel": "Skill Level",
         "issueTo": "Issue To",
+        "unloadQty": "Unload Qty",
         "area": "Area",
         "loadStatus": "Load Status",
         "assignedToEmployee": "Assigned To Employee",
@@ -1234,7 +1244,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "availableQty": "Available Qty",
         "requestQty": "Request Qty",
         "dispatchQty": "Dispatch Qty",
-        "receiveQty": "Receive Qty"
+        "receiveQty": "Receive Qty",
+        "mechanicType": "Mechanic Type",
+        "vendorTeamMember": "Vendor Team Member",
+        "skillMatrix": "Skill Matrix",
+        "vehicleMake": "Vehicle Make",
+        "vehicleModel": "Vehicle Model",
+        "scheduleDetails": "Schedule Details",
+        "everyRunKm": "Every Run KM",
+        "periodDays": "Period Days"
     },
     "errorMessages": {
 
@@ -1390,7 +1408,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "thisFieldRequired": "This field is required",
         "selectRowToAssign": "Please select a row to assign.",
         "endDateBeforeStartDate": "End date cannot be before start date.",
-        "fieldTypeNotSupported": "Field type not supported"
+        "fieldTypeNotSupported": "Field type not supported",
+        "mechanicTypeRequired": "Mechanic Type is required",
+        "vendorTeamMemberRequired": "Vendor Team Member is required",
+        "phoneRequired": "Phone number is required",
+        "vehicleTypeRequired": "Vehicle Type is required",
+        "vehicleMakeRequired": "Vehicle Make is required",
+        "vehicleModelRequired": "Vehicle Model is required",
+        "workGroupRequired": "Work Group is required",
+        "workItemRequired": "Work Item is required",
+        "everyRunKmRequired": "Every Run KM is required",
+        "periodDaysRequired": "Period Days is required"
     },
     "common": {
         "refresh": "Refresh",

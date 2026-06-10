@@ -9,10 +9,6 @@ import {
   DuplicateSummaryResponse,
   UserFolderDuplicateGroup
 } from './duplicate-image-dashboard.models';
-import {
-  MOCK_DETAIL_LIST,
-  MOCK_USER_FOLDER_SUMMARY
-} from './duplicate-image-dashboard-dummy-data';
 
 @Injectable({
   providedIn: 'root'
@@ -20,8 +16,8 @@ import {
 export class DuplicateImageDashboardDataService {
   private readonly apiClient = inject(ApiClientService);
 
-  postUserOptions(payload: { clientId: number }, useDummy = true): Observable<DuplicateDashboardUser[]> {
-    return this.postUserFolderSummary({ clientId: payload.clientId }, useDummy).pipe(
+  postUserOptions(payload: { clientId: number }): Observable<DuplicateDashboardUser[]> {
+    return this.postUserFolderSummary({ clientId: payload.clientId }).pipe(
       map((response) => {
         const rows = response.data.rows || [];
         return rows
@@ -36,38 +32,7 @@ export class DuplicateImageDashboardDataService {
     );
   }
 
-  postUserFolderSummary(payload: DuplicateSummaryFilterPayload, useDummy = true): Observable<DuplicateSummaryResponse<UserFolderDuplicateGroup>> {
-    if (useDummy) {
-      let rows = JSON.parse(JSON.stringify(MOCK_USER_FOLDER_SUMMARY));
-
-      if (payload.userId) {
-        rows = rows.filter((item: any) => item.userId === payload.userId);
-      }
-
-      if (payload.folderName) {
-        rows = rows
-          .map((r: any) => ({
-            ...r,
-            folders: r.folders.filter((f: any) => f.folderName === payload.folderName)
-          }))
-          .filter((r: any) => r.folders.length > 0);
-      }
-
-      // Recalculate totalDuplicateCount per user
-      rows.forEach((r: any) => {
-        r.totalDuplicateCount = r.folders.reduce((sum: number, f: any) => sum + f.duplicateCount, 0);
-      });
-
-      const totalDuplicateImages = rows.reduce((sum: number, r: any) => sum + r.totalDuplicateCount, 0);
-
-      return of({
-        data: {
-          totalDuplicateImages,
-          rows
-        }
-      });
-    }
-
+  postUserFolderSummary(payload: DuplicateSummaryFilterPayload): Observable<DuplicateSummaryResponse<UserFolderDuplicateGroup>> {
     return this.apiClient
       .post<any>(DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS.SUMMARY_USER_FOLDER, this.buildSummaryApiPayload(payload))
       .pipe(
@@ -112,57 +77,8 @@ export class DuplicateImageDashboardDataService {
       );
   }
 
-  postDetailList(payload: DuplicateDetailListRequest, useDummy = true): Observable<any> {
-    if (useDummy) {
-      let data = JSON.parse(JSON.stringify(MOCK_DETAIL_LIST));
-
-      // filter by selection
-      if (payload.selection.folderName) {
-        data = data.filter((item: any) => item.folderName === payload.selection.folderName);
-      }
-      if (payload.selection.userId) {
-        data = data.filter((item: any) => item.userDisplay.includes(payload.selection.userId));
-      }
-
-      // filter by global filters
-      if (payload.filters.source && payload.filters.source !== 'ALL') {
-        data = data.filter((item: any) => item.source === payload.filters.source);
-      }
-
-      // filter by search (pHash)
-      if (payload.search) {
-        const searchLower = payload.search.toLowerCase();
-        data = data.filter((item: any) =>
-          item.pHash.toLowerCase().includes(searchLower) ||
-          item.imageName.toLowerCase().includes(searchLower)
-        );
-      }
-
-      // handle format export
-      if (payload.format) {
-        return of({
-          data: {
-            url: 'https://mock-export-url.com/report.' + payload.format.toLowerCase()
-          }
-        });
-      }
-
-      const totalRecords = data.length;
-      const totalPages = Math.ceil(totalRecords / payload.limit);
-      const startIndex = (payload.page - 1) * payload.limit;
-      const paginatedData = data.slice(startIndex, startIndex + payload.limit);
-
-      return of({
-        status: 'success',
-        message: 'Data loaded',
-        data: {
-          data: paginatedData,
-          totalRecords,
-          totalPages,
-          currentPage: payload.page
-        }
-      });
-    }
+  postDetailList(payload: DuplicateDetailListRequest): Observable<any> {
+    const isExportRequest = !!(payload.Excel || payload.Csv || payload.Pdf);
 
     const apiPayload = this.buildDetailApiPayload(payload);
 
@@ -170,7 +86,7 @@ export class DuplicateImageDashboardDataService {
       .post<any>(DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS.DETAIL_LIST, apiPayload)
       .pipe(
         map((response) => {
-          if (payload.format) {
+          if (isExportRequest) {
             return {
               data: {
                 url: response?.data?.url || response?.url || ''
@@ -178,17 +94,7 @@ export class DuplicateImageDashboardDataService {
             };
           }
 
-          const rows = this.extractRows(response).map((item: any) => ({
-            id: item.id || item._id || '',
-            folderName: item.folderName || '-',
-            userDisplay: item.userDisplay || this.makeUserDisplay(item),
-            imageName: item.imageName || item.fileName || '-',
-            pHash: item.pHash || '-',
-            source: item.source || '-',
-            group: item.group || null,
-            uploadDate: item.uploadDate || item.createdAt || null,
-            bucketName: item.bucketName || '-'
-          }));
+          const rows = this.extractRows(response);
 
           const totalRecords = Number(response?.data?.totalRecords ?? response?.totalRecords ?? rows.length);
           const totalPages = Number(
@@ -208,7 +114,7 @@ export class DuplicateImageDashboardDataService {
           };
         }),
         catchError(() => {
-          if (payload.format) {
+          if (isExportRequest) {
             return of({ data: { url: '' } });
           }
           return of({ data: { data: [], totalRecords: 0, totalPages: 0, currentPage: payload.page || 1 } });
@@ -230,28 +136,14 @@ export class DuplicateImageDashboardDataService {
   }
 
   private buildDetailApiPayload(payload: DuplicateDetailListRequest): any {
+    const { detailFilter, ...restPayload } = payload;
+
     return {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.format
-        ? {
-            download: true,
-            Excel: payload.format === 'Excel',
-            Csv: payload.format === 'Csv',
-            Pdf: payload.format === 'Pdf'
-          }
-        : {}),
-      filters: {
-        clientId: {
-          equals: payload.clientId
-        }
+      detailFilter: {
+        userId: detailFilter.userId,
+        folderName: detailFilter.folderName
       },
-      ...(payload.selection.folderName ? { folderName: payload.selection.folderName } : {}),
-      ...(payload.filters.source && payload.filters.source !== 'ALL' ? { source: payload.filters.source } : {}),
-      ...(payload.selection.userId ? { userId: payload.selection.userId } : {}),
-      ...(payload.search ? { pHash: payload.search } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {})
+      ...restPayload
     };
   }
 
@@ -280,9 +172,4 @@ export class DuplicateImageDashboardDataService {
     return rows.reduce((sum, item) => sum + Number(item[key] || 0), 0);
   }
 
-  private makeUserDisplay(item: any): string {
-    const userId = item.userId || item.userCode || '';
-    const userName = item.userName || item.name || userId;
-    return userId ? `${userName} (${userId})` : userName;
-  }
 }

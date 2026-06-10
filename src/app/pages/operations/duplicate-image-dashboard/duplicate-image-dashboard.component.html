@@ -6,10 +6,13 @@
         <div class="filter-item">
           <label>{{ t('USER', 'User') }}</label>
           <p-dropdown
-            [options]="userOptions"
+            [options]="userOptions()"
             optionLabel="label"
             optionValue="value"
-            [(ngModel)]="selectedUserId"
+             [filter]="true"
+            [showClear]="true"
+            [ngModel]="selectedUserId()"
+            (ngModelChange)="selectedUserId.set($event)"
             [showClear]="true"
             placeholder="{{ t('ALL_USERS', 'All users') }}"
             (onChange)="onFilterChanged()"
@@ -20,10 +23,13 @@
         <div class="filter-item">
           <label>{{ t('FOLDER', 'Folder') }}</label>
           <p-dropdown
-            [options]="folderOptions"
+            [options]="folderOptions()"
             optionLabel="label"
             optionValue="value"
-            [(ngModel)]="selectedFolderName"
+            [filter]="true"
+            [showClear]="true"
+            [ngModel]="selectedFolderName()"
+            (ngModelChange)="selectedFolderName.set($event)"
             [showClear]="true"
             placeholder="{{ t('ALL_FOLDERS', 'All folders') }}"
             (onChange)="onFilterChanged()"
@@ -37,7 +43,11 @@
             [options]="sourceOptions"
             optionLabel="label"
             optionValue="value"
-            [(ngModel)]="selectedSource"
+            [filter]="true"
+            [showClear]="true"
+            placeholder="{{ t('ALL_SOURCES', 'All sources') }}"
+            [ngModel]="selectedSource()"
+            (ngModelChange)="selectedSource.set($event)"
             (onChange)="onFilterChanged()"
             appendTo="body"
           ></p-dropdown>
@@ -55,15 +65,6 @@
           ></button>
         </div>
 
-        <div *ngIf="false" class="filter-item toggle-item">
-          <label>{{ t('USE_MOCK_DATA', 'Use Mock Data') }}</label>
-          <div class="toggle-switch-wrapper">
-            <p-inputSwitch
-              [(ngModel)]="useDummyData"
-              (onChange)="onDummyToggle()"
-            ></p-inputSwitch>
-          </div>
-        </div>
       </div>
 
       </div>
@@ -77,14 +78,14 @@
           <h3>{{ t('DUPLICATE_SUMMARY', 'Duplicate Summary') }}</h3>
         </div>
         <div class="header-metrics">
-          <p-tag [value]="(t('IMAGES', 'Total Duplicate Images')) + ': ' + (totalDuplicateCount | number)" severity="danger"></p-tag>
+          <p-tag [value]="(t('IMAGES', 'Total Duplicate Images')) + ': ' + (totalDuplicateCount() | number)" severity="danger"></p-tag>
         </div>
       </div>
     </ng-template>
 
     <div class="table-container">
       <p-table
-        [value]="summaryTableRows"
+        [value]="summaryTableRows()"
         [rowTrackBy]="trackRow"
         [scrollable]="true"
         scrollHeight="22rem"
@@ -148,40 +149,40 @@
           <button
             pButton
             type="button"
-            [icon]="isDetailCollapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
+            [icon]="isDetailCollapsed() ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
             class="p-button-text p-button-sm"
-            (click)="isDetailCollapsed = !isDetailCollapsed"
+            (click)="isDetailCollapsed.set(!isDetailCollapsed())"
           ></button>
           <h3>{{ t('DUPLICATE_DETAIL_LIST', 'Duplicate Detail List') }}</h3>
-          <small *ngIf="activeSelection" class="detail-context text-muted">
-            {{ activeSelection.userDisplay ? activeSelection.userDisplay + ' > ' : '' }}{{ activeSelection.folderName }}
+          <small *ngIf="activeSelection() as selection" class="detail-context text-muted">
+            {{ selection.userDisplay ? selection.userDisplay + ' > ' : '' }}{{ selection.folderName }}
           </small>
         </div>
         <div class="header-actions">
           <p-tag
-            *ngIf="activeSelection"
-            [value]="(activeSelection.duplicateCount | number) + ' ' + (t('IMAGES', 'images'))"
+            *ngIf="activeSelection() as selection"
+            [value]="(selection.duplicateCount | number) + ' ' + (t('IMAGES', 'images'))"
             severity="danger"
           ></p-tag>
           </div>
       </div>
     </ng-template>
 
-    <div class="detail-content-wrap" *ngIf="!isDetailCollapsed">
-      <div class="detail-list-host" [class.empty]="!detailTotalItems && !isDetailLoading">
+    <div class="detail-content-wrap" *ngIf="!isDetailCollapsed()">
+      <div class="detail-list-host" [class.empty]="!detailTotalItems() && !isDetailLoading()">
         <app-master-list
           [tableKey]="detailTableKey"
-          [rowData]="detailRowData"
+          [rowData]="detailRowData()"
           [columnDefs]="detailColumnDefs"
           [defaultColDef]="detailDefaultColDef"
           [gridOptions]="detailGridOptions"
-          [totalItems]="detailTotalItems"
+          [totalItems]="detailTotalItems()"
           [page]="detailLastPayload.page"
           [limit]="detailLastPayload.limit"
           [showActionToolbar]="false"
-          [showGlobalSearch]="true"
+          [showGlobalSearch]="false"
           [showExportButtons]="true"
-          [showPagination]="detailTotalItems > (detailLastPayload.limit || 25)"
+          [showPagination]="true"
           [exportFn]="exportFn"
           [showAdd]="false"
           [showEdit]="false"

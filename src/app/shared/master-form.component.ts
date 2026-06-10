@@ -101,7 +101,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'vehicle-type-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "maintenance-work-item", "preventive-schedule", "orm", "item-work-group"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -398,30 +398,129 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'mechanicMaster/details-mechanicMaster',
       payload: {
         include: {
+          workGroup: {
+            select: {
+              id: true,
+              description: true,
+              itemWorkGroup: { select: { id: true, codeValue: true } }
+            }
+          },
           skillMatrix: {
             select: {
               id: true,
               skillLevel: { select: { id: true, codeValue: true } },
-              workGroup: { select: { id: true, codeValue: true } },
+              workSubGroup: {
+                select: {
+                  id: true,
+                  itemWorkSubGroup: { select: { id: true, codeValue: true } }
+                }
+              },
               fromDate: true,
               toDate: true
             }
           },
           employee: { select: { id: true, nameCode: true } }
         }
-      }
-    },
-    'maintenance-work-item': {
-      endpoint: 'maintenanceWorkGroup/details-maintenanceWorkGroup',
-      payload: {
-        include: {
-          "maintenanceWorkItems": {
-            "include": {
-              workItem: true,
-            }
-
+      },
+      responseTransform: (data: any) => {
+        if (data) {
+          if (data.workGroup) {
+            data.workGroupId = data.workGroup.id;
+            data.workGroupIdOptions = [{
+              id: data.workGroup.id,
+              displayLabel: data.workGroup.description || data.workGroup.itemWorkGroup?.codeValue || ''
+            }];
+          }
+          if (Array.isArray(data.skillMatrix)) {
+            data.skillMatrix.forEach((item: any) => {
+              if (item.workSubGroup) {
+                item.workSubGroupId = item.workSubGroup.id;
+                item.workSubGroupIdOptions = [{
+                  id: item.workSubGroup.id,
+                  codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
+                }];
+              }
+            });
           }
         }
+        return data;
+      }
+    },
+    'work-item-skill-mapping': {
+      endpoint: 'workItemSkillMapping/details-workItemSkillMapping',
+      payload: {
+        "include": {
+          "workGroup": {
+            "select": {
+              "itemWorkGroup": {
+                "select": {
+                  "moduleName": true,
+                  "codeType": true,
+                  "codeValue": true,
+                  "description": true
+                }
+              }
+            }
+          },
+          "maintenanceWorkItems": {
+            "select": {
+              "workItemDescription": true,
+              "workSubGroup": {
+                "select": {
+                  "id": true,
+                  "itemWorkSubGroup": true
+                }
+              },
+              "workItem": {
+                "select": {
+                  "id": true,
+                  "itemId": true,
+                  "itemCode": true,
+                  "itemName": true,
+                  "nameCode": true
+                }
+              },
+              "skills": {
+                "select": {
+                  "skill": {
+                    "select": {
+                      "codeValue": true,
+                      "id": true
+                    }
+                  }
+                }
+              },
+              "maintenanceWorkGroup": true
+            }
+          }
+        }
+      },
+      responseTransform: (data: any) => {
+        if (data && Array.isArray(data.maintenanceWorkItems)) {
+          data.maintenanceWorkItems.forEach((item: any) => {
+            if (item.workSubGroup) {
+              item.workSubGroupId = item.workSubGroup.id;
+              item.workSubGroupIdOptions = [{
+                id: item.workSubGroup.id,
+                codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
+              }];
+            }
+            if (item.workItem) {
+              item.workItemId = item.workItem.id;
+              item.workItemIdOptions = [{
+                id: item.workItem.id,
+                nameCode: item.workItem.nameCode || item.workItem.itemCode || item.workItem.itemName
+              }];
+            }
+            if (item.skills && Array.isArray(item.skills)) {
+              item.skills = item.skills.map((s: any) => ({
+                id: s.skill?.id,
+                codeValue: s.skill?.codeValue
+              }));
+            }
+          });
+        }
+        return data;
       }
     },
     'preventive-schedule': {
@@ -448,6 +547,27 @@ export class MasterFormComponent implements OnInit {
             },
           }
         }
+      },
+      responseTransform: (data: any) => {
+        if (data && Array.isArray(data.details)) {
+          data.details.forEach((item: any) => {
+            if (item.workGroup) {
+              item.workGroupId = item.workGroup.id;
+              item.workGroupIdOptions = [{
+                id: item.workGroup.id,
+                codeValue: item.workGroup.itemWorkSubGroup?.codeValue || ''
+              }];
+            }
+            if (item.workItem) {
+              item.workItemId = item.workItem.id;
+              item.workItemIdOptions = [{
+                id: item.workItem.id,
+                nameCode: item.workItem.nameCode || item.workItem.itemName || item.workItem.itemCode || ''
+              }];
+            }
+          });
+        }
+        return data;
       }
     },
     'orm': {
@@ -823,7 +943,7 @@ export class MasterFormComponent implements OnInit {
       'autoMailConfig': '/master/config/auto-mail-config',
       'skill': '/master/skill',
       'mechanic': '/master/mechanic',
-      'maintenance-work-item': '/master/maintenance-work-item',
+      'work-item-skill-mapping': '/master/work-item-skill-mapping',
       'preventive-schedule': '/master/preventive-schedule',
       'orm': '/fleet-maintenance/orm',
       'item-work-group': '/master/item-work-group',

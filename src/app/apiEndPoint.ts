@@ -54,7 +54,7 @@ export const UTILITIES_ENDPOINTS = {
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
     SUMMARY_FOLDER: `ai/folder-duplicate-summary`,
     SUMMARY_USER_FOLDER: `ai/user-folder-duplicate-summary`,
-    DETAIL_LIST: `ai/duplicate-image-details`
+    DETAIL_LIST: `ai/user-folder-duplicate-details`
 };
 
 export const COUNTRY_ENDPOINTS = {
@@ -1119,11 +1119,11 @@ export const MASTER_MECHANIC = {
     DELETE: `mechanicMaster/delete-mechanicMaster`
 };
 export const MASTER_MAINTENANCE = {
-    GET_ALL: `maintenanceWorkGroup/search-maintenanceWorkGroup`,
-    GET_DETAIL: `maintenanceWorkGroup/details-maintenanceWorkGroup`,
-    ADD: `maintenanceWorkGroup/add-maintenanceWorkGroup`,
-    UPDATE: `maintenanceWorkGroup/update-maintenanceWorkGroup`,
-    DELETE: `maintenanceWorkGroup/delete-maintenanceWorkGroup`
+    GET_ALL: `workItemSkillMapping/search-workItemSkillMapping`,
+    GET_DETAIL: `workItemSkillMapping/details-workItemSkillMapping`,
+    ADD: `workItemSkillMapping/add-workItemSkillMapping`,
+    UPDATE: `workItemSkillMapping/update-workItemSkillMapping`,
+    DELETE: `workItemSkillMapping/delete-workItemSkillMapping`
 }
 export const MASTER_PREVENTIVE = {
     GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,
