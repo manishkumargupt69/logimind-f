@@ -594,9 +594,47 @@ export class MasterFormComponent implements OnInit {
           },
           ormType: true,
           status: true,
-          jobGroup: true
-
+          jobGroup: true,
+          workGroup: {
+            include: {
+              itemWorkSubGroup: true
+            }
+          },
+          workItem: true,
+          nearestCity: true
         }
+      },
+      responseTransform: (data: any) => {
+        if (data) {
+          if (data.workGroup) {
+            data.workGroupId = data.workGroup.id;
+            data.workGroupIdOptions = [{
+              id: data.workGroup.id,
+              codeValue: data.workGroup.itemWorkSubGroup?.codeValue || ''
+            }];
+          } else if (data.jobGroup) {
+            data.workGroupId = data.jobGroup.id;
+            data.workGroupIdOptions = [{
+              id: data.jobGroup.id,
+              codeValue: data.jobGroup.codeValue || ''
+            }];
+          }
+          if (data.workItem) {
+            data.workItemId = data.workItem.id;
+            data.workItemIdOptions = [{
+              id: data.workItem.id,
+              nameCode: data.workItem.nameCode || data.workItem.itemName || data.workItem.itemCode || ''
+            }];
+          }
+          if (data.nearestCity) {
+            data.nearestCityId = data.nearestCity.id;
+            data.nearestCityIdOptions = [{
+              id: data.nearestCity.id,
+              name: data.nearestCity.name || ''
+            }];
+          }
+        }
+        return data;
       }
     },
     'vehicle': {

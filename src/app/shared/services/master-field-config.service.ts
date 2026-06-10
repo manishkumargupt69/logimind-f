@@ -14806,12 +14806,13 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'item/search-item',
-                  payload: { 
-                  select:{
-                    id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
-                    itemGroup: { select: { id: true, itemGroupName: true } },
-                    itemSubGroup: { select: { id: true, itemSubGroupName: true } }
-                   } },
+                  payload: {
+                    select: {
+                      id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
+                      itemGroup: { select: { id: true, itemGroupName: true } },
+                      itemSubGroup: { select: { id: true, itemSubGroupName: true } }
+                    }
+                  },
                   optionLabel: 'nameCode',
                   optionValue: 'itemCode'
                 }
@@ -20092,9 +20093,9 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Vehicle selection is required' }
+                  errorMessages: { required: 'errorMessages.vehicleRequired' }
                 },
-                placeholder: 'Select Vehicle',
+                placeholder: 'placeholder.selectVehicle',
                 linkKey: 'vehicle',
                 options: {
                   type: 'dynamic',
@@ -20106,21 +20107,37 @@ export class MasterFieldConfigService {
                     filters: {
                       toDate: null
                     },
-                    include: {
-                      vehicle: {
-                        select: {
-                          id: true, vehicleNumber: true, vehicleTypeId: true,
-                          fleetTraffic: true,
+                    "include": {
+                      "vehicle": {
+                        "select": {
+                          "currentGPSStatus": true,
+                          "id": true,
+                          "vehicleNumber": true,
+                          "vehicleTypeId": true,
+                          "fleetTraffic": true,
+                          "gpsLastLocation": true,
+                          "gpsLastLocationTime": true
                         }
                       },
-
-                      driver: { select: { nameCode: true, id: true } },
-                      status: { select: { codeValue: true } },
-                      trips: { select: { id: true, endDate: true, startDate: true } },
-                      // trips: true
-                      //  { select: { id: true, endDate: true, startDate: true } }
-
-                    },
+                      "driver": {
+                        "select": {
+                          "nameCode": true,
+                          "id": true
+                        }
+                      },
+                      "status": {
+                        "select": {
+                          "codeValue": true
+                        }
+                      },
+                      "trips": {
+                        "select": {
+                          "id": true,
+                          "endDate": true,
+                          "startDate": true
+                        }
+                      }
+                    }
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
@@ -20139,14 +20156,14 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'vehicleSupervisorId',
-                label: 'label.vehicleSupervisor',
+                label: 'label.maintenanceSupervisor',
                 colClass: 'col-span-12 md:col-span-3',
                 linkKey: "supervisor",
                 config: {
                   type: 'select',
                   editable: true
                 },
-                placeholder: 'Select Vehicle Supervisor',
+                placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
                   type: 'dynamic',
                   endpoint: 'employee/search-employee',
@@ -20169,7 +20186,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
               {
                 name: 'vehicleNumber',
@@ -20182,7 +20199,7 @@ export class MasterFieldConfigService {
                   editable: false
                 },
                 hide: true,
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
               {
                 name: 'vehicleId',
@@ -20195,7 +20212,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
               {
                 name: 'tripId',
@@ -20208,7 +20225,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
               {
                 name: 'tripsheetNo',
@@ -20221,7 +20238,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
 
               {
@@ -20235,7 +20252,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
               {
                 name: 'driverName',
@@ -20247,12 +20264,12 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: false
                 },
-                placeholder: 'Auto-filled from Trip Sheet'
+                placeholder: 'placeholder.autofilledFromTripSheet'
               },
 
               {
                 name: 'vehicleSupervisorName',
-                label: 'label.vehicleSupervisorName',
+                label: 'label.maintenanceSupervisorName',
                 colClass: 'col-span-12 md:col-span-4',
                 linkedField: "nameCode",
                 linkedTo: 'supervisor',
@@ -20261,7 +20278,7 @@ export class MasterFieldConfigService {
                   editable: false
                 },
                 hide: true,
-                placeholder: 'Auto-filled from SuperVisor'
+                placeholder: 'placeholder.autofilledFromMaintenanceSupervisor'
               },
               {
                 name: 'fleetTrafficName',
@@ -20274,7 +20291,7 @@ export class MasterFieldConfigService {
                   editable: false
                 },
                 hide: false,
-                placeholder: 'Auto-filled from SuperVisor'
+                placeholder: 'placeholder.autofilledFromMaintenanceSupervisor'
               },
               {
                 name: 'fleetSupervisor',
@@ -20287,7 +20304,7 @@ export class MasterFieldConfigService {
                   editable: false
                 },
                 hide: false,
-                placeholder: 'Auto-filled from SuperVisor'
+                placeholder: 'placeholder.autofilledFromMaintenanceSupervisor'
               }
             ]
           },
@@ -20302,9 +20319,9 @@ export class MasterFieldConfigService {
                   type: 'date',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'ORM Date is required' }
+                  errorMessages: { required: 'errorMessages.ormDateRequired' }
                 },
-                placeholder: 'Select Date'
+                placeholder: 'placeholder.selectDate'
               },
               {
                 name: 'ormTypeId',
@@ -20314,9 +20331,9 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'ORM Type is required' }
+                  errorMessages: { required: 'errorMessages.ormTypeRequired' }
                 },
-                placeholder: 'Select ORM Type',
+                placeholder: 'placeholder.selectORMType',
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
@@ -20330,26 +20347,101 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'jobGroupId',
+                name: 'workGroupId',
                 label: 'label.workGroup',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'work Group is required' }
+                  errorMessages: { required: 'errorMessages.workGroupRequired' }
                 },
-                placeholder: 'Select work Group',
+                placeholder: 'placeholder.selectWorkGroup',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
+                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                  searchKey: 'itemWorkSubGroup.codeValue',
                   payload: {
-                    filters: { codeType: 'MechanicWorkGroup' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
+                    page: 0,
+                    limit: 25,
+                    select: {
+                      id: true,
+                      itemWorkGroupMasterId: true,
+                      itemWorkSubGroup: {
+                        select: {
+                          id: true,
+                          codeType: true,
+                          codeValue: true
+                        }
+                      }
+                    },
+                    filters: {
+                      itemWorkGroupMaster: {
+                        itemWorkGroup: { codeValue: 'Fleet Maintenance' }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.codeValue = item.itemWorkSubGroup?.codeValue || item.codeValue || '';
+                      });
+                    }
+                    return data;
                   },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
+                }
+              },
+              {
+                name: 'workItemId',
+                label: 'label.workItem',
+                colClass: 'col-span-12 md:col-span-4',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                placeholder: 'placeholder.selectWorkItem',
+                options: {
+                  type: 'dependent',
+                  parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
+                  endpoint: 'item/search-item',
+                  searchKey: 'nameCode',
+                  payload: {
+                    page: 0,
+                    limit: 25,
+                    sortBy: 'createdAt',
+                    sortOrder: 'desc',
+                    select: {
+                      id: true,
+                      nameCode: true,
+                      itemId: true,
+                      workSubGroupId: true
+                    }
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'nearestCityId',
+                label: 'label.nearestCity',
+                colClass: 'col-span-12 md:col-span-4',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                placeholder: 'placeholder.selectNearestCity',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'city/search-city',
+                  optionLabel: 'name',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'name',
+                    sortOrder: 'asc'
+                  }
                 }
               },
               {
@@ -20360,7 +20452,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true
                 },
-                placeholder: 'Select ORM Nature',
+                placeholder: 'placeholder.selectORMNature',
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
@@ -20381,7 +20473,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true
                 },
-                placeholder: 'ORM Place'
+                placeholder: 'placeholder.ormPlace'
               },
               {
                 name: 'approxAmount',
@@ -20394,10 +20486,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Approx Amount is required'
+                    required: 'errorMessages.approxAmountRequired'
                   }
                 },
-                placeholder: 'Approx Amount',
+                placeholder: 'placeholder.approxAmount',
 
               },
               {
@@ -20408,7 +20500,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true
                 },
-                placeholder: 'Driver Comments'
+                placeholder: 'placeholder.driverComments'
               },
               {
                 name: 'fleetSupervisorRemarks',
@@ -20418,7 +20510,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true
                 },
-                placeholder: 'Fleet Supervisor Remarks'
+                placeholder: 'placeholder.fleetSupervisorRemarks'
               },
               {
                 name: 'maintenanceSupervisorRemarks',
@@ -20428,7 +20520,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true
                 },
-                placeholder: 'Maintenance Supervisor Remarks'
+                placeholder: 'placeholder.maintenanceSupervisorRemarks'
               },
               {
                 name: 'remark',
@@ -20438,7 +20530,7 @@ export class MasterFieldConfigService {
                   type: 'textarea',
                   editable: true
                 },
-                placeholder: 'Remarks'
+                placeholder: 'placeholder.enterRemarks'
               },
               {
                 name: 'attachments',                  // The database key for files/attachments
@@ -20454,46 +20546,14 @@ export class MasterFieldConfigService {
                   viewMode: 'both',
                   groupByDocumentType: true,
                   documentTypeOptionsConfig: {
-                    apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
-                    payload: {
-                      "sortBy": "createdAt",
-                      "sortOrder": "desc",
-                      "filters": {
-                        "documentType": {
-                          "codeValue": {
-                            "equals": "ORM"
-                          }
-                        }
-                      }
-
-                    },
+                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                     labelField: 'codeValue',
-                    valueField: 'id',
-                    get mapFn() {
-                      const originalMap = Array.prototype.map;
-                      Array.prototype.map = function (callback: any) {
-                        Array.prototype.map = originalMap;
-                        const firstItem = this[0];
-                        if (firstItem && Array.isArray(firstItem.category)) {
-                          return firstItem.category;
-                        }
-                        return originalMap.call(this, callback);
-                      };
-                      return () => { };
-                    }
+                    valueField: 'id'
                   },
                   // Automatically fetches existing attachments when loading in Edit/View modes
-                  fetchEndpoint: 'documentType/search-documentType',
-                  fetchPayload: {
-
-
-                    "documentType": {
-                      "codeValue": {
-                        "equals": "ORM"
-                      }
-
-                    }
-                  }
+                  fetchEndpoint: 'quick/details-generalCode',
+                  fetchPayload: { include: { attachments: true }, page: 1, limit: 25 }
                 }
               }
 
@@ -20516,7 +20576,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Item Group is required' }
+                          errorMessages: { required: 'errorMessages.itemGroupRequired' }
                         },
                         options: {
                           type: 'dynamic',
@@ -20525,7 +20585,7 @@ export class MasterFieldConfigService {
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Item Group'
+                        placeholder: 'placeholder.selectItemGroup'
                       },
                       {
                         name: 'itemSubGroupId',
@@ -20544,7 +20604,7 @@ export class MasterFieldConfigService {
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Item Sub Group'
+                        placeholder: 'placeholder.selectItemSubGroup'
                       },
                       {
                         name: 'itemId',
@@ -20555,7 +20615,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Item is required' }
+                          errorMessages: { required: 'errorMessages.itemRequired' }
                         },
                         options: {
                           type: 'dependent',
@@ -20565,7 +20625,7 @@ export class MasterFieldConfigService {
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Item'
+                        placeholder: 'placeholder.selectItem'
                       },
                       {
                         name: 'qty',
@@ -20573,8 +20633,8 @@ export class MasterFieldConfigService {
                         colClass: 'col-span-4',
                         type: 'number',
                         validations: { required: true, min: 1 },
-                        errorMessages: { required: 'Qty is required' },
-                        placeholder: 'e.g. 1'
+                        errorMessages: { required: 'errorMessages.qtyRequired' },
+                        placeholder: 'placeholder.qtyPlaceholder'
                       },
                       {
                         name: 'oldPartsRequired',

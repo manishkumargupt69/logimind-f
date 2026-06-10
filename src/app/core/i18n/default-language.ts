@@ -278,7 +278,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "routeAndTiming": "Route & Timing",
         "tripTracking": "Trip Tracking",
         "orderTracking": "Order Tracking",
-        "customerGoodsTracking": "Customer Goods Tracking"
+        "customerGoodsTracking": "Customer Goods Tracking",
+        "ormDetails": "ORM Details"
     },
     "placeholder": {
         "selectWorkItem": "Select Work Item",
@@ -467,6 +468,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectEmployee": "Select employee",
         "selectState": "Select state",
         "selectCity": "Select city",
+        "selectNearestCity": "Select Nearest City",
         "selectPostalCode": "Select postal code",
         "selectCompany": "Select company",
         "selectBranch": "Select branch",
@@ -494,7 +496,18 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vehicleMakePlaceholder": "e.g. Tata",
         "vehicleModelPlaceholder": "e.g. Signa",
         "everyRunKmPlaceholder": "e.g. 10000",
-        "periodDaysPlaceholder": "e.g. 180"
+        "periodDaysPlaceholder": "e.g. 180",
+        "selectMaintenanceSupervisor": "Select Maintenance Supervisor",
+        "autofilledFromTripSheet": "Auto-filled from Trip Sheet",
+        "autofilledFromMaintenanceSupervisor": "Auto-filled from Maintenance Supervisor",
+        "selectORMType": "Select ORM Type",
+        "selectORMNature": "Select ORM Nature",
+        "ormPlace": "ORM Place",
+        "approxAmount": "Approx Amount",
+        "driverComments": "Driver Comments",
+        "fleetSupervisorRemarks": "Fleet Supervisor Remarks",
+        "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
+        "qtyPlaceholder": "e.g. 1"
     },
     "label": {
         "maintenanceWorkItems": "Maintenance Work Items",
@@ -1140,6 +1153,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fullName": "Full Name",
         "doj": "Date of Joining",
         "city": "City",
+        "nearestCity": "Nearest City",
         "ratePerLitre": "Rate Per Litre",
         "effectiveDateFrom": "Effective Date From",
         "effectiveDateTo": "Effective Date To",
@@ -1224,7 +1238,21 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vehicleModel": "Vehicle Model",
         "scheduleDetails": "Schedule Details",
         "everyRunKm": "Every Run KM",
-        "periodDays": "Period Days"
+        "periodDays": "Period Days",
+        "maintenanceSupervisor": "Maintenance Supervisor",
+        "tripsheetNo": "Trip Sheet No.",
+        "trip": "Trip",
+        "maintenanceSupervisorName": "Maintenance Supervisor Name",
+        "ORMDate": "ORM Date",
+        "ORMType": "ORM Type",
+        "ORMNature": "ORM Nature",
+        "ORMPlace": "ORM Place",
+        "requestedAmount": "Requested Amount",
+        "driverComments": "Driver Comments",
+        "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
+        "attachments": "Attachments",
+        "partsList": "Parts List",
+        "oldPartsRequired": "Old Parts Required"
     },
     "errorMessages": {
 
@@ -1390,7 +1418,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "workGroupRequired": "Work Group is required",
         "workItemRequired": "Work Item is required",
         "everyRunKmRequired": "Every Run KM is required",
-        "periodDaysRequired": "Period Days is required"
+        "periodDaysRequired": "Period Days is required",
+        "ormDateRequired": "ORM Date is required",
+        "ormTypeRequired": "ORM Type is required",
+        "approxAmountRequired": "Approx Amount is required",
+        "itemRequired": "Item is required",
+        "qtyRequired": "Qty is required"
     },
     "common": {
         "refresh": "Refresh",

@@ -55,6 +55,9 @@ export class OrmComponent implements OnInit {
         ormType: true,
         status: true,
         jobGroup: true,
+        workGroup: true,
+        workItem: true,
+        nearestCity: true
       }
     };
 
