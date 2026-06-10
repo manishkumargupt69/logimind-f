@@ -14806,7 +14806,12 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'item/search-item',
-                  payload: { "include": { "itemGroup": true, "itemSubGroup": true }, sortBy: 'nameCode', sortOrder: 'asc' },
+                  payload: { 
+                  select:{
+                    id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
+                    itemGroup: { select: { id: true, itemGroupName: true } },
+                    itemSubGroup: { select: { id: true, itemSubGroupName: true } }
+                   } },
                   optionLabel: 'nameCode',
                   optionValue: 'itemCode'
                 }
@@ -16015,7 +16020,7 @@ export class MasterFieldConfigService {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
                     select: { id: true, nameCode: true, typeId: true, type: { select: { id: true, codeValue: true } } },
-                    filters: { type: { codeValue: 'Operational Zone' } }
+                    filters: { type: { codeValue: 'Trip Advance' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -16043,7 +16048,7 @@ export class MasterFieldConfigService {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
                     select: { id: true, nameCode: true, typeId: true, type: { select: { id: true, codeValue: true } } },
-                    filters: { type: { codeValue: 'Operational Zone' } }
+                    filters: { type: { codeValue: 'Trip Advance' } }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
