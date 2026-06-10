@@ -19989,7 +19989,7 @@ export class MasterFieldConfigService {
                             },
                             filters: {
                               itemWorkGroupMaster: {
-                                itemWorkGroup: { codeValue: 'Maintenance' }
+                                itemWorkGroup: { codeValue: 'Fleet Maintenance' } // work group value form the sheet provided
                               }
                             }
                           },
