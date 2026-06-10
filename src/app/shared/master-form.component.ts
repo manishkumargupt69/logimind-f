@@ -547,6 +547,27 @@ export class MasterFormComponent implements OnInit {
             },
           }
         }
+      },
+      responseTransform: (data: any) => {
+        if (data && Array.isArray(data.details)) {
+          data.details.forEach((item: any) => {
+            if (item.workGroup) {
+              item.workGroupId = item.workGroup.id;
+              item.workGroupIdOptions = [{
+                id: item.workGroup.id,
+                codeValue: item.workGroup.itemWorkSubGroup?.codeValue || ''
+              }];
+            }
+            if (item.workItem) {
+              item.workItemId = item.workItem.id;
+              item.workItemIdOptions = [{
+                id: item.workItem.id,
+                nameCode: item.workItem.nameCode || item.workItem.itemName || item.workItem.itemCode || ''
+              }];
+            }
+          });
+        }
+        return data;
       }
     },
     'orm': {
