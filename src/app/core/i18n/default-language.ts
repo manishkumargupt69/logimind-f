@@ -1,49 +1,49 @@
 export type LanguageLeaf = string;
 export type LanguageNode = {
-  [key: string]: LanguageLeaf | LanguageNode;
+    [key: string]: LanguageLeaf | LanguageNode;
 };
 
 export interface LanguageDictionary {
-  buttons: Record<string, string>;
-  label: Record<string, string>;
-  placeholder: Record<string, string>;
-  tooltips: Record<string, string>;
-  dialogs: Record<string, string>;
-  errorMessages: Record<string, string>;
-  languageTheme: Record<string, string>;
-  meta: Record<string, string | boolean>;
-  common: Record<string, string>;
-  auth: Record<string, string>;
-  info: Record<string, string>;
-  tabs: Record<string, string>;
-  group: Record<string, string>;
-  navbar: Record<string, string>;
-  verification: Record<string, string>;
-  forgotPassword: Record<string, string>;
-  newPassword: Record<string, string>;
+    buttons: Record<string, string>;
+    label: Record<string, string>;
+    placeholder: Record<string, string>;
+    tooltips: Record<string, string>;
+    dialogs: Record<string, string>;
+    errorMessages: Record<string, string>;
+    languageTheme: Record<string, string>;
+    meta: Record<string, string | boolean>;
+    common: Record<string, string>;
+    auth: Record<string, string>;
+    info: Record<string, string>;
+    tabs: Record<string, string>;
+    group: Record<string, string>;
+    navbar: Record<string, string>;
+    verification: Record<string, string>;
+    forgotPassword: Record<string, string>;
+    newPassword: Record<string, string>;
 }
 
 export const LANGUAGE_ROOT_KEYS: Array<keyof LanguageDictionary> = [
-  'buttons',
-  'label',
-  'placeholder',
-  'tooltips',
-  'dialogs',
-  'errorMessages',
-  'common',
-  'auth',
-  'info',
-  'tabs',
-  'group',
-  'navbar',
-  'verification',
-  'forgotPassword',
-  'newPassword'
+    'buttons',
+    'label',
+    'placeholder',
+    'tooltips',
+    'dialogs',
+    'errorMessages',
+    'common',
+    'auth',
+    'info',
+    'tabs',
+    'group',
+    'navbar',
+    'verification',
+    'forgotPassword',
+    'newPassword'
 ];
 
 export const DEFAULT_LANGUAGE_CODE = 'en';
 
-export const DEFAULT_LANGUAGE: LanguageDictionary = 
+export const DEFAULT_LANGUAGE: LanguageDictionary =
 
 {
     "verification": {
@@ -490,7 +490,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterConsignorAddress": "Enter Consignor Address",
         "selectMechanicType": "Select Mechanic Type",
         "selectVendorTeamMember": "Select Vendor Team Member",
-        "enterPhone": "Enter Phone"
+        "enterPhone": "Enter Phone",
+        "vehicleMakePlaceholder": "e.g. Tata",
+        "vehicleModelPlaceholder": "e.g. Signa",
+        "everyRunKmPlaceholder": "e.g. 10000",
+        "periodDaysPlaceholder": "e.g. 180"
     },
     "label": {
         "maintenanceWorkItems": "Maintenance Work Items",
@@ -1214,7 +1218,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "receiveQty": "Receive Qty",
         "mechanicType": "Mechanic Type",
         "vendorTeamMember": "Vendor Team Member",
-        "skillMatrix": "Skill Matrix"
+        "skillMatrix": "Skill Matrix",
+        "vehicleMake": "Vehicle Make",
+        "vehicleModel": "Vehicle Model",
+        "scheduleDetails": "Schedule Details",
+        "everyRunKm": "Every Run KM",
+        "periodDays": "Period Days"
     },
     "errorMessages": {
 
@@ -1373,7 +1382,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fieldTypeNotSupported": "Field type not supported",
         "mechanicTypeRequired": "Mechanic Type is required",
         "vendorTeamMemberRequired": "Vendor Team Member is required",
-        "phoneRequired": "Phone number is required"
+        "phoneRequired": "Phone number is required",
+        "vehicleTypeRequired": "Vehicle Type is required",
+        "vehicleMakeRequired": "Vehicle Make is required",
+        "vehicleModelRequired": "Vehicle Model is required",
+        "workGroupRequired": "Work Group is required",
+        "workItemRequired": "Work Item is required",
+        "everyRunKmRequired": "Every Run KM is required",
+        "periodDaysRequired": "Period Days is required"
     },
     "common": {
         "refresh": "Refresh",

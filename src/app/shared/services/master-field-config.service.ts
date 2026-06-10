@@ -19915,9 +19915,9 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Vehicle Type is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'Select Vehicle Type',
+                placeholder: 'placeholder.selectVehicleType',
                 options: {
                   type: 'dynamic',
                   endpoint: 'vehicleType/search-vehicleType',
@@ -19934,9 +19934,9 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Vehicle Make is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'e.g. Tata'
+                placeholder: 'placeholder.vehicleMakePlaceholder'
               },
               {
                 name: 'vehicleModel',
@@ -19946,9 +19946,9 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'Vehicle Model is required' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'e.g. Signa'
+                placeholder: 'placeholder.vehicleModelPlaceholder'
               },
               {
                 name: 'details',
@@ -19961,13 +19961,13 @@ export class MasterFieldConfigService {
                     columns: [
                       {
                         name: 'workGroupId',
-                        label: 'label.WorkGroup',
+                        label: 'label.workGroup',
                         colClass: 'col-span-3',
                         type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Work Group is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
                         options: {
                           type: 'dynamic',
@@ -20005,17 +20005,17 @@ export class MasterFieldConfigService {
                           optionLabel: 'codeValue',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Work Group'
+                        placeholder: 'placeholder.selectWorkGroup'
                       },
                       {
                         name: 'workItemId',
-                        label: 'label.WorkItem',
+                        label: 'label.workItem',
                         colClass: 'col-span-3',
                         type: 'select',
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'Work Item is required' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
                         options: {
                           type: 'dependent',
@@ -20037,7 +20037,7 @@ export class MasterFieldConfigService {
                           optionLabel: 'nameCode',
                           optionValue: 'id'
                         },
-                        placeholder: 'Select Work Item'
+                        placeholder: 'placeholder.selectWorkItem'
                       },
                       {
                         name: 'everyRunKm',
@@ -20045,8 +20045,8 @@ export class MasterFieldConfigService {
                         colClass: 'col-span-2',
                         type: 'number',
                         validations: { required: true, min: 0 },
-                        errorMessages: { required: 'Every Run Km is required' },
-                        placeholder: 'e.g. 10000'
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        placeholder: 'placeholder.everyRunKmPlaceholder'
                       },
                       {
                         name: 'periodDays',
@@ -20054,8 +20054,8 @@ export class MasterFieldConfigService {
                         colClass: 'col-span-2',
                         type: 'number',
                         validations: { required: true, min: 0 },
-                        errorMessages: { required: 'Period Days is required' },
-                        placeholder: 'e.g. 180'
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        placeholder: 'placeholder.periodDaysPlaceholder'
                       },
                       {
                         name: 'mandatory',
