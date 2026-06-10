@@ -606,7 +606,7 @@ export class TripExecutionComponent implements OnInit {
   private buildTripExecutionActionForm(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): void {
     this.resetTripExecutionActionForm();
     const config = this.tripExecutionActionConfigs[actionType];
-    this.tripExecutionActionForm.controls.remarks.setValue(routeSegment.remarks || '');
+    // this.tripExecutionActionForm.controls.remarks.setValue(routeSegment.remarks || '');
 
     if (!config.sourceKey) {
       const existingEvent = ((routeSegment as any).operationEvents || []).find((e: any) => e.eventType === actionType && e.cnNumber === null);
@@ -647,7 +647,7 @@ export class TripExecutionComponent implements OnInit {
         actionType === 'UNLOAD' ? this.toOptionalDate(existingEvent?.eventDateTime) : null
       ),
       unloadQty: this.fb.control<number | null>(actionType === 'UNLOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
-      remarks: this.fb.control<string | null>(existingEvent?.remarks || routeSegment.remarks || ''),
+      remarks: this.fb.control<string | null>(existingEvent?.remarks || ''),
     }) as unknown as TripExecutionItemFormGroup;
 
     if (alreadySaved) {
