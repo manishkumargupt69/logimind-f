@@ -13887,12 +13887,13 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'item/search-item',
-                  payload: { 
-                  select:{
-                    id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
-                    itemGroup: { select: { id: true, itemGroupName: true } },
-                    itemSubGroup: { select: { id: true, itemSubGroupName: true } }
-                   } },
+                  payload: {
+                    select: {
+                      id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
+                      itemGroup: { select: { id: true, itemGroupName: true } },
+                      itemSubGroup: { select: { id: true, itemSubGroupName: true } }
+                    }
+                  },
                   optionLabel: 'nameCode',
                   optionValue: 'itemCode'
                 }
@@ -14959,6 +14960,29 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
+                name: 'loadStatus',
+                label: 'label.loadStatus',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a Load Status'
+                  }
+                },
+                placeholder: 'Select a Load Status',
+                options: {
+                  type: 'static',
+                  data: [{ label: 'Load', value: 'Load' },
+                  { label: 'Empty', value: 'Empty' }],
+                  optionLabel: 'label',
+                  optionValue: 'value'
+                }
+              },
+              {
                 name: 'effectiveDateFrom',
                 label: 'label.effectiveDateFrom',
                 colClass: 'col-span-3',
@@ -15156,6 +15180,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'e.g. 12.5',
+                showWhen: { field: 'loadStatus', value: 'Load' },
                 specialCase: '.'
               },
               {
@@ -15178,6 +15203,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'e.g. 12.5',
+                showWhen: { field: 'loadStatus', value: 'Load' },
                 specialCase: '.'
               },
               {
