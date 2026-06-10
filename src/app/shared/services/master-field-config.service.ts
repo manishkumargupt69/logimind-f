@@ -20018,49 +20018,24 @@ export class MasterFieldConfigService {
                           errorMessages: { required: 'Work Item is required' }
                         },
                         options: {
-                          type: 'dynamic',
-                          endpoint: 'maintenanceWorkGroup/search-maintenanceWorkGroup',
+                          type: 'dependent',
+                          parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
+                          endpoint: 'item/search-item',
+                          searchKey: 'nameCode',
                           payload: {
-                            page: 1,
+                            page: 0,
                             limit: 25,
                             sortBy: 'createdAt',
                             sortOrder: 'desc',
-                            "select": {
+                            select: {
                               id: true,
-                              workGroupId: true,
-                              maintenanceWorkItems: {
-                                select: { id: true, workItem: true }
-                              }
-
+                              nameCode: true,
+                              itemId: true,
+                              workSubGroupId: true
                             }
-                            // include: {
-                            //   maintenanceWorkItems: {
-                            //     select: { id: true, workItem: true }
-                            //   }
-                            // }
                           },
-                          optionLabel: 'workItem',
-                          optionValue: 'id',
-                          responseTransform: (res: any) => {
-                            const data = res?.data?.data || res?.data || res || [];
-                            const workItems: any[] = [];
-                            if (Array.isArray(data)) {
-                              data.forEach((group: any) => {
-                                if (Array.isArray(group.maintenanceWorkItems)) {
-                                  group.maintenanceWorkItems.forEach((item: any) => {
-                                    if (item?.id && item?.workItem) {
-                                      workItems.push({
-                                        id: item.id,
-                                        workItem: item.workItem,
-                                        codeValue: item.workItem
-                                      });
-                                    }
-                                  });
-                                }
-                              });
-                            }
-                            return workItems;
-                          }
+                          optionLabel: 'nameCode',
+                          optionValue: 'id'
                         },
                         placeholder: 'Select Work Item'
                       },
