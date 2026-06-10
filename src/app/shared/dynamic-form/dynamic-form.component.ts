@@ -6,7 +6,9 @@ import { FormErrorPipe } from '../form-error.pipe';
 import { InputTransformDirective } from '../directives/input-transform.directive';
 import { DynamicOptionsService } from '../services/dynamic-options.service';
 import { MultiSelect } from 'primeng/multiselect';
-import { debounceTime } from 'rxjs/operators';
+import { AutoComplete } from 'primeng/autocomplete';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextarea } from 'primeng/inputtextarea';
 import { DropdownModule } from 'primeng/dropdown';
@@ -121,7 +123,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleComponentMapComponent, MobileCountryInputComponent
+    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleComponentMapComponent, MobileCountryInputComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
@@ -145,6 +147,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   tabularCellViewDialogHeaderKey = '';
   tabularCellViewDialogHeaderFallback = '';
   tabularCellViewDialogContent = '';
+
+  // --- Location Search (for location-search field type) ---
+  locationSearchSuggestions: { [fieldName: string]: any[] } = {};
+  locationSearchLoading: { [fieldName: string]: boolean } = {};
+  private _locationSearchSubjects: { [fieldName: string]: Subject<string> } = {};
 
   private setupFullNameAutoFill() {
     if (!this.form) return;
@@ -1158,6 +1165,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.subscriptions.forEach(sub => sub?.unsubscribe?.());
     this.tabularFormSubscriptions.forEach(sub => sub?.unsubscribe?.());
+    // Clean up location-search subjects
+    Object.values(this._locationSearchSubjects).forEach(sub => sub?.complete?.());
+    this._locationSearchSubjects = {};
   }
 
   private setupShipPointNameAutoFill() {
@@ -1289,6 +1299,93 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
     this.subscriptions = [];
+  }
+
+  // --- Location Search (debounced, for location-search field type) ---
+
+  /**
+   * Called by p-autocomplete's (completeMethod) event.
+   * Sets up a per-field debounced Subject and calls the location API.
+   * field.config.latField / field.config.lngField specify sibling control names for lat/lng.
+   */
+  onLocationSearch(event: any, field: any): void {
+    const query: string = event?.query ?? '';
+    const fieldName: string = field?.name;
+    if (!fieldName) return;
+
+    if (!this._locationSearchSubjects[fieldName]) {
+      this._locationSearchSubjects[fieldName] = new Subject<string>();
+      this._locationSearchSubjects[fieldName]
+        .pipe(
+          debounceTime(400),
+          distinctUntilChanged()
+        )
+        .subscribe((q: string) => {
+          if (!q || q.trim().length < 2) {
+            this.locationSearchSuggestions[fieldName] = [];
+            this.locationSearchLoading[fieldName] = false;
+            this.requestViewUpdate();
+            return;
+          }
+          this.locationSearchLoading[fieldName] = true;
+          this.requestViewUpdate();
+          const url = `${environment.baseUrls.api}public/getLocation`;
+          this.http.post<any>(url, { address: q }).subscribe({
+            next: (res: any) => {
+              const suggestions = res?.data ? [res.data] : [];
+              this.locationSearchSuggestions[fieldName] = suggestions;
+              this.locationSearchLoading[fieldName] = false;
+              this.requestViewUpdate();
+            },
+            error: () => {
+              this.locationSearchSuggestions[fieldName] = [];
+              this.locationSearchLoading[fieldName] = false;
+              this.requestViewUpdate();
+            }
+          });
+        });
+    }
+
+    this._locationSearchSubjects[fieldName].next(query);
+  }
+
+  /**
+   * Called when user selects a location suggestion.
+   * Sets ormPlace to formattedAddress and patches hidden lat/lng fields.
+   */
+  onLocationSelect(event: any, field: any): void {
+    if (!event || !field?.name) return;
+
+    // PrimeNG autocomplete event contains the selected object in event.value
+    const selectedItem = event?.value || event;
+    const formattedAddress: string = selectedItem?.formattedAddress ?? '';
+    const lat = selectedItem?.location?.lat ?? null;
+    const lng = selectedItem?.location?.lng ?? null;
+
+    // Set the display value
+    this.form.get(field.name)?.setValue(formattedAddress, { emitEvent: true });
+
+    // Patch hidden lat/lng sibling fields if configured
+    const latField: string = field.config?.latField;
+    const lngField: string = field.config?.lngField;
+    if (latField && this.form.get(latField) !== null) {
+      this.form.get(latField)?.setValue(lat, { emitEvent: true });
+    }
+    if (lngField && this.form.get(lngField) !== null) {
+      this.form.get(lngField)?.setValue(lng, { emitEvent: true });
+    }
+
+    this.form.get(field.name)?.markAsDirty();
+    this.form.get(field.name)?.markAsTouched();
+
+    this.requestViewUpdate();
+  }
+
+  /**
+   * Returns the display label for a location suggestion in p-autocomplete.
+   */
+  getLocationSuggestionLabel(item: any): string {
+    return item?.formattedAddress ?? '';
   }
 
   // buildForm() {
