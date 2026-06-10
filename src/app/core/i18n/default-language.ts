@@ -511,6 +511,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillSet": "Skill Set",
         "skillLevel": "Skill Level",
         "issueTo": "Issue To",
+        "unloadQty": "Unload Qty",
         "area": "Area",
         "loadStatus": "Load Status",
         "assignedToEmployee": "Assigned To Employee",
