@@ -61,9 +61,9 @@
   [visible]="showTripExecutionDialog()"
   [modal]="true"
   [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{ width: '95vw' }"
+  [draggable]="true"
+  [resizable]="true"
+  [style]="{ width: '85vw' }"
   [header]="tripExecutionDialogHeader"
   (visibleChange)="onTripExecutionDialogVisibleChange($event)"
   (onHide)="closeTripExecutionDialog()">
@@ -79,7 +79,7 @@
         <th>{{ t('label.routeSegment', 'Location') }}</th>
         <th>{{ t('label.loadCns', 'Load CNs') }}</th>
         <th>{{ t('label.unloadCns', 'Unload CNs') }}</th>
-        <th class="text-center">
+        <th style="text-align: center !important;">
           {{ t('label.actions', 'Actions') }}
         </th>
       </tr>
@@ -153,7 +153,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey; else cnActionForm">
       <div class="form-field">
         <label for="eventDateTime" class="form-label">
-          {{ t(config.dateLabelKey, config.dateLabelFallback) }} <span class="text-red-500">*</span>
+          {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
         </label>
         <p-datepicker
           id="eventDateTime"
@@ -199,9 +199,9 @@
           <ng-template pTemplate="header">
             <tr>
               <th>{{ t('label.cnNumber', 'CN Number') }}</th>
-              <th>{{ t(config.dateLabelKey, config.dateLabelFallback) }}</th>
-              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.loadQty', 'Loaded Qty') }}</th>
-              <th>{{ config.qtyLabelKey || t('', config.qtyLabelFallback) || '' }}</th>
+              <th>{{ t('label.date', 'Date') }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.unloadQty', 'Unload Qty') }}</th>
+              <th>{{ t('label.quantity', 'Quantity') }}</th>
               <th>{{ t('label.remarks', 'Remarks') }}</th>
             </tr>
           </ng-template>
@@ -235,7 +235,7 @@
                   [min]="0"
                   mode="decimal"
                   [useGrouping]="false"
-                  [placeholder]="config.qtyLabelKey || t('', config.qtyLabelFallback) || ''"
+                  [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                   styleClass="w-full">
                 </p-inputNumber>
               </td>
@@ -265,7 +265,7 @@
         (onClick)="closeTripExecutionActionDialog()">
       </p-button>
       <p-button
-        *ngIf="!isCurrentActionAlreadySaved"
+        *ngIf="!isTripExecutionActionReadOnly"
         [label]="t('buttons.submit', 'Submit')"
         icon="pi pi-check"
         [loading]="loading()"
