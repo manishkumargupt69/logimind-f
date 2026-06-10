@@ -19,9 +19,9 @@
   [showDelete]="showDelete"
   [showView]="showView"
   [button1Show]="showPlanning"
-  [button1Label]="t('buttons.jobPlanning', 'Planning')"
+  [button1Label]="t('buttons.jobExecution', 'Execution')"
   [button1Icon]="'pi pi-send'"
-  [button1Tooltip]="t('tooltips.jobPlanning', 'Job Planning')"
+  [button1Tooltip]="t('tooltips.jobExecution', 'Job Execution')"
   (button1Function)="planJob($event)"
   [moduleName]="moduleName"
   [componentName]="componentName"
@@ -29,7 +29,7 @@
 </app-master-list>
 
 <p-dialog
-  [header]="t('dialogs.jobPlanningDetails', 'Job Planning Details')"
+  [header]="t('dialogs.jobExecutionDetails', 'Job Execution Details')"
   [(visible)]="planningDialogVisible"
   [modal]="true"
   [style]="{ width: '75vw' }"

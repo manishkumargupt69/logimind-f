@@ -175,6 +175,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "facilityType": "Facility Type",
         "btnAlias": "Alias",
         "excel": "Excel",
+        "jobExecution": "Execution",
         "pdf": "PDF",
         "csv": "CSV",
         "view": "View",
