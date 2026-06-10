@@ -1101,9 +1101,12 @@ export class TripExecutionComponent implements OnInit {
   private buildTripExecutionRequestBody(
     payload: TripExecutionSubmitPayload,
     actionInput: TripExecutionActionDialogInput
-  ): TripExecutionSubmitPayload | FormData {
+  ): FormData {
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payload));
+
     if (actionInput.actionType !== 'UNLOAD' || !Array.isArray(payload.data)) {
-      return payload;
+      return formData;
     }
 
     const unloadData = payload.data as TripExecutionUnloadData[];
@@ -1140,13 +1143,6 @@ export class TripExecutionComponent implements OnInit {
 
       item.podDocuments = podDocuments;
     });
-
-    if (!filesWithMeta.length) {
-      return payload;
-    }
-
-    const formData = new FormData();
-    formData.append('data', JSON.stringify(payload));
 
     filesWithMeta.forEach((item) => {
       const fileName = item.file.name || 'pod-file';
