@@ -1,49 +1,49 @@
 export type LanguageLeaf = string;
 export type LanguageNode = {
-  [key: string]: LanguageLeaf | LanguageNode;
+    [key: string]: LanguageLeaf | LanguageNode;
 };
 
 export interface LanguageDictionary {
-  buttons: Record<string, string>;
-  label: Record<string, string>;
-  placeholder: Record<string, string>;
-  tooltips: Record<string, string>;
-  dialogs: Record<string, string>;
-  errorMessages: Record<string, string>;
-  languageTheme: Record<string, string>;
-  meta: Record<string, string | boolean>;
-  common: Record<string, string>;
-  auth: Record<string, string>;
-  info: Record<string, string>;
-  tabs: Record<string, string>;
-  group: Record<string, string>;
-  navbar: Record<string, string>;
-  verification: Record<string, string>;
-  forgotPassword: Record<string, string>;
-  newPassword: Record<string, string>;
+    buttons: Record<string, string>;
+    label: Record<string, string>;
+    placeholder: Record<string, string>;
+    tooltips: Record<string, string>;
+    dialogs: Record<string, string>;
+    errorMessages: Record<string, string>;
+    languageTheme: Record<string, string>;
+    meta: Record<string, string | boolean>;
+    common: Record<string, string>;
+    auth: Record<string, string>;
+    info: Record<string, string>;
+    tabs: Record<string, string>;
+    group: Record<string, string>;
+    navbar: Record<string, string>;
+    verification: Record<string, string>;
+    forgotPassword: Record<string, string>;
+    newPassword: Record<string, string>;
 }
 
 export const LANGUAGE_ROOT_KEYS: Array<keyof LanguageDictionary> = [
-  'buttons',
-  'label',
-  'placeholder',
-  'tooltips',
-  'dialogs',
-  'errorMessages',
-  'common',
-  'auth',
-  'info',
-  'tabs',
-  'group',
-  'navbar',
-  'verification',
-  'forgotPassword',
-  'newPassword'
+    'buttons',
+    'label',
+    'placeholder',
+    'tooltips',
+    'dialogs',
+    'errorMessages',
+    'common',
+    'auth',
+    'info',
+    'tabs',
+    'group',
+    'navbar',
+    'verification',
+    'forgotPassword',
+    'newPassword'
 ];
 
 export const DEFAULT_LANGUAGE_CODE = 'en';
 
-export const DEFAULT_LANGUAGE: LanguageDictionary = 
+export const DEFAULT_LANGUAGE: LanguageDictionary =
 
 {
     "verification": {
@@ -356,6 +356,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterLastName": "Enter last name",
         "selectDob": "Select DOB",
         "enterFatherName": "Enter father name",
+        "motherName": "Enter Mother Name",
+        "dateOfJoining": "Select Date of Joining",
+        "lastWorkingDay": "Select Last Working Day",
+        "maritalStatus": "Select Marital Status",
+        "religion": "Enter Religion",
+        "passportNumber": "Enter Passport Number",
         "selectGender": "Select gender",
         "roleRequired": "Role is required",
         "enterAadharNumber": "Enter 12-digit Aadhar number",
@@ -600,6 +606,25 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "year": "Year",
         "julianDate": "Julian Date",
         "capacity": "Capacity Ton",
+        "initialKM": "Initial KM",
+        "initialKMDate": "Initial KM Date",
+        "motherName": "Mother Name",
+        "dateOfJoining": "Date of Joining",
+        "lastWorkingDay": "Last Working Day",
+        "maritalStatus": "Marital Status",
+        "religion": "Religion",
+        "passportNumber": "Passport Number",
+        "hythothecatedBank": "Hypothecated Bank",
+        "dailyKms": "Daily KMs",
+        "vehicleAvg1": "Vehicle Average 1",
+        "vehicleAvg2": "Vehicle Average 2",
+        "vehicleAvg3": "Vehicle Average 3",
+        "addBlue": "Add Blue",
+        "noOfStephne": "Stephne No",
+        "noOfTyres": "Tyre No",
+        "grossWeightTon": "Gross Weight (Ton)",
+        "tareWeightTon": "Tare Weight Ton (Ton)",
+        "modelName": "Model Name",
         "alternateContact1": "Alternate Contact 1",
         "alternateContact2": "Alternate Contact 2",
         "licenseNumber": "License Number",
@@ -892,6 +917,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "documentNumber": "Document Number",
         "files": "Files",
         "status": "Status",
+
         "fleetType": "Fleet Type",
         "customerName": "Customer Name",
         "customerCode": "Customer Code",

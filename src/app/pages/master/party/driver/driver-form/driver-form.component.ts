@@ -171,7 +171,7 @@ export class DriverFormComponent {
         { control: 'autoCodeGenerated', labelKey: 'label.autoCodeGenerated', labelFallback: 'Auto Code Generated', type: 'checkbox', colClass: 'col-span-12 md:col-span-3' },
         { control: 'code', labelKey: 'label.code', labelFallback: 'Code', placeholderKey: 'placeholder.code', placeholderFallback: 'e.g. CODE-101', type: 'text', required: true, uppercase: true, visibleWhen: () => !this.autoCodeGenerated },
         { control: 'name', labelKey: 'label.name', labelFallback: 'Name', placeholderKey: 'placeholder.name', placeholderFallback: 'Enter Name', type: 'text', required: true },
-        { control: 'fatherName', labelKey: 'label.fatherName', labelFallback: 'Father Name', placeholderKey: 'placeholder.fatherName', placeholderFallback: 'Enter Father Name', type: 'text' },
+        { control: 'fatherName', labelKey: 'label.fatherName', labelFallback: 'Father Name', placeholderKey: 'placeholder.enterFatherName', placeholderFallback: 'Enter Father Name', type: 'text' },
         { control: 'motherName', labelKey: 'label.motherName', labelFallback: 'Mother Name', placeholderKey: 'placeholder.motherName', placeholderFallback: 'Enter Mother Name', type: 'text' },
         { control: 'dateOfBirth', labelKey: 'label.dob', labelFallback: 'DOB', placeholderKey: 'placeholder.selectDob', placeholderFallback: 'Select DOB', type: 'date' },
         { control: 'dateOfJoining', labelKey: 'label.dateOfJoining', labelFallback: 'Date of Joining', placeholderKey: 'placeholder.dateOfJoining', placeholderFallback: 'Select Date of Joining', type: 'date' },
