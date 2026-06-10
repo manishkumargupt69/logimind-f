@@ -390,7 +390,20 @@ export class TripExecutionComponent implements OnInit {
   }
 
   get routeSegments(): TripRouteSegment[] {
-    return Array.isArray(this.selectedTrip?.routeSegment) ? this.selectedTrip.routeSegment : [];
+    if (!Array.isArray(this.selectedTrip?.routeSegment)) {
+      return [];
+    }
+
+    return [...this.selectedTrip.routeSegment].sort((a: TripRouteSegment, b: TripRouteSegment) => {
+      const aSequence = typeof a.sequence === 'number' ? a.sequence : Number.MAX_SAFE_INTEGER;
+      const bSequence = typeof b.sequence === 'number' ? b.sequence : Number.MAX_SAFE_INTEGER;
+
+      if (aSequence !== bSequence) {
+        return aSequence - bSequence;
+      }
+
+      return this.getRouteSegmentName(a).localeCompare(this.getRouteSegmentName(b));
+    });
   }
 
   get executionItems(): FormArray<TripExecutionItemFormGroup> {
@@ -418,6 +431,17 @@ export class TripExecutionComponent implements OnInit {
       const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
       return events.some(e => e.eventType === actionType && e.cnNumber === cnNum);
     });
+  }
+
+  get isTripExecutionActionReadOnly(): boolean {
+    const config = this.currentActionConfig;
+    if (!config) return false;
+
+    if (!config.sourceKey) {
+      return this.tripExecutionActionForm.controls.eventDateTime.disabled;
+    }
+
+    return this.executionItems.length > 0 && this.executionItems.controls.every((itemForm) => itemForm.disabled);
   }
 
   get tripExecutionActionDialogHeader(): string {
@@ -770,6 +794,8 @@ export class TripExecutionComponent implements OnInit {
   }
 
   private resetTripExecutionActionForm(): void {
+    this.tripExecutionActionForm.controls.eventDateTime.enable({ emitEvent: false });
+    this.tripExecutionActionForm.controls.remarks.enable({ emitEvent: false });
     this.tripExecutionActionForm.controls.eventDateTime.clearValidators();
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
