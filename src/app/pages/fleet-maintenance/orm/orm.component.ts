@@ -6,6 +6,7 @@ import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import type { ColDef } from 'ag-grid-community';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-orm',
@@ -49,12 +50,27 @@ export class OrmComponent implements OnInit {
       sortOrder: payload.sortOrder || 'desc',
       search: payload.search ? { ormNumber: payload.search } : undefined,
       filters: payload.filters || undefined,
-      include: {
-        ormNature: true,
-        vehicle: true,
-        ormType: true,
-        status: true,
-        jobGroup: true,
+      "include": {
+        "ormNature": {
+          "select": {
+            "codeValue": true
+          }
+        },
+        "ormType": {
+          "select": {
+            "codeValue": true
+          }
+        },
+        "vehicle": true,
+        "workGroup": {
+          "select": {
+            "itemWorkSubGroup": {
+              "select": {
+                "codeValue": true
+              }
+            }
+          }
+        }
       }
     };
 
@@ -115,7 +131,7 @@ export class OrmComponent implements OnInit {
   onDeleteAction(item: any): void {
     if (!item) return;
     const selected = Array.isArray(item) ? item : [item];
-    const ids = selected.map(i => i.id).filter(Boolean);
+    const ids = selected.map(i => typeof i === 'string' ? i : i?.id).filter(Boolean);
     if (ids.length === 0) return;
 
     this.confirmationService.confirm({
@@ -123,7 +139,8 @@ export class OrmComponent implements OnInit {
       header: 'Confirm Deletion',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.fleetService.deleteOrm(ids).subscribe({
+        const deleteCalls = ids.map(id => this.fleetService.deleteOrm(id));
+        forkJoin(deleteCalls).subscribe({
           next: () => {
             this.utilityService.showSuccess('ORM deleted successfully');
             this.getData(this.lastPayload);
