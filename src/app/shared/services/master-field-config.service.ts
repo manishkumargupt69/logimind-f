@@ -5,7 +5,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 const gpsValues = new WeakMap<any, any>();
 
 Object.defineProperty(Object.prototype, 'currentGPSLocation', {
-  get: function() {
+  get: function () {
     if (gpsValues.has(this)) {
       return gpsValues.get(this);
     }
@@ -19,7 +19,7 @@ Object.defineProperty(Object.prototype, 'currentGPSLocation', {
     }
     return undefined;
   },
-  set: function(val) {
+  set: function (val) {
     gpsValues.set(this, val);
   },
   configurable: true,
@@ -20512,10 +20512,34 @@ export class MasterFieldConfigService {
                 label: 'label.ORMPlace',
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
-                  type: 'text',
-                  editable: true
+                  type: 'location-search',
+                  editable: true,
+                  latField: 'lat',
+                  lngField: 'lng'
                 },
-                placeholder: 'placeholder.ormPlace'
+                placeholder: 'placeholder.searchOrmPlace'
+              },
+              {
+                name: 'lat',
+                label: 'label.ormLat',
+                colClass: 'col-span-12 md:col-span-4',
+                hide: true,
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: ''
+              },
+              {
+                name: 'lng',
+                label: 'label.ormLng',
+                colClass: 'col-span-12 md:col-span-4',
+                hide: true,
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: ''
               },
               {
                 name: 'approxAmount',

@@ -574,34 +574,73 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'onRoadMaintenance/details-onRoadMaintenance',
 
       payload: {
-        "parts": {
-          "include": {
-            "item": {
-              "include": {
-                "itemSubGroup": true
+        "include": {
+          "attachments": true,
+          "parts": {
+            "select": {
+              "qty": true,
+              "itemSubGroup": {
+                "select": {
+                  "nameCode": true,
+                  "id": true
+                }
+              },
+              "itemGroup": {
+                "select": {
+                  "nameCode": true,
+                  "id": true
+                }
+              },
+              "item": {
+                "select": {
+                  "nameCode": true,
+                  "id": true
+                }
+              },
+              "oldPartsRequired": true
+            }
+          },
+          "ormNature": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "ormType": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "vehicle": {
+            "select": {
+              "fleetTraffic": {
+                "select": {
+                  "fleetTrafficName": true,
+                  "fleetSupervisor": true,
+                  "email": true
+                }
+              }
+            }
+          },
+          "driver": {
+            "select": {
+              "id": true,
+              "name": true,
+              "code": true,
+              "nameCode": true
+            }
+          },
+          "workGroup": {
+            "select": {
+              "id": true,
+              "itemWorkSubGroup": {
+                "select": {
+                  "id": true,
+                  "codeValue": true,
+                  "codeType": true
+                }
               }
             }
           }
-        },
-        include: {
-          ormNature: true,
-          // vehicle: true,
-          vehicle: {
-            select: {
-              id: true, vehicleNumber: true, vehicleTypeId: true,
-              fleetTraffic: true,
-            }
-          },
-          ormType: true,
-          status: true,
-          jobGroup: true,
-          workGroup: {
-            include: {
-              itemWorkSubGroup: true
-            }
-          },
-          workItem: true,
-          nearestCity: true
         }
       },
       responseTransform: (data: any) => {
