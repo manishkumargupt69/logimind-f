@@ -41,9 +41,9 @@ export const ORG_ROUTES: Routes = [
         loadComponent: () => import('./trip-execution/trip-execution.component').then((m) => m.TripExecutionComponent)
     },
     {
-        path: 'non-transport-job-planning',
+        path: 'non-transport-job-execution',
         data: { breadcrumb: 'Job Execution' },
-        loadComponent: () => import('../../operations/non-transport-job-planning-list/non-transport-job-planning-list.component').then(m => m.NonTransportJobPlanningListComponent)
+        loadComponent: () => import('../../operations/non-transport-job-execution/non-transport-job-execution.component').then(m => m.NonTransportJobExecutionComponent)
     },
 
     {

@@ -101,6 +101,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "subEventForm": "Sub Event Form",
         "deleteThisLeg": "Delete this Leg",
         "tripEvent": "Trip Event",
+        "jobExecution": "Job Execution",
         "updateFacilityType": "Update Facility Type",
         "aliasName": "Alias Name",
         "edit": "Edit",
@@ -143,6 +144,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addForm": "Add Form",
         "assignAsset": "Assign Asset",
         "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created.",
+        "jobExecutionDetails": "Job Execution Details",
         "uploadPod": "Upload POD"
     },
     "tabs": {
@@ -207,6 +209,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addSubEvent": "Add Sub Event",
         "addSerialNumbers": "Add Serial Numbers",
         "tripEvent": "Trip Event",
+        "actions": "Actions",
         "viewFullTimeline": "View Full Timeline",
         "hideDetails": "Hide Details",
         "search": "Search",
@@ -708,6 +711,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "actionText": "Action Text",
         "instructions": "Instructions",
         "instruction": "Instruction",
+        "subServiceName": "Sub Service Name",
+        "jobName": "Job Name",
+        "startEnd": "Start/End",
+        "taskInstructions": "Task Instructions",
+        "taskActions": "Task Actions",
         "remarks": "Remarks",
         "stateName": "State Name",
         "cityName": "City Name",
@@ -1326,6 +1334,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateService": "This Service is already added. Please select a different Service.",
         "duplicateServiceSubService": "This Service and Sub-Service combination is already added. Please select a different Sub-Service.",
         "selectSingleRecord": "Please Select Single record only.",
+        "selectAtLeastOneRecord": "Please select at least one record.",
+        "selectSingleRecordOnly": "Please select exactly one record.",
         "selectRowToConfirm": "Please select a row to confirm.",
         "selectAtLeastOneBr": "Please select at least one BR to delete.",
         "selectValidJobInProgress": "Please select a valid job to In Progress.",
@@ -1432,7 +1442,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userCreatedSuccessfully": "User created successfully",
         "userUpdatedSuccessfully": "User updated successfully",
         "userCreateFailed": "Failed to create user.",
-        "userUpdateFailed": "Failed to update user."
+        "userUpdateFailed": "Failed to update user.",
+        "yes": "Yes",
+        "no": "No",
+        "noDataFound": "No data found",
+        "noTasksFound": "No booking tasks found."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -1440,7 +1454,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
-        "assignmentDateAuto": "Assignment date will be set to today automatically."
+        "assignmentDateAuto": "Assignment date will be set to today automatically.",
+        "taskStartTriggered": "Task start action triggered.",
+        "taskEndTriggered": "Task end action triggered."
     },
     "meta": {
         "lang": "en",
