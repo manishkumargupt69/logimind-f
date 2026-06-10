@@ -503,6 +503,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillSet": "Skill Set",
         "issueTo": "Issue To",
         "area": "Area",
+        "loadStatus": "Load Status",
         "assignedToEmployee": "Assigned To Employee",
         "assignmentDate": "Assignment Date",
         "bookingNumber": "Booking Number",
