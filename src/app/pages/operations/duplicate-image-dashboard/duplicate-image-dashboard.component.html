@@ -65,16 +65,6 @@
           ></button>
         </div>
 
-        <div *ngIf="false" class="filter-item toggle-item">
-          <label>{{ t('USE_MOCK_DATA', 'Use Mock Data') }}</label>
-          <div class="toggle-switch-wrapper">
-            <p-inputSwitch
-              [ngModel]="useDummyData()"
-              (ngModelChange)="useDummyData.set($event)"
-              (onChange)="onDummyToggle()"
-            ></p-inputSwitch>
-          </div>
-        </div>
       </div>
 
       </div>
