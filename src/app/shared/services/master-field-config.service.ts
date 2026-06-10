@@ -20119,7 +20119,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.vehicleRequired' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectVehicle',
                 linkKey: 'vehicle',
@@ -20361,7 +20361,7 @@ export class MasterFieldConfigService {
                   type: 'date',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.ormDateRequired' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectDate'
               },
@@ -20373,7 +20373,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.ormTypeRequired' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectORMType',
                 options: {
@@ -20396,7 +20396,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.workGroupRequired' }
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectWorkGroup',
                 options: {
@@ -20552,7 +20552,7 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'errorMessages.approxAmountRequired'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
                 placeholder: 'placeholder.approxAmount',
@@ -20642,7 +20642,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'errorMessages.itemGroupRequired' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
                         options: {
                           type: 'dynamic',
@@ -20681,7 +20681,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'errorMessages.itemRequired' }
+                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
                         },
                         options: {
                           type: 'dependent',
@@ -20699,7 +20699,7 @@ export class MasterFieldConfigService {
                         colClass: 'col-span-4',
                         type: 'number',
                         validations: { required: true, min: 1 },
-                        errorMessages: { required: 'errorMessages.qtyRequired' },
+                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
                         placeholder: 'placeholder.qtyPlaceholder'
                       },
                       {
