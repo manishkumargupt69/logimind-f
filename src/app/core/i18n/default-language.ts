@@ -523,6 +523,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "qtyPlaceholder": "e.g. 1"
     },
     "label": {
+        "stockQuantity": "Stock Quantity",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
         "workItemDescription": "Work Item Description",
