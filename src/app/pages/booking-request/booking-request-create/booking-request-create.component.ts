@@ -4637,6 +4637,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           from: job.from || '',
           to: job.to || '',
           mode: job.mode || '',
+          jobId: job.id || '',
           distance: job.totalDistance || job.googleKm || 0,
           transitTime: job.transitTime || 0,
           descriptions: job.descriptions || '',
