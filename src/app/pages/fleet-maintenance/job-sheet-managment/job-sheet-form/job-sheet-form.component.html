@@ -288,7 +288,7 @@
                   <tr>
                     <th style="width: 3rem" class="text-center">#</th>
                     <th style="width: 14rem">{{ t('label.date', 'Date') }} <span class="text-red-500">*</span></th>
-                    <th style="width: 16rem">{{ t('label.jobGroup', 'Job Group') }} <span class="text-red-500">*</span></th>
+                    <th style="width: 16rem">{{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span></th>
                     <th>{{ t('label.complaint', 'Complaint') }} <span class="text-red-500">*</span></th>
                     <th>{{ t('label.actionRemarks', 'Action / Remarks') }}</th>
                     <th *ngIf="!isReadOnly" style="width: 4rem" class="text-center">{{ t('label.action', 'Action') }}</th>
@@ -301,7 +301,7 @@
                       <p-datepicker formControlName="complaintDate" dateFormat="dd-M-yy" appendTo="body" [showTime]="true" hourFormat="24" class="w-full" styleClass="w-full"></p-datepicker>
                     </td>
                     <td class="p-fluid">
-                      <p-dropdown [options]="jobGroupOptions" formControlName="jobGroupId" [placeholder]="t('placeholder.selectGroup', 'Select Group')" appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
+                      <p-dropdown [options]="workGroupOptions" formControlName="workGroupId" [placeholder]="t('placeholder.selectGroup', 'Select Group')" appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
                     </td>
                     <td class="p-fluid">
                       <input pInputText formControlName="complaint" class="w-full" [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" />
@@ -325,12 +325,214 @@
             </div>
           </div>
 
-          <!-- Step 3: Work Items (Placeholder) -->
-          <div *ngIf="currentStep === 3" class="step-panel text-center py-8">
-            <i class="pi pi-cog text-4xl text-blue-500 mb-3 block"></i>
-            <h4 class="font-bold text-lg mb-2">{{ t('label.workItems', 'Work Items (Jobs)') }}</h4>
-            <p class="text-gray-500 max-w-md mx-auto">{{ t('label.workItemsPlaceholder', 'Define specific repair, maintenance, inspection, or scheduling tasks.') }}</p>
+          <!-- Step 3: Preventive Maintenance -->
+          <div *ngIf="currentStep === 3" class="step-panel" formGroupName="step_preventive">
+
+            <!-- Header + Add Manual Button -->
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="font-bold text-lg m-0">{{ t('label.preventiveMaintenance', 'Preventive Maintenance') }}</h4>
+              <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+                      [label]="t('buttons.addManual', 'Add Manually')"
+                      class="p-button-sm p-button-outlined"
+                      (click)="openAddPmDialog()"></button>
+            </div>
+
+            <!-- Loading indicator -->
+            <div *ngIf="pmLoading" class="flex justify-center items-center py-6">
+              <p-progressSpinner strokeWidth="4" animationDuration=".8s" styleClass="w-12 h-12"></p-progressSpinner>
+              <span class="ml-3 text-sm text-gray-500">{{ t('label.loadingSchedule', 'Loading preventive schedule...') }}</span>
+            </div>
+
+            <!-- Info bar when schedule loaded -->
+            <div *ngIf="!pmLoading && pmScheduleLoaded && preventiveMaintenances.length > 0" class="pm-apply-bar mb-3">
+              <div class="pm-apply-hint">
+                <i class="pi pi-info-circle"></i>
+                <span>{{ t('label.pmScheduleInfo', 'Pre-filled from schedule. Select items to include. Mandatory items are auto-selected.') }}</span>
+              </div>
+            </div>
+
+            <!-- Manual Add/Edit Form Panel -->
+            <div *ngIf="showPmFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+              <h5 class="font-bold text-base mb-3 text-gray-800">
+                {{ editingPmIndex !== null ? t('buttons.editManual', 'Edit Maintenance') : t('buttons.addManual', 'Add Manually') }}
+              </h5>
+              <div [formGroup]="pmForm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  <!-- Work Group -->
+                  <div class="flex flex-col gap-1">
+                    <label for="dialogWorkGroupId" class="font-semibold text-sm">
+                      {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="dialogWorkGroupId" [options]="workGroupOptions" formControlName="workGroupId"
+                      [placeholder]="t('placeholder.selectWorkGroup', 'Select Group')" appendTo="body" styleClass="w-full"
+                      optionLabel="label" optionValue="value" [filter]="true" (onChange)="onDialogWorkGroupChange()"></p-dropdown>
+                    <div class="error-message text-red-500 text-xs mt-1"
+                      *ngIf="pmForm.get('workGroupId')?.invalid && pmForm.get('workGroupId')?.touched">
+                      {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
+                    </div>
+                  </div>
+
+                  <!-- Work Item -->
+                  <div class="flex flex-col gap-1">
+                    <label for="dialogWorkItemId" class="font-semibold text-sm">
+                      {{ t('label.workItem', 'Work Item') }} <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="dialogWorkItemId" [options]="filteredDialogWorkItemOptions" formControlName="workItemId"
+                      [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" appendTo="body" styleClass="w-full"
+                      optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onDialogWorkItemFilter($event)" [disabled]="!pmForm.get('workGroupId')?.value"></p-dropdown>
+                    <div class="error-message text-red-500 text-xs mt-1"
+                      *ngIf="pmForm.get('workItemId')?.invalid && pmForm.get('workItemId')?.touched">
+                      {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
+                    </div>
+                  </div>
+
+                  <!-- Remarks -->
+                  <div class="flex flex-col gap-1">
+                    <label for="dialogRemarks" class="font-semibold text-sm">
+                      {{ t('label.remarks', 'Remarks') }}
+                    </label>
+                    <textarea pInputTextarea id="dialogRemarks" formControlName="remarks" rows="1"
+                      [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full"></textarea>
+                  </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-4">
+                  <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" class="p-button-outlined p-button-secondary p-button-sm"
+                    (click)="closePmDialog()"></button>
+                  <button pButton type="button" [label]="editingPmIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')" [disabled]="pmForm.invalid" class="p-button-primary p-button-sm" (click)="savePmDialog()"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PM Table -->
+            <div *ngIf="!pmLoading" formArrayName="preventiveMaintenances" class="compact-table-container">
+              <p-table [value]="preventiveMaintenances.controls"
+                       styleClass="p-datatable-sm p-datatable-gridlines"
+                       responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th style="width: 3rem" class="text-center">#</th>
+                    <th style="width: 3.5rem" class="text-center">{{ t('label.selected', 'Select') }}</th>
+                    <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }}</th>
+                    <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
+                    <th style="width: 7rem" class="text-center">{{ t('label.everyRunKm', 'Every KM') }}</th>
+                    <th style="width: 7rem" class="text-center">{{ t('label.periodDays', 'Period Days') }}</th>
+                    <th style="width: 7rem" class="text-center">{{ t('label.dueKm', 'Due KM') }}</th>
+                    <th style="width: 7rem" class="text-center">{{ t('label.dueDate', 'Due Date') }}</th>
+                    <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
+                    <th style="width: 6rem" class="text-center">{{ t('label.overdueDays', 'Overdue Days') }}</th>
+                    <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
+                    <th>{{ t('label.remarks', 'Remarks') }}</th>
+                    <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}</th>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
+                  <tr [formGroupName]="i" [class.pm-row-due]="ctrl.get('selected')?.value && !ctrl.get('additional')?.value"
+                      [class.pm-row-additional]="ctrl.get('additional')?.value">
+                    <td class="text-center text-sm">{{ i + 1 }}</td>
+
+                    <!-- Checkbox: selected -->
+                    <td class="text-center">
+                      <p-checkbox formControlName="selected" [binary]="true"
+                                  [disabled]="isReadOnly || ctrl.get('mandatory')?.value"></p-checkbox>
+                    </td>
+
+                    <!-- Work Group -->
+                    <td class="p-fluid">
+                      <span class="text-sm font-medium">
+                        {{ ctrl.get('workGroupName')?.value || '—' }}
+                      </span>
+                    </td>
+
+                    <!-- Work Item -->
+                    <td class="p-fluid">
+                      <span class="text-sm">
+                        {{ ctrl.get('workItemName')?.value || '—' }}
+                      </span>
+                    </td>
+
+                    <!-- Every Run KM -->
+                    <td class="text-center text-sm">
+                      {{ ctrl.get('everyRunKm')?.value != null ? (ctrl.get('everyRunKm')?.value | number) : '—' }}
+                    </td>
+
+                    <!-- Period Days -->
+                    <td class="text-center text-sm">
+                      {{ ctrl.get('periodDays')?.value != null ? ctrl.get('periodDays')?.value : '—' }}
+                    </td>
+
+                    <!-- Due KM -->
+                    <td class="text-center text-sm">
+                      {{ ctrl.get('dueKm')?.value != null ? (ctrl.get('dueKm')?.value | number) : '—' }}
+                    </td>
+
+                    <!-- Due Date -->
+                    <td class="text-center text-sm">
+                      {{ ctrl.get('dueDate')?.value ? (ctrl.get('dueDate')?.value | date:'dd-MMM-yy') : '—' }}
+                    </td>
+
+                    <!-- Overdue KM -->
+                    <td class="text-center text-sm"
+                        [class.text-orange-600]="ctrl.get('overdueKm')?.value > 0">
+                      {{ ctrl.get('overdueKm')?.value > 0 ? (ctrl.get('overdueKm')?.value | number) : '—' }}
+                    </td>
+
+                    <!-- Overdue Days -->
+                    <td class="text-center text-sm"
+                        [class.text-red-600]="ctrl.get('overdueDays')?.value > 0">
+                      {{ ctrl.get('overdueDays')?.value > 0 ? ctrl.get('overdueDays')?.value : '—' }}
+                    </td>
+
+                    <!-- Mandatory badge -->
+                    <td class="text-center">
+                      <p-tag *ngIf="ctrl.get('mandatory')?.value"
+                             severity="danger"
+                             [value]="t('label.mandatory', 'Mandatory')"
+                             styleClass="text-xs"></p-tag>
+                      <span *ngIf="!ctrl.get('mandatory')?.value" class="text-gray-400 text-xs">—</span>
+                    </td>
+
+                    <!-- Remarks -->
+                    <td class="p-fluid">
+                      <span class="text-sm">
+                        {{ ctrl.get('remarks')?.value || '—' }}
+                      </span>
+                    </td>
+
+                    <!-- Action: Edit / Delete -->
+                    <td *ngIf="!isReadOnly" class="text-center">
+                      <div class="flex justify-center gap-1">
+                        <button *ngIf="ctrl.get('additional')?.value" pButton type="button" icon="pi pi-pencil"
+                                class="p-button-rounded p-button-text p-button-sm"
+                                (click)="openEditPmDialog(i)"
+                                [disabled]="isReadOnly"></button>
+                        <button pButton type="button" icon="pi pi-trash"
+                                class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                                (click)="removePmItem(i)"
+                                [disabled]="isReadOnly || ctrl.get('mandatory')?.value"></button>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td [attr.colspan]="isReadOnly ? 12 : 13" class="text-center p-6">
+                      <div class="flex flex-col items-center gap-2">
+                        <i class="pi pi-shield text-3xl text-gray-300"></i>
+                        <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive maintenance items. Click Add Manually or go back and ensure a vehicle with a configured schedule is selected.') }}</span>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+
+
+
           </div>
+
 
           <!-- Step 4: Materials (Placeholder) -->
           <div *ngIf="currentStep === 4" class="step-panel text-center py-8">

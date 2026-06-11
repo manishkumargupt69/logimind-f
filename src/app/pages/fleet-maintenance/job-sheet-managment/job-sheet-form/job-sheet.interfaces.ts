@@ -49,8 +49,8 @@ export interface ComplaintItem {
   id?: string;
   lineNo?: number;
   complaintDate: string | Date;
-  jobGroupId: string;
-  jobGroupName?: string;
+  workGroupId: string;
+  workGroupName?: string;
   complaint: string;
   actionRemarks: string;
   convertedToWorkItem?: boolean;
@@ -98,6 +98,29 @@ export interface JobSheetDocument {
   step?: number;
 }
 
+export interface PreventiveMaintenanceItem {
+  id?: string;
+  lineNo: number;
+  selected: boolean;
+  additional: boolean;
+  scheduleDetailId: string | null;
+  workGroupId: string | null;
+  workItemId: string | null;
+  lastJobDate: string | null;
+  lastJobKmRun: number | null;
+  dueKm: number | null;
+  dueDate: string | null;
+  overdueKm: number | null;
+  overdueDays: number | null;
+  remarks: string;
+  // Display-only (not sent to API)
+  workGroupName?: string;
+  workItemName?: string;
+  everyRunKm?: number;
+  periodDays?: number;
+  mandatory?: boolean;
+}
+
 export interface JobSheetPayload {
   id?: string;
   typeId?: string;
@@ -108,6 +131,7 @@ export interface JobSheetPayload {
   kmReading?: number;
   kmRun?: number;
   driverComplaints?: ComplaintItem[];
+  preventiveMaintenances?: PreventiveMaintenanceItem[];
   workItems: WorkItemRow[];
   materials: MaterialItemRow[];
   documents?: JobSheetDocument[];
