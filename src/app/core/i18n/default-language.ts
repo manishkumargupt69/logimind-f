@@ -235,7 +235,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "delete": "Delete",
         "addInvoice": "Add Invoice",
         "assign": "Assign",
-        "uploadPod": "Upload POD"
+        "uploadPod": "Upload POD",
+        "addManual": "Add Manually"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -1303,9 +1304,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "oldPartsRequired": "Old Parts Required",
         "hasActiveTrip": " (Has Active Trip)",
         "noActiveTrip": " (No Active Trip)",
-        "currentGPSLocation": "Current GPS Location"
+        "currentGPSLocation": "Current GPS Location",
+        "preventiveMaintenance": "Preventive Maintenance",
+        "loadingSchedule": "Loading preventive schedule...",
+        "pmScheduleInfo": "Pre-filled from schedule. Select items to include. Mandatory items are auto-selected.",
+        "noPreventiveSchedule": "No preventive maintenance items. Click Add Manually or go back and ensure a vehicle with a configured schedule is selected.",
+        "dueKm": "Due KM",
+        "dueDate": "Due Date",
+        "overdueKm": "Overdue KM",
+        "overdueDays": "Overdue Days"
     },
     "errorMessages": {
+        "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
+        "pmNoneSelected": "Please select at least one preventive maintenance item to proceed.",
 
         "subModuleNameRequired": "Please enter a name for the submodule.",
         "moduleRequired": "Module is required.",
