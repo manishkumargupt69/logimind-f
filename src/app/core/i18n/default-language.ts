@@ -145,7 +145,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "assignAsset": "Assign Asset",
         "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created.",
         "jobExecutionDetails": "Job Execution Details",
-        "uploadPod": "Upload POD"
+        "uploadPod": "Upload POD",
+        "noTripFound": "No Trip Found",
+        "noTripAdvanceWarning": "Trip doesn't exist for this vehicle. Advance can't be given."
     },
     "tabs": {
         "access": "Access",
@@ -520,9 +522,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "driverComments": "Driver Comments",
         "fleetSupervisorRemarks": "Fleet Supervisor Remarks",
         "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
-        "qtyPlaceholder": "e.g. 1"
+        "qtyPlaceholder": "e.g. 1",
+        "selectAdvanceType": "Select Advance Type",
+        "selectHsdSource": "Select HSD Source",
+        "enterLtr": "Enter Ltr",
+        "selectPurpose": "Select Purpose",
+        "enterAmount": "Enter Amount"
     },
     "label": {
+        "stockQuantity": "Stock Quantity",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
         "workItemDescription": "Work Item Description",
@@ -1303,7 +1311,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "oldPartsRequired": "Old Parts Required",
         "hasActiveTrip": " (Has Active Trip)",
         "noActiveTrip": " (No Active Trip)",
-        "currentGPSLocation": "Current GPS Location"
+        "currentGPSLocation": "Current GPS Location",
+        "driverNameAndMobile": "Driver Name & Mobile",
+        "tripStatus": "Trip Status",
+        "tripLocation": "Trip Location",
+        "gpsLocationAndTime": "GPS Location & Time",
+        "tripCategory": "Trip Category",
+        "advanceType": "Advance Type",
+        "hsdSource": "HSD Source",
+        "hsdLtr": "HSD Ltr",
+        "advancePurpose": "Advance Purpose",
+        "tripAdvanceAmount": "Trip Advance Amount"
     },
     "errorMessages": {
 
@@ -1477,7 +1495,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ormTypeRequired": "ORM Type is required",
         "approxAmountRequired": "Approx Amount is required",
         "itemRequired": "Item is required",
-        "qtyRequired": "Qty is required"
+        "qtyRequired": "Qty is required",
+        "requiredAndGreaterThanZero": "Required and must be > 0",
+        "failedToFetchTripDetails": "Failed to fetch trip details.",
+        "fillAllRequiredFieldsTrip": "Please fill all required fields and ensure a valid trip exists.",
+        "failedToSubmitTripAdvance": "Failed to submit Trip Advance Request."
     },
     "common": {
         "refresh": "Refresh",
@@ -1521,7 +1543,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "info": {
         "assignmentDateAuto": "Assignment date will be set to today automatically.",
         "taskStartTriggered": "Task start action triggered.",
-        "taskEndTriggered": "Task end action triggered."
+        "taskEndTriggered": "Task end action triggered.",
+        "tripAdvanceUpdated": "Trip Advance Request updated successfully.",
+        "tripAdvanceSubmitted": "Trip Advance Request submitted successfully."
     },
     "meta": {
         "lang": "en",
