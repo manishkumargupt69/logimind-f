@@ -154,6 +154,81 @@ export class NonTransportJobExecutionComponent {
     if (selectedRows[0]?.id) {
       const payload = {
         include: {
+          jobEquipments: {
+            select: {
+              id: true,
+              equipmentId: true,
+              remark: true,
+              quantity: true,
+              locationId: true,
+              equipment: {
+                select: {
+                  nameCode: true
+                }
+              },
+              location: {
+                select: {
+                  codeValue: true
+                }
+              }
+            }
+          },
+
+          jobResources: {
+            select: {
+              id: true,
+              resourceType: true,
+              roleId: true,
+              baseQty: true,
+              qty: true,
+              remark: true,
+              baseUom: true,
+              role: {
+                select: {
+                  nameCode: true
+                }
+              }
+            }
+          },
+
+          materialIssues: {
+            select: {
+              id: true,
+              itemId: true,
+              articleId: true,
+              buildingConfigurationId: true,
+              uom: true,
+              quantity: true,
+              article: {
+                select: {
+                  nameCode: true
+                }
+              },
+              item: {
+                select: {
+                  nameCode: true
+                }
+              },
+              buildingConfiguration: {
+                select: {
+                  codeValue: true
+                }
+              }
+            }
+          },
+
+          jobInstructions: {
+            select: {
+              id: true,
+              instructionId: true,
+              description: true,
+              instruction: {
+                select: {
+                  nameCode: true
+                }
+              }
+            }
+          },
           bookingTask:{
             include:{
               taskActions:true,
@@ -169,7 +244,8 @@ export class NonTransportJobExecutionComponent {
               consignor: { select: { nameCode: true } },
               consignee: { select: { nameCode: true } },
               customerContract: { select: { nameCode: true } },
-          customer: { select: { nameCode: true } }
+              customer: { select: { nameCode: true } },
+              articles:{include:{article : {select:{packingMaterials:{include:{item:{select:{nameCode:true}}}}}}}},
             }
           }
     }
