@@ -1,0 +1,200 @@
+<div class="card">
+  <form [formGroup]="tripAdvanceForm" (ngSubmit)="onSubmit()">
+
+    <!-- Vehicle Selection -->
+    <div class="grid grid-cols-12 gap-4">
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium">Select Vehicle <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown [endpoint]="endpoints.vehicle" [payload]="{ sortBy: 'vehicleNumber', sortOrder: 'asc' }"
+          labelField="vehicleNumber" optionLabel="vehicleNumber" optionValue="id" placeholder="Select Vehicle"
+          [value]="tripAdvanceForm.get('vehicleId')?.value" [selectedOptionData]="selectedVehicleOption"
+          (valueChange)="tripAdvanceForm.get('vehicleId')?.setValue($event); tripAdvanceForm.get('vehicleId')?.markAsTouched(); onVehicleChange($event)">
+        </app-lazy-dropdown>
+        <small class="text-red-500 block mt-1"
+          *ngIf="tripAdvanceForm.get('vehicleId')?.invalid && tripAdvanceForm.get('vehicleId')?.touched">
+          Required
+        </small>
+      </div>
+
+      <!-- Trip Details Fields (shown when trip exists) -->
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Customer Name</label>
+        <input pInputText [value]="tripDetails?.customerName || tripDetails?.customer?.nameCode || 'N/A'"
+          [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Driver Name & Mobile</label>
+        <input pInputText
+          [value]="(tripDetails?.driverName || tripDetails?.driver?.nameCode || 'N/A') + ' | ' + (tripDetails?.driverContact || tripDetails?.driver?.mobile || 'N/A')"
+          [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Trip Number</label>
+        <input pInputText [value]="tripDetails?.tripNumber || tripDetails?.tripNo || 'N/A'" [readonly]="true"
+          class="w-full" style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Trip Status</label>
+        <input pInputText [value]="tripDetails?.status?.codeValue || 'N/A'" [readonly]="true" class="w-full"
+          style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Trip Location</label>
+        <input pInputText [value]="tripDetails?.routeName || tripDetails?.tripLocation || 'N/A'" [readonly]="true"
+          class="w-full" style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">GPS Location & Time</label>
+        <input pInputText
+          [value]="(tripDetails?.gpsLocation || 'N/A') + ' (' + ((tripDetails?.gpsDateTime | date:'short') || 'N/A') + ')'"
+          [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Trip Category</label>
+        <input pInputText [value]="tripDetails?.mode || tripDetails?.tripCategory?.codeValue || 'N/A'" [readonly]="true"
+          class="w-full" style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium text-gray-600">Fleet Traffic</label>
+        <input pInputText [value]="tripDetails?.fleetTraffic || '0'" [readonly]="true" class="w-full"
+          style="background:#f1f5f9; color:#64748b;" />
+      </div>
+
+      <!-- Advance Type -->
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium">Advance Type <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown [endpoint]="endpoints.advanceTypeMaster" [payload]="advanceTypePayload"
+          [responseTransform]="advanceTypeTransform" optionLabel="codeValue" optionValue="id" labelField="codeValue"
+          placeholder="Select Advance Type" [value]="tripAdvanceForm.get('advanceRequestId')?.value"
+          [selectedOptionData]="selectedAdvanceTypeOption"
+          (valueChange)="tripAdvanceForm.get('advanceRequestId')?.setValue($event); tripAdvanceForm.get('advanceRequestId')?.markAsTouched()"
+          (optionSelect)="onAdvanceTypeSelect($event)">
+        </app-lazy-dropdown>
+        <small class="text-red-500 block mt-1"
+          *ngIf="tripAdvanceForm.get('advanceRequestId')?.invalid && tripAdvanceForm.get('advanceRequestId')?.touched">
+          Required
+        </small>
+      </div>
+
+
+
+      <!-- HSD Fields -->
+      <ng-container *ngIf="isHSDSelected">
+        <!-- HSD Source -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="block mb-2 font-medium">HSD Source <span class="text-red-500">*</span></label>
+          <app-lazy-dropdown [endpoint]="endpoints.quickCode" [payload]="hsdSourcePayload" optionLabel="codeValue"
+            optionValue="id" labelField="codeValue" placeholder="Select HSD Source"
+            [value]="tripAdvanceForm.get('hsdSourceId')?.value" [selectedOptionData]="selectedHsdSourceOption"
+            (valueChange)="tripAdvanceForm.get('hsdSourceId')?.setValue($event); tripAdvanceForm.get('hsdSourceId')?.markAsTouched()"
+            (optionSelect)="onHsdSourceSelect($event)">
+          </app-lazy-dropdown>
+          <small class="text-red-500 block mt-1"
+            *ngIf="tripAdvanceForm.get('hsdSourceId')?.invalid && tripAdvanceForm.get('hsdSourceId')?.touched">
+            Required
+          </small>
+        </div>
+
+        <div class="col-span-12 md:col-span-3">
+          <label class="block mb-2 font-medium">Select Vendor <span class="text-red-500">*</span></label>
+          <app-lazy-dropdown [endpoint]="endpoints.vendor" [payload]="vendorPayload"
+            [disabled]="tripAdvanceForm.get('vendorId')?.disabled || false" labelField="nameCode" optionLabel="nameCode"
+            optionValue="id" placeholder="Select Vendor" [value]="tripAdvanceForm.get('vendorId')?.value"
+            [selectedOptionData]="selectedVendorOption"
+            (valueChange)="tripAdvanceForm.get('vendorId')?.setValue($event); tripAdvanceForm.get('vendorId')?.markAsTouched()">
+          </app-lazy-dropdown>
+          <small class="text-red-500 block mt-1"
+            *ngIf="tripAdvanceForm.get('vendorId')?.invalid && tripAdvanceForm.get('vendorId')?.touched">
+            Required
+          </small>
+        </div>
+
+        <div class="col-span-12 md:col-span-3">
+          <label class="block mb-2 font-medium">HSD Ltr <span class="text-red-500">*</span></label>
+          <p-inputNumber formControlName="hsdLtr" placeholder="Enter Ltr" styleClass="w-full"></p-inputNumber>
+          <small class="text-red-500 block mt-1"
+            *ngIf="tripAdvanceForm.get('hsdLtr')?.invalid && tripAdvanceForm.get('hsdLtr')?.touched">
+            Required and must be > 0
+          </small>
+        </div>
+      </ng-container>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium">Advance Purpose <span class="text-red-500">*</span></label>
+        <p-dropdown [options]="subAdvanceTypes" optionLabel="subAdvType" optionValue="id"
+          formControlName="advancePurposeId" placeholder="Select Purpose" styleClass="w-full">
+        </p-dropdown>
+        <small class="text-red-500 block mt-1"
+          *ngIf="tripAdvanceForm.get('advancePurposeId')?.invalid && tripAdvanceForm.get('advancePurposeId')?.touched">
+          Required
+        </small>
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium">Trip Advance Amount <span class="text-red-500">*</span></label>
+        <p-inputNumber formControlName="advanceAmount" mode="currency" currency="INR" placeholder="Enter Amount"
+          styleClass="w-full"></p-inputNumber>
+        <small class="text-red-500 block mt-1"
+          *ngIf="tripAdvanceForm.get('advanceAmount')?.hasError('required') && tripAdvanceForm.get('advanceAmount')?.touched">
+          Required
+        </small>
+      </div>
+
+      <div class="col-span-12 md:col-span-3">
+        <label class="block mb-2 font-medium">Remarks</label>
+        <textarea pTextarea formControlName="remarks" rows="2" class="w-full" placeholder="Enter Remarks"></textarea>
+      </div>
+
+      <div class="col-span-12 md:col-span-2">
+        <label for="priority" class="ml-2 font-medium">Priority</label>
+        <p-checkbox class="w-full" formControlName="isPriority" [binary]="true" inputId="priority"></p-checkbox>
+      </div>
+
+    </div>
+
+  </form>
+
+  <!-- No Trip Dialog -->
+  <p-dialog header="No Trip Found" [(visible)]="showNoTripDialog" [modal]="true" [closable]="false"
+    [style]="{width: '400px'}">
+    <div style="text-align:center; padding:1rem;">
+      <span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
+      <div style="margin-top:1rem; font-weight:600;">
+        Trip doesn't exist for this vehicle. Advance can't be given.
+      </div>
+      <div style="margin-top:2rem;">
+        <button pButton type="button" label="Close" icon="pi pi-times" class="p-button-primary"
+          (click)="onNoTripDialogClose()">
+        </button>
+      </div>
+    </div>
+  </p-dialog>
+
+</div>
+
+<!-- Sticky Actions -->
+<div
+  class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2">
+    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+      class="p-button-primary"></button>
+    <button pButton type="button" (click)="onReset()" label="Reset" icon="pi pi-refresh"
+      class="p-button-primary"></button>
+  </div>
+  <div class="sticky-actions-right flex gap-2">
+    <button pButton type="button" (click)="onSubmit(false)" [label]="isEditMode ? 'Update' : 'Save'" icon="pi pi-save"
+      class="p-button-primary" [loading]="isSubmitting" [disabled]="tripAdvanceForm.invalid || !tripDetails">
+    </button>
+    <button pButton type="button" (click)="onSubmit(true)" label="Submit" icon="pi pi-check-circle"
+      class="p-button-success" [loading]="isSubmitting" [disabled]="tripAdvanceForm.invalid || !tripDetails">
+    </button>
+  </div>
+</div>

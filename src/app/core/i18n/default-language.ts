@@ -503,6 +503,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "periodDaysPlaceholder": "e.g. 180"
     },
     "label": {
+        "stockQuantity": "Stock Quantity",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
         "workItemDescription": "Work Item Description",

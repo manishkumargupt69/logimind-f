@@ -20,6 +20,10 @@ const routes: Routes = [
     path: 'cn-management',
     loadChildren: () => import('./cn-management/cn-management.module').then(m => m.CnManagementModule)
   },
+  {
+    path: 'fleet-operations',
+    loadChildren: () => import('./Fleet-operations/fleet-operations.routes').then(m => m.FLEET_OPERATIONS_ROUTES)
+  },
   // Future operations can be added here:
   {
     path: 'transport-job-planning',
@@ -27,13 +31,8 @@ const routes: Routes = [
   },
 
   {
-    path: 'non-transport-job-planning/add',
-    loadComponent: () => import('./non-transportation-job-planning/non-transportation-job-planning.component').then(m => m.NonTransportationJobPlanningComponent)
-  },
-
-  {
     path: 'non-transport-job-planning',
-    loadComponent: () => import('./non-transport-job-planning-list/non-transport-job-planning-list.component').then(m => m.NonTransportJobPlanningListComponent)
+    loadComponent: () => import('./non-transportation-job-planning/non-transportation-job-planning.component').then(m => m.NonTransportationJobPlanningComponent)
   },
 
   {
