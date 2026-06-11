@@ -490,7 +490,8 @@ export const BOOKING_ENDPOINTS = {
     INPROGRESS: 'bookingJob/inProgress',
     COMPLETE: 'bookingJob/complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
-    ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip'
+    ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip',
+    GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
@@ -1162,4 +1163,18 @@ export const ITEM_WORK_SUB_GROUP = {
     ADD: `itemWorkSubGroup/add-itemWorkSubGroup`,
     UPDATE: `itemWorkSubGroup/update-itemWorkSubGroup`,
     DELETE: `itemWorkSubGroup/delete-itemWorkSubGroup`
+}
+export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
+    ADD: `tripAdvanceRequest/add-tripAdvanceRequest`,
+    GET_ALL: `tripAdvanceRequest/search-tripAdvanceRequest`,
+    UPDATE: `tripAdvanceRequest/update-tripAdvanceRequest`,
+    DELETE: `tripAdvanceRequest/delete-tripAdvanceRequest`,
+    GET_DETAIL: `tripAdvanceRequest/details-tripAdvanceRequest`
+};
+export const FLEET_OPERATIONS_ENDPOINTS = {
+    GET_ALL: 'fleetTraffic/search-fleetTraffic',
+    ADD: 'fleetTraffic/add-fleetTraffic',
+    UPDATE: 'fleetTraffic/update-fleetTraffic',
+    DELETE: 'fleetTraffic/delete-fleetTraffic',
+    GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }

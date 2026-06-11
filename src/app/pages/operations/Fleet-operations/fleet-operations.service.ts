@@ -1,0 +1,43 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { FLEET_OPERATIONS_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { ApiClientService } from '@/core/api/api-client.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FleetOperationsService {
+  private readonly apiClient = inject(ApiClientService);
+
+  getTripDetailsByVehicle(vehicleId: string, customFilters: any = {}): Observable<any> {
+    const payload = {
+      filters: { vehicleId: { equals: vehicleId }, ...customFilters },
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      limit: 1
+    };
+    return this.apiClient.post(TRIP_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getFleetOperations(payload: any): Observable<any> {
+    return this.apiClient.post(FLEET_OPERATIONS_ENDPOINTS['GET_ALL'], payload);
+  }
+
+  deleteFleetOperations(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.apiClient.delete<{ status: string; data: any }>(FLEET_OPERATIONS_ENDPOINTS['DELETE'], 'api', {
+      body: { ids }
+    });
+  }
+
+  updateFleetOperations(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.apiClient.put<{ status: string; data: any }>(`${FLEET_OPERATIONS_ENDPOINTS['UPDATE']}/${id}`, data);
+  }
+
+  addFleetOperations(data: any): Observable<{ status: string; data: any }> {
+    return this.apiClient.post<{ status: string; data: any }>(FLEET_OPERATIONS_ENDPOINTS['ADD'], data);
+  }
+
+  getFleetOperationsDetail(id: string, payload: any): Observable<any> {
+    return this.apiClient.post(`${FLEET_OPERATIONS_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+}

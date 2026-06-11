@@ -679,7 +679,7 @@ export class JobMasterEditComponent implements OnInit {
         this.materialField = { label: '', type: '', key: '' };
         const selectedPurposeId = value;
         this.selectedPurpose = this.purposeOptions.find(purpose => purpose.value === selectedPurposeId);
-        const selectedPurposeLevel = this.processLevelOptions.find((purpose: any) => purpose.parameterName === this.selectedPurpose.label);
+        const selectedPurposeLevel = this.processLevelOptions.find((purpose: any) => purpose?.parameterName === this.selectedPurpose?.label);
         if (selectedPurposeLevel) {
             this.materialField = { label: selectedPurposeLevel.parameterValue, type: selectedPurposeLevel.parameterName, key: this.parameterKeyMap[selectedPurposeLevel.parameterName] };
         }
