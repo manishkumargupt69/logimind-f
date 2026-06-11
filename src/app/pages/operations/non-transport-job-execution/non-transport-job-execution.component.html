@@ -22,14 +22,14 @@
   [button1Label]="t('buttons.jobExecution', 'Execution')"
   [button1Icon]="'pi pi-send'"
   [button1Tooltip]="t('tooltips.jobExecution', 'Job Execution')"
-  (button1Function)="planJob($event)"
+  (button1Function)="executeJob($event)"
   [moduleName]="moduleName"
   [componentName]="componentName"
 >
 </app-master-list>
 
 <p-dialog
-  [header]="t('dialogs.jobExecutionDetails', 'Job Execution Details')"
+  [header]="t('dialogs.jobExecutionDetails', 'Job Execution Details') + ' (' + (selectedPlanningRow?.jobName || '-') + ')'"
   [(visible)]="planningDialogVisible"
   [modal]="true"
   [style]="{ width: '75vw' }"

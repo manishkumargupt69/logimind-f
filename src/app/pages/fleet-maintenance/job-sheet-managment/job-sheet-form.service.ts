@@ -11,7 +11,8 @@ import {
   VENDOR_ENDPOINTS,
   EMPLOYEE_ENDPOINTS,
   LOCATION_ENDPOINTS,
-  TRIPSHEET_ENDPOINTS
+  TRIPSHEET_ENDPOINTS,
+  ITEM_ENDPOINTS
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -118,22 +119,21 @@ export class JobSheetFormService {
         toDate: null
       },
       include: {
-        vehicle: true,
-        //  {
-        //   select: {
-        //     id: true,
-        //     vehicleNumber: true,
-        //     vehicleTypeId: true,
-        //     fleetTraffic: true,
-        //     totalTyres: true,
-        //     modelNumber: true,
-        //     model: true,
-        //     initialKilometer: true,
-        //     initialKm: true
-        //   }
-        // }
-
-
+        "vehicle": {
+          "select": {
+            "id": true,
+            "vehicleNumber": true,
+            "initialKm": true,
+            "gpsLastLocation": true,
+            "registrationDate": true,
+            "vehicleType": {
+              "select": {
+                "id": true,
+                "vehicleType": true
+              }
+            }
+          }
+        },
         driver: { select: { nameCode: true, id: true } },
         status: { select: { codeValue: true } },
         trips: { select: { id: true, endDate: true, startDate: true } }
@@ -152,23 +152,55 @@ export class JobSheetFormService {
 
   // ── Preventive Schedule ────────────────────────────────────────────────────
 
-  getPreventiveScheduleByVehicleType(vehicleTypeId: string): Observable<any> {
+  /**
+   * Fetch preventive schedule records filtered by vehicleType name string.
+   * Returns the full details array including workItem and workGroup for display.
+   */
+  getPreventiveScheduleByVehicleType(vehicleTypeName: string): Observable<any> {
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
       page: 1,
       limit: 200,
-      filters: { vehicleTypeId },
+      filters: {
+        vehicleType: {
+          vehicleType: vehicleTypeName
+        }
+      },
       include: {
         vehicleType: { select: { id: true, vehicleType: true } },
         details: {
           select: {
             id: true,
-            jobGroupId: true,
-            jobItemId: true,
             everyRunKm: true,
             periodDays: true,
-            mandatory: true
+            mandatory: true,
+            workItem: true,
+            workGroup: {
+              select: {
+                id: true,
+                itemWorkSubGroup: {
+                  select: { id: true, codeValue: true }
+                }
+              }
+            }
           }
         }
+      }
+    });
+  }
+
+  /**
+   * Fetch the most recent closed job sheet for a given vehicle number
+   * to retrieve the last actualCompletionDate for period-based PM due checking.
+   */
+  getLastClosedJobSheetByVehicle(vehicleNumber: string): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 1,
+      sortBy: 'actualCompletionDate',
+      sortOrder: 'desc',
+      filters: {
+        vehicleNumber: vehicleNumber,
+        actualCompletionDate: { not: null }
       }
     });
   }
@@ -184,6 +216,23 @@ export class JobSheetFormService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters: { vehicleId: { equals: vehicleId } }
+    });
+  }
+
+  // ── Previous Closed Job Sheet ──────────────────────────────────────────────
+  // Fetches the previous closed job sheet by vehicle number to get kmRun
+  getPreviousClosedJobSheet(vehicleNumber: string): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 1,
+      sortBy: 'actualCompletionDate',
+      sortOrder: 'desc',
+      search: '',
+      include: {},
+      filters: {
+        vehicleNumber: vehicleNumber,
+        actualCompletionDate: { not: null }
+      }
     });
   }
 
@@ -223,18 +272,51 @@ export class JobSheetFormService {
   getMechanicWorkGroups(): Observable<any> {
     return this.apiClient.post<any>('itemWorkSubGroup/search-itemWorkSubGroup', {
       page: 0,
-      limit: 50,
-      include: {
-        itemWorkSubGroup: true
+      limit: 25,
+      select: {
+        id: true,
+        itemWorkGroupMasterId: true,
+        itemWorkSubGroup: {
+          select: {
+            id: true,
+            codeType: true,
+            codeValue: true
+          }
+        }
       },
       filters: {
         itemWorkGroupMaster: {
           itemWorkGroup: {
-            codeValue: "Maintenance"
+            codeValue: "Fleet Maintenance"
           }
         }
       }
     });
+  }
+
+  getMaintenanceItems(): Observable<any> {
+    return this.apiClient.post<any>(ITEM_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 500,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    });
+  }
+
+  getItemsByWorkGroup(workGroupId: string, search: string = ''): Observable<any> {
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        workSubGroupId: { equals: workGroupId }
+      }
+    };
+    if (search) {
+      payload.filters.nameCode = { contains: search };
+    }
+    return this.apiClient.post<any>(ITEM_ENDPOINTS.GET_ALL, payload);
   }
 
   // ── Workshop / Vendor Lookups ──────────────────────────────────────────────
