@@ -14,6 +14,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { FleetOperationsService } from '../fleet-operations.service';
 import { TripAdvanceRequestService } from './trip-advance-request.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
 
@@ -43,6 +44,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   tripAdvanceForm!: FormGroup;
   tripDetails: any = null;
@@ -52,12 +55,13 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   advanceTypes: any[] = [];
   hsdSources: any[] = [];
 
-  // edit mode
+  
   editId: string | null = null;
   isEditMode = false;
+  isViewMode = false;
   selectedVehicleOption: any = null;
 
-  // no trip dialog
+
   showNoTripDialog = false;
 
   vendorPayload: any = {
@@ -106,7 +110,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     console.log('Navigation State:', state);
     if (state?.row?.id) {
       this.editId = state.row.id;
-      this.isEditMode = true;
+      this.isViewMode = state.viewMode === true;
+      this.isEditMode = !this.isViewMode;
       this.loadDetail(this.editId!);
     }
   }
@@ -193,6 +198,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     if (data.vehicleId) {
       this.onVehicleChange(data.vehicleId);
     }
+
+    if (this.isViewMode) {
+      this.tripAdvanceForm.disable();
+    }
   }
 
   onVehicleChange(vehicleId: any): void {
@@ -218,7 +227,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
               }
             }
           },
-          error: () => this.utilityService.showError('Failed to fetch trip details.')
+          error: () => this.utilityService.showError(this.t('errorMessages.failedToFetchTripDetails', 'Failed to fetch trip details.'))
         });
     };
 
@@ -255,7 +264,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       vendorControl?.setValidators(Validators.required);
       hsdLitersControl?.setValidators([Validators.required, Validators.min(1)]);
       if (!hsdSourceControl?.value) {
-        vendorControl?.disable();
+        if (!this.isViewMode) vendorControl?.disable();
       }
     } else {
       this.isHSDSelected = false;
@@ -265,7 +274,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       if (this.tripAdvanceForm.get('advanceRequestId')?.dirty) {
         this.tripAdvanceForm.patchValue({ hsdSourceId: null, vendorId: null, hsdLtr: null });
       }
-      vendorControl?.enable();
+      if (!this.isViewMode) vendorControl?.enable();
     }
 
     hsdSourceControl?.updateValueAndValidity();
@@ -289,7 +298,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     const sourceId = typeof optionOrId === 'string' ? optionOrId : optionOrId?.id;
 
     if (sourceId) {
-      vendorControl?.enable();
+      if (!this.isViewMode) vendorControl?.enable();
       const selectedSource = typeof optionOrId === 'string' 
          ? (this.selectedHsdSourceOption?.id === sourceId ? this.selectedHsdSourceOption : null) 
          : optionOrId;
@@ -309,7 +318,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         }
       };
     } else {
-      vendorControl?.disable();
+      if (!this.isViewMode) vendorControl?.disable();
       this.vendorPayload = {
         sortBy: 'nameCode',
         sortOrder: 'asc',
@@ -355,7 +364,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   onSubmit(isSubmitAction: boolean = false): void {
     if (this.tripAdvanceForm.invalid || !this.tripDetails) {
       this.tripAdvanceForm.markAllAsTouched();
-      this.utilityService.showWarn('Please fill all required fields and ensure a valid trip exists.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFieldsTrip', 'Please fill all required fields and ensure a valid trip exists.'));
       return;
     }
 
@@ -395,13 +404,13 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(
-          this.isEditMode ? 'Trip Advance Request updated successfully.' : 'Trip Advance Request submitted successfully.'
+          this.isEditMode ? this.t('info.tripAdvanceUpdated', 'Trip Advance Request updated successfully.') : this.t('info.tripAdvanceSubmitted', 'Trip Advance Request submitted successfully.')
         );
         this.isSubmitting = false;
         setTimeout(() => this.router.navigate([RETURN_ROUTE]), 1000);
       },
       error: () => {
-        this.utilityService.showError('Failed to submit Trip Advance Request.');
+        this.utilityService.showError(this.t('errorMessages.failedToSubmitTripAdvance', 'Failed to submit Trip Advance Request.'));
         this.isSubmitting = false;
       }
     });
