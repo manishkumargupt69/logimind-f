@@ -49,6 +49,7 @@ import { BranchCommunicationService } from '@/shared/services/branch-communicati
 import { BOOKING_FORM_TAB_VISIBILITY_CONFIG, BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
 import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-management/cn-management-create/cn-management-form-visibility.config';
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
+import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 interface StepItem {
   label: string;
   command: () => void;
@@ -133,6 +134,7 @@ export interface ArticleExcelRow {
     ProgressBarModule,
     TableModule,
     DialogModule,
+    SerialNoDialogComponent,
     primeNgModules],
   providers: [
     ConfirmationService,
@@ -184,6 +186,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     chargeRate: false,
     chargeValue: false
   };
+  // serial number dialog properties
+  showSerialDialog = false;
+  serialDialogQty = 0;
+  currentGhuSerials: string[] = [];
+  showViewSerialsDialog = false;
+  viewSerialsData: string[] = [];
+  viewSerialsQty = 0;
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
@@ -1455,7 +1464,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.tempShipmentForm = this.fb.group({
       ghuid: ['', [Validators.required]],
       ghuDescription: ['', [Validators.required]],
-      ghuSrNo: [''],
+      serialNo: [''],
       ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
@@ -1793,14 +1802,40 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadBookingForEdit(options?: { id?: string; forceService?: 'booking' | 'cn'; statusInclude?: 'brStatus' | 'gcStatus';buildJobLegs?: boolean }): void {
+  private loadBookingForEdit(options?: { id?: string; forceService?: 'booking' | 'cn'; statusInclude?: 'brStatus' | 'gcStatus'; buildJobLegs?: boolean }): void {
     const idToLoad = options?.id ?? this.bookingId;
     if (!idToLoad) return;
     let payload: any = {
       include: {
-        Charge: { include: { includingCharge: { include: { chargeType: {select:{nameCode:true,id:true}} } } } },
+        Charge: { include: { includingCharge: { include: { chargeType: { select: { nameCode: true, id: true } } } } } },
         instructions: true,
-        shipmentDetails: true,
+        shipmentDetails: {
+          select: {
+            "id": true,
+            "ghuid": true,
+            "ghuName": true,
+            "ghuCode": true,
+            "ghuDescription": true,
+            // "serialNo": true,
+            "quantity": true,
+            "weight": true,
+            "totalWeight": true,
+            "totalVolume": true,
+            "totalDistance": true,
+            "totalPackages": true,
+            "weightUom": true,
+            "volumeUom": true,
+            "goodsValue": true,
+            "hsnCode": true,
+            "dimensions": true,
+            "isHazardous": true,
+            "materialId": true,
+            "bookingRequestId": true,
+            "gcId": true,
+            "articleMasterId": true,
+            serials: true
+          }
+        },
         vehicleType: { select: { vehicleType: true, id: true } },
         invoice: true,
         bookingBranch: { select: { nameCode: true, id: true, city: { select: { name: true } } } },
@@ -1859,10 +1894,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       payload.include.brStatus = { select: { codeValue: true } };
     }
 
-    if(this.fromPage === 'CN' && !options?.buildJobLegs){
-      payload.include.booking={"select":{ "id": true ,"bookingNo": true }};
-    }else if(this.fromPage === 'BR' && !options?.buildJobLegs){
-      payload.include.gcs={"select":{ "id": true ,"gcNumber": true }};
+    if (this.fromPage === 'CN' && !options?.buildJobLegs) {
+      payload.include.booking = { "select": { "id": true, "bookingNo": true } };
+    } else if (this.fromPage === 'BR' && !options?.buildJobLegs) {
+      payload.include.gcs = { "select": { "id": true, "gcNumber": true } };
     }
 
     const forceService = options?.forceService;
@@ -1903,7 +1938,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.consigneeCity = mockBookingData?.consignee?.name || mockBookingData?.consignee?.city?.name || '';
         this.bookingBranchCity = mockBookingData?.bookingBranch?.city?.name || '';
         this.isBookingSubmitted = mockBookingData?.submit ? true : false;
-        this.transportServiceNetwork=this.transportServiceNetwork||{};
+        this.transportServiceNetwork = this.transportServiceNetwork || {};
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
@@ -1919,7 +1954,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.isReadOnly = true;
         }
 
-        if(this.fromPage === 'CN' && mockBookingData?.gcId && options?.buildJobLegs){
+        if (this.fromPage === 'CN' && mockBookingData?.gcId && options?.buildJobLegs) {
           this.gcId = mockBookingData.gcId;
           delete mockBookingData.Charge;
           delete mockBookingData.articles;
@@ -1937,7 +1972,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.isReadOnly = true;
         }
         if (!this.bookingJobs.length || options?.buildJobLegs) {
-            this.fetchJobLegs();
+          this.fetchJobLegs();
         } else {
           this.fetchJobLegs(true);
         }
@@ -2186,7 +2221,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           shipmentArray.push(this.fb.group({
             ghuid: [item.ghuid],
             ghuDescription: [item.ghuDescription],
-            ghuSrNo: [item.ghuSrNo],
+            serialNo: [Array.isArray(item.serials) ? item.serials.map((s: any) => s.serialNo) : (item.serialNo || [])],
             ghuName: [item.ghuName],
             ghuCode: [item.ghuCode],
             quantity: [item.quantity],
@@ -2199,7 +2234,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             materialId: [item.materialId],
             goodsValue: [item.goodsValue],
             hsnCode: [item.hsnCode],
-            isHazardous: [item.isHazardous]
+            isHazardous: [item.isHazardous],
+            serials: [item.serials || []]
           }));
         });
 
@@ -2582,7 +2618,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       },
     };
 
-    if(selectedCustomer?.data?.multiCNAllowed){
+    if (selectedCustomer?.data?.multiCNAllowed) {
       delete payload.filters.gcId; // Remove gcId filter to allow fetching bookings with or without GC for multi-CN allowed customers
     }
 
@@ -2653,7 +2689,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'codeValue',
       sortOrder: 'asc',
       filters: { codeType: 'InstructionType' },
-      select:{id:true, codeValue:true}
+      select: { id: true, codeValue: true }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -3216,7 +3252,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   addShipmentDetail(): void {
     // When opening add goods, add a default entry and reset form
     const defaultValues = {
-      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', ghuSrNo: '', quantity: 1, weight: null, totalWeight: 1,
+      ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
       weightUom: '', volumeUom: '', dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', isHazardous: false
     };
@@ -3243,7 +3279,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.patchValue({
         ghuid: values.ghuid ?? '',
         ghuDescription: values.ghuDescription ?? '',
-        ghuSrNo: values.ghuSrNo ?? '',
+        serialNo: values.serialNo ?? '',
         ghuName: values.ghuName ?? '',
         ghuCode: values.ghuCode ?? '',
         quantity: values.quantity ?? 1,
@@ -3256,9 +3292,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         materialId: values.materialId ?? '',
         goodsValue: values.goodsValue ?? null,
         hsnCode: values.hsnCode ?? '',
-        isHazardous: values.isHazardous ?? false
+        isHazardous: values.isHazardous ?? false,
+        serials: [[]]
       });
       this.editingShipmentIndex = index;
+      this.currentGhuSerials = Array.isArray(values.serialNo)
+        ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
+        : [];
+      console.log('value', values, 'Editing shipment with serials:', this.currentGhuSerials);
+      this.serialDialogQty = values.quantity || 0;
       // Parse dimensions string and populate individual dimension fields
       const dimensionsString = values.dimensions;
       if (dimensionsString) {
@@ -3282,22 +3324,29 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.showErrorMessage('Please fill all required goods fields before saving.');
       return;
     }
-
     const selectedValue = this.tempShipmentForm.get('ghuid')?.value;
     const selectedOption = this.ghuOptions.find(option => option.value === selectedValue);
-
-    if (selectedOption && selectedOption.label) {
-      this.tempShipmentForm.patchValue({
-        ghuName: selectedOption.label
-      });
+    if (selectedOption?.label) {
+      this.tempShipmentForm.patchValue({ ghuName: selectedOption.label });
     }
-    // Save the goods
-    const validators = {
-      ghuid: [],
-    };
-    this.saveArrayItemGeneric(this.shipmentDetailsArray, this.tempShipmentForm, this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex');
+
+    const validators = { ghuid: [] };
+    this.saveArrayItemGeneric(
+      this.shipmentDetailsArray, this.tempShipmentForm,
+      this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex'
+    );
+
+    // ← ADD THIS: clear stale `serials` so updated serialNo is used
+    if (this.editingShipmentIndex !== null && this.editingShipmentIndex >= 0) {
+      const savedControl = this.shipmentDetailsArray.at(this.editingShipmentIndex);
+      savedControl?.patchValue({ serials: [] }, { emitEvent: false });
+    }
+
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    this.currentGhuSerials = [];
+    this.serialDialogQty = 0;
     this.addChargetable();
+
   }
 
   cancelShipmentEdit(): void {
@@ -3803,19 +3852,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
     payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
 
-    if(this.fromPage === 'CN'){
+    if (this.fromPage === 'CN') {
       payload.bookingJobs = payload.bookingJobs.filter((job: any) => job.jobType === 'TRANSPORT');
       payload.bookingJobs.length && payload.bookingJobs.forEach((job: any, index: number) => job.sequence = index + 1);
-      payload.bookingJobs.length && (payload.bookingJobs[0].status='Due');
+      payload.bookingJobs.length && (payload.bookingJobs[0].status = 'Due');
     }
 
-    if(this.fromPage === 'CN' && !this.gcId && this.isCnAddPrefilledFromBooking){
+    if (this.fromPage === 'CN' && !this.gcId && this.isCnAddPrefilledFromBooking) {
       delete payload.BookingService;
       delete payload.bookingJobs;
     }
-    
 
-    if(this.transportServiceNetwork?.id){
+
+    if (this.transportServiceNetwork?.id) {
       payload.serviceNetworkId = this.transportServiceNetwork?.id;
     }
 
@@ -4456,144 +4505,144 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   prepareAllServicesSelection(dontRebuild?: boolean): void {
-  const network = this.transportServiceNetwork?.network;
-  const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
+    const network = this.transportServiceNetwork?.network;
+    const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
 
-  if (!this.transportServiceNetwork?.id || !network?.length) return;
+    if (!this.transportServiceNetwork?.id || !network?.length) return;
 
-  const pickupAndDelivery = !!this.transportServiceNetwork?.pickupAndDelivery;
+    const pickupAndDelivery = !!this.transportServiceNetwork?.pickupAndDelivery;
 
-  const getJob = (path: string) =>
-    jobs.find(j =>
-      path
-        .split('.')
-        .reduce((obj, key) => obj?.[key], j)
-    );
+    const getJob = (path: string) =>
+      jobs.find(j =>
+        path
+          .split('.')
+          .reduce((obj, key) => obj?.[key], j)
+      );
 
-  const linehaulJob = getJob('jobName.linehaul');
-  const padJob = getJob('jobName.pickupAndDelivery');
-  const pickupJobMaster = getJob('jobName.pickup');
-  const deliveryJobMaster = getJob('jobName.delivery');
+    const linehaulJob = getJob('jobName.linehaul');
+    const padJob = getJob('jobName.pickupAndDelivery');
+    const pickupJobMaster = getJob('jobName.pickup');
+    const deliveryJobMaster = getJob('jobName.delivery');
 
-  const serviceName =
-    this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
-    this.transportServiceNetwork.serviceType?.serviceName?.nameCode ||
-    '';
+    const serviceName =
+      this.transportServiceNetwork.serviceType?.serviceName?.codeValue ||
+      this.transportServiceNetwork.serviceType?.serviceName?.nameCode ||
+      '';
 
-  const subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
+    const subServiceName = this.transportServiceNetwork.subServiceType?.name || '';
 
-  const dropByConsignor = this.bookingForm.get('dropByConsignor')?.value;
-  const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
+    const dropByConsignor = this.bookingForm.get('dropByConsignor')?.value;
+    const pickupByConsignee = this.bookingForm.get('pickupByConsignee')?.value;
 
-  // ================= LINEHAUL =================
-  if (!pickupAndDelivery && linehaulJob?.id) {
-    network.forEach((job: any) => {
-      Object.assign(job, {
+    // ================= LINEHAUL =================
+    if (!pickupAndDelivery && linehaulJob?.id) {
+      network.forEach((job: any) => {
+        Object.assign(job, {
+          jobType: 'TRANSPORT',
+          jobName: 'Linehaul',
+          legBehavior: 'Linehaul',
+          serviceName,
+          subServiceName,
+          mandatory: true,
+          ...(linehaulJob || {})
+        });
+        job.jobName.sequence = structuredClone(linehaulJob?.jobName?.sequence);
+        job.jobName = job?.jobName?.nameCode || job?.jobName;
+      });
+    }
+
+    // base clones (avoid repeated structuredClone calls)
+    const baseJob = network[0];
+    let pickupAndDeliveryJob = structuredClone(baseJob);
+    let pickupJob = structuredClone(baseJob);
+    let deliveryJob = structuredClone(network[network.length - 1]);
+
+    // ================= PICKUP & DELIVERY =================
+    if (pickupAndDelivery && padJob?.id) {
+      Object.assign(pickupAndDeliveryJob, {
         jobType: 'TRANSPORT',
-        jobName: 'Linehaul',
-        legBehavior: 'Linehaul',
+        jobName: 'Pickup and Delivery',
+        legBehavior: 'Pickup and Delivery',
         serviceName,
         subServiceName,
+        from: pickupAndDeliveryJob.from || structuredClone(pickupJob.from),
+        to: pickupAndDeliveryJob.to || this.consigneeCity,
+        jobLocation:
+          this.servingBranchOptions.find(opt =>
+            opt.value === this.bookingForm.get('servingBranchId')?.value
+          )?.label || '',
+        transitTime: 0,
         mandatory: true,
-        ...(linehaulJob || {})
+        ...(padJob || {}),
       });
-      job.jobName.sequence = structuredClone(linehaulJob?.jobName?.sequence);
-      job.jobName = job?.jobName?.nameCode || job?.jobName;
+      pickupAndDeliveryJob.jobName.sequence = structuredClone(pickupAndDeliveryJob?.jobName?.sequence);
+      pickupAndDeliveryJob.jobName =
+        pickupAndDeliveryJob?.jobName?.nameCode || pickupAndDeliveryJob?.jobName;
+    }
+
+    // ================= PICKUP =================
+    if (!dropByConsignor && this.consignorCity && !pickupAndDelivery && pickupJobMaster?.id) {
+      Object.assign(pickupJob, {
+        jobName: 'Pickup',
+        legBehavior: 'Pickup',
+        from: this.consignorCity,
+        transitTime: 0,
+        ...(pickupJobMaster || {}),
+        to: structuredClone(baseJob.from),
+        googleKm: 0,
+      });
+
+      pickupJob.jobName.sequence = structuredClone(pickupJob?.jobName?.sequence);
+      pickupJob.jobName = pickupJob?.jobName?.nameCode || pickupJob?.jobName;
+    }
+
+    // ================= DELIVERY =================
+    if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery && deliveryJobMaster?.id) {
+      Object.assign(deliveryJob, {
+        jobName: 'Delivery',
+        legBehavior: 'Delivery',
+        from: structuredClone(deliveryJob.to),
+        to: this.consigneeCity,
+        transitTime: 0,
+        ...(deliveryJobMaster || {}),
+        googleKm: 0
+      });
+      deliveryJob.jobName.sequence = structuredClone(deliveryJob?.jobName?.sequence);
+      deliveryJob.jobName = deliveryJob?.jobName?.nameCode || deliveryJob?.jobName;
+    }
+
+    // ================= APPLY TO SERVICE STRUCTURE =================
+    this.serviceJobsData.forEach(service => {
+      service.SubService.forEach((sub: any) => {
+        const match =
+          this.selectedSubServiceId.includes(sub.id) &&
+          this.transportServiceNetwork.subServiceId === sub.id &&
+          service.id === this.selectedServiceId;
+
+        if (!match) return;
+
+        let legMaster = [...(network || [])];
+
+        if (!dropByConsignor && this.consignorCity && !pickupAndDelivery) {
+          legMaster = [pickupJob, ...legMaster];
+        }
+
+        if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
+          legMaster.push(deliveryJob);
+        }
+
+        if (pickupAndDelivery) {
+          legMaster = [pickupAndDeliveryJob];
+        }
+
+        sub.legMaster = legMaster;
+      });
     });
+
+    if (!dontRebuild) {
+      this.buildBookingJobs();
+    }
   }
-
-  // base clones (avoid repeated structuredClone calls)
-  const baseJob = network[0];
-  let pickupAndDeliveryJob = structuredClone(baseJob);
-  let pickupJob = structuredClone(baseJob);
-  let deliveryJob = structuredClone(network[network.length - 1]);
-
-  // ================= PICKUP & DELIVERY =================
-  if (pickupAndDelivery && padJob?.id) {
-    Object.assign(pickupAndDeliveryJob, {
-      jobType: 'TRANSPORT',
-      jobName: 'Pickup and Delivery',
-      legBehavior: 'Pickup and Delivery',
-      serviceName,
-      subServiceName,
-      from: pickupAndDeliveryJob.from || structuredClone(pickupJob.from),
-      to: pickupAndDeliveryJob.to || this.consigneeCity,
-      jobLocation:
-        this.servingBranchOptions.find(opt =>
-          opt.value === this.bookingForm.get('servingBranchId')?.value
-        )?.label || '',
-      transitTime: 0,
-      mandatory: true,
-      ...(padJob || {}),
-    });
-    pickupAndDeliveryJob.jobName.sequence = structuredClone(pickupAndDeliveryJob?.jobName?.sequence);
-    pickupAndDeliveryJob.jobName =
-      pickupAndDeliveryJob?.jobName?.nameCode || pickupAndDeliveryJob?.jobName;
-  }
-
-  // ================= PICKUP =================
-  if (!dropByConsignor && this.consignorCity && !pickupAndDelivery && pickupJobMaster?.id) {
-    Object.assign(pickupJob, {
-      jobName: 'Pickup',
-      legBehavior: 'Pickup',
-      from: this.consignorCity,
-      transitTime: 0,
-      ...(pickupJobMaster || {}),
-      to: structuredClone(baseJob.from),
-      googleKm: 0,
-    });
-
-    pickupJob.jobName.sequence = structuredClone(pickupJob?.jobName?.sequence);
-    pickupJob.jobName = pickupJob?.jobName?.nameCode || pickupJob?.jobName;
-  }
-
-  // ================= DELIVERY =================
-  if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery && deliveryJobMaster?.id) {
-    Object.assign(deliveryJob, {
-      jobName: 'Delivery',
-      legBehavior: 'Delivery',
-      from: structuredClone(deliveryJob.to),
-      to: this.consigneeCity,
-      transitTime: 0,
-      ...(deliveryJobMaster || {}),
-      googleKm: 0
-    });
-    deliveryJob.jobName.sequence = structuredClone(deliveryJob?.jobName?.sequence);
-    deliveryJob.jobName = deliveryJob?.jobName?.nameCode || deliveryJob?.jobName;
-  }
-
-  // ================= APPLY TO SERVICE STRUCTURE =================
-  this.serviceJobsData.forEach(service => {
-    service.SubService.forEach((sub: any) => {
-      const match =
-        this.selectedSubServiceId.includes(sub.id) &&
-        this.transportServiceNetwork.subServiceId === sub.id &&
-        service.id === this.selectedServiceId;
-
-      if (!match) return;
-
-      let legMaster = [...(network || [])];
-
-      if (!dropByConsignor && this.consignorCity && !pickupAndDelivery) {
-        legMaster = [pickupJob, ...legMaster];
-      }
-
-      if (!pickupByConsignee && this.consigneeCity && !pickupAndDelivery) {
-        legMaster.push(deliveryJob);
-      }
-
-      if (pickupAndDelivery) {
-        legMaster = [pickupAndDeliveryJob];
-      }
-
-      sub.legMaster = legMaster;
-    });
-  });
-
-  if (!dontRebuild) {
-    this.buildBookingJobs();
-  }
-}
 
   buildBookingJobs(): void {
     const rows: any[] = [];
@@ -4608,19 +4657,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       if (!subService) return;
       const subServiceName = subService.name || '';
       // const allJobs = Array.isArray(subService.legMaster) && subService.legMaster.length > 0 ? subService.legMaster : (Array.isArray(subService.JobMaster) ? subService.JobMaster : []);
-      
+
       const allJobs = [
-          ...(Array.isArray(subService.legMaster) ? subService.legMaster : []),
-          ...(Array.isArray(subService.JobMaster)
-            ? subService.JobMaster.filter(
-                (job: any) =>
-                  !subService.legMaster?.some(
-                    (leg: any) => leg.id === job.id
-                  )
+        ...(Array.isArray(subService.legMaster) ? subService.legMaster : []),
+        ...(Array.isArray(subService.JobMaster)
+          ? subService.JobMaster.filter(
+            (job: any) =>
+              !subService.legMaster?.some(
+                (leg: any) => leg.id === job.id
               )
-            : [])
-        ];
-      
+          )
+          : [])
+      ];
+
       const selectedJobs = allJobs.filter((job: any) => selected.bookingServiceJob.includes(job.id));
       selectedJobs?.sort((a: any, b: any) => (a?.sequence ?? 0) - (b?.sequence ?? 0))
         ?.forEach((job: any) => {
@@ -4644,7 +4693,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           jobName: job.jobName?.nameCode || job.jobName || '',
           legBehavior: job.legBehavior || '',
           jobType: job.jobType || '',
-          jobLocation:   job.jobName?.jobLocation|| job?.jobLocation || '',
+          jobLocation: job.jobName?.jobLocation || job?.jobLocation || '',
           sequence: jobIdx + 1,
           mandatory: job.mandatory ?? false,
           bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
@@ -4804,7 +4853,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         return value;
       case 'QTL':
       case 'QUINTAL':
-        return value / 10;  
+        return value / 10;
       case 'KG':
       case 'KGS':
       case 'KILOGRAM':
@@ -5368,7 +5417,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobType: true,
                 sequence: true,
                 mandatory: true,
-                id:true,
+                id: true,
                 TaskMaster: {
                   select: {
                     id: true,
@@ -5518,7 +5567,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 jobType: true,
                 mandatory: true,
                 sequence: true,
-                id:true,
+                id: true,
                 TaskMaster: {
                   select: {
                     id: true,
@@ -5566,21 +5615,69 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   onGHUChange(event: any): void {
     const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
     if (selectedOption && selectedOption?.label) {
+      this.currentGhuSerials = [];
       this.tempShipmentForm.patchValue({
         ghuDescription: selectedOption?.data?.description || '',
         ghuCode: selectedOption?.data?.code,
         ghuName: selectedOption?.data?.name,
         ghuid: selectedOption?.value,
+        serialNo: []
       });
       if (selectedOption?.data?.ghuCode?.serialNumber) {
-        this.tempShipmentForm.get('ghuSrNo')?.setValidators([Validators.required]);
-        this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
+        this.tempShipmentForm.get('serialNo')?.setValidators([Validators.required]);
+        this.tempShipmentForm.get('serialNo')?.updateValueAndValidity();
       } else {
-        this.tempShipmentForm.get('ghuSrNo')?.clearValidators();
-        this.tempShipmentForm.get('ghuSrNo')?.updateValueAndValidity();
+        this.tempShipmentForm.get('serialNo')?.clearValidators();
+        this.tempShipmentForm.get('serialNo')?.updateValueAndValidity();
       }
     }
   }
+
+  openSerialDialog(): void {
+    const qty = this.tempShipmentForm.get('quantity')?.value;
+    if (!qty || qty <= 0) {
+      this.utilityService.showWarn('Please enter a valid quantity first.');
+      return;
+    }
+    this.serialDialogQty = qty;
+    this.showSerialDialog = true;
+  }
+
+  onSerialDialogClose(): void {
+    this.showSerialDialog = false;
+  }
+
+  onSerialDialogSave(serials: string[]): void {
+    this.currentGhuSerials = serials;
+    this.tempShipmentForm.patchValue({ serialNo: serials });
+    this.showSerialDialog = false;
+  }
+  openViewSerialsDialog(shipment: any): void {
+    // Prefer serialNo (always kept in sync) over raw serials object array
+    const serialNo = shipment?.serialNo;
+    const serials = shipment?.serials;
+
+    if (Array.isArray(serialNo) && serialNo.length > 0) {
+      this.viewSerialsData = serialNo.map((s: any) =>
+        typeof s === 'object' ? s.serialNo : s
+      ).filter(Boolean);
+    } else if (Array.isArray(serials) && serials.length > 0) {
+      this.viewSerialsData = serials.map((s: any) =>
+        typeof s === 'object' ? s.serialNo : s
+      ).filter(Boolean);
+    } else {
+      this.viewSerialsData = [];
+    }
+
+    this.viewSerialsQty = this.viewSerialsData.length;
+    this.showViewSerialsDialog = true;
+  }
+
+  closeViewSerialsDialog(): void {
+    this.showViewSerialsDialog = false;
+    this.viewSerialsData = [];
+  }
+
 
   // Handle contains selection and auto-populate instructions
   onContainsChange(event: any): void {
