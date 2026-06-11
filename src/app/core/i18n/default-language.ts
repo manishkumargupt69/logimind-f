@@ -101,6 +101,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "subEventForm": "Sub Event Form",
         "deleteThisLeg": "Delete this Leg",
         "tripEvent": "Trip Event",
+        "jobExecution": "Job Execution",
         "updateFacilityType": "Update Facility Type",
         "aliasName": "Alias Name",
         "edit": "Edit",
@@ -142,7 +143,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "loadingTab": "Loading {tabName}...",
         "addForm": "Add Form",
         "assignAsset": "Assign Asset",
-        "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created."
+        "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created.",
+        "jobExecutionDetails": "Job Execution Details",
+        "uploadPod": "Upload POD"
     },
     "tabs": {
         "access": "Access",
@@ -174,6 +177,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "facilityType": "Facility Type",
         "btnAlias": "Alias",
         "excel": "Excel",
+        "jobExecution": "Execution",
         "pdf": "PDF",
         "csv": "CSV",
         "view": "View",
@@ -205,6 +209,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addSubEvent": "Add Sub Event",
         "addSerialNumbers": "Add Serial Numbers",
         "tripEvent": "Trip Event",
+        "actions": "Actions",
         "viewFullTimeline": "View Full Timeline",
         "hideDetails": "Hide Details",
         "search": "Search",
@@ -229,7 +234,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "viewVersion": "View Version",
         "delete": "Delete",
         "addInvoice": "Add Invoice",
-        "assign": "Assign"
+        "assign": "Assign",
+        "uploadPod": "Upload POD"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -278,7 +284,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "routeAndTiming": "Route & Timing",
         "tripTracking": "Trip Tracking",
         "orderTracking": "Order Tracking",
-        "customerGoodsTracking": "Customer Goods Tracking"
+        "customerGoodsTracking": "Customer Goods Tracking",
+        "ormDetails": "ORM Details"
     },
     "placeholder": {
         "selectWorkItem": "Select Work Item",
@@ -473,6 +480,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectEmployee": "Select employee",
         "selectState": "Select state",
         "selectCity": "Select city",
+        "selectNearestCity": "Select Nearest City",
         "selectPostalCode": "Select postal code",
         "selectCompany": "Select company",
         "selectBranch": "Select branch",
@@ -500,7 +508,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vehicleMakePlaceholder": "e.g. Tata",
         "vehicleModelPlaceholder": "e.g. Signa",
         "everyRunKmPlaceholder": "e.g. 10000",
-        "periodDaysPlaceholder": "e.g. 180"
+        "periodDaysPlaceholder": "e.g. 180",
+        "selectMaintenanceSupervisor": "Select Maintenance Supervisor",
+        "autofilledFromTripSheet": "Auto-filled from Trip Sheet",
+        "autofilledFromMaintenanceSupervisor": "Auto-filled from Maintenance Supervisor",
+        "selectORMType": "Select ORM Type",
+        "selectORMNature": "Select ORM Nature",
+        "ormPlace": "ORM Place",
+        "searchOrmPlace": "Search location (e.g. Hauz Khas, Delhi)",
+        "approxAmount": "Approx Amount",
+        "driverComments": "Driver Comments",
+        "fleetSupervisorRemarks": "Fleet Supervisor Remarks",
+        "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
+        "qtyPlaceholder": "e.g. 1"
     },
     "label": {
         "stockQuantity": "Stock Quantity",
@@ -513,6 +533,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillLevel": "Skill Level",
         "issueTo": "Issue To",
         "unloadQty": "Unload Qty",
+        "podStatus": "POD Status",
+        "podUpload": "POD Upload",
+        "podOk": "OK",
+        "podNotOk": "Not OK",
         "area": "Area",
         "loadStatus": "Load Status",
         "assignedToEmployee": "Assigned To Employee",
@@ -728,6 +752,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "actionText": "Action Text",
         "instructions": "Instructions",
         "instruction": "Instruction",
+        "subServiceName": "Sub Service Name",
+        "jobName": "Job Name",
+        "startEnd": "Start/End",
+        "taskInstructions": "Task Instructions",
+        "taskActions": "Task Actions",
         "remarks": "Remarks",
         "stateName": "State Name",
         "cityName": "City Name",
@@ -858,7 +887,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "checkVolumeConstraints": "Check Volume Constraints",
         "handlingEquipments": "Handling Equipments",
         "equipment": "Handling Equipments",
-        "quantity": "Equipment Quantity",
+        "quantity": "Quantity",
+        "cnQuantity": "Quantity",
         "tripIncompatibility": "Trip Incompatibility",
         "tareWeight": "Tare Weight",
         "maxWeight": "Max Weight",
@@ -938,6 +968,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "manager": "Manager",
         "latitude": "Latitude",
         "longitude": "Longitude",
+        "ormLat": "ORM Latitude",
+        "ormLng": "ORM Longitude",
         "zone": "Zone",
         "consigneeType": "Consignee Type",
         "dealerName": "Dealer Name",
@@ -1064,6 +1096,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ready": "Ready",
         "actionRequired": "Action Required",
         "pending": "Pending",
+        "saved": "Saved",
         "selectAll": "Select all",
         "selected": "Selected",
         "selectionValidForImport": "Selection is valid and ready for import.",
@@ -1169,6 +1202,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fullName": "Full Name",
         "doj": "Date of Joining",
         "city": "City",
+        "nearestCity": "Nearest City",
         "ratePerLitre": "Rate Per Litre",
         "effectiveDateFrom": "Effective Date From",
         "effectiveDateTo": "Effective Date To",
@@ -1253,7 +1287,24 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vehicleModel": "Vehicle Model",
         "scheduleDetails": "Schedule Details",
         "everyRunKm": "Every Run KM",
-        "periodDays": "Period Days"
+        "periodDays": "Period Days",
+        "maintenanceSupervisor": "Maintenance Supervisor",
+        "tripsheetNo": "Trip Sheet No.",
+        "trip": "Trip",
+        "maintenanceSupervisorName": "Maintenance Supervisor Name",
+        "ORMDate": "ORM Date",
+        "ORMType": "ORM Type",
+        "ORMNature": "ORM Nature",
+        "ORMPlace": "ORM Place",
+        "requestedAmount": "Requested Amount",
+        "driverComments": "Driver Comments",
+        "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
+        "attachments": "Attachments",
+        "partsList": "Parts List",
+        "oldPartsRequired": "Old Parts Required",
+        "hasActiveTrip": " (Has Active Trip)",
+        "noActiveTrip": " (No Active Trip)",
+        "currentGPSLocation": "Current GPS Location"
     },
     "errorMessages": {
 
@@ -1345,6 +1396,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateService": "This Service is already added. Please select a different Service.",
         "duplicateServiceSubService": "This Service and Sub-Service combination is already added. Please select a different Sub-Service.",
         "selectSingleRecord": "Please Select Single record only.",
+        "selectAtLeastOneRecord": "Please select at least one record.",
+        "selectSingleRecordOnly": "Please select exactly one record.",
         "selectRowToConfirm": "Please select a row to confirm.",
         "selectAtLeastOneBr": "Please select at least one BR to delete.",
         "selectValidJobInProgress": "Please select a valid job to In Progress.",
@@ -1419,7 +1472,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "workGroupRequired": "Work Group is required",
         "workItemRequired": "Work Item is required",
         "everyRunKmRequired": "Every Run KM is required",
-        "periodDaysRequired": "Period Days is required"
+        "periodDaysRequired": "Period Days is required",
+        "fillAnyCnToSubmit": "Please fill at least one CN row to submit.",
+        "ormDateRequired": "ORM Date is required",
+        "ormTypeRequired": "ORM Type is required",
+        "approxAmountRequired": "Approx Amount is required",
+        "itemRequired": "Item is required",
+        "qtyRequired": "Qty is required"
     },
     "common": {
         "refresh": "Refresh",
@@ -1449,7 +1508,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userCreatedSuccessfully": "User created successfully",
         "userUpdatedSuccessfully": "User updated successfully",
         "userCreateFailed": "Failed to create user.",
-        "userUpdateFailed": "Failed to update user."
+        "userUpdateFailed": "Failed to update user.",
+        "yes": "Yes",
+        "no": "No",
+        "noDataFound": "No data found",
+        "noTasksFound": "No booking tasks found."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -1457,7 +1520,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
-        "assignmentDateAuto": "Assignment date will be set to today automatically."
+        "assignmentDateAuto": "Assignment date will be set to today automatically.",
+        "taskStartTriggered": "Task start action triggered.",
+        "taskEndTriggered": "Task end action triggered."
     },
     "meta": {
         "lang": "en",

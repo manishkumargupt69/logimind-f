@@ -31,10 +31,9 @@ const routes: Routes = [
   },
 
   {
-    path: 'non-transport-job-planning',
+    path: 'non-transport-job-planning/add',
     loadComponent: () => import('./non-transportation-job-planning/non-transportation-job-planning.component').then(m => m.NonTransportationJobPlanningComponent)
   },
-
   {
     path: 'voucher',
     data: {breadcrumb: 'Operations'},

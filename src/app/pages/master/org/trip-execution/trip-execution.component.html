@@ -144,7 +144,7 @@
   [closable]="!loading()"
   [draggable]="false"
   [resizable]="false"
-  [style]="currentActionConfig?.sourceKey ? { width: '70vw', maxWidth: '960px' } : { width: '560px' }"
+  [style]="currentActionConfig?.sourceKey ? { width: '95vw', maxWidth: '1200px' } : { width: '560px' }"
   [header]="tripExecutionActionDialogHeader"
   (visibleChange)="onTripExecutionActionDialogVisibleChange($event)"
   (onHide)="closeTripExecutionActionDialog()">
@@ -201,8 +201,11 @@
               <th>{{ t('label.cnNumber', 'CN Number') }}</th>
               <th>{{ t('label.date', 'Date') }}</th>
               <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.unloadQty', 'Unload Qty') }}</th>
-              <th>{{ t('label.quantity', 'Quantity') }}</th>
+              <th>{{ t('label.cnQuantity', 'Quantity') }}</th>
               <th>{{ t('label.remarks', 'Remarks') }}</th>
+              <th>{{ t('label.status', 'Status') }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.podStatus', 'POD Status') }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.upload', 'Upload') }}</th>
             </tr>
           </ng-template>
 
@@ -248,6 +251,31 @@
                   class="w-full">
                 </textarea>
               </td>
+              <td>
+                <span
+                  class="px-2 py-1 rounded-full text-xs font-medium"
+                  [ngClass]="isExecutionRowSaved(rowIndex) ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'">
+                  {{ getExecutionRowSubmitStatusLabel(rowIndex) }}
+                </span>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <div class="flex items-center gap-2">
+                  <p-toggleswitch formControlName="podOk"></p-toggleswitch>
+                  <span class="text-sm">{{ getPodStatusLabel(rowIndex) }}</span>
+                </div>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <div class="flex items-center gap-2">
+                  <p-button
+                    size="small"
+                    icon="pi pi-upload"
+                    [label]="t('buttons.upload', 'Upload')"
+                    [disabled]="executionItems.at(rowIndex).disabled"
+                    (onClick)="openPodUploadDialog(rowIndex)">
+                  </p-button>
+                  <span class="text-xs text-gray-500">{{ getPodFileCount(executionItems.at(rowIndex).get('cnNumber')?.value || '') }}</span>
+                </div>
+              </td>
             </tr>
           </ng-template>
         </p-table>
@@ -271,6 +299,40 @@
         [loading]="loading()"
         [disabled]="(tripExecutionActionForm.invalid && !tripExecutionActionForm.disabled) || loading()"
         (onClick)="submitTripExecutionAction()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [visible]="showPodUploadDialog()"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '90vw', maxWidth: '1200px', height: '90vh' }"
+  [header]="podUploadDialogHeader"
+  (visibleChange)="onPodUploadDialogVisibleChange($event)"
+  (onHide)="closePodUploadDialog()">
+
+  <app-file-upload
+    [config]="podFileUploadConfig"
+    [docType]="podDocType"
+    [existingFiles]="getCurrentPodFiles()"
+    [isReadOnly]="isTripExecutionActionReadOnly"
+    (filesChange)="onPodFilesChange($event)"
+    (filePreview)="onPodFilePreview($event)"
+    (fileDownload)="onPodFileDownload($event)"
+    (fileDelete)="onPodFileDelete($event)">
+  </app-file-upload>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        [label]="t('buttons.close', 'Close')"
+        icon="pi pi-times"
+        styleClass="p-button-text"
+        (onClick)="closePodUploadDialog()">
       </p-button>
     </div>
   </ng-template>
