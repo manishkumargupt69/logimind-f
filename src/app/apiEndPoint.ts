@@ -1163,3 +1163,17 @@ export const ITEM_WORK_SUB_GROUP = {
     UPDATE: `itemWorkSubGroup/update-itemWorkSubGroup`,
     DELETE: `itemWorkSubGroup/delete-itemWorkSubGroup`
 }
+export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
+    ADD: `tripAdvanceRequest/add-tripAdvanceRequest`,
+    GET_ALL: `tripAdvanceRequest/search-tripAdvanceRequest`,
+    UPDATE: `tripAdvanceRequest/update-tripAdvanceRequest`,
+    DELETE: `tripAdvanceRequest/delete-tripAdvanceRequest`,
+    GET_DETAIL: `tripAdvanceRequest/details-tripAdvanceRequest`
+};
+export const FLEET_OPERATIONS_ENDPOINTS = {
+    GET_ALL: 'fleetTraffic/search-fleetTraffic',
+    ADD: 'fleetTraffic/add-fleetTraffic',
+    UPDATE: 'fleetTraffic/update-fleetTraffic',
+    DELETE: 'fleetTraffic/delete-fleetTraffic',
+    GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
+}

@@ -1,0 +1,423 @@
+import { Component, OnInit, inject, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TextareaModule } from 'primeng/textarea';
+import { DropdownModule } from 'primeng/dropdown';
+import { DialogModule } from 'primeng/dialog';
+import { UtilityService } from '@/layout/service/utility.service';
+import { FleetOperationsService } from '../fleet-operations.service';
+import { TripAdvanceRequestService } from './trip-advance-request.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TranslationService } from '@/core/i18n/translation.service';
+
+const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
+
+@Component({
+  selector: 'app-trip-advance-request-form',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    LazyDropdownComponent,
+    InputTextModule,
+    InputNumberModule,
+    ButtonModule,
+    CheckboxModule,
+    TextareaModule,
+    DropdownModule,
+    DialogModule
+  ],
+  templateUrl: './trip-advance-request-form.component.html',
+})
+export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+  private utilityService = inject(UtilityService);
+  private fleetOperationsService = inject(FleetOperationsService);
+  private tripAdvanceRequestService = inject(TripAdvanceRequestService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  tripAdvanceForm!: FormGroup;
+  tripDetails: any = null;
+  isHSDSelected = false;
+  isSubmitting = false;
+  subAdvanceTypes: any[] = [];
+  advanceTypes: any[] = [];
+  hsdSources: any[] = [];
+
+  
+  editId: string | null = null;
+  isEditMode = false;
+  isViewMode = false;
+  selectedVehicleOption: any = null;
+
+
+  showNoTripDialog = false;
+
+  vendorPayload: any = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    include: {
+      vendorTypes: { include: { type: { select: { codeValue: true } } } },
+      status: { select: { codeValue: true } }
+    },
+    filters: { status: { codeValue: 'Approved' } }
+  };
+
+  endpoints = this.tripAdvanceRequestService.dropdownEndpoints;
+  selectedAdvanceTypeOption: any = null;
+  selectedHsdSourceOption: any = null;
+  selectedVendorOption: any = null;
+
+  readonly advanceTypeTransform = (res: any) => {
+    return (res?.data?.data || []).map((item: any) => ({
+      id: item.id,
+      codeValue: item.advanceType?.codeValue || '',
+      subAdvTypes: item.subAdvTypes || []
+    }));
+  };
+
+  get advanceTypePayload(): any {
+    return {
+      include: { advanceType: true, subAdvTypes: true },
+      sortBy: 'createdAt',
+      sortOrder: 'desc'
+    };
+  }
+
+  get hsdSourcePayload(): any {
+    return {
+      filters: { codeType: { equals: 'HSDSource' } },
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      select: { id: true, codeValue: true }
+    };
+  }
+
+  ngOnInit(): void {
+    this.initForm();
+    const state = window.history.state;
+    console.log('Navigation State:', state);
+    if (state?.row?.id) {
+      this.editId = state.row.id;
+      this.isViewMode = state.viewMode === true;
+      this.isEditMode = !this.isViewMode;
+      this.loadDetail(this.editId!);
+    }
+  }
+
+  private initForm(): void {
+    this.tripAdvanceForm = this.fb.group({
+      vehicleId: [null, Validators.required],
+      advanceRequestId: [null, Validators.required],
+      hsdSourceId: [null],
+      vendorId: [null],
+      hsdLtr: [null],
+      advancePurposeId: [null, Validators.required],
+      advanceAmount: [null, [Validators.required, Validators.min(1)]],
+      remarks: [''],
+      isPriority: [false]
+    });
+  }
+
+  loadDetail(id: string): void {
+    const payload = {
+      include: {
+        vehicle: { select: { vehicleNumber: true, id: true } },
+        advanceType: { include: { advanceType: true, subAdvTypes: true } },
+        advancePurpose: true,
+        hsdSource: true,
+        fuelVendor: true
+      }
+    };
+    this.tripAdvanceRequestService.detailTripAdvance(id, payload)
+      .subscribe({
+        next: (res: any) => {
+          const data = res?.data?.data || {};
+          this.patchForm(data);
+        }
+      });
+  }
+
+  patchForm(data: any): void {
+    // 1. Prepare selected option data for dropdowns first
+    this.selectedVehicleOption = data.vehicle ? { ...data.vehicle } : null;
+
+    if (data.advanceTypeId) {
+      this.selectedAdvanceTypeOption = {
+        id: data.advanceTypeId, // Use the correct ID for the advance type
+        codeValue: data.advanceType?.advanceType?.codeValue || '',
+        subAdvTypes: data.advanceType?.subAdvTypes || []
+      };
+    } else {
+      this.selectedAdvanceTypeOption = null;
+    }
+
+    if (data.hsdSourceId && data.hsdSource) {
+      this.selectedHsdSourceOption = { ...data.hsdSource, id: data.hsdSourceId };
+    } else {
+      this.selectedHsdSourceOption = null;
+    }
+
+    if (data.fuelVendorId && data.fuelVendor) {
+      this.selectedVendorOption = { ...data.fuelVendor, id: data.fuelVendorId };
+    } else {
+      this.selectedVendorOption = null;
+    }
+
+    // 2. Patch the form controls with all the data
+    this.tripAdvanceForm.patchValue({
+      vehicleId: data.vehicleId || null,
+      advanceRequestId: data.advanceTypeId || null,
+      hsdSourceId: data.hsdSourceId || null,
+      vendorId: data.fuelVendorId || null,
+      hsdLtr: data.hsdLtr || null,
+      advancePurposeId: data.advancePurposeId || null,
+      advanceAmount: data.advanceAmount || null,
+      remarks: data.remarks || '',
+      isPriority: data.priority || false
+    }, { emitEvent: false });
+
+    // 3. Trigger dependent logic handlers now that all data is in place
+    if (data.advanceTypeId) {
+      this.onAdvanceRequestChange(data.advanceTypeId);
+    }
+    if (data.hsdSourceId) {
+      this.onHsdSourceChange(data.hsdSourceId);
+    }
+    if (data.vehicleId) {
+      this.onVehicleChange(data.vehicleId);
+    }
+
+    if (this.isViewMode) {
+      this.tripAdvanceForm.disable();
+    }
+  }
+
+  onVehicleChange(vehicleId: any): void {
+    if (!vehicleId) {
+      this.tripDetails = null;
+      return;
+    }
+
+    const fetchTrip = (filters: any = {}) => {
+      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res: any) => {
+            const tripRecords = res?.data?.data || [];
+            if (tripRecords.length > 0) {
+              this.tripDetails = tripRecords[0];
+            } else {
+              if ('endDate' in filters) {
+                fetchTrip({});
+              } else {
+                this.tripDetails = null;
+                this.showNoTripDialog = true;
+              }
+            }
+          },
+          error: () => this.utilityService.showError(this.t('errorMessages.failedToFetchTripDetails', 'Failed to fetch trip details.'))
+        });
+    };
+
+    fetchTrip({ startDate: { not: null }, endDate: { equals: null } });
+  }
+
+  onAdvanceTypeSelect(option: any): void {
+    this.selectedAdvanceTypeOption = option;
+    this.subAdvanceTypes = option?.subAdvTypes || [];
+    this.onAdvanceRequestChange(option);
+  }
+
+  onAdvanceRequestChange(optionOrId: any): void {
+    const option = typeof optionOrId === 'string'
+      ? (this.selectedAdvanceTypeOption?.id === optionOrId ? this.selectedAdvanceTypeOption : null)
+      : optionOrId;
+
+    const advanceRequestLabel = option?.codeValue?.toUpperCase() || '';
+    this.subAdvanceTypes = option?.subAdvTypes || [];
+
+    const hsdSourceControl = this.tripAdvanceForm.get('hsdSourceId');
+    const vendorControl = this.tripAdvanceForm.get('vendorId');
+    const hsdLitersControl = this.tripAdvanceForm.get('hsdLtr');
+    const advancePurposeControl = this.tripAdvanceForm.get('advancePurposeId');
+
+    if (this.tripAdvanceForm.get('advanceRequestId')?.dirty) {
+      advancePurposeControl?.setValue(null);
+      advancePurposeControl?.markAsUntouched();
+    }
+
+    if (advanceRequestLabel === 'HSD') {
+      this.isHSDSelected = true;
+      hsdSourceControl?.setValidators(Validators.required);
+      vendorControl?.setValidators(Validators.required);
+      hsdLitersControl?.setValidators([Validators.required, Validators.min(1)]);
+      if (!hsdSourceControl?.value) {
+        if (!this.isViewMode) vendorControl?.disable();
+      }
+    } else {
+      this.isHSDSelected = false;
+      hsdSourceControl?.clearValidators();
+      vendorControl?.clearValidators();
+      hsdLitersControl?.clearValidators();
+      if (this.tripAdvanceForm.get('advanceRequestId')?.dirty) {
+        this.tripAdvanceForm.patchValue({ hsdSourceId: null, vendorId: null, hsdLtr: null });
+      }
+      if (!this.isViewMode) vendorControl?.enable();
+    }
+
+    hsdSourceControl?.updateValueAndValidity();
+    vendorControl?.updateValueAndValidity();
+    hsdLitersControl?.updateValueAndValidity();
+  }
+
+  onHsdSourceSelect(option: any): void {
+    this.selectedHsdSourceOption = option;
+    this.onHsdSourceChange(option);
+  }
+
+  onHsdSourceChange(optionOrId: any): void {
+    const vendorControl = this.tripAdvanceForm.get('vendorId');
+    
+    if (this.tripAdvanceForm.get('hsdSourceId')?.dirty) {
+      vendorControl?.setValue(null);
+      vendorControl?.markAsUntouched();
+    }
+
+    const sourceId = typeof optionOrId === 'string' ? optionOrId : optionOrId?.id;
+
+    if (sourceId) {
+      if (!this.isViewMode) vendorControl?.enable();
+      const selectedSource = typeof optionOrId === 'string' 
+         ? (this.selectedHsdSourceOption?.id === sourceId ? this.selectedHsdSourceOption : null) 
+         : optionOrId;
+         
+      const sourceCodeValue = selectedSource?.codeValue || '';
+
+      this.vendorPayload = {
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        include: {
+          vendorTypes: { include: { type: { select: { codeValue: true } } } },
+          status: { select: { codeValue: true } }
+        },
+        filters: {
+          vendorTypes: { some: { type: { codeValue: sourceCodeValue } } },
+          status: { codeValue: 'Approved' }
+        }
+      };
+    } else {
+      if (!this.isViewMode) vendorControl?.disable();
+      this.vendorPayload = {
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        include: {
+          vendorTypes: { include: { type: { select: { codeValue: true } } } },
+          status: { select: { codeValue: true } }
+        },
+        filters: { status: { codeValue: 'Approved' } }
+      };
+    }
+  }
+
+  onNoTripDialogClose(): void {
+    this.showNoTripDialog = false;
+    this.router.navigate(["/operations/fleet-operations/trip-advance-request/form"]);
+  }
+
+  onCancel(): void {
+    this.router.navigate([RETURN_ROUTE]);
+  }
+
+  onReset(): void {
+    this.tripAdvanceForm.reset({
+      vehicleId: null,
+      advanceRequestId: null,
+      hsdSourceId: null,
+      vendorId: null,
+      hsdLtr: null,
+      advancePurposeId: null,
+      advanceAmount: null,
+      remarks: '',
+      isPriority: false
+    });
+    this.tripDetails = null;
+    this.isHSDSelected = false;
+    this.subAdvanceTypes = [];
+    this.selectedVehicleOption = null;
+    this.selectedAdvanceTypeOption = null;
+    this.selectedHsdSourceOption = null;
+    this.selectedVendorOption = null;
+  }
+
+  onSubmit(isSubmitAction: boolean = false): void {
+    if (this.tripAdvanceForm.invalid || !this.tripDetails) {
+      this.tripAdvanceForm.markAllAsTouched();
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFieldsTrip', 'Please fill all required fields and ensure a valid trip exists.'));
+      return;
+    }
+
+    this.isSubmitting = true;
+    const formValue = this.tripAdvanceForm.getRawValue();
+    const vehicleNumber = this.tripDetails?.vehicleNumber || this.tripDetails?.vehicle?.vehicleNumber || 'N/A';
+
+    const payload: any = {
+      vehicleNumber,
+      vehicleId: formValue.vehicleId,
+      advanceTypeId: formValue.advanceRequestId,
+      advancePurposeId: formValue.advancePurposeId,
+      advanceAmount: formValue.advanceAmount,
+      tripId: this.tripDetails?.id,
+      tripNumber: this.tripDetails?.tripNumber || this.tripDetails?.tripNo,
+      hsdSourceId: formValue.hsdSourceId || null,
+      fuelVendorId: formValue.vendorId || null,
+      fuelCityId: null,
+      fuelTypeId: formValue.hsdSourceId || null,
+      fleetTrafficId: this.tripDetails?.fleetTrafficId || null,
+      fleetTrafficName: this.tripDetails?.fleetTraffic || null,
+      hsdLtr: formValue.hsdLtr || null,
+      budgetedCash: this.tripDetails?.budgetCash || 0,
+      budgetedDiesel: this.tripDetails?.budgetedDiesel || 0,
+      remarks: formValue.remarks || '',
+      priority: formValue.isPriority || false
+    };
+
+    if (isSubmitAction) {
+      payload.submit = true;
+    }
+
+    const request$ = this.isEditMode && this.editId
+      ? this.tripAdvanceRequestService.updateTripAdvanceRequest(this.editId, payload)
+      : this.tripAdvanceRequestService.addTripAdvanceRequest(payload);
+
+    request$.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(
+          this.isEditMode ? this.t('info.tripAdvanceUpdated', 'Trip Advance Request updated successfully.') : this.t('info.tripAdvanceSubmitted', 'Trip Advance Request submitted successfully.')
+        );
+        this.isSubmitting = false;
+        setTimeout(() => this.router.navigate([RETURN_ROUTE]), 1000);
+      },
+      error: () => {
+        this.utilityService.showError(this.t('errorMessages.failedToSubmitTripAdvance', 'Failed to submit Trip Advance Request.'));
+        this.isSubmitting = false;
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}
