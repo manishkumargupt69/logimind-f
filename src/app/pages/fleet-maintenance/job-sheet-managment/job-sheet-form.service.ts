@@ -118,22 +118,14 @@ export class JobSheetFormService {
         toDate: null
       },
       include: {
-        vehicle: true,
-        //  {
-        //   select: {
-        //     id: true,
-        //     vehicleNumber: true,
-        //     vehicleTypeId: true,
-        //     fleetTraffic: true,
-        //     totalTyres: true,
-        //     modelNumber: true,
-        //     model: true,
-        //     initialKilometer: true,
-        //     initialKm: true
-        //   }
-        // }
-
-
+        "vehicle": {
+          "select": {
+            "id": true,
+            "vehicleNumber": true,
+            "initialKm": true,
+            "gpsLastLocation": true
+          }
+        },
         driver: { select: { nameCode: true, id: true } },
         status: { select: { codeValue: true } },
         trips: { select: { id: true, endDate: true, startDate: true } }
@@ -184,6 +176,23 @@ export class JobSheetFormService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters: { vehicleId: { equals: vehicleId } }
+    });
+  }
+
+  // ── Previous Closed Job Sheet ──────────────────────────────────────────────
+  // Fetches the previous closed job sheet by vehicle number to get kmRun
+  getPreviousClosedJobSheet(vehicleNumber: string): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 1,
+      sortBy: 'actualCompletionDate',
+      sortOrder: 'desc',
+      search: '',
+      include: {},
+      filters: {
+        vehicleNumber: vehicleNumber,
+        actualCompletionDate: { not: null }
+      }
     });
   }
 

@@ -78,7 +78,7 @@ export class JobSheetFormComponent implements OnInit {
   get kmRun(): number {
     const currentKm = this.jobSheetForm?.get('basic_info.kmReading')?.value || 0;
     const addKmRun = this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0;
-    return Math.max(0, currentKm - this.lastKm + addKmRun);
+    return Math.max(0, (currentKm + addKmRun) - this.lastKm);
   }
 
   // Wizard state
@@ -175,7 +175,7 @@ export class JobSheetFormComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  onVehicleSelect(event: any): void {
+  onVehicleSelect(event: any, isProgrammatic = false): void {
     const val = event?.value;
     if (!val) {
       this.vehicleInfo = null;
@@ -213,8 +213,16 @@ export class JobSheetFormComponent implements OnInit {
       licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
     };
 
-    this.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
-    this.updateCurrentKmValidators();
+    const isNewForm = !this.isEditMode && !this.viewOnly;
+    if (isNewForm) {
+      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
+      this.fetchLastKmFromPreviousClosedJobSheet(this.vehicleNumber, initialKm);
+    } else {
+      if (!this.lastKm) {
+        this.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+      }
+      this.updateCurrentKmValidators();
+    }
 
     this.jobSheetForm.patchValue({
       basic_info: {
@@ -225,6 +233,36 @@ export class JobSheetFormComponent implements OnInit {
       }
     }, { emitEvent: false });
     this.cdr.markForCheck();
+  }
+
+  private fetchLastKmFromPreviousClosedJobSheet(vehicleNumber: string, initialKm: number): void {
+    if (!vehicleNumber) {
+      this.lastKm = initialKm;
+      this.updateCurrentKmValidators();
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.facade.getPreviousClosedJobSheet(vehicleNumber).subscribe({
+      next: (data) => {
+        if (data && data.length > 0) {
+          const prevJobSheet = data[0];
+          // Use kmRun as the previous km_run field if it exists
+          this.lastKm = prevJobSheet.kmRun ?? initialKm;
+        } else {
+          // Fallback to initialKm if no previous job sheet is found
+          this.lastKm = initialKm;
+        }
+        this.updateCurrentKmValidators();
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error fetching previous closed job sheet:', err);
+        this.lastKm = initialKm;
+        this.updateCurrentKmValidators();
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   private patchJobSheetForm(detail: any): void {
@@ -239,7 +277,7 @@ export class JobSheetFormComponent implements OnInit {
         workshopType: detail.workshopType,
         workshopVendorId: detail.workshopVendorId,
         vehicleInDate: detail.vehicleInDate ? new Date(detail.vehicleInDate) : null,
-        kmReading: detail.kmReading,
+        kmReading: Number(detail.kmReading || 0) - Number(detail.addKmRun || 0),
         addKmRun: detail.addKmRun,
         expectedCompletionDate: detail.expectedCompletionDate ? new Date(detail.expectedCompletionDate) : null,
         supervisorId: detail.supervisorId,
@@ -273,7 +311,7 @@ export class JobSheetFormComponent implements OnInit {
         licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
         licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
       };
-      this.lastKm = detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+      this.lastKm = detail.prevKmReading ?? detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
       this.updateCurrentKmValidators();
       this.jobSheetForm.patchValue({
         basic_info: {
@@ -287,7 +325,7 @@ export class JobSheetFormComponent implements OnInit {
       if (this.vehicleOptions.length > 0) {
         const matchedSheet = this.vehicleOptions.find(opt => opt.value === detail.vehicleId);
         if (matchedSheet) {
-          this.onVehicleSelect({ value: matchedSheet });
+          this.onVehicleSelect({ value: matchedSheet }, true);
         }
       }
     }
@@ -365,7 +403,7 @@ export class JobSheetFormComponent implements OnInit {
         if (currentVehicleId) {
           const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
           if (matchedSheet) {
-            this.onVehicleSelect({ value: matchedSheet });
+            this.onVehicleSelect({ value: matchedSheet }, true);
           }
         }
 

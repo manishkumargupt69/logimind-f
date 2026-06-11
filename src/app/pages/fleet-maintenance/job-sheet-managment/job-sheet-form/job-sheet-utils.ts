@@ -21,14 +21,32 @@ export function buildUpdatePayload(original: any, current: any) {
     `${file.name}_${file.size}_${file.lastModified}`;
 
   const isFile = (value: any): value is File =>
-    value instanceof File;
+    typeof File !== "undefined" && value instanceof File;
 
-  function walk(oldVal: any, newVal: any, path = ''): any {
+  const isDateLike = (value: any): boolean => {
+    if (value instanceof Date) return true;
 
+    if (typeof value !== "string") return false;
+
+    const parsed = Date.parse(value);
+    return !isNaN(parsed);
+  };
+
+  const areDatesEqual = (a: any, b: any): boolean => {
+    if (!isDateLike(a) || !isDateLike(b)) {
+      return false;
+    }
+
+    return (
+      new Date(a).getTime() ===
+      new Date(b).getTime()
+    );
+  };
+
+  function walk(oldVal: any, newVal: any, path = ""): any {
     // ---------------- FILE ----------------
 
     if (isFile(oldVal) || isFile(newVal)) {
-
       // Added
       if (!isFile(oldVal) && isFile(newVal)) {
         files.added.push({
@@ -69,7 +87,6 @@ export function buildUpdatePayload(original: any, current: any) {
     // ---------------- ARRAY ----------------
 
     if (Array.isArray(oldVal) || Array.isArray(newVal)) {
-
       const oldArr = Array.isArray(oldVal) ? oldVal : [];
       const newArr = Array.isArray(newVal) ? newVal : [];
 
@@ -78,7 +95,6 @@ export function buildUpdatePayload(original: any, current: any) {
       const newFiles = newArr.filter(isFile);
 
       if (oldFiles.length || newFiles.length) {
-
         const oldMap = new Map(
           oldFiles.map(file => [getFileKey(file), file])
         );
@@ -87,7 +103,6 @@ export function buildUpdatePayload(original: any, current: any) {
           newFiles.map(file => [getFileKey(file), file])
         );
 
-        // Added files
         for (const [key, file] of newMap) {
           if (!oldMap.has(key)) {
             files.added.push({
@@ -97,7 +112,6 @@ export function buildUpdatePayload(original: any, current: any) {
           }
         }
 
-        // Removed files
         for (const [key, file] of oldMap) {
           if (!newMap.has(key)) {
             files.removed.push({
@@ -122,7 +136,6 @@ export function buildUpdatePayload(original: any, current: any) {
       );
 
       for (let i = 0; i < max && !changed; i++) {
-
         const diff = walk(
           oldArr[i],
           newArr[i],
@@ -134,9 +147,6 @@ export function buildUpdatePayload(original: any, current: any) {
         }
       }
 
-      // IMPORTANT:
-      // If anything inside the array changes,
-      // return the entire updated array.
       return changed ? newArr : undefined;
     }
 
@@ -144,14 +154,13 @@ export function buildUpdatePayload(original: any, current: any) {
 
     const oldIsObject =
       oldVal &&
-      typeof oldVal === 'object';
+      typeof oldVal === "object";
 
     const newIsObject =
       newVal &&
-      typeof newVal === 'object';
+      typeof newVal === "object";
 
     if (oldIsObject || newIsObject) {
-
       const result: any = {};
       let changed = false;
 
@@ -161,7 +170,6 @@ export function buildUpdatePayload(original: any, current: any) {
       ]);
 
       for (const key of keys) {
-
         const diff = walk(
           oldVal?.[key],
           newVal?.[key],
@@ -175,6 +183,12 @@ export function buildUpdatePayload(original: any, current: any) {
       }
 
       return changed ? result : undefined;
+    }
+
+    // ---------------- DATES ----------------
+
+    if (areDatesEqual(oldVal, newVal)) {
+      return undefined;
     }
 
     // ---------------- PRIMITIVES ----------------

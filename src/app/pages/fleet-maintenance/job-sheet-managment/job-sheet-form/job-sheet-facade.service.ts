@@ -171,6 +171,12 @@ export class JobSheetFacadeService {
     );
   }
 
+  getPreviousClosedJobSheet(vehicleNumber: string): Observable<any> {
+    return this.jobSheetService.getPreviousClosedJobSheet(vehicleNumber).pipe(
+      map(res => res?.data?.data || [])
+    );
+  }
+
   addJobSheet(payload: any): Observable<any> {
     return this.jobSheetService.addJobSheet(payload);
   }
@@ -204,10 +210,14 @@ export class JobSheetFacadeService {
     const typeId = selectedTypeOpt?.value || formVal.basic_info?.typeId || null;
 
     const { driverCode, licenseNumber, ...basicInfo } = formVal.basic_info;
+    const currentKm = Number(formVal.basic_info?.kmReading || 0);
+    const addKmRun = Number(formVal.basic_info?.addKmRun || 0);
+    const totalKm = currentKm + addKmRun;
 
     return {
       ...initialValue,
       ...basicInfo,
+      kmReading: totalKm,
       vehicleInDate: formatToISODate(basicInfo.vehicleInDate),
       expectedCompletionDate: formatToISODate(basicInfo.expectedCompletionDate),
       vehicleId,
