@@ -139,7 +139,7 @@
               class="p-button-sm p-button-success"
               [label]="t('buttons.start', 'Start')"
               [loading]="isTaskStartLoading(task)"
-              [disabled]="isTaskStarted(task) || isTaskEnded(task)"
+              [disabled]="isTaskStartLoading(task)"
               (click)="startTask(task)"
             ></button>
             <button
@@ -148,7 +148,7 @@
               class="p-button-sm p-button-outlined p-button-secondary"
               [label]="t('buttons.end', 'End')"
               [loading]="isTaskEndLoading(task)"
-              [disabled]="isTaskEnded(task) || !isTaskStarted(task)"
+              [disabled]="isTaskEndLoading(task) || !isTaskStarted(task)"
               (click)="endTask(task)"
             ></button>
           </td>
@@ -439,7 +439,7 @@
     <div *ngFor="let section of resourceRoleSections; let sectionIndex = index" class="role-resource-section">
       <div class="role-resource-header">
         <span>{{ t('label.role', 'Role') }}: {{ section.roleName }}</span>
-        <span>{{ t('label.quantity', 'Quantity') }}: {{ section.qty }}</span>
+        <span>{{ t('label.resourceQty', 'Quantity') }}: {{ section.qty }}</span>
       </div>
 
       <p-table
@@ -457,7 +457,11 @@
           <tr>
             <td>{{ rowIndex + 1 }}</td>
             <td>
+              <span *ngIf="isAssignResourceReadOnly()" class="resource-readonly-value">
+                {{ getAssignedEmployeeDisplay(section.roleId, row.employeeId) }}
+              </span>
               <select
+                *ngIf="!isAssignResourceReadOnly()"
                 class="resource-select"
                 [value]="row.employeeId || ''"
                 (change)="onEmployeeSelected(sectionIndex, rowIndex, $any($event.target).value)"
@@ -495,7 +499,7 @@
         type="button"
         [label]="t('buttons.submit', 'Submit')"
         [loading]="isSubmittingResources"
-        [disabled]="!canSubmitAssignedResources()"
+        [disabled]="!canSubmitAssignedResources() || isAssignResourceReadOnly()"
         (click)="submitAssignedResources()"
       ></button>
     </div>
@@ -520,6 +524,8 @@
       <input
         type="datetime-local"
         class="task-operation-input"
+        [readonly]="isTaskOperationReadOnly()"
+        [disabled]="isTaskOperationReadOnly()"
         [value]="operationDateTime"
         (input)="operationDateTime = $any($event.target).value"
       />
@@ -530,6 +536,8 @@
       <textarea
         class="task-operation-textarea"
         rows="3"
+        [readonly]="isTaskOperationReadOnly()"
+        [disabled]="isTaskOperationReadOnly()"
         [value]="operationRemark"
         [placeholder]="t('placeholder.enterRemarks', 'Enter remarks (optional)')"
         (input)="operationRemark = $any($event.target).value"
@@ -551,7 +559,7 @@
         type="button"
         [label]="t('buttons.submit', 'Submit')"
         [loading]="isTaskOperationSubmitLoading()"
-        [disabled]="!operationDateTime"
+        [disabled]="!operationDateTime || isTaskOperationReadOnly()"
         (click)="confirmTaskOperation()"
       ></button>
     </div>

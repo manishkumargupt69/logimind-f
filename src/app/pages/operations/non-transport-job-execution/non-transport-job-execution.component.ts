@@ -38,6 +38,9 @@ interface BookingTaskAction {
   actionText: string;
   mandatory: boolean;
   status?: string;
+  remarks?: string | null;
+  completedAt?: string | null;
+  inputCompletedAt?: string | null;
 }
 
 interface BookingTask {
@@ -49,6 +52,12 @@ interface BookingTask {
   remarks: string | null;
   started?: boolean;
   ended?: boolean;
+  performedAt?: string | null;
+  inputPerformedAt?: string | null;
+  startedAt?: string | null;
+  inputStartedAt?: string | null;
+  completedAt?: string | null;
+  inputCompletedAt?: string | null;
   taskInstructions?: BookingTaskInstruction[];
   taskActions?: BookingTaskAction[];
 }
@@ -112,6 +121,7 @@ interface JobEquipment {
 interface JobResource {
   roleId?: string;
   qty?: number;
+  assignments?: ResourceAssignmentRow[];
   role?: {
     nameCode?: string;
   };
@@ -268,210 +278,8 @@ export class NonTransportJobExecutionComponent {
     }
 
     if (selectedRows[0]?.id) {
-      const payload = {
-        select: {
-          serviceName: true,
-          subServiceName: true,
-          jobName: true,
-          jobLocation: true,
-          jobType: true,
-          descriptions: true,
-          sequence: true,
-          mandatory: true,
-          totalPackages: true,
-          totalWeight: true,
-          totalVolume: true,
-          totalDistance: true,
-          status: true,
-          id: true,
-
-          jobEquipments: {
-            select: {
-              remark: true,
-              quantity: true,
-              equipmentId: true,
-              uom: true,
-              equipment: {
-                select: {
-                  nameCode: true
-                }
-              },
-              location: {
-                select: {
-                  codeValue: true
-                }
-              }
-            }
-          },
-
-          jobResources: {
-            select: {
-              resourceType: true,
-              baseQty: true,
-              roleId: true,
-              qty: true,
-              remark: true,
-              baseUom: true,
-              role: {
-                select: {
-                  nameCode: true
-                }
-              }
-            }
-          },
-
-          materialIssues: {
-            select: {
-              uom: true,
-              quantity: true,
-              itemId: true,
-              item: {
-                select: {
-                  nameCode: true
-                }
-              }
-            }
-          },
-
-          jobInstructions: {
-            select: {
-              description: true,
-              instruction: {
-                select: {
-                  nameCode: true
-                }
-              }
-            }
-          },
-
-          bookingTask: {
-            select: {
-              name: true,
-              sequence: true,
-              mandatory: true,
-              status: true,
-              id: true,
-
-              taskActions: {
-                select: {
-                  id: true,
-                  actionType: true,
-                  actionText: true,
-                  mandatory: true
-                }
-              },
-
-              taskInstructions: {
-                select: {
-                  instruction:{select:{nameCode:true,code:true,description:true}},
-                  remarks: true
-                }
-              }
-            }
-          },
-
-          bookingRequest: {
-            select: {
-              bookingNo: true,
-              customerPRRef: true,
-
-              customerName: true,
-              customerCode: true,
-
-              consignorName: true,
-              consignorCode: true,
-              consignorAddress: true,
-
-              consigneeName: true,
-              consigneeCode: true,
-              consigneeMobile: true,
-              consigneeEmail: true,
-              consigneeAddress: true,
-
-              rdd: true,
-              edd: true,
-
-              totalPackages: true,
-              totalWeight: true,
-              totalVolume: true,
-              totalDistance: true,
-
-              isGCGenerated: true,
-              isHazordous: true,
-              submit: true,
-
-              brStatus: {
-                select: {
-                  codeValue: true
-                }
-              },
-
-              bookingBranch: {
-                select: {
-                  nameCode: true
-                }
-              },
-
-              servingBranch: {
-                select: {
-                  nameCode: true
-                }
-              },
-
-              deliveryBranch: {
-                select: {
-                  nameCode: true
-                }
-              },
-
-              customerContract: {
-                select: {
-                  nameCode: true
-                }
-              },
-
-              customer: {
-                select: {
-                  nameCode: true
-                }
-              },
-
-              articles: {
-                select: {
-                  articleName: true,
-                  packingRequired: true,
-                  quantity: true,
-                  unitPrice: true,
-                  totalPrice: true,
-
-                  article: {
-                    select: {
-                      packingMaterials: {
-                        select: {
-                          requiredUom: true,
-                          requiredQty: true,
-                          stockedUom: true,
-                          stockedQty: true,
-                          stockedToRequiredRatio: true,
-
-                          item: {
-                            select: {
-                              nameCode: true
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      };
-
-      this.bookingService.getBookingJobById(selectedRows[0].id, payload).subscribe((response) => {
-        this.selectedPlanningRow = response?.data?.data || null;
+      this.bookingService.getBookingJobById(selectedRows[0].id, this.buildBookingJobDetailPayload()).subscribe((response) => {
+        this.selectedPlanningRow = this.normalizePlanningRow(response?.data?.data || null);
         this.instructionDialogVisible = false;
         this.actionDialogVisible = false;
         this.jobEquipmentsDialogVisible = false;
@@ -489,6 +297,278 @@ export class NonTransportJobExecutionComponent {
       });
     }
 
+  }
+
+  private buildBookingJobDetailPayload(): any {
+    return {
+      select: {
+        serviceName: true,
+        subServiceName: true,
+        jobName: true,
+        jobLocation: true,
+        jobType: true,
+        descriptions: true,
+        sequence: true,
+        mandatory: true,
+        totalPackages: true,
+        totalWeight: true,
+        totalVolume: true,
+        totalDistance: true,
+        status: true,
+        id: true,
+
+        jobEquipments: {
+          select: {
+            remark: true,
+            quantity: true,
+            equipmentId: true,
+            uom: true,
+            equipment: {
+              select: {
+                nameCode: true
+              }
+            },
+            location: {
+              select: {
+                codeValue: true
+              }
+            }
+          }
+        },
+
+        jobResources: {
+          select: {
+            assignments: {select: { employeeId: true }},
+            resourceType: true,
+            baseQty: true,
+            roleId: true,
+            qty: true,
+            remark: true,
+            baseUom: true,
+            role: {
+              select: {
+                nameCode: true
+              }
+            }
+          }
+        },
+
+        materialIssues: {
+          select: {
+            uom: true,
+            quantity: true,
+            itemId: true,
+            item: {
+              select: {
+                nameCode: true
+              }
+            }
+          }
+        },
+
+        jobInstructions: {
+          select: {
+            description: true,
+            instruction: {
+              select: {
+                nameCode: true
+              }
+            }
+          }
+        },
+
+        bookingTask: {
+          select: {
+            name: true,
+            sequence: true,
+            mandatory: true,
+            status: true,
+            remarks: true,
+            id: true,
+            performedAt: true,
+            inputPerformedAt: true,
+            startedAt: true,
+            inputStartedAt: true,
+            completedAt: true,
+            inputCompletedAt: true,
+            taskActions: {
+              select: {
+                completedAt: true,
+                inputCompletedAt: true,
+                remarks: true,
+                id: true,
+                actionType: true,
+                actionText: true,
+                mandatory: true,
+                status: true
+              }
+            },
+
+            taskInstructions: {
+              select: {
+                instruction: { select: { nameCode: true, code: true, description: true } },
+                remarks: true
+              }
+            }
+          }
+        },
+
+        bookingRequest: {
+          select: {
+            bookingNo: true,
+            customerPRRef: true,
+
+            customerName: true,
+            customerCode: true,
+
+            consignorName: true,
+            consignorCode: true,
+            consignorAddress: true,
+
+            consigneeName: true,
+            consigneeCode: true,
+            consigneeMobile: true,
+            consigneeEmail: true,
+            consigneeAddress: true,
+
+            rdd: true,
+            edd: true,
+
+            totalPackages: true,
+            totalWeight: true,
+            totalVolume: true,
+            totalDistance: true,
+
+            isGCGenerated: true,
+            isHazordous: true,
+            submit: true,
+
+            brStatus: {
+              select: {
+                codeValue: true
+              }
+            },
+
+            bookingBranch: {
+              select: {
+                nameCode: true
+              }
+            },
+
+            servingBranch: {
+              select: {
+                nameCode: true
+              }
+            },
+
+            deliveryBranch: {
+              select: {
+                nameCode: true
+              }
+            },
+
+            customerContract: {
+              select: {
+                nameCode: true
+              }
+            },
+
+            customer: {
+              select: {
+                nameCode: true
+              }
+            },
+
+            articles: {
+              select: {
+                articleName: true,
+                packingRequired: true,
+                quantity: true,
+                unitPrice: true,
+                totalPrice: true,
+
+                article: {
+                  select: {
+                    packingMaterials: {
+                      select: {
+                        requiredUom: true,
+                        requiredQty: true,
+                        stockedUom: true,
+                        stockedQty: true,
+                        stockedToRequiredRatio: true,
+
+                        item: {
+                          select: {
+                            nameCode: true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    };
+  }
+
+  private refreshExecutionDetailsAndKeepPopupState(): void {
+    const bookingJobId = this.selectedPlanningRow?.id;
+    if (!bookingJobId) {
+      return;
+    }
+
+    this.bookingService.getBookingJobById(bookingJobId, this.buildBookingJobDetailPayload()).subscribe({
+      next: (response) => {
+        this.selectedPlanningRow = this.normalizePlanningRow(response?.data?.data || null);
+        this.uniquePackingMaterials = this.buildUniquePackingMaterials();
+        this.syncSelectedTaskDialogsFromLatestDetail();
+      }
+    });
+  }
+
+  private normalizePlanningRow(row: BookingJobRow | null): BookingJobRow | null {
+    if (!row) {
+      return null;
+    }
+
+    const bookingTask = Array.isArray(row.bookingTask)
+      ? [...row.bookingTask].sort((a, b) => Number(a?.sequence || 0) - Number(b?.sequence || 0))
+      : [];
+
+    return {
+      ...row,
+      bookingTask
+    };
+  }
+
+  private syncSelectedTaskDialogsFromLatestDetail(): void {
+    const latestTasks = this.selectedPlanningRow?.bookingTask || [];
+
+    if (this.selectedInstructionTask?.id) {
+      const latestInstructionTask = latestTasks.find((task) => task?.id === this.selectedInstructionTask?.id) || null;
+      this.selectedInstructionTask = latestInstructionTask;
+      if (this.instructionDialogVisible && !latestInstructionTask) {
+        this.instructionDialogVisible = false;
+      }
+    }
+
+    if (this.selectedActionTask?.id) {
+      const latestActionTask = latestTasks.find((task) => task?.id === this.selectedActionTask?.id) || null;
+      this.selectedActionTask = latestActionTask;
+      this.selectedActionList = latestActionTask
+        ? (latestActionTask.taskActions || []).map((action) => ({
+          ...action,
+          status: action.status || 'Pending'
+        }))
+        : [];
+
+      if (this.actionDialogVisible && !latestActionTask) {
+        this.actionDialogVisible = false;
+      }
+    }
   }
 
   closePlanningDialog(): void {
@@ -636,7 +716,7 @@ export class NonTransportJobExecutionComponent {
     this.selectedActionTask = task;
     this.selectedActionList = (task.taskActions || []).map((action) => ({
       ...action,
-      status: action.status || 'Pending'
+      status: action.status || (this.isTaskActionCompleted(action) ? 'Completed' : 'Pending')
     }));
     this.actionDialogVisible = true;
   }
@@ -679,6 +759,10 @@ export class NonTransportJobExecutionComponent {
   }
 
   canSubmitAssignedResources(): boolean {
+    if (this.isAssignResourceReadOnly()) {
+      return false;
+    }
+
     if (!this.resourceRoleSections.length) {
       return false;
     }
@@ -733,13 +817,17 @@ export class NonTransportJobExecutionComponent {
     this.taskOperationType = 'completeAction';
     this.selectedOperationTask = this.selectedActionTask;
     this.selectedOperationAction = action;
-    this.operationDateTime = this.getCurrentDateTimeLocal();
-    this.operationRemark = '';
+    this.operationDateTime = this.toDateTimeLocalInput(action?.inputCompletedAt) || this.getCurrentDateTimeLocal();
+    this.operationRemark = action?.remarks || '';
     this.taskOperationDialogVisible = true;
   }
 
   confirmTaskOperation(): void {
     if (!this.taskOperationType) {
+      return;
+    }
+
+    if (this.isTaskOperationReadOnly()) {
       return;
     }
 
@@ -816,9 +904,9 @@ export class NonTransportJobExecutionComponent {
     this.isCompletingAction = true;
     this.bookingService.completeBookingTaskAction(action.id, payload).subscribe({
       next: () => {
-        action.status = 'Completed';
         this.isCompletingAction = false;
         this.closeTaskOperationDialog();
+        this.refreshExecutionDetailsAndKeepPopupState();
         this.utilityService.showSuccess(this.t('success.actionCompleted', 'Action completed successfully.'));
       },
       error: () => {
@@ -828,6 +916,9 @@ export class NonTransportJobExecutionComponent {
   }
 
   isTaskActionCompleted(action: BookingTaskAction): boolean {
+    if (action?.inputCompletedAt || action?.completedAt) {
+      return true;
+    }
     return (action.status || '').toLowerCase() === 'completed';
   }
 
@@ -935,18 +1026,29 @@ export class NonTransportJobExecutionComponent {
       }
 
       const qty = Number(resource.qty || 0);
+      const prefilledAssignments = (resource.assignments || []).map((assignment) => ({
+        employeeId: assignment?.employeeId || null
+      }));
       const existing = grouped.get(roleId);
       if (existing) {
         existing.qty += qty;
-        existing.assignments = Array.from({ length: existing.qty }, (_, idx) => existing.assignments[idx] || { employeeId: null });
+        existing.assignments = [
+          ...existing.assignments,
+          ...prefilledAssignments
+        ];
+        const requiredLength = Math.max(existing.qty, existing.assignments.length);
+        existing.qty = requiredLength;
+        existing.assignments = Array.from({ length: requiredLength }, (_, idx) => existing.assignments[idx] || { employeeId: null });
         return;
       }
+
+      const effectiveQty = Math.max(qty, prefilledAssignments.length);
 
       grouped.set(roleId, {
         roleId,
         roleName: resource.role?.nameCode || '-',
-        qty,
-        assignments: Array.from({ length: qty }, () => ({ employeeId: null }))
+        qty: effectiveQty,
+        assignments: Array.from({ length: effectiveQty }, (_, idx) => prefilledAssignments[idx] || { employeeId: null })
       });
 
       this.loadEmployeesForRole(roleId);
@@ -956,15 +1058,11 @@ export class NonTransportJobExecutionComponent {
   }
 
   startTask(task: BookingTask): void {
-    if (this.isTaskStarted(task) || this.isTaskEnded(task)) {
-      return;
-    }
-
     this.taskOperationType = 'start';
     this.selectedOperationTask = task;
     this.selectedOperationAction = null;
-    this.operationDateTime = this.getCurrentDateTimeLocal();
-    this.operationRemark = '';
+    this.operationDateTime = this.toDateTimeLocalInput(task?.inputStartedAt) || this.getCurrentDateTimeLocal();
+    this.operationRemark = task?.remarks || '';
     this.taskOperationDialogVisible = true;
   }
 
@@ -985,10 +1083,9 @@ export class NonTransportJobExecutionComponent {
       remark: remark || ''
     }).subscribe({
       next: () => {
-        task.started = true;
-        task.status = task.status || 'In Progress';
         this.startingTaskIds.delete(task.id);
         this.closeTaskOperationDialog();
+        this.refreshExecutionDetailsAndKeepPopupState();
         this.utilityService.showSuccess(this.t('success.taskStarted', 'Task started successfully.'));
       },
       error: () => {
@@ -998,15 +1095,13 @@ export class NonTransportJobExecutionComponent {
   }
 
   endTask(task: BookingTask): void {
-    if (this.isTaskEnded(task)) {
-      return;
-    }
-
     this.taskOperationType = 'end';
     this.selectedOperationTask = task;
     this.selectedOperationAction = null;
-    this.operationDateTime = this.getCurrentDateTimeLocal();
-    this.operationRemark = '';
+    this.operationDateTime = this.toDateTimeLocalInput(task?.inputCompletedAt)
+      || this.toDateTimeLocalInput(task?.inputPerformedAt)
+      || this.getCurrentDateTimeLocal();
+    this.operationRemark = task?.remarks || '';
     this.taskOperationDialogVisible = true;
   }
 
@@ -1027,11 +1122,9 @@ export class NonTransportJobExecutionComponent {
       remark: remark || ''
     }).subscribe({
       next: () => {
-        task.started = true;
-        task.ended = true;
-        task.status = 'Completed';
         this.endingTaskIds.delete(task.id);
         this.closeTaskOperationDialog();
+        this.refreshExecutionDetailsAndKeepPopupState();
         this.utilityService.showSuccess(this.t('success.taskEnded', 'Task ended successfully.'));
       },
       error: () => {
@@ -1049,19 +1142,62 @@ export class NonTransportJobExecutionComponent {
   }
 
   isTaskStarted(task: BookingTask): boolean {
-    if (task.started || this.isTaskEnded(task)) {
+    if (task.started || this.isTaskEnded(task) || task.inputStartedAt || task.startedAt) {
       return true;
     }
     const status = (task.status || '').toLowerCase();
-    return status === 'in progress' || status === 'started' || status === 'inprogress';
+    return status === 'in progress' || status === 'in-progress' || status === 'started' || status === 'inprogress';
   }
 
   isTaskEnded(task: BookingTask): boolean {
-    if (task.ended) {
+    if (task.ended || task.inputCompletedAt || task.completedAt) {
       return true;
     }
     const status = (task.status || '').toLowerCase();
     return status === 'completed' || status === 'complete' || status === 'ended' || status === 'done';
+  }
+
+  isAssignResourceReadOnly(): boolean {
+    return this.resourceRoleSections.some((section) =>
+      section.assignments.some((assignment) => !!assignment.employeeId)
+    );
+  }
+
+  getAssignedEmployeeDisplay(roleId: string, employeeId: string | null | undefined): string {
+    if (!employeeId) {
+      return '-';
+    }
+
+    const options = this.roleEmployeeOptions[roleId] || [];
+    const matched = options.find((employee) => employee?.id === employeeId);
+    return matched?.nameCode || employeeId;
+  }
+
+  isTaskOperationReadOnly(): boolean {
+    if (this.taskOperationType === 'start') {
+      return !!(this.selectedOperationTask?.inputStartedAt || this.selectedOperationTask?.startedAt);
+    }
+    if (this.taskOperationType === 'end') {
+      return !!(
+        this.selectedOperationTask?.inputCompletedAt
+        || this.selectedOperationTask?.completedAt
+        || this.selectedOperationTask?.inputPerformedAt
+        || this.selectedOperationTask?.performedAt
+      );
+    }
+    if (this.taskOperationType === 'completeAction') {
+      return !!(this.selectedOperationAction?.inputCompletedAt || this.selectedOperationAction?.completedAt);
+    }
+    return false;
+  }
+
+  private toDateTimeLocalInput(value: string | null | undefined): string {
+    const normalized = (value || '').trim();
+    if (!normalized) {
+      return '';
+    }
+
+    return normalized.replace(' ', 'T').slice(0, 16);
   }
 
   private formatDateTimeForApi(dateTime: string): string {
