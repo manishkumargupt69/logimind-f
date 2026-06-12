@@ -124,6 +124,10 @@ completeBookingJob(payload:any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS}`, searchParams || {});
   }
 
+  getBookingJobById(id: string, payload: any): Observable<BookingResponse> {
+    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BOOKINGJOBS_BY_ID}/${id}`, payload);
+  }
+
   // Delete booking
   deleteBooking(id: string[]): Observable<BookingResponse> {
     return this.http.delete<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.DELETE}/${id}`);

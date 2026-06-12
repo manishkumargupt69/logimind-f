@@ -120,7 +120,9 @@ export class NonTransportJobExecutionComponent {
 
   exportFn = (payload: any) => this.configService.getJob(payload);
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(private route: ActivatedRoute) {
+
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -134,29 +136,230 @@ export class NonTransportJobExecutionComponent {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
-
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
 
-  planJob(selectedRow: BookingJobRow | BookingJobRow[] | null | void): void {
+  executeJob(selectedRow: any): void {
     if (!selectedRow) {
       this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecord', 'Please select at least one record.'));
       return;
     }
-
     const selectedRows = Array.isArray(selectedRow) ? selectedRow : [selectedRow];
     if (selectedRows.length !== 1) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please select exactly one record.'));
       return;
     }
 
-    this.selectedPlanningRow = selectedRows[0];
-    this.instructionDialogVisible = false;
-    this.actionDialogVisible = false;
-    this.selectedInstructionTask = null;
-    this.selectedActionTask = null;
-    this.planningDialogVisible = true;
+    if (selectedRows[0]?.id) {
+      const payload = {
+        select: {
+          serviceName: true,
+          subServiceName: true,
+          jobName: true,
+          jobLocation: true,
+          jobType: true,
+          descriptions: true,
+          sequence: true,
+          mandatory: true,
+          totalPackages: true,
+          totalWeight: true,
+          totalVolume: true,
+          totalDistance: true,
+          status: true,
+
+          jobEquipments: {
+            select: {
+              remark: true,
+              quantity: true,
+              equipmentId: true,
+              uom: true,
+              equipment: {
+                select: {
+                  nameCode: true
+                }
+              },
+              location: {
+                select: {
+                  codeValue: true
+                }
+              }
+            }
+          },
+
+          jobResources: {
+            select: {
+              resourceType: true,
+              baseQty: true,
+              roleId: true,
+              qty: true,
+              remark: true,
+              baseUom: true,
+              role: {
+                select: {
+                  nameCode: true
+                }
+              }
+            }
+          },
+
+          materialIssues: {
+            select: {
+              uom: true,
+              quantity: true,
+              itemId: true,
+              item: {
+                select: {
+                  nameCode: true
+                }
+              }
+            }
+          },
+
+          jobInstructions: {
+            select: {
+              description: true,
+              instruction: {
+                select: {
+                  nameCode: true
+                }
+              }
+            }
+          },
+
+          bookingTask: {
+            select: {
+              name: true,
+              sequence: true,
+              mandatory: true,
+              status: true,
+
+              taskActions: {
+                select: {
+                  actionType: true,
+                  actionText: true,
+                  mandatory: true
+                }
+              },
+
+              taskInstructions: {
+                select: {
+                  remarks: true
+                }
+              }
+            }
+          },
+
+          bookingRequest: {
+            select: {
+              bookingNo: true,
+              customerPRRef: true,
+
+              customerName: true,
+              customerCode: true,
+
+              consignorName: true,
+              consignorCode: true,
+              consignorAddress: true,
+
+              consigneeName: true,
+              consigneeCode: true,
+              consigneeMobile: true,
+              consigneeEmail: true,
+              consigneeAddress: true,
+
+              rdd: true,
+              edd: true,
+
+              totalPackages: true,
+              totalWeight: true,
+              totalVolume: true,
+              totalDistance: true,
+
+              isGCGenerated: true,
+              isHazordous: true,
+              submit: true,
+
+              brStatus: {
+                select: {
+                  codeValue: true
+                }
+              },
+
+              bookingBranch: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              servingBranch: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              deliveryBranch: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              customerContract: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              customer: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              articles: {
+                select: {
+                  articleName: true,
+                  packingRequired: true,
+                  quantity: true,
+                  unitPrice: true,
+                  totalPrice: true,
+
+                  article: {
+                    select: {
+                      packingMaterials: {
+                        select: {
+                          requiredUom: true,
+                          requiredQty: true,
+                          stockedUom: true,
+                          stockedQty: true,
+                          stockedToRequiredRatio: true,
+
+                          item: {
+                            select: {
+                              nameCode: true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      };
+
+      this.bookingService.getBookingJobById(selectedRows[0].id, payload).subscribe((response) => {
+        this.selectedPlanningRow = response?.data?.data || null;
+        this.instructionDialogVisible = false;
+        this.actionDialogVisible = false;
+        this.selectedInstructionTask = null;
+        this.selectedActionTask = null;
+        this.planningDialogVisible = true;
+      });
+    }
+
   }
 
   closePlanningDialog(): void {
@@ -239,7 +442,7 @@ export class NonTransportJobExecutionComponent {
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
       ...(payload.filters ? { filters: payload.filters } : {}),
-      filters: { jobType: 'NON_TRANSPORT', status:'Due' }
+      filters: { jobType: 'NON_TRANSPORT', status: 'Due' }
     };
 
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe((response) => {
