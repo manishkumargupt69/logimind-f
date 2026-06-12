@@ -11,8 +11,17 @@ import { deepMergeLanguage } from './deep-merge-language.util';
 
 type TranslationParams = Record<string, string | number | boolean | null | undefined>;
 
-function getValueByPath(obj: Record<string, unknown>, key: string): unknown {
-  const segments = key.split('.').filter(Boolean);
+function getValueByPath(obj: Record<string, unknown>, key: unknown): unknown {
+  if (typeof key !== 'string') {
+    return undefined;
+  }
+
+  const normalizedKey = key.trim();
+  if (!normalizedKey) {
+    return undefined;
+  }
+
+  const segments = normalizedKey.split('.').filter(Boolean);
   let current: unknown = obj;
 
   for (const segment of segments) {
@@ -209,8 +218,13 @@ export class TranslationService {
   translate(key: string): string;
   translate(key: string, fallback?: string): string;
   translate(key: string, fallback?: string, params?: TranslationParams): string;
-  translate(key: string, fallback?: string, params?: TranslationParams): string {
-    const fromStore = this.resolveFromStore(key);
+  translate(key: unknown, fallback?: string, params?: TranslationParams): string {
+    if (typeof key !== 'string' || !key.trim()) {
+      return fallback ? interpolate(fallback, params) : '';
+    }
+
+    const normalizedKey = key.trim();
+    const fromStore = this.resolveFromStore(normalizedKey);
     if (fromStore) {
       return interpolate(fromStore, params);
     }
@@ -219,12 +233,12 @@ export class TranslationService {
       return interpolate(fallback, params);
     }
 
-    const fromDefault = this.resolveFromDefault(key);
+    const fromDefault = this.resolveFromDefault(normalizedKey);
     if (fromDefault) {
       return interpolate(fromDefault, params);
     }
 
-    return key;
+    return normalizedKey;
   }
 
   button(key: string): string {
