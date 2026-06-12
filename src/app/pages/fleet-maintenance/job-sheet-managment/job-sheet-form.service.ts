@@ -338,4 +338,8 @@ export class JobSheetFormService {
   searchOrms(payload: any): Observable<any> {
     return this.apiClient.post<any>(ORM_FLEET_MAINTENANCE.GET_ALL, payload);
   }
+
+  verifyOrm(ormId: string): Observable<any> {
+    return this.apiClient.put<any>(`${ORM_FLEET_MAINTENANCE.VERIFY}/${ormId}`, {});
+  }
 }

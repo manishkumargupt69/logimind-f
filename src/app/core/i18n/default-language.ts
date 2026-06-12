@@ -238,7 +238,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addInvoice": "Add Invoice",
         "assign": "Assign",
         "uploadPod": "Upload POD",
-        "addManual": "Add Manually"
+        "addManual": "Add Manually",
+        "verify": "Verify"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -766,6 +767,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskInstructions": "Task Instructions",
         "taskActions": "Task Actions",
         "remarks": "Remarks",
+        "verified": "Verified",
+        "verifiedBy": "Verified By",
+        "verificationRemarks": "Verification Remarks",
+        "ormStatus": "ORM Status",
+        "ormPlace": "ORM Location",
         "stateName": "State Name",
         "cityName": "City Name",
         "salesOffice": "Sales Office",

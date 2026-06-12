@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
 import { JobSheetFacadeService, VehicleDropdowType } from './job-sheet-facade.service';
-import { buildUpdatePayload } from './job-sheet-utils';
+import { buildUpdatePayload, formatToISODate } from './job-sheet-utils';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload/file-upload.component';
@@ -90,6 +90,8 @@ export class JobSheetFormComponent implements OnInit {
   // ORM state
   ormLoading = false;
   ormList: any[] = [];
+  ormVerifyingIds = new Set<string>();
+  ormLoadedFromDetail = false;
   prevJobSheetCompletionDate: string | null = null;
   ormFileUploadConfig: FileUploadConfig = {
     showPreview: true,
@@ -455,6 +457,9 @@ export class JobSheetFormComponent implements OnInit {
     if (!isProgrammatic) {
       this.pmScheduleLoaded = false;
       this.preventiveMaintenances.clear();
+      // Reset ORM detail flag so the search API is called for the new vehicle
+      this.ormLoadedFromDetail = false;
+      this.ormList = [];
     }
 
     const vehicle = sheet.vehicle || {};
@@ -539,6 +544,11 @@ export class JobSheetFormComponent implements OnInit {
   }
 
   loadOrmsIfNeeded(): void {
+    // If ORM data was already loaded from the job sheet detail API, skip the search call
+    if (this.ormLoadedFromDetail) {
+      return;
+    }
+
     const rawVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
     const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
 
@@ -553,7 +563,12 @@ export class JobSheetFormComponent implements OnInit {
 
     this.facade.getOrmsForVehicle(vehicleId, this.prevJobSheetCompletionDate).subscribe({
       next: (orms) => {
-        this.ormList = orms || [];
+        this.ormList = (orms || []).map((orm: any) => ({
+          ...orm,
+          ormType: orm.ormType && typeof orm.ormType === 'object' ? orm.ormType.codeValue : orm.ormType,
+          ormNature: orm.ormNature && typeof orm.ormNature === 'object' ? orm.ormNature.codeValue : orm.ormNature,
+          ormStatus: orm.status && typeof orm.status === 'object' ? orm.status.codeValue : orm.ormStatus
+        }));
         this.ormLoading = false;
         this.cdr.markForCheck();
       },
@@ -561,6 +576,84 @@ export class JobSheetFormComponent implements OnInit {
         console.error('Error loading ORMs:', err);
         this.ormList = [];
         this.ormLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private getMappedOrms(): any[] {
+    return this.ormList.map((orm: any) => ({
+      ormId: orm.ormId || orm.id || null,
+      ormNumber: orm.ormNumber || null,
+      ormType: orm.ormType && typeof orm.ormType === 'object' ? orm.ormType.codeValue : (orm.ormType || null),
+      ormNature: orm.ormNature && typeof orm.ormNature === 'object' ? orm.ormNature.codeValue : (orm.ormNature || null),
+      ormPlace: orm.ormPlace || null,
+      ormStatus: orm.status && typeof orm.status === 'object' ? orm.status.codeValue : (orm.ormStatus || null),
+      ormDate: formatToISODate(orm.ormDate),
+      approvedAmount: orm.approvedAmount != null ? Number(orm.approvedAmount) : null,
+      requestedAmount: orm.requestedAmount != null ? Number(orm.requestedAmount) : null,
+      driverComments: orm.driverComments || null,
+      remarks: orm.remarks || null,
+      fleetSupervisorRemarks: orm.fleetSupervisorRemarks || null,
+      maintenanceSupervisorRemarks: orm.maintenanceSupervisorRemarks || null,
+      verificationDate: formatToISODate(orm.verificationDate),
+      verifiedBy: orm.verifiedBy || null,
+      verificationRemarks: orm.verificationRemarks || null,
+    }));
+  }
+
+  verifyOrmItem(orm: any): void {
+    const id = orm.ormId || orm.id;
+    if (!id || this.ormVerifyingIds.has(id)) return;
+
+    this.ormVerifyingIds.add(id);
+    this.cdr.markForCheck();
+
+    this.facade.verifyOrm(id).subscribe({
+      next: (verificationData) => {
+        // Update the ORM in the list in-place with verification data
+        const idx = this.ormList.findIndex(o => (o.ormId || o.id) === id);
+        if (idx !== -1) {
+          this.ormList = [
+            ...this.ormList.slice(0, idx),
+            {
+              ...this.ormList[idx],
+              verifiedById: verificationData.verifiedById,
+              verifiedBy: verificationData.verifiedBy,
+              verificationRemarks: verificationData.verificationRemarks,
+              approvedAmount: verificationData.approvedAmount,
+              verificationDate: verificationData.verificationDate || new Date().toISOString()
+            },
+            ...this.ormList.slice(idx + 1)
+          ];
+        }
+        this.ormVerifyingIds.delete(id);
+        this.utilityService.showSuccess(this.t('successMessages.ormVerified', 'ORM verified successfully'));
+        this.cdr.markForCheck(); // Instantly update the UI state to show Verified
+
+        // If the job sheet has already been saved/created, immediately update it with the verified ORM details
+        if (this.jobSheetId) {
+          const mappedOrms = this.getMappedOrms();
+          this.facade.updateJobSheet(this.jobSheetId, { ormDetails: mappedOrms }).subscribe({
+            next: () => {
+              // Merge mappedOrms back into this.ormList to retain original properties (like id)
+              this.ormList = this.ormList.map((o, i) => ({
+                ...o,
+                ...mappedOrms[i]
+              }));
+              this.initialValue = { ...this.initialValue, ormDetails: mappedOrms };
+              this.cdr.markForCheck();
+            },
+            error: (err) => {
+              console.error('Failed to sync verified ORM to Job Sheet:', err);
+              this.cdr.markForCheck();
+            }
+          });
+        }
+      },
+      error: (err) => {
+        this.ormVerifyingIds.delete(id);
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.ormVerifyFailed', 'Failed to verify ORM'));
         this.cdr.markForCheck();
       }
     });
@@ -645,6 +738,15 @@ export class JobSheetFormComponent implements OnInit {
       this.pmScheduleLoaded = false;
     }
 
+    // Patch ORM list if present in the saved job sheet detail
+    const ormSource = detail.ormHistory || detail.ormDetails;
+    if (ormSource && Array.isArray(ormSource)) {
+      this.ormList = ormSource;
+      this.ormLoadedFromDetail = true;
+    } else {
+      this.ormLoadedFromDetail = !!this.isEditMode;
+    }
+
     this.locationName = detail.locationName || '';
     if (detail.vehicleInDate) {
       this.minExpectedCompletionDate = new Date(detail.vehicleInDate);
@@ -694,7 +796,11 @@ export class JobSheetFormComponent implements OnInit {
     this.jobSheetId = id;
     this.facade.getJobSheetDetail(id).subscribe({
       next: (detail) => {
-        this.initialValue = { ...this.initialValue, ...detail };
+        const normalizedDetail = { ...detail };
+        if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
+          normalizedDetail.ormDetails = normalizedDetail.ormHistory;
+        }
+        this.initialValue = { ...this.initialValue, ...normalizedDetail };
         this.isEditMode = true;
         this.patchJobSheetForm(this.initialValue);
       },
@@ -871,10 +977,10 @@ export class JobSheetFormComponent implements OnInit {
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 3) {
-      if (this.currentStep === this.totalSteps) {
+      this.saveStepOrm(() => {
         this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
-      }
-      this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+        this.router.navigate([this.returnUrl?.split('?')?.[0]]);
+      });
     } else if (this.currentStep === 4) {
       this.saveStep3(() => {
         this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
@@ -908,6 +1014,37 @@ export class JobSheetFormComponent implements OnInit {
     this.facade.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
       next: () => {
         this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
+        onSuccess();
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+      }
+    });
+  }
+
+  private saveStepOrm(onSuccess: () => void): void {
+    if (this.isReadOnly) {
+      onSuccess();
+      return;
+    }
+
+    if (!this.jobSheetId) {
+      onSuccess();
+      return;
+    }
+
+    const mappedOrms = this.getMappedOrms();
+    const payload = { ormDetails: mappedOrms };
+    const updatePayload = buildUpdatePayload(this.initialValue, payload);
+    if (!updatePayload.hasChanges) {
+      onSuccess();
+      return;
+    }
+
+    this.facade.updateJobSheet(this.jobSheetId, { ormDetails: mappedOrms }).subscribe({
+      next: () => {
+        this.ormList = mappedOrms;
+        this.initialValue = { ...this.initialValue, ormDetails: mappedOrms };
         onSuccess();
       },
       error: (err) => {
@@ -983,12 +1120,14 @@ export class JobSheetFormComponent implements OnInit {
         }
       });
     } else if (this.currentStep === 3) {
-      if (this.currentStep < this.totalSteps) {
-        this.currentStep++;
-        this.loadPmScheduleIfNeeded();
-        this.scrollToTop();
-        this.cdr.markForCheck();
-      }
+      this.saveStepOrm(() => {
+        if (this.currentStep < this.totalSteps) {
+          this.currentStep++;
+          this.loadPmScheduleIfNeeded();
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
     } else if (this.currentStep === 4) {
       if (!this.isStep3Valid()) {
         return;
@@ -1049,7 +1188,7 @@ export class JobSheetFormComponent implements OnInit {
       }
       this.saveStep2(() => done(true));
     } else if (this.currentStep === 3 && step > 3) {
-      done(true);
+      this.saveStepOrm(() => done(true));
     } else if (this.currentStep === 4 && step > 4) {
       if (!this.isStep3Valid()) {
         proceed?.(false);

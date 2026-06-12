@@ -427,6 +427,11 @@ export class JobSheetFacadeService {
       sortOrder: 'desc',
       filters,
       include: {
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
         parts: {
           select: {
             itemGroup: { select: { nameCode: true } },
@@ -467,6 +472,12 @@ export class JobSheetFacadeService {
 
     return this.jobSheetService.searchOrms(payload).pipe(
       map(res => res?.data?.data || [])
+    );
+  }
+
+  verifyOrm(ormId: string): Observable<any> {
+    return this.jobSheetService.verifyOrm(ormId).pipe(
+      map(res => res?.data?.data || res?.data || res || {})
     );
   }
 }
