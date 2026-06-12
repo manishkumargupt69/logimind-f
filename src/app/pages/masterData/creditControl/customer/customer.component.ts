@@ -1,12 +1,11 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
+import { CreditControlService } from '../credit-control.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
@@ -20,29 +19,27 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   styleUrl: './customer.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class CustomerComponent implements OnDestroy {
+export class CustomerComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private creditControlService = inject(CreditControlService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
-
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
-  showAdd = false;
-  showEdit = false;
+  showAdd = true;
+  showEdit = true;
   showDelete = false;
   showView = false;
-  showAddLabel = "Add";
-  showEditLabel = "Edit";
-  showDeleteLabel = "Delete";
-  showViewLabel = "View";
+  showAddLabel = 'Add';
+  showEditLabel = 'Edit';
+  showDeleteLabel = 'Delete';
+  showViewLabel = 'View';
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -62,9 +59,10 @@ export class CustomerComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getCustomer(finalPayload);
+    return this.creditControlService.getCustomer(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -93,8 +91,8 @@ export class CustomerComponent implements OnDestroy {
         customerAddress: {
           include: {
             state: { select: { nameCode: true, id: true } },
-            addressType: { select: { codeValue: true, id: true} },
-            country: { select: { nameCode: true, id: true} },
+            addressType: { select: { codeValue: true, id: true } },
+            country: { select: { nameCode: true, id: true } },
             city: { select: { name: true, id: true } },
             postalCode: { select: { code: true, id: true } }
           }
@@ -102,19 +100,17 @@ export class CustomerComponent implements OnDestroy {
       }
     };
   }
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
@@ -137,14 +133,14 @@ export class CustomerComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.partyService.getCustomer(this.buildPayload()).subscribe(response => {
+    this.creditControlService.getCustomer(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/party/customer/customer-form'], {
+    this.router.navigate(['/masterData/creditControl/customer/customer-form'], {
       info: {
         master: 'customer',
         initialValue: {},
@@ -164,7 +160,7 @@ export class CustomerComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/party/customer/customer-form'], {
+    this.router.navigate(['/masterData/creditControl/customer/customer-form'], {
       info: {
         master: 'customer',
         initialValue: selected,
@@ -172,16 +168,17 @@ export class CustomerComponent implements OnDestroy {
       }
     });
   }
+
   viewData(row: any) {
     if (!row) {
-      this.partyService.getCustomer(this.buildPayload()).subscribe(response => {
+      this.creditControlService.getCustomer(this.buildPayload()).subscribe((response: any) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/customer/customer-form'], {
+    this.router.navigate(['/masterData/creditControl/customer/customer-form'], {
       info: {
         master: 'customer',
         initialValue: selected,
@@ -210,7 +207,7 @@ export class CustomerComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteCustomer(idArray).subscribe({
+        this.creditControlService.deleteCustomer(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -223,5 +220,4 @@ export class CustomerComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
