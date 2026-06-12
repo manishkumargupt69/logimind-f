@@ -1,6 +1,6 @@
 
 import { TripAdvanceRequestService } from './trip-advance-request.service';
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -19,7 +19,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   imports: [MasterListComponent, ConfirmDialogModule],
   templateUrl: './trip-advance-request-list.component.html'
 })
-export class TripAdvanceRequestListComponent implements OnDestroy {
+export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private utilityService = inject(UtilityService);
   private tripAdvanceRequestService = inject(TripAdvanceRequestService);
@@ -37,7 +37,16 @@ export class TripAdvanceRequestListComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = [];
+  
+  columnDefs = [
+    { field: 'advanceRequestNo', headerName: 'Trip Advance Request No', flex: 1, minWidth: 200, checkboxSelection: true, headerCheckboxSelection: true },
+    { field: 'vehicleNumber', headerName: 'Vehicle Number', flex: 1, minWidth: 150 },
+    { field: 'tripNumber', headerName: 'Trip Number', flex: 1, minWidth: 150 },
+    { field: 'driverName', headerName: 'Driver Name', flex: 1, minWidth: 150 },
+    { field: 'advanceAmount', headerName: 'Amount', flex: 1, minWidth: 120 },
+    { field: 'status', headerName: 'Status', flex: 1, minWidth: 120 }
+  ];
+
   defaultColDef = {
     resizable: true,
     editable: true,

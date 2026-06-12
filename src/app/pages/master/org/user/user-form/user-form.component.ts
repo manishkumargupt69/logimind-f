@@ -20,6 +20,7 @@ import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { OrgService } from '../../org.service';
 import { HttpHeaders } from '@angular/common/http';
+import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 
 interface SelectOption {
   label: string;
@@ -41,6 +42,7 @@ export class UserFormComponent implements OnInit {
   private router = inject(Router);
   private orgService = inject(OrgService);
   private partyService = inject(PartyService);
+  private creditControlService = inject(CreditControlService);
   private procurementService = inject(ProcurementService);
   private configService = inject(ConfigService);
   private geoService = inject(GeoServiceService);
@@ -600,7 +602,7 @@ export class UserFormComponent implements OnInit {
   }
 
   private loadCustomerDetail(id: string, preserveExisting: boolean): void {
-    this.partyService.detailCustomer(id, {
+    this.creditControlService.detailCustomer(id, {
       include: {
         state: { select: { id: true, nameCode: true } },
         city: { select: { id: true, name: true } },
@@ -1124,7 +1126,7 @@ export class UserFormComponent implements OnInit {
 
   private loadCustomerOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getCustomer(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.creditControlService.getCustomer(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
       (item) => item?.nameCode || item?.name || ''
     )
       .subscribe(options => this.customerOptions = options);
@@ -1151,7 +1153,7 @@ export class UserFormComponent implements OnInit {
 
   private loadUserCustomerOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getCustomer(this.buildTypeaheadPayload(searchTerm, 'nameCode', { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.creditControlService.getCustomer(this.buildTypeaheadPayload(searchTerm, 'nameCode', { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' })),
       (item) => item?.nameCode || item?.name || ''
     )
       .subscribe(options => this.userCustomerOptions = options);

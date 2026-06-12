@@ -51,6 +51,16 @@ export class OrmComponent implements OnInit {
       search: payload.search ? { ormNumber: payload.search } : undefined,
       filters: payload.filters || undefined,
       "include": {
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
+        "maintenanceSupervisor": {
+          "select": {
+            "nameCode": true
+          }
+        },
         "ormNature": {
           "select": {
             "codeValue": true

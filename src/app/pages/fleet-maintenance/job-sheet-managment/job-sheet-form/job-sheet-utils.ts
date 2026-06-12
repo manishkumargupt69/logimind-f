@@ -193,7 +193,14 @@ export function buildUpdatePayload(original: any, current: any) {
 
     // ---------------- PRIMITIVES ----------------
 
-    if (oldVal !== newVal) {
+    const isNormalizedEqual = (a: any, b: any) => {
+      if (a === b) return true;
+      const isEmptyA = a === null || a === undefined || a === '';
+      const isEmptyB = b === null || b === undefined || b === '';
+      return isEmptyA && isEmptyB;
+    };
+
+    if (!isNormalizedEqual(oldVal, newVal)) {
       return newVal;
     }
 

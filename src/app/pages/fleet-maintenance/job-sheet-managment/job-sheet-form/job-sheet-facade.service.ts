@@ -278,9 +278,9 @@ export class JobSheetFacadeService {
 
     const lastJobSheet$ = vehicleNumber
       ? this.jobSheetService.getLastClosedJobSheetByVehicle(vehicleNumber).pipe(
-          map(res => (res?.data?.data || [])[0] || null),
-          catchError(() => of(null))
-        )
+        map(res => (res?.data?.data || [])[0] || null),
+        catchError(() => of(null))
+      )
       : of(null);
 
     return forkJoin({ schedules: schedule$, lastJobSheet: lastJobSheet$ }).pipe(
@@ -381,6 +381,7 @@ export class JobSheetFacadeService {
   getStep3Payload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const pmItems: PreventiveMaintenanceItem[] = formVal.step_preventive?.preventiveMaintenances || [];
     const formattedItems = pmItems.map((item: PreventiveMaintenanceItem, idx: number) => ({
+      id: item.id,
       lineNo: idx + 1,
       selected: item.selected,
       additional: item.additional,
@@ -393,12 +394,90 @@ export class JobSheetFacadeService {
       dueDate: item.dueDate,
       overdueKm: item.overdueKm,
       overdueDays: item.overdueDays,
-      remarks: item.remarks || ''
+      remarks: item.remarks
     }));
 
     return {
       ...initialValue,
       preventiveMaintenances: formattedItems
     };
+  }
+
+  getOrmsForVehicle(vehicleId: string, prevCompletionDate?: string | null): Observable<any[]> {
+    const presentDay = new Date().toISOString();
+    const filters: any = {
+      vehicleId: { equals: vehicleId }
+    };
+
+    if (prevCompletionDate) {
+      filters.ormDate = {
+        gte: prevCompletionDate,
+        lte: presentDay
+      };
+    } else {
+      filters.ormDate = {
+        lte: presentDay
+      };
+    }
+
+    const payload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'ormDate',
+      sortOrder: 'desc',
+      filters,
+      include: {
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        parts: {
+          select: {
+            itemGroup: { select: { nameCode: true } },
+            itemWorkSubGroup: true,
+            item: { select: { nameCode: true } },
+            qty: true,
+            oldPartsRequired: true
+          }
+        },
+        attachments: true,
+        ormNature: {
+          select: {
+            codeValue: true
+          }
+        },
+        ormType: {
+          select: {
+            codeValue: true
+          }
+        },
+        vehicle: {
+          select: {
+            vehicleNumber: true,
+            ownershipType: true
+          }
+        },
+        workGroup: {
+          select: {
+            itemWorkSubGroup: {
+              select: {
+                codeValue: true
+              }
+            }
+          }
+        }
+      }
+    };
+
+    return this.jobSheetService.searchOrms(payload).pipe(
+      map(res => res?.data?.data || [])
+    );
+  }
+
+  verifyOrm(ormId: string): Observable<any> {
+    return this.jobSheetService.verifyOrm(ormId).pipe(
+      map(res => res?.data?.data || res?.data || res || {})
+    );
   }
 }
