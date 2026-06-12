@@ -37,6 +37,7 @@ import { GeoServiceService } from '@/pages/master/geo-location/geo-service.servi
 import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
+import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 
 type DropdownOption = { label: string; value: string; id?: string };
 
@@ -117,8 +118,8 @@ interface NtValidationResult {
 })
 
 export class ContractFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   contractId: string | null = null;
   isSubmitted: boolean = false;
   mainClauseCodeOptions: any[] = [];
@@ -312,6 +313,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     private fb: FormBuilder,
     private quickCodeService: QuickCodeService,
     private partyService: PartyService,
+    private creditControlService: CreditControlService,
     private globalService: GlobalService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
@@ -742,7 +744,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         const config = this.geoTypeEndpoints[selectedGeoType];
         this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
 
-.subscribe((res: any) => {
+          .subscribe((res: any) => {
             this.fromGeoNameOptions = this.mapGeoNameOptions(res.data?.data || [], config);
             this.toGeoNameOptions = [...this.fromGeoNameOptions];
           });
@@ -763,7 +765,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         const config = this.geoTypeEndpoints[selectedGeoType];
         this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
 
-.subscribe((res: any) => {
+          .subscribe((res: any) => {
             this.geoNameOptions = this.mapGeoNameOptions(res.data?.data || [], config);
             this.allGeoNames = [...this.geoNameOptions];
           });
@@ -1032,7 +1034,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         return item?.zoneId || item?.id || item?.value || null;
       })
 
-.filter((id: any): id is string => !!id);
+      .filter((id: any): id is string => !!id);
   }
 
   private seedExceptionAreaNameOptions(areaName: any): void {
@@ -1155,7 +1157,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
             return [key, convertDates(val)];
           })
 
-);
+        );
       }
       return obj;
     };
@@ -1202,12 +1204,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
   loadCategories() {
     this.quickCodeService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+      .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadMinimumChargeUom(): void {
     this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           this.minimumChargeUomOptions = [
             ...new Map<string, DropdownOption>(
@@ -1219,7 +1221,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
                       value: o.value
                     })
 
-)
+                  )
                 ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
             ).values()
           ].sort((a, b) => a.label.localeCompare(b.label));
@@ -1230,19 +1232,19 @@ readonly t = this.translationService.translate.bind(this.translationService);
       });
   }
   loadCustomers() {
-    this.partyService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
+    this.creditControlService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+      .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadCityOptions() {
     this.geoService.getCity({ sortBy: 'name', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.dieselCityOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
+      .subscribe((res: any) => { this.dieselCityOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
   loadTransitUom(): void {
     this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, sortBy: 'options', sortOrder: 'asc' })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           this.transitUom = [
             ...new Map<string, DropdownOption>(
@@ -1254,7 +1256,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
                       value: o.value
                     })
 
-)
+                  )
                 )
                 .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
             ).values()
@@ -1271,17 +1273,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
       filters: { 'status': { 'codeValue': 'Approved' } }
     })
 
-.subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+      .subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadMaterialType() {
     this.configService.getMaterials({ sortBy: 'nameCode', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.materialTypes = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+      .subscribe((res: any) => { this.materialTypes = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadVehicleType() {
     this.partyService.getVehicleType({ sortBy: 'vehicleType', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.vehicleTypes = (res?.data?.data || []).map((item: any) => ({ label: item.vehicleType, value: item.id })); });
+      .subscribe((res: any) => { this.vehicleTypes = (res?.data?.data || []).map((item: any) => ({ label: item.vehicleType, value: item.id })); });
   }
 
   onChangeGeoTypeT(event: any) {
@@ -1399,17 +1401,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
   loadMainClauseCode() {
     this.quickCodeService.getQuickCode({ filters: { codeType: 'MainClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+      .subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadSubClauseCode() {
     this.quickCodeService.getQuickCode({ filters: { codeType: 'SubClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+      .subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadDieselUom() {
     this.globalService.getUom({ filters: { type: { codeValue: 'Inventory' } }, sortBy: 'options', sortOrder: 'asc' })
 
-.subscribe((res: any) => {
+      .subscribe((res: any) => {
         this.dieselUomOptions = (res?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
@@ -1496,7 +1498,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
                     value: option.value
                   })
 
-)
+                )
               ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
           ).values()
         ].sort((a, b) => a.label.localeCompare(b.label));
@@ -1508,14 +1510,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   loadChargeTypes() {
-    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' },  'purpose': { 'codeValue': 'Service' }   }, include:{purpose:{select:{codeValue:true, id:true}}}, sortBy: 'nameCode', sortOrder: 'asc' })
+    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' }, 'purpose': { 'codeValue': 'Service' } }, include: { purpose: { select: { codeValue: true, id: true } } }, sortBy: 'nameCode', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+      .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadServiceOptions() {
     this.configService.getService({ sortBy: 'nameCode', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.serviceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+      .subscribe((res: any) => { this.serviceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
 
   loadSubServiceIdOptions(serviceId: string): Promise<void> {
@@ -1602,7 +1604,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   loadAllSubServices() {
     this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', { sortBy: 'name', sortOrder: 'asc', filters: {} })
 
-.subscribe((res: any) => { this.allSubServices = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
+      .subscribe((res: any) => { this.allSubServices = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
 
   // --- Rate Chart Methods -------------------------------------------
@@ -1842,7 +1844,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   loadZoneTypes() {
     this.quickCodeService.getQuickCode({ filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
-.subscribe((res: any) => { this.zoneTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+      .subscribe((res: any) => { this.zoneTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   onExceptionGeoNameDropdownTypeahead(event: { filter: string }) {
     const geoTypeId = this.exceptionInputForm.get('geoType')?.value;
@@ -2391,7 +2393,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
           return String(item).trim();
         })
 
-.filter(Boolean);
+        .filter(Boolean);
     }
 
     return value
@@ -2416,7 +2418,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         ).toString().trim();
       })
 
-.filter(Boolean);
+      .filter(Boolean);
   }
 
   private validateTransportRow(row: any, rowNum: number): ExcelRow {
@@ -2832,7 +2834,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
     this.http.post<any>(environment.baseUrls.api + 'contract/validate-rate-charts', { rateCharts: payload })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           this.transportValidating = false;
           const results: TransportValidationResult[] =
@@ -2956,7 +2958,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
     this.http.post<any>(environment.baseUrls.api + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           this.ntValidating = false;
           const results: NtValidationResult[] =
@@ -3145,7 +3147,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
     this.http.post<any>(environment.baseUrls.api + 'contract/validate-rate-charts', { rateCharts: payload })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           this.rowValidating[index] = false;
           const results: TransportValidationResult[] = res?.data ?? [{ _rowIndex: 0 }];
@@ -3211,7 +3213,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
     this.http.post<any>(environment.baseUrls.api + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           this.rowValidating[index] = false;
           const results: NtValidationResult[] = res?.data ?? [{ _rowIndex: 0 }];
