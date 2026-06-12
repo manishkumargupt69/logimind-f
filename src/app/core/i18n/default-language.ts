@@ -540,6 +540,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillDescription": "Skill Description",
         "skillSet": "Skill Set",
         "skillLevel": "Skill Level",
+         resourceQty: "Resource Quantity",
         "issueTo": "Issue To",
         "unloadQty": "Unload Qty",
         "podStatus": "POD Status",

@@ -489,6 +489,10 @@ export const BOOKING_ENDPOINTS = {
     CONFIRM: 'booking/confirm',
     INPROGRESS: 'bookingJob/inProgress',
     COMPLETE: 'bookingJob/complete',
+    ASSIGN_RESOURCE: 'bookingJob/assign-resource',
+    TASK_START: 'bookingJob/task-start',
+    TASK_END: 'bookingJob/task-end',
+    ACTION_COMPLETE: 'bookingJob/action-complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
     ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip',
     GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob'

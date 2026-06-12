@@ -1,14 +1,14 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { VisibilityService } from '../cn-tracking.service';
 import { ButtonModule } from 'primeng/button';
-import { PartyService } from '@/pages/master/party/party.service';
 import { environment } from 'src/environment/environment';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
+import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 type MilestoneKey =
@@ -76,8 +76,8 @@ interface RouteTrip extends TripSummary {
 })
 
 export class CnTrackingComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   gcNumber = '';
   trackingTimeline: any[] = [];
   loading = false;
@@ -98,22 +98,22 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   constructor(
     private trackingService: VisibilityService,
-    private partyService: PartyService,
+    private creditControlService: CreditControlService,
     private commonFunctionService: CommonFunctionService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadCustomers();
   }
 
   loadCustomers(): void {
-    this.partyService
+    this.creditControlService
       .getCustomer({
         sortBy: 'nameCode',
         sortOrder: 'asc'
       })
 
-.subscribe((res: any) => {
+      .subscribe((res: any) => {
         const rows = res?.data?.data || [];
         this.customerOptions = rows.map((item: any) => ({
           label: item.nameCode || `${item.name} (${item.code})`,
@@ -141,7 +141,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         sortOrder: 'desc'
       })
 
-.subscribe({
+      .subscribe({
         next: (res: any) => {
           const rows = res?.data?.data || [];
           this.bookingOptions = rows.map((item: any) => ({
@@ -239,7 +239,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         sortOrder: 'asc'
       })
 
-.subscribe((res: any) => {
+      .subscribe((res: any) => {
         const rows = res?.data?.data || [];
         this.customerOptions = rows.map((item: any) => ({
           value: item.id,
