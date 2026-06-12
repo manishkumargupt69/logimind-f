@@ -120,7 +120,7 @@ export class NonTransportJobExecutionComponent {
 
   exportFn = (payload: any) => this.configService.getJob(payload);
 
-  constructor(private route: ActivatedRoute) { 
+  constructor(private route: ActivatedRoute) {
 
   }
 
@@ -153,14 +153,27 @@ export class NonTransportJobExecutionComponent {
 
     if (selectedRows[0]?.id) {
       const payload = {
-        include: {
+        select: {
+          serviceName: true,
+          subServiceName: true,
+          jobName: true,
+          jobLocation: true,
+          jobType: true,
+          descriptions: true,
+          sequence: true,
+          mandatory: true,
+          totalPackages: true,
+          totalWeight: true,
+          totalVolume: true,
+          totalDistance: true,
+          status: true,
+
           jobEquipments: {
             select: {
-              id: true,
-              equipmentId: true,
               remark: true,
               quantity: true,
-              locationId: true,
+              equipmentId: true,
+              uom: true,
               equipment: {
                 select: {
                   nameCode: true
@@ -176,10 +189,9 @@ export class NonTransportJobExecutionComponent {
 
           jobResources: {
             select: {
-              id: true,
               resourceType: true,
-              roleId: true,
               baseQty: true,
+              roleId: true,
               qty: true,
               remark: true,
               baseUom: true,
@@ -193,25 +205,12 @@ export class NonTransportJobExecutionComponent {
 
           materialIssues: {
             select: {
-              id: true,
-              itemId: true,
-              articleId: true,
-              buildingConfigurationId: true,
               uom: true,
               quantity: true,
-              article: {
-                select: {
-                  nameCode: true
-                }
-              },
+              itemId: true,
               item: {
                 select: {
                   nameCode: true
-                }
-              },
-              buildingConfiguration: {
-                select: {
-                  codeValue: true
                 }
               }
             }
@@ -219,8 +218,6 @@ export class NonTransportJobExecutionComponent {
 
           jobInstructions: {
             select: {
-              id: true,
-              instructionId: true,
               description: true,
               instruction: {
                 select: {
@@ -229,31 +226,133 @@ export class NonTransportJobExecutionComponent {
               }
             }
           },
-          bookingTask:{
-            include:{
-              taskActions:true,
-          taskInstructions:true
+
+          bookingTask: {
+            select: {
+              name: true,
+              sequence: true,
+              mandatory: true,
+              status: true,
+
+              taskActions: {
+                select: {
+                  actionType: true,
+                  actionText: true,
+                  mandatory: true
+                }
+              },
+
+              taskInstructions: {
+                select: {
+                  remarks: true
+                }
+              }
             }
           },
-     bookingRequest: {
-      include: {
-              brStatus: { select: { codeValue: true } },
-              bookingBranch: { select: { nameCode: true } },
-              servingBranch: { select: { nameCode: true } },
-              deliveryBranch: { select: { nameCode: true } },
-              consignor: { select: { nameCode: true } },
-              consignee: { select: { nameCode: true } },
-              customerContract: { select: { nameCode: true } },
-              customer: { select: { nameCode: true } },
-              articles:{include:{article : {select:{packingMaterials:{include:{item:{select:{nameCode:true}}}}}}}},
+
+          bookingRequest: {
+            select: {
+              bookingNo: true,
+              customerPRRef: true,
+
+              customerName: true,
+              customerCode: true,
+
+              consignorName: true,
+              consignorCode: true,
+              consignorAddress: true,
+
+              consigneeName: true,
+              consigneeCode: true,
+              consigneeMobile: true,
+              consigneeEmail: true,
+              consigneeAddress: true,
+
+              rdd: true,
+              edd: true,
+
+              totalPackages: true,
+              totalWeight: true,
+              totalVolume: true,
+              totalDistance: true,
+
+              isGCGenerated: true,
+              isHazordous: true,
+              submit: true,
+
+              brStatus: {
+                select: {
+                  codeValue: true
+                }
+              },
+
+              bookingBranch: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              servingBranch: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              deliveryBranch: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              customerContract: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              customer: {
+                select: {
+                  nameCode: true
+                }
+              },
+
+              articles: {
+                select: {
+                  articleName: true,
+                  packingRequired: true,
+                  quantity: true,
+                  unitPrice: true,
+                  totalPrice: true,
+
+                  article: {
+                    select: {
+                      packingMaterials: {
+                        select: {
+                          requiredUom: true,
+                          requiredQty: true,
+                          stockedUom: true,
+                          stockedQty: true,
+                          stockedToRequiredRatio: true,
+
+                          item: {
+                            select: {
+                              nameCode: true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
-    }
-  };
+        }
+      };
 
       this.bookingService.getBookingJobById(selectedRows[0].id, payload).subscribe((response) => {
-    this.selectedPlanningRow = response?.data?.data || null;
-    this.instructionDialogVisible = false;
+        this.selectedPlanningRow = response?.data?.data || null;
+        this.instructionDialogVisible = false;
         this.actionDialogVisible = false;
         this.selectedInstructionTask = null;
         this.selectedActionTask = null;
