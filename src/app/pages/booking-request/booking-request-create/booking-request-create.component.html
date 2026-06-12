@@ -1030,7 +1030,7 @@
                             (click)="openViewSerialsDialog(shipment)"
                             [pTooltip]="'View Serial Numbers'"
                             tooltipPosition="top">
-                            <span> Sr No. {{ (shipment?.serials?.length || shipment?.serialNo?.length || 0) }} / {{ shipment?.quantity }}</span>
+                            <span> Sr No. {{shipment?.quantity}} </span>
                           </button>
                         </ng-container>
                         <span *ngIf="!shipment?.serials?.length && !shipment?.serialNo?.length">—</span>
