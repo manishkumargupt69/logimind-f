@@ -1816,7 +1816,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             "ghuName": true,
             "ghuCode": true,
             "ghuDescription": true,
-            // "serialNo": true,
             "quantity": true,
             "weight": true,
             "totalWeight": true,
@@ -1833,7 +1832,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             "bookingRequestId": true,
             "gcId": true,
             "articleMasterId": true,
-            serials: true
+            "serials": true
           }
         },
         vehicleType: { select: { vehicleType: true, id: true } },
@@ -3299,9 +3298,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.currentGhuSerials = Array.isArray(values.serialNo)
         ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
         : [];
-      console.log('value', values, 'Editing shipment with serials:', this.currentGhuSerials);
       this.serialDialogQty = values.quantity || 0;
-      // Parse dimensions string and populate individual dimension fields
       const dimensionsString = values.dimensions;
       if (dimensionsString) {
         this.parseDimensionsString(dimensionsString);
@@ -3314,14 +3311,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
   saveShipmentDetail(): void {
-
-    // Mark all controls as touched to trigger validation
     Object.keys(this.tempShipmentForm.controls).forEach(key => {
       this.tempShipmentForm.get(key)?.markAsTouched();
     });
-    // Only rely on required validators
     if (this.tempShipmentForm.invalid) {
       this.showErrorMessage('Please fill all required goods fields before saving.');
+      return;
+    }
+    const qty = this.tempShipmentForm.get('quantity')?.value || 0;
+    const selectedGhu = this.ghuOptions.find(opt => opt.value === this.tempShipmentForm.get('ghuid')?.value);
+    const requiresSerial = selectedGhu?.data?.ghuCode?.serialNumber;
+
+    if (requiresSerial && this.currentGhuSerials.length > 0 && this.currentGhuSerials.length !== qty) {
+      this.showErrorMessage(
+        `Serial numbers count (${this.currentGhuSerials.length}) must match quantity (${qty}). Please update serial numbers.`
+      );
       return;
     }
     const selectedValue = this.tempShipmentForm.get('ghuid')?.value;
@@ -3335,18 +3339,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.shipmentDetailsArray, this.tempShipmentForm,
       this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex'
     );
-
-    // ← ADD THIS: clear stale `serials` so updated serialNo is used
-    if (this.editingShipmentIndex !== null && this.editingShipmentIndex >= 0) {
-      const savedControl = this.shipmentDetailsArray.at(this.editingShipmentIndex);
-      savedControl?.patchValue({ serials: [] }, { emitEvent: false });
-    }
-
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
     this.currentGhuSerials = [];
     this.serialDialogQty = 0;
     this.addChargetable();
-
   }
 
   cancelShipmentEdit(): void {
@@ -4070,8 +4066,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } else {
       this.tempShipmentForm.get('totalWeight')?.setValue(null, { emitEvent: false });
     }
+    this.serialDialogQty = quantity || 0;
 
-    // Quantity is part of QxLxWxH; keep dimensions/volume in sync even if L/W/H didn't change.
     this.syncShipmentDimensionsToForm();
   }
 
