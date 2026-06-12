@@ -60,6 +60,12 @@ export const appRoutes: Routes = [
                 canMatch: [authCanMatch]
             },
             {
+                path: 'masterData',
+                data: { breadcrumb: 'Master Data' },
+                loadChildren: () => import('@/pages/masterData/master-data.routes').then(r => r.MASTER_DATA_ROUTES),
+                canMatch: [authCanMatch]
+            },
+            {
                 path: 'operations',
                 data: { breadcrumb: 'Operations' },
                 loadChildren: () => import('@/pages/operations/operations.module').then(m => m.OperationsModule),
