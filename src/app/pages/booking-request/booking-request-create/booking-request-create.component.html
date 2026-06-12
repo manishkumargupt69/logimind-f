@@ -879,18 +879,66 @@
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'totalVolume')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="totalVolume"
-                        [placeholder]="t('placeholder.autoCalculatedVolume', 'Volume is auto-calculated')" class="w-full"
-                        [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
+                                            [placeholder]="t('placeholder.autoCalculatedVolume', 'Volume is auto-calculated')" class="w-full"
+                                            [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
+                                        </div>
+                    <div class="form-field" *ngIf="isFieldVisible('serialNo')">
+                      <label>
+                        {{ t('label.ghuSerialNo', 'GHU S.No.') }}
+                        <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'serialNo')">*</span>
+                      </label>
+                    
+                      <!-- Trigger button -->
+                      <div
+                        class="serial-trigger-field"
+                        (click)="openSerialDialog()"
+                        [class.serial-trigger-field--filled]="currentGhuSerials.length > 0"
+                        [class.serial-trigger-field--error]="
+                          tempShipmentForm.get('serialNo')?.invalid &&
+                          tempShipmentForm.get('serialNo')?.touched
+                        ">
+                        <span class="serial-trigger-field__text">
+                          <ng-container *ngIf="currentGhuSerials.length === 0">
+                            Click to enter serial numbers
+                          </ng-container>
+                          <!-- <ng-container *ngIf="currentGhuSerials.length > 0 && currentGhuSerials.length < serialDialogQty">
+                            {{ currentGhuSerials.length }} / {{ serialDialogQty }} filled
+                          </ng-container> -->
+                          <ng-container *ngIf="currentGhuSerials.length > 0 && currentGhuSerials.length === serialDialogQty">
+                            {{ currentGhuSerials.length }} serials entered ✓
+                          </ng-container>
+                        </span>
+                    
+                        <!-- Badge -->
+                        <!-- <span
+                          class="serial-trigger-field__badge"
+                          [class.serial-trigger-field__badge--warn]="currentGhuSerials.length > 0 && currentGhuSerials.length < serialDialogQty"
+                          [class.serial-trigger-field__badge--ok]="currentGhuSerials.length === serialDialogQty && serialDialogQty > 0"
+                          *ngIf="serialDialogQty > 0">
+                        </span> -->
+                    
+                      </div>
+                    
+                      <!-- Hidden form control -->
+                      <input type="hidden" formControlName="serialNo" />
+                    
+                      <small class="text-red-500 block mt-1"
+                        *ngIf="tempShipmentForm.get('serialNo')?.invalid && tempShipmentForm.get('serialNo')?.touched">
+                        Serial numbers are required
+                      </small>
+                    
+                      <!-- Serial No Dialog -->
+                    <app-serial-no-dialog
+                      [visible]="showSerialDialog"
+                      [title]="'Enter GHU Serial Numbers'"
+                      [serialQty]="serialDialogQty"
+                      [initialSerials]="currentGhuSerials"
+                      (onClose)="onSerialDialogClose()"
+                      (onSave)="onSerialDialogSave($event)">
+                    </app-serial-no-dialog>
                     </div>
 
-                    <div class="form-field" *ngIf="isFieldVisible('ghuSrNo')">
-                      <label>
-                        {{ t('label.ghuSerialNo', 'GHU S.No.') }} <span class="required"
-                          *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuSrNo')">*</span>
-                      </label>
-                      <input pInputText formControlName="ghuSrNo" [placeholder]="t('placeholder.enterGhuSerialNumber', 'Enter GHU Serial Number')"
-                        class="w-full" />
-                    </div>
+
 
                     <div class="form-field" *ngIf="isFieldVisible('materialId')">
                       <label>
@@ -973,7 +1021,28 @@
                       <td>{{ getLabel(shipment?.volumeUom, volumeUomOptions) }}</td>
                       <td>{{ shipment?.dimensions }}</td>
                       <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
-                      <td>{{ shipment?.ghuSrNo }}</td>
+                      <td>
+                        <ng-container *ngIf="shipment?.serials?.length > 0 || (shipment?.serialNo?.length > 0)">
+                          <button
+                            pButton
+                            type="button"
+                            class="p-button-sm p-button-outlined p-button-secondary serial-view-btn"
+                            (click)="openViewSerialsDialog(shipment)"
+                            [pTooltip]="'View Serial Numbers'"
+                            tooltipPosition="top">
+                            <span> Sr No. {{shipment?.quantity}} </span>
+                          </button>
+                        </ng-container>
+                        <span *ngIf="!shipment?.serials?.length && !shipment?.serialNo?.length">—</span>
+                        <app-serial-no-dialog
+                        [visible]="showViewSerialsDialog"
+                        [title]="'GHU Serial Numbers'"
+                        [serialQty]="viewSerialsQty"
+                        [initialSerials]="viewSerialsData"
+                        [readonly]="true"
+                        (onClose)="closeViewSerialsDialog()">
+                      </app-serial-no-dialog>
+                      </td>
                       <td>{{ getContainsLabel(shipment?.materialId) }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
                       <td>{{ shipment?.hsnCode }}</td>
@@ -1542,7 +1611,7 @@
                           <span>{{ shipment.get('weight')?.value }} kg</span>
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
-                          <span>{{ shipment.get('ghuSrNo')?.value }}</span>
+                          <span>{{ shipment.get('serialNo')?.value }}</span>
                           <span>{{ getContainsLabel(shipment.get('materialId')?.value) }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
                           <span>{{ shipment.get('hsnCode')?.value }}</span>
