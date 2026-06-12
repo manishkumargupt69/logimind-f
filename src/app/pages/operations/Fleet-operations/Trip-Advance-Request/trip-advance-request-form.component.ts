@@ -55,7 +55,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   advanceTypes: any[] = [];
   hsdSources: any[] = [];
 
-  
+
   editId: string | null = null;
   isEditMode = false;
   isViewMode = false;
@@ -143,7 +143,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     this.tripAdvanceRequestService.detailTripAdvance(id, payload)
       .subscribe({
         next: (res: any) => {
-          const data = res?.data?.data || {};
+          const data = res?.data?.data || res?.data || {};
           this.patchForm(data);
         }
       });
@@ -155,7 +155,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
     if (data.advanceTypeId) {
       this.selectedAdvanceTypeOption = {
-        id: data.advanceTypeId, // Use the correct ID for the advance type
+        id: data.advanceTypeId, 
         codeValue: data.advanceType?.advanceType?.codeValue || '',
         subAdvTypes: data.advanceType?.subAdvTypes || []
       };

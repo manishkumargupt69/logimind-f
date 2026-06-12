@@ -10,35 +10,6 @@ import { environment } from 'src/environment/environment';
 export class PartyService {
   constructor(private http: HttpClient) { }
 
-  // customer api 
-  getCustomer(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteCustomer(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['DELETE']}`,
-      { body: { ids } }
-    );
-  }
-
-  updateCustomer(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addCustomer(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['ADD']}`, data
-    );
-  }
-
-  detailCustomer(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${CUSTOMER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
-  }
-
   // vendor api 
   getVendor(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${VENDOR_ENDPOINTS['GET_ALL']}`, payload);
@@ -180,7 +151,7 @@ export class PartyService {
   }
 
   // vehicle type model api
-    getVehicleTypeModel(payload: any): Observable<any> {
+  getVehicleTypeModel(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${VEHICLE_TYPE_MODEL_ENDPOINTS['GET_ALL']}`, payload);
   }
 
@@ -520,7 +491,7 @@ export class PartyService {
 
 
   //  driver counselling api
-    getDriverCounselling(payload: any): Observable<any> {
+  getDriverCounselling(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${DRIVER_COUNSELLING_ENDPOINTS['GET_ALL']}`, payload);
   }
 

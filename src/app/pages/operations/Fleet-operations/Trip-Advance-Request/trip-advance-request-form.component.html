@@ -196,7 +196,7 @@
     <button pButton type="button" (click)="onSubmit(false)" [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')" icon="pi pi-save"
       class="p-button-primary" [loading]="isSubmitting" [disabled]="tripAdvanceForm.invalid || !tripDetails">
     </button>
-    <button pButton type="button" (click)="onSubmit(true)" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check-circle"
+    <button *ngIf="!isEditMode" pButton type="button" (click)="onSubmit(true)" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check-circle"
       class="p-button-success" [loading]="isSubmitting" [disabled]="tripAdvanceForm.invalid || !tripDetails">
     </button>
   </div>

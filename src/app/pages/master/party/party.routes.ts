@@ -3,17 +3,6 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const PARTY_ROUTES: Routes = [
     {
-        path: 'customer',
-        data: { breadcrumb: 'Customer' },
-        loadComponent: () => import('./customer/customer.component').then((m) => m.CustomerComponent)
-    },
-    {
-        path: 'customer/customer-form',
-        data: { breadcrumb: 'Customer master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'vendor',
         data: { breadcrumb: 'Vendor' },
         loadComponent: () => import('./vendor/vendor.component').then((m) => m.VendorComponent)

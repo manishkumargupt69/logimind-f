@@ -56,7 +56,16 @@ export class TripAdvanceRequestService {
   }
 
   detailTripAdvance(id: string, payload: any): Observable<any> {
-    return this.apiClient.post(`${TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    // Exact endpoint match without path variables. Sending the ID safely via payload.
+    return this.apiClient.post(`tripAdvanceRequest/details-tripAdvanceRequest`, { ...payload, id });
+  }
+
+  updateAdvanceRequestStatus(payload: { ids: string[], status: string }): Observable<any> {
+    return this.apiClient.put(`tripAdvanceRequest/update-status`, payload);
+  }
+
+  processDisbursement(payload: { id: string, type: string }): Observable<any> {
+    return this.apiClient.post(`tripAdvanceRequest/process-disbursement`, payload);
   }
 
 }
