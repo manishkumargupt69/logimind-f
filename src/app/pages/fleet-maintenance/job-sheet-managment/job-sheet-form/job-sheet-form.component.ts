@@ -13,6 +13,7 @@ import { JobSheetFacadeService, VehicleDropdowType } from './job-sheet-facade.se
 import { buildUpdatePayload } from './job-sheet-utils';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
+import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload/file-upload.component';
 
 import type {
   StepConfig, DropdownOption,
@@ -86,6 +87,17 @@ export class JobSheetFormComponent implements OnInit {
   editingPmIndex: number | null = null;
   filteredDialogWorkItemOptions: DropdownOption[] = [];
 
+  // ORM state
+  ormLoading = false;
+  ormList: any[] = [];
+  prevJobSheetCompletionDate: string | null = null;
+  ormFileUploadConfig: FileUploadConfig = {
+    showPreview: true,
+    showDownload: true,
+    showDelete: false,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
 
   get kmRun(): number {
     const currentKm = this.jobSheetForm?.get('basic_info.kmReading')?.value || 0;
@@ -95,14 +107,16 @@ export class JobSheetFormComponent implements OnInit {
 
   // Wizard state
   currentStep = 1;
-  totalSteps = 6;
+  totalSteps = 7;
   steps: StepConfig[] = [
     { index: 1, label: 'Vehicle & Job Details', key: 'basic_info', icon: 'pi pi-truck' },
     { index: 2, label: 'Driver Complaints', key: 'step_complaints', icon: 'pi pi-comment' },
-    { index: 3, label: 'Preventive Maintenance', key: 'step_preventive', icon: 'pi pi-shield' },
-    { index: 4, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
+    { index: 3, label: 'On-Road Maintenance', key: 'step_orm', icon: 'pi pi-exclamation-triangle' },
+    { index: 4, label: 'Preventive Maintenance', key: 'step_preventive', icon: 'pi pi-shield' },
     { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
-    { index: 6, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+    { index: 6, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
+    { index: 7, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+
   ];
 
   private navInfo: any = null;
@@ -161,7 +175,13 @@ export class JobSheetFormComponent implements OnInit {
     return this.jobSheetForm.get('step_preventive.preventiveMaintenances') as FormArray;
   }
 
-  addPmItem(item?: PreventiveMaintenanceItem): void {
+  addPmItem(item?: any): void {
+    const workGroupName = item?.workGroupName || item?.workGroup?.itemWorkSubGroup?.codeValue || item?.workGroup?.description || '';
+    const workItemName = item?.workItemName || item?.workItem?.nameCode || item?.workItem?.itemName || '';
+    const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null ? item.everyRunKm : (item?.scheduleDetail?.everyRunKm || null);
+    const periodDays = item?.periodDays !== undefined && item?.periodDays !== null ? item.periodDays : (item?.scheduleDetail?.periodDays || null);
+    const mandatory = item?.mandatory !== undefined && item?.mandatory !== null ? item.mandatory : (item?.scheduleDetail?.mandatory || false);
+
     const group = this.fb.group({
       id: [item?.id || null],
       lineNo: [item?.lineNo || (this.preventiveMaintenances.length + 1)],
@@ -178,11 +198,11 @@ export class JobSheetFormComponent implements OnInit {
       overdueDays: [item?.overdueDays || null],
       remarks: [item?.remarks || ''],
       // display-only (not sent to API)
-      workGroupName: [item?.workGroupName || ''],
-      workItemName: [item?.workItemName || ''],
-      everyRunKm: [item?.everyRunKm || null],
-      periodDays: [item?.periodDays || null],
-      mandatory: [item?.mandatory ?? false]
+      workGroupName: [workGroupName],
+      workItemName: [workItemName],
+      everyRunKm: [everyRunKm],
+      periodDays: [periodDays],
+      mandatory: [mandatory]
     });
     this.preventiveMaintenances.push(group);
     this.cdr.markForCheck();
@@ -461,6 +481,8 @@ export class JobSheetFormComponent implements OnInit {
         this.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
       }
       this.updateCurrentKmValidators();
+      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
+      this.fetchLastKmFromPreviousClosedJobSheet(this.vehicleNumber, initialKm);
     }
 
     this.jobSheetForm.patchValue({
@@ -477,6 +499,7 @@ export class JobSheetFormComponent implements OnInit {
   private fetchLastKmFromPreviousClosedJobSheet(vehicleNumber: string, initialKm: number): void {
     if (!vehicleNumber) {
       this.lastKm = initialKm;
+      this.prevJobSheetCompletionDate = null;
       this.updateCurrentKmValidators();
       this.cdr.markForCheck();
       return;
@@ -487,18 +510,57 @@ export class JobSheetFormComponent implements OnInit {
         if (data && data.length > 0) {
           const prevJobSheet = data[0];
           // Use kmRun as the previous km_run field if it exists
-          this.lastKm = prevJobSheet.kmRun ?? initialKm;
+          if (!this.isEditMode && !this.viewOnly) {
+            this.lastKm = prevJobSheet.kmRun ?? initialKm;
+          }
+          this.prevJobSheetCompletionDate = prevJobSheet.actualCompletionDate || null;
         } else {
           // Fallback to initialKm if no previous job sheet is found
-          this.lastKm = initialKm;
+          if (!this.isEditMode && !this.viewOnly) {
+            this.lastKm = initialKm;
+          }
+          this.prevJobSheetCompletionDate = null;
         }
         this.updateCurrentKmValidators();
+        this.loadOrmsIfNeeded();
         this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Error fetching previous closed job sheet:', err);
-        this.lastKm = initialKm;
+        if (!this.isEditMode && !this.viewOnly) {
+          this.lastKm = initialKm;
+        }
+        this.prevJobSheetCompletionDate = null;
         this.updateCurrentKmValidators();
+        this.loadOrmsIfNeeded();
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  loadOrmsIfNeeded(): void {
+    const rawVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
+    const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
+
+    if (!vehicleId) {
+      this.ormList = [];
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.ormLoading = true;
+    this.cdr.markForCheck();
+
+    this.facade.getOrmsForVehicle(vehicleId, this.prevJobSheetCompletionDate).subscribe({
+      next: (orms) => {
+        this.ormList = orms || [];
+        this.ormLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error loading ORMs:', err);
+        this.ormList = [];
+        this.ormLoading = false;
         this.cdr.markForCheck();
       }
     });
@@ -561,6 +623,9 @@ export class JobSheetFormComponent implements OnInit {
           licenseNumber: this.driverInfo.licenseNumber,
         }
       }, { emitEvent: false });
+
+      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
+      this.fetchLastKmFromPreviousClosedJobSheet(this.vehicleNumber, initialKm);
 
       if (this.vehicleOptions.length > 0) {
         const matchedSheet = this.vehicleOptions.find(opt => opt.value === detail.vehicleId);
@@ -806,6 +871,11 @@ export class JobSheetFormComponent implements OnInit {
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 3) {
+      if (this.currentStep === this.totalSteps) {
+        this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+      }
+      this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+    } else if (this.currentStep === 4) {
       this.saveStep3(() => {
         this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
@@ -907,12 +977,19 @@ export class JobSheetFormComponent implements OnInit {
       this.saveStep2(() => {
         if (this.currentStep < this.totalSteps) {
           this.currentStep++;
-          this.loadPmScheduleIfNeeded();
+          this.loadOrmsIfNeeded();
           this.scrollToTop();
           this.cdr.markForCheck();
         }
       });
     } else if (this.currentStep === 3) {
+      if (this.currentStep < this.totalSteps) {
+        this.currentStep++;
+        this.loadPmScheduleIfNeeded();
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      }
+    } else if (this.currentStep === 4) {
       if (!this.isStep3Valid()) {
         return;
       }
@@ -972,6 +1049,8 @@ export class JobSheetFormComponent implements OnInit {
       }
       this.saveStep2(() => done(true));
     } else if (this.currentStep === 3 && step > 3) {
+      done(true);
+    } else if (this.currentStep === 4 && step > 4) {
       if (!this.isStep3Valid()) {
         proceed?.(false);
         return;
@@ -989,6 +1068,9 @@ export class JobSheetFormComponent implements OnInit {
         this.addComplaint();
       }
       if (step === 3) {
+        this.loadOrmsIfNeeded();
+      }
+      if (step === 4) {
         this.loadPmScheduleIfNeeded();
       }
       this.scrollToTop();

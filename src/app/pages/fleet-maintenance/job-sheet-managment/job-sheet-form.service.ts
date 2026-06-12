@@ -12,7 +12,8 @@ import {
   EMPLOYEE_ENDPOINTS,
   LOCATION_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
-  ITEM_ENDPOINTS
+  ITEM_ENDPOINTS,
+  ORM_FLEET_MAINTENANCE
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -331,5 +332,10 @@ export class JobSheetFormService {
       payload.filters = { vendorName: { contains: search } };
     }
     return this.apiClient.post<any>(VENDOR_ENDPOINTS.GET_ALL, payload);
+  }
+
+  // ── On Road Maintenance Lookups ───────────────────────────────────────────
+  searchOrms(payload: any): Observable<any> {
+    return this.apiClient.post<any>(ORM_FLEET_MAINTENANCE.GET_ALL, payload);
   }
 }

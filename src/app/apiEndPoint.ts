@@ -1138,7 +1138,8 @@ export const ORM_FLEET_MAINTENANCE = {
     GET_DETAIL: `onRoadMaintenance/details-onRoadMaintenance`,
     ADD: `onRoadMaintenance/add-onRoadMaintenance`,
     UPDATE: `onRoadMaintenance/update-onRoadMaintenance`,
-    DELETE: `onRoadMaintenance/delete-onRoadMaintenance`
+    DELETE: `onRoadMaintenance/delete-onRoadMaintenance`,
+    VERIFY: 'onRoadMaintenance/verify-onRoadMaintenance',
 
 }
 export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
