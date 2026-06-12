@@ -11,11 +11,17 @@
 .planning-dialog-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: 0.75rem;
   padding: 0.75rem;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 0.5rem;
+  justify-content: space-between;
+}
+
+.planning-dialog-summary .p-button {
+  flex: 1 1 calc(20% - 0.75rem);
+  min-width: 11rem;
 }
 
 .planning-summary-item {
@@ -33,4 +39,70 @@
   text-align: center;
   padding: 0.75rem;
   color: #64748b;
+}
+
+.assign-resource-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.role-resource-section {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+}
+
+.role-resource-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.assign-resource-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.resource-select {
+  width: 100%;
+  min-height: 2.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  background: #ffffff;
+}
+
+.task-operation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.task-operation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.task-operation-label {
+  font-weight: 600;
+}
+
+.task-operation-input,
+.task-operation-textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  background: #ffffff;
+}
+
+.articles-section-title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 0.25rem;
 }

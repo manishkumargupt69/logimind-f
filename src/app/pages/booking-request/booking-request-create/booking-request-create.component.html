@@ -1454,7 +1454,7 @@
                 <h4>{{ t('label.uploadSupportingDocuments', 'Upload Supporting Documents') }}</h4>
               </div>
 
-              <app-file-upload [config]="fileUploadConfig" [docType]="docType"
+              <app-file-upload [config]="fileUploadConfig" [docType]="fromPage || 'BR'"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
                 (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
