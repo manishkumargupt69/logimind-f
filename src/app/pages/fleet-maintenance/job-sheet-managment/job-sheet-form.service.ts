@@ -13,7 +13,11 @@ import {
   LOCATION_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   ITEM_ENDPOINTS,
-  ORM_FLEET_MAINTENANCE
+  ORM_FLEET_MAINTENANCE,
+  STORE_ENDPOINTS,
+  ITEM_GROUP_ENDPOINTS,
+  ITEM_SUB_GROUP_ENDPOINTS,
+  ON_HAND_INVENTORY_ENDPOINTS
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -341,5 +345,87 @@ export class JobSheetFormService {
 
   verifyOrm(ormId: string): Observable<any> {
     return this.apiClient.put<any>(`${ORM_FLEET_MAINTENANCE.VERIFY}/${ormId}`, {});
+  }
+
+  // ── Material Requirements Lookups ──────────────────────────────────────────
+  getStores(locationId: any, search: string = ''): Observable<any> {
+    const locId = locationId && typeof locationId === 'object' ? (locationId.id || locationId.value) : locationId;
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: { locationId: locId },
+      include: {
+        contactPerson: { select: { nameCode: true } },
+        location: { select: { nameCode: true } }
+      }
+    };
+    if (search) {
+      payload.filters.storeName = { contains: search };
+    }
+    return this.apiClient.post<any>(STORE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getItemGroups(): Observable<any> {
+    return this.apiClient.post<any>(ITEM_GROUP_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 250,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        department: { select: { nameCode: true } },
+        itemSubGroup: {
+          select: {
+            ledger: { select: { accountLedgerName: true } },
+            itemSubGroupName: true,
+            nameCode: true,
+            itemSubGroupCode: true
+          }
+        }
+      }
+    });
+  }
+
+  getItemSubGroups(itemGroupId: string): Observable<any> {
+    return this.apiClient.post<any>(ITEM_SUB_GROUP_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: { itemGroupId }
+    });
+  }
+
+  getItemsBySubGroup(itemSubGroupId: string, search: string = ''): Observable<any> {
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: { itemSubGroupId }
+    };
+    if (search) {
+      payload.filters.nameCode = { contains: search };
+    }
+    return this.apiClient.post<any>(ITEM_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getOnHandQty(locationId: string, storeId: string, itemId: string): Observable<any> {
+    return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
+      filters: {
+        locationId,
+        storeId,
+        itemId
+      }
+    });
+  }
+
+  getUomOptions(): Observable<any> {
+    return this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, {
+      filters: { codeType: 'UOM' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    });
   }
 }
