@@ -559,6 +559,23 @@ export class JobSheetFormComponent implements OnInit {
     });
   }
 
+  private normalizeOrmList(orms: any[]): any[] {
+    return (orms || []).map((orm: any) => {
+      const typeVal = orm.ormType?.codeValue || orm.ormType || null;
+      const natureVal = orm.ormNature?.codeValue || orm.ormNature || null;
+      const statusVal = orm.status?.codeValue || orm.ormStatus?.codeValue || orm.ormStatus || orm.status || null;
+      const reqAmt = orm.approxAmount !== undefined ? orm.approxAmount : orm.requestedAmount;
+      return {
+        ...orm,
+        ormType: typeVal,
+        ormNature: natureVal,
+        ormStatus: statusVal,
+        requestedAmount: reqAmt,
+        approxAmount: reqAmt
+      };
+    });
+  }
+
   loadOrmsIfNeeded(): void {
     // If ORM data was already loaded from the job sheet detail API, skip the search call
     if (this.ormLoadedFromDetail) {
@@ -579,12 +596,7 @@ export class JobSheetFormComponent implements OnInit {
 
     this.facade.getOrmsForVehicle(vehicleId, this.prevJobSheetCompletionDate).subscribe({
       next: (orms) => {
-        this.ormList = (orms || []).map((orm: any) => ({
-          ...orm,
-          ormType: orm.ormType && typeof orm.ormType === 'object' ? orm.ormType.codeValue : orm.ormType,
-          ormNature: orm.ormNature && typeof orm.ormNature === 'object' ? orm.ormNature.codeValue : orm.ormNature,
-          ormStatus: orm.status && typeof orm.status === 'object' ? orm.status.codeValue : orm.ormStatus
-        }));
+        this.ormList = this.normalizeOrmList(orms);
         this.ormLoading = false;
         this.cdr.markForCheck();
       },
@@ -601,13 +613,14 @@ export class JobSheetFormComponent implements OnInit {
     return this.ormList.map((orm: any) => ({
       ormId: orm.ormId || orm.id || null,
       ormNumber: orm.ormNumber || null,
-      ormType: orm.ormType && typeof orm.ormType === 'object' ? orm.ormType.codeValue : (orm.ormType || null),
-      ormNature: orm.ormNature && typeof orm.ormNature === 'object' ? orm.ormNature.codeValue : (orm.ormNature || null),
+      ormType: orm.ormType?.codeValue || orm.ormType || null,
+      ormNature: orm.ormNature?.codeValue || orm.ormNature || null,
       ormPlace: orm.ormPlace || null,
-      ormStatus: orm.status && typeof orm.status === 'object' ? orm.status.codeValue : (orm.ormStatus || null),
+      ormStatus: orm.status?.codeValue || orm.ormStatus?.codeValue || orm.ormStatus || orm.status || null,
       ormDate: formatToISODate(orm.ormDate),
       approvedAmount: orm.approvedAmount != null ? Number(orm.approvedAmount) : null,
-      requestedAmount: orm.requestedAmount != null ? Number(orm.requestedAmount) : null,
+      requestedAmount: orm.approxAmount != null ? Number(orm.approxAmount) : (orm.requestedAmount != null ? Number(orm.requestedAmount) : null),
+      approxAmount: orm.approxAmount != null ? Number(orm.approxAmount) : (orm.requestedAmount != null ? Number(orm.requestedAmount) : null),
       driverComments: orm.driverComments || null,
       remarks: orm.remarks || null,
       fleetSupervisorRemarks: orm.fleetSupervisorRemarks || null,
@@ -772,7 +785,7 @@ export class JobSheetFormComponent implements OnInit {
     // Patch ORM list if present in the saved job sheet detail
     const ormSource = detail.ormHistory || detail.ormDetails;
     if (ormSource && Array.isArray(ormSource)) {
-      this.ormList = ormSource;
+      this.ormList = this.normalizeOrmList(ormSource);
       this.ormLoadedFromDetail = true;
     } else {
       this.ormLoadedFromDetail = !!this.isEditMode;
