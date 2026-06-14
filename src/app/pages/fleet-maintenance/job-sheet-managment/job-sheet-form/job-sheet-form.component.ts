@@ -1335,6 +1335,12 @@ export class JobSheetFormComponent implements OnInit {
     return this.jobSheetForm.get('step_material.materials') as FormArray;
   }
 
+  get selectedPreventiveMaintenances(): any[] {
+    return (this.preventiveMaintenances?.controls || [])
+      .filter(ctrl => ctrl.get('selected')?.value === true)
+      .map(ctrl => ctrl.value);
+  }
+
   initMaterialForm(): void {
     this.materialForm = this.fb.group({
       itemGroupId: [null, Validators.required],

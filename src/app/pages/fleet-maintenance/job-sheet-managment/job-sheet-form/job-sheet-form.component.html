@@ -703,8 +703,76 @@
             </div>
           </div>
 
-          <!-- Step 5: Material Requirements -->
           <div *ngIf="currentStep === 5" class="step-panel" formGroupName="step_material">
+            <!-- Preventive Maintenance Reference Accordion -->
+            <p-accordion class="mb-4 block">
+              <p-accordionTab [header]="t('label.preventiveMaintenanceReference', 'Preventive Maintenance Reference')">
+                <div class="compact-table-container">
+                  <p-table [value]="selectedPreventiveMaintenances"
+                           styleClass="p-datatable-sm p-datatable-gridlines"
+                           responsiveLayout="scroll">
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th style="width: 3rem" class="text-center">#</th>
+                        <th>{{ t('label.workGroup', 'Work Group') }}</th>
+                        <th>{{ t('label.workItem', 'Work Item') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.everyRunKm', 'Every KM') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.periodDays', 'Period Days') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.dueKm', 'Due KM') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.dueDate', 'Due Date') }}</th>
+                        <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
+                        <th style="width: 6rem" class="text-center">{{ t('label.overdueDays', 'Overdue Days') }}</th>
+                        <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
+                        <th>{{ t('label.remarks', 'Remarks') }}</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-pm let-i="rowIndex">
+                      <tr>
+                        <td class="text-center text-sm">{{ i + 1 }}</td>
+                        <td>{{ pm.workGroupName || '—' }}</td>
+                        <td>{{ pm.workItemName || '—' }}</td>
+                        <td class="text-center text-sm">
+                          {{ pm.everyRunKm != null ? (pm.everyRunKm | number) : '—' }}
+                        </td>
+                        <td class="text-center text-sm">
+                          {{ pm.periodDays != null ? pm.periodDays : '—' }}
+                        </td>
+                        <td class="text-center text-sm">
+                          {{ pm.dueKm != null ? (pm.dueKm | number) : '—' }}
+                        </td>
+                        <td class="text-center text-sm">
+                          {{ pm.dueDate ? (pm.dueDate | date:'dd-MMM-yy') : '—' }}
+                        </td>
+                        <td class="text-center text-sm" [class.text-orange-600]="pm.overdueKm > 0">
+                          {{ pm.overdueKm > 0 ? (pm.overdueKm | number) : '—' }}
+                        </td>
+                        <td class="text-center text-sm" [class.text-red-600]="pm.overdueDays > 0">
+                          {{ pm.overdueDays > 0 ? pm.overdueDays : '—' }}
+                        </td>
+                        <td class="text-center">
+                          <p-tag *ngIf="pm.mandatory"
+                                 severity="danger"
+                                 [value]="t('label.mandatory', 'Mandatory')"
+                                 styleClass="text-xs"></p-tag>
+                          <span *ngIf="!pm.mandatory" class="text-gray-400 text-xs">—</span>
+                        </td>
+                        <td>{{ pm.remarks || '—' }}</td>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                      <tr>
+                        <td colspan="11" class="text-center p-4">
+                          <div class="flex flex-col items-center gap-1">
+                            <i class="pi pi-shield text-2xl text-gray-300"></i>
+                            <span class="text-gray-500 text-sm">{{ t('label.noPmSelectedInReference', 'No preventive maintenance items selected in the previous tab.') }}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              </p-accordionTab>
+            </p-accordion>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <!-- Select Store -->
               <div class="form-field flex flex-col gap-1">

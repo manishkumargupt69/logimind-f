@@ -537,6 +537,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectUom": "Select UoM"
     },
     "label": {
+        "preventiveMaintenanceReference": "Preventive Maintenance Reference",
+        "noPmSelectedInReference": "No preventive maintenance items selected in the previous tab.",
         "stockQuantity": "Stock Quantity",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
