@@ -44,7 +44,7 @@
         pButton
         type="button"
         class="p-button-sm p-button-outlined"
-        [label]="t('buttons.jobEquipments', 'Job Equipments')"
+        [label]="t('buttons.jobEquipments', 'Job Equipments') + ' (' + getJobEquipmentsCount() + ')'"
         [icon]="'pi pi-cog'"
         (click)="openJobEquipmentsDialog()"
       ></button>
@@ -53,7 +53,7 @@
         pButton
         type="button"
         class="p-button-sm p-button-outlined"
-        [label]="t('buttons.materialIssues', 'Material Issue')"
+        [label]="t('buttons.materialIssues', 'Material Issue') + ' (' + getMaterialIssuesCount() + ')'"
         [icon]="'pi pi-box'"
         (click)="openMaterialIssuesDialog()"
       ></button>
@@ -62,7 +62,7 @@
         pButton
         type="button"
         class="p-button-sm p-button-outlined"
-        [label]="t('buttons.jobInstructions', 'Job Instructions')"
+        [label]="t('buttons.jobInstructions', 'Job Instructions') + ' (' + getJobInstructionsCount() + ')'"
         [icon]="'pi pi-book'"
         (click)="openJobInstructionsDialog()"
       ></button>
@@ -70,20 +70,21 @@
       <button
         pButton
         type="button"
-        class="p-button-sm p-button-primary"
-        [label]="t('buttons.assignResource', 'Assign Resource')"
-        [icon]="'pi pi-users'"
-        (click)="openAssignResourceDialog()"
+        class="p-button-sm p-button-outlined"
+        [label]="t('buttons.articles', 'Articles') + ' (' + getArticlesCount() + ')'"
+        [icon]="'pi pi-list'"
+        (click)="openArticlesDialog()"
       ></button>
 
       <button
         pButton
         type="button"
-        class="p-button-sm p-button-outlined"
-        [label]="t('buttons.articles', 'Articles')"
-        [icon]="'pi pi-list'"
-        (click)="openArticlesDialog()"
+        class="p-button-sm p-button-primary"
+        [label]="t('buttons.assignResource', 'Assign Resource') + ' (' + getAssignResourcesCount() + ')'"
+        [icon]="'pi pi-users'"
+        (click)="openAssignResourceDialog()"
       ></button>
+
     </div>
 
     <p-table
