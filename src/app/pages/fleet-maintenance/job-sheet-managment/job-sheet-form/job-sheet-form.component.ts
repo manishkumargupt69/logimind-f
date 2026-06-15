@@ -771,10 +771,11 @@ export class JobSheetFormComponent implements OnInit {
     if (detail.locationId) {
       this.loadStores(detail.locationId);
     }
-    if (detail.storeId) {
-      this.jobSheetForm.get('step_material.storeId')?.setValue(detail.storeId);
-    }
     const detailMaterials = detail.materialRequirements || detail.materials;
+    const resolvedStoreId = detail.storeId || (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0 ? (detailMaterials[0]?.storeId || detailMaterials[0]?.store?.id || null) : null);
+    if (resolvedStoreId) {
+      this.jobSheetForm.get('step_material.storeId')?.setValue(resolvedStoreId);
+    }
     if (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0) {
       this.materials.clear();
       detailMaterials.forEach((mat: any) => this.addMaterialItem(mat));
@@ -1216,6 +1217,7 @@ export class JobSheetFormComponent implements OnInit {
         }
       });
     } else if (this.currentStep === 5) {
+      console.log("here");
       if (!this.isStepMaterialValid()) {
         return;
       }
@@ -1362,9 +1364,11 @@ export class JobSheetFormComponent implements OnInit {
       itemName: [''],
       make: [{ value: '', disabled: true }],
       model: [{ value: '', disabled: true }],
-      stockQty: [{ value: 0, disabled: true }],
+      availableQty: [{ value: 0, disabled: true }],
       requiredQty: [1, [Validators.required, Validators.min(1)]],
-      uomId: [null, Validators.required],
+      issuedQty: [{ value: 0, disabled: true }],
+      pendingQty: [{ value: 0, disabled: true }],
+      uomId: [null],
       uomName: [{ value: '', disabled: true }],
       remarks: [''],
       approvalStatus: ['DRAFT']
@@ -1405,9 +1409,11 @@ export class JobSheetFormComponent implements OnInit {
       itemName: [itemNameVal],
       make: [{ value: makeVal, disabled: true }],
       model: [{ value: modelVal, disabled: true }],
-      stockQty: [{ value: item?.stockQty ?? 0, disabled: true }],
+      availableQty: [{ value: item?.availableQty ?? item?.stockQty ?? 0, disabled: true }],
       requiredQty: [item?.requiredQty ?? 0, [Validators.required, Validators.min(1)]],
-      uomId: [item?.uomId || null, Validators.required],
+      issuedQty: [{ value: item?.issuedQty ?? 0, disabled: true }],
+      pendingQty: [{ value: item?.pendingQty ?? 0, disabled: true }],
+      uomId: [item?.uomId || null],
       uomName: [resolvedUomName],
       remarks: [item?.remarks || ''],
       approvalStatus: [statusVal]
@@ -1432,8 +1438,10 @@ export class JobSheetFormComponent implements OnInit {
       itemName: '',
       make: '',
       model: '',
-      stockQty: 0,
+      availableQty: 0,
       requiredQty: 1,
+      issuedQty: 0,
+      pendingQty: 0,
       uomId: null,
       uomName: '',
       remarks: '',
@@ -1457,8 +1465,10 @@ export class JobSheetFormComponent implements OnInit {
       itemName: ctrl.get('itemName')?.value,
       make: ctrl.get('make')?.value,
       model: ctrl.get('model')?.value,
-      stockQty: ctrl.get('stockQty')?.value,
+      availableQty: ctrl.get('availableQty')?.value,
       requiredQty: ctrl.get('requiredQty')?.value,
+      issuedQty: ctrl.get('issuedQty')?.value,
+      pendingQty: ctrl.get('pendingQty')?.value,
       uomId: ctrl.get('uomId')?.value,
       uomName: ctrl.get('uomName')?.value,
       remarks: ctrl.get('remarks')?.value,
@@ -1502,7 +1512,7 @@ export class JobSheetFormComponent implements OnInit {
     this.materialForm.get('itemCode')?.setValue(null);
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
-    this.materialForm.patchValue({ make: '', model: '', stockQty: 0, uomId: null });
+    this.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
 
     if (!igId) return;
 
@@ -1522,7 +1532,7 @@ export class JobSheetFormComponent implements OnInit {
     const isgId = this.materialForm.get('itemSubGroupId')?.value;
     this.materialForm.get('itemCode')?.setValue(null);
     this.materialItemOptions = [];
-    this.materialForm.patchValue({ make: '', model: '', stockQty: 0, uomId: null });
+    this.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
 
     if (!isgId) return;
 
@@ -1539,7 +1549,7 @@ export class JobSheetFormComponent implements OnInit {
     const selectedOpt = this.materialItemOptions.find(o => o.value === itemId);
 
     if (!selectedOpt) {
-      this.materialForm.patchValue({ make: '', model: '', stockQty: 0, uomId: null, uomName: '' });
+      this.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, uomName: '' });
       this.cdr.markForCheck();
       return;
     }
@@ -1581,13 +1591,13 @@ export class JobSheetFormComponent implements OnInit {
     if (locationId && storeId && itemId) {
       this.facade.getOnHandQty(locationId, storeId, itemId).subscribe({
         next: (res) => {
-          const qty = res?.data?.data?.[0]?.stockQty ?? 0;
-          this.materialForm.patchValue({ stockQty: qty });
+          const qty = res?.data?.data?.[0]?.availableQty ?? res?.data?.data?.[0]?.stockQty ?? 0;
+          this.materialForm.patchValue({ availableQty: qty });
           this.cdr.markForCheck();
         }
       });
     } else {
-      this.materialForm.patchValue({ stockQty: 0 });
+      this.materialForm.patchValue({ availableQty: 0 });
       this.cdr.markForCheck();
     }
   }
@@ -1612,8 +1622,10 @@ export class JobSheetFormComponent implements OnInit {
       itemName: itemOpt?.label || '',
       make: formVal.make || '',
       model: formVal.model || '',
-      stockQty: formVal.stockQty ?? 0,
+      availableQty: formVal.availableQty ?? 0,
       requiredQty: formVal.requiredQty,
+      issuedQty: formVal.issuedQty ?? 0,
+      pendingQty: formVal.pendingQty ?? 0,
       uomId: formVal.uomId,
       uomName: formVal.uomName || uomOpt?.label || formVal.uomId || '',
       remarks: formVal.remarks || '',
@@ -1645,7 +1657,9 @@ export class JobSheetFormComponent implements OnInit {
         if (currentStoreId) {
           const exists = this.storeOptions.some(o => o.value === currentStoreId);
           if (!exists) {
-            const initialStore = this.initialValue?.store || null;
+            const materialsList = this.initialValue?.materialRequirements || this.initialValue?.materials || [];
+            const firstMatStore = (materialsList && materialsList.length > 0) ? (materialsList[0]?.store || null) : null;
+            const initialStore = this.initialValue?.store || firstMatStore || null;
             this.storeOptions = [
               { label: initialStore?.storeName || 'Selected Store', value: currentStoreId },
               ...this.storeOptions
@@ -1696,6 +1710,7 @@ export class JobSheetFormComponent implements OnInit {
 
   private isStepMaterialValid(): boolean {
     const materialGroup = this.jobSheetForm.get('step_material');
+    console.log("invalid here", materialGroup)
     if (materialGroup && materialGroup.invalid) {
       materialGroup.markAllAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
