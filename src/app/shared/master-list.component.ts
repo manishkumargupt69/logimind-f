@@ -106,42 +106,42 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='FORM-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP'
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'DISBURSE-ADVANCE-REQUEST')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
       [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER')  && button2Show"
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'DISBURSE-ADVANCE-REQUEST')  && button2Show"
       [button2Label]="button2Label"
       [button2Icon]="button2Icon"
       [button2Tooltip]="button2Tooltip"
       [button2Enable]="!!selectedRow"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'DISBURSE-ADVANCE-REQUEST')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"
       [button3Enable]="button3Enable||!!selectedRow"
       (button3Function)="button3Function.emit(selectedRow)"
 
-      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP') && button4Show"
+      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'DISBURSE-ADVANCE-REQUEST') && button4Show"
       [button4Label]="button4Label"
       [button4Icon]="button4Icon"
       [button4Tooltip]="button4Tooltip"
       [button4Enable]="button4Enable||!!selectedRow"
       (button4Function)="button4Function.emit(selectedRow)"
 
-      [button5Show]="(tableKey === 'TRIP') && button5Show"
+      [button5Show]="(tableKey === 'TRIP' || tableKey === 'DISBURSE-ADVANCE-REQUEST') && button5Show"
       [button5Label]="button5Label"
       [button5Icon]="button5Icon"
       [button5Tooltip]="button5Tooltip"
       [button5Enable]="button5Enable||!!selectedRow"
       (button5Function)="button5Function.emit(selectedRow)"
 
-      [button6Show]="(tableKey === 'TRIP') && button6Show"
+      [button6Show]="(tableKey === 'TRIP' || tableKey === 'DISBURSE-ADVANCE-REQUEST') && button6Show"
       [button6Label]="button6Label"
       [button6Icon]="button6Icon"
       [button6Tooltip]="button6Tooltip"

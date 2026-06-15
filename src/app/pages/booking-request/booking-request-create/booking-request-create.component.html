@@ -52,9 +52,14 @@
       </div>
 
       <!-- Progress Bar -->
-      <div class="progress-section">
-        <p-progressBar [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')" [showValue]="true"
-          [style]="{ height: '1rem' }"></p-progressBar>
+      <div class="progress-section flex items-center justify-between gap-3">
+        <div class="flex-grow">
+          <p-progressBar [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')" [showValue]="false"
+            [style]="{ height: '6px' }"></p-progressBar>
+        </div>
+        <span class="text-xs font-bold text-blue-600 select-none">
+          {{ ((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0') }}%
+        </span>
       </div>
 
       <div class="step-content">
@@ -1454,7 +1459,7 @@
                 <h4>{{ t('label.uploadSupportingDocuments', 'Upload Supporting Documents') }}</h4>
               </div>
 
-              <app-file-upload [config]="fileUploadConfig" [docType]="docType"
+              <app-file-upload [config]="fileUploadConfig" [docType]="fromPage || 'BR'"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
                 (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">

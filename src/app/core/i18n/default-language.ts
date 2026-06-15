@@ -238,7 +238,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addInvoice": "Add Invoice",
         "assign": "Assign",
         "uploadPod": "Upload POD",
-        "addManual": "Add Manually"
+        "addManual": "Add Manually",
+        "verify": "Verify",
+        "addMaterial": "Add Material",
+        "editMaterial": "Edit Material"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -528,9 +531,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectHsdSource": "Select HSD Source",
         "enterLtr": "Enter Ltr",
         "selectPurpose": "Select Purpose",
-        "enterAmount": "Enter Amount"
+        "enterAmount": "Enter Amount",
+        "selectStore": "Select Store",
+        "selectItemCode": "Select Item",
+        "selectUom": "Select UoM"
     },
     "label": {
+        "preventiveMaintenanceReference": "Preventive Maintenance Reference",
+        "noPmSelectedInReference": "No preventive maintenance items selected in the previous tab.",
         "stockQuantity": "Stock Quantity",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
@@ -539,6 +547,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillDescription": "Skill Description",
         "skillSet": "Skill Set",
         "skillLevel": "Skill Level",
+         resourceQty: "Resource Quantity",
         "issueTo": "Issue To",
         "unloadQty": "Unload Qty",
         "podStatus": "POD Status",
@@ -766,6 +775,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskInstructions": "Task Instructions",
         "taskActions": "Task Actions",
         "remarks": "Remarks",
+        "verified": "Verified",
+        "verifiedBy": "Verified By",
+        "verificationRemarks": "Verification Remarks",
+        "ormStatus": "ORM Status",
+        "ormPlace": "ORM Location",
         "stateName": "State Name",
         "cityName": "City Name",
         "salesOffice": "Sales Office",
@@ -1304,7 +1318,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ORMType": "ORM Type",
         "ORMNature": "ORM Nature",
         "ORMPlace": "ORM Place",
+        "onRoadMaintenance": "On-Road Maintenance",
+        "ormNumber": "ORM Number",
+        "noOrmsFound": "No on-road maintenance history found for this vehicle.",
+        "loadingOrms": "Loading on-road maintenance history...",
+        "ormHistory": "On-Road Maintenance History",
         "requestedAmount": "Requested Amount",
+        "approvedAmount": "Approved Amount",
         "driverComments": "Driver Comments",
         "maintenanceSupervisorRemarks": "Maintenance Supervisor Remarks",
         "attachments": "Attachments",
@@ -1330,7 +1350,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "dueKm": "Due KM",
         "dueDate": "Due Date",
         "overdueKm": "Overdue KM",
-        "overdueDays": "Overdue Days"
+        "overdueDays": "Overdue Days",
+        "selectStore": "Select Store",
+        "materialsList": "Material Requirements",
+        "requiredQty": "Required Qty",
+        "noMaterialsAdded": "No material requirements added. Select a store and click Add Material to add items.",
+        "materials": "Materials",
+        "materialsPlaceholder": "Request and authorize spare parts, lubricants, tyres, and items from the inventory store."
     },
     "errorMessages": {
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
@@ -1510,7 +1536,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "requiredAndGreaterThanZero": "Required and must be > 0",
         "failedToFetchTripDetails": "Failed to fetch trip details.",
         "fillAllRequiredFieldsTrip": "Please fill all required fields and ensure a valid trip exists.",
-        "failedToSubmitTripAdvance": "Failed to submit Trip Advance Request."
+        "failedToSubmitTripAdvance": "Failed to submit Trip Advance Request.",
+        "storeRequired": "Store is required",
+        "itemSubGroupRequired": "Item Sub Group is required",
+        "itemCodeRequired": "Item is required",
+        "requiredQtyRequired": "Required Qty is required",
+        "uomRequired": "UoM is required"
     },
     "common": {
         "refresh": "Refresh",

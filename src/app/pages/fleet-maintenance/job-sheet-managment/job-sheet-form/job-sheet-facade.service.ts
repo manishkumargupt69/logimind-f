@@ -278,9 +278,9 @@ export class JobSheetFacadeService {
 
     const lastJobSheet$ = vehicleNumber
       ? this.jobSheetService.getLastClosedJobSheetByVehicle(vehicleNumber).pipe(
-          map(res => (res?.data?.data || [])[0] || null),
-          catchError(() => of(null))
-        )
+        map(res => (res?.data?.data || [])[0] || null),
+        catchError(() => of(null))
+      )
       : of(null);
 
     return forkJoin({ schedules: schedule$, lastJobSheet: lastJobSheet$ }).pipe(
@@ -381,6 +381,7 @@ export class JobSheetFacadeService {
   getStep3Payload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const pmItems: PreventiveMaintenanceItem[] = formVal.step_preventive?.preventiveMaintenances || [];
     const formattedItems = pmItems.map((item: PreventiveMaintenanceItem, idx: number) => ({
+      id: item.id,
       lineNo: idx + 1,
       selected: item.selected,
       additional: item.additional,
@@ -393,12 +394,158 @@ export class JobSheetFacadeService {
       dueDate: item.dueDate,
       overdueKm: item.overdueKm,
       overdueDays: item.overdueDays,
-      remarks: item.remarks || ''
+      remarks: item.remarks
     }));
 
     return {
       ...initialValue,
       preventiveMaintenances: formattedItems
+    };
+  }
+
+  getOrmsForVehicle(vehicleId: string, prevCompletionDate?: string | null): Observable<any[]> {
+    const presentDay = new Date().toISOString();
+    const filters: any = {
+      vehicleId: { equals: vehicleId }
+    };
+
+    if (prevCompletionDate) {
+      filters.ormDate = {
+        gte: prevCompletionDate,
+        lte: presentDay
+      };
+    } else {
+      filters.ormDate = {
+        lte: presentDay
+      };
+    }
+
+    const payload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'ormDate',
+      sortOrder: 'desc',
+      filters,
+      include: {
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        parts: {
+          select: {
+            itemGroup: { select: { nameCode: true } },
+            itemWorkSubGroup: true,
+            item: { select: { nameCode: true } },
+            qty: true,
+            oldPartsRequired: true
+          }
+        },
+        attachments: true,
+        ormNature: {
+          select: {
+            codeValue: true
+          }
+        },
+        ormType: {
+          select: {
+            codeValue: true
+          }
+        },
+        vehicle: {
+          select: {
+            vehicleNumber: true,
+            ownershipType: true
+          }
+        },
+        workGroup: {
+          select: {
+            itemWorkSubGroup: {
+              select: {
+                codeValue: true
+              }
+            }
+          }
+        }
+      }
+    };
+
+    return this.jobSheetService.searchOrms(payload).pipe(
+      map(res => res?.data?.data || [])
+    );
+  }
+
+  verifyOrm(ormId: string): Observable<any> {
+    return this.jobSheetService.verifyOrm(ormId).pipe(
+      map(res => res?.data?.data || res?.data || res || {})
+    );
+  }
+
+  getStores(locationId: string, search: string = ''): Observable<any> {
+    return this.jobSheetService.getStores(locationId, search);
+  }
+
+  getItemGroups(): Observable<any> {
+    return this.jobSheetService.getItemGroups();
+  }
+
+  getItemSubGroups(itemGroupId: string): Observable<any> {
+    return this.jobSheetService.getItemSubGroups(itemGroupId);
+  }
+
+  getItemsBySubGroup(itemSubGroupId: string, search: string = ''): Observable<DropdownOption[]> {
+    return this.jobSheetService.getItemsBySubGroup(itemSubGroupId, search).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.itemName || item.itemCode || 'Unknown',
+          value: item.id,
+          fullData: item
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getOnHandQty(locationId: string, storeId: string, itemId: string): Observable<any> {
+    return this.jobSheetService.getOnHandQty(locationId, storeId, itemId);
+  }
+
+  getUomOptions(): Observable<DropdownOption[]> {
+    return this.jobSheetService.getUomOptions().pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.codeValue,
+          value: item.id
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getStepMaterialPayload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
+    const materials = formVal.step_material?.materials || [];
+    const storeId = formVal.step_material?.storeId;
+    const formattedMaterials = materials.map((mat: any, index: number) => ({
+      id: mat.id || null,
+      storeId: storeId,
+      lineNo: index + 1,
+      itemGroupId: mat.itemGroupId,
+      itemSubGroupId: mat.itemSubGroupId,
+      itemId: mat.itemCode,
+      stockQty: mat.stockQty,
+      requiredQty: mat.requiredQty,
+      remarks: mat.remarks || '',
+      status: mat.status || mat.approvalStatus || 'DRAFT',
+      uomId: mat.uomId,
+      make: mat.make || ''
+    }));
+
+    return {
+      ...initialValue,
+      storeId: storeId,
+      materialRequirements: formattedMaterials
     };
   }
 }

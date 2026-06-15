@@ -102,11 +102,43 @@ updateBooking(id: string, bookingData: FormData): Observable<BookingResponse> {
 }
 
 inprogressBookingJob(payload:any): Observable<BookingResponse> {
-  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.INPROGRESS}/${payload.id}`, {});
+  const { id, ...restPayload } = payload || {};
+  const requestBody: any = {};
+  if (restPayload?.dateTime) {
+    requestBody.dateTime = restPayload.dateTime;
+  }
+  if (restPayload?.remark) {
+    requestBody.remark = restPayload.remark;
+  }
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.INPROGRESS}/${id}`, requestBody);
 }
 
 completeBookingJob(payload:any): Observable<BookingResponse> {
-  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.COMPLETE}/${payload.id}`, {});
+  const { id, ...restPayload } = payload || {};
+  const requestBody: any = {};
+  if (restPayload?.dateTime) {
+    requestBody.dateTime = restPayload.dateTime;
+  }
+  if (restPayload?.remark) {
+    requestBody.remark = restPayload.remark;
+  }
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.COMPLETE}/${id}`, requestBody);
+}
+
+assignResourcesToBookingJob(jobId: string, payload:any): Observable<BookingResponse> {
+  return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.ASSIGN_RESOURCE}/${jobId}`, payload || {});
+}
+
+startBookingTask(taskId: string, payload:any): Observable<BookingResponse> {
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.TASK_START}/${taskId}`, payload || {});
+}
+
+endBookingTask(taskId: string, payload:any): Observable<BookingResponse> {
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.TASK_END}/${taskId}`, payload || {});
+}
+
+completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResponse> {
+  return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.ACTION_COMPLETE}/${actionId}`, payload || {});
 }
 
 
@@ -126,6 +158,10 @@ completeBookingJob(payload:any): Observable<BookingResponse> {
 
   getBookingJobById(id: string, payload: any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BOOKINGJOBS_BY_ID}/${id}`, payload);
+  }
+
+  generateIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {
+    return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BOOKINGJOBS_BY_ID}/${bookingJobId}`, payload || {});
   }
 
   // Delete booking
