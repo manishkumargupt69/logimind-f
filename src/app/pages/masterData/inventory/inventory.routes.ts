@@ -1,3 +1,4 @@
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { Routes } from '@angular/router';
 
 export const INVENTORY_ROUTES: Routes = [
@@ -23,7 +24,13 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: 'store',
-    data: { breadcrumb: 'Store' },
+    data: { breadcrumb: 'Store Master' },
     loadComponent: () => import('./store/store.component').then(m => m.StoreComponent)
+  },
+  {
+    path: 'store/store-form',
+    data: { breadcrumb: 'Store Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
   }
 ];

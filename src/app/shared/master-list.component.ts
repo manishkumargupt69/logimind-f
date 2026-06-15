@@ -30,13 +30,15 @@ ModuleRegistry.registerModules([]);
   selector: 'app-html-tooltip',
   standalone: true,
   imports: [CommonModule],
-  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg, #ffffff);color:var(--topbar-item-text-color, #333333);border:1px solid #ddd;border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;"></div>`,
+  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg, #ffffff);color:var(--topbar-item-text-color, #333333);border:1px solid #ddd;border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;      pointer-events: auto !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text;"></div>`,
 })
 export class HtmlTooltipComponent {
   value: string = '';
   agInit(params: any): void { this.value = params.value ?? ''; }
 }
-
 @Component({
   selector: 'app-master-list',
   standalone: true,
@@ -613,7 +615,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     const isPending = selected.status?.toLowerCase?.() === 'pending';
     return isPending;
   }
-  theme = themeQuartz.withParams({ accentColor: 'blue', headerBackgroundColor: '#f4f4f4', headerTextColor: '#000000', spacing: 12}) as unknown as {
+  theme = themeQuartz.withParams({ accentColor: 'blue', headerBackgroundColor: '#f4f4f4', headerTextColor: '#000000', spacing: 12 }) as unknown as {
     className: string;
     style: { [key: string]: string };
   };
@@ -729,7 +731,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Input() button8Tooltip: string = '';
   @Output() button8Function = new EventEmitter<void>();
 
-   // --- button9 --- 
+  // --- button9 --- 
   @Input() button9Enable: boolean = false;
   @Input() button9Show: boolean = false;
   @Input() button9Label: string = '';
@@ -738,7 +740,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button9Function = new EventEmitter<void>();
 
 
-   // --- button10 --- 
+  // --- button10 --- 
   @Input() button10Enable: boolean = false;
   @Input() button10Show: boolean = false;
   @Input() button10Label: string = '';
@@ -982,7 +984,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         whiteSpace: 'nowrap',
         overflowX: 'auto',
         overflowY: 'hidden',
-        textOverflow: 'unset' 
+        textOverflow: 'unset'
       }
     };
 
@@ -1025,7 +1027,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         // Allow all users to customize/resize/reorder columns
         this.isOwner = true;
         this.isReadOnlySettings = false;
-        
+
       } catch (err) {
         console.warn('⚠️ Failed to parse loginInfo from localStorage', err);
       }
@@ -1036,7 +1038,8 @@ export class MasterListComponent implements OnInit, OnChanges {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 0,
+      tooltipHideDelay: 2147483647,
+      tooltipInteraction: true,
       popupParent: document.body,
       alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
       suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
@@ -1365,7 +1368,7 @@ export class MasterListComponent implements OnInit, OnChanges {
           isNested: setting.isNested ?? (col as any)['isNested'],
           isHyperLink: setting.isHyperLink ?? false,
           isHtml: setting?.isHtml ?? false,
-        nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders']
+          nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders']
         } as ColDef);
 
         return defs;
@@ -1407,7 +1410,7 @@ export class MasterListComponent implements OnInit, OnChanges {
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
         isDateTime: (colDef as any)?.['isDateTime'] ?? prevSetting?.isDateTime ?? false,
-        isHyperLink: (colDef as any)?.['isHyperLink']?? prevSetting?.isHyperLink ?? false,
+        isHyperLink: (colDef as any)?.['isHyperLink'] ?? prevSetting?.isHyperLink ?? false,
         isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false
       };
     });
@@ -1565,226 +1568,226 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   applyTableSettings(settingForCurrentTable: any) {
-        if (settingForCurrentTable) {
-          this.settingId = settingForCurrentTable.id;
+    if (settingForCurrentTable) {
+      this.settingId = settingForCurrentTable.id;
 
-          const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
+      const ownerId = settingForCurrentTable.userId?.toString?.() ?? '';
 
-          this.settingOwnerId = ownerId;
-          // Allow all users to customize/resize/reorder columns
-          this.isOwner = true;
-          this.isReadOnlySettings = false;
+      this.settingOwnerId = ownerId;
+      // Allow all users to customize/resize/reorder columns
+      this.isOwner = true;
+      this.isReadOnlySettings = false;
 
-          const currentColumnDefs = [...this.columnDefs];
-          const resolveHeaderName = (field: string, fallback: string): string => {
-            const localizedDef = currentColumnDefs.find((col) => col.field === field);
-            const localizedHeader = typeof localizedDef?.headerName === 'string' ? localizedDef.headerName : '';
-            return fallback || localizedHeader || field;
+      const currentColumnDefs = [...this.columnDefs];
+      const resolveHeaderName = (field: string, fallback: string): string => {
+        const localizedDef = currentColumnDefs.find((col) => col.field === field);
+        const localizedHeader = typeof localizedDef?.headerName === 'string' ? localizedDef.headerName : '';
+        return fallback || localizedHeader || field;
+      };
+
+      this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
+        field: s.field,
+        headerName: resolveHeaderName(s.field, s.headerName),
+        visible: s.hide === false,
+        order: s.order ?? null,
+        width: s.width ?? null,
+        sortable: s.sortable ?? true,
+        filter: s.filter ?? true,
+        isNested: s.isNested ?? false,
+        isHyperLink: s.isHyperLink ?? false,
+        isHtml: s.isHtml ?? false,
+        nestedHeaders: s.nestedHeaders ?? [],
+        isDate: s.isDate ?? false,
+        isDateTime: s.isDateTime ?? false,
+        filterType: s.filterType,
+        filterValues: s.filterValues
+      }));
+
+      this.columnDefs = this.columnSettings.map((setting, index) => {
+        const isFirstColumn = index === 0;
+        const headerTextLength = (setting.headerName || setting.field || '').length;
+        const approxCharWidth = 8;
+        const iconSpace = 48;
+        const padding = 20;
+        const firstVisibleIndex = this.columnSettings.findIndex(s => s.visible);
+
+        const minWidth = Math.max(
+          headerTextLength * approxCharWidth + iconSpace + padding,
+          120
+        );
+        const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
+
+        let valueFormatter;
+        if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
+          valueFormatter = (params: any) => {
+            const loc = params.value;
+            return loc && loc.latitude && loc.longitude
+              ? `${loc.latitude} - ${loc.longitude}`
+              : '';
           };
+        }
+        if (setting.isDateTime) {
+          valueFormatter = (params: any) => {
+            if (!params.value) {
+              return '';
+            }
+            const date = new Date(params.value);
+            if (isNaN(date.getTime())) {
+              return params.value;
+            }
+            const day = date
+              .getDate()
+              .toString()
+              .padStart(2, '0');
 
-          this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-            field: s.field,
-            headerName: resolveHeaderName(s.field, s.headerName),
-            visible: s.hide === false,
-            order: s.order ?? null,
-            width: s.width ?? null,
-            sortable: s.sortable ?? true,
-            filter: s.filter ?? true,
-            isNested: s.isNested ?? false,
-            isHyperLink: s.isHyperLink ?? false,
-            isHtml: s.isHtml ?? false,
-            nestedHeaders: s.nestedHeaders ?? [],
-            isDate: s.isDate ?? false,
-            isDateTime: s.isDateTime ?? false,
-            filterType: s.filterType,
-            filterValues: s.filterValues
-          }));
-
-          this.columnDefs = this.columnSettings.map((setting, index) => {
-            const isFirstColumn = index === 0;
-            const headerTextLength = (setting.headerName || setting.field || '').length;
-            const approxCharWidth = 8;
-            const iconSpace = 48;
-            const padding = 20;
-            const firstVisibleIndex = this.columnSettings.findIndex(s => s.visible);
-
-            const minWidth = Math.max(
-              headerTextLength * approxCharWidth + iconSpace + padding,
-              120
+            const month = date.toLocaleString(
+              'en-US',
+              { month: 'short' }
             );
-            const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
+            const year = date
+              .getFullYear()
+              .toString()
+              .slice(-2);
 
-            let valueFormatter;
+            // Time in AM/PM
+            const time = date.toLocaleString(
+              'en-US',
+              {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+              }
+            );
+            return `${day}-${month}-${year} ${time}`;
+          };
+        } else if (setting.isDate) {
+          valueFormatter = (params: any) => {
+            if (!params.value) return '';
+            const date = new Date(params.value);
+            if (isNaN(date.getTime())) return params.value;
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const year = date.getFullYear().toString().slice(-2);
+            return `${day}-${month}-${year}`;
+          };
+        }
+
+        let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;
+        let filterComponent = undefined;
+        let filterParams = undefined;
+        if (
+          setting.filter === 'customFilter' &&
+          setting.filterType === 'dropdown' &&
+          Array.isArray(setting.filterValues)
+        ) {
+          filterComponent = CustomDropdownFilterComponent;
+          filterParams = { filterValues: setting.filterValues };
+          filter = undefined;
+        } else if (setting.filter === 'customFilter') {
+          console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
+        }
+
+        const colDef: ColDef = {
+          field: setting.field,
+          headerName: setting.headerName,
+          hide: !setting.visible,
+          sortable: setting.sortable,
+          ...(filter !== undefined ? { filter } : {}),
+          ...(filterComponent ? { filter: filterComponent } : {}),
+          ...(filterParams ? { filterParams } : {}),
+          editable: false,
+          width: setting.width ?? 250,
+          minWidth,
+          resizable: true,
+          headerComponent: 'sortAlwaysHeader',
+
+          tooltipField: setting.field,
+          tooltipValueGetter: (params) => {
             if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
-              valueFormatter = (params: any) => {
-                const loc = params.value;
-                return loc && loc.latitude && loc.longitude
-                  ? `${loc.latitude} - ${loc.longitude}`
-                  : '';
-              };
+              const loc = params.value;
+              return loc && loc.latitude && loc.longitude
+                ? `Location: ${loc.latitude}, ${loc.longitude}`
+                : '';
             }
-            if (setting.isDateTime) {
-              valueFormatter = (params: any) => {
-                if (!params.value) {
-                  return '';
-                }
-                const date = new Date(params.value);
-                if (isNaN(date.getTime())) {
-                  return params.value;
-                }
-                const day = date
-                  .getDate()
-                  .toString()
-                  .padStart(2, '0');
-
-                const month = date.toLocaleString(
-                  'en-US',
-                  { month: 'short' }
-                );
-                const year = date
-                  .getFullYear()
-                  .toString()
-                  .slice(-2);
-
-                // Time in AM/PM
-                const time = date.toLocaleString(
-                  'en-US',
-                  {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: true
-                  }
-                );
-                return `${day}-${month}-${year} ${time}`;
-              };
-            }else if (setting.isDate) {
-              valueFormatter = (params: any) => {
-                if (!params.value) return '';
-                const date = new Date(params.value);
-                if (isNaN(date.getTime())) return params.value;
-                const day = date.getDate().toString().padStart(2, '0');
-                const month = date.toLocaleString('en-US', { month: 'short' });
-                const year = date.getFullYear().toString().slice(-2);
-                return `${day}-${month}-${year}`;
-              };
+            if (setting.isDate && params.value) {
+              const date = new Date(params.value);
+              if (!isNaN(date.getTime())) {
+                return date.toLocaleString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                });
+              }
             }
+            return params.value != null ? String(params.value) : '';
+          },
 
-            let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;
-            let filterComponent = undefined;
-            let filterParams = undefined;
-            if (
-              setting.filter === 'customFilter' &&
-              setting.filterType === 'dropdown' &&
-              Array.isArray(setting.filterValues)
-            ) {
-              filterComponent = CustomDropdownFilterComponent;
-              filterParams = { filterValues: setting.filterValues };
-              filter = undefined;
-            } else if (setting.filter === 'customFilter') {
-              console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
+          ...(!setting.isNested && !setting.isHyperLink && {
+            cellStyle: {
+              whiteSpace: 'nowrap',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              textOverflow: 'unset'
             }
+          }),
 
-            const colDef: ColDef = {
-              field: setting.field,
-              headerName: setting.headerName,
-              hide: !setting.visible,
-              sortable: setting.sortable,
-              ...(filter !== undefined ? { filter } : {}),
-              ...(filterComponent ? { filter: filterComponent } : {}),
-              ...(filterParams ? { filterParams } : {}),
-              editable: false,
-              width: setting.width ?? 250,
-              minWidth,
-              resizable: true,
-              headerComponent: 'sortAlwaysHeader',
+          ...(showCheckboxes && {
+            checkboxSelection: true,
+            headerCheckboxSelection: true,
+          }),
 
-              tooltipField: setting.field,
-              tooltipValueGetter: (params) => {
-                if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
-                  const loc = params.value;
-                  return loc && loc.latitude && loc.longitude
-                    ? `Location: ${loc.latitude}, ${loc.longitude}`
-                    : '';
-                }
-                if (setting.isDate && params.value) {
-                  const date = new Date(params.value);
-                  if (!isNaN(date.getTime())) {
-                    return date.toLocaleString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    });
-                  }
-                }
-                return params.value != null ? String(params.value) : '';
-              },
-
-              ...(!setting.isNested && !setting.isHyperLink && {
-                cellStyle: {
-                  whiteSpace: 'nowrap', 
-                  overflowX: 'auto',
-                  overflowY: 'hidden',
-                  textOverflow: 'unset' 
-                }
-              }),
-
-              ...(showCheckboxes && {
-                checkboxSelection: true,
-                headerCheckboxSelection: true,
-              }),
-
-              ...(setting.isNested && {
-                cellRenderer: () => {
-                  return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg);
+          ...(setting.isNested && {
+            cellRenderer: () => {
+              return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg);
                   color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
-                },
-                onCellClicked: (params: any) => {
-                  this.openNestedDialog(params.value, { ...setting, router: this.router });
-                }
-              }),
+            },
+            onCellClicked: (params: any) => {
+              this.openNestedDialog(params.value, { ...setting, router: this.router });
+            }
+          }),
 
-              ...(setting.isHtml && {
-                cellRenderer: (params: any) => {
-                  return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
-                },
-                onCellClicked: (params: any) => {
-                  if (params.value) {
-                    this.htmlDialogContent = params.value;
-                    this.showHtmlDialog = true;
-                  }
-                },
-                tooltipField: setting.field,
-                tooltipComponent: 'htmlTooltip',
-                tooltipValueGetter: (params: any) => params.value ?? '',
-              }),
+          ...(setting.isHtml && {
+            cellRenderer: (params: any) => {
+              return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
+            },
+            onCellClicked: (params: any) => {
+              if (params.value) {
+                this.htmlDialogContent = params.value;
+                this.showHtmlDialog = true;
+              }
+            },
+            tooltipField: setting.field,
+            tooltipComponent: 'htmlTooltip',
+            tooltipValueGetter: (params: any) => params.value ?? '',
+          }),
 
-              ...(setting.isHyperLink && {
-                cellRenderer: (params: any) => {
-                  return `<a 
+          ...(setting.isHyperLink && {
+            cellRenderer: (params: any) => {
+              return `<a 
                     href="javascript:void(0)" 
                     style="color: #1976d2 !important; text-decoration: underline!important; cursor: pointer!important"; transition: color 0.2s ease !important;"
                     onmouseover="this.style.color='#1976d2 !important'"
                     onmouseout="this.style.color='#071cfa !important'"
                   >${params.value || 'View'}</a>`;
-                },
-                onCellClicked: (params: any) => {
-                  this.hyperLinkClicked.emit(params.data);
-                }
-              }),
+            },
+            onCellClicked: (params: any) => {
+              this.hyperLinkClicked.emit(params.data);
+            }
+          }),
 
-              ...(valueFormatter && { valueFormatter }),
-            };
+          ...(valueFormatter && { valueFormatter }),
+        };
 
-            return colDef;
-          });
-          this.finishInit();
-        } else {
-          this.isReadOnlySettings = false;
-          this.isOwner = true;
-          this.finishInit();
-        }
+        return colDef;
+      });
+      this.finishInit();
+    } else {
+      this.isReadOnlySettings = false;
+      this.isOwner = true;
+      this.finishInit();
+    }
   }
 
   openNestedDialog(nestedData: any[], parentColDef?: any) {
