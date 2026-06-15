@@ -31,6 +31,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { primeNgModules } from '@/importPrimeNg';
+import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -62,8 +63,8 @@ import { primeNgModules } from '@/importPrimeNg';
 })
 
 export class GsrnFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   serialQty: number = 0;
   serialRowIndex: number | null = null;
@@ -238,6 +239,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   constructor(
     private process_service: ProcurementService,
     private partyService: PartyService,
+    private inventoryService: InventoryService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private itemService: ItemService,
@@ -337,7 +339,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (branchId) {
       params.filters = { locationId: branchId };
     }
-    this.partyService.getStore(params).subscribe((res: any) => {
+    this.inventoryService.getStore(params).subscribe((res: any) => {
       this.storeOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.storeName,
         value: item.id
