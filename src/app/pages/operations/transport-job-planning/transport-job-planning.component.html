@@ -24,7 +24,7 @@
 
         <div class="form-field">
           <label for="from">{{ t('label.source', 'Source') }}<span class="required">*</span></label>
-          <app-lazy-dropdown
+        <app-lazy-dropdown
             [endpoint]="locationEndpoint"
             [payload]="locationPayload"
             [optionLabel]="'branchName'"
@@ -32,6 +32,7 @@
             [labelField]="'branchName'"
             [value]="hubLoadingForm.get('from')?.value"
             [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
+            (optionSelect)="onSourceOptionSelect($event)"
             (valueChange)="hubLoadingForm.get('from')?.setValue($event); onSourceChange({ value: $event })">
           </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
@@ -41,7 +42,7 @@
 
         <div class="form-field">
           <label for="destination">{{ t('label.destination', 'Destination') }}<span class="required">*</span></label>
-          <app-lazy-dropdown
+        <app-lazy-dropdown
             [endpoint]="locationEndpoint"
             [payload]="locationPayload"
             [optionLabel]="'branchName'"
@@ -49,6 +50,7 @@
             [labelField]="'branchName'"
             [value]="hubLoadingForm.get('destination')?.value"
             [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
+            (optionSelect)="onDestinationOptionSelect($event)"
             (valueChange)="hubLoadingForm.get('destination')?.setValue($event); onDestinationChange({ value: $event })">
           </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">

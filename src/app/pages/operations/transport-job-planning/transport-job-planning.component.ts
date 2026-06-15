@@ -439,6 +439,8 @@ export class TransportJobPlanningComponent implements OnInit {
   isSaving = false;
   source = { lat: 0, lng: 0 };
   destination = { lat: 0, lng: 0 };
+  selectedSourceObject: any = null;
+  selectedDestinationObject: any = null;
   private waypointRequestId = 0;
   private prefillSelectionMeta: {
     sourceLabel: string;
@@ -995,10 +997,23 @@ export class TransportJobPlanningComponent implements OnInit {
         lat: Number(firstSegment?.lat ?? firstSegment?.latitude ?? 0),
         lng: Number(firstSegment?.lng ?? firstSegment?.longitude ?? 0)
       };
+      // Seed selectedSourceObject from the first routeSegment so getBoundaryPoint
+      // can resolve coordinates even when locationOptions have no lat/lng data.
+      this.selectedSourceObject = {
+        label: this.normalizeToLabelString(firstSegment?.location ?? tripData?.source ?? tripData?.from),
+        latitude: this.source.lat,
+        longitude: this.source.lng
+      };
       const lastSegment = tripData.routeSegment[tripData.routeSegment.length - 1];
       this.destination = {
         lat: Number(lastSegment?.lat ?? lastSegment?.latitude ?? 0),
         lng: Number(lastSegment?.lng ?? lastSegment?.longitude ?? 0)
+      };
+      // Seed selectedDestinationObject from the last routeSegment.
+      this.selectedDestinationObject = {
+        label: this.normalizeToLabelString(lastSegment?.location ?? tripData?.destination),
+        latitude: this.destination.lat,
+        longitude: this.destination.lng
       };
     };
     const ownershipRaw = tripData?.ownershipType;
@@ -1657,6 +1672,14 @@ export class TransportJobPlanningComponent implements OnInit {
   onSourceChange(event: any): void {
     const selectedBranch = this.locationOptions.find(branch => branch.value === event.value);
     this.selectedFrom = selectedBranch?.label || event.value || '';
+    // Persist the full option so lat/lng are available independent of the options list state.
+    this.selectedSourceObject = selectedBranch?.data || selectedBranch || null;
+    if (this.selectedSourceObject) {
+      this.source = {
+        lat: Number(this.selectedSourceObject?.latitude ?? this.selectedSourceObject?.lat ?? 0),
+        lng: Number(this.selectedSourceObject?.longitude ?? this.selectedSourceObject?.lng ?? 0)
+      };
+    }
     this.enforceViaSelectionConstraints();
     this.updateViaOptionState();
     this.rebuildRoutePlan();
@@ -1665,9 +1688,51 @@ export class TransportJobPlanningComponent implements OnInit {
   onDestinationChange(event: any): void {
     const selectedBranch = this.destinationOptions.find(branch => branch.value === event.value);
     this.selectedTo = selectedBranch?.label || event.value || '';
+    // Persist the full option so lat/lng are available independent of the options list state.
+    this.selectedDestinationObject = selectedBranch?.data || selectedBranch || null;
+    if (this.selectedDestinationObject) {
+      this.destination = {
+        lat: Number(this.selectedDestinationObject?.latitude ?? this.selectedDestinationObject?.lat ?? 0),
+        lng: Number(this.selectedDestinationObject?.longitude ?? this.selectedDestinationObject?.lng ?? 0)
+      };
+    }
     this.enforceViaSelectionConstraints();
     this.updateViaOptionState();
     this.rebuildRoutePlan();
+  }
+
+  /**
+   * Called by app-lazy-dropdown's (optionSelect) event which emits the full raw
+   * API record — including latitude/longitude — at the moment the user selects.
+   * This is the primary way we capture coordinates for the source location.
+   */
+  onSourceOptionSelect(option: any): void {
+    if (!option) {
+      this.selectedSourceObject = null;
+      this.source = { lat: 0, lng: 0 };
+      return;
+    }
+    this.selectedSourceObject = option;
+    this.source = {
+      lat: Number(option?.latitude ?? option?.lat ?? 0),
+      lng: Number(option?.longitude ?? option?.lng ?? 0)
+    };
+  }
+
+  /**
+   * Called by app-lazy-dropdown's (optionSelect) event for the destination dropdown.
+   */
+  onDestinationOptionSelect(option: any): void {
+    if (!option) {
+      this.selectedDestinationObject = null;
+      this.destination = { lat: 0, lng: 0 };
+      return;
+    }
+    this.selectedDestinationObject = option;
+    this.destination = {
+      lat: Number(option?.latitude ?? option?.lat ?? 0),
+      lng: Number(option?.longitude ?? option?.lng ?? 0)
+    };
   }
 
   onViaChange(event: any): void {
@@ -2245,27 +2310,43 @@ export class TransportJobPlanningComponent implements OnInit {
     const controlName = type === 'source' ? 'from' : 'destination';
     const selectedValue = this.hubLoadingForm.get(controlName)?.value;
     const selectedValueLabel = this.normalizeToLabelString(selectedValue);
-    const options = type === 'source' ? this.locationOptions : this.destinationOptions;
-    const selectedOption = (options || []).find((option: any) => {
-      const optionValue = this.normalizeToLabelString(option?.value);
-      const optionLabel = this.normalizeToLabelString(option?.label);
-      return option?.value === selectedValue ||
-        (selectedValueLabel && (optionValue === selectedValueLabel || optionLabel === selectedValueLabel));
-    });
-    const optionData = selectedOption?.data || {};
-    const locationLabel = selectedOption?.label || selectedValueLabel || optionData?.branchName || '';
-    let lat = Number(optionData?.latitude ?? selectedOption?.latitude ?? selectedOption?.lat);
-    let lng = Number(optionData?.longitude ?? selectedOption?.longitude ?? selectedOption?.lng);
 
-    if (!lat && !lng) {
+    // Primary: use the saved full option object captured at selection time or seeded from routeSegment.
+    // This avoids relying on the options list which may not always carry lat/lng.
+    const savedObj = type === 'source' ? this.selectedSourceObject : this.selectedDestinationObject;
+    let lat = Number(savedObj?.latitude ?? savedObj?.lat ?? 0);
+    let lng = Number(savedObj?.longitude ?? savedObj?.lng ?? 0);
+    let locationLabel = this.normalizeToLabelString(savedObj?.label ?? savedObj?.branchName ?? savedObj?.nameCode ?? '');
+
+    // Secondary: look up from current options list (may have full data when freshly loaded).
+    if (!this.isValidCoordinatePair(lat, lng)) {
+      const options = type === 'source' ? this.locationOptions : this.destinationOptions;
+      const selectedOption = (options || []).find((option: any) => {
+        const optionValue = this.normalizeToLabelString(option?.value);
+        const optionLabel = this.normalizeToLabelString(option?.label);
+        return option?.value === selectedValue ||
+          (selectedValueLabel && (optionValue === selectedValueLabel || optionLabel === selectedValueLabel));
+      });
+      const optionData = selectedOption?.data || {};
+      locationLabel = locationLabel || selectedOption?.label || selectedValueLabel || optionData?.branchName || '';
+      lat = Number(optionData?.latitude ?? optionData?.lat ?? selectedOption?.latitude ?? selectedOption?.lat ?? 0);
+      lng = Number(optionData?.longitude ?? optionData?.lng ?? selectedOption?.longitude ?? selectedOption?.lng ?? 0);
+    } else {
+      locationLabel = locationLabel || selectedValueLabel;
+    }
+
+    // Tertiary: fall back to this.source / this.destination (populated in edit mode from routeSegment).
+    if (!this.isValidCoordinatePair(lat, lng)) {
       if (type === 'source') {
         lat = Number(this.source.lat);
         lng = Number(this.source.lng);
-      } else if (type === 'destination') {
+      } else {
         lat = Number(this.destination.lat);
         lng = Number(this.destination.lng);
       }
     }
+
+    locationLabel = locationLabel || selectedValueLabel;
 
     const fallbackBoundary = this.getRoutePathBoundaryPoint(type);
     const effectiveLocation = locationLabel || fallbackBoundary?.location || '';
