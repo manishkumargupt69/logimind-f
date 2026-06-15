@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
-  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef
+  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges
 } from '@angular/core';
 import {
   FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule
@@ -39,7 +39,7 @@ import type {
   templateUrl: './job-sheet-form.component.html',
   styleUrl: './job-sheet-form.component.scss'
 })
-export class JobSheetFormComponent implements OnInit {
+export class JobSheetFormComponent implements OnInit, OnChanges {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -51,10 +51,17 @@ export class JobSheetFormComponent implements OnInit {
 
   jobSheetForm!: FormGroup;
   isEditMode = false;
-  viewOnly = false;
-  isReadOnly = false;
-  returnUrl = '/fleet-maintenance/job-sheet-managment';
   initialValue: any = {};
+  private isComponentInitialized = false;
+
+  @Input() jobSheetId: string | null = null;
+  @Input() viewOnly = false;
+  @Input() returnUrl = '/fleet-maintenance/job-sheet-managment';
+  @Input() showActions = true;
+
+  @Output() cancelClicked = new EventEmitter<void>();
+
+  isReadOnly = false;
 
   // Dropdown options
   locationOptions: DropdownOption[] = [];
@@ -71,7 +78,6 @@ export class JobSheetFormComponent implements OnInit {
 
   lastKm = 0;
   minExpectedCompletionDate: Date | null = null;
-  jobSheetId: string | null = null;
   vehicleInfo: any = null;
   driverInfo: any = null;
   locationName = '';
@@ -146,6 +152,33 @@ export class JobSheetFormComponent implements OnInit {
     this.resolveNavigationState();
     this.loadLookups();
     this.setupConditionalValidation();
+    this.isComponentInitialized = true;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['viewOnly']) {
+      this.isReadOnly = this.viewOnly;
+      if (this.jobSheetForm) {
+        if (this.viewOnly) {
+          this.jobSheetForm.disable();
+        } else {
+          this.jobSheetForm.enable();
+        }
+      }
+    }
+
+    if (changes['jobSheetId'] && !changes['jobSheetId'].firstChange) {
+      const newId = changes['jobSheetId'].currentValue;
+      if (newId) {
+        this.loadDetail(newId);
+      } else {
+        this.jobSheetId = null;
+        this.initialValue = {};
+        this.isEditMode = false;
+        this.initForm();
+        this.cdr.markForCheck();
+      }
+    }
   }
 
   initForm(): void {
@@ -805,6 +838,12 @@ export class JobSheetFormComponent implements OnInit {
   }
 
   private resolveNavigationState(): void {
+    if (this.jobSheetId) {
+      this.isReadOnly = this.viewOnly;
+      this.loadDetail(this.jobSheetId);
+      return;
+    }
+
     const routeId = this.route.snapshot.paramMap.get('id');
     const queryId = this.route.snapshot.queryParams['id'];
 
@@ -1070,7 +1109,11 @@ export class JobSheetFormComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+    if (this.cancelClicked.observed) {
+      this.cancelClicked.emit();
+    } else {
+      this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+    }
   }
 
   private saveStep2(onSuccess: () => void): void {
@@ -1113,6 +1156,7 @@ export class JobSheetFormComponent implements OnInit {
     const mappedOrms = this.getMappedOrms();
     const payload = { ormDetails: mappedOrms };
     const updatePayload = buildUpdatePayload(this.initialValue, payload);
+    console.log("changed payload ", updatePayload)
     if (!updatePayload.hasChanges) {
       onSuccess();
       return;

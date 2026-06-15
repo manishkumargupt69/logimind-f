@@ -1012,7 +1012,7 @@
   </div>
 
   <!-- Sticky Actions Navigation Footer -->
-  <div class="dynamic-form-sticky-actions flex justify-between items-center mt-6 w-full">
+  <div *ngIf="showActions" class="dynamic-form-sticky-actions flex justify-between items-center mt-6 w-full">
     <!-- Left: Cancel Button -->
     <div>
       <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"

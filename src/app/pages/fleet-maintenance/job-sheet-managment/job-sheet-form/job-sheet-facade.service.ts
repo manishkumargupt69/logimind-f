@@ -540,7 +540,6 @@ export class JobSheetFacadeService {
       pendingQty: mat.pendingQty,
       remarks: mat.remarks || '',
       status: mat.status || mat.approvalStatus || 'DRAFT',
-      uomId: mat.uomId,
       make: mat.make || ''
     }));
 
