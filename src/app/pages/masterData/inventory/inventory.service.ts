@@ -48,7 +48,12 @@ export class InventoryService {
   }
 
   // Store
-  getStores(payload: any): Observable<any> {
+  getStore(payload: any): Observable<any> {
     return this.apiClient.post(STORE_ENDPOINTS.GET_ALL, payload);
   }
+
+  deleteStore(ids: string[]): Observable<any> {
+    return this.apiClient.post(STORE_ENDPOINTS.DELETE, { ids });
+  }
+
 }

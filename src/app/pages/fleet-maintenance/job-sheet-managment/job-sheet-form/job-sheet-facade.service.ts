@@ -534,17 +534,18 @@ export class JobSheetFacadeService {
       itemGroupId: mat.itemGroupId,
       itemSubGroupId: mat.itemSubGroupId,
       itemId: mat.itemCode,
-      stockQty: mat.stockQty,
+      availableQty: mat.availableQty,
       requiredQty: mat.requiredQty,
+      issuedQty: mat.issuedQty,
+      pendingQty: mat.pendingQty,
       remarks: mat.remarks || '',
       status: mat.status || mat.approvalStatus || 'DRAFT',
-      uomId: mat.uomId,
       make: mat.make || ''
     }));
 
+    const { storeId: deletedStoreId, ...restInitial } = initialValue || {};
     return {
-      ...initialValue,
-      storeId: storeId,
+      ...restInitial,
       materialRequirements: formattedMaterials
     };
   }
