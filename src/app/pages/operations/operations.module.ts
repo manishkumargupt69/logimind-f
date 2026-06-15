@@ -27,6 +27,7 @@ const routes: Routes = [
   // Future operations can be added here:
   {
     path: 'transport-job-planning',
+    data: { breadcrumb: 'Transport Job Planning' },
     loadComponent: () => import('./transport-job-planning/transport-job-planning.component').then(m => m.TransportJobPlanningComponent)
   },
 
@@ -36,7 +37,7 @@ const routes: Routes = [
   },
   {
     path: 'voucher',
-    data: {breadcrumb: 'Operations'},
+    data: { breadcrumb: 'Operations' },
     loadComponent: () => import('./voucher/voucher.component').then(m => m.VoucherComponent)
   },
 
@@ -50,13 +51,13 @@ const routes: Routes = [
     loadComponent: () => import('./consignment-note/consignment-note.component').then(m => m.ConsignmentNoteComponent)
   },
   {
-  path: 'config-form',
-  data: {breadcrumb: 'Form Configuration Form'},  
-  loadComponent: () => import('./config-form/config-form.component').then(m => m.ConfigFormComponent)
+    path: 'config-form',
+    data: { breadcrumb: 'Form Configuration Form' },
+    loadComponent: () => import('./config-form/config-form.component').then(m => m.ConfigFormComponent)
   },
   {
-  path: 'config-list',
-  loadComponent: () => import('./config-form-list/config-form-list.component').then(m => m.ConfigFormListComponent)
+    path: 'config-list',
+    loadComponent: () => import('./config-form-list/config-form-list.component').then(m => m.ConfigFormListComponent)
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }

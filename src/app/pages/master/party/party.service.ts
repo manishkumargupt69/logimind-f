@@ -1,4 +1,4 @@
-import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, TRAILER_ENDPOINTS, DRIVER_COUNSELLING_ENDPOINTS, TRIP_ADVANCE_MASTER_ENDPOINTS, SUB_ADVANCE_TYPE_ENDPOINTS, VEHICLE_TYPE_MODEL_ENDPOINTS } from '@/apiEndPoint';
+import { BILLING_PARTY_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, CUSTOMER_ENDPOINTS, DAILY_FUEL_RATE_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS, STORE_ENDPOINTS, TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS, VEHICLE_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS, VEHICLE_EVENT_ENDPOINTS, DRIVER_COUNSELLING_ENDPOINTS, TRIP_ADVANCE_MASTER_ENDPOINTS, SUB_ADVANCE_TYPE_ENDPOINTS, VEHICLE_TYPE_MODEL_ENDPOINTS } from '@/apiEndPoint';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -163,35 +163,6 @@ export class PartyService {
     );
   }
 
-  // DRIVER  api 
-  getDriver(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteDriver(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['DELETE']}`,
-      { body: { ids } }
-    );
-  }
-
-  updateDriver(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addDriver(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['ADD']}`, data
-    );
-  }
-
-  detailDriver(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${DRIVER_MASTER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
-  }
-
   // vendor  api 
   getVehicle(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${VEHICLE_ENDPOINTS['GET_ALL']}`, payload);
@@ -214,31 +185,6 @@ export class PartyService {
   addVehicle(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${VEHICLE_ENDPOINTS['ADD']}`, data
-    );
-  }
-
-  // store  api
-  getStore(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${STORE_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteStore(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${STORE_ENDPOINTS['DELETE']}`,
-      { body: { ids } }
-    );
-  }
-
-  updateStore(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${STORE_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addStore(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${STORE_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -459,36 +405,6 @@ export class PartyService {
   detailVehicleEvent(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${VEHICLE_EVENT_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
-
-  // Trailer api
-  getTrailer(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${TRAILER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteTrailer(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${TRAILER_ENDPOINTS['DELETE']}`,
-      { body: { ids } }
-    );
-  }
-
-  updateTrailer(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${TRAILER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addTrailer(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${TRAILER_ENDPOINTS['ADD']}`, data
-    );
-  }
-
-  detailTrailer(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${TRAILER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
-  }
-
 
   //  driver counselling api
   getDriverCounselling(payload: any): Observable<any> {

@@ -1,3 +1,4 @@
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 import { Routes } from '@angular/router';
 
 export const FLEET_ROUTES: Routes = [
@@ -8,8 +9,13 @@ export const FLEET_ROUTES: Routes = [
   },
   {
     path: 'driver',
-    data: { breadcrumb: 'Driver' },
+    data: { breadcrumb: 'Driver Master' },
     loadComponent: () => import('./driver/driver.component').then(m => m.DriverComponent)
+  },
+  {
+    path: 'driver/driver-form',
+    data: { breadcrumb: 'Driver Master Form' },
+    loadComponent: () => import('./driver/driver-form/driver-form.component').then(m => m.DriverFormComponent),
   },
   {
     path: 'fleet-traffic',
@@ -23,8 +29,14 @@ export const FLEET_ROUTES: Routes = [
   },
   {
     path: 'trailer',
-    data: { breadcrumb: 'Trailer' },
+    data: { breadcrumb: 'Trailer Master' },
     loadComponent: () => import('./trailer/trailer.component').then(m => m.TrailerComponent)
+  },
+  {
+    path: 'trailer/trailer-form',
+    data: { breadcrumb: 'Trailer Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
   },
   {
     path: 'trip-advance-budget-matrix',

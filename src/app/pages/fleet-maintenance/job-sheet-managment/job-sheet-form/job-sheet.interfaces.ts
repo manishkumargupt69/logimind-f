@@ -81,9 +81,11 @@ export interface MaterialItemRow {
   itemSubGroupName?: string;
   itemCode: string;
   itemName?: string;
-  stockQty: number;
+  availableQty: number;
   requiredQty: number;
-  uomId: string;
+  issuedQty?: number;
+  pendingQty?: number;
+  uomId?: string;
   uomName?: string;
   remarks?: string;
   approvalStatus: MaterialApprovalStatus;
@@ -133,7 +135,9 @@ export interface JobSheetPayload {
   driverComplaints?: ComplaintItem[];
   preventiveMaintenances?: PreventiveMaintenanceItem[];
   workItems: WorkItemRow[];
-  materials: MaterialItemRow[];
+  materialRequirements?: any[];
+  storeId?: string;
+  store?: any;
   documents?: JobSheetDocument[];
   locationId?: string;
   jobSheetNo?: string;

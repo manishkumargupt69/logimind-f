@@ -57,17 +57,6 @@ export const PARTY_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'driver',
-        data: { breadcrumb: 'Driver' },
-        loadComponent: () => import('./driver/driver.component').then((m) => m.DriverComponent)
-    },
-    {
-        path: 'driver/driver-form',
-        data: { breadcrumb: 'Driver Form' },
-        loadComponent: () => import('./driver/driver-form/driver-form.component').then((m) => m.DriverFormComponent),
-        // canActivate: [FormAccessGuard]
-    },
-    {
         path: 'vehicle',
         data: { breadcrumb: 'Vehicle' },
         loadComponent: () => import('./vehicle/vehicle.component').then((m) => m.VehicleComponent)
@@ -75,17 +64,6 @@ export const PARTY_ROUTES: Routes = [
     {
         path: 'vehicle/vehicle-form',
         data: { breadcrumb: 'Vehicle master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'store',
-        data: { breadcrumb: 'Store' },
-        loadComponent: () => import('./store/store.component').then((m) => m.StoreComponent)
-    },
-    {
-        path: 'store/store-form',
-        data: { breadcrumb: 'Store Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
@@ -160,17 +138,6 @@ export const PARTY_ROUTES: Routes = [
     {
         path: 'vehicle-event/vehicle-event-form',
         data: { breadcrumb: 'Vehicle Event Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'trailer',
-        data: { breadcrumb: 'Trailer' },
-        loadComponent: () => import('./trailer/trailer.component').then((m) => m.TrailerComponent)
-    },
-    {
-        path: 'trailer/trailer-form',
-        data: { breadcrumb: 'Trailer Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },

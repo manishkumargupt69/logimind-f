@@ -239,7 +239,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "assign": "Assign",
         "uploadPod": "Upload POD",
         "addManual": "Add Manually",
-        "verify": "Verify"
+        "verify": "Verify",
+        "addMaterial": "Add Material",
+        "editMaterial": "Edit Material"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -529,10 +531,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectHsdSource": "Select HSD Source",
         "enterLtr": "Enter Ltr",
         "selectPurpose": "Select Purpose",
-        "enterAmount": "Enter Amount"
+        "enterAmount": "Enter Amount",
+        "selectStore": "Select Store",
+        "selectItemCode": "Select Item",
+        "selectUom": "Select UoM"
     },
     "label": {
+        "preventiveMaintenanceReference": "Preventive Maintenance Reference",
+        "noPmSelectedInReference": "No preventive maintenance items selected in the previous tab.",
         "stockQuantity": "Stock Quantity",
+        "issuedQty": "Issued Qty",
+        "pendingQty": "Pending Qty",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
         "workItemDescription": "Work Item Description",
@@ -1343,7 +1352,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "dueKm": "Due KM",
         "dueDate": "Due Date",
         "overdueKm": "Overdue KM",
-        "overdueDays": "Overdue Days"
+        "overdueDays": "Overdue Days",
+        "selectStore": "Select Store",
+        "materialsList": "Material Requirements",
+        "requiredQty": "Required Qty",
+        "noMaterialsAdded": "No material requirements added. Select a store and click Add Material to add items.",
+        "materials": "Materials",
+        "materialsPlaceholder": "Request and authorize spare parts, lubricants, tyres, and items from the inventory store."
     },
     "errorMessages": {
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
@@ -1523,7 +1538,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "requiredAndGreaterThanZero": "Required and must be > 0",
         "failedToFetchTripDetails": "Failed to fetch trip details.",
         "fillAllRequiredFieldsTrip": "Please fill all required fields and ensure a valid trip exists.",
-        "failedToSubmitTripAdvance": "Failed to submit Trip Advance Request."
+        "failedToSubmitTripAdvance": "Failed to submit Trip Advance Request.",
+        "storeRequired": "Store is required",
+        "itemSubGroupRequired": "Item Sub Group is required",
+        "itemCodeRequired": "Item is required",
+        "requiredQtyRequired": "Required Qty is required",
+        "uomRequired": "UoM is required"
     },
     "common": {
         "refresh": "Refresh",
