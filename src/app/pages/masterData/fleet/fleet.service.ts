@@ -20,29 +20,13 @@ export class FleetService {
     return this.apiClient.post(VEHICLE_ENDPOINTS.GET_ALL, payload);
   }
 
-  addVehicle(payload: any): Observable<any> {
-    return this.apiClient.post(VEHICLE_ENDPOINTS.ADD, payload);
-  }
-
-  updateVehicle(id: string, payload: any): Observable<any> {
-    return this.apiClient.put(`${VEHICLE_ENDPOINTS.UPDATE}/${id}`, payload);
-  }
-
   deleteVehicle(ids: string[]): Observable<any> {
     return this.apiClient.post(VEHICLE_ENDPOINTS.DELETE, { ids });
   }
 
   // Driver
-  getDrivers(payload: any): Observable<any> {
+  getDriver(payload: any): Observable<any> {
     return this.apiClient.post(DRIVER_MASTER_ENDPOINTS.GET_ALL, payload);
-  }
-
-  addDriver(payload: any): Observable<any> {
-    return this.apiClient.post(DRIVER_MASTER_ENDPOINTS.ADD, payload);
-  }
-
-  updateDriver(id: string, payload: any): Observable<any> {
-    return this.apiClient.put(`${DRIVER_MASTER_ENDPOINTS.UPDATE}/${id}`, payload);
   }
 
   deleteDriver(ids: string[]): Observable<any> {
@@ -50,16 +34,8 @@ export class FleetService {
   }
 
   // Trailer
-  getTrailers(payload: any): Observable<any> {
+  getTrailer(payload: any): Observable<any> {
     return this.apiClient.post(TRAILER_ENDPOINTS.GET_ALL, payload);
-  }
-
-  addTrailer(payload: any): Observable<any> {
-    return this.apiClient.post(TRAILER_ENDPOINTS.ADD, payload);
-  }
-
-  updateTrailer(id: string, payload: any): Observable<any> {
-    return this.apiClient.put(`${TRAILER_ENDPOINTS.UPDATE}/${id}`, payload);
   }
 
   deleteTrailer(ids: string[]): Observable<any> {
