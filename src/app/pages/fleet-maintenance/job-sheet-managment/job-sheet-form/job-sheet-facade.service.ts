@@ -480,4 +480,72 @@ export class JobSheetFacadeService {
       map(res => res?.data?.data || res?.data || res || {})
     );
   }
+
+  getStores(locationId: string, search: string = ''): Observable<any> {
+    return this.jobSheetService.getStores(locationId, search);
+  }
+
+  getItemGroups(): Observable<any> {
+    return this.jobSheetService.getItemGroups();
+  }
+
+  getItemSubGroups(itemGroupId: string): Observable<any> {
+    return this.jobSheetService.getItemSubGroups(itemGroupId);
+  }
+
+  getItemsBySubGroup(itemSubGroupId: string, search: string = ''): Observable<DropdownOption[]> {
+    return this.jobSheetService.getItemsBySubGroup(itemSubGroupId, search).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.itemName || item.itemCode || 'Unknown',
+          value: item.id,
+          fullData: item
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getOnHandQty(locationId: string, storeId: string, itemId: string): Observable<any> {
+    return this.jobSheetService.getOnHandQty(locationId, storeId, itemId);
+  }
+
+  getUomOptions(): Observable<DropdownOption[]> {
+    return this.jobSheetService.getUomOptions().pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.codeValue,
+          value: item.id
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getStepMaterialPayload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
+    const materials = formVal.step_material?.materials || [];
+    const storeId = formVal.step_material?.storeId;
+    const formattedMaterials = materials.map((mat: any, index: number) => ({
+      id: mat.id || null,
+      storeId: storeId,
+      lineNo: index + 1,
+      itemGroupId: mat.itemGroupId,
+      itemSubGroupId: mat.itemSubGroupId,
+      itemId: mat.itemCode,
+      stockQty: mat.stockQty,
+      requiredQty: mat.requiredQty,
+      remarks: mat.remarks || '',
+      status: mat.status || mat.approvalStatus || 'DRAFT',
+      uomId: mat.uomId,
+      make: mat.make || ''
+    }));
+
+    return {
+      ...initialValue,
+      storeId: storeId,
+      materialRequirements: formattedMaterials
+    };
+  }
 }
