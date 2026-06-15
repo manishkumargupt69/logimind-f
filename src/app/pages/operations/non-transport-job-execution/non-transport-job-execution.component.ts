@@ -306,27 +306,13 @@ export class NonTransportJobExecutionComponent {
   private buildBookingJobDetailPayload(): any {
     return {
       select: {
-        serviceName: true,
-        subServiceName: true,
         jobName: true,
-        jobLocation: true,
-        jobType: true,
-        descriptions: true,
-        sequence: true,
-        mandatory: true,
-        totalPackages: true,
-        totalWeight: true,
-        totalVolume: true,
-        totalDistance: true,
-        status: true,
         id: true,
 
         jobEquipments: {
           select: {
             remark: true,
             quantity: true,
-            equipmentId: true,
-            uom: true,
             equipment: {
               select: {
                 nameCode: true
@@ -343,12 +329,8 @@ export class NonTransportJobExecutionComponent {
         jobResources: {
           select: {
             assignments: {select: { employeeId: true, employee: { select: { nameCode: true, id: true } } }},
-            resourceType: true,
-            baseQty: true,
             roleId: true,
             qty: true,
-            remark: true,
-            baseUom: true,
             role: {
               select: {
                 nameCode: true
@@ -361,7 +343,6 @@ export class NonTransportJobExecutionComponent {
           select: {
             uom: true,
             quantity: true,
-            itemId: true,
             item: {
               select: {
                 nameCode: true
@@ -419,77 +400,11 @@ export class NonTransportJobExecutionComponent {
 
         bookingRequest: {
           select: {
-            bookingNo: true,
-            customerPRRef: true,
-
-            customerName: true,
-            customerCode: true,
-
-            consignorName: true,
-            consignorCode: true,
-            consignorAddress: true,
-
-            consigneeName: true,
-            consigneeCode: true,
-            consigneeMobile: true,
-            consigneeEmail: true,
-            consigneeAddress: true,
-
-            rdd: true,
-            edd: true,
-
-            totalPackages: true,
-            totalWeight: true,
-            totalVolume: true,
-            totalDistance: true,
-
-            isGCGenerated: true,
-            isHazordous: true,
-            submit: true,
-
-            brStatus: {
-              select: {
-                codeValue: true
-              }
-            },
-
-            bookingBranch: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            servingBranch: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            deliveryBranch: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            customerContract: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            customer: {
-              select: {
-                nameCode: true
-              }
-            },
-
             articles: {
               select: {
                 articleName: true,
                 packingRequired: true,
                 quantity: true,
-                unitPrice: true,
-                totalPrice: true,
 
                 article: {
                   select: {
@@ -499,7 +414,6 @@ export class NonTransportJobExecutionComponent {
                         requiredQty: true,
                         stockedUom: true,
                         stockedQty: true,
-                        stockedToRequiredRatio: true,
 
                         item: {
                           select: {
