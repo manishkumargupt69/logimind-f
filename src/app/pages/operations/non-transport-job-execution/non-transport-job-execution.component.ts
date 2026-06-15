@@ -338,7 +338,7 @@ export class NonTransportJobExecutionComponent {
 
         jobResources: {
           select: {
-            assignments: {select: { employeeId: true }},
+            assignments: {select: { employeeId: true, employee: { select: { nameCode: true, id: true } } }},
             resourceType: true,
             baseQty: true,
             roleId: true,
@@ -634,6 +634,26 @@ export class NonTransportJobExecutionComponent {
 
   getArticlesList(): BookingArticle[] {
     return this.selectedPlanningRow?.bookingRequest?.articles || [];
+  }
+
+  getJobEquipmentsCount(): number {
+    return this.selectedPlanningRow?.jobEquipments?.length || 0;
+  }
+
+  getMaterialIssuesCount(): number {
+    return this.selectedPlanningRow?.materialIssues?.length || 0;
+  }
+
+  getJobInstructionsCount(): number {
+    return this.selectedPlanningRow?.jobInstructions?.length || 0;
+  }
+
+  getArticlesCount(): number {
+    return this.getArticlesList().length;
+  }
+
+  getAssignResourcesCount(): number {
+    return this.selectedPlanningRow?.jobResources?.length || 0;
   }
 
   generateIssueSlip(): void {
