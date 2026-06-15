@@ -8,6 +8,9 @@ import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { MenuModule } from 'primeng/menu';
 import { MenuItem } from 'primeng/api';
+import { TabsModule } from 'primeng/tabs';
+import { FormsModule } from '@angular/forms';
+import { SelectModule } from 'primeng/select';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
@@ -145,6 +148,11 @@ interface JobInstruction {
 
 interface ResourceAssignmentRow {
   employeeId: string | null;
+  employee?: {
+    id?: string;
+    nameCode?: string;
+  };
+  options?: Array<{ label: string; value: string }>;
 }
 
 interface ResourceRoleSection {
@@ -166,7 +174,10 @@ type TaskOperationType = 'start' | 'end' | 'completeAction';
     TooltipModule,
     DialogModule,
     TableModule,
-    MenuModule
+    MenuModule,
+    TabsModule,
+    FormsModule,
+    SelectModule
   ],
   templateUrl: './non-transport-job-execution.component.html',
   styleUrl: './non-transport-job-execution.component.scss',
@@ -192,6 +203,7 @@ export class NonTransportJobExecutionComponent {
   showView = false;
   showPlanning = false;
   planningDialogVisible = false;
+  activeTab: string = '0';
   selectedPlanningRow: BookingJobRow | null = null;
   instructionDialogVisible = false;
   actionDialogVisible = false;
@@ -292,6 +304,8 @@ export class NonTransportJobExecutionComponent {
         this.selectedActionList = [];
         this.resourceRoleSections = [];
         this.uniquePackingMaterials = this.buildUniquePackingMaterials();
+        this.buildRoleWiseResourceSections();
+        this.activeTab = '0';
         this.isIssueSlipGenerated = false;
         this.planningDialogVisible = true;
       });
@@ -302,27 +316,13 @@ export class NonTransportJobExecutionComponent {
   private buildBookingJobDetailPayload(): any {
     return {
       select: {
-        serviceName: true,
-        subServiceName: true,
         jobName: true,
-        jobLocation: true,
-        jobType: true,
-        descriptions: true,
-        sequence: true,
-        mandatory: true,
-        totalPackages: true,
-        totalWeight: true,
-        totalVolume: true,
-        totalDistance: true,
-        status: true,
         id: true,
 
         jobEquipments: {
           select: {
             remark: true,
             quantity: true,
-            equipmentId: true,
-            uom: true,
             equipment: {
               select: {
                 nameCode: true
@@ -338,13 +338,9 @@ export class NonTransportJobExecutionComponent {
 
         jobResources: {
           select: {
-            assignments: {select: { employeeId: true }},
-            resourceType: true,
-            baseQty: true,
+            assignments: { select: { employeeId: true, employee: { select: { nameCode: true, id: true } } } },
             roleId: true,
             qty: true,
-            remark: true,
-            baseUom: true,
             role: {
               select: {
                 nameCode: true
@@ -357,7 +353,6 @@ export class NonTransportJobExecutionComponent {
           select: {
             uom: true,
             quantity: true,
-            itemId: true,
             item: {
               select: {
                 nameCode: true
@@ -415,77 +410,11 @@ export class NonTransportJobExecutionComponent {
 
         bookingRequest: {
           select: {
-            bookingNo: true,
-            customerPRRef: true,
-
-            customerName: true,
-            customerCode: true,
-
-            consignorName: true,
-            consignorCode: true,
-            consignorAddress: true,
-
-            consigneeName: true,
-            consigneeCode: true,
-            consigneeMobile: true,
-            consigneeEmail: true,
-            consigneeAddress: true,
-
-            rdd: true,
-            edd: true,
-
-            totalPackages: true,
-            totalWeight: true,
-            totalVolume: true,
-            totalDistance: true,
-
-            isGCGenerated: true,
-            isHazordous: true,
-            submit: true,
-
-            brStatus: {
-              select: {
-                codeValue: true
-              }
-            },
-
-            bookingBranch: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            servingBranch: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            deliveryBranch: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            customerContract: {
-              select: {
-                nameCode: true
-              }
-            },
-
-            customer: {
-              select: {
-                nameCode: true
-              }
-            },
-
             articles: {
               select: {
                 articleName: true,
                 packingRequired: true,
                 quantity: true,
-                unitPrice: true,
-                totalPrice: true,
 
                 article: {
                   select: {
@@ -495,7 +424,6 @@ export class NonTransportJobExecutionComponent {
                         requiredQty: true,
                         stockedUom: true,
                         stockedQty: true,
-                        stockedToRequiredRatio: true,
 
                         item: {
                           select: {
@@ -524,6 +452,7 @@ export class NonTransportJobExecutionComponent {
       next: (response) => {
         this.selectedPlanningRow = this.normalizePlanningRow(response?.data?.data || null);
         this.uniquePackingMaterials = this.buildUniquePackingMaterials();
+        this.buildRoleWiseResourceSections();
         this.syncSelectedTaskDialogsFromLatestDetail();
       }
     });
@@ -573,6 +502,7 @@ export class NonTransportJobExecutionComponent {
 
   closePlanningDialog(): void {
     this.planningDialogVisible = false;
+    this.activeTab = '0';
     this.selectedPlanningRow = null;
     this.instructionDialogVisible = false;
     this.actionDialogVisible = false;
@@ -634,6 +564,26 @@ export class NonTransportJobExecutionComponent {
 
   getArticlesList(): BookingArticle[] {
     return this.selectedPlanningRow?.bookingRequest?.articles || [];
+  }
+
+  getJobEquipmentsCount(): number {
+    return this.selectedPlanningRow?.jobEquipments?.length || 0;
+  }
+
+  getMaterialIssuesCount(): number {
+    return this.selectedPlanningRow?.materialIssues?.length || 0;
+  }
+
+  getJobInstructionsCount(): number {
+    return this.selectedPlanningRow?.jobInstructions?.length || 0;
+  }
+
+  getArticlesCount(): number {
+    return this.getArticlesList().length;
+  }
+
+  getAssignResourcesCount(): number {
+    return this.selectedPlanningRow?.jobResources?.length || 0;
   }
 
   generateIssueSlip(): void {
@@ -739,8 +689,12 @@ export class NonTransportJobExecutionComponent {
     row.employeeId = employeeId || null;
   }
 
-  private loadEmployeesForRole(roleId: string): void {
-    if (!roleId || this.roleEmployeeOptions[roleId]) {
+  private loadEmployeesForRole(roleId: string, force = false): void {
+    if (!roleId) {
+      return;
+    }
+
+    if (!force && this.roleEmployeeOptions[roleId]?.length) {
       return;
     }
 
@@ -754,8 +708,90 @@ export class NonTransportJobExecutionComponent {
     };
 
     this.configService.getEmployee(payload).subscribe((response) => {
-      this.roleEmployeeOptions[roleId] = response?.data?.data || [];
+      const apiOptions = response?.data?.data || [];
+      this.roleEmployeeOptions[roleId] = this.mergeEmployeeOptions(this.roleEmployeeOptions[roleId], apiOptions);
+
+      this.resourceRoleSections.forEach((section) => {
+        if (section.roleId === roleId) {
+          section.assignments.forEach((assignment) => {
+            const mergedOpts = new Map<string, { label: string; value: string }>();
+            (assignment.options || []).forEach(opt => mergedOpts.set(opt.value, opt));
+            this.roleEmployeeOptions[roleId].forEach(emp => {
+              mergedOpts.set(emp.id, { label: emp.nameCode || emp.id, value: emp.id });
+            });
+            assignment.options = Array.from(mergedOpts.values());
+          });
+        }
+      });
     });
+  }
+
+  private mergeEmployeeOptions(
+    existing: Array<{ id: string; nameCode?: string }> = [],
+    incoming: Array<{ id: string; nameCode?: string }> = []
+  ): Array<{ id: string; nameCode?: string }> {
+    const merged = new Map<string, { id: string; nameCode?: string }>();
+
+    [...existing, ...incoming].forEach((option) => {
+      const id = option?.id;
+      if (!id) {
+        return;
+      }
+
+      const previous = merged.get(id);
+      if (!previous) {
+        merged.set(id, { id, nameCode: option?.nameCode });
+        return;
+      }
+
+      merged.set(id, {
+        id,
+        nameCode: previous.nameCode || option?.nameCode
+      });
+    });
+
+    return Array.from(merged.values());
+  }
+
+  private extractEmployeeOptionsFromAssignments(assignments: ResourceAssignmentRow[]): {
+    options: Array<{ id: string; nameCode?: string }>;
+    hasMissingEmployeeDetails: boolean;
+  } {
+    const optionsMap = new Map<string, { id: string; nameCode?: string }>();
+    let hasMissingEmployeeDetails = false;
+
+    assignments.forEach((assignment) => {
+      const employeeId = assignment?.employeeId || assignment?.employee?.id || '';
+      if (!employeeId) {
+        return;
+      }
+
+      const employeeName = assignment?.employee?.nameCode || '';
+      if (!employeeName) {
+        hasMissingEmployeeDetails = true;
+      }
+
+      const existing = optionsMap.get(employeeId);
+      if (!existing) {
+        optionsMap.set(employeeId, {
+          id: employeeId,
+          nameCode: employeeName || undefined
+        });
+        return;
+      }
+
+      if (!existing.nameCode && employeeName) {
+        optionsMap.set(employeeId, {
+          id: employeeId,
+          nameCode: employeeName
+        });
+      }
+    });
+
+    return {
+      options: Array.from(optionsMap.values()),
+      hasMissingEmployeeDetails
+    };
   }
 
   canSubmitAssignedResources(): boolean {
@@ -767,8 +803,8 @@ export class NonTransportJobExecutionComponent {
       return false;
     }
 
-    return this.resourceRoleSections.every((section) =>
-      section.assignments.every((assignment) => !!assignment.employeeId)
+    return this.resourceRoleSections.some((section) =>
+      section.assignments.some((assignment) => !!assignment.employeeId)
     );
   }
 
@@ -801,7 +837,7 @@ export class NonTransportJobExecutionComponent {
       next: () => {
         this.isSubmittingResources = false;
         this.utilityService.showSuccess(this.t('success.resourceAssigned', 'Resource assigned successfully.'));
-        this.closeAssignResourceDialog();
+        this.refreshExecutionDetailsAndKeepPopupState();
       },
       error: () => {
         this.isSubmittingResources = false;
@@ -1018,6 +1054,7 @@ export class NonTransportJobExecutionComponent {
   private buildRoleWiseResourceSections(): void {
     const resources = this.selectedPlanningRow?.jobResources || [];
     const grouped = new Map<string, ResourceRoleSection>();
+    const rolesToFetchEmployees = new Set<string>();
 
     resources.forEach((resource) => {
       const roleId = resource.roleId || '';
@@ -1025,10 +1062,28 @@ export class NonTransportJobExecutionComponent {
         return;
       }
 
+      const assignmentData = resource.assignments || [];
+      const assignmentEmployeeData = this.extractEmployeeOptionsFromAssignments(assignmentData);
+      if (assignmentEmployeeData.options.length) {
+        this.roleEmployeeOptions[roleId] = this.mergeEmployeeOptions(
+          this.roleEmployeeOptions[roleId],
+          assignmentEmployeeData.options
+        );
+      }
+
+      if (!assignmentEmployeeData.options.length || assignmentEmployeeData.hasMissingEmployeeDetails) {
+        rolesToFetchEmployees.add(roleId);
+      }
+
       const qty = Number(resource.qty || 0);
-      const prefilledAssignments = (resource.assignments || []).map((assignment) => ({
-        employeeId: assignment?.employeeId || null
-      }));
+      const prefilledAssignments = assignmentData.map((assignment) => {
+        const empId = assignment?.employeeId || null;
+        const empDisplay = assignment?.employee?.nameCode || empId || '';
+        return {
+          employeeId: empId,
+          options: empId ? [{ label: empDisplay, value: empId }] : []
+        };
+      });
       const existing = grouped.get(roleId);
       if (existing) {
         existing.qty += qty;
@@ -1038,7 +1093,9 @@ export class NonTransportJobExecutionComponent {
         ];
         const requiredLength = Math.max(existing.qty, existing.assignments.length);
         existing.qty = requiredLength;
-        existing.assignments = Array.from({ length: requiredLength }, (_, idx) => existing.assignments[idx] || { employeeId: null });
+        existing.assignments = Array.from({ length: requiredLength }, (_, idx) =>
+          existing.assignments[idx] || { employeeId: null, options: [] }
+        );
         return;
       }
 
@@ -1048,13 +1105,14 @@ export class NonTransportJobExecutionComponent {
         roleId,
         roleName: resource.role?.nameCode || '-',
         qty: effectiveQty,
-        assignments: Array.from({ length: effectiveQty }, (_, idx) => prefilledAssignments[idx] || { employeeId: null })
+        assignments: Array.from({ length: effectiveQty }, (_, idx) =>
+          prefilledAssignments[idx] || { employeeId: null, options: [] }
+        )
       });
-
-      this.loadEmployeesForRole(roleId);
     });
 
     this.resourceRoleSections = Array.from(grouped.values()).filter((section) => section.qty > 0);
+    rolesToFetchEmployees.forEach((roleId) => this.loadEmployeesForRole(roleId, true));
   }
 
   startTask(task: BookingTask): void {
@@ -1158,8 +1216,9 @@ export class NonTransportJobExecutionComponent {
   }
 
   isAssignResourceReadOnly(): boolean {
-    return this.resourceRoleSections.some((section) =>
-      section.assignments.some((assignment) => !!assignment.employeeId)
+    const resources = this.selectedPlanningRow?.jobResources || [];
+    return resources.some((resource) =>
+      (resource.assignments || []).some((assignment) => !!assignment.employeeId)
     );
   }
 
@@ -1279,5 +1338,64 @@ export class NonTransportJobExecutionComponent {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+  onEmployeeSearch(sectionIndex: number, rowIndex: number, event: any): void {
+    const searchTerm = (event?.filter || '').trim();
+    const section = this.resourceRoleSections[sectionIndex];
+    if (!section) {
+      return;
+    }
+    const assignment = section.assignments[rowIndex];
+    if (!assignment) {
+      return;
+    }
+
+    const roleId = section.roleId;
+
+    const payload = this.buildTypeaheadPayload(searchTerm, 'nameCode', {
+      filters: { roleId },
+      select: { id: true, nameCode: true },
+      limit: 100,
+      page: 1,
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    });
+
+    this.configService.getEmployee(payload).subscribe((response) => {
+      const apiOptions = response?.data?.data || [];
+      const mergedOpts = new Map<string, { label: string; value: string }>();
+
+      if (assignment.employeeId) {
+        const selectedOpt = assignment.options?.find(opt => opt.value === assignment.employeeId);
+        if (selectedOpt) {
+          mergedOpts.set(selectedOpt.value, selectedOpt);
+        }
+      }
+
+      apiOptions.forEach((emp: any) => {
+        mergedOpts.set(emp.id, { label: emp.nameCode || emp.id, value: emp.id });
+      });
+
+      assignment.options = Array.from(mergedOpts.values());
+    });
+  }
+
+  private buildTypeaheadPayload(searchTerm: string, field: string, payload: any): any {
+    if (searchTerm && searchTerm.length > 0 && searchTerm.length < 2) {
+      return payload;
+    }
+
+    if (!searchTerm || searchTerm.length < 2) {
+      return payload;
+    }
+
+    return {
+      ...payload,
+      filters: {
+        ...(payload?.filters || {}),
+        [field]: { contains: searchTerm }
+      }
+    };
   }
 }

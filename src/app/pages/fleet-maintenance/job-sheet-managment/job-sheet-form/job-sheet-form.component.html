@@ -382,17 +382,17 @@
 
                       <div class="flex flex-col">
                         <span class="font-semibold text-gray-500 uppercase tracking-wide" style="font-size:10px">{{ t('label.ORMType', 'ORM Type') }}</span>
-                        <span class="text-gray-800 font-medium">{{ orm.ormType || '—' }}</span>
+                        <span class="text-gray-800 font-medium">{{ orm.ormType?.codeValue || orm.ormType || '—' }}</span>
                       </div>
 
                       <div class="flex flex-col">
                         <span class="font-semibold text-gray-500 uppercase tracking-wide" style="font-size:10px">{{ t('label.ORMNature', 'Nature') }}</span>
-                        <span class="text-gray-800 font-medium">{{ orm.ormNature || '—' }}</span>
+                        <span class="text-gray-800 font-medium">{{ orm.ormNature?.codeValue || orm.ormNature || '—' }}</span>
                       </div>
 
                       <div class="flex flex-col">
                         <span class="font-semibold text-gray-500 uppercase tracking-wide" style="font-size:10px">{{ t('label.ormStatus', 'Status') }}</span>
-                        <span class="text-gray-800 font-medium">{{ orm.ormStatus || '—' }}</span>
+                        <span class="text-gray-800 font-medium">{{ orm.status?.codeValue || orm.ormStatus?.codeValue || orm.ormStatus || orm.status || '—' }}</span>
                       </div>
 
                       <div class="flex flex-col">
@@ -402,7 +402,7 @@
 
                       <div class="flex flex-col">
                         <span class="font-semibold text-gray-500 uppercase tracking-wide" style="font-size:10px">{{ t('label.requestedAmount', 'Requested') }}</span>
-                        <span class="text-gray-800 font-medium">{{ orm.requestedAmount != null ? (orm.requestedAmount | number:'1.2-2') : '—' }}</span>
+                        <span class="text-gray-800 font-medium">{{ (orm.approxAmount ?? orm.requestedAmount) != null ? ((orm.approxAmount ?? orm.requestedAmount) | number:'1.2-2') : '—' }}</span>
                       </div>
 
                       <div class="flex flex-col">
@@ -703,18 +703,280 @@
             </div>
           </div>
 
-          <!-- Step 5: Work Execution (Placeholder) -->
-          <div *ngIf="currentStep === 5" class="step-panel text-center py-8">
+          <div *ngIf="currentStep === 5" class="step-panel" formGroupName="step_material">
+            <!-- Preventive Maintenance Reference Accordion -->
+            <p-accordion class="mb-4 block">
+              <p-accordionTab [header]="t('label.preventiveMaintenanceReference', 'Preventive Maintenance Reference')">
+                <div class="compact-table-container">
+                  <p-table [value]="selectedPreventiveMaintenances"
+                           styleClass="p-datatable-sm p-datatable-gridlines"
+                           responsiveLayout="scroll">
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th style="width: 3rem" class="text-center">#</th>
+                        <th>{{ t('label.workGroup', 'Work Group') }}</th>
+                        <th>{{ t('label.workItem', 'Work Item') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.everyRunKm', 'Every KM') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.periodDays', 'Period Days') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.dueKm', 'Due KM') }}</th>
+                        <th style="width: 7rem" class="text-center">{{ t('label.dueDate', 'Due Date') }}</th>
+                        <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
+                        <th style="width: 6rem" class="text-center">{{ t('label.overdueDays', 'Overdue Days') }}</th>
+                        <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
+                        <th>{{ t('label.remarks', 'Remarks') }}</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-pm let-i="rowIndex">
+                      <tr>
+                        <td class="text-center text-sm">{{ i + 1 }}</td>
+                        <td>{{ pm.workGroupName || '—' }}</td>
+                        <td>{{ pm.workItemName || '—' }}</td>
+                        <td class="text-center text-sm">
+                          {{ pm.everyRunKm != null ? (pm.everyRunKm | number) : '—' }}
+                        </td>
+                        <td class="text-center text-sm">
+                          {{ pm.periodDays != null ? pm.periodDays : '—' }}
+                        </td>
+                        <td class="text-center text-sm">
+                          {{ pm.dueKm != null ? (pm.dueKm | number) : '—' }}
+                        </td>
+                        <td class="text-center text-sm">
+                          {{ pm.dueDate ? (pm.dueDate | date:'dd-MMM-yy') : '—' }}
+                        </td>
+                        <td class="text-center text-sm" [class.text-orange-600]="pm.overdueKm > 0">
+                          {{ pm.overdueKm > 0 ? (pm.overdueKm | number) : '—' }}
+                        </td>
+                        <td class="text-center text-sm" [class.text-red-600]="pm.overdueDays > 0">
+                          {{ pm.overdueDays > 0 ? pm.overdueDays : '—' }}
+                        </td>
+                        <td class="text-center">
+                          <p-tag *ngIf="pm.mandatory"
+                                 severity="danger"
+                                 [value]="t('label.mandatory', 'Mandatory')"
+                                 styleClass="text-xs"></p-tag>
+                          <span *ngIf="!pm.mandatory" class="text-gray-400 text-xs">—</span>
+                        </td>
+                        <td>{{ pm.remarks || '—' }}</td>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                      <tr>
+                        <td colspan="11" class="text-center p-4">
+                          <div class="flex flex-col items-center gap-1">
+                            <i class="pi pi-shield text-2xl text-gray-300"></i>
+                            <span class="text-gray-500 text-sm">{{ t('label.noPmSelectedInReference', 'No preventive maintenance items selected in the previous tab.') }}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              </p-accordionTab>
+            </p-accordion>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <!-- Select Store -->
+              <div class="form-field flex flex-col gap-1">
+                <label for="storeId" class="font-semibold text-sm">
+                  {{ t('label.selectStore', 'Select Store') }} <span class="required text-red-500">*</span>
+                </label>
+                <p-dropdown id="storeId" [appendTo]="'body'" [options]="storeOptions" formControlName="storeId"
+                  [placeholder]="t('placeholder.selectStore', 'Select Store')" class="w-full"
+                  optionLabel="label" optionValue="value" [filter]="true"
+                  (onFilter)="onStoreFilter($event)"></p-dropdown>
+                <div class="error-message text-red-500 text-xs mt-1"
+                  *ngIf="jobSheetForm.get('step_material.storeId')?.invalid && jobSheetForm.get('step_material.storeId')?.touched">
+                  {{ t('errorMessages.storeRequired', 'Store is required') }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Header + Add Button -->
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="font-bold text-lg m-0">{{ t('label.materialsList', 'Material Requirements') }}</h4>
+              <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+                      [label]="t('buttons.addMaterial', 'Add Material')"
+                      class="p-button-sm p-button-outlined"
+                      [disabled]="!jobSheetForm.get('step_material.storeId')?.value"
+                      (click)="openAddMaterialDialog()"></button>
+            </div>
+
+            <!-- Manual Add/Edit Form Dialog/Panel -->
+            <div *ngIf="showMaterialFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+              <h5 class="font-bold text-base mb-3 text-gray-800">
+                {{ editingMaterialIndex !== null ? t('buttons.editMaterial', 'Edit Material') : t('buttons.addMaterial', 'Add Material') }}
+              </h5>
+              <div [formGroup]="materialForm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  <!-- Item Group -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialItemGroupId" class="font-semibold text-sm">
+                      {{ t('label.itemGroup', 'Item Group') }} <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="materialItemGroupId" [options]="materialItemGroupOptions" formControlName="itemGroupId"
+                      [placeholder]="t('placeholder.selectItemGroup', 'Select Group')" appendTo="body" styleClass="w-full"
+                      optionLabel="label" optionValue="value" [filter]="true" (onChange)="onMaterialItemGroupChange()"></p-dropdown>
+                    <div class="error-message text-red-500 text-xs mt-1"
+                      *ngIf="materialForm.get('itemGroupId')?.invalid && materialForm.get('itemGroupId')?.touched">
+                      {{ t('errorMessages.itemGroupRequired', 'Item Group is required') }}
+                    </div>
+                  </div>
+
+                  <!-- Item Sub Group -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialItemSubGroupId" class="font-semibold text-sm">
+                      {{ t('label.itemSubGroup', 'Item Sub Group') }} <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="materialItemSubGroupId" [options]="materialItemSubGroupOptions" formControlName="itemSubGroupId"
+                      [placeholder]="t('placeholder.selectItemSubGroup', 'Select Sub Group')" appendTo="body" styleClass="w-full"
+                      optionLabel="label" optionValue="value" [filter]="true" (onChange)="onMaterialItemSubGroupChange()" [disabled]="!materialForm.get('itemGroupId')?.value"></p-dropdown>
+                    <div class="error-message text-red-500 text-xs mt-1"
+                      *ngIf="materialForm.get('itemSubGroupId')?.invalid && materialForm.get('itemSubGroupId')?.touched">
+                      {{ t('errorMessages.itemSubGroupRequired', 'Item Sub Group is required') }}
+                    </div>
+                  </div>
+
+                  <!-- Item Code / Name -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialItemCode" class="font-semibold text-sm">
+                      {{ t('label.itemCode', 'Item') }} <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown id="materialItemCode" [options]="materialItemOptions" formControlName="itemCode"
+                      [placeholder]="t('placeholder.selectItemCode', 'Select Item')" appendTo="body" styleClass="w-full"
+                      optionLabel="label" optionValue="value" [filter]="true" (onChange)="onMaterialItemChange()" [disabled]="!materialForm.get('itemSubGroupId')?.value"></p-dropdown>
+                    <div class="error-message text-red-500 text-xs mt-1"
+                      *ngIf="materialForm.get('itemCode')?.invalid && materialForm.get('itemCode')?.touched">
+                      {{ t('errorMessages.itemCodeRequired', 'Item Code is required') }}
+                    </div>
+                  </div>
+
+                  <!-- Make (Display-only) -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialMake" class="font-semibold text-sm">
+                      {{ t('label.make', 'Make') }}
+                    </label>
+                    <input pInputText id="materialMake" formControlName="make" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+                  </div>
+
+                  <!-- Model (Display-only) -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialModel" class="font-semibold text-sm">
+                      {{ t('label.model', 'Model') }}
+                    </label>
+                    <input pInputText id="materialModel" formControlName="model" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+                  </div>
+
+                  <!-- Stock Qty (Display-only) -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialStockQty" class="font-semibold text-sm">
+                      {{ t('label.stockQty', 'Stock Qty') }}
+                    </label>
+                    <input pInputText type="number" id="materialStockQty" formControlName="stockQty" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+                  </div>
+
+                  <!-- Required Qty -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialRequiredQty" class="font-semibold text-sm">
+                      {{ t('label.requiredQty', 'Required Qty') }} <span class="text-red-500">*</span>
+                    </label>
+                    <input pInputText type="number" id="materialRequiredQty" formControlName="requiredQty" class="w-full" />
+                    <div class="error-message text-red-500 text-xs mt-1"
+                      *ngIf="materialForm.get('requiredQty')?.invalid && materialForm.get('requiredQty')?.touched">
+                      {{ t('errorMessages.requiredQtyRequired', 'Required Qty is required') }}
+                    </div>
+                  </div>
+
+                  <!-- UoM (Read-only) -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialUomId" class="font-semibold text-sm">
+                      {{ t('label.uom', 'UoM') }}
+                    </label>
+                    <input pInputText id="materialUomId" formControlName="uomName" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+                  </div>
+
+                  <!-- Remarks -->
+                  <div class="flex flex-col gap-1">
+                    <label for="materialRemarks" class="font-semibold text-sm">
+                      {{ t('label.remarks', 'Remarks') }}
+                    </label>
+                    <input pInputText id="materialRemarks" formControlName="remarks" class="w-full" />
+                  </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-4">
+                  <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" class="p-button-outlined p-button-secondary p-button-sm"
+                    (click)="closeMaterialDialog()"></button>
+                  <button pButton type="button" [label]="editingMaterialIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')" [disabled]="materialForm.invalid" class="p-button-primary p-button-sm" (click)="saveMaterialDialog()"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Materials Table -->
+            <div formArrayName="materials" class="compact-table-container">
+              <p-table [value]="materials.controls"
+                       styleClass="p-datatable-sm p-datatable-gridlines"
+                       responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th style="width: 3rem" class="text-center">#</th>
+                    <th>{{ t('label.itemGroup', 'Item Group') }}</th>
+                    <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
+                    <th>{{ t('label.itemCode', 'Item') }}</th>
+                    <th style="width: 8rem" class="text-center">{{ t('label.make', 'Make') }}</th>
+                    <th style="width: 8rem" class="text-center">{{ t('label.model', 'Model') }}</th>
+                    <th style="width: 7rem" class="text-center">{{ t('label.stockQty', 'Stock Qty') }}</th>
+                    <th style="width: 7rem" class="text-center">{{ t('label.requiredQty', 'Required Qty') }}</th>
+                    <th style="width: 8rem" class="text-center">{{ t('label.uom', 'UoM') }}</th>
+                    <th>{{ t('label.remarks', 'Remarks') }}</th>
+                    <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}</th>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
+                  <tr [formGroupName]="i">
+                    <td class="text-center text-sm">{{ i + 1 }}</td>
+                    <td>{{ ctrl.get('itemGroupName')?.value || '—' }}</td>
+                    <td>{{ ctrl.get('itemSubGroupName')?.value || '—' }}</td>
+                    <td>{{ ctrl.get('itemName')?.value || '—' }}</td>
+                    <td class="text-center">{{ ctrl.get('make')?.value || '—' }}</td>
+                    <td class="text-center">{{ ctrl.get('model')?.value || '—' }}</td>
+                    <td class="text-center">{{ ctrl.get('stockQty')?.value ?? 0 }}</td>
+                    <td class="text-center font-bold">{{ ctrl.get('requiredQty')?.value }}</td>
+                    <td class="text-center">{{ ctrl.get('uomName')?.value || '—' }}</td>
+                    <td>{{ ctrl.get('remarks')?.value || '—' }}</td>
+                    <td *ngIf="!isReadOnly" class="text-center">
+                      <div class="flex justify-center gap-1">
+                        <button pButton type="button" icon="pi pi-pencil"
+                                class="p-button-rounded p-button-text p-button-sm"
+                                (click)="openEditMaterialDialog(i)"
+                                [disabled]="isReadOnly"></button>
+                        <button pButton type="button" icon="pi pi-trash"
+                                class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                                (click)="removeMaterialItem(i)"
+                                [disabled]="isReadOnly"></button>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td [attr.colspan]="isReadOnly ? 10 : 11" class="text-center p-6">
+                      <div class="flex flex-col items-center gap-2">
+                        <i class="pi pi-box text-3xl text-gray-300"></i>
+                        <span class="text-gray-500 text-sm">{{ t('label.noMaterialsAdded', 'No material requirements added. Select a store and click Add Material to add items.') }}</span>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+
+          <!-- Step 6: Work Execution (Placeholder) -->
+          <div *ngIf="currentStep === 6" class="step-panel text-center py-8">
             <i class="pi pi-wrench text-4xl text-blue-500 mb-3 block"></i>
             <h4 class="font-bold text-lg mb-2">{{ t('label.workExecution', 'Work Execution') }}</h4>
             <p class="text-gray-500 max-w-md mx-auto">{{ t('label.workExecutionPlaceholder', 'Log and verify the actual work executed, mechanics involved, and completion status.') }}</p>
-          </div>
-
-          <!-- Step 6: Material Requirements (Placeholder) -->
-          <div *ngIf="currentStep === 6" class="step-panel text-center py-8">
-            <i class="pi pi-box text-4xl text-blue-500 mb-3 block"></i>
-            <h4 class="font-bold text-lg mb-2">{{ t('label.materials', 'Materials') }}</h4>
-            <p class="text-gray-500 max-w-md mx-auto">{{ t('label.materialsPlaceholder', 'Request and authorize spare parts, lubricants, tyres, and items from the inventory store.') }}</p>
           </div>
 
           <!-- Step 7: Review & Submit (Placeholder) -->
