@@ -22,11 +22,12 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { combineLatest, filter } from 'rxjs';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 
 @Component({
     selector: 'app-stock-transfer-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, SerialNoDialogComponent, FormsModule, DatePickerModule, DropdownModule,CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
+    imports: [CommonModule, ReactiveFormsModule, SerialNoDialogComponent, FormsModule, DatePickerModule, DropdownModule, CalendarModule, InputTextModule, InputNumberModule, TextareaModule, ButtonModule, DialogModule, TableModule],
     templateUrl: './stock-transfer-form.component.html',
     styleUrls: ['./stock-transfer-form.component.scss']
 
@@ -85,7 +86,7 @@ export class StockTransferFormComponent implements OnInit {
     constructor(
         private fb: FormBuilder,
         private networkService: NetworkService,
-        private partService: PartyService,
+        private inventoryService: InventoryService,
         private commonFunctionService: CommonFunctionService,
         private orgService: OrgService,
         private itemService: ItemService,
@@ -384,7 +385,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     loadFromStoreOptions(locationId: string) {
-        this.partService.getStore({ filters: { locationId } }).subscribe((res: any) => {
+        this.inventoryService.getStore({ filters: { locationId } }).subscribe((res: any) => {
             this.fromStoreOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.storeName,
                 value: item.id
@@ -393,7 +394,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     loadToStoreOptions(locationId: string) {
-        this.partService.getStore({ filters: { locationId } }).subscribe((res: any) => {
+        this.inventoryService.getStore({ filters: { locationId } }).subscribe((res: any) => {
             this.toStoreOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.storeName,
                 value: item.id
@@ -461,7 +462,7 @@ export class StockTransferFormComponent implements OnInit {
         });
     }
 
-   onBranchDropdownTypeahead(event: any, type: 'from' | 'to') {
+    onBranchDropdownTypeahead(event: any, type: 'from' | 'to') {
         const searchTerm = event?.filter ?? '';
         const endpoint = `${environment.baseUrls.api}${this.endpoints.branch}`;
         this.commonFunctionService.typeaheadDropdown(
@@ -610,7 +611,7 @@ export class StockTransferFormComponent implements OnInit {
                 return existingItemId === newItemId;
             });
             if (isDuplicate) {
-                this.utilityService.showWarn(this.t('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.') );
+                this.utilityService.showWarn(this.t('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.'));
                 return;
             }
             let itemLabel = '';
@@ -650,7 +651,7 @@ export class StockTransferFormComponent implements OnInit {
             });
 
             if (isDuplicate) {
-                this.utilityService.showWarn(this.t('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.') );
+                this.utilityService.showWarn(this.t('errorMessages.itemAlreadyAdded', 'This item is already added in the list. Please select a different item.'));
                 return;
             }
             this.lines.push(this.createStockTransferDetailFormGroup(this.stockTransferDetailsForm.value));

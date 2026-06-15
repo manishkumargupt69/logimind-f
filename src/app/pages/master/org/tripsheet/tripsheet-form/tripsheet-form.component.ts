@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,6 +19,7 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import { primeNgModules } from '@/importPrimeNg';
 import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 
 @Component({
   selector: 'app-tripsheet-form',
@@ -29,8 +30,8 @@ import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHI
 })
 
 export class TripsheetFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   loading = false;
@@ -57,6 +58,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
     private partyService: PartyService,
+    private fleetService: FleetService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
@@ -163,7 +165,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   loadDriverOptions() {
-    this.partyService.getDriver({
+    this.fleetService.getDriver({
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {

@@ -540,6 +540,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "preventiveMaintenanceReference": "Preventive Maintenance Reference",
         "noPmSelectedInReference": "No preventive maintenance items selected in the previous tab.",
         "stockQuantity": "Stock Quantity",
+        "issuedQty": "Issued Qty",
+        "pendingQty": "Pending Qty",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
         "workItemDescription": "Work Item Description",
