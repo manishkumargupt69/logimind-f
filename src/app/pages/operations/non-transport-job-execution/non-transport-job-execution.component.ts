@@ -145,6 +145,10 @@ interface JobInstruction {
 
 interface ResourceAssignmentRow {
   employeeId: string | null;
+  employee?: {
+    id?: string;
+    nameCode?: string;
+  };
 }
 
 interface ResourceRoleSection {
@@ -759,8 +763,12 @@ export class NonTransportJobExecutionComponent {
     row.employeeId = employeeId || null;
   }
 
-  private loadEmployeesForRole(roleId: string): void {
-    if (!roleId || this.roleEmployeeOptions[roleId]) {
+  private loadEmployeesForRole(roleId: string, force = false): void {
+    if (!roleId) {
+      return;
+    }
+
+    if (!force && this.roleEmployeeOptions[roleId]?.length) {
       return;
     }
 
@@ -774,8 +782,77 @@ export class NonTransportJobExecutionComponent {
     };
 
     this.configService.getEmployee(payload).subscribe((response) => {
-      this.roleEmployeeOptions[roleId] = response?.data?.data || [];
+      const apiOptions = response?.data?.data || [];
+      this.roleEmployeeOptions[roleId] = this.mergeEmployeeOptions(this.roleEmployeeOptions[roleId], apiOptions);
     });
+  }
+
+  private mergeEmployeeOptions(
+    existing: Array<{ id: string; nameCode?: string }> = [],
+    incoming: Array<{ id: string; nameCode?: string }> = []
+  ): Array<{ id: string; nameCode?: string }> {
+    const merged = new Map<string, { id: string; nameCode?: string }>();
+
+    [...existing, ...incoming].forEach((option) => {
+      const id = option?.id;
+      if (!id) {
+        return;
+      }
+
+      const previous = merged.get(id);
+      if (!previous) {
+        merged.set(id, { id, nameCode: option?.nameCode });
+        return;
+      }
+
+      merged.set(id, {
+        id,
+        nameCode: previous.nameCode || option?.nameCode
+      });
+    });
+
+    return Array.from(merged.values());
+  }
+
+  private extractEmployeeOptionsFromAssignments(assignments: ResourceAssignmentRow[]): {
+    options: Array<{ id: string; nameCode?: string }>;
+    hasMissingEmployeeDetails: boolean;
+  } {
+    const optionsMap = new Map<string, { id: string; nameCode?: string }>();
+    let hasMissingEmployeeDetails = false;
+
+    assignments.forEach((assignment) => {
+      const employeeId = assignment?.employeeId || assignment?.employee?.id || '';
+      if (!employeeId) {
+        return;
+      }
+
+      const employeeName = assignment?.employee?.nameCode || '';
+      if (!employeeName) {
+        hasMissingEmployeeDetails = true;
+      }
+
+      const existing = optionsMap.get(employeeId);
+      if (!existing) {
+        optionsMap.set(employeeId, {
+          id: employeeId,
+          nameCode: employeeName || undefined
+        });
+        return;
+      }
+
+      if (!existing.nameCode && employeeName) {
+        optionsMap.set(employeeId, {
+          id: employeeId,
+          nameCode: employeeName
+        });
+      }
+    });
+
+    return {
+      options: Array.from(optionsMap.values()),
+      hasMissingEmployeeDetails
+    };
   }
 
   canSubmitAssignedResources(): boolean {
@@ -1038,6 +1115,7 @@ export class NonTransportJobExecutionComponent {
   private buildRoleWiseResourceSections(): void {
     const resources = this.selectedPlanningRow?.jobResources || [];
     const grouped = new Map<string, ResourceRoleSection>();
+    const rolesToFetchEmployees = new Set<string>();
 
     resources.forEach((resource) => {
       const roleId = resource.roleId || '';
@@ -1045,8 +1123,21 @@ export class NonTransportJobExecutionComponent {
         return;
       }
 
+      const assignmentData = resource.assignments || [];
+      const assignmentEmployeeData = this.extractEmployeeOptionsFromAssignments(assignmentData);
+      if (assignmentEmployeeData.options.length) {
+        this.roleEmployeeOptions[roleId] = this.mergeEmployeeOptions(
+          this.roleEmployeeOptions[roleId],
+          assignmentEmployeeData.options
+        );
+      }
+
+      if (!assignmentEmployeeData.options.length || assignmentEmployeeData.hasMissingEmployeeDetails) {
+        rolesToFetchEmployees.add(roleId);
+      }
+
       const qty = Number(resource.qty || 0);
-      const prefilledAssignments = (resource.assignments || []).map((assignment) => ({
+      const prefilledAssignments = assignmentData.map((assignment) => ({
         employeeId: assignment?.employeeId || null
       }));
       const existing = grouped.get(roleId);
@@ -1070,11 +1161,10 @@ export class NonTransportJobExecutionComponent {
         qty: effectiveQty,
         assignments: Array.from({ length: effectiveQty }, (_, idx) => prefilledAssignments[idx] || { employeeId: null })
       });
-
-      this.loadEmployeesForRole(roleId);
     });
 
     this.resourceRoleSections = Array.from(grouped.values()).filter((section) => section.qty > 0);
+    rolesToFetchEmployees.forEach((roleId) => this.loadEmployeesForRole(roleId, true));
   }
 
   startTask(task: BookingTask): void {
