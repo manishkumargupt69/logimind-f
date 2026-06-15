@@ -1670,46 +1670,35 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   onSourceChange(event: any): void {
-    const selectedBranch = this.locationOptions.find(branch => branch.value === event.value);
-    this.selectedFrom = selectedBranch?.label || event.value || '';
-    // Persist the full option so lat/lng are available independent of the options list state.
-    this.selectedSourceObject = selectedBranch?.data || selectedBranch || null;
-    if (this.selectedSourceObject) {
-      this.source = {
-        lat: Number(this.selectedSourceObject?.latitude ?? this.selectedSourceObject?.lat ?? 0),
-        lng: Number(this.selectedSourceObject?.longitude ?? this.selectedSourceObject?.lng ?? 0)
-      };
-    }
+    // Update the display label and via constraints.
+    // NOTE: rebuildRoutePlan is NOT called here because valueChange fires BEFORE
+    // optionSelect in app-lazy-dropdown, so coordinates are not yet updated at this point.
+    // rebuildRoutePlan is called in onSourceOptionSelect() after coordinates are stored.
+    this.selectedFrom = event.value || '';
     this.enforceViaSelectionConstraints();
     this.updateViaOptionState();
-    this.rebuildRoutePlan();
   }
 
   onDestinationChange(event: any): void {
-    const selectedBranch = this.destinationOptions.find(branch => branch.value === event.value);
-    this.selectedTo = selectedBranch?.label || event.value || '';
-    // Persist the full option so lat/lng are available independent of the options list state.
-    this.selectedDestinationObject = selectedBranch?.data || selectedBranch || null;
-    if (this.selectedDestinationObject) {
-      this.destination = {
-        lat: Number(this.selectedDestinationObject?.latitude ?? this.selectedDestinationObject?.lat ?? 0),
-        lng: Number(this.selectedDestinationObject?.longitude ?? this.selectedDestinationObject?.lng ?? 0)
-      };
-    }
+    // Same as onSourceChange — do NOT call rebuildRoutePlan here.
+    // rebuildRoutePlan is called in onDestinationOptionSelect() after coordinates are stored.
+    this.selectedTo = event.value || '';
     this.enforceViaSelectionConstraints();
     this.updateViaOptionState();
-    this.rebuildRoutePlan();
   }
 
   /**
    * Called by app-lazy-dropdown's (optionSelect) event which emits the full raw
    * API record — including latitude/longitude — at the moment the user selects.
-   * This is the primary way we capture coordinates for the source location.
+   * optionSelect fires AFTER valueChange, so this is the right place to store
+   * coordinates and then trigger rebuildRoutePlan.
    */
   onSourceOptionSelect(option: any): void {
     if (!option) {
       this.selectedSourceObject = null;
       this.source = { lat: 0, lng: 0 };
+      // User cleared the source — rebuild (will clear route state).
+      this.rebuildRoutePlan();
       return;
     }
     this.selectedSourceObject = option;
@@ -1717,6 +1706,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lat: Number(option?.latitude ?? option?.lat ?? 0),
       lng: Number(option?.longitude ?? option?.lng ?? 0)
     };
+    // Rebuild AFTER coordinates are stored.
+    this.rebuildRoutePlan();
   }
 
   /**
@@ -1726,6 +1717,8 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!option) {
       this.selectedDestinationObject = null;
       this.destination = { lat: 0, lng: 0 };
+      // User cleared the destination — rebuild (will clear route state).
+      this.rebuildRoutePlan();
       return;
     }
     this.selectedDestinationObject = option;
@@ -1733,6 +1726,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lat: Number(option?.latitude ?? option?.lat ?? 0),
       lng: Number(option?.longitude ?? option?.lng ?? 0)
     };
+    // Rebuild AFTER coordinates are stored.
+    this.rebuildRoutePlan();
   }
 
   onViaChange(event: any): void {
@@ -2590,11 +2585,32 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
+    // Deduplicate adjacent points with identical coordinates to avoid BAD_REQUEST
+    const dedupedPath = validPath.filter((point, index) => {
+      if (index === 0) return true;
+      const prev = validPath[index - 1];
+      return !(prev.lat === point.lat && prev.lng === point.lng);
+    });
+
+    if (dedupedPath.length < 2) {
+      this.routeKm = this.calculateStraightLineKm(validPath);
+      this.routeEtaSeconds = 0;
+      return;
+    }
+
+    const origin = this.formatLatLng(dedupedPath[0]);
+    const destination = this.formatLatLng(dedupedPath[dedupedPath.length - 1]);
+    // Intermediate waypoints only (no origin/destination) — getDirectionsBasic sends
+    // waypoints exactly as-is without the withBoundaryWaypoints wrapping that
+    // getDirections() uses, which was causing origin+destination to be duplicated
+    // in the waypoints param and triggering BAD_REQUEST from the OLA Maps API.
+    const intermediateWaypoints = dedupedPath.slice(1, -1).map((point) => this.formatLatLng(point));
+
     const requestId = ++this.waypointRequestId;
-    this.olaMapsService.getDirections({
-      origin: this.formatLatLng(validPath[0]),
-      destination: this.formatLatLng(validPath[validPath.length - 1]),
-      waypoints: validPath.slice(1, -1).map((point) => this.formatLatLng(point)),
+    this.olaMapsService.getDirectionsBasic({
+      origin,
+      destination,
+      waypoints: intermediateWaypoints,
       mode: 'driving',
       alternatives: false
     }).subscribe({
