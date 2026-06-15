@@ -2,7 +2,7 @@
 
   <form [formGroup]="hubLoadingForm" class="p-3">
     <!-- Collapsible Planning Parameters Card -->
-    <div class="card mb-4 p-2">
+    <div class="card mb-4">
       <!-- Collapsed State Header -->
       <div *ngIf="planningParamsCollapsed" class="flex items-center justify-between px-2 py-1">
         <button pButton type="button" [pTooltip]="t('buttons.expand', 'Expand')" icon="pi pi-angle-down"
@@ -11,7 +11,7 @@
 
       <!-- Expanded State Inputs and Inline Toggle -->
       <div *ngIf="!planningParamsCollapsed"
-        class="p-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-1.5">
+        class=" grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-1.5">
 
         <div class="form-field">
           <label for="mode">{{ t('label.transportMode', 'Transport Mode') }}<span class="required">*</span></label>
@@ -129,7 +129,7 @@
     <!-- OLA Route Planner timeline stop display -->
     <div class="route-segment-card card mb-4"
       *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
-      <div class="route-segment-card__header flex items-center justify-between p-2 border-b border-gray-100">
+      <div class="route-segment-card__header flex items-center justify-between border-b border-gray-100">
         <div class="flex items-center gap-2">
           <h3 class="m-0 text-sm font-semibold text-gray-800">{{ t('label.routePlanning', 'Route Planning') }}:</h3>
           <span class="text-xs text-blue-600 font-semibold">{{ routePlanningSummaryText }}</span>
@@ -154,8 +154,7 @@
         {{ t('common.optimizingRoute', 'Optimizing route...') }}
       </div>
 
-      <div class="route-segment-table-wrapper p-2"
-        *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
+      <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
         <p-table [value]="routeSegmentView()" dataKey="rowKey"
           styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
           (onRowReorder)="onRouteLocationsReorder($event)">
@@ -211,7 +210,7 @@
 
     <!-- Commands toolbar for filters, search and stats metrics -->
     <div
-      class="trip-command-bar flex flex-wrap items-center gap-3 p-2 border border-gray-200 rounded-md bg-white shadow-sm mb-4">
+      class="trip-command-bar flex flex-wrap items-center gap-3 border border-gray-200 rounded-md bg-white shadow-sm mb-4">
       <div class="trip-search-group flex items-center gap-1.5">
         <span class="trip-search-input relative w-[170px]">
           <input pInputText type="text" class="w-full p-inputtext-sm" [(ngModel)]="searchText"
@@ -305,7 +304,7 @@
                 (click)="toggleTableExpansion('eligible')"></button>
             </div>
           </div>
-          <div class="overflow-x-auto w-full">
+          <div class="overflow-x-auto w-full p-2.5">
             <p-table [value]="filteredEligibleJobs" dataKey="id"
               styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped" [selection]="selectedJobs"
               (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
@@ -393,7 +392,7 @@
                 class="p-button-text p-button-secondary p-button-sm" (click)="toggleTableExpansion('planned')"></button>
             </div>
           </div>
-          <div class="overflow-x-auto w-full">
+          <div class="overflow-x-auto w-full p-2.5">
             <p-table [value]="plannedJobs" dataKey="id"
               styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped" [selection]="selectedPlannedJobs"
               (onHeaderCheckboxToggle)="onSelectAllScanned($event)">
