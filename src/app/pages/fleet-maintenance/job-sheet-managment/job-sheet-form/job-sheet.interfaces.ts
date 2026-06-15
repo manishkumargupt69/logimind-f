@@ -133,7 +133,9 @@ export interface JobSheetPayload {
   driverComplaints?: ComplaintItem[];
   preventiveMaintenances?: PreventiveMaintenanceItem[];
   workItems: WorkItemRow[];
-  materials: MaterialItemRow[];
+  materialRequirements?: any[];
+  storeId?: string;
+  store?: any;
   documents?: JobSheetDocument[];
   locationId?: string;
   jobSheetNo?: string;
