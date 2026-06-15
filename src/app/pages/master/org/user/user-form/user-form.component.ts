@@ -21,6 +21,8 @@ import { MobileCountryInputComponent } from '@/shared/components/mobile-country-
 import { OrgService } from '../../org.service';
 import { HttpHeaders } from '@angular/common/http';
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { DriverService } from '@/pages/masterData/fleet/driver/driver.service';
 
 interface SelectOption {
   label: string;
@@ -43,6 +45,8 @@ export class UserFormComponent implements OnInit {
   private orgService = inject(OrgService);
   private partyService = inject(PartyService);
   private creditControlService = inject(CreditControlService);
+  private fleetService = inject(FleetService);
+  private driverService = inject(DriverService);
   private procurementService = inject(ProcurementService);
   private configService = inject(ConfigService);
   private geoService = inject(GeoServiceService);
@@ -589,7 +593,7 @@ export class UserFormComponent implements OnInit {
   }
 
   private loadDriverDetail(id: string, preserveExisting: boolean): void {
-    this.partyService.detailDriver(id, {}).subscribe((res: any) => {
+    this.driverService.detailDriver(id, {}).subscribe((res: any) => {
       const driver = this.extractApiData(res);
       this.ensureOption(this.driverOptions, driver?.id || id, driver?.nameCode || driver?.name);
       this.autofillBasicDetails({
@@ -1118,7 +1122,7 @@ export class UserFormComponent implements OnInit {
 
   private loadDriverOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getDriver(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.fleetService.getDriver(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
       (item) => item?.nameCode || item?.name || ''
     )
       .subscribe(options => this.driverOptions = options);

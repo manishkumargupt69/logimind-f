@@ -15,8 +15,8 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
-import { PartyService } from '../../party.service';
 import { DropdownModule } from 'primeng/dropdown';
+import { DriverService } from '../driver.service';
 
 type DriverFormMode = 'add' | 'edit' | 'view';
 
@@ -69,7 +69,7 @@ export class DriverFormComponent {
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
-  private readonly partyService = inject(PartyService);
+  private readonly driverService = inject(DriverService);
   private readonly utilityService = inject(UtilityService);
 
   readonly apiBaseUrl = environment.baseUrls.api;
@@ -296,7 +296,7 @@ export class DriverFormComponent {
   }
 
   loadDriverDetails(id: string): void {
-    this.partyService.detailDriver(id, this.detailPayload()).subscribe({
+    this.driverService.detailDriver(id, this.detailPayload()).subscribe({
       next: (response) => {
         const data = response?.data?.data || response?.data || {};
         this.patchForm(data);
@@ -382,16 +382,16 @@ export class DriverFormComponent {
     }
 
     const request$ = this.mode === 'edit' && this.driverId
-      ? this.partyService.updateDriver(this.driverId, formData)
-      : this.partyService.addDriver(formData);
+      ? this.driverService.updateDriver(this.driverId, formData)
+      : this.driverService.addDriver(formData);
 
     request$.subscribe({
-      next: () => this.router.navigate(['/master/party/driver']),
+      next: () => this.router.navigate(['/masterData/fleet/driver']),
     });
   }
 
   onCancel(): void {
-    this.router.navigate(['/master/party/driver']);
+    this.router.navigate(['/masterData/fleet/driver']);
   }
 
   onReset(): void {

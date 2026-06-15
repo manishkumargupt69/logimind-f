@@ -30,13 +30,15 @@ ModuleRegistry.registerModules([]);
   selector: 'app-html-tooltip',
   standalone: true,
   imports: [CommonModule],
-  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg, #ffffff);color:var(--topbar-item-text-color, #333333);border:1px solid #ddd;border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;"></div>`,
+  template: `<div [innerHTML]="value" style="max-width:480px;max-height:400px;overflow:auto;padding:8px 12px;background:var(--topbar-bg, #ffffff);color:var(--topbar-item-text-color, #333333);border:1px solid #ddd;border-radius:4px;font-size:12px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:normal;word-break:break-word;      pointer-events: auto !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text;"></div>`,
 })
 export class HtmlTooltipComponent {
   value: string = '';
   agInit(params: any): void { this.value = params.value ?? ''; }
 }
-
 @Component({
   selector: 'app-master-list',
   standalone: true,
@@ -1036,7 +1038,8 @@ export class MasterListComponent implements OnInit, OnChanges {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 0,
+      tooltipHideDelay: 2147483647,
+      tooltipInteraction: true,
       popupParent: document.body,
       alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
       suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
