@@ -441,6 +441,10 @@ export class TransportJobPlanningComponent implements OnInit {
   destination = { lat: 0, lng: 0 };
   selectedSourceObject: any = null;
   selectedDestinationObject: any = null;
+  selectedOwnershipOption: any = null;
+  selectedVehicleTypeOption: any = null;
+  selectedVehicleOption: any = null;
+  selectedDriverOption: any = null;
   private waypointRequestId = 0;
   private prefillSelectionMeta: {
     sourceLabel: string;
@@ -722,6 +726,10 @@ export class TransportJobPlanningComponent implements OnInit {
         const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
         if (matchedOwnership) {
           this.vehicleOwnershipType = matchedOwnership.label || this.vehicleOwnershipType;
+          this.selectedOwnershipOption = {
+            id: matchedOwnership.value,
+            codeValue: matchedOwnership.label
+          };
         }
         this.ensurePrefillSelectionsInOptions();
       },
@@ -763,7 +771,10 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item.vehicleId,
           data: item
         })));
-        this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
+        const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
+        if (matchedVehicle) {
+          this.selectedVehicleOption = matchedVehicle.data || matchedVehicle;
+        }
         this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
@@ -795,7 +806,10 @@ export class TransportJobPlanningComponent implements OnInit {
           value: item?.id,
           data: item
         })));
-        this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
+        const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
+        if (matchedVehicle) {
+          this.selectedVehicleOption = matchedVehicle.data || matchedVehicle;
+        }
         this.ensurePrefillSelectionsInOptions();
       },
       () => { this.vehicleOptions = []; }
@@ -975,7 +989,15 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private prefillFromTripDetails(tripId: string): void {
     const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`;
-    this.commonFunctionService.postApi(endpoint, {}).subscribe({
+    const payload = {
+      include: {
+        ownershipType: { select: { id: true, codeValue: true } },
+        vehicleType: { select: { id: true, vehicleType: true } },
+        vehicle: { select: { id: true, vehicleNumber: true } },
+        driver: { select: { id: true, nameCode: true } }
+      }
+    };
+    this.commonFunctionService.postApi(endpoint, payload).subscribe({
       next: (res: any) => {
         const tripData = res?.data?.data || res?.data || {};
         if (!tripData || Object.keys(tripData).length === 0) {
@@ -1056,6 +1078,30 @@ export class TransportJobPlanningComponent implements OnInit {
 
     this.vehicleOwnershipType = ownershipLabel || this.vehicleOwnershipType;
 
+    this.selectedOwnershipOption = ownershipValue ? { id: ownershipValue, codeValue: ownershipLabel } : null;
+    this.selectedVehicleTypeOption = vehicleTypeValue ? { id: vehicleTypeValue, vehicleType: vehicleTypeLabel } : null;
+    if (vehicleValue) {
+      const optVal = this.vehicleDropdownOptionValue;
+      const optLabel = this.vehicleDropdownOptionLabel;
+      const optionObj: any = {};
+      optionObj[optVal] = vehicleValue;
+      if (optLabel.includes('.')) {
+        const parts = optLabel.split('.');
+        let temp = optionObj;
+        for (let i = 0; i < parts.length - 1; i++) {
+          temp[parts[i]] = {};
+          temp = temp[parts[i]];
+        }
+        temp[parts[parts.length - 1]] = vehicleLabel;
+      } else {
+        optionObj[optLabel] = vehicleLabel;
+      }
+      this.selectedVehicleOption = optionObj;
+    } else {
+      this.selectedVehicleOption = null;
+    }
+    this.selectedDriverOption = driverValue ? { value: driverValue, label: driverLabel } : null;
+
     this.hubLoadingForm.patchValue({
       mode: tripData?.transportMode || tripData?.mode || null,
       from: sourceValue || null,
@@ -1090,6 +1136,7 @@ export class TransportJobPlanningComponent implements OnInit {
       }));
       this.selectedPlannedJobs = [];
       this.focusedTable = 'planned';
+      this.tableViewMode = 'focus';
       if (!this.prefillSavedRoutePlan(tripData)) {
         this.rebuildRoutePlan();
       }
@@ -1329,13 +1376,27 @@ export class TransportJobPlanningComponent implements OnInit {
     const matchedVehicleType = this.reconcileControlValueWithOptions('vehicleType', this.vehicleTypeOptions);
     if (matchedVehicleType) {
       this.selectedVehicleType = matchedVehicleType;
+      this.selectedVehicleTypeOption = {
+        id: matchedVehicleType.value,
+        vehicleType: matchedVehicleType.label
+      };
     }
     const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
     if (matchedOwnership) {
       this.vehicleOwnershipType = matchedOwnership.label || this.vehicleOwnershipType;
+      this.selectedOwnershipOption = {
+        id: matchedOwnership.value,
+        codeValue: matchedOwnership.label
+      };
     }
-    this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
-    this.reconcileControlValueWithOptions('driverId', this.driverOptions);
+    const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
+    if (matchedVehicle) {
+      this.selectedVehicleOption = matchedVehicle.data || matchedVehicle;
+    }
+    const matchedDriver = this.reconcileControlValueWithOptions('driverId', this.driverOptions);
+    if (matchedDriver) {
+      this.selectedDriverOption = matchedDriver;
+    }
   }
 
 
@@ -1360,28 +1421,11 @@ export class TransportJobPlanningComponent implements OnInit {
   clearFormFilters(): void {
     this.searchText = '';
     this.filterForm.reset();
-    this.hubLoadingForm.reset({
-      mode: 'Road',
-      from: null,
-      legBehavior: null,
-      to: [],
-      destination: null,
-      vehicleType: '',
-      ownershipType: null,
-      vehicleId: null,
-      driverId: null,
-      settlementId: null
-    });
-    this.searchText = '';
-    this.selectedMode = 'Road';
-    this.selectedFrom = '';
-    this.selectedTo = '';
-    this.clearRouteState();
-    this.selectedVehicleType = {};
-    this.vehicleOwnershipType = '';
-    this.vehicleOptions = [];
-    this.driverOptions = [];
-    ['jobName', 'br', 'cn', 'customer', 'consignee'].forEach(field => this.filterForm.get(field)?.reset());
+    this.eligibleJobs = [];
+    this.filteredEligibleJobs = [];
+    this.tableViewMode = 'focus';
+    this.focusedTable = this.plannedJobs.length ? 'planned' : 'eligible';
+    this.expandedTable = null;
   }
 
   clearPlanning(): void {
@@ -1407,6 +1451,10 @@ export class TransportJobPlanningComponent implements OnInit {
     this.vehicleOwnershipType = '';
     this.vehicleOptions = [];
     this.driverOptions = [];
+    this.selectedOwnershipOption = null;
+    this.selectedVehicleTypeOption = null;
+    this.selectedVehicleOption = null;
+    this.selectedDriverOption = null;
     this.eligibleJobs = [];
     this.filteredEligibleJobs = [];
     this.plannedJobs = [];
