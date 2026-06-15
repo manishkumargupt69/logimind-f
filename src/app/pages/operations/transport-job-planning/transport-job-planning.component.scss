@@ -42,12 +42,11 @@
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
   .route-segment-card__header {
     background: #f9fafb;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid #e5e7eb;
+    padding: 0.2rem 0.3rem;
   }
 
   .route-flow-wrap {
@@ -60,6 +59,7 @@
   .scanned-row-drag-handle {
     cursor: move;
     color: #9ca3af;
+
     &:hover {
       color: #4b5563;
     }
@@ -95,7 +95,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
   .view-switch {
     display: flex !important;
@@ -227,13 +227,17 @@
 // Scoped checkbox size constraints and theme overrides
 :host ::ng-deep {
   .form-field {
-    .p-select, .p-multiselect, .p-inputtext, app-lazy-dropdown {
+
+    .p-select,
+    .p-multiselect,
+    .p-inputtext,
+    app-lazy-dropdown {
       width: 100% !important;
     }
   }
 
-  .trip-table-panel .p-datatable .p-datatable-thead > tr > th:first-child,
-  .trip-table-panel .p-datatable .p-datatable-tbody > tr > td:first-child {
+  .trip-table-panel .p-datatable .p-datatable-thead>tr>th:first-child,
+  .trip-table-panel .p-datatable .p-datatable-tbody>tr>td:first-child {
     width: 3rem;
     min-width: 3rem;
     max-width: 3rem;
@@ -261,12 +265,12 @@
     font-size: 0.7rem;
   }
 
-  .p-datatable .p-datatable-thead > tr > th {
+  .p-datatable .p-datatable-thead>tr>th {
     padding: 0.5rem 0.35rem !important;
     white-space: nowrap;
   }
 
-  .p-datatable .p-datatable-tbody > tr > td {
+  .p-datatable .p-datatable-tbody>tr>td {
     white-space: nowrap;
     padding: 0.5rem 0.7rem !important;
   }
@@ -298,15 +302,19 @@
 // custom scrollbar
 .overflow-x-auto {
   scrollbar-width: thin;
+
   &::-webkit-scrollbar {
     height: 6px;
   }
+
   &::-webkit-scrollbar-track {
     background: #f1f1f1;
   }
+
   &::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 3px;
+
     &:hover {
       background: #94a3b8;
     }
