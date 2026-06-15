@@ -430,6 +430,8 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedRouteSummary = '';
   routeMapVisible = false;
   routeSegmentCollapsed = false;
+  planningParamsCollapsed = false;
+  tablesCollapsed = false;
   routeMapPoints: DynamicMapPoint[] = [];
   routeKm = 0;
   routeEtaSeconds = 0;

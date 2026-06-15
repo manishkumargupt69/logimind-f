@@ -1,112 +1,129 @@
 <div class="p-card trip-planning-page">
 
   <form [formGroup]="hubLoadingForm" class="p-3">
-    <!-- Grid of planning inputs for perfect alignment -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
+    <!-- Collapsible Planning Parameters Card -->
+    <div class="card mb-4 p-2">
+      <!-- Collapsed State Header -->
+      <div *ngIf="planningParamsCollapsed" class="flex items-center justify-between px-2 py-1">
+        <button pButton type="button" [pTooltip]="t('buttons.expand', 'Expand')" icon="pi pi-angle-down"
+          class="p-button-sm p-button-outlined p-button-secondary" (click)="planningParamsCollapsed = false"></button>
+      </div>
 
-      <div class="form-field">
-        <label for="mode">{{ t('label.transportMode', 'Transport Mode') }}<span class="required">*</span></label>
-        <p-select id="mode" [options]="modeOptions" formControlName="mode"
-          [placeholder]="t('placeholder.selectMode', 'Select Mode')" appendTo="body"
-          (onChange)="hubLoadingForm.get('vehicleType')?.reset(); onModeChange($event);" [showClear]="true"
-          class="w-full" optionLabel="label" optionValue="value"></p-select>
-        <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
-          {{ t('errorMessages.transportModeRequired', 'Transport Mode is required') }}
+      <!-- Expanded State Inputs and Inline Toggle -->
+      <div *ngIf="!planningParamsCollapsed"
+        class="p-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-1.5">
+
+        <div class="form-field">
+          <label for="mode">{{ t('label.transportMode', 'Transport Mode') }}<span class="required">*</span></label>
+          <p-select id="mode" [options]="modeOptions" formControlName="mode"
+            [placeholder]="t('placeholder.selectMode', 'Select Mode')" appendTo="body"
+            (onChange)="hubLoadingForm.get('vehicleType')?.reset(); onModeChange($event);" [showClear]="true"
+            class="w-full" optionLabel="label" optionValue="value"></p-select>
+          <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
+            {{ t('errorMessages.transportModeRequired', 'Transport Mode is required') }}
+          </div>
         </div>
-      </div>
 
-      <div class="form-field">
-        <label for="legBehavior">{{ t('label.legBehaviour', 'Leg Behaviour') }}<span class="required">*</span></label>
-        <p-multiselect id="legBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
-          [placeholder]="t('placeholder.selectLegBehaviour', 'Select Leg Behaviour')" class="w-full" appendTo="body"
-          optionLabel="label" [showClear]="true" optionValue="label"></p-multiselect>
-        <div class="error-message"
-          *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
-          {{ t('errorMessages.legBehaviourRequired', 'Leg Behaviour is required') }}
+        <div class="form-field">
+          <label for="legBehavior">{{ t('label.legBehaviour', 'Leg Behaviour') }}<span class="required">*</span></label>
+          <p-multiselect id="legBehavior" [options]="legBehaviourOptions" formControlName="legBehavior"
+            [placeholder]="t('placeholder.selectLegBehaviour', 'Select Leg Behaviour')" class="w-full" appendTo="body"
+            optionLabel="label" [showClear]="true" optionValue="label"></p-multiselect>
+          <div class="error-message"
+            *ngIf="hubLoadingForm.get('legBehavior')?.invalid && hubLoadingForm.get('legBehavior')?.touched">
+            {{ t('errorMessages.legBehaviourRequired', 'Leg Behaviour is required') }}
+          </div>
         </div>
-      </div>
 
-      <div class="form-field">
-        <label for="from">{{ t('label.source', 'Source') }}<span class="required">*</span></label>
-        <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" [optionLabel]="'branchName'"
-          [optionValue]="'branchName'" [labelField]="'branchName'" [value]="hubLoadingForm.get('from')?.value"
-          [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
-          (optionSelect)="onSourceOptionSelect($event)"
-          (valueChange)="hubLoadingForm.get('from')?.setValue($event); onSourceChange({ value: $event })">
-        </app-lazy-dropdown>
-        <div class="error-message"
-          *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
-          {{ t('errorMessages.sourceRequired', 'Source is required') }}
+        <div class="form-field">
+          <label for="from">{{ t('label.source', 'Source') }}<span class="required">*</span></label>
+          <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" [optionLabel]="'branchName'"
+            [optionValue]="'branchName'" [labelField]="'branchName'" [value]="hubLoadingForm.get('from')?.value"
+            [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
+            (optionSelect)="onSourceOptionSelect($event)"
+            (valueChange)="hubLoadingForm.get('from')?.setValue($event); onSourceChange({ value: $event })">
+          </app-lazy-dropdown>
+          <div class="error-message"
+            *ngIf="hubLoadingForm.get('from')?.value===null && hubLoadingForm.get('from')?.touched">
+            {{ t('errorMessages.sourceRequired', 'Source is required') }}
+          </div>
         </div>
-      </div>
 
-      <div class="form-field">
-        <label for="destination">{{ t('label.destination', 'Destination') }}<span class="required">*</span></label>
-        <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" [optionLabel]="'branchName'"
-          [optionValue]="'branchName'" [labelField]="'branchName'" [value]="hubLoadingForm.get('destination')?.value"
-          [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
-          (optionSelect)="onDestinationOptionSelect($event)"
-          (valueChange)="hubLoadingForm.get('destination')?.setValue($event); onDestinationChange({ value: $event })">
-        </app-lazy-dropdown>
-        <div class="error-message"
-          *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
-          {{ t('errorMessages.destinationRequired', 'Destination is required') }}
+        <div class="form-field">
+          <label for="destination">{{ t('label.destination', 'Destination') }}<span class="required">*</span></label>
+          <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" [optionLabel]="'branchName'"
+            [optionValue]="'branchName'" [labelField]="'branchName'" [value]="hubLoadingForm.get('destination')?.value"
+            [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
+            (optionSelect)="onDestinationOptionSelect($event)"
+            (valueChange)="hubLoadingForm.get('destination')?.setValue($event); onDestinationChange({ value: $event })">
+          </app-lazy-dropdown>
+          <div class="error-message"
+            *ngIf="hubLoadingForm.get('destination')?.invalid && hubLoadingForm.get('destination')?.touched">
+            {{ t('errorMessages.destinationRequired', 'Destination is required') }}
+          </div>
         </div>
-      </div>
 
-      <div class="form-field">
-        <label for="to">{{ t('label.via', 'Via') }}</label>
-        <p-multiselect id="to" [options]="viaOptions" formControlName="to" appendTo="body"
-          [placeholder]="t('placeholder.selectVia', 'Select Via')" class="w-full" optionLabel="label"
-          optionValue="value" [showClear]="true" [filter]="true" [optionDisabled]="'disabled'"
-          (onFilter)="onViaFilter($event)" (onChange)="onViaChange($event)">
-        </p-multiselect>
-      </div>
-
-      <div class="form-field">
-        <label for="ownershipType">{{ t('label.ownershipType', 'Ownership Type') }}</label>
-        <app-lazy-dropdown [endpoint]="quickCodeEndpoint" [payload]="ownershipPayload" [optionLabel]="'codeValue'"
-          [optionValue]="'id'" [labelField]="'codeValue'" [value]="hubLoadingForm.get('ownershipType')?.value"
-          [selectedOptionData]="selectedOwnershipOption"
-          [placeholder]="t('placeholder.selectOwnershipType', 'Select Ownership Type')"
-          (valueChange)="hubLoadingForm.get('ownershipType')?.setValue($event); onOwnershipTypeChange({ value: $event })">
-        </app-lazy-dropdown>
-      </div>
-
-      <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
-        <label for="vehicleType">{{ t('label.vehicleType', 'Vehicle Type') }}<span class="required">*</span></label>
-        <app-lazy-dropdown [endpoint]="vehicleTypeEndpoint" [payload]="vehicleTypePayload" [optionLabel]="'vehicleType'"
-          [optionValue]="'id'" [labelField]="'vehicleType'" [value]="hubLoadingForm.get('vehicleType')?.value"
-          [selectedOptionData]="selectedVehicleTypeOption"
-          [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')" [disabled]="!selectedMode"
-          (valueChange)="hubLoadingForm.get('vehicleType')?.setValue($event); onVehicleTypeChange({ value: $event })">
-        </app-lazy-dropdown>
-        <div class="error-message"
-          *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
-          {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
+        <div class="form-field">
+          <label for="to">{{ t('label.via', 'Via') }}</label>
+          <p-multiselect id="to" [options]="viaOptions" formControlName="to" appendTo="body"
+            [placeholder]="t('placeholder.selectVia', 'Select Via')" class="w-full" optionLabel="label"
+            optionValue="value" [showClear]="true" [filter]="true" [optionDisabled]="'disabled'"
+            (onFilter)="onViaFilter($event)" (onChange)="onViaChange($event)">
+          </p-multiselect>
         </div>
-      </div>
 
-      <div *ngIf="showVehicleFields" class="form-field">
-        <label for="vehicleId">{{ t('label.vehicle', 'Vehicle') }}</label>
-        <app-lazy-dropdown [endpoint]="vehicleDropdownEndpoint" [payload]="vehicleDropdownPayload"
-          [optionLabel]="vehicleDropdownOptionLabel" [optionValue]="vehicleDropdownOptionValue"
-          [labelField]="vehicleDropdownLabelField" [value]="hubLoadingForm.get('vehicleId')?.value"
-          [selectedOptionData]="selectedVehicleOption" [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
-          (optionSelect)="onVehicleOptionSelect($event)"
-          (valueChange)="hubLoadingForm.get('vehicleId')?.setValue($event); onVehicleChange({ value: $event })">
-        </app-lazy-dropdown>
-      </div>
+        <div class="form-field">
+          <label for="ownershipType">{{ t('label.ownershipType', 'Ownership Type') }}</label>
+          <app-lazy-dropdown [endpoint]="quickCodeEndpoint" [payload]="ownershipPayload" [optionLabel]="'codeValue'"
+            [optionValue]="'id'" [labelField]="'codeValue'" [value]="hubLoadingForm.get('ownershipType')?.value"
+            [selectedOptionData]="selectedOwnershipOption"
+            [placeholder]="t('placeholder.selectOwnershipType', 'Select Ownership Type')"
+            (valueChange)="hubLoadingForm.get('ownershipType')?.setValue($event); onOwnershipTypeChange({ value: $event })">
+          </app-lazy-dropdown>
+        </div>
 
-      <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
-        <label for="driverId">{{ t('label.driver', 'Driver') }}</label>
-        <app-lazy-dropdown [endpoint]="vehicleEndpoint" [payload]="vehiclePayload" [optionLabel]="'label'"
-          [optionValue]="'value'" [labelField]="'label'" [value]="hubLoadingForm.get('driverId')?.value"
-          [selectedOptionData]="selectedDriverOption" [placeholder]="t('placeholder.selectDriver', 'Driver')"
-          [disabled]="true" (valueChange)="hubLoadingForm.get('driverId')?.setValue($event)">
-        </app-lazy-dropdown>
-      </div>
+        <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
+          <label for="vehicleType">{{ t('label.vehicleType', 'Vehicle Type') }}<span class="required">*</span></label>
+          <app-lazy-dropdown [endpoint]="vehicleTypeEndpoint" [payload]="vehicleTypePayload"
+            [optionLabel]="'vehicleType'" [optionValue]="'id'" [labelField]="'vehicleType'"
+            [value]="hubLoadingForm.get('vehicleType')?.value" [selectedOptionData]="selectedVehicleTypeOption"
+            [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')" [disabled]="!selectedMode"
+            (valueChange)="hubLoadingForm.get('vehicleType')?.setValue($event); onVehicleTypeChange({ value: $event })">
+          </app-lazy-dropdown>
+          <div class="error-message"
+            *ngIf="hubLoadingForm.get('vehicleType')?.invalid && hubLoadingForm.get('vehicleType')?.touched">
+            {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
+          </div>
+        </div>
 
+        <div *ngIf="showVehicleFields" class="form-field">
+          <label for="vehicleId">{{ t('label.vehicle', 'Vehicle') }}</label>
+          <app-lazy-dropdown [endpoint]="vehicleDropdownEndpoint" [payload]="vehicleDropdownPayload"
+            [optionLabel]="vehicleDropdownOptionLabel" [optionValue]="vehicleDropdownOptionValue"
+            [labelField]="vehicleDropdownLabelField" [value]="hubLoadingForm.get('vehicleId')?.value"
+            [selectedOptionData]="selectedVehicleOption"
+            [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+            (optionSelect)="onVehicleOptionSelect($event)"
+            (valueChange)="hubLoadingForm.get('vehicleId')?.setValue($event); onVehicleChange({ value: $event })">
+          </app-lazy-dropdown>
+        </div>
+
+        <div *ngIf="showVehicleFields && driverOptions.length" class="form-field">
+          <label for="driverId">{{ t('label.driver', 'Driver') }}</label>
+          <app-lazy-dropdown [endpoint]="vehicleEndpoint" [payload]="vehiclePayload" [optionLabel]="'label'"
+            [optionValue]="'value'" [labelField]="'label'" [value]="hubLoadingForm.get('driverId')?.value"
+            [selectedOptionData]="selectedDriverOption" [placeholder]="t('placeholder.selectDriver', 'Driver')"
+            [disabled]="true" (valueChange)="hubLoadingForm.get('driverId')?.setValue($event)">
+          </app-lazy-dropdown>
+        </div>
+
+        <!-- Inline Toggle Button aligned to the far right on the last row -->
+        <div class="flex items-end justify-end pb-1.5 pr-1.5 md:col-start-2 lg:col-start-3 xl:col-start-4">
+          <button pButton type="button" [pTooltip]="t('buttons.collapse', 'Collapse')" icon="pi pi-angle-up"
+            class="p-button-sm p-button-outlined p-button-secondary" (click)="planningParamsCollapsed = true"></button>
+        </div>
+
+      </div>
     </div>
 
     <!-- OLA Route Planner timeline stop display -->
@@ -214,15 +231,18 @@
       </div>
 
       <div class="planning-inline-stats flex items-center gap-2 text-xs text-gray-600 flex-wrap font-medium">
-        <span class="bg-gray-100 px-2.5 py-1 rounded flex items-center gap-1.5 cursor-pointer" [pTooltip]="t('label.vehicleCapacity', 'Vehicle Capacity')" tooltipPosition="bottom">
+        <span class="bg-gray-100 px-2.5 py-1 rounded flex items-center gap-1.5 cursor-pointer"
+          [pTooltip]="t('label.vehicleCapacity', 'Vehicle Capacity')" tooltipPosition="bottom">
           <i class="pi pi-truck text-blue-600"></i>
           <strong class="text-gray-800">{{ vehicleCapacityKg || 0 }} {{ weightUomLabel }}</strong>
         </span>
-        <span class="bg-gray-100 px-2.5 py-1 rounded flex items-center gap-1.5 cursor-pointer" [pTooltip]="t('label.routeKm', 'Route Km')" tooltipPosition="bottom">
+        <span class="bg-gray-100 px-2.5 py-1 rounded flex items-center gap-1.5 cursor-pointer"
+          [pTooltip]="t('label.routeKm', 'Route Km')" tooltipPosition="bottom">
           <i class="pi pi-map-marker text-emerald-600"></i>
           <strong class="text-gray-800">{{ routeKmLabel }} Km</strong>
         </span>
-        <span class="bg-gray-100 px-2.5 py-1 rounded flex items-center gap-1.5 cursor-pointer" [pTooltip]="t('label.eta', 'ETA')" tooltipPosition="bottom">
+        <span class="bg-gray-100 px-2.5 py-1 rounded flex items-center gap-1.5 cursor-pointer"
+          [pTooltip]="t('label.eta', 'ETA')" tooltipPosition="bottom">
           <i class="pi pi-clock text-orange-600"></i>
           <strong class="text-gray-800">{{ routeEtaLabel }}</strong>
         </span>
@@ -230,29 +250,34 @@
 
       <div class="flex items-center gap-2 ml-auto">
         <div class="trip-action-group flex gap-1.5">
-          <button *ngIf="tableViewMode === 'side' || (tableViewMode === 'focus' && focusedTable === 'eligible')"
-            pButton type="button" [label]="t('buttons.plan', 'Plan')" icon="pi pi-arrow-right"
+          <button *ngIf="tableViewMode === 'side' || (tableViewMode === 'focus' && focusedTable === 'eligible')" pButton
+            type="button" [label]="t('buttons.plan', 'Plan')" icon="pi pi-arrow-right"
             class="p-button-success p-button-sm" (click)="onScanSelected(selectedJobs)"
             [disabled]="!selectedJobs.length"></button>
-          <button *ngIf="tableViewMode === 'side' || (tableViewMode === 'focus' && focusedTable === 'planned')"
-            pButton type="button" [label]="t('buttons.unPlan', 'Un Plan')" icon="pi pi-undo"
+          <button *ngIf="tableViewMode === 'side' || (tableViewMode === 'focus' && focusedTable === 'planned')" pButton
+            type="button" [label]="t('buttons.unPlan', 'Un Plan')" icon="pi pi-undo"
             class="p-button-outlined p-button-secondary p-button-sm" (click)="onUndoScanSelected(selectedPlannedJobs)"
             [disabled]="!selectedPlannedJobs.length"></button>
         </div>
 
         <div class="view-switch flex items-center gap-1">
+          <button pButton type="button"
+            [pTooltip]="tablesCollapsed ? (t('tooltips.showTables', 'Show Tables')) : (t('tooltips.hideTables', 'Hide Tables'))"
+            class="p-button-sm" [class.p-button-outlined]="!tablesCollapsed"
+            (click)="tablesCollapsed = !tablesCollapsed"
+            [icon]="tablesCollapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"></button>
           <button pButton type="button" [pTooltip]="t('tooltips.focusView', 'Focus View')" label="" icon="pi pi-table"
             class="p-button-sm" [class.p-button-outlined]="tableViewMode !== 'focus'"
-            (click)="setTableViewMode('focus')"></button>
+            (click)="setTableViewMode('focus')" [disabled]="tablesCollapsed"></button>
           <button pButton type="button" [pTooltip]="t('tooltips.sideView', 'Side View')" label="" icon="pi pi-th-large"
-            class="p-button-sm" [class.p-button-outlined]="tableViewMode !== 'side'"
-            (click)="setTableViewMode('side')"></button>
+            class="p-button-sm" [class.p-button-outlined]="tableViewMode !== 'side'" (click)="setTableViewMode('side')"
+            [disabled]="tablesCollapsed"></button>
         </div>
       </div>
     </div>
 
     <!-- Workspace Tables display Grid -->
-    <div class="trip-table-layout flex flex-col xl:flex-row gap-4">
+    <div class="trip-table-layout flex flex-col xl:flex-row gap-4" *ngIf="!tablesCollapsed">
 
       <!-- Table A: Eligible Jobs Panel -->
       <div [ngClass]="getTablePanelClass('eligible')"
