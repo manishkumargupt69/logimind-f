@@ -411,13 +411,36 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(ITEM_ENDPOINTS.GET_ALL, payload);
   }
 
-  getOnHandQty(locationId: string, storeId: string, itemId: string): Observable<any> {
+  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string): Observable<any> {
+    const filters: any = {};
+    if (locationId) filters.locationId = locationId;
+    if (storeId) filters.storeId = storeId;
+    if (itemId) filters.itemId = itemId;
+    if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
+
     return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
-      filters: {
-        locationId,
-        storeId,
-        itemId
-      }
+      page: 1,
+      limit: 25,
+      sortBy: 'locationId',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        item: {
+          select: {
+            nameCode: true,
+            id: true,
+            itemId: true
+          }
+        },
+        stockQty: true,
+        uom: true,
+        stockStatus: {
+          select: {
+            codeValue: true
+          }
+        }
+      },
+      filters
     });
   }
 

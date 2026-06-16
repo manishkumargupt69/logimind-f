@@ -1624,6 +1624,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
     }
 
+    const itemSubGroupId = this.materialForm.get('itemSubGroupId')?.value;
+
     this.materialForm.patchValue({
       itemName: item.itemName || item.nameCode || '',
       make: item.make || '',
@@ -1633,9 +1635,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
 
     if (locationId && storeId && itemId) {
-      this.facade.getOnHandQty(locationId, storeId, itemId).subscribe({
+      this.facade.getOnHandQty(locationId, storeId, itemId, itemSubGroupId).subscribe({
         next: (res) => {
-          const qty = res?.data?.data?.[0]?.availableQty ?? res?.data?.data?.[0]?.stockQty ?? 0;
+          const dataArray = res?.data?.data || res?.data || res || [];
+          const qty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
           this.materialForm.patchValue({ availableQty: qty });
           this.cdr.markForCheck();
         }

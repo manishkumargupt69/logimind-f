@@ -507,8 +507,8 @@ export class JobSheetFacadeService {
     );
   }
 
-  getOnHandQty(locationId: string, storeId: string, itemId: string): Observable<any> {
-    return this.jobSheetService.getOnHandQty(locationId, storeId, itemId);
+  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string): Observable<any> {
+    return this.jobSheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId);
   }
 
   getUomOptions(): Observable<DropdownOption[]> {
