@@ -18,6 +18,9 @@ import { CommonModule } from '@angular/common';
 import { ContractFormComponent } from '@/pages/masterData/creditControl/customer-contract/customer-contract/contract-form/contract-form.component';
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
+import { JobSheetFormComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/job-sheet-form.component';
+import { TableModule } from 'primeng/table';
+import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form.service';
 
 @Component({
   selector: 'app-approval',
@@ -34,7 +37,9 @@ import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
     FormsModule,
     InputTextModule,
     InputNumberModule,
-    GsrnFormComponent],
+    GsrnFormComponent,
+    JobSheetFormComponent,
+    TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -50,6 +55,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
+  private jobSheetService = inject(JobSheetFormService);
   private destroy$ = new Subject<void>();
 
   showAddApproval = true;
@@ -66,6 +72,11 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   maxApprovalAmount: number = 0;
   dialogType: 'approve' | 'reject' = 'approve';
   private selectedId = '';
+
+  showJobSheetApprovalDialog = false;
+  loadingJobSheetDetails = false;
+  jobSheetMaterials: any[] = [];
+  isJobSheetMaterialsInvalid = false;
 
   // Table & Data Properties
   rowData: any[] = [];
@@ -176,7 +187,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       } else if (this.fromPage === 'ORM' && this.selectedHyperlinkRow.ormId) {
         this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.ormId };
         this.masterType = 'orm';
-      } else {
+      } else if (this.fromPage?.toLowerCase() === 'jobsheet' && this.selectedHyperlinkRow.jobSheetId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.jobSheetId };
+        // this.masterType = 'jobsheet';
+      }
+
+      else {
         this.masterType = '';
         this.selectedHyperlinkRow.id = '';
       }
@@ -222,10 +238,54 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     }
 
     this.selectedId = id;
-    this.maxApprovalAmount = Number(row?.amount) || 0;
-    this.approvalAmount = this.maxApprovalAmount;
-    this.dialogType = 'approve';
-    this.showRemarksDialog = true;
+
+    const docTypeCode = row?.documentType?.codeValue || '';
+    if (docTypeCode.toLowerCase() === 'jobsheet') {
+      const jobSheetId = row?.jobSheetId;
+      if (!jobSheetId) {
+        this.utilityService.showError('No valid Job Sheet ID found for approval.');
+        return;
+      }
+      this.dialogType = 'approve';
+      this.showJobSheetApprovalDialog = true;
+      this.loadingJobSheetDetails = true;
+      this.jobSheetMaterials = [];
+      this.isJobSheetMaterialsInvalid = false;
+      this.remarks = '';
+
+      this.jobSheetService.getJobSheetDetail(jobSheetId).subscribe({
+        next: (response) => {
+          this.loadingJobSheetDetails = false;
+          const detail = response?.data?.data || response?.data || response || {};
+          const materialsList = detail?.materialRequirements || detail?.materials || [];
+          this.jobSheetMaterials = materialsList.map((m: any) => {
+            const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
+            const requiredQty = m.requiredQty ?? 0;
+            const availableQty = m.availableQty ?? m.stockQty ?? 0;
+            const approvedQty = m.approvedQty || requiredQty;
+
+            return {
+              id: m.id,
+              itemName,
+              requiredQty,
+              availableQty,
+              approvedQty
+            };
+          });
+          this.validateJobSheetMaterials();
+        },
+        error: (err) => {
+          this.loadingJobSheetDetails = false;
+          this.showJobSheetApprovalDialog = false;
+          this.utilityService.showError('Failed to fetch Job Sheet details.');
+        }
+      });
+    } else {
+      this.maxApprovalAmount = Number(row?.amount) || 0;
+      this.approvalAmount = this.maxApprovalAmount;
+      this.dialogType = 'approve';
+      this.showRemarksDialog = true;
+    }
   }
 
   onRejectApproval() {
@@ -283,10 +343,18 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       }
     }
 
-    const payload = {
-      remarks: this.remarks,
-      approvedAmount: this.dialogType === 'approve' ? this.approvalAmount : 0
+    const row = Array.isArray(this.selectedRow) ? this.selectedRow[0] : this.selectedRow;
+    const docTypeCode = row?.documentType?.codeValue || '';
+
+    const payload: any = {
+      remarks: this.remarks
     };
+
+    if (docTypeCode.toLowerCase() === 'jobsheet') {
+      payload.materialApprovals = [];
+    } else {
+      payload.approvedAmount = this.dialogType === 'approve' ? this.approvalAmount : 0;
+    }
 
     if (this.dialogType === 'approve') {
       this.process_Service.approveById(this.selectedId, payload).subscribe({
@@ -327,6 +395,75 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.remarks = '';
     this.approvalAmount = null;
     this.maxApprovalAmount = 0;
+    this.selectedId = '';
+  }
+
+  validateJobSheetMaterials() {
+    this.isJobSheetMaterialsInvalid = false;
+    for (const material of this.jobSheetMaterials) {
+      if (
+        material.approvedQty === null ||
+        material.approvedQty === undefined ||
+        Number.isNaN(Number(material.approvedQty)) ||
+        material.approvedQty < 0 ||
+        material.approvedQty > material.requiredQty
+      ) {
+        this.isJobSheetMaterialsInvalid = true;
+        break;
+      }
+    }
+  }
+
+  isJobSheetSubmitDisabled(): boolean {
+    if (this.loadingJobSheetDetails) return true;
+    if (!this.remarks || this.remarks.trim() === '') return true;
+    return this.isJobSheetMaterialsInvalid;
+  }
+
+  submitJobSheetApproval() {
+    if (!this.remarks || this.remarks.trim() === '') {
+      this.utilityService.showWarn(
+        this.t('errorMessages.remarksRequired', 'Remarks are mandatory.')
+      );
+      return;
+    }
+
+    if (this.isJobSheetMaterialsInvalid) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.invalidQuantities', 'Please correct the approved quantities.')
+      );
+      return;
+    }
+
+    const payload = {
+      remarks: this.remarks,
+      materialApprovals: this.jobSheetMaterials.map(m => ({
+        id: m.id,
+        approvedQty: m.approvedQty
+      }))
+    };
+
+    this.process_Service.approveById(this.selectedId, payload).subscribe({
+      next: (response) => {
+        if (response?.status === 'error') {
+          this.utilityService.showError(response?.message || 'Approval failed.');
+        } else {
+          this.utilityService.showSuccess(response?.message || 'Approved successfully.');
+          this.getData(this.lastPayload);
+        }
+        this.closeJobSheetApprovalDialog();
+      },
+      error: (err) => {
+        this.closeJobSheetApprovalDialog();
+      }
+    });
+  }
+
+  closeJobSheetApprovalDialog() {
+    this.showJobSheetApprovalDialog = false;
+    this.jobSheetMaterials = [];
+    this.isJobSheetMaterialsInvalid = false;
+    this.remarks = '';
     this.selectedId = '';
   }
 
