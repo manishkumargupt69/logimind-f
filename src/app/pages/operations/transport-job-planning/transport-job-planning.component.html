@@ -126,87 +126,6 @@
       </div>
     </div>
 
-    <!-- OLA Route Planner timeline stop display -->
-    <div class="route-segment-card card mb-4"
-      *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
-      <div class="route-segment-card__header flex items-center justify-between border-b border-gray-100">
-        <div class="flex items-center gap-2">
-          <h3 class="m-0 text-sm font-semibold text-gray-800">{{ t('label.routePlanning', 'Route Planning') }}:</h3>
-          <span class="text-xs text-blue-600 font-semibold">{{ routePlanningSummaryText }}</span>
-        </div>
-        <div class="flex gap-2">
-          <button pButton type="button"
-            [pTooltip]="routeSegmentCollapsed ? (t('buttons.expand', 'Expand')) : (t('buttons.collapse', 'Collapse'))"
-            [icon]="routeSegmentCollapsed ? 'pi pi-angle-down' : 'pi pi-angle-up'"
-            class="p-button-sm p-button-outlined p-button-secondary"
-            (click)="routeSegmentCollapsed = !routeSegmentCollapsed"></button>
-          <button pButton type="button" [pTooltip]="t('buttons.viewMap', 'View Map')" icon="pi pi-map"
-            class="p-button-sm p-button-outlined p-button-secondary" [disabled]="!routeSegments.length"
-            (click)="onOpenRouteMap()"></button>
-          <button pButton type="button" [pTooltip]="t('buttons.reshuffle', 'Reshuffle')" icon="pi pi-refresh"
-            class="p-button-sm p-button-outlined p-button-secondary" [disabled]="isRouteLoading || !plannedJobs.length"
-            (click)="onReshuffleRoute()"></button>
-        </div>
-      </div>
-
-      <div *ngIf="!routeSegmentCollapsed && isRouteLoading"
-        class="p-3 text-center text-xs text-blue-600 font-medium bg-blue-50/50">
-        {{ t('common.optimizingRoute', 'Optimizing route...') }}
-      </div>
-
-      <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
-        <p-table [value]="routeSegmentView()" dataKey="rowKey"
-          styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
-          (onRowReorder)="onRouteLocationsReorder($event)">
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="route-col-reorder text-center">#</th>
-              <th class="route-col-location">Location</th>
-              <th class="text-right route-col-weight">ETA (Km)</th>
-              <th class="text-right route-col-weight">Load Wt. ({{ weightUomLabel }})</th>
-              <th class="route-col-cns">Load CNs</th>
-              <th class="text-right route-col-weight">Unload Wt. ({{ weightUomLabel }})</th>
-              <th class="route-col-cns">Unload CNs</th>
-              <th class="text-right route-col-balance">Balance Wt.</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row let-index="rowIndex">
-            <tr [pReorderableRow]="index" class="text-xs text-gray-700">
-              <td class="route-col-reorder text-center">
-                <div class="route-flow-wrap flex items-center justify-center gap-1.5">
-                  <span *ngIf="index === 0 || index === routeSegments.length - 1"
-                    class="pi pi-lock text-gray-400"></span>
-                  <span *ngIf="index !== 0 && index !== routeSegments.length - 1"
-                    class="pi pi-bars scanned-row-drag-handle text-gray-400 cursor-grab active:cursor-grabbing"
-                    pReorderableRowHandle></span>
-                </div>
-              </td>
-              <td class="route-col-location">
-                <div class="route-cell-scroll font-medium">{{ row.location }}</div>
-              </td>
-              <td class="text-right route-col-weight">
-                <div class="route-cell-scroll route-cell-scroll--right">{{ row.etaKmText }}</div>
-              </td>
-              <td class="text-right route-col-weight font-semibold text-emerald-600">
-                <div class="route-cell-scroll route-cell-scroll--right">{{ row.pickupWeight }}</div>
-              </td>
-              <td class="route-col-cns">
-                <div class="route-cell-scroll text-gray-500">{{ row.loadCnsText }}</div>
-              </td>
-              <td class="text-right route-col-weight font-semibold text-rose-600">
-                <div class="route-cell-scroll route-cell-scroll--right">{{ row.deliveryWeight }}</div>
-              </td>
-              <td class="route-col-cns">
-                <div class="route-cell-scroll text-gray-500">{{ row.unloadCnsText }}</div>
-              </td>
-              <td class="text-right route-col-balance font-bold" [class.route-max-load-cell]="row.isMaxBalanceWeight">
-                <div class="route-cell-scroll route-cell-scroll--right">{{ row.balanceWeightText }}</div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </div>
 
     <!-- Commands toolbar for filters, search and stats metrics -->
     <div
@@ -454,6 +373,90 @@
       </div>
 
     </div>
+
+    <!-- OLA Route Planner timeline stop display -->
+    <div class="route-segment-card card mb-4"
+      *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length">
+      <div class="route-segment-card__header flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <h3 class="m-0 text-sm font-semibold text-gray-800">{{ t('label.routePlanning', 'Route Planning') }}:</h3>
+          <span class="text-xs text-blue-600 font-semibold">{{ routePlanningSummaryText }}</span>
+        </div>
+        <div class="flex gap-2">
+          <button pButton type="button"
+            [pTooltip]="routeSegmentCollapsed ? (t('buttons.expand', 'Expand')) : (t('buttons.collapse', 'Collapse'))"
+            [icon]="routeSegmentCollapsed ? 'pi pi-angle-down' : 'pi pi-angle-up'"
+            class="p-button-sm p-button-outlined p-button-secondary"
+            (click)="routeSegmentCollapsed = !routeSegmentCollapsed"></button>
+          <button pButton type="button" [pTooltip]="t('buttons.viewMap', 'View Map')" icon="pi pi-map"
+            class="p-button-sm p-button-outlined p-button-secondary" [disabled]="!routeSegments.length"
+            (click)="onOpenRouteMap()"></button>
+          <button pButton type="button" [pTooltip]="t('buttons.reshuffle', 'Reshuffle')" icon="pi pi-refresh"
+            class="p-button-sm p-button-outlined p-button-secondary" [disabled]="isRouteLoading || !plannedJobs.length"
+            (click)="onReshuffleRoute()"></button>
+        </div>
+      </div>
+
+      <div *ngIf="!routeSegmentCollapsed && isRouteLoading"
+        class="p-3 text-center text-xs text-blue-600 font-medium bg-blue-50/50">
+        {{ t('common.optimizingRoute', 'Optimizing route...') }}
+      </div>
+
+      <div class="route-segment-table-wrapper" *ngIf="!routeSegmentCollapsed && !isRouteLoading && hasOptimizedRoute">
+        <p-table [value]="routeSegmentView()" dataKey="rowKey"
+          styleClass="route-segment-table p-datatable-sm p-datatable-gridlines p-datatable-striped"
+          (onRowReorder)="onRouteLocationsReorder($event)">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="route-col-reorder text-center">#</th>
+              <th class="route-col-location">Location</th>
+              <th class="text-right route-col-weight">ETA (Km)</th>
+              <th class="text-right route-col-weight">Load Wt. ({{ weightUomLabel }})</th>
+              <th class="route-col-cns">Load CNs</th>
+              <th class="text-right route-col-weight">Unload Wt. ({{ weightUomLabel }})</th>
+              <th class="route-col-cns">Unload CNs</th>
+              <th class="text-right route-col-balance">Balance Wt.</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row let-index="rowIndex">
+            <tr [pReorderableRow]="index" class="text-xs text-gray-700">
+              <td class="route-col-reorder text-center">
+                <div class="route-flow-wrap flex items-center justify-center gap-1.5">
+                  <span *ngIf="index === 0 || index === routeSegments.length - 1"
+                    class="pi pi-lock text-gray-400"></span>
+                  <span *ngIf="index !== 0 && index !== routeSegments.length - 1"
+                    class="pi pi-bars scanned-row-drag-handle text-gray-400 cursor-grab active:cursor-grabbing"
+                    pReorderableRowHandle></span>
+                </div>
+              </td>
+              <td class="route-col-location">
+                <div class="route-cell-scroll font-medium">{{ row.location }}</div>
+              </td>
+              <td class="text-right route-col-weight">
+                <div class="route-cell-scroll route-cell-scroll--right">{{ row.etaKmText }}</div>
+              </td>
+              <td class="text-right route-col-weight font-semibold text-emerald-600">
+                <div class="route-cell-scroll route-cell-scroll--right">{{ row.pickupWeight }}</div>
+              </td>
+              <td class="route-col-cns">
+                <div class="route-cell-scroll text-gray-500">{{ row.loadCnsText }}</div>
+              </td>
+              <td class="text-right route-col-weight font-semibold text-rose-600">
+                <div class="route-cell-scroll route-cell-scroll--right">{{ row.deliveryWeight }}</div>
+              </td>
+              <td class="route-col-cns">
+                <div class="route-cell-scroll text-gray-500">{{ row.unloadCnsText }}</div>
+              </td>
+              <td class="text-right route-col-balance font-bold" [class.route-max-load-cell]="row.isMaxBalanceWeight">
+                <div class="route-cell-scroll route-cell-scroll--right">{{ row.balanceWeightText }}</div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+
 
     <!-- Navigation Footer (Sticky Action Bar aligned with guidelines) -->
     <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions mt-8 flex justify-end gap-2">
