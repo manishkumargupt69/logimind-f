@@ -150,8 +150,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.initForm();
     this.resolveNavigationState();
-    this.loadLookups();
-    this.setupConditionalValidation();
+    if (!this.isReadOnly) {
+      this.loadLookups();
+      this.setupConditionalValidation();
+    }
     this.isComponentInitialized = true;
   }
 
@@ -399,6 +401,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
    * (i.e., when the PM array is empty and we're not in read-only mode).
    */
   loadPmScheduleIfNeeded(): void {
+    if (this.isReadOnly) return;
     if (this.pmScheduleLoaded || this.preventiveMaintenances.length > 0) return;
 
     const vehicleOpt = this.vehicleOptions.find(
@@ -551,6 +554,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   private fetchLastKmFromPreviousClosedJobSheet(vehicleNumber: string, initialKm: number): void {
+    if (this.isReadOnly) {
+      return;
+    }
     if (!vehicleNumber) {
       this.lastKm = initialKm;
       this.prevJobSheetCompletionDate = null;
@@ -610,6 +616,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   loadOrmsIfNeeded(): void {
+    if (this.isReadOnly) {
+      return;
+    }
     // If ORM data was already loaded from the job sheet detail API, skip the search call
     if (this.ormLoadedFromDetail) {
       return;
@@ -724,6 +733,72 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private patchJobSheetForm(detail: any): void {
     if (!detail) return;
 
+    if (this.isReadOnly) {
+      // 1. Location option
+      const resolvedLocationId = detail.locationId && typeof detail.locationId === 'object' ? (detail.locationId.id || detail.locationId.value) : detail.locationId;
+      this.locationOptions = [{
+        label: detail.location?.nameCode || detail.location?.name || detail.locationName || 'Selected Location',
+        value: resolvedLocationId
+      }];
+
+      // 2. Job Sheet Type option
+      this.jobSheetTypeOptions = [{
+        label: detail.type?.codeValue || detail.type?.nameCode || detail.jobSheetType?.codeValue || 'Selected Type',
+        value: detail.typeId
+      }];
+
+      // 3. Vehicle option
+      const vehicle = detail.vehicle || {};
+      this.vehicleOptions = [{
+        label: vehicle.vehicleNumber || detail.vehicleNumber || 'Selected Vehicle',
+        value: detail.vehicleId,
+        vehicle: vehicle,
+        driver: detail.driver
+      } as any];
+
+      // 4. Supervisor option
+      this.supervisorOptions = [{
+        label: detail.supervisor?.name || detail.supervisor?.nameCode || 'Selected Supervisor',
+        value: detail.supervisorId
+      }];
+
+      // 5. Tyre Supervisor option
+      if (detail.tyreSupervisorId) {
+        this.tyreSupervisorOptions = [{
+          label: detail.tyreSupervisor?.name || detail.tyreSupervisor?.nameCode || 'Selected Tyre Supervisor',
+          value: detail.tyreSupervisorId
+        }];
+      }
+
+      // 6. Driver Complaints Work Groups option
+      if (detail.driverComplaints && Array.isArray(detail.driverComplaints)) {
+        const uniqueWorkGroups = new Map<string, string>();
+        detail.driverComplaints.forEach((c: any) => {
+          if (c.workGroupId) {
+            const name = c.workGroup?.itemWorkSubGroup?.codeValue || c.workGroup?.description || c.workGroupName || 'Selected Group';
+            uniqueWorkGroups.set(String(c.workGroupId), name);
+          }
+        });
+        this.workGroupOptions = Array.from(uniqueWorkGroups.entries()).map(([value, label]) => ({
+          label,
+          value
+        }));
+      }
+
+      // 7. Store option
+      const detailMaterials = detail.materialRequirements || detail.materials;
+      const resolvedStoreId = detail.storeId || (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0 ? (detailMaterials[0]?.storeId || detailMaterials[0]?.store?.id || null) : null);
+      if (resolvedStoreId) {
+        const materialsList = detailMaterials || [];
+        const firstMatStore = (materialsList && materialsList.length > 0) ? (materialsList[0]?.store || null) : null;
+        const initialStore = detail.store || firstMatStore || null;
+        this.storeOptions = [{
+          label: initialStore?.storeName || 'Selected Store',
+          value: resolvedStoreId
+        }];
+      }
+    }
+
     this.jobSheetForm.patchValue({
       basic_info: {
         locationId: detail.locationId && typeof detail.locationId === 'object' ? (detail.locationId.id || detail.locationId.value) : detail.locationId,
@@ -748,9 +823,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       console.log('Clearing and adding driver complaints from detail:', detail.driverComplaints);
       this.driverComplaints.clear();
       detail.driverComplaints.forEach((c: any) => this.addComplaint(c));
-    } else if (this.driverComplaints.length === 0 && !this.isReadOnly) {
-      console.log('No driver complaints found, adding a blank one');
-      this.addComplaint();
     }
 
     if (detail.vehicleId) {
@@ -801,7 +873,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     // Patch materials if they exist in the saved record
-    if (detail.locationId) {
+    if (detail.locationId && !this.isReadOnly) {
       this.loadStores(detail.locationId);
     }
     const detailMaterials = detail.materialRequirements || detail.materials;
@@ -923,14 +995,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.loadStores(selectedBranchId);
         }
 
-        // Preload UoM options and Item Groups early to support material fallback resolving
-        this.facade.getUomOptions().subscribe({
-          next: (res) => {
-            this.uomOptions = res;
-            this.cdr.markForCheck();
-          }
-        });
-
+        // Preload Item Groups early to support material fallback resolving
         this.facade.getItemGroups().subscribe({
           next: (res) => {
             const arr = res?.data?.data || [];
@@ -1123,7 +1188,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     const payload = this.facade.getStep2Payload(this.jobSheetForm.getRawValue(), this.initialValue);
-    if (!payload || !this.jobSheetId) return;
+    if (!payload) return;
+
+    if (!this.jobSheetId) {
+      onSuccess();
+      return;
+    }
 
     const updatePayload = buildUpdatePayload(this.initialValue, payload);
     if (!updatePayload.hasChanges) {
@@ -1180,7 +1250,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (!this.jobSheetId) return;
+    if (!this.jobSheetId) {
+      onSuccess();
+      return;
+    }
 
     const payload = this.facade.getStep3Payload(this.jobSheetForm.getRawValue(), this.initialValue);
     if (!payload) return;
@@ -1221,9 +1294,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.saveStep1(() => {
         if (this.currentStep < this.totalSteps) {
           this.currentStep++;
-          if (this.driverComplaints.length === 0 && !this.isReadOnly) {
-            this.addComplaint();
-          }
           this.scrollToTop();
           this.cdr.markForCheck();
         }
@@ -1342,9 +1412,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private navigateToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
       this.currentStep = step;
-      if (step === 2 && this.driverComplaints.length === 0 && !this.isReadOnly) {
-        this.addComplaint();
-      }
       if (step === 3) {
         this.loadOrmsIfNeeded();
       }
@@ -1727,6 +1794,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   loadMaterialLookupsIfNeeded(): void {
+    if (this.isReadOnly) return;
+
     const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
     if (locationId && this.storeOptions.length === 0) {
       this.loadStores(locationId);
@@ -1740,15 +1809,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             label: ig.nameCode || ig.itemGroupName || 'Unknown Group',
             value: ig.id
           }));
-          this.cdr.markForCheck();
-        }
-      });
-    }
-
-    if (this.uomOptions.length === 0) {
-      this.facade.getUomOptions().subscribe({
-        next: (res) => {
-          this.uomOptions = res;
           this.cdr.markForCheck();
         }
       });
