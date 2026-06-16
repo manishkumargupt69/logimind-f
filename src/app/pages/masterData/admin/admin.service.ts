@@ -14,14 +14,6 @@ export class AdminService {
     return this.apiClient.post(USER_ENDPOINTS.GET_ALL, payload);
   }
 
-  addUser(payload: any): Observable<any> {
-    return this.apiClient.post(USER_ENDPOINTS.ADD, payload);
-  }
-
-  updateUser(id: string, payload: any): Observable<any> {
-    return this.apiClient.put(`${USER_ENDPOINTS.UPDATE}/${id}`, payload);
-  }
-
   deleteUser(ids: string[]): Observable<any> {
     return this.apiClient.post(USER_ENDPOINTS.DELETE, { ids });
   }
@@ -29,14 +21,6 @@ export class AdminService {
   // Company Endpoints
   getCompanies(payload: any): Observable<any> {
     return this.apiClient.post(COMPANY_ENDPOINTS.GET_ALL, payload);
-  }
-
-  addCompany(payload: any): Observable<any> {
-    return this.apiClient.post(COMPANY_ENDPOINTS.ADD, payload);
-  }
-
-  updateCompany(id: string, payload: any): Observable<any> {
-    return this.apiClient.put(`${COMPANY_ENDPOINTS.UPDATE}/${id}`, payload);
   }
 
   deleteCompany(ids: string[]): Observable<any> {

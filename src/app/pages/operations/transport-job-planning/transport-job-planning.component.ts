@@ -213,6 +213,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private route = inject(Router);
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
+  activeTab: string = '0';
 
   quickCodeEndpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
   locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;

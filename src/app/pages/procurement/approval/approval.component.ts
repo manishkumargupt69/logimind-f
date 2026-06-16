@@ -15,7 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
-import { ContractFormComponent } from '../../master/party/customer-contract/contract-form/contract-form.component';
+import { ContractFormComponent } from '@/pages/masterData/creditControl/customer-contract/customer-contract/contract-form/contract-form.component';
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
 import { JobSheetFormComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/job-sheet-form.component';

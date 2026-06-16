@@ -14424,7 +14424,7 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'fleet Traffic': {
+      case 'fleetTraffic': {
         return [
           {
             group: 'group.basicInformation',
