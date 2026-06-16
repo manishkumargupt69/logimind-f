@@ -538,6 +538,7 @@ export class JobSheetFacadeService {
       requiredQty: mat.requiredQty,
       issuedQty: mat.issuedQty,
       pendingQty: mat.pendingQty,
+      approvedQty: mat.approvedQty,
       remarks: mat.remarks || '',
       make: mat.make || ''
     }));
