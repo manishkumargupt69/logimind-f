@@ -17,6 +17,7 @@ import {
   VEHICLE_EVENT_ENDPOINTS,
   EVENT_ENDPOINTS,
   SUB_EVENT_ENDPOINTS,
+  VEHICLE_MAPPING_ENDPOINTS,
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -153,5 +154,14 @@ export class FleetService {
 
   deleteSubEvent(ids: string[]): Observable<any> {
     return this.apiClient.delete(SUB_EVENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // vehicle mapping
+  getVehicleMapping(payload: any): Observable<any> {
+    return this.apiClient.post(VEHICLE_MAPPING_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteVehicleMapping(ids: string[]): Observable<any> {
+    return this.apiClient.delete(VEHICLE_MAPPING_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

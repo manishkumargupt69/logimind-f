@@ -9,7 +9,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { AdminService } from '../admin.service';
+import { FleetService } from '../fleet.service';
 
 @Component({
   selector: 'app-vehicle-mapping',
@@ -24,7 +24,7 @@ export class VehicleMappingComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private adminService = inject(AdminService);
+  private fleetService = inject(FleetService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -84,7 +84,7 @@ export class VehicleMappingComponent {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.adminService.getVehMap(finalPayload);
+    return this.fleetService.getVehicleMapping(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) { }
@@ -123,14 +123,14 @@ export class VehicleMappingComponent {
   }
 
   getData(payload: any) {
-    this.adminService.getVehMap(this.buildPayload()).subscribe(response => {
+    this.fleetService.getVehicleMapping(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/admin/vehicle-mapping/vehicle-mapping-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-mapping/vehicle-mapping-form'], {
       info: {
         master: 'mapping',
         initialValue: {},
@@ -150,7 +150,7 @@ export class VehicleMappingComponent {
       this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
-    this.router.navigate(['/master/admin/vehicle-mapping/vehicle-mapping-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-mapping/vehicle-mapping-form'], {
       info: {
         master: 'mapping',
         initialValue: selected,
@@ -161,13 +161,13 @@ export class VehicleMappingComponent {
 
   viewData(row: any) {
     if (!row) {
-      this.adminService.getVehMap(this.buildPayload()).subscribe(response => {
+      this.fleetService.getVehicleMapping(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/admin/vehicle-mapping/vehicle-mapping-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-mapping/vehicle-mapping-form'], {
       info: {
         master: 'mapping',
         initialValue: selected,
@@ -189,7 +189,7 @@ export class VehicleMappingComponent {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.adminService.deleteVehMap(idArray).subscribe({
+        this.fleetService.deleteVehicleMapping(idArray).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
           },
