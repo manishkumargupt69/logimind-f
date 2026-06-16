@@ -84,7 +84,15 @@
           <ng-template pTemplate="body" let-material let-ri="rowIndex">
             <tr>
               <td>
-                <span class="font-medium text-900">{{ material.itemName }}</span>
+                <div class="flex align-items-center gap-2">
+                  <span class="font-medium text-900">{{ material.itemName }}</span>
+                  <a *ngIf="material.availableQty < (material.requestedQty ?? material.requiredQty) || material.availableQty === 0"
+                    href="/procurement/purchaserequisition" target="_blank"
+                    class="p-button p-button-warning no-underline"
+                    style="padding: 0.15rem 0.35rem; font-size: 10px; height: 1.3rem; min-width: auto; display: inline-flex; align-items: center; gap: 3px; line-height: 1;">
+                    <i class="pi pi-plus" style="font-size: 8px;"></i> {{ t('buttons.raisePR', 'Raise PR') }}
+                  </a>
+                </div>
               </td>
               <td class="text-right font-semibold text-700">
                 {{ material.requiredQty }}
