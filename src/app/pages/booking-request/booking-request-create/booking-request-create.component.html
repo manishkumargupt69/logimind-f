@@ -36,15 +36,6 @@
               [class.stepper__step--completed]="i < currentStep - 1"
               [attr.aria-current]="i === currentStep - 1 ? 'step' : null"
               [attr.aria-label]="'Step ' + (i + 1) + ': ' + step.label" (click)="goToStep(i + 1)">
-              <!-- <span class="stepper__number" aria-hidden="true">
-                <ng-container *ngIf="i < currentStep - 1; else stepNumber">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M3 8L6.5 11.5L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                      stroke-linejoin="round" />
-                  </svg>
-                </ng-container>
-                <ng-template #stepNumber></ng-template>
-              </span> -->
               <span class="stepper__label">{{ step.label }}</span>
             </button>
           </ng-container>
