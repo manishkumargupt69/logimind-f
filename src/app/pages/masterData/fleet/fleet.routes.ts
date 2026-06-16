@@ -155,5 +155,16 @@ export const FLEET_ROUTES: Routes = [
     data: { breadcrumb: 'Vehicle Model Form' },
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'vehicle-mapping',
+    data: { breadcrumb: 'Customer-Vendor Vehicle Type' },
+    loadComponent: () => import('./vehicle-mapping/vehicle-mapping.component').then((m) => m.VehicleMappingComponent)
+  },
+  {
+    path: 'vehicle-mapping/vehicle-mapping-form',
+    data: { breadcrumb: 'Customer-Vendor Vehicle Type Form' },
+    canActivate: [FormAccessGuard],
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent)
   }
 ];

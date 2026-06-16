@@ -74,7 +74,7 @@ export class VehicleEventComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        vehicle: { select: { nameCode: true } },
+        vehicle: { select: { vehicleNumber: true } },
         event: { select: { nameCode: true } },
         subEvent: { select: { nameCode: true } }
       }

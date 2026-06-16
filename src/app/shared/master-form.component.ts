@@ -1014,7 +1014,7 @@ export class MasterFormComponent implements OnInit {
       'problem-type': '/master/process/problem-type',
       'vehicle-event': '/masterData/fleet/vehicle-event',
       'transaction': '/master/config/master-configs',
-      'mapping': '/master/admin/vehicle-mapping',
+      'mapping': '/masterData/fleet/vehicle-mapping',
       'driverCounselling': '/masterData/fleet/driverCounselling',
       'autoMailConfig': '/master/config/auto-mail-config',
       'skill': '/master/skill',
