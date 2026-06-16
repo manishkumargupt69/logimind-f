@@ -55,8 +55,8 @@
                             <span>{{ t('buttons.changeStatus', 'Change Status') }}</span>
                         </button>
                         <button id="action-view-history" type="button" (click)="openHistoryDialog(ticket)"
-                            class="ticket-action-button"
-                            [pTooltip]="t('supportTicket.viewHistory', 'View History')" tooltipPosition="top">
+                            class="ticket-action-button" [pTooltip]="t('supportTicket.viewHistory', 'View History')"
+                            tooltipPosition="top">
                             <span class="pi pi-history text-sm text-slate-500"></span>
                             <span>{{ t('buttons.activity', 'Activity') }}</span>
                         </button>
@@ -128,8 +128,7 @@
                     <!-- Type -->
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border"
                         [ngClass]="[ticketManager.getTypeStyle(ticket.type).bg, ticketManager.getTypeStyle(ticket.type).text, ticketManager.getTypeStyle(ticket.type).border]"
-                        [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket.type"
-                        tooltipPosition="top">
+                        [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket.type" tooltipPosition="top">
                         {{ ticket.type }}
                     </span>
 
@@ -157,8 +156,7 @@
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border"
                         [pTooltip]="(t('supportTicket.department', 'Department')) + ': ' + ticket.department?.nameCode"
                         tooltipPosition="top">
-                        <span class="pi text-[10px]"
-                            [ngClass]="ticket.department?.nameCode"></span>
+                        <span class="pi text-[10px]" [ngClass]="ticket.department?.nameCode"></span>
                         {{ ticket.department?.nameCode }}
                     </span>
 
@@ -195,7 +193,7 @@
          Assign To Dialog
     ════════════════════════════════════════════════════════ -->
     <!-- History Dialog -->
-    <p-dialog [(visible)]="showHistoryDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+    <p-dialog [(visible)]="showHistoryDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
         [style]="{width: 'min(1200px, 94vw)'}" [header]="t('supportTicket.ticketHistory', 'Ticket History')"
         [appendTo]="'body'">
 
@@ -247,7 +245,7 @@
         </div>
     </p-dialog>
 
-    <p-dialog [(visible)]="showAssignDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+    <p-dialog [(visible)]="showAssignDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
         [style]="{width: '500px'}" header="Assign To" [appendTo]="'body'">
         <form [formGroup]="assignForm">
             <div class="flex flex-col gap-4 p-4">
@@ -291,7 +289,7 @@
     <!-- ═══════════════════════════════════════════════════
          Update Status Dialog
     ════════════════════════════════════════════════════════ -->
-    <p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="false"
+    <p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="true"
         [resizable]="false" [style]="{width: '500px'}" header="Update Status" [appendTo]="'body'">
         <form [formGroup]="updateStatusForm">
             <div class="flex flex-col gap-4 p-4">
