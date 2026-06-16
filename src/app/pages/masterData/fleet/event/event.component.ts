@@ -10,7 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { PartyService } from '../party.service';
+import { FleetService } from '../fleet.service';
 
 @Component({
   selector: 'app-event',
@@ -23,12 +23,12 @@ import { PartyService } from '../party.service';
 })
 
 export class EventComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
   private formEvents = inject(MasterFormEventsService);
   private fieldConfigService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -76,7 +76,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        prerequisite: { include: { prerequisite: { select: { nameCode: true} } } },
+        prerequisite: { include: { prerequisite: { select: { nameCode: true } } } },
         eventName: { select: { codeValue: true } },
         documentType: { select: { codeValue: true } },
         subEvents: {
@@ -90,7 +90,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getEvent(finalPayload);
+    return this.fleetService.getEvent(finalPayload);
   };
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -124,14 +124,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   getData(payload: any) {
-    this.partyService.getEvent(this.buildPayload()).subscribe(response => {
+    this.fleetService.getEvent(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   addData() {
-    this.router.navigate(['/master/party/event/event-form'], {
+    this.router.navigate(['/masterData/fleet/event/event-form'], {
       queryParams: {
         mode: 'add',
         returnUrl: this.router.url
@@ -140,7 +140,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   upsertSubService(row: any) {
-    this.router.navigate(['/master/party/event/event-form'], {
+    this.router.navigate(['/masterData/fleet/event/event-form'], {
       state: { row: row },
       queryParams: {
         mode: 'add',
@@ -166,21 +166,21 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/party/event/event-form'], {
+    this.router.navigate(['/masterData/fleet/event/event-form'], {
       state: { row: selected }
     });
   }
 
   viewData(row: any) {
     if (!row) {
-      this.partyService.getEvent(this.buildPayload()).subscribe(response => {
+      this.fleetService.getEvent(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/event/event-form'], {
+    this.router.navigate(['/masterData/fleet/event/event-form'], {
       state: {
         row: selected,
         viewOnly: true
@@ -201,7 +201,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteEvent(idArray).subscribe({
+        this.fleetService.deleteEvent(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -216,7 +216,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/event/sub-event-form'], {
+    this.router.navigate(['/masterData/fleet/event/sub-event-form'], {
       state: { row: selected }
     });
   }

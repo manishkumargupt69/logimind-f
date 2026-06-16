@@ -4,27 +4,26 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { FleetService } from '../fleet.service';
+
 @Component({
-  selector: 'app-daily-fuel-rate',
+  selector: 'app-vehicle-type-model',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './daily-fuel-rate.component.html',
-  styleUrl: './daily-fuel-rate.component.scss',
-  encapsulation: ViewEncapsulation.None
+  templateUrl: './vehicle-type-model.component.html',
+  styleUrl: './vehicle-type-model.component.scss'
 })
-export class DailyFuelRateComponent {
+
+export class VehicleTypeModelComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
 
@@ -56,7 +55,7 @@ export class DailyFuelRateComponent {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getDailyFuelRate(finalPayload);
+    return this.fleetService.getVehicleTypeModel(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -68,9 +67,8 @@ export class DailyFuelRateComponent {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        fuelCompany: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        fuelType: { select: { codeValue: true } }
+        make: { select: { nameCode: true } },
+        emissionStandard: { select: { codeValue: true } },
       }
     };
   }
@@ -109,16 +107,16 @@ export class DailyFuelRateComponent {
   }
 
   getData(payload: any) {
-    this.partyService.getDailyFuelRate(this.buildPayload()).subscribe(response => {
+    this.fleetService.getVehicleTypeModel(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/party/daily-fuel-rate/daily-fuel-rate-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-model/vehicle-type-model-form'], {
       info: {
-        master: 'dailyFuelRate',
+        master: 'vehicle-type-model',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -131,9 +129,9 @@ export class DailyFuelRateComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/daily-fuel-rate/daily-fuel-rate-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-model/vehicle-type-model-form'], {
       info: {
-        master: 'dailyFuelRate',
+        master: 'vehicle-type-model',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -141,16 +139,16 @@ export class DailyFuelRateComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.partyService.getDailyFuelRate(this.buildPayload()).subscribe(response => {
+      this.fleetService.getVehicleTypeModel(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/daily-fuel-rate/daily-fuel-rate-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-model/vehicle-type-model-form'], {
       info: {
-        master: 'dailyFuelRate',
+        master: 'vehicle-type-model',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -167,18 +165,20 @@ export class DailyFuelRateComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one daily fuel rate to delete.');
+      this.utilityService.showWarn('Please select at least one vendor type to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} daily fuel rate(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} vendor type(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteDailyFuelRate(idArray).subscribe({
+        this.fleetService.deleteVehicleTypeModel(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
+          },
+          error: (err) => {
           }
         });
       },

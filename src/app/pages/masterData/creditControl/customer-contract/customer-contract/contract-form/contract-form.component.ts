@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
-import { PartyService } from '@/pages/master/party/party.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
@@ -40,6 +39,7 @@ import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ContractService } from '../../contract.service';
+import { AccountService } from '@/pages/masterData/account/account.service';
 
 type DropdownOption = { label: string; value: string; id?: string };
 
@@ -314,7 +314,7 @@ export class ContractFormComponent {
   constructor(
     private fb: FormBuilder,
     private quickCodeService: QuickCodeService,
-    private partyService: PartyService,
+    private accountService: AccountService,
     private contractService: ContractService,
     private creditControlService: CreditControlService,
     private globalService: GlobalService,
@@ -1272,7 +1272,7 @@ export class ContractFormComponent {
       });
   }
   loadVendors() {
-    this.partyService.getVendor({
+    this.accountService.getVendor({
       sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
       filters: { 'status': { 'codeValue': 'Approved' } }
     })

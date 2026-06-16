@@ -4,12 +4,11 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { FleetService } from '../fleet.service';
 
 @Component({
   selector: 'app-driver-counselling',
@@ -24,9 +23,8 @@ export class DriverCounsellingComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
@@ -64,7 +62,7 @@ export class DriverCounsellingComponent implements OnDestroy {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getDriverCounselling(finalPayload);
+    return this.fleetService.getDriverCounselling(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -117,14 +115,14 @@ export class DriverCounsellingComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.partyService.getDriverCounselling(this.buildPayload()).subscribe(response => {
+    this.fleetService.getDriverCounselling(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/party/driverCounselling/driverCounselling-form'], {
+    this.router.navigate(['/masterData/fleet/driverCounselling/driverCounselling-form'], {
       info: {
         master: 'driverCounselling',
         initialValue: {},
@@ -144,7 +142,7 @@ export class DriverCounsellingComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/party/driverCounselling/driverCounselling-form'], {
+    this.router.navigate(['/masterData/fleet/driverCounselling/driverCounselling-form'], {
       info: {
         master: 'driverCounselling',
         initialValue: selected,
@@ -154,14 +152,14 @@ export class DriverCounsellingComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.partyService.getDriverCounselling(this.buildPayload()).subscribe(response => {
+      this.fleetService.getDriverCounselling(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/driverCounselling/driverCounselling-form'], {
+    this.router.navigate(['/masterData/fleet/driverCounselling/driverCounselling-form'], {
       info: {
         master: 'driverCounselling',
         initialValue: selected,
@@ -190,7 +188,7 @@ export class DriverCounsellingComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteDriverCounselling(idArray).subscribe({
+        this.fleetService.deleteDriverCounselling(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }

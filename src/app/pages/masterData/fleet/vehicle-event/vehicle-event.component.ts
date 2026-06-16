@@ -4,29 +4,31 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { FleetService } from '../fleet.service';
 
 @Component({
-  selector: 'app-fleet-traffic',
+  selector: 'app-vehicle-event',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './fleet-traffic.component.html',
-  styleUrl: './fleet-traffic.component.scss'
+  templateUrl: './vehicle-event.component.html',
+  styleUrl: './vehicle-event.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
-export class FleetTrafficComponent {
+export class VehicleEventComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
+
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -35,6 +37,10 @@ export class FleetTrafficComponent {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showAddLabel = "Add";
+  showEditLabel = "Edit";
+  showDeleteLabel = "Delete";
+  showViewLabel = "View";
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -56,7 +62,7 @@ export class FleetTrafficComponent {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getFleetTraffic(finalPayload);
+    return this.fleetService.getVehicleEvent(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -68,12 +74,9 @@ export class FleetTrafficComponent {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        branch: {
-          select: { nameCode: true }
-        },
-        fleetType: {
-          select: { codeValue: true }
-        }
+        vehicle: { select: { nameCode: true } },
+        event: { select: { nameCode: true } },
+        subEvent: { select: { nameCode: true } }
       }
     };
   }
@@ -112,34 +115,16 @@ export class FleetTrafficComponent {
   }
 
   getData(payload: any) {
-    this.partyService.getFleetTraffic(this.buildPayload()).subscribe(response => {
+    this.fleetService.getVehicleEvent(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
-  viewData(row: any) {
-    if (!row) {
-      this.partyService.getFleetTraffic(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/fleet-traffic/fleet-traffic-form'], {
-      info: {
-        master: 'fleet Traffic',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
-    });
-  }
 
   async addData() {
-    this.router.navigate(['/master/party/fleet-traffic/fleet-traffic-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle-event/vehicle-event-form'], {
       info: {
-        master: 'fleet Traffic',
+        master: 'vehicle-event',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -152,14 +137,38 @@ export class FleetTrafficComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/fleet-traffic/fleet-traffic-form'], {
+
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn('You are not allowed to edit this record.');
+      return;
+    }
+    this.router.navigate(['/masterData/fleet/vehicle-event/vehicle-event-form'], {
       info: {
-        master: 'fleet Traffic',
+        master: 'vehicle-event',
         initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
+  viewData(row: any) {
+    if (!row) {
+      this.fleetService.getVehicleEvent(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/masterData/fleet/vehicle-event/vehicle-event-form'], {
+      info: {
+        master: 'vehicle-event',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
+
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
@@ -170,16 +179,16 @@ export class FleetTrafficComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one fleet traffic to delete.');
+      this.utilityService.showWarn('Please select at least one vehicle event to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} fleet traffic(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} vehicle event(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteFleetTraffic(idArray).subscribe({
+        this.fleetService.deleteVehicleEvent(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -192,5 +201,4 @@ export class FleetTrafficComponent {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

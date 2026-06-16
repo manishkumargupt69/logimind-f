@@ -162,7 +162,7 @@ export class VehicleComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/masterData/fleet/vehicle-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle/vehicle-form'], {
       info: {
         master: 'vehicle',
         initialValue: selected,
@@ -179,7 +179,7 @@ export class VehicleComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-form'], {
+    this.router.navigate(['/masterData/fleet/vehicle/vehicle-form'], {
       info: {
         master: 'vehicle',
         initialValue: selected,

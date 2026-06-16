@@ -14,7 +14,6 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
@@ -25,11 +24,11 @@ import { DocumentService } from '../../document.service';
   standalone: true,
   providers: [],
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
-    InputTextModule, 
-    ButtonModule, 
-    DropdownModule, 
+    CommonModule,
+    ReactiveFormsModule,
+    InputTextModule,
+    ButtonModule,
+    DropdownModule,
     CheckboxModule,
     ChipsModule],
   templateUrl: './doc-type-form.component.html',
@@ -39,7 +38,7 @@ export class DocTypeFormComponent {
   private utilityService = new UtilityService();
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
-  
+
   editForm!: FormGroup;
   docOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
@@ -60,7 +59,7 @@ export class DocTypeFormComponent {
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
@@ -117,7 +116,7 @@ export class DocTypeFormComponent {
         this.docTypeService.updateDocType(id, data).subscribe({
           next: (res: any) => {
             this.utilityService.showSuccess(
-            res?.message
+              res?.message
             );
             this.router.navigate(['/master/document/doc-type']);
           },

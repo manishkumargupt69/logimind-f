@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,7 +14,6 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
@@ -26,11 +25,11 @@ import { primeNgModules } from '@/importPrimeNg';
   selector: 'app-uom-form',
   standalone: true,
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
-    InputTextModule, 
-    ButtonModule, 
-    DropdownModule, 
+    CommonModule,
+    ReactiveFormsModule,
+    InputTextModule,
+    ButtonModule,
+    DropdownModule,
     CheckboxModule,
     ChipsModule,
     primeNgModules
@@ -40,8 +39,8 @@ import { primeNgModules } from '@/importPrimeNg';
 })
 
 export class UomFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   typeOptions: any[] = [];
@@ -52,7 +51,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     quickCode: 'quick/search-generalCode',
   };
   chipOptions: any[] = [];
-  clientId:number | string = '';
+  clientId: number | string = '';
   selectedData: any = null;
 
   constructor(
@@ -66,7 +65,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
-  ) { this.clientId = this.commonFunctionService.getCurrentUserClientId() || ''}
+  ) { this.clientId = this.commonFunctionService.getCurrentUserClientId() || '' }
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
@@ -92,17 +91,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
           options: data.options || []
         });
 
-        this.selectedData= data?.optionDetails?.length ? data : this.selectedData;
+        this.selectedData = data?.optionDetails?.length ? data : this.selectedData;
 
         let readonlyValues: any = [];
 
         this.selectedData?.optionDetails?.forEach((option: any) => {
           if (this.clientId === 1000 && option.isOwnClientData) {
-              readonlyValues.push(option?.option);
-          }else if (this.clientId !== 1000 && option.isSuperAdminData) {
-              readonlyValues.push(option?.option);
+            readonlyValues.push(option?.option);
+          } else if (this.clientId !== 1000 && option.isSuperAdminData) {
+            readonlyValues.push(option?.option);
           }
-        });        
+        });
 
         this.chipOptions = this.selectedData?.options?.map((val: any) => ({
           value: val,

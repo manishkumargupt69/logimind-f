@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,12 +13,13 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { FormConfigService } from '@/pages/master/config/form-config/form-config.service';
+import { EventService } from '../event.service';
+import { FleetService } from '../../fleet.service';
 
 @Component({
   selector: 'app-event-form',
@@ -29,8 +30,8 @@ import { FormConfigService } from '@/pages/master/config/form-config/form-config
 })
 
 export class EventFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
   eventsOptions: any[] = [];
@@ -52,7 +53,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     private configService: ConfigService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private partyService: PartyService,
+    private eventService: EventService,
+    private fleetService: FleetService,
     private FormConfigService: FormConfigService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
@@ -71,7 +73,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (state && state.row) {
       this.addEditType = 'Update';
       // If editing, fetch detail and patch form
-      this.partyService.detailEvent(state.row.id, {
+      this.eventService.detailEvent(state.row.id, {
         include: {
           eventName: { select: { id: true, codeValue: true } },
           documentType: { select: { id: true, codeValue: true } },
@@ -110,7 +112,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onCancel() {
-    this.router.navigate(['/master/party/event']);
+    this.router.navigate(['/masterData/fleet/event']);
   }
 
   onUpdateTripsheet() {
@@ -124,16 +126,16 @@ readonly t = this.translationService.translate.bind(this.translationService);
         description: this.editForm.value.description
       };
       if (id) {
-        this.partyService.updateEvent(id, data).subscribe({
+        this.eventService.updateEvent(id, data).subscribe({
           next: () => {
-            this.router.navigate(['/master/party/event']);
+            this.router.navigate(['/masterData/fleet/event']);
           }
         });
       } else {
-        this.partyService.addEvent(data).subscribe({
+        this.eventService.addEvent(data).subscribe({
           next: (res: any) => {
             this.utilityService.showSuccess(res?.message);
-            this.router.navigate(['/master/party/event']);
+            this.router.navigate(['/masterData/fleet/event']);
           }
         });
       }
@@ -164,7 +166,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   loadPrerequisiteOptions() {
-    this.partyService.getEvent({
+    this.fleetService.getEvent({
       sortBy: 'nameCode', sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.prerequisiteOptions = (res?.data?.data || []).map((item: any) => ({

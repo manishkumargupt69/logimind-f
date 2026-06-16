@@ -6,6 +6,11 @@ export const MASTER_DATA_ROUTES: Routes = [
     loadComponent: () => import('./master-data.component').then((m) => m.MasterDataComponent),
     children: [
       {
+        path: 'account',
+        data: { breadcrumb: 'Account' },
+        loadChildren: () => import('./account/account.route').then(m => m.ACCOUNT_ROUTES)
+      },
+      {
         path: 'admin',
         data: { breadcrumb: 'Admin' },
         loadChildren: () => import('./admin/admin.routes').then(m => m.ADMIN_ROUTES)

@@ -43,7 +43,6 @@ import { primeNgModules } from '@/importPrimeNg';
 // Services
 import { BookingService, BookingRequest } from '../services/booking.service';
 import { ConfigService } from '@/pages/master/config/config.service';
-import { PartyService } from '@/pages/master/party/party.service';
 import { MasterDataService } from '../services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
 import { BOOKING_FORM_TAB_VISIBILITY_CONFIG, BOOKING_FORM_VISIBILITY_CONFIG, FieldVisibilityConfig } from './booking-form-visibility.config';
@@ -814,7 +813,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     private bookingService: BookingService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
-    private partyService: PartyService,
     private masterDataService: MasterDataService,
     private branchCommunicationService: BranchCommunicationService
   ) {
@@ -1883,7 +1881,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
         BookingService: { select: { serviceId: true, subServiceId: true, bookingServiceJob: true, isReadOnly: true, startDate: true, endDate: true } },
         transportSubService: { select: { subService: { select: { name: true, id: true } } } },
-        bookingJobs: { include: { bookingTask: {include:{taskActions:true, taskInstructions:true}},} },
+        bookingJobs: { include: { bookingTask: { include: { taskActions: true, taskInstructions: true } }, } },
       },
     }
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');

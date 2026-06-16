@@ -9,7 +9,14 @@ import {
   VEHICLE_TYPE_ENDPOINTS,
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   TRIP_ADVANCE_MASTER_ENDPOINTS,
-  SUB_ADVANCE_TYPE_ENDPOINTS
+  SUB_ADVANCE_TYPE_ENDPOINTS,
+  VEHICLE_TYPE_MODEL_ENDPOINTS,
+  Fleet_TRAFFIC_ENDPOINTS,
+  DAILY_FUEL_RATE_ENDPOINTS,
+  DRIVER_COUNSELLING_ENDPOINTS,
+  VEHICLE_EVENT_ENDPOINTS,
+  EVENT_ENDPOINTS,
+  SUB_EVENT_ENDPOINTS,
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -24,7 +31,7 @@ export class FleetService {
   }
 
   deleteVehicle(ids: string[]): Observable<any> {
-    return this.apiClient.post(VEHICLE_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(VEHICLE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Driver
@@ -33,7 +40,7 @@ export class FleetService {
   }
 
   deleteDriver(ids: string[]): Observable<any> {
-    return this.apiClient.post(DRIVER_MASTER_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(DRIVER_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Trailer
@@ -42,7 +49,7 @@ export class FleetService {
   }
 
   deleteTrailer(ids: string[]): Observable<any> {
-    return this.apiClient.post(TRAILER_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(TRAILER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Service Network
@@ -56,7 +63,7 @@ export class FleetService {
   }
 
   deleteTripAdvanceBudgetMatrix(ids: string[]): Observable<any> {
-    return this.apiClient.post(TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // trip advance master 
@@ -65,12 +72,12 @@ export class FleetService {
   }
 
   deleteTripAdvanceMaster(ids: string[]): Observable<any> {
-    return this.apiClient.post(TRIP_ADVANCE_MASTER_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(TRIP_ADVANCE_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // trip advance sub type
   deleteTripAdvanceSubType(ids: string[]): Observable<any> {
-    return this.apiClient.post(SUB_ADVANCE_TYPE_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(SUB_ADVANCE_TYPE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   getTripAdvanceSubType(payload: any): Observable<any> {
@@ -83,6 +90,68 @@ export class FleetService {
   }
 
   deleteVehicleType(ids: string[]): Observable<any> {
-    return this.apiClient.post(VEHICLE_TYPE_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(VEHICLE_TYPE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // vehicle type model
+  getVehicleTypeModel(payload: any): Observable<any> {
+    return this.apiClient.post(VEHICLE_TYPE_MODEL_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteVehicleTypeModel(ids: string[]): Observable<any> {
+    return this.apiClient.delete(VEHICLE_TYPE_MODEL_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // FleetTraffic
+  getFleetTraffic(payload: any): Observable<any> {
+    return this.apiClient.post(Fleet_TRAFFIC_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteFleetTraffic(ids: string[]): Observable<any> {
+    return this.apiClient.post(Fleet_TRAFFIC_ENDPOINTS.DELETE, { ids });
+  }
+
+  // DailyFuelRate
+  getDailyFuelRate(payload: any): Observable<any> {
+    return this.apiClient.post(DAILY_FUEL_RATE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteDailyFuelRate(ids: string[]): Observable<any> {
+    return this.apiClient.delete(DAILY_FUEL_RATE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // driver counselling
+  getDriverCounselling(payload: any): Observable<any> {
+    return this.apiClient.post(DRIVER_COUNSELLING_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteDriverCounselling(ids: string[]): Observable<any> {
+    return this.apiClient.delete(DRIVER_COUNSELLING_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // vehicle event
+  getVehicleEvent(payload: any): Observable<any> {
+    return this.apiClient.post(VEHICLE_EVENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteVehicleEvent(ids: string[]): Observable<any> {
+    return this.apiClient.delete(VEHICLE_EVENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // event 
+  getEvent(payload: any): Observable<any> {
+    return this.apiClient.post(EVENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteEvent(ids: string[]): Observable<any> {
+    return this.apiClient.delete(EVENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getSubEvent(payload: any): Observable<any> {
+    return this.apiClient.post(SUB_EVENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteSubEvent(ids: string[]): Observable<any> {
+    return this.apiClient.delete(SUB_EVENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

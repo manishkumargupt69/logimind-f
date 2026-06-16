@@ -1,7 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PartyService } from '../../party.service';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
@@ -15,6 +14,8 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { EventService } from '../event.service';
+import { FleetService } from '../../fleet.service';
 
 @Component({
   selector: 'app-sub-event-form',
@@ -102,7 +103,8 @@ export class SubEventFormComponent {
   readonly t = this.translationService.translate.bind(this.translationService);
   selectedServiceSubServices: any[] = [];
   subEventOptions: any[] = [];
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
+  private eventService = inject(EventService);
   // For sub event dropdown filter
   onSubEventDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
@@ -113,7 +115,7 @@ export class SubEventFormComponent {
       'codeValue',
       { filters: { codeType: 'SubEventName' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
-      this.subEventOptions = res?.data?.data || []; 
+      this.subEventOptions = res?.data?.data || [];
     });
   }
 
@@ -199,7 +201,7 @@ export class SubEventFormComponent {
         filters: { eventId },
         include: { subEventName: { select: { codeValue: true } } }
       };
-      this.partyService.getSubEvent(payload).subscribe((response: any) => {
+      this.fleetService.getSubEvent(payload).subscribe((response: any) => {
         const subEvents = response?.data?.data || [];
         this.selectedServiceSubServices = subEvents.map((s: any) => ({
           id: s.id,
@@ -284,7 +286,7 @@ export class SubEventFormComponent {
         subEventNameId: sub.subEventNameId,
         eventId: this.model.eventId
       };
-      this.partyService.addSubEvent(payload).subscribe((response: any) => {
+      this.eventService.addSubEvent(payload).subscribe((response: any) => {
         if (response?.data?.id) {
           sub.id = response.data.id;
         }
@@ -298,9 +300,10 @@ export class SubEventFormComponent {
         subEventNameId: sub.subEventNameId,
         eventId: this.model.eventId
       };
-      this.partyService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
+      this.eventService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubService = null;
+        this.utilityService.showSuccess(response?.message);
       });
     }
   }
@@ -321,7 +324,7 @@ export class SubEventFormComponent {
 
   deleteSubServiceRow(sub: any) {
     if (sub.id) {
-      this.partyService.deleteSubEvent([sub.id]).subscribe(() => {
+      this.fleetService.deleteSubEvent([sub.id]).subscribe(() => {
         this.selectedServiceSubServices = this.selectedServiceSubServices.filter(s => s !== sub);
       });
     } else {
