@@ -1,32 +1,32 @@
-import { Component, ViewEncapsulation, inject, OnInit } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
+import { CreditControlService } from '../../credit-control.service';
 
 @Component({
-  selector: 'app-trip-advance-budget-matrix',
+  selector: 'app-customer-contract',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './trip-advance-budget-matrix.component.html',
-  styleUrl: './trip-advance-budget-matrix.component.scss',
+  templateUrl: './customer-contract.component.html',
+  styleUrl: './customer-contract.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class TripAdvanceBudgetMatrixComponent implements OnInit {
+export class CustomerContractComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private creditControlService = inject(CreditControlService);
+  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -57,11 +57,11 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getTripAdvanceBudgetMatrix(finalPayload);
+    return this.creditControlService.getContract(finalPayload);
   };
 
   buildPayload(extra = {}) {
-    return {
+    let basePayload: any = {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
@@ -69,15 +69,49 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        fromZone: { select: { nameCode: true } },
-        toZone: { select: { nameCode: true } },
-        fleetType: { select: { codeValue: true } },
-        vehicleType: { select: { vehicleType: true } }
+        attachments: true,
+        fuelSurcharge: {
+          include: {
+            fuelCity: {
+              include: { city: { select: { name: true } } }
+            }
+          }
+        },
+        customer: { select: { id: true, nameCode: true } },
+        vendor: { select: { id: true, nameCode: true } },
+        liabilities: {
+          include: {
+            mainClauseCode: { select: { codeValue: true } },
+            subClauseCode: { select: { codeValue: true } },
+          }
+        },
+        category: { select: { codeValue: true } },
+        rateCharts: {
+          include: {
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            vehicleType: { select: { vehicleType: true } },
+            chargeType: { select: { nameCode: true } }
+          }
+        },
+        ntRateCharts: {
+          include: {
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            chargeType: { select: { nameCode: true } }
+          }
+        },
+        status: { select: { codeValue: true } }
       }
     };
+    let versions = structuredClone(basePayload.include);
+    delete versions.status;
+    basePayload.include = { ...basePayload.include, versions: { include: versions } };
+    return basePayload;
   }
   constructor(private route: ActivatedRoute) { }
-
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -101,7 +135,6 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -111,18 +144,20 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
   }
 
   getData(payload: any) {
-    this.partyService.getTripAdvanceBudgetMatrix(this.buildPayload()).subscribe(response => {
+    this.creditControlService.getContract(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/party/trip-advance-budget-matrix/trip-advance-budget-matrix-form'], {
-      info: {
-        master: 'tripAdvanceBudgetMatrix',
-        initialValue: {},
-        returnUrl: this.router.url
+    this.router.navigate(['/masterData/creditControl/customer-contract/customer-contract-form'], {
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: null,
+          returnUrl: this.router.url
+        }
       }
     });
   }
@@ -133,29 +168,33 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/trip-advance-budget-matrix/trip-advance-budget-matrix-form'], {
-      info: {
-        master: 'tripAdvanceBudgetMatrix',
-        initialValue: selected,
-        returnUrl: this.router.url
+    this.router.navigate(['/masterData/creditControl/customer-contract/customer-contract-form'], {
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
       }
     });
   }
   viewData(row: any) {
     if (!row) {
-      this.partyService.getTripAdvanceBudgetMatrix(this.buildPayload()).subscribe(response => {
+      this.creditControlService.getContract(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/trip-advance-budget-matrix/trip-advance-budget-matrix-form'], {
-      info: {
-        master: 'tripAdvanceBudgetMatrix',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+    this.router.navigate(['/masterData/creditControl/customer-contract/customer-contract-form'], {
+      state: {
+        info: {
+          master: 'customerContract',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }
@@ -169,16 +208,16 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one trip advance budget matrix to delete.');
+      this.utilityService.showWarn('Please select at least one customer contract to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} trip advance budget matrix(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} customer contract(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteTripAdvanceBudgetMatrix(idArray).subscribe({
+        this.creditControlService.deleteContract(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -187,9 +226,10 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
     });
   }
 
+
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

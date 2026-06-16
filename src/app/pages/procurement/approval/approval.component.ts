@@ -15,7 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
-import { ContractFormComponent } from '../../master/party/customer-contract/contract-form/contract-form.component';
+import { ContractFormComponent } from '@/pages/masterData/creditControl/customer-contract/customer-contract/contract-form/contract-form.component';
 import { MasterFormComponent } from '@/shared/master-form.component';
 import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
 
@@ -154,35 +154,35 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   onHyperLinkClicked(row: any) {
     this.selectedHyperlinkRow = structuredClone(row);
     if (this.selectedHyperlinkRow.id) {
-    this.fromPage = row.documentType?.codeValue || '';
-    if (this.fromPage === 'Contract' && this.selectedHyperlinkRow.contractId) {
-      this.masterType = 'Contract';
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId };
-    } else if (this.fromPage === 'PO' && this.selectedHyperlinkRow.poId) {
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId };
-      this.masterType = 'po';
-    } else if (this.fromPage === 'PR' && this.selectedHyperlinkRow.prId) {
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.prId };
-      this.masterType = 'PR';
-    } else if (this.fromPage === 'RFQ' && this.selectedHyperlinkRow.rfqId) {
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId };
-      this.masterType = 'rfq';
-    } else if (this.fromPage === 'Vendor' && this.selectedHyperlinkRow.vendorId) {
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId };
-      this.masterType = 'vendor';
-    } else if (this.fromPage === 'GSRN' && this.selectedHyperlinkRow.gsrnId) {
-      this.masterType = 'GSRN';
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId };
-    } else if (this.fromPage === 'ORM' && this.selectedHyperlinkRow.ormId) {
-      this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.ormId };
-      this.masterType = 'orm';
-    } else {
-      this.masterType = '';
-      this.selectedHyperlinkRow.id = '';
-    }
+      this.fromPage = row.documentType?.codeValue || '';
+      if (this.fromPage === 'Contract' && this.selectedHyperlinkRow.contractId) {
+        this.masterType = 'Contract';
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId };
+      } else if (this.fromPage === 'PO' && this.selectedHyperlinkRow.poId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId };
+        this.masterType = 'po';
+      } else if (this.fromPage === 'PR' && this.selectedHyperlinkRow.prId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.prId };
+        this.masterType = 'PR';
+      } else if (this.fromPage === 'RFQ' && this.selectedHyperlinkRow.rfqId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId };
+        this.masterType = 'rfq';
+      } else if (this.fromPage === 'Vendor' && this.selectedHyperlinkRow.vendorId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId };
+        this.masterType = 'vendor';
+      } else if (this.fromPage === 'GSRN' && this.selectedHyperlinkRow.gsrnId) {
+        this.masterType = 'GSRN';
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId };
+      } else if (this.fromPage === 'ORM' && this.selectedHyperlinkRow.ormId) {
+        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.ormId };
+        this.masterType = 'orm';
+      } else {
+        this.masterType = '';
+        this.selectedHyperlinkRow.id = '';
+      }
 
-    if (!this.selectedHyperlinkRow.id) {
-      return this.utilityService.showInfo(`No valid Document Id found for ${this.fromPage}.`);
+      if (!this.selectedHyperlinkRow.id) {
+        return this.utilityService.showInfo(`No valid Document Id found for ${this.fromPage}.`);
       } else {
         this.openHyperlinkDialog = true;
       }

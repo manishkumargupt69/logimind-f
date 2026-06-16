@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
-import { PartyService } from '../../party.service';
+import { PartyService } from '@/pages/master/party/party.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
@@ -38,6 +38,8 @@ import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOIN
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { ContractService } from '../../contract.service';
 
 type DropdownOption = { label: string; value: string; id?: string };
 
@@ -313,6 +315,7 @@ export class ContractFormComponent {
     private fb: FormBuilder,
     private quickCodeService: QuickCodeService,
     private partyService: PartyService,
+    private contractService: ContractService,
     private creditControlService: CreditControlService,
     private globalService: GlobalService,
     private cdr: ChangeDetectorRef,
@@ -320,6 +323,7 @@ export class ContractFormComponent {
     private itemService: ItemService,
     private http: HttpClient,
     private geoService: GeoServiceService,
+    private fleetService: FleetService,
   ) {
     this.contractForm = this.fb.group({});
     this.rateChartInputForm = this.fb.group({
@@ -1175,10 +1179,10 @@ export class ContractFormComponent {
       formData.append(`filesMeta`, JSON.stringify(meta));
     });
     const request$ = this.isEditMode && this.contractId
-      ? this.partyService.updateContract(this.contractId, formData)
-      : this.partyService.addContract(formData);
+      ? this.contractService.updateContract(this.contractId, formData)
+      : this.contractService.addContract(formData);
     request$.subscribe({
-      next: () => this.router.navigate(['/master/party/customer-contract']),
+      next: () => this.router.navigate(['/masterData/creditControl/customer-contract']),
       error: (error) => console.error(error?.error?.message),
     });
   }
@@ -1281,7 +1285,7 @@ export class ContractFormComponent {
       .subscribe((res: any) => { this.materialTypes = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadVehicleType() {
-    this.partyService.getVehicleType({ sortBy: 'vehicleType', sortOrder: 'asc' })
+    this.fleetService.getVehicleType({ sortBy: 'vehicleType', sortOrder: 'asc' })
 
       .subscribe((res: any) => { this.vehicleTypes = (res?.data?.data || []).map((item: any) => ({ label: item.vehicleType, value: item.id })); });
   }
@@ -1921,7 +1925,7 @@ export class ContractFormComponent {
     this.termsAndConditionList = [];
     this.customTermInput = '';
   }
-  onCancel(): void { this.router.navigate(['/master/party/customer-contract']); }
+  onCancel(): void { this.router.navigate(['/masterData/creditControl/customer-contract']); }
 
   getMaterialLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
   getGeoLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }

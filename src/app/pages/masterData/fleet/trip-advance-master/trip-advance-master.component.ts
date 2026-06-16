@@ -8,8 +8,8 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { PartyService } from '../party.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { FleetService } from '../fleet.service';
 
 @Component({
   selector: 'app-trip-advance-master',
@@ -25,7 +25,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
   private roleManagementService = inject(RoleManagementService);
   private commonFunctionService = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
@@ -86,7 +86,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getTripAdvanceMaster(finalPayload);
+    return this.fleetService.getTripAdvanceMaster(finalPayload);
   };
 
   ngOnInit(): void {
@@ -117,7 +117,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
       ...extra,
       include: {
         subAdvTypes: true,
-        advanceType: {select: { codeValue: true }}
+        advanceType: { select: { codeValue: true } }
       }
     };
   }
@@ -137,7 +137,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any): void {
-    this.partyService.getTripAdvanceMaster(this.buildPayload(payload)).subscribe(response => {
+    this.fleetService.getTripAdvanceMaster(this.buildPayload(payload)).subscribe(response => {
       this.rowData = (response?.data?.data || []).map((row: any) => ({
         ...row,
         subAdvTypes: this.mapSubAdvanceTypes(row.subAdvTypes)
@@ -147,7 +147,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
   }
 
   addData(): void {
-    this.router.navigate(['/master/party/trip-advance-master/trip-advance-form'], {
+    this.router.navigate(['/masterData/fleet/trip-advance-master/trip-advance-form'], {
       queryParams: {
         mode: 'add',
         moduleName: this.moduleName,
@@ -169,7 +169,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.router.navigate(['/master/party/trip-advance-master/trip-advance-form'], {
+    this.router.navigate(['/masterData/fleet/trip-advance-master/trip-advance-form'], {
       queryParams: {
         mode: 'edit',
         moduleName: this.moduleName,
@@ -187,7 +187,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/trip-advance-master/trip-advance-form'], {
+    this.router.navigate(['/masterData/fleet/trip-advance-master/trip-advance-form'], {
       queryParams: {
         mode: 'view',
         moduleName: this.moduleName,
@@ -220,7 +220,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteTripAdvanceMaster(idArray).subscribe({
+        this.fleetService.deleteTripAdvanceMaster(idArray).subscribe({
           next: () => {
             this.utilityService.showSuccess('Trip advance master(s) deleted successfully.');
             this.getData(this.lastPayload);
@@ -240,7 +240,7 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/trip-advance-master/sub-advance-type-form'], {
+    this.router.navigate(['/masterData/fleet/trip-advance-master/sub-advance-type-form'], {
       queryParams: {
         moduleName: this.moduleName,
         componentName: this.componentName,

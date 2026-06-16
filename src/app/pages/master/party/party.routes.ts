@@ -14,60 +14,6 @@ export const PARTY_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'customer-contract',
-        data: { breadcrumb: 'Contract Master' },
-        loadComponent: () => import('./customer-contract/customer-contract.component').then((m) => m.CustomerContractComponent)
-    },
-    {
-        path: 'customer-contract/customer-contract-form',
-        data: { breadcrumb: 'Contract Master Form' },
-        loadComponent: () => import('./customer-contract/contract-form/contract-form.component').then((m) => m.ContractFormComponent)
-    },
-    {
-        path: 'billing-party',
-        data: { breadcrumb: 'Billing Party' },
-        loadComponent: () => import('./billing-party/billing-party.component').then((m) => m.BillingPartyComponent)
-    },
-    {
-        path: 'billing-party/billing-party-form',
-        data: { breadcrumb: 'billing-party Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'paymentTerm',
-        data: { breadcrumb: 'Payment Term' },
-        loadComponent: () => import('./payment-terms/payment-terms.component').then((m) => m.PaymentTermsComponent)
-    },
-    {
-        path: 'PaymentTerm/PaymentTerm-party-form',
-        data: { breadcrumb: 'PaymentTerm Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'vehicle-type',
-        data: { breadcrumb: 'Vehicle Type' },
-        loadComponent: () => import('./vehicle-type/vehicle-type.component').then((m) => m.VehicleTypeComponent)
-    },
-    {
-        path: 'vehicle-type/vehicle-type-form',
-        data: { breadcrumb: 'Vehicle Type Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'vehicle',
-        data: { breadcrumb: 'Vehicle' },
-        loadComponent: () => import('./vehicle/vehicle.component').then((m) => m.VehicleComponent)
-    },
-    {
-        path: 'vehicle/vehicle-form',
-        data: { breadcrumb: 'Vehicle master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'fleet-traffic',
         data: { breadcrumb: 'Fleet Traffic' },
         loadComponent: () => import('./fleet-traffic/fleet-traffic.component').then((m) => m.FleetTrafficComponent)
@@ -88,32 +34,6 @@ export const PARTY_ROUTES: Routes = [
         data: { breadcrumb: 'Daily Fuel Rate Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'trip-advance-budget-matrix',
-        data: { breadcrumb: 'Trip Advance Budget Matrix' },
-        loadComponent: () => import('./trip-advance-budget-matrix/trip-advance-budget-matrix.component').then((m) => m.TripAdvanceBudgetMatrixComponent)
-    },
-    {
-        path: 'trip-advance-budget-matrix/trip-advance-budget-matrix-form',
-        data: { breadcrumb: 'Trip Advance Budget Matrix Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'trip-advance-master',
-        data: { breadcrumb: 'Trip Advance/Sub Advance' },
-        loadComponent: () => import('./trip-advance-master/trip-advance-master.component').then((m) => m.TripAdvanceMasterComponent)
-    },
-    {
-        path: 'trip-advance-master/trip-advance-form',
-        data: { breadcrumb: 'Trip Advance/Sub Advance Form' },
-        loadComponent: () => import('./trip-advance-master/trip-advance-form/trip-advance-form.component').then((m) => m.TripAdvanceFormComponent)
-    },
-    {
-        path: 'trip-advance-master/sub-advance-type-form',
-        data: { breadcrumb: 'Trip Advance/Sub Advance Form' },
-        loadComponent: () => import('./trip-advance-master/sub-advance-type-form/sub-advance-type-form.component').then((m) => m.SubAdvanceTypeFormComponent)
     },
     {
         path: 'event',

@@ -13,8 +13,9 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { Table, TableModule, TablePageEvent } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { PartyService } from '../../party.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { FleetService } from '../../fleet.service';
+import { TripAdvanceService } from '../tripAdvanceService';
 
 type AdvanceGoOn = 'NEXT_TRIP' | 'PREVIOUS_TRIP' | null;
 
@@ -40,7 +41,8 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
 
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private partyService = inject(PartyService);
+  private fleetService = inject(FleetService);
+  private tripAdvanceService = inject(TripAdvanceService);
   private utilityService = inject(UtilityService);
   private translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -53,7 +55,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   editingSubAdvanceType: SubAdvanceTypeRow | null = null;
   advanceTypeOptions: any[] = [];
   selectedSubAdvanceTypes: SubAdvanceTypeRow[] = [];
-  private returnUrl = '/master/party/trip-advance-master';
+  private returnUrl = '/masterData/fleet/trip-advance-master';
   model: { advanceTypeId: string; subAdvTypes: SubAdvanceTypeRow[] } = {
     advanceTypeId: '',
     subAdvTypes: []
@@ -68,7 +70,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     const nav = window.history.state;
     if (nav?.viewOnly) {
       this.viewOnly = true;
-        }
+    }
     if (nav?.row?.id) {
       this.model.advanceTypeId = nav.row.id;
       this.isEditMode = true;
@@ -83,7 +85,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
       sortOrder: 'desc',
       include: { subAdvTypes: true, advanceType: { select: { codeValue: true } } }
     };
-    this.partyService.getTripAdvanceMaster(payload).subscribe((response: any) => {
+    this.fleetService.getTripAdvanceMaster(payload).subscribe((response: any) => {
       this.advanceTypeOptions = (response?.data?.data || []).map((item: any) => ({
         id: item.id,
         advanceType: item.advanceType,
@@ -106,7 +108,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
       search: searchTerm ? { advanceType: searchTerm } : {},
       include: { subAdvTypes: true }
     };
-    this.partyService.getTripAdvanceMaster(payload).subscribe((response: any) => {
+    this.fleetService.getTripAdvanceMaster(payload).subscribe((response: any) => {
       this.advanceTypeOptions = (response?.data?.data || []).map((item: any) => ({
         id: item.id,
         advanceType: item.advanceType,
@@ -133,7 +135,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
         }
       }
     };
-    this.partyService.detailTripAdvanceMaster(this.model.advanceTypeId, payload).subscribe((response: any) => {
+    this.tripAdvanceService.detailTripAdvance(this.model.advanceTypeId, payload).subscribe((response: any) => {
       const subAdvTypes = response?.data?.data?.subAdvTypes || [];
       this.selectedSubAdvanceTypes = subAdvTypes.map((sub: any) => this.mapSubAdvanceType(sub));
       this.model.subAdvTypes = this.selectedSubAdvanceTypes.map((sub) => ({ ...sub }));
@@ -202,8 +204,8 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     }
     const payload = this.buildSubAdvanceTypePayload(sub);
     const request$ = sub.id
-      ? this.partyService.updateSubAdvanceType(sub.id, payload)
-      : this.partyService.addSubAdvanceType(payload);
+      ? this.tripAdvanceService.updateSubAdvanceType(sub.id, payload)
+      : this.tripAdvanceService.addSubAdvanceType(payload);
     request$.subscribe((response: any) => {
       sub.editing = false;
       this.editingSubAdvanceType = null;
@@ -240,7 +242,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   }
   deleteSubAdvanceTypeRow(sub: SubAdvanceTypeRow): void {
     if (sub.id) {
-      this.partyService.deleteSubAdvanceType([sub.id]).subscribe((response: any) => {
+      this.fleetService.deleteTripAdvanceSubType([sub.id]).subscribe((response: any) => {
         this.selectedSubAdvanceTypes = this.selectedSubAdvanceTypes.filter((row) => row !== sub);
         this.refreshSubAdvanceTypes();
       });

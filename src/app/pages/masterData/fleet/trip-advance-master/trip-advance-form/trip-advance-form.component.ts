@@ -7,10 +7,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
-import { PartyService } from '../../party.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { FleetService } from '../../fleet.service';
+import { TripAdvanceService } from '../tripAdvanceService';
 
 @Component({
   selector: 'app-trip-advance-form',
@@ -35,7 +36,7 @@ export class TripAdvanceFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private partyService: PartyService,
+    private tripAdvanceService: TripAdvanceService,
     private commonFunctionService: CommonFunctionService
   ) { }
 
@@ -55,7 +56,7 @@ export class TripAdvanceFormComponent implements OnInit {
           advanceType: { select: { codeValue: true } }
         }
       };
-      this.partyService.detailTripAdvanceMaster(state.row.id, payload).subscribe((res: any) => {
+      this.tripAdvanceService.detailTripAdvance(state.row.id, payload).subscribe((res: any) => {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
           advanceTypeId: data.advanceTypeId || '',
@@ -79,7 +80,7 @@ export class TripAdvanceFormComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/master/party/trip-advance-master']);
+    this.router.navigate(['/masterData/fleet/trip-advance-master']);
   }
 
   onUpdateTripAdvance(): void {
@@ -90,20 +91,20 @@ export class TripAdvanceFormComponent implements OnInit {
         description: this.editForm.value.description
       };
       if (id) {
-        this.partyService.updateTripAdvanceMaster(id, data).subscribe({
+        this.tripAdvanceService.updateTripAdvance(id, data).subscribe({
           next: (response: any) => {
             this.utilityService.showSuccess(response?.message);
-            this.router.navigate(['/master/party/trip-advance-master']);
+            this.router.navigate(['/masterData/fleet/trip-advance-master']);
           },
           error: (err: any) => {
             this.utilityService.showError(err?.message);
           }
         });
       } else {
-        this.partyService.addTripAdvanceMaster(data).subscribe({
+        this.tripAdvanceService.addTripAdvance(data).subscribe({
           next: (response: any) => {
             this.utilityService.showSuccess(response?.message);
-            this.router.navigate(['/master/party/trip-advance-master']);
+            this.router.navigate(['/masterData/fleet/trip-advance-master']);
           },
           error: (err: any) => {
             this.utilityService.showError(err?.message);

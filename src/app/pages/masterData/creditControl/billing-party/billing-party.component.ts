@@ -4,33 +4,33 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { PartyService } from '../party.service';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
+import { Select } from 'primeng/select';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { CreditControlService } from '../credit-control.service';
 
 @Component({
-  selector: 'app-vehicle',
+  selector: 'app-billing-party',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './vehicle.component.html',
-  styleUrl: './vehicle.component.scss',
+  templateUrl: './billing-party.component.html',
+  styleUrl: './billing-party.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-
-export class VehicleComponent {
+export class BillingPartyComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private partyService = inject(PartyService);
+  private creditControlService = inject(CreditControlService);
+  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -58,9 +58,10 @@ export class VehicleComponent {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.partyService.getVehicle(finalPayload);
+    return this.creditControlService.getBillingParty(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -72,34 +73,12 @@ export class VehicleComponent {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        vehicleStatus: { select: { codeValue: true } },
-        vehicleType: { select: { vehicleType: true } },
-        segment: { select: { codeValue: true } },
-        fleetTraffic: { select: { fleetTrafficName: true } },
-        controllingLocation: { select: { nameCode: true } },
-        vendor: { select: { id: true, nameCode: true } },
-        company: { select: { id: true,nameCode: true } },
-        make: { select: { nameCode: true } },
-        model: { select: { modelName: true } },
-        documents: true,
-        gpsDevices: {
-          include: {
-            vendor: { select: { nameCode: true } }
-          }
-        },
-        insurances: {
-          include: {
-            insuranceVendor: { select: { nameCode: true } },
-            claimStatus: { select: { codeValue: true } },
-            insuranceType: { select: { codeValue: true } }
-          }
-        },
-        ownershipHistories: true,
-        preferredCustomers: {
-          include: {
-            customer: { select: { nameCode: true } }
-          }
-        }
+        postalCode: true,
+        state: true,
+        city: true,
+        country: true,
+        customer: true,
+        billingBranch: true,
       }
     };
   }
@@ -128,7 +107,6 @@ export class VehicleComponent {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -138,16 +116,16 @@ export class VehicleComponent {
   }
 
   getData(payload: any) {
-    this.partyService.getVehicle(this.buildPayload()).subscribe(response => {
+    this.creditControlService.getBillingParty(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/party/vehicle/vehicle-form'], {
+    this.router.navigate(['/masterData/creditControl/billing-party/billing-party-form'], {
       info: {
-        master: 'vehicle',
+        master: 'billing-party',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -159,14 +137,15 @@ export class VehicleComponent {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
+
     const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/party/vehicle/vehicle-form'], {
+    this.router.navigate(['/masterData/creditControl/billing-party/billing-party-form'], {
       info: {
-        master: 'vehicle',
+        master: 'billing-party',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -174,22 +153,23 @@ export class VehicleComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.partyService.getVehicle(this.buildPayload()).subscribe(response => {
+      this.creditControlService.getBillingParty(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/party/vehicle/vehicle-form'], {
+    this.router.navigate(['/masterData/creditControl/billing-party/billing-party-form'], {
       info: {
-        master: 'vehicle',
+        master: 'billing-party',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
+
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
@@ -200,16 +180,16 @@ export class VehicleComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vehicle to delete.');
+      this.utilityService.showWarn('Please select at least one billing party to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vehicle(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} billing party(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.partyService.deleteVehicle(idArray).subscribe({
+        this.creditControlService.deleteBillingParty(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -217,6 +197,8 @@ export class VehicleComponent {
       },
     });
   }
+
+
 
   ngOnDestroy(): void {
     this.destroy$.next();

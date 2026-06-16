@@ -44,13 +44,46 @@ export const FLEET_ROUTES: Routes = [
     loadComponent: () => import('./trip-advance-budget-matrix/trip-advance-budget-matrix.component').then(m => m.TripAdvanceBudgetMatrixComponent)
   },
   {
+    path: 'trip-advance-budget-matrix/trip-advance-budget-matrix-form',
+    data: { breadcrumb: 'Trip Advance Budget Matrix Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
     path: 'vehicle',
     data: { breadcrumb: 'Vehicle' },
     loadComponent: () => import('./vehicle/vehicle.component').then(m => m.VehicleComponent)
   },
   {
+    path: 'vehicle/vehicle-form',
+    data: { breadcrumb: 'Vehicle Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
     path: 'vehicle-type',
     data: { breadcrumb: 'Vehicle Type' },
     loadComponent: () => import('./vehicle-type/vehicle-type.component').then(m => m.VehicleTypeComponent)
-  }
+  },
+  {
+    path: 'vehicle-type/vehicle-type-form',
+    data: { breadcrumb: 'Vehicle Type Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'trip-advance-master',
+    data: { breadcrumb: 'Trip Advance/Sub Advance' },
+    loadComponent: () => import('./trip-advance-master/trip-advance-master.component').then((m) => m.TripAdvanceMasterComponent)
+  },
+  {
+    path: 'trip-advance-master/trip-advance-form',
+    data: { breadcrumb: 'Trip Advance/Sub Advance Form' },
+    loadComponent: () => import('./trip-advance-master/trip-advance-form/trip-advance-form.component').then((m) => m.TripAdvanceFormComponent)
+  },
+  {
+    path: 'trip-advance-master/sub-advance-type-form',
+    data: { breadcrumb: 'Trip Advance/Sub Advance Form' },
+    loadComponent: () => import('./trip-advance-master/sub-advance-type-form/sub-advance-type-form.component').then((m) => m.SubAdvanceTypeFormComponent)
+  },
 ];

@@ -57,7 +57,6 @@ export class TripsheetFormComponent {
     private configService: ConfigService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private partyService: PartyService,
     private fleetService: FleetService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
@@ -177,7 +176,7 @@ export class TripsheetFormComponent {
   }
 
   loadVehicleOptions() {
-    this.partyService.getVehicle({
+    this.fleetService.getVehicle({
       sortBy: 'vehicleNumber',
       sortOrder: 'asc',
       filters: { ownershipType: 'Own' }
