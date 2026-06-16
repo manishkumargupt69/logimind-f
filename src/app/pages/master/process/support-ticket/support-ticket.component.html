@@ -44,7 +44,7 @@
 <p-confirmDialog></p-confirmDialog>
 
 <!-- Show History Dialog -->
-<p-dialog [(visible)]="showHistory" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [(visible)]="showHistory" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
   [style]="{width: '1200px'}" header="Ticket History">
 
   <p-table [value]="selectedTicket?.history" [scrollable]="true" scrollHeight="400px"
@@ -108,7 +108,7 @@
 </p-dialog>
 
 <!-- Assign To Dialog -->
-<p-dialog [(visible)]="showStatusDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [(visible)]="showStatusDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
   [style]="{width: '500px'}" header="Assign To">
 
   <form [formGroup]="statusForm">
@@ -151,7 +151,7 @@
 </p-dialog>
 
 <!-- Update Status Dialog -->
-<p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
   [style]="{width: '500px'}" header="Update Status">
 
   <form [formGroup]="updateStatusForm">
