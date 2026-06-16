@@ -182,7 +182,7 @@ export class MasterApiService {
       'gsrn': GSRN_ENDPOINTS,
       'trip': TRIP_ENDPOINTS,
       'codeType': CODETYPE_ENDPOINTS,
-      'fleet Traffic': Fleet_TRAFFIC_ENDPOINTS,
+      'fleetTraffic': Fleet_TRAFFIC_ENDPOINTS,
       'HSN Code': HSN_CODE_ENDPOINTS,
       'employee': EMPLOYEE_ENDPOINTS,
       'dailyFuelRate': DAILY_FUEL_RATE_ENDPOINTS,

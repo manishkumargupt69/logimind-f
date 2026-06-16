@@ -13,7 +13,6 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
@@ -57,7 +56,6 @@ export class TripsheetFormComponent {
     private configService: ConfigService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private partyService: PartyService,
     private fleetService: FleetService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
@@ -177,7 +175,7 @@ export class TripsheetFormComponent {
   }
 
   loadVehicleOptions() {
-    this.partyService.getVehicle({
+    this.fleetService.getVehicle({
       sortBy: 'vehicleNumber',
       sortOrder: 'asc',
       filters: { ownershipType: 'Own' }

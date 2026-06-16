@@ -41,11 +41,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./item/item.routes').then(i => i.ITEM_ROUTES)
       },
       {
-        path: 'party',
-        data: { breadcrumb: 'Party' },
-        loadChildren: () => import('./party/party.routes').then(p => p.PARTY_ROUTES)
-      },
-      {
         path: 'ghu',
         data: { breadcrumb: 'GHU' },
         loadChildren: () => import('./ghu/ghu.routes').then(g => g.GHU_ROUTES)
