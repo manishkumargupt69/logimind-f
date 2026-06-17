@@ -11,8 +11,8 @@ import { TextareaModule } from 'primeng/textarea';
 import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { UtilityService } from '@/layout/service/utility.service';
-import { FleetOperationsService } from '../fleet-operations.service';
-import { TripAdvanceRequestService } from './trip-advance-request.service';
+import { FleetOperationsService } from '../../fleet-operations.service';
+import { TripAdvanceRequestService } from '../trip-advance-request.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 
@@ -143,7 +143,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     this.tripAdvanceRequestService.detailTripAdvance(id, payload)
       .subscribe({
         next: (res: any) => {
-          const data = res?.data?.data || res?.data || {};
+          let data = res?.data?.data || res?.data || {};
+          if (Array.isArray(data)) {
+            data = data[0] || {};
+          }
           this.patchForm(data);
         }
       });
@@ -155,7 +158,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
     if (data.advanceTypeId) {
       this.selectedAdvanceTypeOption = {
-        id: data.advanceTypeId, 
+        id: data.advanceTypeId,
         codeValue: data.advanceType?.advanceType?.codeValue || '',
         subAdvTypes: data.advanceType?.subAdvTypes || []
       };
@@ -289,7 +292,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
   onHsdSourceChange(optionOrId: any): void {
     const vendorControl = this.tripAdvanceForm.get('vendorId');
-    
+
     if (this.tripAdvanceForm.get('hsdSourceId')?.dirty) {
       vendorControl?.setValue(null);
       vendorControl?.markAsUntouched();
@@ -299,10 +302,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
     if (sourceId) {
       if (!this.isViewMode) vendorControl?.enable();
-      const selectedSource = typeof optionOrId === 'string' 
-         ? (this.selectedHsdSourceOption?.id === sourceId ? this.selectedHsdSourceOption : null) 
-         : optionOrId;
-         
+      const selectedSource = typeof optionOrId === 'string'
+        ? (this.selectedHsdSourceOption?.id === sourceId ? this.selectedHsdSourceOption : null)
+        : optionOrId;
+
       const sourceCodeValue = selectedSource?.codeValue || '';
 
       this.vendorPayload = {

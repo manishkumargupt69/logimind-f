@@ -9,23 +9,23 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
-
 import { MasterListComponent } from '@/shared/master-list.component';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { TripAdvanceRequestService } from './trip-advance-request.service';
+import { TripAdvanceRequestService } from '../trip-advance-request.service';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 @Component({
   selector: 'app-disburse-advance-request-list',
   standalone: true,
   imports: [
-    CommonModule, 
-    MasterListComponent, 
-    ConfirmDialogModule, 
-    DialogModule, 
-    FormsModule, 
-    ButtonModule, 
-    InputNumberModule, 
+    CommonModule,
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    FormsModule,
+    ButtonModule,
+    InputNumberModule,
     TextareaModule
   ],
   providers: [ConfirmationService],
@@ -37,6 +37,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private tripAdvanceRequestService = inject(TripAdvanceRequestService);
   private confirmationService = inject(ConfirmationService);
+  private apiClient = inject(ApiClientService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
@@ -45,28 +46,20 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
   lastSelectedRows: any[] = [];
-  
+
   showDisburseDialog = false;
   isSubmitting = false;
   selectedAdvanceForDisburse: any = null;
   disburseAmount: number | null = null;
   disburseRemarks: string = '';
 
-  columnDefs = [
-    { field: 'advanceRequestNo', headerName: this.t('label.advanceRequestNo', 'Trip Advance Request No'), flex: 1, minWidth: 200, checkboxSelection: true, headerCheckboxSelection: true },
-    { field: 'vehicleNumber', headerName: this.t('label.vehicleNumber', 'Vehicle Number'), flex: 1, minWidth: 150 },
-    { field: 'tripNumber', headerName: this.t('label.tripNumber', 'Trip Number'), flex: 1, minWidth: 150 },
-    { field: 'driverName', headerName: this.t('label.driverName', 'Driver Name'), flex: 1, minWidth: 150 },
-    { field: 'advanceAmount', headerName: this.t('label.tripAdvanceAmount', 'Amount'), flex: 1, minWidth: 120 },
-    { field: 'status', headerName: this.t('label.status', 'Status'), flex: 1, minWidth: 120 }
-  ];
-  
+  columnDefs: any[] = [];
+
   defaultColDef = {
     flex: 1,
     minWidth: 150,
     resizable: true,
-    sortable: true,
-    cellStyle: { color: '#ffffff' }
+    sortable: true
   };
 
   gridOptions = {
@@ -75,6 +68,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
       checkboxes: true,
       headerCheckbox: true
     },
+    rowStyle: { color: '#ffffff' }
   };
 
   ngOnInit(): void {
@@ -82,7 +76,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe(response => {
+    this.tripAdvanceRequestService.getAdvanceDisbursements(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
       this.lastSelectedRows = []; // reset selections
@@ -96,7 +90,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy,
       sortOrder: this.lastPayload.sortOrder,
-      filters: { submit: { equals: true } }, // Only showing submitted requests
+      include: { advanceRequest: true },
       ...extra
     };
   }
@@ -111,45 +105,75 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   viewData(row: any) {
-    if (!row) return;
+    if (!row || (Array.isArray(row) && row.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record to view.'));
+      return;
+    }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/operations/fleet-operations/trip-advance-request/disburse-view'], { 
-      state: { row: selected, viewMode: true } 
+    const advanceReqId = selected.tripAdvanceRequestId || selected.advanceRequestId || selected.advanceRequest?.id || selected.id;
+    this.router.navigate(['/operations/fleet-operations/trip-advance-request/disburse-view'], {
+      state: { row: { ...selected, id: advanceReqId }, viewMode: true }
     });
   }
 
   onDisburse(selectedRow: any) {
     if (!selectedRow || (Array.isArray(selectedRow) && selectedRow.length === 0)) return;
-    
+
     const rows = Array.isArray(selectedRow) ? selectedRow : [selectedRow];
     if (rows.length > 1) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select only one record to disburse.'));
       return;
     }
-    
-    this.selectedAdvanceForDisburse = rows[0];
-    const requestedAmt = this.selectedAdvanceForDisburse.advanceAmount || 0;
-    const disbursedAmt = this.selectedAdvanceForDisburse.disbursedAmount || 0;
-    
-    this.disburseAmount = requestedAmt - disbursedAmt;
-    this.disburseRemarks = '';
-    this.showDisburseDialog = true;
+
+    // Extract the correct advance request ID since the row is a disbursement record
+    const advanceRequestId = rows[0].tripAdvanceRequestId || rows[0].advanceRequestId || rows[0].advanceRequest?.id || rows[0].id;
+
+    // Fetch the latest details to ensure accurate Balance Amt
+    this.tripAdvanceRequestService.detailTripAdvance(advanceRequestId, { include: {} }).subscribe({
+      next: (res: any) => {
+        let latestData = res?.data?.data || res?.data || {};
+        if (Array.isArray(latestData)) {
+          latestData = latestData[0] || {};
+        }
+
+        if (latestData && Object.keys(latestData).length > 0) {
+          this.selectedAdvanceForDisburse = latestData;
+          const requestedAmt = this.selectedAdvanceForDisburse.advanceAmount || 0;
+          const disbursedAmt = this.selectedAdvanceForDisburse.disburseAmount || 0;
+
+          this.disburseAmount = requestedAmt - disbursedAmt;
+          this.disburseRemarks = '';
+          this.showDisburseDialog = true;
+        } else {
+          this.utilityService.showError(this.t('errorMessages.recordNotFound', 'Record not found.'));
+        }
+      },
+      error: () => {
+        this.utilityService.showError(this.t('errorMessages.failedToFetchDetails', 'Failed to fetch latest details.'));
+      }
+    });
   }
 
   confirmDisburse() {
     if (!this.disburseAmount || this.disburseAmount <= 0) {
-      this.utilityService.showWarn(this.t('errorMessages.enterValidApprovedAmount', 'Please enter a valid approved amount.'));
+      this.utilityService.showWarn(this.t('errorMessages.enterValidDisburseAmount', 'Please enter a valid disburse amount.'));
       return;
     }
     this.isSubmitting = true;
+
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const formattedDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
     const payload = {
-      id: this.selectedAdvanceForDisburse.id,
-      type: 'Cash', // Fallback type, your backend might track cash/bank dynamically elsewhere
-      amount: this.disburseAmount,
+      advanceRequestId: this.selectedAdvanceForDisburse.id,
+      disburseAmount: this.disburseAmount,
+      disburseDate: formattedDate,
+      disburseSource: 'Cash',
       remarks: this.disburseRemarks
     };
-    
-    this.tripAdvanceRequestService.processDisbursement(payload as any).subscribe({
+
+    this.apiClient.post(`tripAdvanceDisburse/add-disburse`, payload).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.t('info.disbursementProcessed', 'Disbursement processed successfully.'));
         this.showDisburseDialog = false;
@@ -166,7 +190,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   onReject(selectedRow: any) {
     if (!selectedRow || (Array.isArray(selectedRow) && selectedRow.length === 0)) return;
     const rows = Array.isArray(selectedRow) ? selectedRow : [selectedRow];
-    const ids = rows.map(r => r.id);
+    const ids = rows.map(r => r.tripAdvanceRequestId || r.advanceRequestId || r.advanceRequest?.id || r.id);
     this.tripAdvanceRequestService.updateAdvanceRequestStatus({ ids, status: 'Rejected' }).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.t('info.statusUpdated', 'Status updated successfully.'));
