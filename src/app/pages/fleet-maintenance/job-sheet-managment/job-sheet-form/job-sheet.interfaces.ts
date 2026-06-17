@@ -85,6 +85,7 @@ export interface MaterialItemRow {
   requiredQty: number;
   issuedQty?: number;
   pendingQty?: number;
+  approvedQty?: number;
   uomId?: string;
   uomName?: string;
   remarks?: string;
