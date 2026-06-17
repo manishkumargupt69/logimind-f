@@ -85,7 +85,7 @@ This file contains optimized instructions and guidelines for the Antigravity age
 ## 📊 Lists, CRUD, & Tables
 
 - **Master List Default**: Use `<app-master-list>` (`src/app/shared/master-list.component.ts`) for all standard lists/tables.
-- **Table Columns & Settings**: Columns must be resolved dynamically via the backend table-setting API using a stable `tableKey` (e.g. `QUICK-CODE`, `FORM-CONFIG`). **Do not** hardcode `columnDefs` unless a nonstandard grid is explicitly requested.
+- **Table Columns & Settings**: Columns must be resolved dynamically via the backend table-setting API using a stable `tableKey` (e.g. `QUICK-CODE`, `QUESTIONARY-CONFIG`). **Do not** hardcode `columnDefs` unless a nonstandard grid is explicitly requested.
 - **Feature Component Scope**: Keep feature list components thin, owning only:
   - Data loading & export payloads
   - Selection, permissions, & toolbar actions

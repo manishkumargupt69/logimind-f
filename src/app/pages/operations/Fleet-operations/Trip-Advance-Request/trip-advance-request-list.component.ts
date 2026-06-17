@@ -149,7 +149,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   async editData(row: any) {
-    if (!row) {
+    if (!row || (Array.isArray(row) && row.length === 0)) {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
