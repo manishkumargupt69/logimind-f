@@ -450,39 +450,7 @@
                       </div>
                     </div>
 
-                    <!-- Parts List (compact inline table) -->
-                    <div *ngIf="orm.parts && orm.parts.length > 0" class="mt-2 pt-2 border-t border-gray-100">
-                      <div class="flex items-center gap-1 mb-1">
-                        <i class="pi pi-cog text-blue-400 text-xs"></i>
-                        <span class="text-xs font-semibold text-gray-600">{{ t('label.partsList', 'Parts') }} ({{ orm.parts.length }})</span>
-                      </div>
-                      <div class="compact-table-container border border-gray-200 rounded">
-                        <p-table [value]="orm.parts" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
-                          <ng-template pTemplate="header">
-                            <tr>
-                              <th style="width: 2.5rem" class="text-center">#</th>
-                              <th>{{ t('label.itemGroup', 'Item Group') }}</th>
-                              <th>{{ t('label.item', 'Item') }}</th>
-                              <th style="width: 6rem" class="text-center">{{ t('label.qty', 'Qty') }}</th>
-                              <th style="width: 8rem" class="text-center">{{ t('label.oldPartsRequired', 'Old Parts?') }}</th>
-                            </tr>
-                          </ng-template>
-                          <ng-template pTemplate="body" let-part let-i="rowIndex">
-                            <tr>
-                              <td class="text-center">{{ i + 1 }}</td>
-                              <td>{{ part.itemGroup?.nameCode || '—' }}</td>
-                              <td>{{ part.item?.nameCode || '—' }}</td>
-                              <td class="text-center">{{ part.qty || '0' }}</td>
-                              <td class="text-center">
-                                <span class="px-1.5 py-0.5 rounded text-xs" [ngClass]="part.oldPartsRequired ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'">
-                                  {{ part.oldPartsRequired ? t('common.yes', 'Yes') : t('common.no', 'No') }}
-                                </span>
-                              </td>
-                            </tr>
-                          </ng-template>
-                        </p-table>
-                      </div>
-                    </div>
+
                   </div>
                 </div>
               </div>
@@ -1031,13 +999,13 @@
 
     <!-- Center: Save / Submit buttons -->
     <div class="flex gap-2">
-      <button pButton *ngIf="!isReadOnly" type="button" [disabled]="jobSheetForm.invalid"
+      <button pButton *ngIf="!isReadOnly" type="button" [disabled]="!isFormValidUpToCurrentStep()"
         [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary"
         (click)="onSubmit()"></button>
 
       <button pButton *ngIf="!isReadOnly && currentStep === totalSteps" type="button"
-        [label]="t('buttons.submit', 'Submit')" [disabled]="jobSheetForm.invalid" icon="pi pi-check"
-        [class]="!jobSheetForm.valid ? 'p-button p-button-warning' : 'p-button p-button-success'"
+        [label]="t('buttons.submit', 'Submit')" [disabled]="!isFormValidUpToCurrentStep()" icon="pi pi-check"
+        [class]="!isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
         (click)="onSubmit()"></button>
     </div>
 
