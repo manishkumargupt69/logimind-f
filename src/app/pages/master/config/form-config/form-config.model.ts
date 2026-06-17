@@ -34,6 +34,8 @@ export interface DynamicFormConfig {
   component?: string | FormConfigComponentRef;
   inspectionDate: boolean;
   sections: FormConfigSection[];
+  status?: { codeValue?: string, id?: string };
+  release?: boolean;
 }
 
 export interface SelectOption {

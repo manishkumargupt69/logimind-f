@@ -140,7 +140,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       this.enterQuestionEditMode(0, 0, { isNew: true });
     }
 
-    if (this.navigationInfo?.viewOnly || state?.viewOnly) {
+    const isReleased = selectedConfig?.status?.codeValue === 'Released' || (selectedConfig as any)?.isReleased === true;
+    if (this.navigationInfo?.viewOnly || state?.viewOnly || isReleased) {
       this.isReadOnly = true;
       this.form.disable({ emitEvent: false });
     }
@@ -322,7 +323,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSubmit(): void {
+  onSubmit(release: boolean = false): void {
     if (this.form.invalid || !this.hasValidSections()) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(
@@ -332,15 +333,20 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     }
 
     const payload = this.buildPayload();
+    if (release) {
+      payload.release = true;
+    }
     const request$ = this.formConfigId
       ? this.formConfigService.update(this.formConfigId, payload)
       : this.formConfigService.add(payload);
 
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.formConfigId
-          ? this.t('messages.formConfigUpdated', 'Form configuration updated successfully')
-          : this.t('messages.formConfigCreated', 'Form configuration created successfully'));
+        this.utilityService.showSuccess(release
+          ? this.t('messages.releasedSuccessfully', 'Released successfully')
+          : this.formConfigId
+            ? this.t('messages.formConfigUpdated', 'Form configuration updated successfully')
+            : this.t('messages.formConfigCreated', 'Form configuration created successfully'));
         this.router.navigateByUrl(this.returnUrl);
       },
       error: (error) => {
