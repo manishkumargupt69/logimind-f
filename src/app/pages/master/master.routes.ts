@@ -11,11 +11,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./geo-location/geo-location.routes').then(m => m.GEO_LOCATION_ROUTES)
       },
       {
-        path: 'client',
-        data: { breadcrumb: 'Client' },
-        loadChildren: () => import('./client/client.routes').then(c => c.CLIENT_ROUTES)
-      },
-      {
         path: 'oda',
         data: { breadcrumb: 'ODA' },
         loadChildren: () => import('./oda/oda.routes').then(c => c.ODA_ROUTES)
@@ -59,11 +54,6 @@ export const MASTER_ROUTES: Routes = [
         path: 'process',
         data: { breadcrumb: 'Process' },
         loadChildren: () => import('./process/process.routes').then(p => p.PROCESS_ROUTES)
-      },
-      {
-        path: 'api',
-        data: { breadcrumb: 'API' },
-        loadChildren: () => import('./api/api.routes').then(p => p.API_ROUTES)
       },
       {
         path: 'document',

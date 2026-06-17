@@ -1,10 +1,17 @@
 import { Routes } from '@angular/router';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const GLOBAL_ROUTES: Routes = [
   {
     path: 'client',
-    data: { breadcrumb: 'Client' },
-    loadComponent: () => import('./client/client.component').then(m => m.ClientComponent)
+    data: { breadcrumb: 'Client Master' },
+    loadComponent: () => import('./client/client.component').then((m) => m.ClientComponent)
+  },
+  {
+    path: 'client/client-form',
+    data: { breadcrumb: 'Client Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
   },
   {
     path: 'general-code',

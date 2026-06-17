@@ -248,18 +248,18 @@ export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
 };
 
 export const FORM_CONFIG_ENDPOINTS = {
-    ADD: `inspectionFormConfig/add-inspectionFormConfig`,
-    GET_ALL: `inspectionFormConfig/search-inspectionFormConfig`,
-    UPDATE: `inspectionFormConfig/update-inspectionFormConfig`,
-    DELETE: `inspectionFormConfig/delete-inspectionFormConfig`
-
+    ADD: `questionaryConfig/add-questionaryConfig`,
+    GET_ALL: `questionaryConfig/search-questionaryConfig`,
+    UPDATE: `questionaryConfig/update-questionaryConfig`,
+    DELETE: `questionaryConfig/delete-questionaryConfig`,
+    LAUNCH: `questionaryConfig/launch-questionaryConfig`
 };
 
 export const INSPECTION_FORM_ENDPOINTS = {
-    ADD: `inspectionFormResponse/add-inspectionFormResponse`,
-    GET_ALL: `inspectionFormResponse/search-inspectionFormResponse`,
-    DELETE: `inspectionFormResponse/delete-inspectionFormResponse`,
-    GET_DETAIL: `inspectionFormResponse/details-inspectionFormResponse`
+    ADD: `questionaryResponse/add-questionaryResponse`,
+    GET_ALL: `questionaryResponse/search-questionaryResponse`,
+    DELETE: `questionaryResponse/delete-questionaryResponse`,
+    GET_DETAIL: `questionaryResponse/details-questionaryResponse`
 };
 
 
@@ -1182,4 +1182,10 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
     UPDATE: 'fleetTraffic/update-fleetTraffic',
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
+}
+// MaterialAgainstJobsheet
+export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
+    GET_ALL: `/materialAgainstJobsheet/search-material-against-jobSheet`,
+    GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
+    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
 }

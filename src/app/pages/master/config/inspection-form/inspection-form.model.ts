@@ -23,6 +23,19 @@ export interface InspectionFormResponseItem {
   responses?: InspectionFormSectionResponse[];
   createdAt?: string;
   updatedAt?: string;
+  launchType?: string;
+  employeeId?: string;
+  employee?: any;
+  customerId?: string;
+  customer?: any;
+  vendorId?: string;
+  vendor?: any;
+  name?: string;
+  email?: string;
+  contactNo?: string;
+  sendVia?: string;
+  lastResponseDate?: string;
+  questionaryConfig?: any;
 }
 
 export interface InspectionFormSearchResponse {
