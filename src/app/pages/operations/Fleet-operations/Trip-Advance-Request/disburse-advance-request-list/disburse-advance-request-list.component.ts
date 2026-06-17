@@ -14,6 +14,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { TripAdvanceRequestService } from '../trip-advance-request.service';
 import { ApiClientService } from '@/core/api/api-client.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 
 @Component({
   selector: 'app-disburse-advance-request-list',
@@ -38,6 +39,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   private tripAdvanceRequestService = inject(TripAdvanceRequestService);
   private confirmationService = inject(ConfirmationService);
   private apiClient = inject(ApiClientService);
+  private roleManagementService = inject(RoleManagementService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
@@ -46,6 +48,15 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
   lastSelectedRows: any[] = [];
+  showView = false;
+  moduleName = '';
+  componentName = '';
+  showDisburse = false;
+  showReject = false;
+  showHappayDownload = false;
+  showHappayUpload = false;
+  showHsdDownload = false;
+  showHsdUpload = false;
 
   showDisburseDialog = false;
   isSubmitting = false;
@@ -72,7 +83,31 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   };
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+
     this.getData(this.lastPayload);
+    this.setToolbarPermissions();
+  }
+
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showDisburse = permissions.includes('write');
+    this.showReject = permissions.includes('write');
+    this.showHappayDownload = permissions.includes('read');
+    this.showHappayUpload = permissions.includes('write');
+    this.showHsdDownload = permissions.includes('read');
+    this.showHsdUpload = permissions.includes('write');
   }
 
   getData(payload: any) {
