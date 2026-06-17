@@ -1767,12 +1767,28 @@ export class MasterListComponent implements OnInit, OnChanges {
             cellRenderer: (params: any) => {
               return `<a 
                     href="javascript:void(0)" 
-                    style="color: #1976d2 !important; text-decoration: underline!important; cursor: pointer!important"; transition: color 0.2s ease !important;"
+                    style="color: #1976d2 !important; text-decoration: underline!important; cursor: pointer!important; transition: color 0.2s ease !important;"
                     onmouseover="this.style.color='#1976d2 !important'"
                     onmouseout="this.style.color='#071cfa !important'"
                   >${params.value || 'View'}</a>`;
             },
             onCellClicked: (params: any) => {
+              const val = params.value;
+              const isUrl = typeof val === 'string' && 
+                !val.includes(' ') && 
+                (
+                  val.startsWith('http://') || 
+                  val.startsWith('https://') || 
+                  val.startsWith('/') || 
+                  /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}(\/.*)?$/.test(val)
+                );
+              if (isUrl) {
+                let targetUrl = val;
+                if (!val.startsWith('http://') && !val.startsWith('https://') && !val.startsWith('/')) {
+                  targetUrl = 'https://' + val;
+                }
+                window.open(targetUrl, '_blank');
+              }
               this.hyperLinkClicked.emit(params.data);
             }
           }),
