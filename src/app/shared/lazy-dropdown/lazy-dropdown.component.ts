@@ -12,7 +12,7 @@ import { ClickOutsideDirective } from '../directives/click-outside.directive';
   templateUrl: './lazy-dropdown.component.html',
   styleUrl: './lazy-dropdown.component.scss'
 })
-export class LazyDropdownComponent implements OnInit, OnChanges {
+export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() endpoint: string = '';
   @Input() payload: any = {};
@@ -29,6 +29,15 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   @Input() appendToBody: boolean = false;
 
   @ViewChild('triggerRef') triggerRef!: ElementRef;
+
+  @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
+    if (element && this.appendToBody) {
+      this.teleportedPanel = element.nativeElement;
+      document.body.appendChild(element.nativeElement);
+    }
+  }
+
+  private teleportedPanel: HTMLElement | null = null;
 
   panelPosition: any = {};
   options: any[] = [];
@@ -129,6 +138,9 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    if (this.teleportedPanel && this.teleportedPanel.parentNode === document.body) {
+      document.body.removeChild(this.teleportedPanel);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -186,6 +198,16 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
     return this.selectedOptionData?.[this.optionValue] === this.value ? this.selectedOptionData : null;
   }
 
+  private cleanupTeleport(): void {
+    if (this.teleportedPanel && this.triggerRef) {
+      const parent = this.triggerRef.nativeElement.parentNode;
+      if (parent) {
+        parent.appendChild(this.teleportedPanel);
+      }
+      this.teleportedPanel = null;
+    }
+  }
+
   toggleDropdown(): void {
     if (this.disabled) return;
     this.isOpen = !this.isOpen;
@@ -203,10 +225,13 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
       if (!this.options.length) {
         this.resetAndLoad('');
       }
+    } else {
+      this.cleanupTeleport();
     }
   }
 
   closeDropdown(): void {
+    this.cleanupTeleport();
     this.isOpen = false;
   }
 
@@ -278,6 +303,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges {
   }
 
   selectOption(option: any): void {
+    this.cleanupTeleport();
     this.selectedOption = option;
     this.value = this.getValueByPath(option, this.optionValue);
     this.valueChange.emit(this.value);
