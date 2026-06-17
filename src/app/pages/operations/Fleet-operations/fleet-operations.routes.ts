@@ -25,5 +25,9 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
     path: 'trip-advance-request',
     loadComponent: () => import('./Trip-Advance-Request/trip-advance-request-list.component').then(c => c.TripAdvanceRequestListComponent),
     pathMatch: 'full'
+  },
+  {
+    path: 'material-against-jobsheet',
+    loadChildren: () => import('./material-against-jobsheet/material-against-jobsheet.routes').then(r => r.MATERIAL_AGAINST_JOBSHEET_ROUTES)
   }
 ];

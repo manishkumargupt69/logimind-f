@@ -148,7 +148,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "uploadPod": "Upload POD",
         "noTripFound": "No Trip Found",
         "noTripAdvanceWarning": "Trip doesn't exist for this vehicle. Advance can't be given.",
-        "jobSheetApproval": "Job Sheet Approval"
+        "jobSheetApproval": "Job Sheet Approval",
+        "issueMaterial": "Issue Material"
     },
     "tabs": {
         "access": "Access",
@@ -242,7 +243,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addManual": "Add Manually",
         "verify": "Verify",
         "addMaterial": "Add Material",
-        "editMaterial": "Edit Material"
+        "editMaterial": "Edit Material",
+        "issueMaterial": "Issue Material"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
@@ -543,6 +545,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noPmSelectedInReference": "No preventive maintenance items selected in the previous tab.",
         "stockQuantity": "Stock Quantity",
         "issuedQty": "Issued Qty",
+        "issueQty": "Issue Qty",
         "pendingQty": "Pending Qty",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
