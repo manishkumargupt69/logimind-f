@@ -167,9 +167,8 @@
   font-weight: 600;
   color: var(--text-color);
   line-height: 1.35;
-  white-space: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .readonly-pill {

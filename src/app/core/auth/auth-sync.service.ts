@@ -169,8 +169,12 @@ export class AuthSyncService {
     const event = raw as Partial<AuthSyncEvent>;
     if (!event.id || !event.type || !event.sourceTabId) return;
     if (event.sourceTabId === this.tabId) return;
-    if (this.lastHandledEventId === event.id) return;
     this.lastHandledEventId = event.id;
+
+    const currentUrl = this.router.url || '';
+    if (currentUrl.startsWith('/public-form') || window.location.pathname.includes('/public-form')) {
+      return;
+    }
 
     // Ensure router navigation happens inside Angular.
     this.zone.run(() => {
@@ -283,7 +287,7 @@ export class AuthSyncService {
     }
 
     // Unauthenticated: ensure user lands on login (guards may also do this).
-    if (!this.auth.isAuthenticated() && !url.startsWith('/auth')) {
+    if (!this.auth.isAuthenticated() && !url.startsWith('/auth') && !url.startsWith('/public-form')) {
       const returnUrl = url;
       void this.router.navigate(['/auth/login'], { queryParams: { returnUrl } });
     }
