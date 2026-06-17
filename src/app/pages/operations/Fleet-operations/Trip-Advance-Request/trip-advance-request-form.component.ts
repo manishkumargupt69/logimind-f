@@ -158,7 +158,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
     if (data.advanceTypeId) {
       this.selectedAdvanceTypeOption = {
-        id: data.advanceTypeId, 
+        id: data.advanceTypeId,
         codeValue: data.advanceType?.advanceType?.codeValue || '',
         subAdvTypes: data.advanceType?.subAdvTypes || []
       };
@@ -255,6 +255,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     const vendorControl = this.tripAdvanceForm.get('vendorId');
     const hsdLitersControl = this.tripAdvanceForm.get('hsdLtr');
     const advancePurposeControl = this.tripAdvanceForm.get('advancePurposeId');
+    const advanceAmountControl = this.tripAdvanceForm.get('advanceAmount');
 
     if (this.tripAdvanceForm.get('advanceRequestId')?.dirty) {
       advancePurposeControl?.setValue(null);
@@ -266,6 +267,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       hsdSourceControl?.setValidators(Validators.required);
       vendorControl?.setValidators(Validators.required);
       hsdLitersControl?.setValidators([Validators.required, Validators.min(1)]);
+      advanceAmountControl?.disable();
       if (!hsdSourceControl?.value) {
         if (!this.isViewMode) vendorControl?.disable();
       }
@@ -274,6 +276,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       hsdSourceControl?.clearValidators();
       vendorControl?.clearValidators();
       hsdLitersControl?.clearValidators();
+      if (!this.isViewMode) advanceAmountControl?.enable();
       if (this.tripAdvanceForm.get('advanceRequestId')?.dirty) {
         this.tripAdvanceForm.patchValue({ hsdSourceId: null, vendorId: null, hsdLtr: null });
       }
@@ -283,6 +286,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     hsdSourceControl?.updateValueAndValidity();
     vendorControl?.updateValueAndValidity();
     hsdLitersControl?.updateValueAndValidity();
+    advanceAmountControl?.updateValueAndValidity();
   }
 
   onHsdSourceSelect(option: any): void {
@@ -292,7 +296,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
   onHsdSourceChange(optionOrId: any): void {
     const vendorControl = this.tripAdvanceForm.get('vendorId');
-    
+
     if (this.tripAdvanceForm.get('hsdSourceId')?.dirty) {
       vendorControl?.setValue(null);
       vendorControl?.markAsUntouched();
@@ -302,10 +306,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
     if (sourceId) {
       if (!this.isViewMode) vendorControl?.enable();
-      const selectedSource = typeof optionOrId === 'string' 
-         ? (this.selectedHsdSourceOption?.id === sourceId ? this.selectedHsdSourceOption : null) 
-         : optionOrId;
-         
+      const selectedSource = typeof optionOrId === 'string'
+        ? (this.selectedHsdSourceOption?.id === sourceId ? this.selectedHsdSourceOption : null)
+        : optionOrId;
+
       const sourceCodeValue = selectedSource?.codeValue || '';
 
       this.vendorPayload = {
