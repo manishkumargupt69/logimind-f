@@ -1,15 +1,12 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
-import { ApiService } from '../api.service';
+import { Subject } from 'rxjs';
+import { AiService } from '../ai.service';
 
 @Component({
   selector: 'app-log-execution',
@@ -21,7 +18,7 @@ import { ApiService } from '../api.service';
   encapsulation: ViewEncapsulation.None
 })
 export class LogExecutionComponent {
-  private apiService = inject(ApiService);
+  private aiService = inject(AiService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -54,7 +51,7 @@ export class LogExecutionComponent {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.apiService.getApiLog(finalPayload);
+    return this.aiService.getApiLog(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -102,7 +99,7 @@ export class LogExecutionComponent {
   }
 
   getData(payload: any) {
-    this.apiService.getApiLog(this.buildPayload()).subscribe(response => {
+    this.aiService.getApiLog(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
