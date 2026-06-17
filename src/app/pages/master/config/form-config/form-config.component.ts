@@ -89,7 +89,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
 
   sendViaOptions = [
     { label: 'Email', value: 'Email' },
-    { label: 'WhatsApp', value: 'WhatsApp' },
+    { label: 'WhatsApp', value: 'Whatsapp' },
     { label: 'SMS', value: 'Sms' }
   ];
 
