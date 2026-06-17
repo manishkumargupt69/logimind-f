@@ -1,0 +1,232 @@
+<div class="card">
+    <form [formGroup]="tripAdvanceForm" (ngSubmit)="onSubmit()">
+
+        <!-- Vehicle Selection -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium">{{ t('label.selectVehicle', 'Select Vehicle') }} <span
+                        class="text-red-500">*</span></label>
+                <app-lazy-dropdown [endpoint]="endpoints.vehicle"
+                    [payload]="{ sortBy: 'vehicleNumber', sortOrder: 'asc' }" labelField="vehicleNumber"
+                    optionLabel="vehicleNumber" optionValue="id"
+                    [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+                    [value]="tripAdvanceForm.get('vehicleId')?.value" [selectedOptionData]="selectedVehicleOption"
+                    [disabled]="isViewMode"
+                    (valueChange)="tripAdvanceForm.get('vehicleId')?.setValue($event); tripAdvanceForm.get('vehicleId')?.markAsTouched(); onVehicleChange($event)">
+                </app-lazy-dropdown>
+                <small class="text-red-500 block mt-1"
+                    *ngIf="tripAdvanceForm.get('vehicleId')?.invalid && tripAdvanceForm.get('vehicleId')?.touched">
+                    {{ t('errorMessages.required', 'Required') }}
+                </small>
+            </div>
+
+            <!-- Trip Details Fields (shown when trip exists) -->
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.customerName', 'Customer Name')
+                    }}</label>
+                <input pInputText
+                    [value]="tripDetails?.customerName || tripDetails?.customer?.nameCode || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.driverNameAndMobile', 'Driver Name &
+                    Mobile') }}</label>
+                <input pInputText
+                    [value]="(tripDetails?.driverName || tripDetails?.driver?.nameCode || t('common.notAvailable', 'N/A')) + ' | ' + (tripDetails?.driverContact || tripDetails?.driver?.mobile || t('common.notAvailable', 'N/A'))"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripNumber', 'Trip Number') }}</label>
+                <input pInputText
+                    [value]="tripDetails?.tripNumber || tripDetails?.tripNo || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripStatus', 'Trip Status') }}</label>
+                <input pInputText [value]="tripDetails?.status?.codeValue || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripLocation', 'Trip Location')
+                    }}</label>
+                <input pInputText
+                    [value]="tripDetails?.routeName || tripDetails?.tripLocation || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.gpsLocationAndTime', 'GPS Location &
+                    Time') }}</label>
+                <input pInputText
+                    [value]="(tripDetails?.gpsLocation || t('common.notAvailable', 'N/A')) + ' (' + ((tripDetails?.gpsDateTime | date:'short') || t('common.notAvailable', 'N/A')) + ')'"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripCategory', 'Trip Category')
+                    }}</label>
+                <input pInputText
+                    [value]="tripDetails?.mode || tripDetails?.tripCategory?.codeValue || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.fleetTraffic', 'Fleet Traffic')
+                    }}</label>
+                <input pInputText [value]="tripDetails?.fleetTraffic || '0'" [readonly]="true" class="w-full"
+                    style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <!-- Advance Type -->
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium">{{ t('label.advanceType', 'Advance Type') }} <span
+                        class="text-red-500">*</span></label>
+                <app-lazy-dropdown [endpoint]="endpoints.advanceTypeMaster" [payload]="advanceTypePayload"
+                    [responseTransform]="advanceTypeTransform" optionLabel="codeValue" optionValue="id"
+                    labelField="codeValue" [placeholder]="t('placeholder.selectAdvanceType', 'Select Advance Type')"
+                    [value]="tripAdvanceForm.get('advanceRequestId')?.value"
+                    [selectedOptionData]="selectedAdvanceTypeOption" [disabled]="isViewMode"
+                    (valueChange)="tripAdvanceForm.get('advanceRequestId')?.setValue($event); tripAdvanceForm.get('advanceRequestId')?.markAsTouched()"
+                    (optionSelect)="onAdvanceTypeSelect($event)">
+                </app-lazy-dropdown>
+                <small class="text-red-500 block mt-1"
+                    *ngIf="tripAdvanceForm.get('advanceRequestId')?.invalid && tripAdvanceForm.get('advanceRequestId')?.touched">
+                    {{ t('errorMessages.required', 'Required') }}
+                </small>
+            </div>
+
+
+
+            <!-- HSD Fields -->
+            <ng-container *ngIf="isHSDSelected">
+                <!-- HSD Source -->
+                <div class="col-span-12 md:col-span-3">
+                    <label class="block mb-2 font-medium">{{ t('label.hsdSource', 'HSD Source') }} <span
+                            class="text-red-500">*</span></label>
+                    <app-lazy-dropdown [endpoint]="endpoints.quickCode" [payload]="hsdSourcePayload"
+                        optionLabel="codeValue" optionValue="id" labelField="codeValue"
+                        [placeholder]="t('placeholder.selectHsdSource', 'Select HSD Source')"
+                        [value]="tripAdvanceForm.get('hsdSourceId')?.value"
+                        [selectedOptionData]="selectedHsdSourceOption" [disabled]="isViewMode"
+                        (valueChange)="tripAdvanceForm.get('hsdSourceId')?.setValue($event); tripAdvanceForm.get('hsdSourceId')?.markAsTouched()"
+                        (optionSelect)="onHsdSourceSelect($event)">
+                    </app-lazy-dropdown>
+                    <small class="text-red-500 block mt-1"
+                        *ngIf="tripAdvanceForm.get('hsdSourceId')?.invalid && tripAdvanceForm.get('hsdSourceId')?.touched">
+                        {{ t('errorMessages.required', 'Required') }}
+                    </small>
+                </div>
+
+                <div class="col-span-12 md:col-span-3">
+                    <label class="block mb-2 font-medium">{{ t('label.selectVendor', 'Select Vendor') }} <span
+                            class="text-red-500">*</span></label>
+                    <app-lazy-dropdown [endpoint]="endpoints.vendor" [payload]="vendorPayload"
+                        [disabled]="tripAdvanceForm.get('vendorId')?.disabled || isViewMode" labelField="nameCode"
+                        optionLabel="nameCode" optionValue="id"
+                        [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
+                        [value]="tripAdvanceForm.get('vendorId')?.value" [selectedOptionData]="selectedVendorOption"
+                        (valueChange)="tripAdvanceForm.get('vendorId')?.setValue($event); tripAdvanceForm.get('vendorId')?.markAsTouched()">
+                    </app-lazy-dropdown>
+                    <small class="text-red-500 block mt-1"
+                        *ngIf="tripAdvanceForm.get('vendorId')?.invalid && tripAdvanceForm.get('vendorId')?.touched">
+                        {{ t('errorMessages.required', 'Required') }}
+                    </small>
+                </div>
+
+                <div class="col-span-12 md:col-span-3">
+                    <label class="block mb-2 font-medium">{{ t('label.hsdLtr', 'HSD Ltr') }} <span
+                            class="text-red-500">*</span></label>
+                    <p-inputNumber formControlName="hsdLtr" [placeholder]="t('placeholder.enterLtr', 'Enter Ltr')"
+                        styleClass="w-full" [readonly]="isViewMode"></p-inputNumber>
+                    <small class="text-red-500 block mt-1"
+                        *ngIf="tripAdvanceForm.get('hsdLtr')?.invalid && tripAdvanceForm.get('hsdLtr')?.touched">
+                        {{ t('errorMessages.requiredAndGreaterThanZero', 'Required and must be > 0') }}
+                    </small>
+                </div>
+            </ng-container>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium">{{ t('label.advancePurpose', 'Advance Purpose') }} <span
+                        class="text-red-500">*</span></label>
+                <p-dropdown [options]="subAdvanceTypes" optionLabel="subAdvType" optionValue="id"
+                    formControlName="advancePurposeId" [placeholder]="t('placeholder.selectPurpose', 'Select Purpose')"
+                    styleClass="w-full" [readonly]="isViewMode">
+                </p-dropdown>
+                <small class="text-red-500 block mt-1"
+                    *ngIf="tripAdvanceForm.get('advancePurposeId')?.invalid && tripAdvanceForm.get('advancePurposeId')?.touched">
+                    {{ t('errorMessages.required', 'Required') }}
+                </small>
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium">{{ t('label.tripAdvanceAmount', 'Trip Advance Amount') }} <span
+                        class="text-red-500">*</span></label>
+                <p-inputNumber formControlName="advanceAmount" mode="currency" currency="INR"
+                    [placeholder]="t('placeholder.enterAmount', 'Enter Amount')" styleClass="w-full"
+                    [readonly]="isViewMode"></p-inputNumber>
+                <small class="text-red-500 block mt-1"
+                    *ngIf="tripAdvanceForm.get('advanceAmount')?.hasError('required') && tripAdvanceForm.get('advanceAmount')?.touched">
+                    {{ t('errorMessages.required', 'Required') }}
+                </small>
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium">{{ t('label.remarks', 'Remarks') }}</label>
+                <textarea pTextarea formControlName="remarks" rows="2" class="w-full"
+                    [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" [readonly]="isViewMode"></textarea>
+            </div>
+
+            <div class="col-span-12 md:col-span-2">
+                <label for="priority" class="ml-2 font-medium">{{ t('label.priority', 'Priority') }}</label>
+                <p-checkbox class="w-full" formControlName="isPriority" [binary]="true" inputId="priority"
+                    [readonly]="isViewMode"></p-checkbox>
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- No Trip Dialog -->
+    <p-dialog [header]="t('dialogs.noTripFound', 'No Trip Found')" [(visible)]="showNoTripDialog" [modal]="true"
+        [closable]="false" [style]="{width: '400px'}">
+        <div style="text-align:center; padding:1rem;">
+            <span class="pi pi-exclamation-triangle" style="font-size:2rem; color:#F25C05;"></span>
+            <div style="margin-top:1rem; font-weight:600;">
+                {{ t('dialogs.noTripAdvanceWarning', 'Trip doesn\'t exist for this vehicle. Advance can\'t be given.')
+                }}
+            </div>
+            <div style="margin-top:2rem;">
+                <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
+                    class="p-button-primary" (click)="onNoTripDialogClose()">
+                </button>
+            </div>
+        </div>
+    </p-dialog>
+
+</div>
+
+<!-- Sticky Actions -->
+<div
+    class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+    <div class="sticky-actions-left flex gap-2">
+        <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+            class="p-button-primary"></button>
+        <button *ngIf="!isViewMode" pButton type="button" (click)="onReset()" [label]="t('buttons.reset', 'Reset')"
+            icon="pi pi-refresh" class="p-button-primary"></button>
+    </div>
+    <div class="sticky-actions-right flex gap-2" *ngIf="!isViewMode">
+        <button pButton type="button" (click)="onSubmit(false)"
+            [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')" icon="pi pi-save"
+            class="p-button-primary" [loading]="isSubmitting" [disabled]="tripAdvanceForm.invalid || !tripDetails">
+        </button>
+        <button *ngIf="!isEditMode" pButton type="button" (click)="onSubmit(true)"
+            [label]="t('buttons.submit', 'Submit')" icon="pi pi-check-circle" class="p-button-success"
+            [loading]="isSubmitting" [disabled]="tripAdvanceForm.invalid || !tripDetails">
+        </button>
+    </div>
+</div>

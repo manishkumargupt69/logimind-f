@@ -14,20 +14,16 @@ export class GlobalService {
   private readonly apiClient = inject(ApiClientService);
 
   // Client
-  getClients(payload: any): Observable<any> {
+  getClient(payload: any): Observable<any> {
     return this.apiClient.post(CLIENT_ENDPOINTS.GET_ALL, payload);
-  }
-
-  addClient(payload: any): Observable<any> {
-    return this.apiClient.post(CLIENT_ENDPOINTS.ADD, payload);
-  }
-
-  updateClient(id: string, payload: any): Observable<any> {
-    return this.apiClient.put(`${CLIENT_ENDPOINTS.UPDATE}/${id}`, payload);
   }
 
   deleteClient(ids: string[]): Observable<any> {
     return this.apiClient.post(CLIENT_ENDPOINTS.DELETE, { ids });
+  }
+
+  clientStatus(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.apiClient.put(`${CLIENT_ENDPOINTS.STATUS}/${id}`, data);
   }
 
   // Role

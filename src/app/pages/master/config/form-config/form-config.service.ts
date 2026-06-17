@@ -33,6 +33,11 @@ export class FormConfigService {
     });
   }
 
+
+  launch(id: string, payload: any): Observable<unknown> {
+    return this.http.put(`${this.baseUrl}${FORM_CONFIG_ENDPOINTS.LAUNCH}/${id}`, payload);
+  }
+
   getById(id: string): Observable<DynamicFormConfig | null> {
     return this.search({ filters: { id } }).pipe(
       map((response) => response?.data?.data?.[0] ?? null)

@@ -70,10 +70,24 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   @Input() previewMode = false;
   @Input() readOnlyMode = false;
   @Input() embeddedMode = false;
+  @Input() basicInfo: any = null;
   @Output() closeRequested = new EventEmitter<void>();
   @Output() formSubmitted = new EventEmitter<InspectionFormSubmitEvent>();
 
   config: DynamicFormConfig | null = null;
+
+  get hasBasicInfo(): boolean {
+    if (!this.basicInfo) return false;
+    return !!(
+      this.basicInfo.name ||
+      this.basicInfo.email ||
+      this.basicInfo.mobile ||
+      this.basicInfo.contactNo ||
+      this.basicInfo.notifyVia ||
+      this.basicInfo.sendVia ||
+      this.basicInfo.lastResponseDate
+    );
+  }
   responseForm: FormGroup<Record<string, FormControl<string | string[] | Date | null>>> = this.fb.group({});
   submittedPayload: object | null = null;
 

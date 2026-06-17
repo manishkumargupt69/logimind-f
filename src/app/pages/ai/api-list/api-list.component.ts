@@ -18,11 +18,11 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { ApiService } from '../api.service';
+import { AiService } from '../ai.service';
 import { MultiSelectModule } from 'primeng/multiselect';
 
 @Component({
-  selector: 'app-api-list-form',
+  selector: 'app-api-list',
   standalone: true,
   providers: [ConfirmationService],
   imports: [
@@ -39,16 +39,15 @@ import { MultiSelectModule } from 'primeng/multiselect';
     InputTextarea,
     MultiSelectModule
   ],
-  templateUrl: './api-list-form.component.html',
-  styleUrl: './api-list-form.component.scss',
-  encapsulation: ViewEncapsulation.None
+  templateUrl: './api-list.component.html',
+  styleUrl: './api-list.component.scss'
 })
-export class ApiListFormComponent implements OnDestroy {
+export class ApiListComponent implements OnDestroy {
 
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private api_service = inject(ApiService);
+  private aiservice = inject(AiService);
   private fb = inject(FormBuilder);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
@@ -118,7 +117,7 @@ export class ApiListFormComponent implements OnDestroy {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.api_service.getApi(finalPayload);
+    return this.aiservice.getApi(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -340,7 +339,7 @@ export class ApiListFormComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.api_service.getApi(this.buildPayload()).subscribe(response => {
+    this.aiservice.getApi(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
       if (this.selectedAssignmentRow?.id) {
@@ -358,7 +357,7 @@ export class ApiListFormComponent implements OnDestroy {
       sortOrder: 'desc'
     };
 
-    this.api_service.getClients(payload).subscribe({
+    this.aiservice.getClients(payload).subscribe({
       next: (response) => {
         const rows = response?.data?.data || response?.data || [];
         this.clientOptions = (Array.isArray(rows) ? rows : []).map((client: any) => ({
@@ -497,8 +496,8 @@ export class ApiListFormComponent implements OnDestroy {
 
     this.configSubmitting = true;
     const request$ = this.editingConfigId
-      ? this.api_service.updateClientApiConfig(this.editingConfigId, payload)
-      : this.api_service.addClientApiConfig(payload);
+      ? this.aiservice.updateClientApiConfig(this.editingConfigId, payload)
+      : this.aiservice.addClientApiConfig(payload);
 
     request$.subscribe({
       next: () => {
@@ -538,8 +537,8 @@ export class ApiListFormComponent implements OnDestroy {
 
     this.scheduleSubmitting = true;
     const request$ = this.editingScheduleId
-      ? this.api_service.updateClientApiSchedule(this.editingScheduleId, payload)
-      : this.api_service.addClientApiSchedule(payload);
+      ? this.aiservice.updateClientApiSchedule(this.editingScheduleId, payload)
+      : this.aiservice.addClientApiSchedule(payload);
 
     request$.subscribe({
       next: () => {
@@ -597,8 +596,8 @@ export class ApiListFormComponent implements OnDestroy {
     this.assignSubmitting = true;
 
     const request$ = this.editingAssignmentId
-      ? this.api_service.updateClientApiAssignment(this.editingAssignmentId, payload)
-      : this.api_service.addClientApiAssignment(payload);
+      ? this.aiservice.updateClientApiAssignment(this.editingAssignmentId, payload)
+      : this.aiservice.addClientApiAssignment(payload);
 
     request$.subscribe({
       next: (res: any) => {
@@ -617,7 +616,7 @@ export class ApiListFormComponent implements OnDestroy {
     this.editingAssignmentId = row.assignmentId;
     this.setAssignmentIdentityEditable(false);
 
-    this.api_service.getClientApiAssignmentDetail(row.assignmentId).subscribe({
+    this.aiservice.getClientApiAssignmentDetail(row.assignmentId).subscribe({
       next: (response) => {
         const data = response?.data;
         const selectedApiId = data?.apiId ?? data?.api?.id ?? row.apiId ?? null;
@@ -646,7 +645,7 @@ export class ApiListFormComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.api_service.deleteClientApiAssignment([assignmentId]).subscribe({
+        this.aiservice.deleteClientApiAssignment([assignmentId]).subscribe({
           next: (res: any) => {
             this.getData(this.lastPayload);
             if (this.selectedAssignmentRow?.id) {
@@ -665,7 +664,7 @@ export class ApiListFormComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/api/api-module/form'], {
+    this.router.navigate(['/ai/api-module/form'], {
       info: {
         master: 'api',
         initialValue: {},
@@ -687,7 +686,7 @@ export class ApiListFormComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/api/api-module/form'], {
+    this.router.navigate(['/ai/api-module/form'], {
       info: {
         master: 'api',
         initialValue: selected,
@@ -697,14 +696,14 @@ export class ApiListFormComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.api_service.getApi(this.buildPayload()).subscribe(response => {
+      this.aiservice.getApi(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/api/api-module/form'], {
+    this.router.navigate(['/ai/api-module/form'], {
       info: {
         master: 'api',
         initialValue: selected,
@@ -732,7 +731,7 @@ export class ApiListFormComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.api_service.deleteApi(idArray).subscribe({
+        this.aiservice.deleteApi(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           },
