@@ -3018,7 +3018,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'HHGArticleType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  payload: { filters: { codeType: 'ArticleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 },
@@ -3058,7 +3058,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'HHGArticleLocation' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  payload: { filters: { codeType: 'ArticleLocation' }, sortBy: 'codeValue', sortOrder: 'asc' },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 }
@@ -3120,7 +3120,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'HHGArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  payload: { filters: { codeType: 'ArticleSkill' }, sortBy: 'codeValue', sortOrder: 'asc' },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 }
@@ -4290,7 +4290,7 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: { codeType: 'InvTrackingMethod' },
+                    filters: { codeType: 'ItemInvTrackingMethod' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
@@ -4636,7 +4636,7 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: { codeType: 'AssetType' },
+                    filters: { codeType: 'ItemAssetType' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
@@ -4680,7 +4680,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'FADepreciationMethod' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  payload: { filters: { codeType: 'ItemFADepreciationMethod' }, sortBy: 'codeValue', sortOrder: 'asc' },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 },
