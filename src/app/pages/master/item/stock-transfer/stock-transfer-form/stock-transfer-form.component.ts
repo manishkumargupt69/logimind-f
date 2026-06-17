@@ -9,7 +9,6 @@ import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { NetworkService } from '../../../network/network.service';
-import { PartyService } from '../../../party/party.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { DatePickerModule } from 'primeng/datepicker';

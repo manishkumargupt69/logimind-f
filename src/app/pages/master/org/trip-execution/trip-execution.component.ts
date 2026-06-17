@@ -7,7 +7,6 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { OrgService } from '../org.service';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { PartyService } from '@/pages/master/party/party.service';
 import { environment } from '../../../../../environment/environment';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
@@ -26,6 +25,7 @@ import { finalize } from 'rxjs';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { EVENT_ENDPOINTS } from '@/apiEndPoint';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -326,7 +326,7 @@ export class TripExecutionComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private orgService: OrgService,
-    private partyService: PartyService,
+    private fleetService: FleetService,
     private utilityService: UtilityService,
     private commonFunctionService: CommonFunctionService,
     private fb: FormBuilder,
@@ -377,19 +377,19 @@ export class TripExecutionComponent implements OnInit {
 
 
   setToolbarPermissions(): void {
-      const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-      this.showStartTrip = permissions.includes('write');
-      this.showEndTrip = permissions.includes('write');
-      this.showCancelTrip = permissions.includes('write');
-      this.showCancelTripFilter = permissions.includes('write');
-      this.showTripExecution = permissions.includes('write') || permissions.includes('update');
-      this.showTripEvent = permissions.includes('write') || permissions.includes('update');
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showStartTrip = permissions.includes('write');
+    this.showEndTrip = permissions.includes('write');
+    this.showCancelTrip = permissions.includes('write');
+    this.showCancelTripFilter = permissions.includes('write');
+    this.showTripExecution = permissions.includes('write') || permissions.includes('update');
+    this.showTripEvent = permissions.includes('write') || permissions.includes('update');
   }
 
 
   openTripExecutionDialog(event: any): void {
     const selected = Array.isArray(event) ? event[0] : event;
-    
+
     if (!selected?.id) {
       this.utilityService.showWarn(
         this.t('errorMessages.selectRowToUpdate', 'Please select a row first')
@@ -1459,7 +1459,7 @@ export class TripExecutionComponent implements OnInit {
       };
     }
 
-    this.partyService.getEvent(payload).subscribe({
+    this.fleetService.getEvent(payload).subscribe({
       next: (response) => {
         const events = response?.data?.data || [];
         this.filteredEventOptions = events.map((event: any) => ({
@@ -1527,13 +1527,13 @@ export class TripExecutionComponent implements OnInit {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      filters:{
-        status:{codeValue:{in: ['Started', 'Ended', 'Released','Cancelled']}},
+      filters: {
+        status: { codeValue: { in: ['Started', 'Ended', 'Released', 'Cancelled'] } },
         isCancelled: false
       },
       "include": {
         "tripEvents": true,
-        routeSegment:{include:{operationEvents: true}},
+        routeSegment: { include: { operationEvents: true } },
         "status": {
           "select": {
             "codeValue": true

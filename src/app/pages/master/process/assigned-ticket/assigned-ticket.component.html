@@ -1,10 +1,8 @@
 <div class="flex gap-2 mb-3">
   <div class="flex-1">
-    <app-quick-filter
-  [options]="statusFilterOptions"
-  [activeValue]="activeStatusFilter"
-  (filterChange)="onStatusFilterChange($event)">
-</app-quick-filter>
+    <app-quick-filter [options]="statusFilterOptions" [activeValue]="activeStatusFilter"
+      (filterChange)="onStatusFilterChange($event)">
+    </app-quick-filter>
   </div>
   <div class="inline-flex overflow-hidden rounded-xl border border-primary shadow-sm h-[25px]" role="group"
     aria-label="View mode">
@@ -22,38 +20,15 @@
 </div>
 
 @if(viewMode() === 'list') {
-<app-master-list
-  [tableKey]="'SUPPORT-TICKET'"
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  (view)="viewData($event)"
-  [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-  (payloadChange)="onTablePayload($event)"
-  [showView]="showView"
-  [showAdd]="false"
-  [showEdit]="false"
-  [showDelete]="false"
-  [moduleName]="moduleName"
-  [componentName]="componentName"
-  [button1Show]="updateStatus"
-  [button1Label]="'Update Status'"
-  [button1Icon]="'pi pi-times'"
-  [button1Tooltip]="'Update Task Status'"
-  (button1Function)="openStatusUpdateDialog($event)"
-  [button2Show]="showChatButton"
-  [button2Label]="'Chat'"
-  [button2Icon]="'pi pi-comments'"
-  [button2Tooltip]="'View Ticket Chat'"
-  (button2Function)="openChatDialog($event)">
+<app-master-list [tableKey]="'SUPPORT-TICKET'" [rowData]="rowData" [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+  [limit]="lastPayload.limit" (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
+  [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
+  [showView]="showView" [showAdd]="false" [showEdit]="false" [showDelete]="false" [moduleName]="moduleName"
+  [componentName]="componentName" [button1Show]="updateStatus" [button1Label]="'Update Status'"
+  [button1Icon]="'pi pi-times'" [button1Tooltip]="'Update Task Status'"
+  (button1Function)="openStatusUpdateDialog($event)" [button2Show]="showChatButton" [button2Label]="'Chat'"
+  [button2Icon]="'pi pi-comments'" [button2Tooltip]="'View Ticket Chat'" (button2Function)="openChatDialog($event)">
 </app-master-list>
 } @else {
 <app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
@@ -63,37 +38,21 @@
 <p-confirmDialog></p-confirmDialog>
 
 <!-- Status Update Dialog -->
-<p-dialog 
-  [(visible)]="showStatusDialog" 
-  [modal]="true" 
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{width: '500px'}"
-  header="Update Status">
-  
+<p-dialog [(visible)]="showStatusDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
+  [style]="{width: '500px'}" header="Update Status">
+
   <form [formGroup]="statusForm">
     <div class="flex flex-col gap-4 p-4">
-      
+
       <!-- Status Dropdown -->
       <div class="form-field col-span-3">
         <label for="statusId" class="form-label">
           Status <span class="text-red-500">*</span>
         </label>
-        <p-dropdown 
-          id="statusId"
-          formControlName="statusId" 
-          [options]="statusOptions" 
-          optionLabel="label"
-          optionValue="value" 
-          placeholder="Select Status" 
-          class="w-full"
-          [showClear]="true"
-          [filter]="true">
+        <p-dropdown id="statusId" formControlName="statusId" [options]="statusOptions" optionLabel="label"
+          optionValue="value" placeholder="Select Status" class="w-full" [showClear]="true" [filter]="true">
         </p-dropdown>
-        <small 
-          class="text-red-500" 
-          *ngIf="statusForm.get('statusId')?.invalid && statusForm.get('statusId')?.touched">
+        <small class="text-red-500" *ngIf="statusForm.get('statusId')?.invalid && statusForm.get('statusId')?.touched">
           Status is required
         </small>
       </div>
@@ -103,15 +62,8 @@
         <label for="assignedToId" class="form-label">
           Re-Assigned To
         </label>
-        <p-dropdown 
-          id="assignedToId"
-          formControlName="assignedToId" 
-          [options]="userOptions" 
-          optionLabel="label"
-          optionValue="value" 
-          placeholder="Select Assigned To" 
-          class="w-full"
-          [filter]="true"
+        <p-dropdown id="assignedToId" formControlName="assignedToId" [options]="userOptions" optionLabel="label"
+          optionValue="value" placeholder="Select Assigned To" class="w-full" [filter]="true"
           (onFilter)="onUserDropdownTypeahead($event)">
         </p-dropdown>
       </div>
@@ -121,13 +73,7 @@
         <label for="RCA" class="form-label">
           RCA
         </label>
-        <input 
-          pInputText 
-          id="RCA" 
-          type="text" 
-          formControlName="RCA" 
-          class="w-full"
-          placeholder="Enter RCA" />
+        <input pInputText id="RCA" type="text" formControlName="RCA" class="w-full" placeholder="Enter RCA" />
       </div>
 
       <!-- Support Type Detail Field -->
@@ -135,21 +81,13 @@
         <label for="solutionProvide" class="form-label">
           Solution Provide
         </label>
-        <input 
-          pInputText 
-          id="solutionProvide" 
-          type="text" 
-          formControlName="solutionProvide" 
-          class="w-full"
+        <input pInputText id="solutionProvide" type="text" formControlName="solutionProvide" class="w-full"
           placeholder="Enter support type detail" />
       </div>
 
       <!-- Repeat Checkbox -->
       <div class="form-field flex align-items-center gap-2">
-        <p-checkbox 
-          formControlName="repeat" 
-          [binary]="true" 
-          inputId="repeat">
+        <p-checkbox formControlName="repeat" [binary]="true" inputId="repeat">
         </p-checkbox>
         <label for="repeat" class="form-label mb-0 cursor-pointer">
           Repeat
@@ -161,17 +99,10 @@
         <label for="remarks" class="form-label">
           Remarks <span class="text-red-500">*</span>
         </label>
-        <textarea 
-          id="remarks"
-          pInputTextarea 
-          formControlName="remarks" 
-          rows="4" 
-          placeholder="Enter remarks"
+        <textarea id="remarks" pInputTextarea formControlName="remarks" rows="4" placeholder="Enter remarks"
           class="w-full">
         </textarea>
-        <small 
-          class="text-red-500" 
-          *ngIf="statusForm.get('remarks')?.invalid && statusForm.get('remarks')?.touched">
+        <small class="text-red-500" *ngIf="statusForm.get('remarks')?.invalid && statusForm.get('remarks')?.touched">
           Remarks are required
         </small>
       </div>
@@ -181,33 +112,18 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <p-button 
-        label="Cancel" 
-        icon="pi pi-times" 
-        (onClick)="closeStatusDialog()" 
-        styleClass="p-button-text">
+      <p-button label="Cancel" icon="pi pi-times" (onClick)="closeStatusDialog()" styleClass="p-button-text">
       </p-button>
-      <p-button 
-        label="Update" 
-        icon="pi pi-check" 
-        (onClick)="submitStatusUpdate()" 
-        [disabled]="statusForm.invalid">
+      <p-button label="Update" icon="pi pi-check" (onClick)="submitStatusUpdate()" [disabled]="statusForm.invalid">
       </p-button>
     </div>
   </ng-template>
-  
+
 </p-dialog>
 
 <!-- Chat Dialog -->
-<p-dialog
-  [(visible)]="showChatDialog"
-  [modal]="true"
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{ width: '650px' }"
-  styleClass="ticket-chat-dialog"
-  header="Ticket Chat">
+<p-dialog [(visible)]="showChatDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
+  [style]="{ width: '650px' }" styleClass="ticket-chat-dialog" header="Ticket Chat">
 
   <!-- Loading -->
   <div *ngIf="chatLoading" class="chat-loader">
@@ -223,10 +139,7 @@
       <p>No chat messages found.</p>
     </div>
 
-    <div
-      *ngFor="let msg of chatMessages; let i = index"
-      class="chat-message-wrapper"
-      [ngClass]="{
+    <div *ngFor="let msg of chatMessages; let i = index" class="chat-message-wrapper" [ngClass]="{
         'my-message': i % 2 === 0,
         'other-message': i % 2 !== 0
       }">
@@ -261,12 +174,7 @@
   <!-- Footer -->
   <ng-template pTemplate="footer">
     <div class="flex justify-end">
-      <button
-        pButton
-        type="button"
-        label="Close"
-        icon="pi pi-times"
-        class="p-button-danger"
+      <button pButton type="button" label="Close" icon="pi pi-times" class="p-button-danger"
         (click)="closeChatDialog()">
       </button>
     </div>

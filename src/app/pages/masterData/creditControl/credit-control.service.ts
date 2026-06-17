@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
+import { CUSTOMER_ENDPOINTS, CUSTOMER_CONTRACT_ENDPOINTS, BILLING_PARTY_ENDPOINTS, PAYMENT_TERMS_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -19,5 +19,32 @@ export class CreditControlService {
 
   detailCustomer(id: string, payload: any): Observable<any> {
     return this.apiClient.post(CUSTOMER_ENDPOINTS.GET_DETAIL + `/${id}`, payload);
+  }
+
+  // customer contract 
+  getContract(payload: any): Observable<any> {
+    return this.apiClient.post(CUSTOMER_CONTRACT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteContract(ids: string[]): Observable<any> {
+    return this.apiClient.delete(CUSTOMER_CONTRACT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // Payment terms
+  getPaymentTerms(payload: any): Observable<{ status: string; data: any }> {
+    return this.apiClient.post(PAYMENT_TERMS_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deletePaymentTerms(ids: string[]): Observable<any> {
+    return this.apiClient.delete(PAYMENT_TERMS_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // billing party
+  getBillingParty(payload: any): Observable<any> {
+    return this.apiClient.post(BILLING_PARTY_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteBillingParty(ids: string[]): Observable<any> {
+    return this.apiClient.delete(BILLING_PARTY_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

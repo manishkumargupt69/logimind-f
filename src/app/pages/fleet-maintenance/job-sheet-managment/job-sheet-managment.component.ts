@@ -7,6 +7,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import type { ColDef } from 'ag-grid-community';
 import { JobSheetFormService } from './job-sheet-form.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-job-sheet-managment',
@@ -109,7 +110,8 @@ export class JobSheetManagmentComponent implements OnInit {
       header: 'Confirm Deletion',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.jobSheetService.deleteJobSheet(ids).subscribe({
+        const deleteRequests = ids.map(id => this.jobSheetService.deleteJobSheet(id));
+        forkJoin(deleteRequests).subscribe({
           next: () => {
             this.utilityService.showSuccess('Job sheet deleted successfully');
             this.getData(this.lastPayload);

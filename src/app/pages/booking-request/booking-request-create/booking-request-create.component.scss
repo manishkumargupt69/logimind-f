@@ -223,10 +223,10 @@ p-progressBar {
 .stepper__step {
   display: flex;
   align-items: center;
-  gap: 0.36rem;
-  padding: 0 $spacing-xs 0 0;
-  background-color: #f2f2f2;
-  border-radius: $border-radius-xl;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background-color: #f3f4f6;
+  border-radius: 9999px;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -237,21 +237,18 @@ p-progressBar {
   justify-content: center; /* Center content within each step */
 
   &:hover {
-    color: var(--topbar-menu-button-text-color);
-    background-color: var(--topbar-menu-button-bg);
+    background-color: #e5e7eb;
   }
 
   &--active {
-    background: #ff0000;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    outline-color: #856404;
-    color: #f3f4f6;
-    border-color: #856404;
+    background: #3b82f6;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+    color: #ffffff;
     font-weight: 600;
 
     .stepper__number {
-      background: #3b82f6;
-      color: #fff;
+      background: #ffffff;
+      color: #3b82f6;
     }
 
     .stepper__label {
@@ -261,16 +258,17 @@ p-progressBar {
   }
 
   &--completed {
-    background-color: color-mix(in srgb, var(--topbar-bg) 80%, white 40%);
-    color: var(--topbar-item-text-color);
+    background-color: #d1fae5;
+    color: #065f46;
 
     .stepper__number {
       background: #10b981;
-      color: #fff;
+      color: #ffffff;
     }
 
     .stepper__label {
-      color: var(--topbar-item-text-color);
+      color: #065f46;
+      font-weight: 500;
     }
   }
 }

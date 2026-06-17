@@ -38,15 +38,18 @@
 
 // OLA Route Segment Display styling
 .route-segment-card {
-  margin-bottom: 1rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-bottom: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
 
   .route-segment-card__header {
     background: #f9fafb;
-    padding: 0.2rem 0.3rem;
+    padding: 0.75rem 1rem !important;
+    border: 1px solid #e5e7eb;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
   }
 
   .route-flow-wrap {
@@ -70,6 +73,16 @@
     color: #065f46 !important;
     font-weight: bold;
   }
+}
+
+.route-segment-table-wrapper {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-top: none;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  overflow: hidden;
+  padding: 1rem !important;
 }
 
 .route-cell-scroll {
@@ -317,6 +330,79 @@
 
     &:hover {
       background: #94a3b8;
+    }
+  }
+}
+
+.transport-route-form-sticky-actions {
+  justify-content: space-between !important;
+}
+
+// Tab view custom layout spacing
+:host ::ng-deep {
+  .trip-planning-page {
+    .p-tabs {
+      background: transparent;
+      position: relative;
+    }
+
+    .tab-header-right-actions {
+      position: absolute;
+      right: 1.25rem;
+      top: 1.45rem;
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+    
+    p-tablist,
+    .p-tablist {
+      display: flex !important;
+      align-items: center !important;
+      background: #f9fafb !important;
+      border-bottom: 1px solid #e5e7eb !important;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      padding: 0 0.5rem;
+      width: 100% !important;
+      
+      .p-tab {
+        border-bottom: 2px solid transparent !important;
+        padding: 0.85rem 1.25rem !important;
+        color: #4b5563;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        
+        &:hover {
+          color: #1f2937;
+          background: rgba(0, 0, 0, 0.02);
+        }
+        
+        &.p-tab-active {
+          color: #3b82f6 !important;
+          border-bottom-color: #3b82f6 !important;
+        }
+      }
+    }
+    
+    .p-tabpanels {
+      background: #ffffff;
+      padding: 1rem !important;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    .trip-table-header {
+      padding: 0.75rem 1rem !important;
+    }
+
+    .trip-table-panel {
+      .overflow-x-auto {
+        padding: 1rem !important;
+      }
     }
   }
 }

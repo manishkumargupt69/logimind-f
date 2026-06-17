@@ -1,0 +1,3405 @@
+import { TranslationService } from '@/core/i18n/translation.service';
+import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
+import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { ConfigService } from '@/pages/master/config/config.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environment/environment';
+import { Router } from '@angular/router';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+
+import { CardModule } from 'primeng/card';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule } from 'primeng/datepicker';
+import { CheckboxModule } from 'primeng/checkbox';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { TooltipModule } from 'primeng/tooltip';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { DropdownModule } from 'primeng/dropdown';
+import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
+import { primeNgModules } from '@/importPrimeNg';
+import { TabViewModule } from 'primeng/tabview';
+import { GlobalService } from '@/pages/master/global/global.service';
+import { ItemService } from '@/pages/master/item/item.service';
+import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
+import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import * as ExcelJS from 'exceljs';
+import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
+import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { ContractService } from '../../contract.service';
+import { AccountService } from '@/pages/masterData/account/account.service';
+
+type DropdownOption = { label: string; value: string; id?: string };
+
+export interface ExcelRow {
+  raw: any;
+  errors: string[];        // basic/required errors � shown immediately
+  serverErrors: string[];  // backend errors � shown only after Validate clicked
+  isValid: boolean;        // false if basic errors exist
+  serverValid: boolean;    // set true/false after API validation
+  validated: boolean;      // true once this row went through API validation
+  selected: boolean;
+  editing: boolean;        // stays true while user is fixing; cleared only on successful validate
+  mapped: any;
+}
+
+// -- Typed API result shapes ---------------------------------------------------
+interface TransportValidationResult {
+  _rowIndex: number;
+  service?: string; serviceId?: string | null;
+  subService?: string; subServiceId?: string | null;
+  materialType?: string; materialTypeId?: string | null;
+  vehicleType?: string; vehicleTypeId?: string | null;
+  geoType?: string;             // no geoTypeId in response � geoType is used as-is
+  fromGeoName?: string; fromGeoNameId?: string | null;
+  fromDeliveryZone?: string;    // auto-resolved by backend � returned as string, no ID
+  toGeoName?: string; toGeoNameId?: string | null;
+  toDeliveryZone?: string;      // auto-resolved by backend � returned as string, no ID
+  transitUom?: string; transitUomId?: string | null;
+  chargeType?: string; chargeTypeId?: string | null;
+  rateBasis?: string; rateBasisId?: string | null;
+  incrementBase?: string; incrementBaseId?: string | null;
+  includingChargeType?: any[] | string; includingChargeTypeIds?: (string | null)[] | null;
+}
+
+interface NtValidationResult {
+  _rowIndex: number;
+  service?: string; serviceId?: string | null;
+  subService?: string; subServiceId?: string | null;
+  materialType?: string; materialTypeId?: string | null;
+  geoType?: string;             // no geoTypeId in response � geoType is used as-is
+  GeoName?: string; GeoNameId?: string | null;
+  deliveryZone?: string;        // auto-resolved by backend � returned as string, no ID
+  chargeType?: string; chargeTypeId?: string | null;
+  rateBasis?: string; rateBasisId?: string | null;
+  incrementBase?: string; incrementBaseId?: string | null;
+  includingChargeType?: any[] | string; includingChargeTypeIds?: (string | null)[] | null;
+}
+
+@Component({
+  selector: 'app-contract-form',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    DropdownModule,
+    FileUploadComponent,
+    CardModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    InputNumberModule,
+    SelectModule,
+    DatePickerModule,
+    CheckboxModule,
+    MultiSelectModule,
+    ConfirmDialogModule,
+    ToastModule,
+    TooltipModule,
+    ProgressBarModule,
+    MultiSelectModule,
+    TableModule,
+    DialogModule,
+    primeNgModules,
+    TabViewModule],
+  templateUrl: './contract-form.component.html',
+  styleUrls: ['./contract-form.component.scss']
+})
+
+export class ContractFormComponent {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+  contractId: string | null = null;
+  isSubmitted: boolean = false;
+  mainClauseCodeOptions: any[] = [];
+  subClauseCodeOptions: any[] = [];
+  dieselUomOptions: any[] = [];
+  liabilitiesInputForm: FormGroup;
+  dieselInputForm: FormGroup;
+  exceptionInputForm: FormGroup;
+  rateBasisCodeOptions: any[] = [];
+  rateBasisUomOptions: DropdownOption[] = [];
+  incrementBaseOptions: DropdownOption[] = [];
+  chargeTypeOptions: any[] = [];
+  serviceIdOptions: any[] = [];
+  subServiceIdOptions: any[] = [];
+  subServiceLov: any[] = [];
+  ntSubServiceIdOptions: any[] = [];
+  allSubServices: any[] = [];
+  allGeoNames: any[] = [];
+  exceptionGeoNameOptions: { label: string; value: string }[] = [];
+  contractForm: FormGroup;
+  rateChartInputForm: FormGroup;
+  ntRateChartInputForm: FormGroup;
+  ntRateCharts!: FormArray;
+  rateCharts!: FormArray;
+  liabilities!: FormArray;
+  diesels!: FormArray;
+  exception!: FormArray;
+  documents!: FormArray;
+  documentTypeOptions: any[] = [];
+  isEditMode: boolean = false;
+  displayDocumentArray: any[] = [];
+  uploadedFiles: any[] = [];
+  geoTypeOptions: { label: string; value: string }[] = [];
+  fromGeoNameOptions: DropdownOption[] = [];
+  toGeoNameOptions: DropdownOption[] = [];
+  geoNameOptions: DropdownOption[] = [];
+  categories: any[] = [];
+  minimumChargeUomOptions: any[] = [];
+  customers: any[] = [];
+  zoneTypeOptions: any[] = [];
+  chargeBasisOption: { label: string; value: string }[] = [
+    { label: 'Invoice Value', value: 'INVOICE_VALUE' },
+    { label: 'Freight Value', value: 'FREIGHT_VALUE' },
+    { label: 'Other', value: 'OTHER' }
+  ];
+  chargeTypeOption: { label: string; value: string }[] = [
+    { label: 'Fixed', value: 'FIXED' },
+    { label: 'Percentage', value: 'PERCENTAGE' }
+  ];
+  transitUom: any[] = [];
+  materialTypes: any[] = [];
+  dieselCityOptions: any[] = [];
+  vehicleTypes: any[] = [];
+  fromDeliveryZoneOptions: any[] = [];
+  toDeliveryZoneOptions: any[] = [];
+  deliveryZoneOptions: any[] = [];
+  areaNameOptions: DropdownOption[] = [];
+  exceptionAreaNameLabelOptions: DropdownOption[] = [];
+
+  geoTypeT: string = '';
+  fromGeoName: string = '';
+  toGeoName: string = '';
+  geoType: string = '';
+  geoName: string = '';
+  zoneType: string = '';
+  geoTypeE: string = '';
+
+  rateChartEditIndex: number | null = null;
+  ntRateChartEditIndex: number | null = null;
+  liabilityEditIndex: number | null = null;
+  dieselEditIndex: number | null = null;
+  exceptionTimeEditIndex: number | null = null;
+  isReadOnly: boolean = false;
+  contractVersions: any[] = [];
+  vendors: any[] = [];
+  termsAndConditionOptions: { label: string; value: string }[] = [];
+  termsAndConditionList: string[] = []; // current list � payload mein jayega
+  customTermInput: string = '';         // user ka custom input
+  contractTypeOptions: { label: string; value: string }[] = [
+    { label: 'BUY', value: 'BUY' },
+    { label: 'SELL', value: 'SELL' }
+  ];
+  typeOptions: { label: string; value: string }[] = [
+    { label: 'SLA', value: 'SLA' }
+  ];
+  tabularVisibility: { [key: string]: boolean } = {
+    rateCharts: false,
+    ntRateCharts: false,
+    liabilities: false,
+    diesels: false,
+    exception: false,
+    termsAndCondition: false
+  };
+
+  // --- Excel Upload State -------------------------------------------
+  transportExcelDialogVisible: boolean = false;
+  ntExcelDialogVisible: boolean = false;
+  transportExcelRows: ExcelRow[] = [];
+  ntExcelRows: ExcelRow[] = [];
+  transportValidated: boolean = false;
+  ntValidated: boolean = false;
+  transportValidating: boolean = false;
+  ntValidating: boolean = false;
+
+  @Input() selectedData: any = null;
+  private commonFunctionService = inject(CommonFunctionService);
+  private utilityService = inject(UtilityService);
+  private router = inject(Router);
+
+  geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
+    'State': {
+      endpoint: 'state/search-state',
+      optionLabel: (item: any) => `${item.code} - ${item.name}`,
+      optionValue: 'name',
+      payload: {}
+    },
+    'City': {
+      endpoint: 'city/search-city',
+      optionLabel: (item: any) => item.name,
+      optionValue: 'name',
+      payload: {}
+    },
+    'Country': {
+      endpoint: 'country/search-country',
+      optionLabel: (item: any) => `${item.code} - ${item.name}`,
+      optionValue: 'name',
+      payload: {}
+    },
+    'ShipPoint': {
+      endpoint: 'shipPoint/search-shipPoint',
+      optionLabel: (item: any) => item.name,
+      optionValue: 'name',
+      payload: {}
+    }
+  };
+
+  private readonly zoneGeoFilterKeys: Record<string, string> = {
+    State: 'stateId',
+    City: 'cityId',
+    Country: 'countryId',
+    ShipPoint: 'shipPointId'
+  };
+
+  endpoints = {
+    ADD: `contract/add-contract`,
+    GET_ALL: `contract/search-contract`,
+    UPDATE: `contract/update-contract`,
+    DELETE: `contract/delete-contract`,
+    GET_DETAIL: `contract/details-contract`,
+    DELETE_IMAGE: `document/delete`,
+    GET_ODA: `zone/search-zone`
+  };
+
+  fileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+
+  documentTypeOptionsConfig: any = {
+    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+    payload: { filters: { codeType: 'ContractDocument' }, sortBy: 'codeValue', sortOrder: 'asc' },
+    labelField: 'codeValue',
+    valueField: 'id'
+  };
+
+  // --- Getters for Excel dialog counts -----------------------------
+  get transportValidCount(): number { return this.transportExcelRows.filter(r => r.isValid).length; }
+  get transportInvalidCount(): number { return this.transportExcelRows.filter(r => !r.isValid).length; }
+  get ntValidCount(): number { return this.ntExcelRows.filter(r => r.isValid).length; }
+  get ntInvalidCount(): number { return this.ntExcelRows.filter(r => !r.isValid).length; }
+  get transportSelectedCount(): number { return this.transportExcelRows.filter(r => r.isValid && r.selected).length; }
+  get transportCanImport(): boolean {
+    return this.transportValidated &&
+      this.transportExcelRows.length > 0 &&
+      this.transportExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+  }
+  get ntCanImport(): boolean {
+    return this.ntValidated &&
+      this.ntExcelRows.length > 0 &&
+      this.ntExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+  }
+  get ntSelectedCount(): number { return this.ntExcelRows.filter(r => r.isValid && r.selected).length; }
+
+  constructor(
+    private fb: FormBuilder,
+    private quickCodeService: QuickCodeService,
+    private accountService: AccountService,
+    private contractService: ContractService,
+    private creditControlService: CreditControlService,
+    private globalService: GlobalService,
+    private cdr: ChangeDetectorRef,
+    private configService: ConfigService,
+    private itemService: ItemService,
+    private http: HttpClient,
+    private geoService: GeoServiceService,
+    private fleetService: FleetService,
+  ) {
+    this.contractForm = this.fb.group({});
+    this.rateChartInputForm = this.fb.group({
+      materialTypeId: [null],
+      vehicleTypeId: [null],
+      geoType: [null, Validators.required],
+      fromGeoName: [null, Validators.required],
+      // fromDeliveryZone: [null, Validators.required],
+      // toDeliveryZone: [null, Validators.required],
+      toGeoName: [null, Validators.required],
+      km: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      transitTime: [0, [Validators.required, Validators.pattern(/^\d+$/)]],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+      freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCode: [null, Validators.required],
+      rateBasisUom: [null],
+      chargeTypeId: [null],
+      transitUom: [null, Validators.required],
+      serviceId: [null, Validators.required],
+      subServiceId: [null, Validators.required],
+      baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUom: [null],
+      includingChargeType: [[], Validators.required]
+    }, {
+      validators: this.dateRangeValidator('startDate', 'endDate')
+    });
+    this.ntRateChartInputForm = this.fb.group({
+      materialTypeId: [null],
+      geoType: [null, Validators.required],
+      GeoName: [null, Validators.required],
+      // deliveryZone: [null, Validators.required],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+      freightRate: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCode: [null, Validators.required],
+      rateBasisUom: [null],
+      chargeTypeId: [null],
+      serviceId: [null, Validators.required],
+      subServiceId: [null, Validators.required],
+      baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUom: [null],
+      includingChargeType: [[]]
+    }, {
+      validators: this.dateRangeValidator('startDate', 'endDate')
+    });
+    this.liabilitiesInputForm = this.fb.group({
+      type: ['SLA', Validators.required],
+      mainClauseCodeId: [null, Validators.required],
+      subClauseCodeId: [null, Validators.required],
+      applicable: [false],
+      chargeType: [null],
+      chargeRate: [0],
+      chargeBasis: [null],
+      clauseDetails: ['', Validators.required]
+    });
+    this.dieselInputForm = this.fb.group({
+      baseValue: [0, Validators.required],
+      baseDate: ['', Validators.required],
+      fuelPercentageOfFreight: ['', Validators.required],
+      fuelChangePercentage: [0],
+      fuelCity: [[], [Validators.required, Validators.minLength(1)]]
+    });
+    this.exceptionInputForm = this.fb.group({
+      zoneTypeId: [null, Validators.required],
+      geoType: [null, Validators.required],
+      areaName: [[], Validators.required],
+      additionDays: [0],
+      chargeType: [null],
+      chargeRate: [0],
+      chargeBasis: [null]
+    });
+  }
+
+  conditionalRequiredValidator(dependentField: string, controlNames: string[]): ValidatorFn {
+    return (formGroup: AbstractControl): ValidationErrors | null => {
+      const dependentControl = formGroup.get(dependentField);
+      const dependentValue = dependentControl?.value;
+      const hasValue = dependentValue !== null && dependentValue !== '' && dependentValue !== 0 && dependentValue !== '0';
+      const errors: ValidationErrors = {};
+      controlNames.forEach(controlName => {
+        const control = formGroup.get(controlName);
+        if (control) {
+          if (hasValue) {
+            if (!control.value || (Array.isArray(control.value) && control.value.length === 0)) {
+              errors[controlName] = { conditionalRequired: true };
+            }
+          } else {
+            if (control.errors?.['conditionalRequired']) {
+              delete control.errors['conditionalRequired'];
+              control.updateValueAndValidity({ emitEvent: false });
+            }
+          }
+        }
+      });
+      return Object.keys(errors).length > 0 ? errors : null;
+    };
+  }
+
+  private normalizeDateForComparison(value: any): Date | null {
+    const dateValue = this.convertToDate(value);
+    if (!dateValue) return null;
+    return new Date(dateValue.getFullYear(), dateValue.getMonth(), dateValue.getDate());
+  }
+
+  private dateRangeValidator(startControlName: string, endControlName: string): ValidatorFn {
+    return (formGroup: AbstractControl): ValidationErrors | null => {
+      const startDate = this.normalizeDateForComparison(formGroup.get(startControlName)?.value);
+      const endDate = this.normalizeDateForComparison(formGroup.get(endControlName)?.value);
+      if (!startDate || !endDate) return null;
+      return startDate.getTime() > endDate.getTime() ? { startDateAfterEndDate: true } : null;
+    };
+  }
+
+  onFilesChange(files: any[]) {
+    const newFiles = files.filter(f => f && f.originalFile);
+    if (newFiles && newFiles.length) { this.uploadedFiles = newFiles; }
+  }
+  onFilePreview(file: any) { }
+  onFileDownload(file: any) { }
+  onFileDelete(fileId: string) { }
+
+  ngOnInit(): void {
+    this.loadMainClauseCode();
+    this.loadSubClauseCode();
+    this.loadDieselUom();
+    this.loadRateBasisCode();
+    this.loadRateBasisUom();
+    this.loadChargeTypes();
+    this.loadServiceOptions();
+    this.loadAllSubServices();
+    this.serviceChangeListener();
+    this.initContractForm();
+    this.loadCategories();
+    this.loadCustomers();
+    this.loadCityOptions();
+    this.loadVendors();
+    this.loadMaterialType();
+    this.loadVehicleType();
+    this.geoTypeChangeListener();
+    this.ntGeoTypeChangeListener();
+    this.ntServiceChangeListener();
+    this.loadMinimumChargeUom();
+    this.loadTransitUom();
+    this.loadZoneTypes();
+    this.setupChargeTypeValidation();
+    this.loadSubServiceLov();
+    this.loadTermsAndConditions();
+
+    this.http.post<any>(
+      environment.baseUrls.api + 'quick/search-generalCode',
+      { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe(res => {
+      this.geoTypeOptions = res?.data?.data?.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
+    });
+
+    let initialValue: any = null;
+    try {
+      const nav = (window && window.history && window.history.state && window.history.state.info) ? window.history.state.info : null;
+      if (nav && nav.initialValue) {
+        initialValue = nav.initialValue;
+        this.contractVersions = nav.contractVersions || initialValue.versions || [];
+        this.isEditMode = true;
+        this.contractId = initialValue.id || null;
+        this.isSubmitted = (initialValue.status?.codeValue === 'Submitted' || initialValue.status?.codeValue === 'Resubmitted') ? true : false;
+      }
+      if (nav.viewOnly) { this.isReadOnly = nav.viewOnly || false; }
+    } catch (e) { this.isEditMode = false; }
+
+    if (this.isEditMode && initialValue?.id) { this.getContractDetails(initialValue.id); }
+    if (this.selectedData?.id) {
+      this.isReadOnly = true;
+      this.getContractDetails(this.selectedData.contractId);
+    }
+  }
+
+  private getContractDetails(id: string): void {
+    if (!id) return;
+    let apiPayload: any = {
+      page: 1, limit: 10,
+      include: {
+        attachments: true,
+        customer: { select: { nameCode: true } },
+        liabilities: {
+          include: {
+            mainClauseCode: { select: { codeValue: true } },
+            subClauseCode: { select: { codeValue: true } },
+          }
+        },
+        fuelSurcharge: {
+          include: { fuelCity: { include: { city: { select: { name: true } } } } }
+        },
+        category: { select: { codeValue: true } },
+        rateCharts: {
+          include: {
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            vehicleType: { select: { vehicleType: true } },
+            includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
+          }
+        },
+        ntRateCharts: {
+          include: {
+            service: { select: { nameCode: true } },
+            subService: { select: { name: true } },
+            materialType: { select: { nameCode: true } },
+            includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
+          }
+        },
+        exception: { include: { areaName: { include: { zone: { select: { nameCode: true } } } } } },
+        status: { select: { codeValue: true } }
+      }
+    };
+    let versions = structuredClone(apiPayload.include);
+    delete versions.status;
+    apiPayload.include = { ...apiPayload.include, versions: { include: versions } };
+    const apiEndpoint = environment.baseUrls.api + this.endpoints.GET_DETAIL;
+    this.commonFunctionService.postApi(apiEndpoint, { id, ...apiPayload }).subscribe((res: any) => {
+      const contractData = res?.data?.data || null;
+      this.patchFormWithInitialValue(contractData);
+    });
+  }
+
+  patchFormWithInitialValue(initialValue: any) {
+    if (!initialValue) return;
+    this.contractForm.patchValue({
+      contractName: initialValue.contractName || '',
+      contractDescription: initialValue.contractDescription || '',
+      customerProjectName: initialValue.customerProjectName || '',
+      rfpNumber: initialValue.rfpNumber || '',
+      rfpDate: initialValue.rfpDate ? this.convertToDate(initialValue.rfpDate) : '',
+      categoryId: initialValue.categoryId || null,
+      minimumChargeUom: initialValue.minimumChargeUom || null,
+      minimumCharge: initialValue.minimumCharge || 0,
+      contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
+      contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
+      loadingCutOffTime: initialValue.loadingCutOffTime || '',
+      arrivalForUnloadingCutOffTime: initialValue.arrivalForUnloadingCutOffTime || '',
+      standardContract: initialValue.standardContract || false,
+      customerId: initialValue.customerId || null,
+      vendorId: initialValue.vendorId || null,
+      type: initialValue.type || null
+    });
+    if (Array.isArray(initialValue.rateCharts)) {
+      this.rateCharts.clear();
+      initialValue.rateCharts.forEach((rc: any) => {
+        const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
+          ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
+        this.rateCharts.push(this.fb.group({
+          materialTypeId: [rc.materialTypeId || null],
+          vehicleTypeId: [rc.vehicleTypeId || null],
+          geoType: [rc.geoType || null],
+          fromGeoName: [rc.fromGeoName || null],
+          // fromDeliveryZone: [rc.fromDeliveryZone || null],
+          // toDeliveryZone: [rc.toDeliveryZone || null],
+          toGeoName: [rc.toGeoName || null],
+          transitTime: [rc.transitTime || 0],
+          transitUom: [rc.transitUom || null],
+          km: [rc.km || 0],
+          startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
+          endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
+          freightRate: [rc.freightRate || 0],
+          rateBasisCode: [rc.rateBasisCode || null],
+          rateBasisUom: [rc.rateBasisUom || null],
+          chargeTypeId: [rc.chargeTypeId || null],
+          serviceId: [rc.serviceId || null],
+          subServiceId: [rc.subServiceId || null],
+          baseValue: [rc.baseValue || 0],
+          incrementRate: [rc.incrementRate || 0],
+          baseUom: [rc.baseUom || null],
+          includingChargeType: [includingChargeTypeIds],
+        }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+      });
+    }
+    if (Array.isArray(initialValue.ntRateCharts)) {
+      this.ntRateCharts.clear();
+      initialValue.ntRateCharts.forEach((rc: any) => {
+        const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
+          ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
+        this.ntRateCharts.push(this.fb.group({
+          materialTypeId: [rc.materialTypeId || null],
+          geoType: [rc.geoType || null],
+          GeoName: [rc.GeoName || null],
+          // deliveryZone: [rc.deliveryZone || null],
+          startDate: [rc.startDate ? this.convertToDate(rc.startDate) : ''],
+          endDate: [rc.endDate ? this.convertToDate(rc.endDate) : ''],
+          freightRate: [rc.freightRate || 0],
+          rateBasisCode: [rc.rateBasisCode || null],
+          rateBasisUom: [rc.rateBasisUom || null],
+          chargeTypeId: [rc.chargeTypeId || null],
+          serviceId: [rc.serviceId || null],
+          subServiceId: [rc.subServiceId || null],
+          baseValue: [rc.baseValue || 0],
+          incrementRate: [rc.incrementRate || 0],
+          baseUom: [rc.baseUom || null],
+          includingChargeType: [includingChargeTypeIds],
+        }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+      });
+    }
+    if (Array.isArray(initialValue.liabilities)) {
+      this.liabilities.clear();
+      initialValue.liabilities.forEach((liab: any) => {
+        this.liabilities.push(this.fb.group({
+          type: liab.type || null,
+          mainClauseCodeId: liab.mainClauseCodeId || null,
+          subClauseCodeId: liab.subClauseCodeId || null,
+          applicable: liab.applicable || false,
+          chargeRate: liab.chargeRate || 0,
+          chargeBasis: liab.chargeBasis || null,
+          chargeType: liab.chargeType || null,
+          clauseDetails: liab.clauseDetails || ''
+        }));
+      });
+    }
+    if (Array.isArray(initialValue.fuelSurcharge)) {
+      this.diesels.clear();
+      initialValue.fuelSurcharge.forEach((diesel: any) => {
+        const cityIds = Array.isArray(diesel.fuelCity)
+          ? diesel.fuelCity.map((fc: any) => fc.cityId)
+          : [];
+        if (Array.isArray(diesel.fuelCity)) {
+          diesel.fuelCity.forEach((fc: any) => {
+            const cityName = fc.city?.name || null;
+            const cityId = fc.cityId || null;
+            if (cityId && cityName) {
+              const alreadyExists = this.dieselCityOptions.find(o => o.value === cityId);
+              if (!alreadyExists) {
+                this.dieselCityOptions.push({ label: cityName, value: cityId });
+              }
+            }
+          });
+        }
+        this.diesels.push(this.fb.group({
+          baseValue: [diesel.baseValue || 0],
+          baseDate: [diesel.baseDate ? this.convertToDate(diesel.baseDate) : ''],
+          fuelPercentageOfFreight: [diesel.fuelPercentageOfFreight || 0],
+          fuelChangePercentage: [diesel.fuelChangePercentage || 0],
+          fuelCity: [cityIds],
+        }));
+      });
+    }
+    if (Array.isArray(initialValue.exception)) {
+      this.exception.clear();
+      initialValue.exception.forEach((et: any) => {
+        const areaNameIds = this.normalizeExceptionAreaNameIds(et.areaName);
+        this.seedExceptionAreaNameOptions(et.areaName);
+        this.exception.push(this.fb.group({
+          zoneTypeId: et.zoneTypeId || null,
+          geoType: et.geoType || null,
+          areaName: [areaNameIds],
+          additionDays: et.additionDays || 0,
+          chargeRate: et.chargeRate || 0,
+          chargeType: et.chargeType || null,
+          chargeBasis: et.chargeBasis || null
+        }));
+      });
+    }
+    if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
+      this.displayDocumentArray = initialValue.attachments;
+    }
+    if (Array.isArray(initialValue.termsAndCondition)) {
+      this.termsAndConditionList = [...initialValue.termsAndCondition];
+      this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
+    }
+    this.contractForm.updateValueAndValidity();
+    this.cdr.markForCheck();
+  }
+
+  convertToDate(value: any): Date | null {
+    if (value instanceof Date) return value;
+    else if (typeof value === 'string' || typeof value === 'number') {
+      const parsedDate = new Date(value);
+      return isNaN(parsedDate.getTime()) ? null : parsedDate;
+    }
+    return null;
+  }
+
+  showContractVersion(index: number) {
+    const version = this.contractVersions[index];
+    this.patchFormWithInitialValue(version);
+    if (version.documents && Array.isArray(version.documents)) {
+      this.displayDocumentArray = version.documents;
+    }
+  }
+
+  addLiability() {
+    if (this.liabilitiesInputForm.valid) {
+      this.liabilities.push(this.fb.group({
+        type: this.liabilitiesInputForm.value.type,
+        mainClauseCodeId: this.liabilitiesInputForm.value.mainClauseCodeId,
+        subClauseCodeId: this.liabilitiesInputForm.value.subClauseCodeId,
+        applicable: this.liabilitiesInputForm.value.applicable,
+        chargeRate: this.liabilitiesInputForm.value.chargeRate,
+        chargeBasis: this.liabilitiesInputForm.value.chargeBasis,
+        chargeType: this.liabilitiesInputForm.value.chargeType,
+        clauseDetails: this.liabilitiesInputForm.value.clauseDetails
+      }));
+      this.liabilitiesInputForm.reset();
+    }
+  }
+
+  addDiesel() {
+    if (this.dieselInputForm.valid && this.dieselInputForm.value.fuelCity?.length > 0) {
+      this.diesels.push(this.fb.group({
+        baseValue: [this.dieselInputForm.value.baseValue],
+        baseDate: [this.dieselInputForm.value.baseDate],
+        fuelPercentageOfFreight: [this.dieselInputForm.value.fuelPercentageOfFreight],
+        fuelChangePercentage: [this.dieselInputForm.value.fuelChangePercentage],
+        fuelCity: [this.dieselInputForm.value.fuelCity || []]
+      }));
+      this.dieselInputForm.reset({ fuelCity: [] });
+    }
+  }
+
+  geoTypeChangeListener() {
+    this.rateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
+      const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
+      if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
+        const config = this.geoTypeEndpoints[selectedGeoType];
+        this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+
+          .subscribe((res: any) => {
+            this.fromGeoNameOptions = this.mapGeoNameOptions(res.data?.data || [], config);
+            this.toGeoNameOptions = [...this.fromGeoNameOptions];
+          });
+      } else {
+        this.fromGeoNameOptions = [];
+        this.toGeoNameOptions = [];
+      }
+      // this.fromDeliveryZoneOptions = [];
+      // this.toDeliveryZoneOptions = [];
+      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null });
+    });
+  }
+
+  ntGeoTypeChangeListener() {
+    this.ntRateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
+      const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
+      if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
+        const config = this.geoTypeEndpoints[selectedGeoType];
+        this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+
+          .subscribe((res: any) => {
+            this.geoNameOptions = this.mapGeoNameOptions(res.data?.data || [], config);
+            this.allGeoNames = [...this.geoNameOptions];
+          });
+      } else {
+        this.geoNameOptions = [];
+      }
+      // this.deliveryZoneOptions = [];
+      this.ntRateChartInputForm.patchValue({ GeoName: null });
+    });
+  }
+
+  initContractForm() {
+    this.contractForm = this.fb.group({
+      customerProjectName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
+      contractName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
+      contractDescription: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
+      rfpNumber: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9!@#$%^&*()_\-={}[\]|:;"'<>,.?/~\s]+$/)]],
+      rfpDate: ['', Validators.required],
+      categoryId: [null, Validators.required],
+      contractStartDate: ['', Validators.required],
+      contractEndDate: ['', Validators.required],
+      loadingCutOffTime: [''],
+      arrivalForUnloadingCutOffTime: [''],
+      minimumChargeUom: [null],
+      minimumCharge: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
+      standardContract: [false],
+      customerId: [null],
+      vendorId: [null],
+      type: [null, Validators.required],
+      rateCharts: this.fb.array([]),
+      ntRateCharts: this.fb.array([]),
+      fuelSurcharge: this.fb.array([]),
+      exception: this.fb.array([]),
+      liabilities: this.fb.array([]),
+      documents: this.fb.array([]),
+      termsAndCondition: [[]]
+    }, {
+      validators: this.dateRangeValidator('contractStartDate', 'contractEndDate')
+    });
+    this.rateCharts = this.contractForm.get('rateCharts') as FormArray;
+    this.ntRateCharts = this.contractForm.get('ntRateCharts') as FormArray;
+    this.liabilities = this.contractForm.get('liabilities') as FormArray;
+    this.documents = this.contractForm.get('documents') as FormArray;
+    this.diesels = this.contractForm.get('fuelSurcharge') as FormArray;
+    this.exception = this.contractForm.get('exception') as FormArray;
+  }
+
+  onChangeNtService(event: any) {
+    const startDate = this.contractForm.get('contractStartDate')?.value;
+    const endDate = this.contractForm.get('contractEndDate')?.value;
+    if (startDate && endDate) {
+      !this.ntRateChartInputForm.get('startDate')?.value && this.ntRateChartInputForm.get('startDate')?.setValue(startDate);
+      !this.ntRateChartInputForm.get('endDate')?.value && this.ntRateChartInputForm.get('endDate')?.setValue(endDate);
+    }
+  }
+
+  onChangeService(event: any) {
+    const startDate = this.contractForm.get('contractStartDate')?.value;
+    const endDate = this.contractForm.get('contractEndDate')?.value;
+    if (startDate && endDate) {
+      !this.rateChartInputForm.get('startDate')?.value && this.rateChartInputForm.get('startDate')?.setValue(startDate);
+      !this.rateChartInputForm.get('endDate')?.value && this.rateChartInputForm.get('endDate')?.setValue(endDate);
+    }
+  }
+
+  onGeoNameDropdownTypeahead(event: { filter: string }) {
+    const geoType = this.ntRateChartInputForm.get('geoType')?.value;
+    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
+    const config = this.geoTypeEndpoints[geoType];
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
+      .subscribe((res: any) => {
+        const arr = res?.data?.data || [];
+        this.geoNameOptions = this.mapGeoNameOptions(arr, config);
+        this.allGeoNames = [...this.geoNameOptions];
+        this.cdr.markForCheck();
+      });
+  }
+
+  onFromGeoNameDropdownTypeahead(event: { filter: string }) {
+    const geoType = this.rateChartInputForm.get('geoType')?.value;
+    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
+    const config = this.geoTypeEndpoints[geoType];
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
+      .subscribe((res: any) => {
+        const arr = res?.data?.data || [];
+        this.fromGeoNameOptions = this.mapGeoNameOptions(arr, config);
+        this.cdr.markForCheck();
+      });
+  }
+
+  onToGeoNameDropdownTypeahead(event: { filter: string }) {
+    const geoType = this.rateChartInputForm.get('geoType')?.value;
+    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
+    const config = this.geoTypeEndpoints[geoType];
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
+      .subscribe((res: any) => {
+        const arr = res?.data?.data || [];
+        this.toGeoNameOptions = this.mapGeoNameOptions(arr, config);
+        this.cdr.markForCheck();
+      });
+  }
+
+  onVendorDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      {
+        sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+        filters: { 'status': { 'codeValue': 'Approved' } }
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.vendors = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onFuelCityDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + CITY_ENDPOINTS.GET_ALL,
+      event.filter,
+      'name',
+      {
+        sortBy: 'name', sortOrder: 'asc'
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.dieselCityOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onCustomerDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      {
+        sortBy: 'nameCode', sortOrder: 'asc'
+      }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.customers = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onServiceDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SERVICE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.serviceIdOptions = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onSubServiceDropdownTypeahead(event: { filter: string }) {
+    const serviceId = this.rateChartInputForm.get('serviceId')?.value;
+    if (!serviceId) return;
+
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'name',
+      { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.subServiceIdOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onNtSubServiceDropdownTypeahead(event: { filter: string }) {
+    const serviceId = this.ntRateChartInputForm.get('serviceId')?.value;
+    if (!serviceId) return;
+
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'name',
+      { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.ntSubServiceIdOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onMaterialTypeDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + MATERIAL_ENDPOINTS.GET_ALL,
+      event.filter,
+      'nameCode',
+      { sortBy: 'nameCode', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.materialTypes = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onVehicleTypeDropdownTypeahead(event: { filter: string }) {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + VEHICLE_TYPE_ENDPOINTS.GET_ALL,
+      event.filter,
+      'vehicleType',
+      { sortBy: 'vehicleType', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      const arr = res?.data?.data || [];
+      this.vehicleTypes = arr.map((item: any) => ({ label: item.vehicleType, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
+    const option = optionsArray.find(opt => opt.value === value);
+    return option ? option[labelField] : value;
+  }
+
+  getOptionLabel(value: string, options: any[]): string {
+    return this.getLabelFromOptions(value, options);
+  }
+
+  private getLabel(options: any[], id: any, fallback: string = ''): string {
+    if (Array.isArray(id)) {
+      if (id.length === 0) return fallback;
+      const labels = id.map(singleId => {
+        const item = options.find(opt => opt.value === singleId);
+        return item ? (item.label || item.name) : singleId?.toString();
+      }).filter(label => label);
+      return labels.length > 0 ? labels.join(', ') : fallback;
+    }
+    const item = options.find(opt => opt.value === id);
+    return item ? (item.label || item.name) : (id?.toString() || fallback);
+  }
+
+  private ensureStringOption(options: { label: string; value: string }[], value: string | null | undefined): { label: string; value: string }[] {
+    const v = value?.toString().trim();
+    if (!v) return options;
+    if (options.some(o => o.value === v)) return options;
+    return [{ label: v, value: v }, ...options];
+  }
+
+  private mapGeoNameOptions(
+    items: any[],
+    config: { optionLabel: (item: any) => string; optionValue: string }
+  ): DropdownOption[] {
+    return items.map((item: any) => ({
+      label: config.optionLabel(item),
+      value: item[config.optionValue],
+      id: item.id
+    }));
+  }
+
+  private normalizeExceptionAreaNameIds(areaName: any): string[] {
+    if (!areaName) return [];
+    const rows = Array.isArray(areaName) ? areaName : [areaName];
+    return rows
+      .map((item: any) => {
+        if (typeof item === 'string') return item;
+        return item?.zoneId || item?.id || item?.value || null;
+      })
+
+      .filter((id: any): id is string => !!id);
+  }
+
+  private seedExceptionAreaNameOptions(areaName: any): void {
+    const rows = Array.isArray(areaName) ? areaName : (areaName ? [areaName] : []);
+    rows.forEach((item: any) => {
+      const value = typeof item === 'string' ? item : (item?.zoneId || item?.id || item?.value);
+      const label = typeof item === 'string'
+        ? item
+        : (item?.zone?.nameCode || item?.zone?.name || item?.nameCode || item?.name || item?.label || value);
+      if (value && label) {
+        const option = { label, value, id: value };
+        if (!this.areaNameOptions.some(existing => existing.value === value)) {
+          this.areaNameOptions.push(option);
+        }
+        this.exceptionAreaNameLabelOptions = this.mergeDropdownOptions(this.exceptionAreaNameLabelOptions, [option]);
+      }
+    });
+  }
+
+  private mergeDropdownOptions(existing: DropdownOption[], incoming: DropdownOption[]): DropdownOption[] {
+    return [
+      ...new Map<string, DropdownOption>(
+        [...existing, ...incoming]
+          .filter(option => !!option?.value)
+          .map((option: DropdownOption): [string, DropdownOption] => [option.value, option])
+      ).values()
+    ];
+  }
+
+  private buildDeliveryZonePayload(
+    geoType: string | null | undefined,
+    selectedGeoValue: string | null | undefined,
+    options: DropdownOption[],
+    zoneSearchTerm?: string
+  ): any | null {
+    const normalizedGeoType = geoType?.toString().trim();
+    if (!normalizedGeoType || !selectedGeoValue) return null;
+
+    const selectedGeoId = options.find(opt => opt.value === selectedGeoValue)?.id;
+    const geoFilterKey = this.zoneGeoFilterKeys[normalizedGeoType];
+    const filters: any = { geoType: normalizedGeoType };
+
+    if (selectedGeoId && geoFilterKey) {
+      filters.geo = { some: { [geoFilterKey]: selectedGeoId } };
+    } else {
+      filters.name = selectedGeoValue;
+    }
+
+    if (zoneSearchTerm) {
+      filters.name = { contains: zoneSearchTerm };
+    }
+
+    return { filters };
+  }
+
+  private buildExceptionAreaNamePayload(zoneTypeId?: string | null, geoType?: string | null, searchTerm?: string): any | null {
+    const selectedZoneTypeId = zoneTypeId || this.exceptionInputForm.get('zoneTypeId')?.value;
+    const selectedGeoType = geoType || this.exceptionInputForm.get('geoType')?.value;
+    if (!selectedZoneTypeId || !selectedGeoType) return null;
+
+    const filters: any = {
+      typeId: selectedZoneTypeId,
+      geoType: selectedGeoType
+    };
+
+    if (searchTerm) {
+      filters.name = { contains: searchTerm };
+    }
+
+    return {
+      filters,
+      include: {
+        type: true
+      },
+      sortBy: 'name',
+      sortOrder: 'asc'
+    };
+  }
+
+  private loadGeoNameOptionsByName(geoType: string | null | undefined, name: string | null | undefined) {
+    const g = geoType?.toString().trim();
+    const n = name?.toString().trim();
+    if (!g || !n) return;
+    if (!this.geoTypeEndpoints[g]) return;
+
+    const config = this.geoTypeEndpoints[g];
+    const payload: any = {
+      ...config.payload,
+      sortBy: config.optionValue,
+      sortOrder: 'asc',
+      filters: {
+        ...(config.payload?.filters || {}),
+        [config.optionValue]: { contains: n }
+      }
+    };
+
+    return this.http.post<any>(environment.baseUrls.api + config.endpoint, payload);
+  }
+
+  onSubmit(submitFlag: boolean = false) { this.addContract(submitFlag); }
+
+  cleanPayload(payload: any): any {
+    return Object.fromEntries(
+      Object.entries(payload).filter(([key, value]) => value !== null && value !== '' && value !== undefined)
+    );
+  }
+
+  addContract(submitFlag: boolean = false) {
+    if (!this.contractForm.valid) return;
+    const { documents, ...formDataWithoutDocs } = this.contractForm.value;
+    const convertDates = (obj: any): any => {
+      if (obj instanceof File || obj instanceof Blob) return obj;
+      if (obj && typeof obj === 'object' && obj.fileUpload) return obj;
+      if (Array.isArray(obj)) return obj.map(convertDates);
+      if (obj && typeof obj === 'object') {
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, val]) => {
+            if (val instanceof Date) return [key, val.toISOString()];
+            if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) return [key, new Date(val).toISOString()];
+            return [key, convertDates(val)];
+          })
+
+        );
+      }
+      return obj;
+    };
+    let payload = convertDates(this.cleanPayload(formDataWithoutDocs));
+    if (submitFlag) payload = { ...payload, submit: true };
+    if (payload.type === 'BUY') payload.customerId = null;
+    else if (payload.type === 'SELL') payload.vendorId = null;
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payload));
+    this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item, idx) => {
+      const uniqueId = item.id;
+      const meta = { ...item, uniqueId };
+      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
+      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      formData.append(`filesMeta`, JSON.stringify(meta));
+    });
+    const request$ = this.isEditMode && this.contractId
+      ? this.contractService.updateContract(this.contractId, formData)
+      : this.contractService.addContract(formData);
+    request$.subscribe({
+      next: () => this.router.navigate(['/masterData/creditControl/customer-contract']),
+      error: (error) => console.error(error?.error?.message),
+    });
+  }
+
+  isFormValid(): boolean {
+    if (!this.contractForm.valid || !this.contractForm.get('standardContract')?.value && (!this.contractForm.get('customerId')?.value && !this.contractForm.get('vendorId')?.value)) {
+      return false;
+    }
+    return true;
+  }
+
+  onChangeType() { this.contractForm.patchValue({ customerId: null, vendorId: null }); }
+
+  formatDisplayDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = date.toLocaleString('en-US', { month: 'short' });
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  }
+
+  loadCategories() {
+    this.quickCodeService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+  }
+  loadMinimumChargeUom(): void {
+    this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
+
+      .subscribe({
+        next: (res: any) => {
+          this.minimumChargeUomOptions = [
+            ...new Map<string, DropdownOption>(
+              (res?.data?.data || [])
+                .flatMap((i: any) =>
+                  (i.optionDetails || []).map(
+                    (o: any): DropdownOption => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })
+
+                  )
+                ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+            ).values()
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        },
+        error: () => {
+          this.minimumChargeUomOptions = [];
+        }
+      });
+  }
+  loadCustomers() {
+    this.creditControlService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  }
+  loadCityOptions() {
+    this.geoService.getCity({ sortBy: 'name', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.dieselCityOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
+  }
+  loadTransitUom(): void {
+    this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, sortBy: 'options', sortOrder: 'asc' })
+
+      .subscribe({
+        next: (res: any) => {
+          this.transitUom = [
+            ...new Map<string, DropdownOption>(
+              (res?.data?.data || [])
+                .flatMap((i: any) =>
+                  (i.optionDetails || []).map(
+                    (o: any): DropdownOption => ({
+                      label: o.aliasName || o.value,
+                      value: o.value
+                    })
+
+                  )
+                )
+                .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+            ).values()
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        },
+        error: () => {
+          this.transitUom = [];
+        }
+      });
+  }
+  loadVendors() {
+    this.accountService.getVendor({
+      sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+      filters: { 'status': { 'codeValue': 'Approved' } }
+    })
+
+      .subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  }
+  loadMaterialType() {
+    this.configService.getMaterials({ sortBy: 'nameCode', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.materialTypes = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  }
+  loadVehicleType() {
+    this.fleetService.getVehicleType({ sortBy: 'vehicleType', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.vehicleTypes = (res?.data?.data || []).map((item: any) => ({ label: item.vehicleType, value: item.id })); });
+  }
+
+  onChangeGeoTypeT(event: any) {
+    this.geoTypeT = event.value;
+    // const fromPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
+    // const toPayload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
+    // if (fromPayload) this.loadDeliveryZoneOdaOptions(fromPayload, 'fromDeliveryZone');
+    // if (toPayload) this.loadDeliveryZoneOdaOptions(toPayload, 'toDeliveryZone');
+  }
+  onChangeFromGeoName(event: any) {
+    this.fromGeoName = event.value;
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
+  }
+  onChangeToGeoName(event: any) {
+    this.toGeoName = event.value;
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
+  }
+  onChangeGeoType(event: any) {
+    this.geoType = event.value;
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+  }
+  onChangeGeoName(event: any) {
+    this.geoName = event.value;
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+  }
+  onZoneTypeChange(event?: any) {
+    this.zoneType = this.zoneTypeOptions.find(opt => opt.value === event.value)?.label;
+    this.exceptionInputForm.patchValue({ areaName: [] });
+    this.areaNameOptions = [];
+    const payload = this.buildExceptionAreaNamePayload(event?.value, this.geoTypeE);
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
+  }
+  onGeoTypeChange(event?: any) {
+    this.geoTypeE = event.value;
+    this.exceptionInputForm.patchValue({ areaName: [] });
+    this.areaNameOptions = [];
+    const payload = this.buildExceptionAreaNamePayload(this.exceptionInputForm.get('zoneTypeId')?.value, this.geoTypeE);
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
+  }
+  onAreaNameDropdownTypeahead(event?: any) {
+    if (event?.filter && event?.filter?.length < 2) return;
+    const payload = this.buildExceptionAreaNamePayload(
+      this.exceptionInputForm.get('zoneTypeId')?.value,
+      this.exceptionInputForm.get('geoType')?.value,
+      event?.filter
+    );
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
+  }
+  onFromDeliveryZoneChange(event?: any) {
+    if (!this.geoTypeT && !this.fromGeoName) return;
+    if (event?.filter && event?.filter?.length < 2) return;
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.fromGeoName, this.fromGeoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'fromDeliveryZone');
+  }
+  onToDeliveryZoneChange(event?: any) {
+    if (!this.geoTypeT || !this.toGeoName) return;
+    if (event?.filter && event?.filter?.length < 2) return;
+    // const payload = this.buildDeliveryZonePayload(this.geoTypeT, this.toGeoName, this.toGeoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'toDeliveryZone');
+  }
+  onDeliveryZoneChange(event?: any) {
+    if (!this.geoType || !this.geoName) return;
+    if (event?.filter && event?.filter?.length < 2) return;
+    // const payload = this.buildDeliveryZonePayload(this.geoType, this.geoName, this.geoNameOptions, event?.filter);
+    // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
+  }
+  loadSubServiceLov() {
+    const payload = { sortBy: 'name', sortOrder: 'asc' };
+    this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
+      .subscribe((res: any) => { this.subServiceLov = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
+  }
+
+  private loadDeliveryZoneOdaOptions(payload: any, type: string = ''): void {
+    if (!payload) return;
+    const apiEndpoint = environment.baseUrls.api + this.endpoints.GET_ODA;
+    this.commonFunctionService.postApi(apiEndpoint, payload).subscribe((response: any) => {
+      if (response) {
+        let options: DropdownOption[] = (response?.data?.data || []).map((item: any) => (
+          type === 'areaName'
+            ? {
+              label: item?.nameCode || item?.name || 'Normal',
+              value: item?.id || 'Normal',
+              id: item?.id
+            }
+            : {
+              label: item?.type?.codeValue || item?.type?.moduleName || item?.name || 'Normal',
+              value: item?.typeId || item?.name || 'Normal',
+              id: item?.id
+            }
+        ));
+        if (response?.data?.data?.length === 0 && !(type === 'areaName')) options = [{ label: 'Normal', value: 'Normal' }];
+        // if (type === 'fromDeliveryZone') {
+        //   this.fromDeliveryZoneOptions = options;
+        //   this.rateChartInputForm.patchValue({ fromDeliveryZone: options[0]?.label || 'Normal' });
+        //   this.cdr.markForCheck();
+        // } else if (type === 'toDeliveryZone') {
+        //   this.toDeliveryZoneOptions = options;
+        //   this.rateChartInputForm.patchValue({ toDeliveryZone: options[0]?.label || 'Normal' });
+        //   this.cdr.markForCheck();
+        // } else if (type === 'deliveryZone') {
+        //   this.deliveryZoneOptions = options;
+        // } else
+        if (type === 'areaName') {
+          this.areaNameOptions = options;
+          this.exceptionAreaNameLabelOptions = this.mergeDropdownOptions(this.exceptionAreaNameLabelOptions, options);
+        }
+      }
+    });
+  }
+
+  loadMainClauseCode() {
+    this.quickCodeService.getQuickCode({ filters: { codeType: 'MainClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+  }
+  loadSubClauseCode() {
+    this.quickCodeService.getQuickCode({ filters: { codeType: 'SubClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+  }
+  loadDieselUom() {
+    this.globalService.getUom({ filters: { type: { codeValue: 'Inventory' } }, sortBy: 'options', sortOrder: 'asc' })
+
+      .subscribe((res: any) => {
+        this.dieselUomOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
+        );
+      });
+  }
+  loadRateBasisCode() {
+    // Backend expects codeValue strings for Rate Basis / Increment Base in contract rate charts.
+    // Rate Basis: load options by sending codeValue 'Contract' in payload
+    const rateBasisPayload = {
+      filters: { type: { codeValue: 'Contract' } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    this.globalService.getUom(rateBasisPayload).subscribe({
+      next: (res: any) => {
+        this.rateBasisCodeOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
+        );
+
+        // Fallback if API returns nothing
+        if (!this.rateBasisCodeOptions.length) {
+          this.rateBasisCodeOptions = [{ label: 'Contract', value: 'Contract' }];
+        }
+      },
+      error: () => {
+        this.rateBasisCodeOptions = [{ label: 'Contract', value: 'Contract' }];
+      }
+    });
+
+    // Increment Base: load clubbed options by sending codeValue array in payload
+    const incrementBaseTypeCodeValues = ['Contract', 'Weight', 'Volume'] as const;
+    const payload = {
+      filters: { type: { codeValue: { in: [...incrementBaseTypeCodeValues] } } },
+      sortBy: 'options',
+      sortOrder: 'asc'
+    };
+
+    this.globalService.getUom(payload).subscribe({
+      next: (res: any) => {
+        this.incrementBaseOptions = (res?.data?.data || []).flatMap((i: any) =>
+          (i.optionDetails || []).map((o: any) => ({
+            label: o.aliasName || o.value,
+            value: o.value
+          }))
+        );
+
+        // Fallback to the type names if API returns nothing
+        if (!this.incrementBaseOptions.length) {
+          this.incrementBaseOptions = incrementBaseTypeCodeValues.map(v => ({ label: v, value: v }));
+        }
+      },
+      error: () => {
+        this.incrementBaseOptions = incrementBaseTypeCodeValues.map(v => ({ label: v, value: v }));
+      }
+    });
+  }
+
+  loadRateBasisUom(): void {
+    const payload = {
+      filters: {
+        type: {
+          codeValue: {
+            in: ['Distance', 'Weight', 'Volume', 'Inventory']
+          }
+        }
+      }
+    };
+    this.globalService.getUom(payload).subscribe({
+      next: (res: any) => {
+        this.rateBasisUomOptions = [
+          ...new Map<string, DropdownOption>(
+            (res?.data?.data || [])
+              .flatMap((item: any) =>
+                (item.optionDetails || []).map(
+                  (option: any): DropdownOption => ({
+                    label: option.aliasName || option.value,
+                    value: option.value
+                  })
+
+                )
+              ).map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+          ).values()
+        ].sort((a, b) => a.label.localeCompare(b.label));
+      },
+      error: () => {
+        this.rateBasisUomOptions = [];
+      }
+    });
+  }
+
+  loadChargeTypes() {
+    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' }, 'purpose': { 'codeValue': 'Service' } }, include: { purpose: { select: { codeValue: true, id: true } } }, sortBy: 'nameCode', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  }
+  loadServiceOptions() {
+    this.configService.getService({ sortBy: 'nameCode', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.serviceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  }
+
+  loadSubServiceIdOptions(serviceId: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!serviceId) { this.subServiceIdOptions = []; resolve(); return; }
+      const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
+      this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
+        .subscribe((res: any) => { this.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
+    });
+  }
+
+  ntLoadSubServiceIdOptions(serviceId: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!serviceId) { this.ntSubServiceIdOptions = []; resolve(); return; }
+      const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
+      this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
+        .subscribe((res: any) => { this.ntSubServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
+    });
+  }
+
+  serviceChangeListener() {
+    this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
+      if (serviceId) {
+        this.loadSubServiceIdOptions(serviceId).then(() => {
+          if (this.ntRateChartEditIndex != null) { this.rateChartInputForm.patchValue({ subServiceId: null }); this.cdr.markForCheck(); }
+        });
+      }
+    });
+  }
+
+  ntServiceChangeListener() {
+    this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
+      if (serviceId) {
+        this.ntLoadSubServiceIdOptions(serviceId).then(() => {
+          if (this.ntRateChartEditIndex != null) { this.ntRateChartInputForm.patchValue({ subServiceId: null }); this.cdr.markForCheck(); }
+        });
+      }
+    });
+  }
+
+  private setupChargeTypeValidation(): void {
+    this.rateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
+      if (chargeTypeId) {
+        const includingChargeTypes = this.rateChartInputForm.get('includingChargeType')?.value || [];
+        if (includingChargeTypes.includes(chargeTypeId)) {
+          this.utilityService.showWarn('Charge Type cannot be same as Including Charge Type');
+          setTimeout(() => { this.rateChartInputForm.patchValue({ chargeTypeId: null }); this.cdr.detectChanges(); }, 0);
+        }
+      }
+    });
+    this.rateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
+      const chargeTypeId = this.rateChartInputForm.get('chargeTypeId')?.value;
+      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        this.utilityService.showWarn('Including Charge Type cannot contain the same value as Charge Type');
+        setTimeout(() => {
+          const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
+          this.rateChartInputForm.patchValue({ includingChargeType: filtered });
+          this.cdr.detectChanges();
+        }, 0);
+      }
+    });
+    this.ntRateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
+      if (chargeTypeId) {
+        const includingChargeTypes = this.ntRateChartInputForm.get('includingChargeType')?.value || [];
+        if (includingChargeTypes.includes(chargeTypeId)) {
+          this.utilityService.showWarn('Charge Type cannot be same as Including Charge Type');
+          setTimeout(() => { this.ntRateChartInputForm.patchValue({ chargeTypeId: null }); this.cdr.detectChanges(); }, 0);
+        }
+      }
+    });
+    this.ntRateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
+      const chargeTypeId = this.ntRateChartInputForm.get('chargeTypeId')?.value;
+      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        this.utilityService.showWarn('Including Charge Type cannot contain the same value as Charge Type');
+        setTimeout(() => {
+          const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
+          this.ntRateChartInputForm.patchValue({ includingChargeType: filtered });
+          this.cdr.detectChanges();
+        }, 0);
+      }
+    });
+  }
+
+  loadAllSubServices() {
+    this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', { sortBy: 'name', sortOrder: 'asc', filters: {} })
+
+      .subscribe((res: any) => { this.allSubServices = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
+  }
+
+  // --- Rate Chart Methods -------------------------------------------
+  addRateChart() {
+    if (this.rateChartInputForm.valid) {
+      const formValue = this.rateChartInputForm.value;
+      this.rateCharts.push(this.fb.group({
+        materialTypeId: [formValue.materialTypeId], vehicleTypeId: [formValue.vehicleTypeId],
+        geoType: [formValue.geoType], fromGeoName: [formValue.fromGeoName],
+        // fromDeliveryZone: [formValue.fromDeliveryZone], toDeliveryZone: [formValue.toDeliveryZone],
+        toGeoName: [formValue.toGeoName], km: [formValue.km], transitTime: [formValue.transitTime],
+        transitUom: [formValue.transitUom], startDate: [formValue.startDate], endDate: [formValue.endDate],
+        freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
+        rateBasisUom: [formValue.rateBasisUom],
+        chargeTypeId: [formValue.chargeTypeId], serviceId: [formValue.serviceId],
+        subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
+        incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
+        includingChargeType: [formValue.includingChargeType || []],
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+      this.rateChartInputForm.reset();
+      this.fromGeoNameOptions = []; this.toGeoNameOptions = []; this.subServiceIdOptions = [];
+    }
+  }
+
+  editRateChart(index: number) {
+    this.tabularVisibility['rateCharts'] = true;
+    const rc = this.rateCharts.at(index).value;
+    // Edit mode stores geo names as plain strings (no IDs). Avoid triggering geoType valueChanges here,
+    // which resets from/to geo names and loads the full geo list.
+    this.rateChartInputForm.patchValue({
+      ...rc,
+      subServiceId: null,
+      startDate: this.convertToDate(rc.startDate),
+      endDate: this.convertToDate(rc.endDate),
+    }, { emitEvent: false });
+    // this.fromDeliveryZoneOptions = rc.fromDeliveryZone ? [{ label: rc.fromDeliveryZone, value: rc.fromDeliveryZone }] : [];
+    // this.toDeliveryZoneOptions = rc.toDeliveryZone ? [{ label: rc.toDeliveryZone, value: rc.toDeliveryZone }] : [];
+    this.geoTypeT = rc.geoType; this.fromGeoName = rc.fromGeoName; this.toGeoName = rc.toGeoName;
+
+    // Ensure current values are visible immediately, then hit API with name-filter to populate options fast.
+    this.fromGeoNameOptions = this.ensureStringOption(this.fromGeoNameOptions, rc.fromGeoName);
+    this.toGeoNameOptions = this.ensureStringOption(this.toGeoNameOptions, rc.toGeoName);
+    this.rateBasisUomOptions = this.ensureStringOption(this.rateBasisUomOptions, rc.rateBasisUom);
+
+    const fromName = rc.fromGeoName?.toString().trim();
+    const toName = rc.toGeoName?.toString().trim();
+    if (rc.geoType && (fromName || toName)) {
+      if (fromName && toName && fromName === toName) {
+        this.loadGeoNameOptionsByName(rc.geoType, fromName)?.subscribe((res: any) => {
+          const selectedGeoType = rc.geoType;
+          const config = selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType] : null;
+          if (!config) return;
+          const arr = res?.data?.data || [];
+          const options = this.mapGeoNameOptions(arr, config);
+          this.fromGeoNameOptions = this.ensureStringOption(options, fromName);
+          this.toGeoNameOptions = [...this.fromGeoNameOptions];
+          this.cdr.markForCheck();
+        });
+      } else {
+        if (fromName) {
+          this.loadGeoNameOptionsByName(rc.geoType, fromName)?.subscribe((res: any) => {
+            const selectedGeoType = rc.geoType;
+            const config = selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType] : null;
+            if (!config) return;
+            const arr = res?.data?.data || [];
+            const options = this.mapGeoNameOptions(arr, config);
+            this.fromGeoNameOptions = this.ensureStringOption(options, fromName);
+            this.cdr.markForCheck();
+          });
+        }
+        if (toName) {
+          this.loadGeoNameOptionsByName(rc.geoType, toName)?.subscribe((res: any) => {
+            const selectedGeoType = rc.geoType;
+            const config = selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType] : null;
+            if (!config) return;
+            const arr = res?.data?.data || [];
+            const options = this.mapGeoNameOptions(arr, config);
+            this.toGeoNameOptions = this.ensureStringOption(options, toName);
+            this.cdr.markForCheck();
+          });
+        }
+      }
+    }
+
+    this.rateChartEditIndex = index;
+    if (rc.serviceId) {
+      this.loadSubServiceIdOptions(rc.serviceId).then(() => {
+        this.rateChartInputForm.patchValue({ subServiceId: rc.subServiceId }); this.cdr.markForCheck();
+      });
+    }
+  }
+
+  updateRateChart() {
+    if (this.rateChartInputForm.valid && this.rateChartEditIndex !== null) {
+      this.rateCharts.at(this.rateChartEditIndex).patchValue(this.rateChartInputForm.value);
+      this.rateChartInputForm.reset();
+      this.fromGeoNameOptions = []; this.toGeoNameOptions = []; this.subServiceIdOptions = [];
+      this.rateChartEditIndex = null;
+    }
+  }
+
+  deleteRateChart(index: number) {
+    this.rateCharts.removeAt(index);
+    if (this.rateChartEditIndex === index) {
+      this.rateChartInputForm.reset(); this.fromGeoNameOptions = []; this.toGeoNameOptions = [];
+      this.subServiceIdOptions = []; this.rateChartEditIndex = null;
+    }
+  }
+
+  cancelRateChartEdit() {
+    this.rateChartInputForm.reset(); this.fromGeoNameOptions = []; this.toGeoNameOptions = [];
+    this.subServiceIdOptions = []; this.rateChartEditIndex = null;
+  }
+
+  // --- NT Rate Chart Methods ----------------------------------------
+  addNtRateChart() {
+    if (this.ntRateChartInputForm.valid) {
+      const formValue = this.ntRateChartInputForm.value;
+      this.ntRateCharts.push(this.fb.group({
+        materialTypeId: [formValue.materialTypeId], geoType: [formValue.geoType],
+        GeoName: [formValue.GeoName],
+        // deliveryZone: [formValue.deliveryZone],
+        startDate: [formValue.startDate], endDate: [formValue.endDate],
+        freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
+        rateBasisUom: [formValue.rateBasisUom],
+        chargeTypeId: [formValue.chargeTypeId], serviceId: [formValue.serviceId],
+        subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
+        incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
+        includingChargeType: [formValue.includingChargeType || []],
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+      this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
+    }
+  }
+
+  editNtRateChart(index: number) {
+    this.tabularVisibility['ntRateCharts'] = true;
+    const rc = this.ntRateCharts.at(index).value;
+    // Edit mode stores geo name as plain string (no IDs). Avoid triggering geoType valueChanges here,
+    // which resets GeoName and loads the full geo list.
+    this.ntRateChartInputForm.patchValue({
+      ...rc,
+      subServiceId: null,
+      startDate: this.convertToDate(rc.startDate),
+      endDate: this.convertToDate(rc.endDate),
+    }, { emitEvent: false });
+    this.ntRateChartEditIndex = index;
+    if (rc.serviceId) {
+      this.ntLoadSubServiceIdOptions(rc.serviceId).then(() => {
+        this.ntRateChartInputForm.patchValue({ subServiceId: rc.subServiceId }); this.cdr.markForCheck();
+      });
+    }
+    // this.deliveryZoneOptions = rc.deliveryZone ? [{ label: rc.deliveryZone, value: rc.deliveryZone }] : [];
+    this.geoType = rc.geoType; this.geoName = rc.GeoName;
+
+    this.geoNameOptions = this.ensureStringOption(this.geoNameOptions, rc.GeoName);
+    this.rateBasisUomOptions = this.ensureStringOption(this.rateBasisUomOptions, rc.rateBasisUom);
+    const geoName = rc.GeoName?.toString().trim();
+    if (rc.geoType && geoName) {
+      this.loadGeoNameOptionsByName(rc.geoType, geoName)?.subscribe((res: any) => {
+        const selectedGeoType = rc.geoType;
+        const config = selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType] : null;
+        if (!config) return;
+        const arr = res?.data?.data || [];
+        const options = this.mapGeoNameOptions(arr, config);
+        this.geoNameOptions = this.ensureStringOption(options, geoName);
+        this.allGeoNames = [...this.geoNameOptions];
+        this.cdr.markForCheck();
+      });
+    }
+  }
+
+  updateNtRateChart() {
+    if (this.ntRateChartInputForm.valid && this.ntRateChartEditIndex !== null) {
+      this.ntRateCharts.at(this.ntRateChartEditIndex).patchValue(this.ntRateChartInputForm.value);
+      this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
+      this.ntRateChartEditIndex = null;
+    }
+  }
+
+  deleteNtRateChart(index: number) {
+    this.ntRateCharts.removeAt(index);
+    if (this.ntRateChartEditIndex === index) {
+      this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
+      this.ntRateChartEditIndex = null;
+    }
+  }
+
+  cancelNtRateChartEdit() {
+    this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
+    this.ntRateChartEditIndex = null;
+  }
+
+  // --- Liability Methods --------------------------------------------
+  editLiability(index: number) {
+    this.tabularVisibility['liabilities'] = true;
+    const liab = this.liabilities.at(index).value;
+    this.liabilitiesInputForm.patchValue(liab);
+    this.liabilityEditIndex = index;
+  }
+  updateLiability() {
+    if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
+      this.liabilities.at(this.liabilityEditIndex).patchValue(this.liabilitiesInputForm.value);
+      this.liabilitiesInputForm.reset(); this.liabilityEditIndex = null;
+    }
+  }
+  cancelLiabilityEdit() { this.liabilitiesInputForm.reset(); this.liabilityEditIndex = null; }
+  deleteLiability(index: number) {
+    this.liabilities.removeAt(index);
+    if (this.liabilityEditIndex === index) { this.liabilitiesInputForm.reset(); this.liabilityEditIndex = null; }
+  }
+
+  // --- Diesel Methods -----------------------------------------------
+  editDiesel(index: number) {
+    this.tabularVisibility['fuelSurcharge'] = true;
+    const diesel = this.diesels.at(index).value;
+    this.dieselInputForm.patchValue({
+      baseValue: diesel.baseValue || 0, baseDate: diesel.baseDate || '',
+      fuelPercentageOfFreight: diesel.fuelPercentageOfFreight || 0,
+      fuelChangePercentage: diesel.fuelChangePercentage || 0,
+      fuelCity: Array.isArray(diesel.fuelCity) ? diesel.fuelCity : (diesel.fuelCity ? [diesel.fuelCity] : []),
+    });
+    this.dieselEditIndex = index;
+  }
+  updateDiesel() {
+    if (this.dieselInputForm.valid && this.dieselEditIndex !== null) {
+      this.diesels.at(this.dieselEditIndex).patchValue(this.dieselInputForm.value);
+      this.dieselInputForm.reset(); this.dieselEditIndex = null;
+    }
+  }
+  cancelDieselEdit() { this.dieselInputForm.reset(); this.dieselEditIndex = null; }
+  deleteDiesel(index: number) {
+    this.diesels.removeAt(index);
+    if (this.dieselEditIndex === index) { this.dieselInputForm.reset(); this.dieselEditIndex = null; }
+  }
+
+  // --- Exception Methods --------------------------------------------
+  loadZoneTypes() {
+    this.quickCodeService.getQuickCode({ filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' })
+
+      .subscribe((res: any) => { this.zoneTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+  }
+  onExceptionGeoNameDropdownTypeahead(event: { filter: string }) {
+    const geoTypeId = this.exceptionInputForm.get('geoType')?.value;
+    if (!geoTypeId) return;
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
+    if (!selectedGeoType || !this.geoTypeEndpoints[selectedGeoType]) return;
+    const config = this.geoTypeEndpoints[selectedGeoType];
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
+      .subscribe((res: any) => {
+        const arr = res?.data?.data || [];
+        this.exceptionGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
+        this.cdr.markForCheck();
+      });
+  }
+  addExceptionTime() {
+    if (this.exceptionInputForm.valid) {
+      const formValue = this.exceptionInputForm.value;
+      // Check if zoneTypeId already exists
+      const isDuplicate = this.exception.controls.some(
+        c => c.value.zoneTypeId === formValue.zoneTypeId
+      );
+      if (isDuplicate) {
+        this.utilityService.showWarn(`Zone Type is already exists. Each Zone Type must be unique.`);
+        return;
+      }
+      this.exception.push(this.fb.group({
+        zoneTypeId: [formValue.zoneTypeId], geoType: [formValue.geoType],
+        areaName: [formValue.areaName], additionDays: [formValue.additionDays],
+        chargeRate: [formValue.chargeRate], chargeType: [formValue.chargeType],
+        chargeBasis: [formValue.chargeBasis]
+      }));
+      this.exceptionInputForm.reset();
+      this.exceptionGeoNameOptions = [];
+      this.areaNameOptions = [];
+    }
+  }
+  editExceptionTime(index: number) {
+    this.tabularVisibility['exception'] = true;
+    const et = this.exception.at(index).value;
+    this.exceptionInputForm.patchValue(et);
+    this.areaNameOptions = this.mergeDropdownOptions(
+      this.areaNameOptions,
+      this.normalizeExceptionAreaNameIds(et.areaName).map(id => ({ label: this.getExceptionAreaNameLabel([id]), value: id, id }))
+    );
+    this.geoTypeE = et.geoType;
+    this.zoneType = this.zoneTypeOptions.find(opt => opt.value === et.zoneTypeId)?.label;
+    const payload = this.buildExceptionAreaNamePayload(et.zoneTypeId, et.geoType);
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
+    this.exceptionTimeEditIndex = index;
+  }
+  updateExceptionTime() {
+    if (this.exceptionInputForm.valid && this.exceptionTimeEditIndex !== null) {
+      this.exception.at(this.exceptionTimeEditIndex).patchValue(this.exceptionInputForm.value);
+      this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null;
+    }
+  }
+  deleteExceptionTime(index: number) {
+    this.exception.removeAt(index);
+    if (this.exceptionTimeEditIndex === index) {
+      this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null;
+    }
+  }
+  cancelExceptionTimeEdit() { this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null; }
+
+  onReset(): void {
+    this.contractForm.reset(); this.rateChartInputForm.reset(); this.liabilitiesInputForm.reset();
+    this.dieselInputForm.reset(); this.exceptionInputForm.reset();
+    this.rateCharts.clear(); this.ntRateChartInputForm.reset(); this.ntRateCharts.clear();
+    this.liabilities.clear(); this.diesels.clear(); this.exception.clear();
+    this.uploadedFiles = []; this.displayDocumentArray = [];
+    this.rateChartEditIndex = null; this.liabilityEditIndex = null;
+    this.dieselEditIndex = null; this.exceptionTimeEditIndex = null;
+    this.exceptionAreaNameLabelOptions = [];
+    this.termsAndConditionList = [];
+    this.customTermInput = '';
+  }
+  onCancel(): void { this.router.navigate(['/masterData/creditControl/customer-contract']); }
+
+  getMaterialLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
+  getGeoLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getVehicleLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
+  getChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
+  getIncludingChargeTypeLabel(id: any): string { return this.getLabel(this.chargeTypeOptions, id); }
+  getServiceLabel(id: number): string { return this.getLabel(this.serviceIdOptions, id); }
+  getSubServiceLabel(id: number): string {
+    let item = this.allSubServices.find(m => m.value === id);
+    if (item && (item.label || item.name)) return item.label || item.name;
+    return id ? id.toString() : 'Unknown';
+  }
+  getMaterialTypeLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
+  getVehicleTypeLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
+  getGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
+  getGeoNameLabel(val: string): string { return this.getLabel(this.allGeoNames, val); }
+  getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
+  getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
+  getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
+  toggleTabularVisibility(fieldName: string): void { this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName]; }
+  getZoneTypeLabel(id: string): string { return this.getLabel(this.zoneTypeOptions, id); }
+  getExceptionGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getExceptionAreaNameLabel(ids: any): string {
+    const values = Array.isArray(ids) ? ids : (ids ? [ids] : []);
+    if (values.length === 0) return '�';
+    return values.map(id => {
+      const found = this.exceptionAreaNameLabelOptions.find(opt => opt.value === id) || this.areaNameOptions.find(opt => opt.value === id);
+      return found ? found.label : id;
+    }).join(', ');
+  }
+  getFuelCityLabel(ids: any[]): string {
+    if (!ids || !Array.isArray(ids) || ids.length === 0) return '�';
+    return ids.map(id => {
+      const found = this.dieselCityOptions.find(opt => opt.value === id);
+      return found ? found.label : id;
+    }).join(', ');
+  }
+
+  private getOptionLabelText(option: any): string {
+    return (option?.label ?? option?.name ?? option?.value ?? '').toString().trim();
+  }
+
+  private sanitizeSampleLovLabel(value: string): string {
+    return (value || '').toString().replace(/\s*\([^)]*\)\s*$/, '').trim();
+  }
+
+  private getFirstOptionLabel(options: any[]): string {
+    if (!Array.isArray(options) || options.length === 0) return '';
+    const found = options.find(opt => this.getOptionLabelText(opt));
+    return found ? this.getOptionLabelText(found) : '';
+  }
+
+  private getFirstSampleOptionLabel(options: any[]): string {
+    return this.sanitizeSampleLovLabel(this.getFirstOptionLabel(options));
+  }
+
+  private getJoinedOptionLabels(options: any[], count: number = 2): string {
+    if (!Array.isArray(options) || options.length === 0) return '';
+    return options
+      .map(opt => this.getOptionLabelText(opt))
+      .filter(Boolean)
+      .slice(0, count)
+      .join(',');
+  }
+
+  private getJoinedSampleOptionLabels(options: any[], count: number = 2): string {
+    if (!Array.isArray(options) || options.length === 0) return '';
+    return options
+      .map(opt => this.sanitizeSampleLovLabel(this.getOptionLabelText(opt)))
+      .filter(Boolean)
+      .slice(0, count)
+      .join(',');
+  }
+
+  private getTransportGeoSample(): { fromGeoName: string; toGeoName: string } {
+    const geoOptions = this.fromGeoNameOptions.length
+      ? this.fromGeoNameOptions
+      : (this.toGeoNameOptions.length ? this.toGeoNameOptions : this.allGeoNames);
+    const labels = (geoOptions || [])
+      .map(opt => this.getOptionLabelText(opt))
+      .filter(Boolean);
+
+    const fromGeoName = labels[0] || '';
+    const toGeoName = labels[1] || labels[0] || '';
+    return { fromGeoName, toGeoName };
+  }
+
+  private getNtGeoNameSample(): string {
+    if (this.geoNameOptions.length) return this.getFirstOptionLabel(this.geoNameOptions);
+    if (this.allGeoNames.length) return this.getFirstOptionLabel(this.allGeoNames);
+    return '';
+  }
+
+  // --- Excel Upload Methods -----------------------------------------
+
+  downloadTransportSample(): void {
+    // ExcelJS implementation for styled Excel
+    const workbook = new ExcelJS.Workbook();
+
+    // Transport Rate Chart Sheet
+    const transportSheet = workbook.addWorksheet('Transport Rate Chart');
+    const transportHeaders = [
+      'Service*', 'Sub Service*', 'Material Type', 'Vehicle Type', 'Geo Type*',
+      'From Geo Name*', 'To Geo Name*', 'KM*', 'Transit UOM*', 'Transit Time*',
+      'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)', 'Rate*',
+      'Rate Basis*', 'Rate Basis UOM', 'Base Value', 'Increment Rate', 'Including Charge Type (comma separated)'
+    ];
+    transportSheet.addRow(transportHeaders);
+
+    const transportGeo = this.getTransportGeoSample();
+    const sampleRow = [
+      this.getFirstSampleOptionLabel(this.serviceIdOptions),
+      this.getFirstSampleOptionLabel(this.subServiceLov),
+      this.getFirstSampleOptionLabel(this.materialTypes),
+      this.getFirstSampleOptionLabel(this.vehicleTypes),
+      this.getFirstSampleOptionLabel(this.geoTypeOptions),
+      'New Delhi',
+      'Jaipur',
+      1400,
+      this.getFirstSampleOptionLabel(this.transitUom),
+      2,
+      '2025-01-01',
+      '2025-12-31',
+      50000,
+      this.getFirstSampleOptionLabel(this.rateBasisCodeOptions),
+      this.getFirstSampleOptionLabel(this.rateBasisUomOptions),
+      1000,
+      100,
+      this.getJoinedSampleOptionLabels(this.chargeTypeOptions, 2)
+    ];
+    transportSheet.addRow(sampleRow);
+    // Style header
+    transportSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFDDEBF7' }
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    transportSheet.columns.forEach(col => col.width = 22);
+
+    // Instructions Sheet
+    const instructionsSheet = workbook.addWorksheet('Instructions');
+    const instructionsData = [
+      ['Column', 'Description'],
+      ['Service*', 'Required. Must match an existing Service name exactly.'],
+      ['Sub Service*', 'Required. Must match an existing Sub Service name exactly.'],
+      ['Material Type', 'Optional. Must match an existing Material Type name.'],
+      ['Vehicle Type', 'Optional. Must match an existing Vehicle Type.'],
+      ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
+      ['From Geo Name*', 'Required. Name of the origin location.'],
+      ['To Geo Name*', 'Required. Name of the destination location.'],
+      ['KM*', 'Required. Numeric distance in kilometers.'],
+      ['Transit UOM*', 'Required. Must match a time UOM option (e.g. Days, Hours).'],
+      ['Transit Time*', 'Required. Whole number (integer).'],
+      ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
+      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be on or after Start Date.'],
+      ['Rate*', 'Required. Numeric freight rate.'],
+      ['Rate Basis*', 'Required. Must match a weight UOM (e.g. MT, KG).'],
+      ['Rate Basis UOM', 'Optional. Must match an existing UOM option.'],
+      ['Base Value', 'Optional. Numeric base value.'],
+      ['Increment Rate', 'Optional. Numeric increment rate.'],
+      ['Including Charge Type (comma separated)', 'Optional. Comma-separated charge type names.']
+    ];
+    instructionsSheet.addRows(instructionsData);
+    // Style header
+    instructionsSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFFFF2CC' }
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    instructionsSheet.columns.forEach(col => col.width = 38);
+
+    // LOV Sheet
+    const lovSheet = workbook.addWorksheet('LOV');
+    const lovHeaders = [
+      'Service', 'Sub Service', 'Material Type', 'Vehicle Type', 'Geo Type', 'Transit UOM', 'Rate Basis', 'Rate Basis UOM', 'Including Charge Type'
+    ];
+    lovSheet.addRow(lovHeaders);
+    const maxLen = Math.max(
+      this.serviceIdOptions.length,
+      this.subServiceLov.length,
+      this.materialTypes.length,
+      this.vehicleTypes.length,
+      this.geoTypeOptions.length,
+      this.transitUom.length,
+      this.chargeTypeOptions.length,
+      this.rateBasisCodeOptions.length
+    );
+    for (let i = 0; i < maxLen; i++) {
+      lovSheet.addRow([
+        this.sanitizeSampleLovLabel(this.serviceIdOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.subServiceLov[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.materialTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.vehicleTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.transitUom[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || '')
+      ]);
+    }
+    // Style header
+    lovSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFD9EAD3' }
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    lovSheet.columns.forEach(col => col.width = 28);
+
+    // Download
+    workbook.xlsx.writeBuffer().then(buffer => {
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'transport_rate_chart_sample.xlsx';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 500);
+    });
+  }
+
+  downloadNtSample(): void {
+    const workbook = new ExcelJS.Workbook();
+    // NT Rate Chart Sheet
+    const ntSheet = workbook.addWorksheet('NT Rate Chart');
+    const ntHeaders = [
+      'Service*', 'Sub Service*', 'Material Type',
+      'Geo Type*', 'Geo Name*',
+      'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)',
+      'Rate*', 'Rate Basis*', 'Rate Basis UOM',
+      'Base Value', 'Increment Rate',
+      'Including Charge Type (comma separated)'
+    ];
+    ntSheet.addRow(ntHeaders);
+    const sampleRow = [
+      this.getFirstSampleOptionLabel(this.serviceIdOptions),
+      this.getFirstSampleOptionLabel(this.subServiceLov),
+      this.getFirstSampleOptionLabel(this.materialTypes),
+      this.getFirstSampleOptionLabel(this.geoTypeOptions),
+      'New Delhi',
+      '2025-01-01', '2025-12-31',
+      5000,
+      this.getFirstSampleOptionLabel(this.rateBasisCodeOptions),
+      this.getFirstSampleOptionLabel(this.rateBasisUomOptions),
+      100, 10,
+      this.getJoinedSampleOptionLabels(this.chargeTypeOptions, 2)
+    ];
+    ntSheet.addRow(sampleRow);
+    ntSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFDDEBF7' }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+    });
+    ntSheet.columns.forEach(col => col.width = 22);
+    // Instructions Sheet
+    const instructionsSheet = workbook.addWorksheet('Instructions');
+    const instructionsData = [
+      ['Column', 'Description'],
+      ['Service*', 'Required. Must match an existing Service name exactly.'],
+      ['Sub Service*', 'Required. Must match an existing Sub Service name exactly.'],
+      ['Material Type', 'Optional. Must match an existing Material Type name.'],
+      ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
+      ['Geo Name*', 'Required. Name of the location.'],
+      ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
+      ['End Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD. Must be on or after Start Date.'],
+      ['Rate*', 'Required. Numeric freight rate.'],
+      ['Rate Basis*', 'Required. Must match a weight UOM (e.g. MT, KG).'],
+      ['Rate Basis UOM', 'Optional. Must match an existing UOM option.'],
+      ['Base Value', 'Optional. Numeric base value.'],
+      ['Increment Rate', 'Optional. Numeric increment rate.'],
+      ['Including Charge Type (comma separated)', 'Optional. Comma-separated charge type names.']
+    ];
+    instructionsSheet.addRows(instructionsData);
+
+    instructionsSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFFFF2CC' }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+    });
+    instructionsSheet.columns.forEach(col => col.width = 44);
+    // LOV Sheet
+    const lovSheet = workbook.addWorksheet('LOV');
+    const lovHeaders = [
+      'Service',
+      'Sub Service',
+      'Material Type',
+      'Geo Type',
+      'Rate Basis',
+      'Rate Basis UOM',
+      'Including Charge Type'
+    ];
+    lovSheet.addRow(lovHeaders);
+    const maxLen = Math.max(
+      this.serviceIdOptions.length,
+      this.subServiceLov.length,
+      this.geoTypeOptions.length,
+      this.chargeTypeOptions.length,
+      this.rateBasisCodeOptions.length
+    );
+    for (let i = 0; i < maxLen; i++) {
+      lovSheet.addRow([
+        this.sanitizeSampleLovLabel(this.serviceIdOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.subServiceLov[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.materialTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || '')
+      ]);
+    }
+    lovSheet.getRow(1).eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFD9EAD3' }
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center'
+      };
+    });
+    lovSheet.columns.forEach(col => col.width = 22);
+    workbook.xlsx.writeBuffer().then(buffer => {
+      const blob = new Blob(
+        [buffer],
+        { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+      );
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'nt_rate_chart_sample.xlsx';
+      link.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(link.href);
+      }, 500);
+    });
+  }
+
+
+  onTransportExcelUpload(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      import('xlsx').then(XLSX => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows: any[] = XLSX.utils.sheet_to_json(sheet, { raw: false, dateNF: 'yyyy-mm-dd', defval: '' });
+        const normalized = rows.map(row => {
+          const n: any = {};
+          Object.keys(row).forEach(k => { n[k.replace(/\*/g, '').replace(/\s*\(.*?\)/g, '').trim()] = row[k]; });
+          return n;
+        });
+        this.transportExcelRows = normalized.map((row, idx) => this.validateTransportRow(row, idx + 2));
+        this.transportValidated = false;
+        this.transportExcelDialogVisible = true;
+        this.cdr.markForCheck();
+      });
+    };
+    reader.readAsArrayBuffer(file);
+    (event.target as HTMLInputElement).value = '';
+  }
+
+  onNtExcelUpload(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      import('xlsx').then(XLSX => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows: any[] = XLSX.utils.sheet_to_json(sheet, { raw: false, dateNF: 'yyyy-mm-dd', defval: '' });
+        const normalized = rows.map(row => {
+          const n: any = {};
+          Object.keys(row).forEach(k => { n[k.replace(/\*/g, '').replace(/\s*\(.*?\)/g, '').trim()] = row[k]; });
+          return n;
+        });
+        this.ntExcelRows = normalized.map((row, idx) => this.validateNtRow(row, idx + 2));
+        this.ntValidated = false;
+        this.ntExcelDialogVisible = true;
+        this.cdr.markForCheck();
+      });
+    };
+    reader.readAsArrayBuffer(file);
+    (event.target as HTMLInputElement).value = '';
+  }
+
+  // --- Validation Helpers -------------------------------------------
+  private findOptionByLabel(options: any[], name: string): any | null {
+    if (!name?.toString().trim()) return null;
+    const val = name.toString().trim().toLowerCase();
+    return options.find(opt => opt.label?.toString().toLowerCase() === val || opt.name?.toString().toLowerCase() === val) || null;
+  }
+
+  private findOptionByLabelOrValue(options: any[], name: string): any | null {
+    if (!name?.toString().trim()) return null;
+    const val = name.toString().trim().toLowerCase();
+    return options.find(opt =>
+      opt.label?.toString().toLowerCase() === val ||
+      opt.value?.toString().toLowerCase() === val ||
+      opt.name?.toString().toLowerCase() === val
+    ) || null;
+  }
+
+  private parseExcelDate(val: any): Date | null {
+    if (!val) return null;
+    if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+    const str = val.toString().trim();
+    if (!str) return null;
+    const d = new Date(str);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  // Returns "YYYY-MM-DD" string for storage in row.mapped � compatible with
+  // input[type=date] binding. Returns null if the value is invalid.
+  private parseExcelDateString(val: any): string | null {
+    const d = this.parseExcelDate(val);
+    if (!d) return null;
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  private normalizeIncludingChargeTypeInput(value: any): string[] {
+    if (value == null) return [];
+
+    if (Array.isArray(value)) {
+      return value
+        .map((item: any) => {
+          if (typeof item === 'string') return item.trim();
+          if (item && typeof item === 'object') {
+            return (
+              item.label ??
+              item.codeValue ??
+              item.name ??
+              item.value ??
+              item.id ??
+              ''
+            ).toString().trim();
+          }
+          return String(item).trim();
+        })
+
+        .filter(Boolean);
+    }
+
+    return value
+      .toString()
+      .split(',')
+      .map((s: string) => s.trim())
+      .filter(Boolean);
+  }
+
+  private getIncludingChargeTypeResponseLabels(value: any): string[] {
+    if (!Array.isArray(value)) return [];
+    return value
+      .map((item: any) => {
+        if (item == null) return '';
+        if (typeof item === 'string') return item.trim();
+        return (
+          item.label ??
+          item.codeValue ??
+          item.name ??
+          item.value ??
+          ''
+        ).toString().trim();
+      })
+
+      .filter(Boolean);
+  }
+
+  private validateTransportRow(row: any, rowNum: number): ExcelRow {
+    const errors: string[] = [];
+
+    if (!row['Service']?.toString().trim()) errors.push('Service is required');
+    if (!row['Sub Service']?.toString().trim()) errors.push('Sub Service is required');
+    // Vehicle Type is optional in current form
+    if (!row['Geo Type']?.toString().trim()) errors.push('Geo Type is required');
+    if (!row['From Geo Name']?.toString().trim()) errors.push('From Geo Name is required');
+    if (!row['To Geo Name']?.toString().trim()) errors.push('To Geo Name is required');
+    if (!row['Transit UOM']?.toString().trim()) errors.push('Transit UOM is required');
+    if (!row['Rate Basis']?.toString().trim()) errors.push('Rate Basis is required');
+
+    const km = parseFloat(row['KM']);
+    if (row['KM'] === '' || row['KM'] === undefined || row['KM'] === null) errors.push('KM is required');
+    else if (isNaN(km) || km < 0) errors.push('KM must be a non-negative number');
+
+    const transitTime = parseInt(row['Transit Time'], 10);
+    if (row['Transit Time'] === '' || row['Transit Time'] === undefined || row['Transit Time'] === null) errors.push('Transit Time is required');
+    else if (isNaN(transitTime) || transitTime < 0) errors.push('Transit Time must be a non-negative integer');
+
+    const freightRate = parseFloat(row['Rate']);
+    if (row['Rate'] === '' || row['Rate'] === undefined || row['Rate'] === null) errors.push('Rate is required');
+    else if (isNaN(freightRate) || freightRate < 0) errors.push('Rate must be a non-negative number');
+
+    const baseValue = parseFloat(row['Base Value']);
+    if (row['Base Value'] !== '' && row['Base Value'] !== undefined && row['Base Value'] !== null && (isNaN(baseValue) || baseValue < 0)) {
+      errors.push('Base Value must be a non-negative number');
+    }
+
+    const incrementRate = parseFloat(row['Increment Rate']);
+    if (row['Increment Rate'] !== '' && row['Increment Rate'] !== undefined && row['Increment Rate'] !== null && (isNaN(incrementRate) || incrementRate < 0)) {
+      errors.push('Increment Rate must be a non-negative number');
+    }
+
+    const startDate = this.parseExcelDate(row['Start Date']);
+    const startDateStr = this.parseExcelDateString(row['Start Date']);
+    if (!row['Start Date']?.toString().trim()) errors.push('Start Date is required');
+    else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid � use YYYY-MM-DD`);
+
+    const endDate = this.parseExcelDate(row['End Date']);
+    const endDateStr = this.parseExcelDateString(row['End Date']);
+    if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
+    else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid � use YYYY-MM-DD`);
+
+    if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
+
+    return {
+      raw: row, errors, serverErrors: [], isValid: errors.length === 0,
+      serverValid: false, validated: false, selected: errors.length === 0, editing: false,
+      mapped: {
+        service: row['Service']?.toString().trim() || null,
+        subService: row['Sub Service']?.toString().trim() || null,
+        materialType: row['Material Type']?.toString().trim() || null,
+        vehicleType: row['Vehicle Type']?.toString().trim() || null,
+        geoType: row['Geo Type']?.toString().trim() || null,
+        fromGeoName: row['From Geo Name']?.toString().trim() || null,
+        toGeoName: row['To Geo Name']?.toString().trim() || null,
+        km: isNaN(km) ? null : km,
+        transitUom: row['Transit UOM']?.toString().trim() || null,
+        transitTime: isNaN(transitTime) ? null : transitTime,
+        startDate: startDateStr,
+        endDate: endDateStr,
+        freightRate: isNaN(freightRate) ? null : freightRate,
+        rateBasisCode: row['Rate Basis']?.toString().trim() || null,
+        rateBasisUom: (row['Rate Basis UOM'] ?? row['Rate Basis Uom'] ?? row['Rate Basis UOM '] ?? row['Rate Basis Uom '])?.toString().trim() || null,
+        baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
+        incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
+        incrementBase: row['Increment Base']?.toString().trim() || null,
+        includingChargeType: row['Including Charge Type']?.toString().trim() || null,
+      }
+    };
+  }
+
+  private validateNtRow(row: any, rowNum: number): ExcelRow {
+    const errors: string[] = [];
+
+    if (!row['Service']?.toString().trim()) errors.push('Service is required');
+    if (!row['Sub Service']?.toString().trim()) errors.push('Sub Service is required');
+    if (!row['Geo Type']?.toString().trim()) errors.push('Geo Type is required');
+    if (!row['Geo Name']?.toString().trim()) errors.push('Geo Name is required');
+    if (!row['Rate Basis']?.toString().trim()) errors.push('Rate Basis is required');
+
+    const freightRate = parseFloat(row['Rate']);
+    if (row['Rate'] === '' || row['Rate'] === undefined || row['Rate'] === null) errors.push('Rate is required');
+    else if (isNaN(freightRate) || freightRate < 0) errors.push('Rate must be a non-negative number');
+
+    const baseValue = parseFloat(row['Base Value']);
+    if (row['Base Value'] !== '' && row['Base Value'] !== undefined && row['Base Value'] !== null && (isNaN(baseValue) || baseValue < 0)) {
+      errors.push('Base Value must be a non-negative number');
+    }
+
+    const incrementRate = parseFloat(row['Increment Rate']);
+    if (row['Increment Rate'] !== '' && row['Increment Rate'] !== undefined && row['Increment Rate'] !== null && (isNaN(incrementRate) || incrementRate < 0)) {
+      errors.push('Increment Rate must be a non-negative number');
+    }
+
+    const startDate = this.parseExcelDate(row['Start Date']);
+    const startDateStr = this.parseExcelDateString(row['Start Date']);
+    if (!row['Start Date']?.toString().trim()) errors.push('Start Date is required');
+    else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid � use YYYY-MM-DD`);
+
+    const endDate = this.parseExcelDate(row['End Date']);
+    const endDateStr = this.parseExcelDateString(row['End Date']);
+    if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
+    else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid � use YYYY-MM-DD`);
+
+    if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
+
+    return {
+      raw: row, errors, serverErrors: [], isValid: errors.length === 0,
+      serverValid: false, validated: false, selected: errors.length === 0, editing: false,
+      mapped: {
+        service: row['Service']?.toString().trim() || null,
+        subService: row['Sub Service']?.toString().trim() || null,
+        materialType: row['Material Type']?.toString().trim() || null,
+        geoType: row['Geo Type']?.toString().trim() || null,
+        GeoName: row['Geo Name']?.toString().trim() || null,
+        startDate: startDateStr,
+        endDate: endDateStr,
+        freightRate: isNaN(freightRate) ? null : freightRate,
+        rateBasisCode: row['Rate Basis']?.toString().trim() || null,
+        rateBasisUom: (row['Rate Basis UOM'] ?? row['Rate Basis Uom'] ?? row['Rate Basis UOM '] ?? row['Rate Basis Uom '])?.toString().trim() || null,
+        baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
+        incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
+        incrementBase: row['Increment Base']?.toString().trim() || null,
+        includingChargeType: row['Including Charge Type']?.toString().trim() || null,
+      }
+    };
+  }
+
+  // --- Duplicate key builders ---------------------------------------
+  // Normalize any date value to "YYYY-MM-DD" for consistent comparison
+  private normDateKey(val: any): string {
+    if (!val) return '';
+    if (val instanceof Date) {
+      const y = val.getFullYear(), m = String(val.getMonth() + 1).padStart(2, '0'), d = String(val.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    // ISO string like "2026-01-31T18:30:00.000Z" ? take date part only
+    const s = String(val);
+    return s.length > 10 ? s.substring(0, 10) : s;
+  }
+
+  private transportDuplicateKey(row: any): string {
+    return [
+      row.serviceId, row.subServiceId, row.geoType,
+      row.fromGeoName, row.fromDeliveryZone,
+      row.toGeoName, row.toDeliveryZone,
+      this.normDateKey(row.startDate),
+      this.normDateKey(row.endDate)
+    ].join('||');
+  }
+
+  private ntDuplicateKey(row: any): string {
+    return [
+      row.serviceId, row.subServiceId,
+      row.geoType, row.GeoName, row.deliveryZone,
+      this.normDateKey(row.startDate),
+      this.normDateKey(row.endDate)
+    ].join('||');
+  }
+
+  // --- Apply transport validation result to a row -------------------
+  private applyTransportValidationResult(row: ExcelRow, result: TransportValidationResult): void {
+    const errs: string[] = [];
+
+    // Always reset resolved IDs before applying a fresh API response.
+    row.mapped.serviceId = null;
+    row.mapped.subServiceId = null;
+    row.mapped.materialTypeId = null;
+    row.mapped.vehicleTypeId = null;
+    row.mapped.chargeTypeId = null;
+    row.mapped.includingChargeTypeIds = [];
+
+    // Service ? ID
+    if (row.mapped.service) {
+      if (result.serviceId) row.mapped.serviceId = result.serviceId;
+      else errs.push(`Service "${row.mapped.service}" not found`);
+    }
+
+    // Sub Service ? ID
+    if (row.mapped.subService) {
+      if (result.subServiceId) row.mapped.subServiceId = result.subServiceId;
+      else errs.push(`Sub Service "${row.mapped.subService}" not found`);
+    }
+
+    // Material Type ? ID (optional)
+    if (row.mapped.materialType) {
+      if (result.materialTypeId) row.mapped.materialTypeId = result.materialTypeId;
+      else errs.push(`Material Type "${row.mapped.materialType}" not found`);
+    }
+
+    // Vehicle Type ? ID (optional)
+    if (row.mapped.vehicleType) {
+      if (result.vehicleTypeId) row.mapped.vehicleTypeId = result.vehicleTypeId;
+      else errs.push(`Vehicle Type "${row.mapped.vehicleType}" not found`);
+    }
+
+    // Charge Type ? ID (optional)
+    if (row.mapped.chargeType) {
+      if (result.chargeTypeId) row.mapped.chargeTypeId = result.chargeTypeId;
+      else errs.push(`Charge Type "${row.mapped.chargeType}" not found`);
+    }
+
+    // Geo Type ? plain string (e.g. "City") � table stores string
+    row.mapped.geoType = result.geoType || row.mapped.geoType;
+
+    // From Geo Name ? keep original string from Excel (table optionValue is the name string)
+    // API returns fromGeoNameId to confirm existence; if null ? not found
+    if (row.mapped.fromGeoName && !result.fromGeoNameId)
+      errs.push(`From Geo Name "${row.mapped.fromGeoName}" not found`);
+    row.mapped.fromGeoName = result.fromGeoName || row.mapped.fromGeoName;
+
+    // From Delivery Zone ? plain string auto-resolved by backend (e.g. "Normal" or zone name)
+    row.mapped.fromDeliveryZone = result.fromDeliveryZone || row.mapped.fromDeliveryZone;
+
+    // To Geo Name ? keep original string from Excel
+    if (row.mapped.toGeoName && !result.toGeoNameId)
+      errs.push(`To Geo Name "${row.mapped.toGeoName}" not found`);
+    row.mapped.toGeoName = result.toGeoName || row.mapped.toGeoName;
+
+    // To Delivery Zone ? plain string auto-resolved by backend
+    row.mapped.toDeliveryZone = result.toDeliveryZone || row.mapped.toDeliveryZone;
+
+    // Transit UOM ? keep original string from Excel (table optionValue is label e.g. "Month (mo)")
+    // API returns transitUomId to confirm existence; if null ? not found
+    if (row.mapped.transitUom && !result.transitUomId)
+      errs.push(`Transit UOM "${row.mapped.transitUom}" not found`);
+    row.mapped.transitUom = result.transitUom || row.mapped.transitUom;
+
+    // Rate Basis ? keep original string (table stores rateBasisCode e.g. "Milligram (mg)")
+    if (row.mapped.rateBasisCode && !result.rateBasisId)
+      errs.push(`Rate Basis "${row.mapped.rateBasisCode}" not found`);
+    row.mapped.rateBasisCode = result.rateBasis || row.mapped.rateBasisCode;
+
+    // Increment Base ? table stores as baseUom (same string label format)
+    if (row.mapped.incrementBase) {
+      if (!result.incrementBaseId)
+        errs.push(`Increment Base "${row.mapped.incrementBase}" not found`);
+      else
+        row.mapped.baseUom = row.mapped.incrementBase; // map to table field name
+    }
+
+    // Including Charge Types ? array of IDs for table (key: includingChargeType)
+    // API returns includingChargeTypeIds array; nulls = not found at that index
+    if (row.mapped.includingChargeType) {
+      const inputNames = this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType);
+      if (inputNames.length > 0 && result.includingChargeTypeIds != null) {
+        const nullIndices: number[] = [];
+        inputNames.forEach((_, idx) => {
+          const id = result.includingChargeTypeIds?.[idx];
+          if (!id) nullIndices.push(idx);
+        });
+        if (nullIndices.length > 0) {
+          const notFound = nullIndices.map(i => inputNames[i] || `item ${i + 1}`).join(', ');
+          errs.push(`Including Charge Type(s) not found: ${notFound}`);
+        }
+        // Store valid IDs � submitted as includingChargeType (array of IDs) to match table
+        row.mapped.includingChargeTypeIds = (result.includingChargeTypeIds || []).filter((id): id is string => !!id);
+
+        const responseLabels = this.getIncludingChargeTypeResponseLabels(result.includingChargeType);
+        if (responseLabels.length) {
+          row.mapped.includingChargeType = responseLabels.join(',');
+        }
+      } else if (inputNames.length > 0) {
+        errs.push(`One or more Including Charge Types not found`);
+      }
+    }
+
+    if (errs.length) {
+      row.serverErrors = errs;
+      row.serverValid = false;
+      row.selected = false;
+      row.editing = true;  // keep inputs editable � still has errors
+    } else {
+      row.serverErrors = [];
+      row.serverValid = true;
+      row.editing = false; // all resolved � switch to readonly display
+      row.selected = true;
+    }
+  }
+
+
+  // --- Apply NT validation result to a row -------------------------
+  // --- Apply NT validation result to a row -------------------------
+  private applyNtValidationResult(row: ExcelRow, result: NtValidationResult): void {
+    const errs: string[] = [];
+
+    // Always reset resolved IDs before applying a fresh API response.
+    row.mapped.serviceId = null;
+    row.mapped.subServiceId = null;
+    row.mapped.materialTypeId = null;
+    row.mapped.chargeTypeId = null;
+    row.mapped.includingChargeTypeIds = [];
+
+    // Service ? ID
+    if (row.mapped.service) {
+      if (result.serviceId) row.mapped.serviceId = result.serviceId;
+      else errs.push(`Service "${row.mapped.service}" not found`);
+    }
+
+    // Sub Service ? ID
+    if (row.mapped.subService) {
+      if (result.subServiceId) row.mapped.subServiceId = result.subServiceId;
+      else errs.push(`Sub Service "${row.mapped.subService}" not found`);
+    }
+
+    // Material Type ? ID (optional)
+    if (row.mapped.materialType) {
+      if (result.materialTypeId) row.mapped.materialTypeId = result.materialTypeId;
+      else errs.push(`Material Type "${row.mapped.materialType}" not found`);
+    }
+
+    // Charge Type ? ID (optional)
+    if (row.mapped.chargeType) {
+      if (result.chargeTypeId) row.mapped.chargeTypeId = result.chargeTypeId;
+      else errs.push(`Charge Type "${row.mapped.chargeType}" not found`);
+    }
+
+    // Geo Type ? plain string (e.g. "City") � table stores string
+    row.mapped.geoType = result.geoType || row.mapped.geoType;
+
+    // Geo Name ? keep original string from Excel (table optionValue is the name string, stored as GeoName)
+    // API returns GeoNameId to confirm existence; if null ? not found
+    if (row.mapped.GeoName && !result.GeoNameId)
+      errs.push(`Geo Name "${row.mapped.GeoName}" not found`);
+    row.mapped.GeoName = result.GeoName || row.mapped.GeoName;
+
+    // Delivery Zone ? plain string auto-resolved by backend
+    row.mapped.deliveryZone = result.deliveryZone || row.mapped.deliveryZone;
+
+    // Rate Basis ? keep original string (stored as rateBasisCode)
+    if (row.mapped.rateBasisCode && !result.rateBasisId)
+      errs.push(`Rate Basis "${row.mapped.rateBasisCode}" not found`);
+    row.mapped.rateBasisCode = result.rateBasis || row.mapped.rateBasisCode;
+
+    // Increment Base ? table stores as baseUom (same string label format)
+    if (row.mapped.incrementBase) {
+      if (!result.incrementBaseId)
+        errs.push(`Increment Base "${row.mapped.incrementBase}" not found`);
+      else
+        row.mapped.baseUom = row.mapped.incrementBase; // map to table field name
+    }
+
+    // Including Charge Types ? array of IDs for table (key: includingChargeType)
+    if (row.mapped.includingChargeType) {
+      const inputNames = this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType);
+      if (inputNames.length > 0 && result.includingChargeTypeIds != null) {
+        const nullIndices: number[] = [];
+        inputNames.forEach((_, idx) => {
+          const id = result.includingChargeTypeIds?.[idx];
+          if (!id) nullIndices.push(idx);
+        });
+        if (nullIndices.length > 0) {
+          const notFound = nullIndices.map(i => inputNames[i] || `item ${i + 1}`).join(', ');
+          errs.push(`Including Charge Type(s) not found: ${notFound}`);
+        }
+        row.mapped.includingChargeTypeIds = (result.includingChargeTypeIds || []).filter((id): id is string => !!id);
+
+        const responseLabels = this.getIncludingChargeTypeResponseLabels(result.includingChargeType);
+        if (responseLabels.length) {
+          row.mapped.includingChargeType = responseLabels.join(',');
+        }
+      } else if (inputNames.length > 0) {
+        errs.push(`One or more Including Charge Types not found`);
+      }
+    }
+
+    if (errs.length) {
+      row.serverErrors = errs;
+      row.serverValid = false;
+      row.selected = false;
+      row.editing = true;  // keep inputs editable � still has errors
+    } else {
+      row.serverErrors = [];
+      row.serverValid = true;
+      row.editing = false; // all resolved � switch to readonly display
+      row.selected = true;
+    }
+  }
+
+
+  // --- VALIDATE Transport Excel (API call ? then dedup with resolved IDs) -----
+  validateTransportExcel(): void {
+    const selectedRows = this.transportExcelRows.filter(r => r.isValid && r.selected);
+    if (!selectedRows.length) return;
+
+    this.transportExcelRows.forEach(r => {
+      r.serverErrors = [];
+      r.serverValid = false;
+      r.validated = false;
+    });
+    this.transportValidated = false;
+
+    this.transportValidating = true;
+    // Send only dropdown single-select + multi-select fields for validation.
+    const payload = selectedRows.map((r, idx) => ({
+      _rowIndex: idx,
+      service: r.mapped.service,
+      subService: r.mapped.subService,
+      materialType: r.mapped.materialType,
+      vehicleType: r.mapped.vehicleType,
+      geoType: r.mapped.geoType,
+      fromGeoName: r.mapped.fromGeoName,
+      toGeoName: r.mapped.toGeoName,
+      transitUom: r.mapped.transitUom,
+      rateBasis: r.mapped.rateBasisCode,
+      rateBasisUom: r.mapped.rateBasisUom,
+      includingChargeType: this.normalizeIncludingChargeTypeInput(r.mapped.includingChargeType),
+    }));
+
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-rate-charts', { rateCharts: payload })
+
+      .subscribe({
+        next: (res: any) => {
+          this.transportValidating = false;
+          const results: TransportValidationResult[] =
+            res?.data ?? selectedRows.map((_: any, i: number) => ({ _rowIndex: i }));
+
+          // Apply API results first � this resolves all IDs into row.mapped
+          results.forEach(result => {
+            const row = selectedRows[result._rowIndex];
+            if (!row) return;
+            row.validated = true;
+            if (result.fromDeliveryZone) row.mapped.fromDeliveryZone = result.fromDeliveryZone;
+            if (result.toDeliveryZone) row.mapped.toDeliveryZone = result.toDeliveryZone;
+            this.applyTransportValidationResult(row, result);
+          });
+
+          // Now IDs are resolved � run dedup on rows that passed API validation
+          const apiValidRows = selectedRows.filter(r => r.serverValid);
+
+          // Dedup within upload (against other api-valid rows)
+          const seenKeys = new Set<string>();
+          apiValidRows.forEach(r => {
+            const key = this.transportDuplicateKey(r.mapped);
+            if (seenKeys.has(key)) {
+              r.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            } else {
+              seenKeys.add(key);
+            }
+          });
+
+          // Dedup against already-saved table rows
+          const existingKeys = new Set<string>(
+            this.rateCharts.controls.map(c => this.transportDuplicateKey(c.value))
+          );
+          apiValidRows.filter(r => r.serverValid).forEach(r => {
+            if (existingKeys.has(this.transportDuplicateKey(r.mapped))) {
+              r.serverErrors.push('Duplicate row � this combination already exists in the rate chart table');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            }
+          });
+
+          selectedRows.filter(r => !r.validated).forEach(r => r.validated = true);
+          this.transportValidated = true;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.transportValidating = false;
+          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
+          this.transportValidated = true;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  // --- SUBMIT Transport Excel ---------------------------------------
+  submitTransportExcel(): void {
+    if (!this.transportValidated) return;
+    const validRows = this.transportExcelRows.filter(r => r.isValid && r.serverValid && r.selected);
+    validRows.forEach(r => {
+      this.rateCharts.push(this.fb.group({
+        // IDs resolved by API
+        serviceId: [r.mapped.serviceId ?? null],
+        subServiceId: [r.mapped.subServiceId ?? null],
+        materialTypeId: [r.mapped.materialTypeId ?? null],
+        vehicleTypeId: [r.mapped.vehicleTypeId ?? null],
+        chargeTypeId: [r.mapped.chargeTypeId ?? null],
+        // Strings used as-is (table dropdowns bind by label/value=string)
+        geoType: [r.mapped.geoType ?? null],  // e.g. "City"
+        fromGeoName: [r.mapped.fromGeoName ?? null],  // label string, not ID
+        // fromDeliveryZone: [r.mapped.fromDeliveryZone ?? null],  // auto from API e.g. "Normal"
+        toGeoName: [r.mapped.toGeoName ?? null],  // label string, not ID
+        // toDeliveryZone: [r.mapped.toDeliveryZone ?? null],  // auto from API
+        transitUom: [r.mapped.transitUom ?? null],  // label string e.g. "Month (mo)"
+        rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string e.g. "Milligram (mg)"
+        rateBasisUom: [r.mapped.rateBasisUom ?? null],
+        baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
+        // Numerics
+        km: [r.mapped.km],
+        transitTime: [r.mapped.transitTime],
+        freightRate: [r.mapped.freightRate],
+        baseValue: [r.mapped.baseValue],
+        incrementRate: [r.mapped.incrementRate],
+        // Dates � p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
+        startDate: [this.convertToDate(r.mapped.startDate)],
+        endDate: [this.convertToDate(r.mapped.endDate)],
+        // Multi-select: array of IDs
+        includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+    });
+    this.transportExcelDialogVisible = false;
+    this.transportExcelRows = [];
+    this.transportValidated = false;
+    this.cdr.markForCheck();
+  }
+
+  // --- VALIDATE NT Excel (dedup + API call) -------------------------
+  validateNtExcel(): void {
+    const selectedRows = this.ntExcelRows.filter(r => r.isValid && r.selected);
+    if (!selectedRows.length) return;
+
+    this.ntExcelRows.forEach(r => {
+      r.serverErrors = [];
+      r.serverValid = false;
+      r.validated = false;
+    });
+    this.ntValidated = false;
+
+    this.ntValidating = true;
+    // Send only dropdown single-select + multi-select fields for validation.
+    const payload = selectedRows.map((r, idx) => ({
+      _rowIndex: idx,
+      service: r.mapped.service,
+      subService: r.mapped.subService,
+      materialType: r.mapped.materialType,
+      geoType: r.mapped.geoType,
+      GeoName: r.mapped.GeoName,
+      rateBasis: r.mapped.rateBasisCode,
+      rateBasisUom: r.mapped.rateBasisUom,
+      includingChargeType: this.normalizeIncludingChargeTypeInput(r.mapped.includingChargeType),
+    }));
+
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
+
+      .subscribe({
+        next: (res: any) => {
+          this.ntValidating = false;
+          const results: NtValidationResult[] =
+            res?.data ?? selectedRows.map((_: any, i: number) => ({ _rowIndex: i }));
+
+          // Apply API results first � this resolves all IDs into row.mapped
+          results.forEach(result => {
+            const row = selectedRows[result._rowIndex];
+            if (!row) return;
+            row.validated = true;
+            if (result.deliveryZone) row.mapped.deliveryZone = result.deliveryZone;
+            this.applyNtValidationResult(row, result);
+          });
+
+          // Now IDs are resolved � run dedup on rows that passed API validation
+          const apiValidRows = selectedRows.filter(r => r.serverValid);
+
+          // Dedup within upload
+          const seenKeys = new Set<string>();
+          apiValidRows.forEach(r => {
+            const key = this.ntDuplicateKey(r.mapped);
+            if (seenKeys.has(key)) {
+              r.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            } else {
+              seenKeys.add(key);
+            }
+          });
+
+          // Dedup against already-saved table rows
+          const existingKeys = new Set<string>(
+            this.ntRateCharts.controls.map(c => this.ntDuplicateKey(c.value))
+          );
+          apiValidRows.filter(r => r.serverValid).forEach(r => {
+            if (existingKeys.has(this.ntDuplicateKey(r.mapped))) {
+              r.serverErrors.push('Duplicate row � this combination already exists in the NT rate chart table');
+              r.serverValid = false; r.editing = true; r.selected = false;
+            }
+          });
+
+          selectedRows.filter(r => !r.validated).forEach(r => r.validated = true);
+          this.ntValidated = true;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.ntValidating = false;
+          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
+          this.ntValidated = true;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  // --- SUBMIT NT Excel ----------------------------------------------
+  submitNtExcel(): void {
+    if (!this.ntValidated) return;
+    const validRows = this.ntExcelRows.filter(r => r.isValid && r.serverValid && r.selected);
+    validRows.forEach(r => {
+      this.ntRateCharts.push(this.fb.group({
+        // IDs resolved by API
+        serviceId: [r.mapped.serviceId ?? null],
+        subServiceId: [r.mapped.subServiceId ?? null],
+        materialTypeId: [r.mapped.materialTypeId ?? null],
+        chargeTypeId: [r.mapped.chargeTypeId ?? null],
+        // Strings used as-is (table dropdowns bind by label/value=string)
+        geoType: [r.mapped.geoType ?? null],  // e.g. "City"
+        GeoName: [r.mapped.GeoName ?? null],  // string, not ID
+        // deliveryZone: [r.mapped.deliveryZone ?? null],  // auto from API e.g. "Normal"
+        rateBasisCode: [r.mapped.rateBasisCode ?? null],  // label string
+        rateBasisUom: [r.mapped.rateBasisUom ?? null],
+        baseUom: [r.mapped.baseUom ?? null],  // label string (incrementBase)
+        // Numerics
+        freightRate: [r.mapped.freightRate],
+        baseValue: [r.mapped.baseValue],
+        incrementRate: [r.mapped.incrementRate],
+        // Dates � p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
+        startDate: [this.convertToDate(r.mapped.startDate)],
+        endDate: [this.convertToDate(r.mapped.endDate)],
+        // Multi-select: array of IDs
+        includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
+      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+    });
+    this.ntExcelDialogVisible = false;
+    this.ntExcelRows = [];
+    this.ntValidated = false;
+    this.cdr.markForCheck();
+  }
+
+
+  removeTransportExcelRow(index: number): void {
+    this.transportExcelRows.splice(index, 1);
+    this.transportValidated = false;
+    this.cdr.markForCheck();
+  }
+
+  removeNtExcelRow(index: number): void {
+    this.ntExcelRows.splice(index, 1);
+    this.ntValidated = false;
+    this.cdr.markForCheck();
+  }
+
+  hasRowError(row: ExcelRow): boolean {
+    // Show editable inputs if there are any errors OR if the user is actively editing
+    // (editing stays true until a successful validate clears it)
+    return row.errors.length > 0 || row.serverErrors.length > 0 || row.editing;
+  }
+
+  onTransportRowFieldChange(row: ExcelRow): void {
+    const m = row.mapped;
+    const errs: string[] = [];
+    if (!m.service?.trim()) errs.push('Service is required');
+    if (!m.subService?.trim()) errs.push('Sub Service is required');
+    if (!m.vehicleType?.trim()) errs.push('Vehicle Type is required');
+    if (!m.geoType?.trim()) errs.push('Geo Type is required');
+    if (!m.fromGeoName?.trim()) errs.push('From Geo Name is required');
+    // if (!m.fromDeliveryZone?.trim()) errs.push('From Delivery Zone is required');
+    if (!m.toGeoName?.trim()) errs.push('To Geo Name is required');
+    // if (!m.toDeliveryZone?.trim()) errs.push('To Delivery Zone is required');
+    if (!m.transitUom?.trim()) errs.push('Transit UOM is required');
+    if (!m.rateBasisCode?.trim()) errs.push('Rate Basis is required');
+    if (m.km === null || m.km === undefined || isNaN(Number(m.km))) errs.push('KM must be a non-negative number');
+    if (m.transitTime === null || m.transitTime === undefined || isNaN(Number(m.transitTime))) errs.push('Transit Time must be a non-negative integer');
+    if (m.freightRate === null || m.freightRate === undefined || isNaN(Number(m.freightRate))) errs.push('Rate must be a non-negative number');
+    if (m.baseValue !== null && m.baseValue !== undefined && m.baseValue !== '' && isNaN(Number(m.baseValue))) errs.push('Base Value must be a non-negative number');
+    if (m.incrementRate !== null && m.incrementRate !== undefined && m.incrementRate !== '' && isNaN(Number(m.incrementRate))) errs.push('Increment Rate must be a non-negative number');
+    row.errors = errs;
+    row.isValid = errs.length === 0;
+    // Keep row in editing mode � do NOT clear serverErrors or flip editing off.
+    // Inputs stay visible until a successful validate response clears editing.
+    row.editing = true;
+    row.serverValid = false;
+    row.validated = false;
+    row.selected = false;
+    this.transportValidated = false;
+    this.cdr.markForCheck();
+  }
+
+  onNtRowFieldChange(row: ExcelRow): void {
+    const m = row.mapped;
+    const errs: string[] = [];
+    if (!m.service?.trim()) errs.push('Service is required');
+    if (!m.subService?.trim()) errs.push('Sub Service is required');
+    if (!m.geoType?.trim()) errs.push('Geo Type is required');
+    if (!m.GeoName?.trim()) errs.push('Geo Name is required');
+    if (!m.rateBasisCode?.trim()) errs.push('Rate Basis is required');
+    if (m.freightRate === null || m.freightRate === undefined || isNaN(Number(m.freightRate))) errs.push('Rate must be a non-negative number');
+    if (m.baseValue !== null && m.baseValue !== undefined && m.baseValue !== '' && isNaN(Number(m.baseValue))) errs.push('Base Value must be a non-negative number');
+    if (m.incrementRate !== null && m.incrementRate !== undefined && m.incrementRate !== '' && isNaN(Number(m.incrementRate))) errs.push('Increment Rate must be a non-negative number');
+    row.errors = errs;
+    row.isValid = errs.length === 0;
+    // Keep row in editing mode � do NOT clear serverErrors or flip editing off.
+    // Inputs stay visible until a successful validate response clears editing.
+    row.editing = true;
+    row.serverValid = false;
+    row.validated = false;
+    row.selected = false;
+    this.ntValidated = false;
+    this.cdr.markForCheck();
+  }
+
+  // --- Row-level validate -------------------------------------------
+  rowValidating: { [index: number]: boolean } = {};
+
+  validateTransportRowSingle(index: number): void {
+    const row = this.transportExcelRows[index];
+    if (!row) return;
+    this.rowValidating[index] = true;
+    row.serverErrors = [];
+    row.validated = false;
+
+    // Send only dropdown single-select + multi-select fields for validation.
+    const payload = [{
+      _rowIndex: 0,
+      service: row.mapped.service,
+      subService: row.mapped.subService,
+      materialType: row.mapped.materialType,
+      vehicleType: row.mapped.vehicleType,
+      geoType: row.mapped.geoType,
+      fromGeoName: row.mapped.fromGeoName,
+      toGeoName: row.mapped.toGeoName,
+      transitUom: row.mapped.transitUom,
+      rateBasis: row.mapped.rateBasisCode,
+      rateBasisUom: row.mapped.rateBasisUom,
+      includingChargeType: this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType),
+    }];
+
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-rate-charts', { rateCharts: payload })
+
+      .subscribe({
+        next: (res: any) => {
+          this.rowValidating[index] = false;
+          const results: TransportValidationResult[] = res?.data ?? [{ _rowIndex: 0 }];
+          const result = results[0];
+          if (!result) {
+            row.serverValid = true; row.validated = true; row.isValid = true; row.selected = true; row.editing = false;
+            this.cdr.markForCheck(); return;
+          }
+          row.validated = true;
+          if (result.fromDeliveryZone) row.mapped.fromDeliveryZone = result.fromDeliveryZone;
+          if (result.toDeliveryZone) row.mapped.toDeliveryZone = result.toDeliveryZone;
+          this.applyTransportValidationResult(row, result);
+
+          // Dedup only if API validation passed (IDs are now resolved)
+          if (row.serverValid) {
+            const otherRows = this.transportExcelRows.filter((_, i) => i !== index);
+            const isDupUpload = otherRows.some(r => this.transportDuplicateKey(r.mapped) === this.transportDuplicateKey(row.mapped));
+            if (isDupUpload) {
+              row.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              row.serverValid = false; row.editing = true; row.selected = false;
+            } else {
+              const isDupTable = this.rateCharts.controls.some(c => this.transportDuplicateKey(c.value) === this.transportDuplicateKey(row.mapped));
+              if (isDupTable) {
+                row.serverErrors.push('Duplicate row � this combination already exists in the rate chart table');
+                row.serverValid = false; row.editing = true; row.selected = false;
+              }
+            }
+          }
+
+          if (row.serverValid) { row.isValid = true; row.selected = true; }
+          this.transportValidated = this.transportExcelRows.every(
+            r => r.errors.length === 0 && r.serverErrors.length === 0 && r.validated
+          );
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.rowValidating[index] = false;
+          row.validated = true; row.serverValid = true; row.isValid = true; row.selected = true; row.editing = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  validateNtRowSingle(index: number): void {
+    const row = this.ntExcelRows[index];
+    if (!row) return;
+    this.rowValidating[index] = true;
+    row.serverErrors = [];
+    row.validated = false;
+
+    // Send only dropdown single-select + multi-select fields for validation.
+    const payload = [{
+      _rowIndex: 0,
+      service: row.mapped.service,
+      subService: row.mapped.subService,
+      materialType: row.mapped.materialType,
+      geoType: row.mapped.geoType,
+      GeoName: row.mapped.GeoName,
+      rateBasis: row.mapped.rateBasisCode,
+      rateBasisUom: row.mapped.rateBasisUom,
+      includingChargeType: this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType),
+    }];
+
+    this.http.post<any>(environment.baseUrls.api + 'contract/validate-nt-rate-charts', { ntRateCharts: payload })
+
+      .subscribe({
+        next: (res: any) => {
+          this.rowValidating[index] = false;
+          const results: NtValidationResult[] = res?.data ?? [{ _rowIndex: 0 }];
+          const result = results[0];
+          if (!result) {
+            row.serverValid = true; row.validated = true; row.isValid = true; row.selected = true; row.editing = false;
+            this.cdr.markForCheck(); return;
+          }
+          row.validated = true;
+          if (result.deliveryZone) row.mapped.deliveryZone = result.deliveryZone;
+          this.applyNtValidationResult(row, result);
+
+          // Dedup only if API validation passed (IDs are now resolved)
+          if (row.serverValid) {
+            const otherRows = this.ntExcelRows.filter((_, i) => i !== index);
+            const isDupUpload = otherRows.some(r => this.ntDuplicateKey(r.mapped) === this.ntDuplicateKey(row.mapped));
+            if (isDupUpload) {
+              row.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              row.serverValid = false; row.editing = true; row.selected = false;
+            } else {
+              const isDupTable = this.ntRateCharts.controls.some(c => this.ntDuplicateKey(c.value) === this.ntDuplicateKey(row.mapped));
+              if (isDupTable) {
+                row.serverErrors.push('Duplicate row � this combination already exists in the NT rate chart table');
+                row.serverValid = false; row.editing = true; row.selected = false;
+              }
+            }
+          }
+
+          if (row.serverValid) { row.isValid = true; row.selected = true; }
+          this.ntValidated = this.ntExcelRows.every(
+            r => r.errors.length === 0 && r.serverErrors.length === 0 && r.validated
+          );
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.rowValidating[index] = false;
+          row.validated = true; row.serverValid = true; row.isValid = true; row.selected = true; row.editing = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  closeTransportExcelDialog(): void { this.transportExcelDialogVisible = false; this.transportExcelRows = []; this.transportValidated = false; }
+  closeNtExcelDialog(): void { this.ntExcelDialogVisible = false; this.ntExcelRows = []; this.ntValidated = false; }
+
+  toggleAllTransportRows(checked: boolean): void {
+    this.transportExcelRows.filter(r => r.isValid).forEach(r => r.selected = checked);
+  }
+  toggleAllNtRows(checked: boolean): void {
+    this.ntExcelRows.filter(r => r.isValid).forEach(r => r.selected = checked);
+  }
+
+  getDisplayLabel(options: any[], id: any): string {
+    if (!id && id !== 0) return '-';
+    if (Array.isArray(id)) {
+      if (id.length === 0) return '-';
+      return id.map(v => options.find(o => o.value === v)?.label || v).join(', ') || '-';
+    }
+    return options.find(o => o.value === id)?.label || id?.toString() || '-';
+  }
+
+  // uom dropdown typehead
+  onMinimumChargeUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: 'Weight' } } }
+    ).subscribe((res: any) => {
+      this.minimumChargeUomOptions = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onTransitUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: 'Time' } } }
+    ).subscribe((res: any) => {
+      this.transitUom = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onRateBasisUomTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + UOM_ENDPOINTS['GET_ALL'],
+      event.filter,
+      'aliasName',
+      { filters: { type: { codeValue: { in: ['Distance', 'Weight', 'Volume', 'Inventory'] } } } }
+    ).subscribe((res: any) => {
+      this.rateBasisUomOptions = [
+        ...new Map<string, DropdownOption>(
+          (res?.data?.data || [])
+            .flatMap((i: any) =>
+              (i.optionDetails || []).map((o: any): DropdownOption => ({
+                label: o.aliasName || o.value,
+                value: o.value
+              }))
+            )
+            .map((item: DropdownOption): [string, DropdownOption] => [item.value, item])
+        ).values()
+      ].sort((a, b) => a.label.localeCompare(b.label));
+      this.cdr.markForCheck();
+    });
+  }
+
+  loadTermsAndConditions(): void {
+    this.quickCodeService.getQuickCode({
+      filters: { codeType: 'Terms&Condition' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.termsAndConditionOptions = (res?.data?.data || []).map((item: any) => ({
+        label: item.codeValue,
+        value: item.codeValue
+      }));
+    });
+  }
+
+  // QuickCode se row add karo
+  addTermFromQuickCode(value: string): void {
+    if (!value?.trim()) return;
+    if (this.termsAndConditionList.includes(value.trim())) {
+      this.utilityService.showWarn('This term already exists.');
+      return;
+    }
+    this.termsAndConditionList = [...this.termsAndConditionList, value.trim()];
+    this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
+  }
+
+  // User custom input se add karo
+  addCustomTerm(): void {
+    const val = this.customTermInput?.trim();
+    if (!val) {
+      this.utilityService.showWarn('Please enter a term.');
+      return;
+    }
+    if (this.termsAndConditionList.includes(val)) {
+      this.utilityService.showWarn('This term already exists.');
+      return;
+    }
+    this.termsAndConditionList = [...this.termsAndConditionList, val];
+    this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
+    this.customTermInput = '';
+  }
+
+  // Delete karo
+  deleteTerm(index: number): void {
+    this.termsAndConditionList = this.termsAndConditionList.filter((_, i) => i !== index);
+    this.contractForm.patchValue({ termsAndCondition: this.termsAndConditionList });
+  }
+}
+
+
+
+
+
+
+
+
