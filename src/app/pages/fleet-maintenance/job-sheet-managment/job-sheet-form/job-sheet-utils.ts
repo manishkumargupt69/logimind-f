@@ -210,6 +210,7 @@ export function buildUpdatePayload(original: any, current: any) {
   const changedFields =
     walk(original, current) || {};
 
+  // console.log("build update called", changedFields);
   return {
     changedFields,
     files,
