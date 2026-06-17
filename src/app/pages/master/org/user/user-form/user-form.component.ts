@@ -15,7 +15,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { NetworkService } from '@/pages/master/network/network.service';
-import { PartyService } from '@/pages/master/party/party.service';
+import { AccountService } from '@/pages/masterData/account/account.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { OrgService } from '../../org.service';
@@ -43,7 +43,7 @@ export class UserFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private orgService = inject(OrgService);
-  private partyService = inject(PartyService);
+  private accountService = inject(AccountService);
   private creditControlService = inject(CreditControlService);
   private fleetService = inject(FleetService);
   private driverService = inject(DriverService);
@@ -548,7 +548,7 @@ export class UserFormComponent implements OnInit {
   }
 
   private loadVendorDetail(id: string, preserveExisting: boolean): void {
-    this.partyService.detailVendor(id, {
+    this.accountService.detailVendor(id, {
       include: {
         state: { select: { id: true, nameCode: true } },
         city: { select: { id: true, name: true } },
@@ -1103,7 +1103,7 @@ export class UserFormComponent implements OnInit {
 
   private loadVendorOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
+      this.accountService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
         sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
         filters: { 'status': { 'codeValue': 'Approved' } }
       })),
@@ -1146,7 +1146,7 @@ export class UserFormComponent implements OnInit {
 
   private loadUserVendorOptions(searchTerm = ''): void {
     this.mapOptions(
-      this.partyService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
+      this.accountService.getVendor(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
         sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
         filters: { 'status': { 'codeValue': 'Approved' } }
       })),

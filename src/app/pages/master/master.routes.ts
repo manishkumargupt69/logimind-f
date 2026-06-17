@@ -41,11 +41,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./item/item.routes').then(i => i.ITEM_ROUTES)
       },
       {
-        path: 'party',
-        data: { breadcrumb: 'Party' },
-        loadChildren: () => import('./party/party.routes').then(p => p.PARTY_ROUTES)
-      },
-      {
         path: 'ghu',
         data: { breadcrumb: 'GHU' },
         loadChildren: () => import('./ghu/ghu.routes').then(g => g.GHU_ROUTES)
@@ -79,11 +74,6 @@ export const MASTER_ROUTES: Routes = [
         path: 'global',
         data: { breadcrumb: 'Global' },
         loadChildren: () => import('./global/global.route').then(g => g.GLOBAL_ROUTES)
-      },
-      {
-        path: 'admin',
-        data: { breadcrumb: 'Admin' },
-        loadChildren: () => import('./admin/admin.route').then(a => a.ADMIN_ROUTES)
       },
       {
         path: 'formula-master',
