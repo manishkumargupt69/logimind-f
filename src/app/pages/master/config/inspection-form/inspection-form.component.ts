@@ -102,7 +102,18 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
             status: { select: { codeValue: true, id: true } }
           }
         },
-        questionaryConfig: true
+        status: { select: { codeValue: true } },
+        questionaryConfig: {
+          select: {
+            heading: true,
+            title: true,
+            formId: true,
+            module: { select: { componentName: true } },
+            subModule: { select: { componentName: true } },
+            component: { select: { componentName: true } },
+            status: { select: { codeValue: true, id: true } }
+          }
+        }
       },
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
