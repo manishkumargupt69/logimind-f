@@ -1183,3 +1183,9 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
+// MaterialAgainstJobsheet
+export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
+    GET_ALL: `/materialAgainstJobsheet/search-material-against-jobSheet`,
+    GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
+    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
+}

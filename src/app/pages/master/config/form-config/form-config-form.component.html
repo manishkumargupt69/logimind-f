@@ -233,25 +233,25 @@
   </div>
 </form>
 
-<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
-  <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"></button>
-    <button pButton type="button" (click)="resetForm()" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh"></button>
+<div *ngIf="!isReadOnly" class="dynamic-form-sticky-actions split-actions mt-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 w-full">
+  <div class="sticky-actions-left flex flex-wrap gap-2 justify-stretch sm:justify-start">
+    <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="flex-1 sm:flex-initial"></button>
+    <button pButton type="button" (click)="resetForm()" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="flex-1 sm:flex-initial"></button>
   </div>
-  <div class="sticky-actions-right flex gap-2">
-    <button pButton type="button" (click)="openPreview()" [label]="t('buttons.view', 'View')" icon="pi pi-eye"></button>
+  <div class="sticky-actions-right flex flex-wrap gap-2 justify-stretch sm:justify-end">
+    <button pButton type="button" (click)="openPreview()" [label]="t('buttons.view', 'View')" icon="pi pi-eye" class="flex-1 sm:flex-initial"></button>
     <button pButton type="button" (click)="onSubmit()"
       [label]="formConfigId ? (t('buttons.update', 'Update')) : (t('buttons.save', 'Save'))"
-      icon="pi pi-save"></button>
+      icon="pi pi-save" class="flex-1 sm:flex-initial"></button>
     <button pButton type="button" (click)="onSubmit(true)" *ngIf="formConfigId"
       [label]="t('buttons.release', 'Release')"
-      icon="pi pi-check" class="p-button-success"></button>
+      icon="pi pi-check" class="p-button-success flex-1 sm:flex-initial"></button>
   </div>
 </div>
 
-<div *ngIf="isReadOnly" class="dynamic-form-sticky-actions mt-4 flex justify-end">
-  <button pButton type="button" (click)="openPreview()" [label]="t('buttons.view', 'View')" icon="pi pi-eye" class="mr-2"></button>
-  <button pButton type="button" (click)="onCancel()" [label]="t('buttons.back', 'Back')" icon="pi pi-arrow-left"></button>
+<div *ngIf="isReadOnly" class="dynamic-form-sticky-actions mt-4 flex flex-col sm:flex-row justify-end gap-2 w-full">
+  <button pButton type="button" (click)="openPreview()" [label]="t('buttons.view', 'View')" icon="pi pi-eye" class="flex-1 sm:flex-initial"></button>
+  <button pButton type="button" (click)="onCancel()" [label]="t('buttons.back', 'Back')" icon="pi pi-arrow-left" class="flex-1 sm:flex-initial"></button>
 </div>
 
 <p-dialog

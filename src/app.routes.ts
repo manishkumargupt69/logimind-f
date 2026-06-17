@@ -8,6 +8,14 @@ export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
     { path: 'auth', loadChildren: () => import('@/pages/auth/auth.routes') },
     {
+        path: 'public-form/questionaryResponse/preview-success',
+        loadComponent: () => import('./app/pages/public-form/pages/success-preview.component').then(m => m.SuccessPreviewComponent)
+    },
+    {
+        path: 'public-form/questionaryResponse/:id',
+        loadChildren: () => import('./app/pages/public-form/public-form.routes').then(m => m.PUBLIC_FORM_ROUTES)
+    },
+    {
         path: '',
         component: AppLayout,
         children: [
