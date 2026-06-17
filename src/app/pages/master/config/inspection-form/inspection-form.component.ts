@@ -91,7 +91,21 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { documentId: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
-      include:{inspectionFormConfig:{select:{heading:true,title:true, module:{select:{componentName:true}},subModule:{select:{componentName:true}},component:{select:{componentName:true}}}}},
+      include: {
+        inspectionFormConfig: {
+          select: {
+            heading: true,
+            title: true,
+            module: { select: { componentName: true } },
+            subModule: { select: { componentName: true } },
+            component: { select: { componentName: true } }
+          }
+        },
+        questionaryConfig: true,
+        employee: { select: { fullName: true, nameCode: true, email: true, phoneNumber: true, id: true } },
+        customer: { select: { name: true, nameCode: true, email: true, mobile: true, phoneNumber: true, id: true } },
+        vendor: { select: { name: true, nameCode: true, email: true, mobile: true, phoneNumber: true, id: true } }
+      },
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra
@@ -198,7 +212,8 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
       answers['inspectionDate'] = detail.inspectionDate;
     }
 
-    (detail.responses || []).forEach((section) => {
+    const responsesArray = Array.isArray(detail.responses) ? detail.responses : [];
+    responsesArray.forEach((section) => {
       (section.questions || []).forEach((question) => {
         const controlName = `question_${question.questionId}`;
         const answer = question.answer;
@@ -214,36 +229,65 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
   }
 
   private mapRenderConfig(detail: InspectionFormResponseItem): DynamicFormConfig | null {
-    if (!detail?.responses?.length) {
+    const config = detail.questionaryConfig || detail.inspectionFormConfig;
+    if (!config) {
       return null;
     }
 
-    return {
-      id: detail.inspectionFormConfigId,
-      formId: detail.inspectionFormConfigId,
-      heading: detail.inspectionFormConfig.heading || '',
-      title: detail.inspectionFormConfig.title || '',
-      moduleId: '',
-      subModuleId: '',
-      componentId: '',
-      inspectionDate: !!detail.inspectionDate,
-      sections: detail.responses.map((section, sectionIndex) => ({
-        id: section.sectionId || sectionIndex + 1,
-        title: section.sectionTitle,
-        questions: (section.questions || []).map((question, questionIndex) => ({
-          id: question.questionId || questionIndex + 1,
-          question: question.question,
-          fieldType: (question.fieldType as 'text' | 'textarea' | 'radio' | 'checkbox') || 'text',
-          mandatory: !!question.mandatory,
-          photoRequired: !!question.photoRequired,
-          options: Array.isArray(question.answer)
-            ? question.answer.map((option) => String(option))
-            : typeof question.answer === 'string' && question.answer
-              ? [question.answer]
-              : []
+    const responsesArray = Array.isArray(detail.responses) ? detail.responses : [];
+
+    if (responsesArray.length > 0) {
+      return {
+        id: detail.inspectionFormConfigId,
+        formId: detail.inspectionFormConfigId,
+        heading: config.heading || '',
+        title: config.title || '',
+        moduleId: '',
+        subModuleId: '',
+        componentId: '',
+        inspectionDate: !!detail.inspectionDate,
+        sections: responsesArray.map((section, sectionIndex) => ({
+          id: section.sectionId || sectionIndex + 1,
+          title: section.sectionTitle,
+          questions: (section.questions || []).map((question, questionIndex) => ({
+            id: question.questionId || questionIndex + 1,
+            question: question.question,
+            fieldType: (question.fieldType as any) || 'text',
+            mandatory: !!question.mandatory,
+            photoRequired: !!question.photoRequired,
+            options: Array.isArray(question.answer)
+              ? question.answer.map((option) => String(option))
+              : typeof question.answer === 'string' && question.answer
+                ? [question.answer]
+                : []
+          }))
         }))
-      }))
-    };
+      };
+    } else {
+      const sections = Array.isArray(config.sections) ? config.sections : [];
+      return {
+        id: config.id || detail.inspectionFormConfigId,
+        formId: config.formId || detail.inspectionFormConfigId,
+        heading: config.heading || '',
+        title: config.title || '',
+        moduleId: config.moduleId || '',
+        subModuleId: config.subModuleId || '',
+        componentId: config.componentId || '',
+        inspectionDate: !!config.inspectionDate,
+        sections: sections.map((section: any, sectionIndex: number) => ({
+          id: section.id || sectionIndex + 1,
+          title: section.title,
+          questions: (section.questions || []).map((question: any, questionIndex: number) => ({
+            id: question.id || questionIndex + 1,
+            question: question.question,
+            fieldType: question.fieldType || 'text',
+            mandatory: !!question.mandatory,
+            photoRequired: !!question.photoRequired,
+            options: Array.isArray(question.options) ? question.options : []
+          }))
+        }))
+      };
+    }
   }
 
   ngOnDestroy(): void {

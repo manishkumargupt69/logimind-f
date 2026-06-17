@@ -21,6 +21,35 @@
   </div>
 
   <form [formGroup]="responseForm" (ngSubmit)="onSubmit()" class="render-form">
+    <!-- Basic Info Section -->
+    <div *ngIf="hasBasicInfo" class="card render-section basic-info-section">
+      <div class="render-section-header">
+        <h3>{{ t('label.basicInfo', 'Basic Information') }}</h3>
+      </div>
+      <div class="grid grid-cols-12 gap-4 mt-3">
+        <div class="col-span-12 md:col-span-3" *ngIf="basicInfo.name">
+          <span class="text-500 block text-xs font-semibold uppercase">{{ t('label.name', 'Name') }}</span>
+          <span class="text-900 font-medium">{{ basicInfo.name }}</span>
+        </div>
+        <div class="col-span-12 md:col-span-3" *ngIf="basicInfo.email">
+          <span class="text-500 block text-xs font-semibold uppercase">{{ t('label.email', 'Email') }}</span>
+          <span class="text-900 font-medium">{{ basicInfo.email }}</span>
+        </div>
+        <div class="col-span-12 md:col-span-3" *ngIf="basicInfo.mobile || basicInfo.contactNo">
+          <span class="text-500 block text-xs font-semibold uppercase">{{ t('label.phoneNumber', 'Phone Number') }}</span>
+          <span class="text-900 font-medium">{{ basicInfo.mobile || basicInfo.contactNo }}</span>
+        </div>
+        <div class="col-span-12 md:col-span-3" *ngIf="basicInfo.notifyVia || basicInfo.sendVia">
+          <span class="text-500 block text-xs font-semibold uppercase">{{ t('label.sendVia', 'Send Via') }}</span>
+          <span class="text-900 font-medium">{{ basicInfo.notifyVia || basicInfo.sendVia }}</span>
+        </div>
+        <div class="col-span-12 md:col-span-3" *ngIf="basicInfo.lastResponseDate">
+          <span class="text-500 block text-xs font-semibold uppercase">{{ t('label.lastResponseDate', 'Last Response Date & Time') }}</span>
+          <span class="text-900 font-medium">{{ (basicInfo.lastResponseDate | date: 'dd-MMM-yyyy HH:mm') || '-' }}</span>
+        </div>
+      </div>
+    </div>
+
     <div *ngIf="config.inspectionDate" class="card render-section render-section-intro">
       <label class="form-label">
         {{ t('label.inspectionDate', 'Inspection Date') }} <span class="text-red-500">*</span>

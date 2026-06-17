@@ -243,6 +243,9 @@
     <button pButton type="button" (click)="onSubmit()"
       [label]="formConfigId ? (t('buttons.update', 'Update')) : (t('buttons.save', 'Save'))"
       icon="pi pi-save"></button>
+    <button pButton type="button" (click)="onSubmit(true)" *ngIf="formConfigId"
+      [label]="t('buttons.release', 'Release')"
+      icon="pi pi-check" class="p-button-success"></button>
   </div>
 </div>
 
