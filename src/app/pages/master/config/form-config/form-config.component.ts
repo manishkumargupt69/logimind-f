@@ -14,11 +14,34 @@ import { FormConfigService } from './form-config.service';
 import { DynamicFormConfig, FormConfigSearchResponse } from './form-config.model';
 import { FormConfigRenderComponent } from './form-config-render.component';
 
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextModule } from 'primeng/inputtext';
+import { DatePickerModule } from 'primeng/datepicker';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { environment } from 'src/environment/environment';
+
 @Component({
   selector: 'app-form-config',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
+  imports: [
+    CommonModule,
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    FormConfigRenderComponent,
+    ReactiveFormsModule,
+    FormsModule,
+    DropdownModule,
+    InputTextModule,
+    DatePickerModule,
+    LazyDropdownComponent,
+    ButtonModule,
+    TooltipModule
+  ],
   templateUrl: './form-config.component.html',
   styleUrl: './form-config.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -31,6 +54,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
   private readonly translationService = inject(TranslationService);
+  private readonly fb = inject(FormBuilder);
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
 
@@ -42,11 +66,36 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   showDelete = false;
   showView = false;
   showFormPreview = false;
+  showLaunch = false;
   showPreviewDialog = false;
   previewConfig: DynamicFormConfig | null = null;
   moduleName = '';
   componentName = '';
   lastSelectedRows: DynamicFormConfig[] = [];
+
+  // Launch Dialog Properties
+  showLaunchDialog = false;
+  launchFormGroup!: FormGroup;
+  selectedConfigId: string | null = null;
+  selectedConfig: DynamicFormConfig | null = null;
+  button3Enable = false;
+  private rowDestroy$s: Subject<void>[] = [];
+
+  launchTypes = [
+    { label: 'Employee', value: 'Employee' },
+    { label: 'Customer', value: 'Customer' },
+    { label: 'Vendor', value: 'Vendor' }
+  ];
+
+  sendViaOptions = [
+    { label: 'Email', value: 'Email' },
+    { label: 'WhatsApp', value: 'WhatsApp' },
+    { label: 'SMS', value: 'Sms' }
+  ];
+
+  employeeEndpoint = environment.baseUrls.api + 'employee/search-employee';
+  customerEndpoint = environment.baseUrls.api + 'customer/search-customer';
+  vendorEndpoint = environment.baseUrls.api + 'vendor/search-vendor';
 
   columnDefs: ColDef[] = [];
 
@@ -70,6 +119,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   exportFn = (payload: object) => this.formConfigService.search(this.buildPayload(payload));
 
   ngOnInit(): void {
+    this.initializeLaunchForm();
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
@@ -81,6 +131,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || 'Inspection';
       }
       this.setToolbarPermissions();
+      this.updateButtonStates();
     });
 
     this.getData();
@@ -93,10 +144,11 @@ export class FormConfigComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.search ? { search: { title: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      include:{
-        module:true,
-        subModule:true,
-        component:true,
+      include: {
+        module: { select: { componentName: true, id: true } },
+        subModule: { select: { componentName: true, id: true } },
+        component: { select: { componentName: true, id: true } },
+        status: { select: { codeValue: true, id: true } }
       },
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra
@@ -110,6 +162,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
 
   onSelectionChange(row: DynamicFormConfig | DynamicFormConfig[] | null): void {
     this.lastSelectedRows = Array.isArray(row) ? row : row ? [row] : [];
+    this.updateButtonStates();
   }
 
   addData(): void {
@@ -124,6 +177,11 @@ export class FormConfigComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn(
         this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
       );
+      return;
+    }
+
+    if (selected?.status?.codeValue !== 'Draft') {
+      this.utilityService.showWarn('You cannot edit Released forms');
       return;
     }
 
@@ -213,6 +271,282 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     this.showEdit = permissions.includes('write') || !permissions.length;
     this.showDelete = permissions.includes('delete') || !permissions.length;
     this.showFormPreview = permissions.includes('read') || !permissions.length;
+    this.showLaunch = permissions.includes('read') || !permissions.length;
+  }
+
+
+  updateButtonStates(): void {
+    const selected = this.lastSelectedRows[0];
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    const hasWrite = permissions.includes('write') || !permissions.length;
+    const hasDelete = permissions.includes('delete') || !permissions.length;
+    const hasRead = permissions.includes('read') || !permissions.length;
+
+    if (!selected) {
+      this.showEdit = hasWrite;
+      this.showDelete = hasDelete;
+      this.button3Enable = false;
+      return;
+    }
+
+    if (selected.status?.codeValue === 'Released') {
+      this.showEdit = false;
+      this.showDelete = false;
+      this.button3Enable = hasRead;
+    } else {
+      this.showEdit = hasWrite;
+      this.showDelete = hasDelete;
+      this.button3Enable = false;
+    }
+  }
+
+  initializeLaunchForm(): void {
+    this.rowDestroy$s.forEach(s => {
+      s.next();
+      s.complete();
+    });
+    this.rowDestroy$s = [];
+
+    this.launchFormGroup = this.fb.group({
+      launchRows: this.fb.array([])
+    });
+  }
+
+  get launchRows(): FormArray {
+    return this.launchFormGroup?.get('launchRows') as FormArray;
+  }
+
+  private isSyncing = false;
+
+  private syncField(fieldName: string, value: any, sourceIndex: number): void {
+    if (this.isSyncing) return;
+    this.isSyncing = true;
+
+    this.launchRows.controls.forEach((ctrl, i) => {
+      if (ctrl.get(fieldName)?.value !== value) {
+        ctrl.get(fieldName)?.setValue(value, { emitEvent: false });
+      }
+
+      // If launchType changed, clear entity details for all other rows
+      if (fieldName === 'launchType' && i !== sourceIndex) {
+        ctrl.patchValue({
+          entityId: null,
+          name: '',
+          email: '',
+          contactNo: ''
+        }, { emitEvent: false });
+      }
+    });
+
+    this.isSyncing = false;
+  }
+
+  addLaunchRow(): void {
+    let defaultType = null;
+    let defaultSendVia = null;
+    let defaultLastResponseDate = null;
+
+    const length = this.launchRows.length;
+    if (length > 0) {
+      const lastRow = this.launchRows.at(length - 1);
+      defaultType = lastRow.get('launchType')?.value;
+      defaultSendVia = lastRow.get('sendVia')?.value;
+      defaultLastResponseDate = lastRow.get('lastResponseDate')?.value;
+    }
+
+    const row = this.fb.group({
+      launchType: [defaultType, Validators.required],
+      entityId: [null],
+      name: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      contactNo: ['', Validators.required],
+      sendVia: [defaultSendVia, Validators.required],
+      lastResponseDate: [defaultLastResponseDate, Validators.required]
+    });
+
+    const rowDestroy$ = new Subject<void>();
+    this.rowDestroy$s.push(rowDestroy$);
+
+    row.get('launchType')?.valueChanges.pipe(takeUntil(rowDestroy$)).subscribe(val => {
+      this.syncField('launchType', val, this.launchRows.controls.indexOf(row));
+    });
+
+    row.get('sendVia')?.valueChanges.pipe(takeUntil(rowDestroy$)).subscribe(val => {
+      this.syncField('sendVia', val, this.launchRows.controls.indexOf(row));
+    });
+
+    row.get('lastResponseDate')?.valueChanges.pipe(takeUntil(rowDestroy$)).subscribe(val => {
+      this.syncField('lastResponseDate', val, this.launchRows.controls.indexOf(row));
+    });
+
+    this.launchRows.push(row);
+  }
+
+  removeLaunchRow(index: number): void {
+    this.launchRows.removeAt(index);
+    if (this.rowDestroy$s[index]) {
+      this.rowDestroy$s[index].next();
+      this.rowDestroy$s[index].complete();
+      this.rowDestroy$s.splice(index, 1);
+    }
+  }
+
+  onTypeChange(index: number): void {
+    const row = this.launchRows.at(index);
+    if (!row) return;
+    row.patchValue({
+      entityId: null,
+      name: '',
+      email: '',
+      contactNo: ''
+    });
+  }
+
+  onEntitySelect(option: any, index: number): void {
+    const row = this.launchRows.at(index);
+    if (!row) return;
+
+    if (!option) {
+      row.patchValue({
+        entityId: null,
+        name: '',
+        email: '',
+        contactNo: ''
+      });
+      return;
+    }
+
+    const name = option.fullName || option.nameCode || option.name || '';
+    const email = option.email || option.emailId || '';
+    const contactNo = option.phoneNumber || option.contactNo || option.phone || option.mobile || '';
+
+    row.patchValue({
+      entityId: option.id,
+      name: name,
+      email: email,
+      contactNo: contactNo
+    });
+  }
+
+  getEndpoint(row: any): string {
+    const type = row.get('launchType')?.value;
+    if (type === 'Employee') {
+      return this.employeeEndpoint;
+    } else if (type === 'Customer') {
+      return this.customerEndpoint;
+    } else if (type === 'Vendor') {
+      return this.vendorEndpoint;
+    }
+    return '';
+  }
+
+  getPayload(row: any): any {
+    const type = row.get('launchType')?.value;
+    if (type === 'Employee') {
+      return {
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        select: { id: true, fullName: true, nameCode: true, email: true, phoneNumber: true }
+      };
+    } else if (type === 'Customer') {
+      return {
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        select: { id: true, name: true, nameCode: true, email: true, mobile: true, phoneNumber: true }
+      };
+    } else if (type === 'Vendor') {
+      return {
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        select: { id: true, name: true, nameCode: true, email: true, mobile: true, phoneNumber: true }
+      };
+    }
+    return {};
+  }
+
+  getOptionLabel(row: any): string {
+    const type = row.get('launchType')?.value;
+    if (type === 'Employee') {
+      return 'fullName';
+    }
+    return 'nameCode';
+  }
+
+  launchForm(row?: DynamicFormConfig | DynamicFormConfig[] | null | void): void {
+    const selected = this.getSingleRow((row as DynamicFormConfig | DynamicFormConfig[] | null) ?? this.lastSelectedRows);
+    const id = selected?.id || selected?.formId;
+    if (!id) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToView', 'Please select a row to view.')
+      );
+      return;
+    }
+
+    if (selected?.status?.codeValue !== 'Released') {
+      this.utilityService.showWarn('You can only launch Released forms.');
+      return;
+    }
+
+    this.selectedConfigId = id;
+    this.selectedConfig = selected;
+    this.initializeLaunchForm();
+    this.addLaunchRow();
+    this.showLaunchDialog = true;
+  }
+
+  submitLaunch(): void {
+    if (this.launchFormGroup.invalid) {
+      this.launchFormGroup.markAllAsTouched();
+      this.utilityService.showWarn('Please fill all required fields correctly.');
+      return;
+    }
+
+    const rowsValue = this.launchRows.value;
+    if (!rowsValue.length) {
+      this.utilityService.showWarn('Please add at least one person to launch the form.');
+      return;
+    }
+
+    if (!this.selectedConfigId) {
+      this.utilityService.showWarn('No form configuration selected.');
+      return;
+    }
+
+    const payload = rowsValue.map((row: any) => {
+      const item: any = {
+        launchType: row.launchType,
+        employeeId: row.launchType === 'Employee' ? row.entityId : null,
+        customerId: row.launchType === 'Customer' ? row.entityId : null,
+        vendorId: row.launchType === 'Vendor' ? row.entityId : null,
+        name: row.name,
+        email: row.email,
+        contactNo: row.contactNo,
+        sendVia: row.sendVia,
+        lastResponseDate: row.lastResponseDate ? new Date(row.lastResponseDate).toISOString() : null
+      };
+
+      Object.keys(item).forEach(key => {
+        if (!item[key]) {
+          delete item[key];
+        }
+      });
+
+      return item;
+    });
+
+    this.formConfigService.launch(this.selectedConfigId, payload).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(
+          this.t('messages.launchedSuccessfully', 'Launched successfully')
+        );
+        this.showLaunchDialog = false;
+        this.selectedConfigId = null;
+        this.getData();
+      },
+      error: (error) => {
+        this.utilityService.showError(error?.error?.message || error?.message);
+      }
+    });
   }
 
   private getData(): void {
@@ -220,6 +554,8 @@ export class FormConfigComponent implements OnInit, OnDestroy {
       next: (response: FormConfigSearchResponse) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
+        this.lastSelectedRows = [];
+        this.updateButtonStates();
       },
       error: (error) => {
         this.utilityService.showError(error?.error?.message || error?.message);
@@ -234,6 +570,11 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.rowDestroy$s.forEach(s => {
+      s.next();
+      s.complete();
+    });
+    this.rowDestroy$s = [];
   }
 }
 

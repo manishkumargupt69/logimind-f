@@ -21,6 +21,34 @@
   </div>
 
   <form [formGroup]="responseForm" (ngSubmit)="onSubmit()" class="render-form">
+    <div *ngIf="hasBasicInfo" class="card render-section basic-info-section mb-4">
+      <div class="render-section-header">
+        <h3>{{ t('label.basicInfo', 'Basic Information') }}</h3>
+      </div>
+      <div class="flex flex-wrap justify-between mt-3 gap-x-4 gap-y-3">
+        <div *ngIf="basicInfo.name" class="flex-1 min-w-[150px]">
+          <label class="form-label font-bold mb-1 block">{{ t('label.name', 'Name') }}</label>
+          <input pInputText type="text" [value]="basicInfo.name" [readonly]="true" class="w-full" />
+        </div>
+        <div *ngIf="basicInfo.email" class="flex-1 min-w-[150px]">
+          <label class="form-label font-bold mb-1 block">{{ t('label.email', 'Email') }}</label>
+          <input pInputText type="text" [value]="basicInfo.email" [readonly]="true" class="w-full" />
+        </div>
+        <div *ngIf="basicInfo.mobile || basicInfo.contactNo" class="flex-1 min-w-[150px]">
+          <label class="form-label font-bold mb-1 block">{{ t('label.phoneNumber', 'Phone Number') }}</label>
+          <input pInputText type="text" [value]="basicInfo.mobile || basicInfo.contactNo" [readonly]="true" class="w-full" />
+        </div>
+        <div *ngIf="basicInfo.notifyVia || basicInfo.sendVia" class="flex-1 min-w-[150px]">
+          <label class="form-label font-bold mb-1 block">{{ t('label.sendVia', 'Send Via') }}</label>
+          <input pInputText type="text" [value]="basicInfo.notifyVia || basicInfo.sendVia" [readonly]="true" class="w-full" />
+        </div>
+        <div *ngIf="basicInfo.lastResponseDate" class="flex-1 min-w-[150px]">
+          <label class="form-label font-bold mb-1 block">{{ t('label.lastResponseDate', 'Last Response Date & Time') }}</label>
+          <input pInputText type="text" [value]="(basicInfo.lastResponseDate | date: 'dd-MMM-yyyy HH:mm') || '-'" [readonly]="true" class="w-full" />
+        </div>
+      </div>
+    </div>
+
     <div *ngIf="config.inspectionDate" class="card render-section render-section-intro">
       <label class="form-label">
         {{ t('label.inspectionDate', 'Inspection Date') }} <span class="text-red-500">*</span>

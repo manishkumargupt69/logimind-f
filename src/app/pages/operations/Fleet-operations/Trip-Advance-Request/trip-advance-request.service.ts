@@ -51,13 +51,16 @@ export class TripAdvanceRequestService {
     return this.apiClient.post(TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_ALL, payload);
   }
 
+  getAdvanceDisbursements(payload: any): Observable<any> {
+    return this.apiClient.post(`tripAdvanceDisburse/search-disburse`, payload);
+  }
+
   deleteTripAdvanceRequest(ids: any[]): Observable<any> {
     return this.apiClient.post(TRIP_ADVANCE_REQUEST_ENDPOINTS.DELETE, ids);
   }
 
   detailTripAdvance(id: string, payload: any): Observable<any> {
-    // Exact endpoint match without path variables. Sending the ID safely via payload.
-    return this.apiClient.post(`tripAdvanceRequest/details-tripAdvanceRequest`, { ...payload, id });
+    return this.apiClient.post(`tripAdvanceRequest/details-tripAdvanceRequest/${id}`, payload);
   }
 
   updateAdvanceRequestStatus(payload: { ids: string[], status: string }): Observable<any> {
@@ -68,4 +71,7 @@ export class TripAdvanceRequestService {
     return this.apiClient.post(`tripAdvanceRequest/process-disbursement`, payload);
   }
 
+  searchDisbursements(advanceRequestId: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post(`tripAdvanceDisburse/search-disburse`, payload);
+  }
 }

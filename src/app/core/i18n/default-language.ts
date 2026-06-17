@@ -119,6 +119,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cancel": "Cancel"
     },
     "dialogs": {
+        "launchForm": "Launch Form",
         "deleteConfirmation": "Delete Confirmation",
         "deleteConfirmationMessage": "Are you sure you want to delete this data?",
         "deleteRowAndBelow": "Deleting this row will also delete row(s) below. Are you sure?",
@@ -175,6 +176,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "review": "Review"
     },
     "buttons": {
+        "addRow": "Add Row",
+        "launch": "Launch",
         "documentStatus": "Document Status",
         "subModule": "Sub Module",
         "subEvent": "Sub Event",
@@ -297,6 +300,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ormDetails": "ORM Details"
     },
     "placeholder": {
+        "selectLaunchType": "Select Launch Type",
+        "selectEntity": "Select Entity",
+        "selectSendVia": "Select Send Via",
         "selectWorkItem": "Select Work Item",
         "enterWorkItemDescription": "e.g. Replace engine oil and filter",
         "selectSkills": "Select Skills",
@@ -541,6 +547,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterApprovedQty": "Enter approved qty..."
     },
     "label": {
+        "launchType": "Launch Type",
+        "entity": "Entity",
+        "sendVia": "Send Via",
+        "lastResponseDate": "Last Response Date & Time",
+        "personDetails": "Person Details",
         "preventiveMaintenanceReference": "Preventive Maintenance Reference",
         "noPmSelectedInReference": "No preventive maintenance items selected in the previous tab.",
         "stockQuantity": "Stock Quantity",
@@ -1170,7 +1181,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "justification": "Justification",
         "rfqDate": "RFQ Date",
         "deliveryLocation": "Delivery Location",
-        "lastResponseDate": "Last Response Date",
         "rfqItemsDetails": "RFQ Items Details",
         "expectedDeliveryDate": "Expected Delivery Date",
         "rfqSupplierDetails": "RFQ Supplier Details",

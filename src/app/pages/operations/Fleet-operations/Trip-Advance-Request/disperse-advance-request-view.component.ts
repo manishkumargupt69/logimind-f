@@ -22,7 +22,7 @@ import { TripAdvanceRequestService } from './trip-advance-request.service';
     InputNumberModule,
     TextareaModule
   ],
-  templateUrl: './disburse-advance-request-view.component.html'
+  templateUrl: './disperse-advance-request-view.component.html'
 })
 export class DisburseAdvanceRequestViewComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -66,24 +66,31 @@ export class DisburseAdvanceRequestViewComponent implements OnInit {
     const payload = {
       include: {
         vehicle: true,
-        advancePurpose: true,
-        advanceType: true,
+        advancePurpose: { include: { advanceType: true } },
+        advanceType: { include: { advanceType: true, subAdvTypes: true } },
         hsdSource: true,
         fuelVendor: true
       }
     };
     this.tripAdvanceRequestService.detailTripAdvance(id, payload).subscribe({
       next: (res: any) => {
-        const data = res?.data?.data || res?.data || {};
+        let data = res?.data?.data || res?.data || {};
+        if (Array.isArray(data)) {
+          data = data[0] || {};
+        }
+        const reqData = data.advanceRequest ? data.advanceRequest : data;
+
+        const purposeName = reqData.advancePurpose?.advanceType?.codeValue || reqData.advancePurpose?.codeValue || reqData.advancePurposeId || data.advancePurposeId || '';
+
         this.viewForm.patchValue({
-          advanceRequestNo: data.advanceRequestNo || '',
-          vehicleNumber: data.vehicleNumber || data.vehicle?.vehicleNumber || '',
-          tripNumber: data.tripNumber || '',
-          driverName: data.driverName || '',
-          advanceAmount: data.advanceAmount || null,
-          advancePurpose: data.advancePurpose?.subAdvType || data.advancePurpose?.name || data.advancePurpose?.codeValue || data.advancePurposeId || '',
-          status: data.status || '',
-          remarks: data.remarks || ''
+          advanceRequestNo: reqData.advanceRequestNo || '',
+          vehicleNumber: reqData.vehicleNumber || reqData.vehicle?.vehicleNumber || '',
+          tripNumber: reqData.tripNumber || reqData.tripNo || '',
+          driverName: reqData.driverName || reqData.driver?.name || '',
+          advanceAmount: reqData.advanceAmount || null,
+          advancePurpose: purposeName,
+          status: reqData.status || '',
+          remarks: reqData.remarks || ''
         }, { emitEvent: false });
       }
     });
