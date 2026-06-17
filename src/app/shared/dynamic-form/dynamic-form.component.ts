@@ -32,9 +32,9 @@ import { FileUploadComponent } from '../components/file-upload';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
-import { RoleComponentMapComponent } from '@/pages/master/client/role-component-map/role-component-map.component';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -123,7 +123,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleComponentMapComponent, MobileCountryInputComponent
+    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleMenuMappingComponent, MobileCountryInputComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
@@ -4253,8 +4253,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // --- Dependent autofill logic for tabular fields after edit ---
     columns.forEach((col: any) => {
       if (col.options?.type === 'dependent' && col.options?.parentField) {
-        const parentFieldName = typeof col.options.parentField === 'object' && col.options.parentField !== null 
-          ? col.options.parentField.field 
+        const parentFieldName = typeof col.options.parentField === 'object' && col.options.parentField !== null
+          ? col.options.parentField.field
           : col.options.parentField;
         const parentValue = this.tabularForms[fieldName]?.get(parentFieldName)?.value || this.form.value[parentFieldName];
         // If childValue is present, use it for autofill
