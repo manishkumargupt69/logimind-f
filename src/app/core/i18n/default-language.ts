@@ -147,7 +147,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "jobExecutionDetails": "Job Execution Details",
         "uploadPod": "Upload POD",
         "noTripFound": "No Trip Found",
-        "noTripAdvanceWarning": "Trip doesn't exist for this vehicle. Advance can't be given."
+        "noTripAdvanceWarning": "Trip doesn't exist for this vehicle. Advance can't be given.",
+        "jobSheetApproval": "Job Sheet Approval"
     },
     "tabs": {
         "access": "Access",
@@ -534,7 +535,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterAmount": "Enter Amount",
         "selectStore": "Select Store",
         "selectItemCode": "Select Item",
-        "selectUom": "Select UoM"
+        "selectUom": "Select UoM",
+        "enterApprovedQty": "Enter approved qty..."
     },
     "label": {
         "preventiveMaintenanceReference": "Preventive Maintenance Reference",
@@ -549,7 +551,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillDescription": "Skill Description",
         "skillSet": "Skill Set",
         "skillLevel": "Skill Level",
-         resourceQty: "Resource Quantity",
+        resourceQty: "Resource Quantity",
         "issueTo": "Issue To",
         "unloadQty": "Unload Qty",
         "podStatus": "POD Status",
@@ -1358,7 +1360,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "requiredQty": "Required Qty",
         "noMaterialsAdded": "No material requirements added. Select a store and click Add Material to add items.",
         "materials": "Materials",
-        "materialsPlaceholder": "Request and authorize spare parts, lubricants, tyres, and items from the inventory store."
+        "materialsPlaceholder": "Request and authorize spare parts, lubricants, tyres, and items from the inventory store.",
+        "approvedQty": "Approved Qty"
     },
     "errorMessages": {
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
@@ -1543,7 +1546,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemSubGroupRequired": "Item Sub Group is required",
         "itemCodeRequired": "Item is required",
         "requiredQtyRequired": "Required Qty is required",
-        "uomRequired": "UoM is required"
+        "uomRequired": "UoM is required",
+        "approvedQtyExceeded": "Approved quantity cannot exceed required quantity"
     },
     "common": {
         "refresh": "Refresh",
@@ -1589,7 +1593,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskStartTriggered": "Task start action triggered.",
         "taskEndTriggered": "Task end action triggered.",
         "tripAdvanceUpdated": "Trip Advance Request updated successfully.",
-        "tripAdvanceSubmitted": "Trip Advance Request submitted successfully."
+        "tripAdvanceSubmitted": "Trip Advance Request submitted successfully.",
+        "loadingDetails": "Loading job sheet details...",
+        "noMaterialsRequired": "No materials required for this job sheet."
     },
     "meta": {
         "lang": "en",

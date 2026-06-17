@@ -22,7 +22,6 @@ import { TableModule } from 'primeng/table';
 import { ProcurementService } from '../../procurement.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { PartyService } from '@/pages/master/party/party.service';
 import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { ItemService } from '@/pages/master/item/item.service';
@@ -32,6 +31,7 @@ import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { primeNgModules } from '@/importPrimeNg';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
+import { AccountService } from '@/pages/masterData/account/account.service';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -238,7 +238,7 @@ export class GsrnFormComponent {
 
   constructor(
     private process_service: ProcurementService,
-    private partyService: PartyService,
+    private accountService: AccountService,
     private inventoryService: InventoryService,
     private quickService: QuickCodeService,
     private networkService: NetworkService,
@@ -306,7 +306,7 @@ export class GsrnFormComponent {
   }
 
   loadVendorOptions() {
-    this.partyService.getVendor({
+    this.accountService.getVendor({
       sortBy: 'nameCode',
       sortOrder: 'asc',
       include: { status: { select: { codeValue: true } } },

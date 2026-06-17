@@ -9,7 +9,6 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { PartyService } from '../../party/party.service';
 import { ProcessService } from '../process.service';
 
 @Component({
