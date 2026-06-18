@@ -13,13 +13,13 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { FormConfigService } from '@/pages/master/config/form-config/form-config.service';
 import { EventService } from '../event.service';
 import { FleetService } from '../../fleet.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-event-form',
@@ -56,7 +56,7 @@ export class EventFormComponent {
     private eventService: EventService,
     private fleetService: FleetService,
     private FormConfigService: FormConfigService,
-    private quickService: QuickCodeService,
+    private quickService: GlobalService,
     private networkService: NetworkService,
     private orgService: OrgService
   ) { }

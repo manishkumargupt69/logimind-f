@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { VehicleTypeComponent } from './vehicle-type.component';
+import { HappayMasterComponent } from './happay-master.component';
 
-describe('VehicleTypeComponent', () => {
-  let component: VehicleTypeComponent;
-  let fixture: ComponentFixture<VehicleTypeComponent>;
+describe('HappayMasterComponent', () => {
+  let component: HappayMasterComponent;
+  let fixture: ComponentFixture<HappayMasterComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VehicleTypeComponent]
+      imports: [HappayMasterComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(VehicleTypeComponent);
+    fixture = TestBed.createComponent(HappayMasterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

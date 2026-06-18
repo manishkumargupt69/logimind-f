@@ -271,6 +271,14 @@ export const CUSTOMER_ENDPOINTS = {
     GET_DETAIL: `customer/details-customer`
 };
 
+export const CUSTOMER_GROUP_ENDPOINTS = {
+    ADD: `customerGroup/add-customerGroup`,
+    GET_ALL: `customerGroup/search-customerGroup`,
+    UPDATE: `customerGroup/update-customerGroup`,
+    DELETE: `customerGroup/delete-customerGroup`,
+    GET_DETAIL: `customerGroup/details-customerGroup`
+};
+
 export const USER_ENDPOINTS = {
     ADD: `user/add-user`,
     GET_ALL: `user/search-user`,
@@ -813,6 +821,13 @@ export const Fleet_TRAFFIC_ENDPOINTS = {
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
+export const HAPPAY_MASTER_ENDPOINTS = {
+    SEARCH: `happyDownloadMaster/search-happyDownloadMaster`,
+    DETAILS: `happyDownloadMaster/details-happyDownloadMaster`,
+    ADD: `happyDownloadMaster/add-happyDownloadMaster`,
+    UPDATE: `happyDownloadMaster/update-happyDownloadMaster`,
+    DELETE: `happyDownloadMaster/delete-happyDownloadMaster`
+};
 export const ACCESS_MANAGEMENT_TABLE_ENDPOINTS = {
     ADD: 'accessManagementTable/add-accessManagementTable',
     UPDATE: 'accessManagementTable/update-accessManagementTable',

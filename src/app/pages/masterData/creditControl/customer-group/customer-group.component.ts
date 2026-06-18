@@ -1,43 +1,45 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { CreditControlService } from '../credit-control.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '../../master.service';
-import { GhuService } from '../ghu.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
-  selector: 'app-cus-ghumap',
+  selector: 'app-customer-group',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './cus-ghumap.component.html',
-  styleUrl: './cus-ghumap.component.scss',
+  templateUrl: './customer-group.component.html',
+  styleUrl: './customer-group.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class CusGHUMapComponent implements OnDestroy {
+export class CustomerGroupComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private ghuService = inject(GhuService);
-  private formEvents = inject(MasterFormEventsService);
+  private creditControlService = inject(CreditControlService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
-  showAdd = false;
-  showEdit = false;
+  showAdd = true;
+  showEdit = true;
   showDelete = false;
   showView = false;
+  showAddLabel = 'Add';
+  showEditLabel = 'Edit';
+  showDeleteLabel = 'Delete';
+  showViewLabel = 'View';
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -49,6 +51,7 @@ export class CusGHUMapComponent implements OnDestroy {
     flex: 1,
     minWidth: 150
   };
+
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,9 +59,10 @@ export class CusGHUMapComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.ghuService.getCusGHUMap(finalPayload);
+    return this.creditControlService.getCustomerGroup(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -69,22 +73,44 @@ export class CusGHUMapComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
+      include: {
+        postalCode: { select: { code: true } },
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
+        accountManager: { select: { nameCode: true } },
+        salesPerson: { select: { nameCode: true } },
+        LOB: { select: { codeValue: true } },
+        customerGroup: { select: { codeValue: true } },
+        companyType: { select: { codeValue: true } },
+        category: { select: { codeValue: true } },
+        country: { select: { nameCode: true } },
+        contacts: true,
+        gstDetail: {
+          include: { state: { select: { nameCode: true } } }
+        },
+        customerAddress: {
+          include: {
+            state: { select: { nameCode: true, id: true } },
+            addressType: { select: { codeValue: true, id: true } },
+            country: { select: { nameCode: true, id: true } },
+            city: { select: { name: true, id: true } },
+            postalCode: { select: { code: true, id: true } }
+          }
+        }
+      }
     };
   }
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
@@ -97,6 +123,7 @@ export class CusGHUMapComponent implements OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -106,16 +133,16 @@ export class CusGHUMapComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.ghuService.getCusGHUMap(this.buildPayload()).subscribe(response => {
+    this.creditControlService.getCustomerGroup(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/ghu/cus-ghu-map/cus-ghu-map-form'], {
+    this.router.navigate(['/masterData/creditControl/customer-group/customer-group-form'], {
       info: {
-        master: 'cusGhuMap',
+        master: 'customerGroup',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -127,34 +154,40 @@ export class CusGHUMapComponent implements OnDestroy {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/ghu/cus-ghu-map/cus-ghu-map-form'], {
+
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn('You are not allowed to edit this record.');
+      return;
+    }
+    this.router.navigate(['/masterData/creditControl/customer-group/customer-group-form'], {
       info: {
-        master: 'cusGhuMap',
+        master: 'customerGroup',
         initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
+
   viewData(row: any) {
     if (!row) {
-      this.ghuService.getCusGHUMap(this.buildPayload()).subscribe(response => {
+      this.creditControlService.getCustomerGroup(this.buildPayload()).subscribe((response: any) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/ghu/cus-ghu-map/cus-ghu-map-form'], {
+    this.router.navigate(['/masterData/creditControl/customer-group/customer-group-form'], {
       info: {
-        master: 'cusGhuMap',
+        master: 'customerGroup',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
+
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
@@ -170,11 +203,11 @@ export class CusGHUMapComponent implements OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} customer ghu mapping(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} customer(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.ghuService.deleteCusGHUMap(idArray).subscribe({
+        this.creditControlService.deleteCustomerGroup(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -183,10 +216,8 @@ export class CusGHUMapComponent implements OnDestroy {
     });
   }
 
-
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-}  
+}

@@ -99,7 +99,7 @@ export class MasterFormComponent implements OnInit {
           'client', 'user', 'company', 'role', 'userRole', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'vehicle-type-model', 'ledgerConfig',
-          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee',
+          'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group"].includes(segment)
       );
@@ -954,7 +954,7 @@ export class MasterFormComponent implements OnInit {
       'consignor-consignee': '/master/config/consignor-consignee',
       'material': '/master/config/material',
       'service': '/master/config/service',
-      'quickCode': '/master/quick-code/quick-code',
+      'quickCode': '/masterData/global/quick-code',
       'client': '/masterData/global/client',
       'company': '/master/org/company',
       'user': '/master/org/user',
@@ -967,13 +967,14 @@ export class MasterFormComponent implements OnInit {
       'billing-party': '/masterData/creditControl/billing-party',
       'customerContract': '/masterData/creditControl/customer-contract',
       'payment-terms': '/masterData/creditControl/paymentTerm',
-      'ghu': '/master/ghu/ghu',
-      'cusGhuMap': '/master/ghu/cus-ghumap',
+      'ghu': '/masterData/inventory/ghu',
+      'cusGhuMap': '/masterData/creditControl/cus-ghu-map',
       'item': '/master/item/item',
       'article': '/master/item/article',
       'oem': '/master/item/oem',
       'equipment': '/master/item/equipment',
       'service-job-map': '/master/config/service-job-map',
+      'customerGroup': '/masterData/creditControl/customer-group',
       'prefix': '/master/network/prefix',
       'vehicle-type': '/masterData/fleet/vehicle-type',
       'vehicle': '/masterData/fleet/vehicle',
@@ -994,7 +995,7 @@ export class MasterFormComponent implements OnInit {
       'onHand': '/master/item/onhand-inventory',
       'po': '/procurement/po',
       'trip': '/master/org/trip',
-      'codeType': '/master/quick-code/quick-code',
+      'codeType': '/masterData/global/quick-code',
       'fleetTraffic': '/masterData/fleet/fleet-traffic',
       'HSN Code': '/master/item/hsncode',
       'employee': '/master/config/employee',
@@ -1022,6 +1023,7 @@ export class MasterFormComponent implements OnInit {
       'item-work-group': '/master/item-work-group',
       'vehicle-type-model': '/masterData/fleet/vehicle-model',
       'ledgerConfig': '/master/finance/ledger-config',
+      'happay-master': '/masterData/fleet/happay-master',
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

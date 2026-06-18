@@ -16,7 +16,7 @@ export class InventoryService {
   private readonly apiClient = inject(ApiClientService);
 
   // GHU
-  getGhus(payload: any): Observable<any> {
+  getGhu(payload: any): Observable<any> {
     return this.apiClient.post(GHU_ENDPOINTS.GET_ALL, payload);
   }
 

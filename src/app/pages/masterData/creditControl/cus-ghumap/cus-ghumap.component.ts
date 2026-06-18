@@ -7,28 +7,25 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '../../master.service';
-import { GhuService } from '../ghu.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-
+import { CreditControlService } from '../credit-control.service';
 
 @Component({
-  selector: 'app-ghu',
+  selector: 'app-cus-ghumap',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './ghu.component.html',
-  styleUrl: './ghu.component.scss',
+  templateUrl: './cus-ghumap.component.html',
+  styleUrl: './cus-ghumap.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class GhuComponent implements OnDestroy {
+export class CusGHUMapComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private ghuService = inject(GhuService);
+  private creditControlService = inject(CreditControlService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -59,7 +56,7 @@ export class GhuComponent implements OnDestroy {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.ghuService.getGHU(finalPayload);
+    return this.creditControlService.getCusGHUMap(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -70,21 +67,7 @@ export class GhuComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      include: {
-        ghuCode: { select: { nameCode: true } },
-        materialType: { select: { codeValue: true } },
-        compatibilitiesFrom: {
-          include: {
-            to: { select: { nameCode: true } }
-          }
-        },
-        equipment: {
-          include: {
-            equipment: { select: { nameCode: true } }
-          }
-        }
-      }
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -121,16 +104,16 @@ export class GhuComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.ghuService.getGHU(this.buildPayload()).subscribe(response => {
+    this.creditControlService.getCusGHUMap(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+    this.router.navigate(['/masterData/creditControl/cus-ghu-map/cus-ghu-map-form'], {
       info: {
-        master: 'ghu',
+        master: 'cusGhuMap',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -144,9 +127,9 @@ export class GhuComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+    this.router.navigate(['/masterData/creditControl/cus-ghu-map/cus-ghu-map-form'], {
       info: {
-        master: 'ghu',
+        master: 'cusGhuMap',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -154,16 +137,16 @@ export class GhuComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.ghuService.getGHU(this.buildPayload()).subscribe(response => {
+      this.creditControlService.getCusGHUMap(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/ghu/ghu/ghu-form'], {
+    this.router.navigate(['/masterData/creditControl/cus-ghu-map/cus-ghu-map-form'], {
       info: {
-        master: 'ghu',
+        master: 'cusGhuMap',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -185,11 +168,11 @@ export class GhuComponent implements OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} ghu(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} customer ghu mapping(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.ghuService.deleteGHU(idArray).subscribe({
+        this.creditControlService.deleteCusGHUMap(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -204,4 +187,4 @@ export class GhuComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-}
+}  

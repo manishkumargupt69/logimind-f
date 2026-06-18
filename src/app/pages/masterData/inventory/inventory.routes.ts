@@ -8,6 +8,12 @@ export const INVENTORY_ROUTES: Routes = [
     loadComponent: () => import('./ghu/ghu.component').then(m => m.GhuComponent)
   },
   {
+    path: 'ghu/ghu-form',
+    data: { breadcrumb: 'GHU Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
     path: 'item',
     data: { breadcrumb: 'Item' },
     loadComponent: () => import('./item/item.component').then(m => m.ItemComponent)

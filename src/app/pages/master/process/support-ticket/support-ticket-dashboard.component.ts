@@ -16,7 +16,6 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '../process.service';
 import { environment } from 'src/environment/environment';
@@ -27,6 +26,7 @@ import {
   SupportTicketDashboardService,
   SupportTicketRecentItem
 } from './support-ticket-dashboard.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 interface DashboardMetricCard {
   label: string;
@@ -68,7 +68,7 @@ interface SelectOption {
 export class SupportTicketDashboardComponent implements OnInit {
   private readonly dashboardService = inject(SupportTicketDashboardService);
   private readonly processService = inject(ProcessService);
-  private readonly quickCodeService = inject(QuickCodeService);
+  private readonly globalService = inject(GlobalService);
   private readonly orgService = inject(OrgService);
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly utilityService = inject(UtilityService);
@@ -344,7 +344,7 @@ export class SupportTicketDashboardComponent implements OnInit {
       this.userOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
     });
 
-    this.quickCodeService.getQuickCode({
+    this.globalService.getQuickCode({
       filters: { codeType: 'Status' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
@@ -352,7 +352,7 @@ export class SupportTicketDashboardComponent implements OnInit {
       this.statusOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
     });
 
-    this.quickCodeService.getQuickCode({
+    this.globalService.getQuickCode({
       filters: { codeType: 'Priority' },
       sortBy: 'codeValue',
       sortOrder: 'asc'

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GlobalComponent } from './global.component';
+import { CustomerGroupComponent } from './customer-group.component';
 
-describe('GlobalComponent', () => {
-  let component: GlobalComponent;
-  let fixture: ComponentFixture<GlobalComponent>;
+describe('CustomerGroupComponent', () => {
+  let component: CustomerGroupComponent;
+  let fixture: ComponentFixture<CustomerGroupComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GlobalComponent]
+      imports: [CustomerGroupComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(GlobalComponent);
+    fixture = TestBed.createComponent(CustomerGroupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
