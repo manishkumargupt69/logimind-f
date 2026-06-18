@@ -20242,6 +20242,247 @@ export class MasterFieldConfigService {
 
         ]
       }
+      case 'happay-master': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'userId',
+                label: 'label.userId',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[a-zA-Z0-9]+$'
+                  },
+                  errorMessages: {
+                    required: 'User ID is required',
+                    pattern: 'User ID can contain only letters and numbers'
+                  }
+                },
+                placeholder: 'placeholder.enterUserId'
+              },
+              {
+                name: 'firstName',
+                label: 'label.firstName',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[A-Za-z ]+$'
+                  },
+                  errorMessages: {
+                    required: 'First name is required',
+                    pattern: 'First name can contain only alphabets'
+                  }
+                },
+                placeholder: 'placeholder.enterFirstName'
+              },
+              {
+                name: 'middleName',
+                label: 'label.middleName',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Za-z ]*$'
+                  },
+                  errorMessages: {
+                    pattern: 'Middle name can contain only alphabets'
+                  }
+                },
+                placeholder: 'placeholder.enterMiddleName'
+              },
+              {
+                name: 'lastName',
+                label: 'label.lastName',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[A-Za-z ]+$'
+                  },
+                  errorMessages: {
+                    required: 'Last name is required',
+                    pattern: 'Last name can contain only alphabets'
+                  }
+                },
+                placeholder: 'placeholder.enterLastName'
+              },
+              {
+                name: 'emailId',
+                label: 'label.email',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    email: true
+                  },
+                  errorMessages: {
+                    required: 'Email is required',
+                    email: 'Please enter a valid email address'
+                  }
+                },
+                placeholder: 'placeholder.enterEmail'
+              },
+              {
+                name: 'mobileNumber',
+                label: 'label.mobile',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[0-9]{10}$'
+                  },
+                  errorMessages: {
+                    required: 'Mobile number is required',
+                    pattern: 'Mobile number must be exactly 10 digits'
+                  }
+                },
+                specialCase: 'numbers-only',
+                placeholder: 'placeholder.enterMobile'
+              },
+              {
+                name: 'walletId',
+                label: 'label.walletId',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[a-zA-Z0-9]+$'
+                  },
+                  errorMessages: {
+                    pattern: 'Wallet ID can contain only letters and numbers'
+                  }
+                },
+                placeholder: 'placeholder.enterWalletId'
+              },
+              {
+                name: 'balance',
+                label: 'label.balance',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    pattern: '^[0-9]+(\.[0-9]{1,2})?$'
+                  },
+                  errorMessages: {
+                    pattern: 'Balance must be a valid amount'
+                  }
+                },
+                specialCase: 'numbers-only',
+                placeholder: 'placeholder.enterBalance'
+              },
+              {
+                name: 'walletType',
+                label: 'label.walletType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true
+                },
+                placeholder: 'placeholder.selectWalletType'
+              },
+              {
+                name: 'ifsc',
+                label: 'label.ifscCode',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Z]{4}0[A-Z0-9]{6}$'
+                  },
+                  errorMessages: {
+                    pattern: 'IFSC code must be in format ABCD0123456'
+                  }
+                },
+                placeholder: 'placeholder.enterIfsc'
+              },
+              {
+                name: 'bankAccountNumber',
+                label: 'label.bankAccountNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[0-9]{9,18}$'
+                  },
+                  errorMessages: {
+                    pattern: 'Bank account number must be between 9 and 18 digits'
+                  }
+                },
+                specialCase: 'numbers-only',
+                placeholder: 'placeholder.enterBankAccount'
+              },
+              {
+                name: 'userCardKitId',
+                label: 'label.userCardKitId',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[a-zA-Z0-9]+$'
+                  },
+                  errorMessages: {
+                    pattern: 'Card Kit ID can contain only letters and numbers'
+                  }
+                },
+                placeholder: 'placeholder.enterCardKitId'
+              },
+              {
+                name: 'vehicleNo',
+                label: 'label.vehicleNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$'
+                  },
+                  errorMessages: {
+                    pattern: 'Enter a valid vehicle number (e.g., UP16AB1234)'
+                  }
+                },
+                placeholder: 'placeholder.enterVehicleNumber'
+              },
+              {
+                name: 'phoneNumber',
+                label: 'label.phone',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[0-9]{10}$'
+                  },
+                  errorMessages: {
+                    pattern: 'Phone number must be exactly 10 digits'
+                  }
+                },
+                specialCase: 'numbers-only',
+                placeholder: 'placeholder.enterPhone'
+              }
+            ]
+          }
+        ];
+      }
       default: return [];
 
     }
