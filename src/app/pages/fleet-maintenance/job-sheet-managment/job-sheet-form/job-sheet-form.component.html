@@ -109,11 +109,30 @@
                 <label for="workshopVendorId" class="font-semibold text-sm">
                   {{ t('label.workshop', 'Workshop') }} <span class="required text-red-500">*</span>
                 </label>
-                <input pInputText id="workshopVendorId" formControlName="workshopVendorId"
-                  [placeholder]="t('placeholder.enterWorkshop', 'Enter Workshop Name')" class="w-full" />
+                <p-dropdown id="workshopVendorId" [appendTo]="'body'" [options]="workshopOptions"
+                  formControlName="workshopVendorId"
+                  [placeholder]="t('placeholder.selectWorkshop', 'Select Workshop')" class="w-full"
+                  optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onWorkshopFilter($event)"></p-dropdown>
                 <div class="error-message text-red-500 text-xs mt-1"
                   *ngIf="jobSheetForm.get('basic_info.workshopVendorId')?.invalid && jobSheetForm.get('basic_info.workshopVendorId')?.touched">
                   {{ t('errorMessages.workshopRequired', 'Workshop is required') }}
+                </div>
+              </div>
+
+              <!-- Store -->
+              <div class="form-field flex flex-col gap-1">
+                <label for="storeId" class="font-semibold text-sm">
+                  {{ t('label.selectStore', 'Select Store') }} <span class="required text-red-500">*</span>
+                </label>
+                <p-dropdown id="storeId" [appendTo]="'body'" [options]="storeOptions" formControlName="storeId"
+                  [placeholder]="t('placeholder.selectStore', 'Select Store')" class="w-full"
+                  optionLabel="label" optionValue="value" [filter]="true"
+                  (onFilter)="onStoreFilter($event)"
+                  (onChange)="onStoreChange($event)"
+                  [disabled]="!jobSheetForm.get('basic_info.locationId')?.value"></p-dropdown>
+                <div class="error-message text-red-500 text-xs mt-1"
+                  *ngIf="jobSheetForm.get('basic_info.storeId')?.invalid && jobSheetForm.get('basic_info.storeId')?.touched">
+                  {{ t('errorMessages.storeRequired', 'Store is required') }}
                 </div>
               </div>
 
@@ -556,8 +575,6 @@
                     <th style="width: 3.5rem" class="text-center">{{ t('label.selected', 'Select') }}</th>
                     <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }}</th>
                     <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
-                    <th style="width: 7rem" class="text-center">{{ t('label.everyRunKm', 'Every KM') }}</th>
-                    <th style="width: 7rem" class="text-center">{{ t('label.periodDays', 'Period Days') }}</th>
                     <th style="width: 7rem" class="text-center">{{ t('label.dueKm', 'Due KM') }}</th>
                     <th style="width: 7rem" class="text-center">{{ t('label.dueDate', 'Due Date') }}</th>
                     <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
@@ -591,16 +608,6 @@
                       <span class="text-sm">
                         {{ ctrl.get('workItemName')?.value || '—' }}
                       </span>
-                    </td>
-
-                    <!-- Every Run KM -->
-                    <td class="text-center text-sm">
-                      {{ ctrl.get('everyRunKm')?.value != null ? (ctrl.get('everyRunKm')?.value | number) : '—' }}
-                    </td>
-
-                    <!-- Period Days -->
-                    <td class="text-center text-sm">
-                      {{ ctrl.get('periodDays')?.value != null ? ctrl.get('periodDays')?.value : '—' }}
                     </td>
 
                     <!-- Due KM -->
@@ -659,7 +666,7 @@
 
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td [attr.colspan]="isReadOnly ? 12 : 13" class="text-center p-6">
+                    <td [attr.colspan]="isReadOnly ? 10 : 11" class="text-center p-6">
                       <div class="flex flex-col items-center gap-2">
                         <i class="pi pi-shield text-3xl text-gray-300"></i>
                         <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive maintenance items. Click Add Manually or go back and ensure a vehicle with a configured schedule is selected.') }}</span>
@@ -741,30 +748,13 @@
                 </div>
               </p-accordionTab>
             </p-accordion>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <!-- Select Store -->
-              <div class="form-field flex flex-col gap-1">
-                <label for="storeId" class="font-semibold text-sm">
-                  {{ t('label.selectStore', 'Select Store') }} <span class="required text-red-500">*</span>
-                </label>
-                <p-dropdown id="storeId" [appendTo]="'body'" [options]="storeOptions" formControlName="storeId"
-                  [placeholder]="t('placeholder.selectStore', 'Select Store')" class="w-full"
-                  optionLabel="label" optionValue="value" [filter]="true"
-                  (onFilter)="onStoreFilter($event)"></p-dropdown>
-                <div class="error-message text-red-500 text-xs mt-1"
-                  *ngIf="jobSheetForm.get('step_material.storeId')?.invalid && jobSheetForm.get('step_material.storeId')?.touched">
-                  {{ t('errorMessages.storeRequired', 'Store is required') }}
-                </div>
-              </div>
-            </div>
-
             <!-- Header + Add Button -->
             <div class="flex justify-between items-center mb-3">
               <h4 class="font-bold text-lg m-0">{{ t('label.materialsList', 'Material Requirements') }}</h4>
               <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
                       [label]="t('buttons.addMaterial', 'Add Material')"
                       class="p-button-sm p-button-outlined"
-                      [disabled]="!jobSheetForm.get('step_material.storeId')?.value"
+                      [disabled]="!jobSheetForm.get('basic_info.storeId')?.value"
                       (click)="openAddMaterialDialog()"></button>
             </div>
 

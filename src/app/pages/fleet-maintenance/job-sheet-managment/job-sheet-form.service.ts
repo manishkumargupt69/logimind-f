@@ -124,24 +124,50 @@ export class JobSheetFormService {
         toDate: null
       },
       include: {
-        "vehicle": {
+        vehicle: {
           "select": {
             "id": true,
             "vehicleNumber": true,
             "initialKm": true,
             "gpsLastLocation": true,
+            "totalTyres": true,
             "registrationDate": true,
-            "vehicleType": {
+            "modelId": true,
+            "makeId": true,
+            "model": {
               "select": {
+                id: true,
+                "modelName": true
+              }
+            },
+            "make": {
+              "select": {
+                "nameCode": true,
                 "id": true,
-                "vehicleType": true
               }
             }
           }
         },
-        driver: { select: { nameCode: true, id: true } },
-        status: { select: { codeValue: true } },
-        trips: { select: { id: true, endDate: true, startDate: true } }
+        "driver": {
+          "select": {
+            "nameCode": true,
+            "id": true,
+            "licenseNumber": true,
+            "licenseValidTill": true
+          }
+        },
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
+        "trips": {
+          "select": {
+            "id": true,
+            "endDate": true,
+            "startDate": true
+          }
+        }
       }
     };
     if (search) {
@@ -158,20 +184,19 @@ export class JobSheetFormService {
   // ── Preventive Schedule ────────────────────────────────────────────────────
 
   /**
-   * Fetch preventive schedule records filtered by vehicleType name string.
+   * Fetch preventive schedule records filtered by modelId.
    * Returns the full details array including workItem and workGroup for display.
    */
-  getPreventiveScheduleByVehicleType(vehicleTypeName: string): Observable<any> {
+  getPreventiveScheduleByModelId(modelId: string): Observable<any> {
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
       page: 1,
       limit: 200,
       filters: {
-        vehicleType: {
-          vehicleType: vehicleTypeName
-        }
+        modelId: modelId
       },
       include: {
-        vehicleType: { select: { id: true, vehicleType: true } },
+        model: { select: { id: true, modelName: true } },
+        make: { select: { id: true, nameCode: true } },
         details: {
           select: {
             id: true,
@@ -450,5 +475,9 @@ export class JobSheetFormService {
       sortBy: 'codeValue',
       sortOrder: 'asc'
     });
+  }
+
+  getWorkWorkShop(payload: any): Observable<any> {
+    return this.apiClient.post<any>(VENDOR_ENDPOINTS.GET_ALL, payload);
   }
 }

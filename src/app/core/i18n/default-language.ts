@@ -898,6 +898,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "verified": "Verified",
         "verifiedBy": "Verified By",
         "verificationRemarks": "Verification Remarks",
+        "workshop": "Workshop",
+        "workshopType": "Workshop Type",
         "ormStatus": "ORM Status",
         "ormPlace": "ORM Location",
         "stateName": "State Name",
@@ -1711,7 +1713,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "approvedQtyExceeded": "Approved quantity cannot exceed required quantity",
         "thisFieldIsRequired": "This field is required.",
         "timeFromBeforeTimeTo": "Time From must be before Time To.",
-        "timeToAfterTimeFrom": "Time To must be after Time From."
+        "timeToAfterTimeFrom": "Time To must be after Time From.",
+        "workshopRequired": "Workshop is required",
+        "workshopTypeRequired": "Workshop Type is required"
     },
     "common": {
         "refresh": "Refresh",
