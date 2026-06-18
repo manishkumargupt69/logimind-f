@@ -72,6 +72,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     { label: 'Own', value: 'OWN' },
     { label: 'Outside', value: 'OUTSIDE' }
   ];
+  workshopOptions: DropdownOption[] = [];
   supervisorOptions: DropdownOption[] = [];
   tyreSupervisorOptions: DropdownOption[] = [];
   workGroupOptions: DropdownOption[] = [];
@@ -83,6 +84,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   locationName = '';
   vehicleNumber = '';
   vehicleTypeName = ''; // store the vehicleType name for PM schedule lookup
+  modelId: string | null = null; // store the modelId for PM schedule lookup
 
   // Step 3 state
   pmLoading = false;
@@ -448,12 +450,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       opt => opt.value === this.jobSheetForm.get('basic_info.vehicleId')?.value
     ) || this.selectedVehicleOption;
 
-    const vehicleTypeName: string =
-      (vehicleOpt as any)?.vehicle?.vehicleType?.vehicleType ||
-      this.vehicleTypeName ||
+    const modelId: string =
+      (vehicleOpt as any)?.vehicle?.modelId ||
+      (vehicleOpt as any)?.vehicle?.model?.id ||
+      (vehicleOpt as any)?.modelId ||
+      this.modelId ||
       '';
 
-    if (!vehicleTypeName) {
+    if (!modelId) {
       this.pmScheduleLoaded = true;
       return;
     }
@@ -464,7 +468,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
 
     this.facade.getPreventiveScheduleForVehicle(
-      vehicleTypeName,
+      modelId,
       this.vehicleNumber,
       this.kmRun,
       registrationDate
@@ -525,6 +529,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.driverInfo = null;
       this.lastKm = 0;
       this.vehicleTypeName = '';
+      this.modelId = null;
       this.pmScheduleLoaded = false;
       this.updateCurrentKmValidators();
       this.selectedVehicleOption = null;
@@ -545,6 +550,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.vehicleNumber = sheet.vehicle?.vehicleNumber || '';
     // Capture vehicleType name for PM schedule lookup
     this.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType || '';
+    // Capture modelId for PM schedule lookup
+    this.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
     // Reset PM loaded flag when vehicle changes
     if (!isProgrammatic) {
       this.pmScheduleLoaded = false;
@@ -557,7 +564,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const vehicle = sheet.vehicle || {};
     this.vehicleInfo = {
       totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
-      model: vehicle.modelNumber || vehicle.model || vehicle.vehicleModel || ''
+      model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || ''
     };
 
 
@@ -773,9 +780,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private patchJobSheetForm(detail: any): void {
     if (!detail) return;
 
+    const resolvedLocationId = detail.locationId && typeof detail.locationId === 'object' ? (detail.locationId.id || detail.locationId.value) : detail.locationId;
+
     if (this.isReadOnly) {
       // 1. Location option
-      const resolvedLocationId = detail.locationId && typeof detail.locationId === 'object' ? (detail.locationId.id || detail.locationId.value) : detail.locationId;
       this.locationOptions = [{
         label: detail.location?.nameCode || detail.location?.name || detail.locationName || 'Selected Location',
         value: resolvedLocationId
@@ -807,6 +815,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.tyreSupervisorOptions = [{
           label: detail.tyreSupervisor?.name || detail.tyreSupervisor?.nameCode || 'Selected Tyre Supervisor',
           value: detail.tyreSupervisorId
+        }];
+      }
+
+      // 6. Workshop option
+      if (detail.workshopVendorId) {
+        this.workshopOptions = [{
+          label: detail.workshopVendor?.nameCode || detail.workshopVendor?.vendorName || detail.workshop?.nameCode || 'Selected Workshop',
+          value: detail.workshopVendorId
         }];
       }
 
@@ -870,10 +886,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const driver = detail.driver || {};
       this.vehicleInfo = {
         totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
-        model: vehicle.modelNumber || vehicle.model || vehicle.vehicleModel || ''
+        model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || ''
       };
       this.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
       this.vehicleTypeName = vehicle.vehicleType?.vehicleType || detail.vehicleType?.vehicleType || '';
+      this.modelId = vehicle.modelId || vehicle.model?.id || detail.modelId || null;
       this.driverInfo = {
         driverCode: driver.nameCode || driver.driverCode || driver.code || '',
         driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
@@ -1047,6 +1064,25 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           }
         });
 
+        // Preload workshop options
+        this.facade.getWorkWorkShop().subscribe({
+          next: (options) => {
+            this.workshopOptions = options;
+            const currentVal = this.jobSheetForm.get('basic_info.workshopVendorId')?.value;
+            if (currentVal) {
+              const exists = this.workshopOptions.some(opt => opt.value === currentVal);
+              if (!exists) {
+                const matchedOpt = this.initialValue?.workshopVendor || this.initialValue?.workshop;
+                this.workshopOptions = [
+                  { label: matchedOpt?.nameCode || matchedOpt?.vendorName || 'Selected Workshop', value: currentVal },
+                  ...this.workshopOptions
+                ];
+              }
+            }
+            this.cdr.markForCheck();
+          }
+        });
+
         this.cdr.markForCheck();
       }
     });
@@ -1089,6 +1125,29 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           const exists = this.vehicleOptions.some(opt => opt.value === currentVehicleIdStr);
           if (!exists && this.selectedVehicleOption) {
             this.vehicleOptions = [this.selectedVehicleOption, ...this.vehicleOptions];
+          }
+        }
+
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onWorkshopFilter(e: any): void {
+    const query = e.filter !== undefined ? e.filter : e.query;
+    this.facade.getWorkWorkShop(query).subscribe({
+      next: (options) => {
+        this.workshopOptions = options;
+
+        const currentVal = this.jobSheetForm.get('basic_info.workshopVendorId')?.value;
+        if (currentVal) {
+          const exists = this.workshopOptions.some(opt => opt.value === currentVal);
+          if (!exists) {
+            const matchedOpt = this.initialValue?.workshopVendor || this.initialValue?.workshop;
+            this.workshopOptions = [
+              { label: matchedOpt?.nameCode || matchedOpt?.vendorName || 'Selected Workshop', value: currentVal },
+              ...this.workshopOptions
+            ];
           }
         }
 

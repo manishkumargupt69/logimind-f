@@ -546,7 +546,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectStore": "Select Store",
         "selectItemCode": "Select Item",
         "selectUom": "Select UoM",
-        "enterApprovedQty": "Enter approved qty..."
+        "enterApprovedQty": "Enter approved qty...",
+        "selectWorkshop": "Select Workshop",
+        "selectWorkshopType": "Select Workshop Type"
     },
     "label": {
         "launchType": "Launch Type",
@@ -798,6 +800,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "verified": "Verified",
         "verifiedBy": "Verified By",
         "verificationRemarks": "Verification Remarks",
+        "workshop": "Workshop",
+        "workshopType": "Workshop Type",
         "ormStatus": "ORM Status",
         "ormPlace": "ORM Location",
         "stateName": "State Name",
@@ -1564,7 +1568,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemCodeRequired": "Item is required",
         "requiredQtyRequired": "Required Qty is required",
         "uomRequired": "UoM is required",
-        "approvedQtyExceeded": "Approved quantity cannot exceed required quantity"
+        "approvedQtyExceeded": "Approved quantity cannot exceed required quantity",
+        "workshopRequired": "Workshop is required",
+        "workshopTypeRequired": "Workshop Type is required"
     },
     "common": {
         "refresh": "Refresh",

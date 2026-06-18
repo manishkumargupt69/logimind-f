@@ -109,8 +109,10 @@
                 <label for="workshopVendorId" class="font-semibold text-sm">
                   {{ t('label.workshop', 'Workshop') }} <span class="required text-red-500">*</span>
                 </label>
-                <input pInputText id="workshopVendorId" formControlName="workshopVendorId"
-                  [placeholder]="t('placeholder.enterWorkshop', 'Enter Workshop Name')" class="w-full" />
+                <p-dropdown id="workshopVendorId" [appendTo]="'body'" [options]="workshopOptions"
+                  formControlName="workshopVendorId"
+                  [placeholder]="t('placeholder.selectWorkshop', 'Select Workshop')" class="w-full"
+                  optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onWorkshopFilter($event)"></p-dropdown>
                 <div class="error-message text-red-500 text-xs mt-1"
                   *ngIf="jobSheetForm.get('basic_info.workshopVendorId')?.invalid && jobSheetForm.get('basic_info.workshopVendorId')?.touched">
                   {{ t('errorMessages.workshopRequired', 'Workshop is required') }}
@@ -556,8 +558,6 @@
                     <th style="width: 3.5rem" class="text-center">{{ t('label.selected', 'Select') }}</th>
                     <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }}</th>
                     <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
-                    <th style="width: 7rem" class="text-center">{{ t('label.everyRunKm', 'Every KM') }}</th>
-                    <th style="width: 7rem" class="text-center">{{ t('label.periodDays', 'Period Days') }}</th>
                     <th style="width: 7rem" class="text-center">{{ t('label.dueKm', 'Due KM') }}</th>
                     <th style="width: 7rem" class="text-center">{{ t('label.dueDate', 'Due Date') }}</th>
                     <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
@@ -591,16 +591,6 @@
                       <span class="text-sm">
                         {{ ctrl.get('workItemName')?.value || '—' }}
                       </span>
-                    </td>
-
-                    <!-- Every Run KM -->
-                    <td class="text-center text-sm">
-                      {{ ctrl.get('everyRunKm')?.value != null ? (ctrl.get('everyRunKm')?.value | number) : '—' }}
-                    </td>
-
-                    <!-- Period Days -->
-                    <td class="text-center text-sm">
-                      {{ ctrl.get('periodDays')?.value != null ? ctrl.get('periodDays')?.value : '—' }}
                     </td>
 
                     <!-- Due KM -->
@@ -659,7 +649,7 @@
 
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td [attr.colspan]="isReadOnly ? 12 : 13" class="text-center p-6">
+                    <td [attr.colspan]="isReadOnly ? 10 : 11" class="text-center p-6">
                       <div class="flex flex-col items-center gap-2">
                         <i class="pi pi-shield text-3xl text-gray-300"></i>
                         <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive maintenance items. Click Add Manually or go back and ensure a vehicle with a configured schedule is selected.') }}</span>

@@ -259,19 +259,19 @@ export class JobSheetFacadeService {
   }
 
   /**
-   * Load preventive schedule items for a vehicle type name.
+   * Load preventive schedule items for a vehicle model ID.
    * Computes which items are due based on:
    * - kmRun >= everyRunKm (km-based due)
    * - daysSinceLastMaint >= periodDays (date-based due, using lastActualCompletionDate)
    * Returns a list of PreventiveMaintenanceItem pre-populated from the schedule.
    */
   getPreventiveScheduleForVehicle(
-    vehicleTypeName: string,
+    modelId: string,
     vehicleNumber: string,
     kmRun: number,
     registrationDate?: string | null
   ): Observable<PreventiveMaintenanceItem[]> {
-    const schedule$ = this.jobSheetService.getPreventiveScheduleByVehicleType(vehicleTypeName).pipe(
+    const schedule$ = this.jobSheetService.getPreventiveScheduleByModelId(modelId).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
@@ -517,6 +517,34 @@ export class JobSheetFacadeService {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
           label: item.codeValue,
+          value: item.id
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getWorkWorkShop(search: string = ''): Observable<DropdownOption[]> {
+    const payload: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        nameCode: true
+      }
+    };
+    if (search) {
+      payload.filters = {
+        nameCode: { contains: search }
+      };
+    }
+    return this.jobSheetService.getWorkWorkShop(payload).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || 'Unknown',
           value: item.id
         }));
       }),
