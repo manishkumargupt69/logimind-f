@@ -139,9 +139,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
 
-  private buildFilterOptionsFromStatusSummary(byStatus: any[]): void {
+  private buildFilterOptionsFromStatusSummary(byStatus: any[], totalCount: number): void {
     this.statusFilterOptions = [
-      { label: 'All', value: null },
+      { label: `All (${totalCount})`, value: null },
       ...byStatus.map(s => ({
         label: `${s.statusName} (${s.count})`,
         value: s.statusId
@@ -233,8 +233,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
       if (this.activeStatusFilter === null && this.statusFilterOptions.length <= 1) {
         const byStatus = response?.data?.statusSummary?.byStatus || [];
+        const totalCount = response?.data?.statusSummary?.summary?.totalCount ?? response?.data?.statusSummary?.total ?? 0;
         if (byStatus.length > 0) {
-          this.buildFilterOptionsFromStatusSummary(byStatus);
+          this.buildFilterOptionsFromStatusSummary(byStatus, totalCount);
         }
       }
     });
