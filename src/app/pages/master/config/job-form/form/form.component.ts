@@ -13,8 +13,7 @@ import { ConfigService } from '../../config.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { ItemService } from '@/pages/master/item/item.service';
-import { GlobalService } from '@/pages/master/global/global.service';
-
+import { GlobalService } from '@/pages/masterData/global/global.service';
 @Component({
   selector: 'app-form',
   standalone: true,

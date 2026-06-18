@@ -1977,7 +1977,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                   // leave value as is
                 }
               }
-              newRow[key] = value;
+              // No empty values don't be a part of the Payload ( 0 ^ 0 )
+              if (value !== null && value !== undefined && value !== '') {
+                newRow[key] = value;
+              }
             });
             return newRow;
           });
@@ -4145,9 +4148,23 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
 
-    // Add group-level validator for inBetweenDate if needed
+    let groupValidators: any = undefined;
+    if (tabularField?.config?.tabular?.groupValidators) {
+      const validatorsArray: any[] = [];
+      if (inBetweenDateConfigs.length > 0) {
+        validatorsArray.push(this.inBetweenDateGroupValidator(inBetweenDateConfigs));
+      }
+      const customVals = Array.isArray(tabularField.config.tabular.groupValidators)
+        ? tabularField.config.tabular.groupValidators
+        : [tabularField.config.tabular.groupValidators];
+      validatorsArray.push(...customVals);
+      groupValidators = validatorsArray;
+    } else {
+      groupValidators = inBetweenDateConfigs.length > 0 ? this.inBetweenDateGroupValidator(inBetweenDateConfigs) : undefined;
+    }
+
     const form = this.fb.group(formGroup, {
-      validators: inBetweenDateConfigs.length > 0 ? this.inBetweenDateGroupValidator(inBetweenDateConfigs) : undefined
+      validators: groupValidators
     });
 
     // Disable controls based on config.editable
@@ -4966,6 +4983,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         'Route distance must be within ±10% of Google distance.'
       );
     }
+
     if (control.errors['cantSame']) {
       return this.translation.translate(
         'errorMessages.fromToCannotBeSame',
@@ -5020,6 +5038,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         column.errorMessages?.inBetweenDateMax || `Start/End date for ${this.translateKey(column.label, column.label)} must be before contract end date.`,
         { field: this.translateKey(column.label, column.label) }
       );
+    }
+    // Generic fallback for any other errors defined in the configuration
+    for (const key of Object.keys(control.errors)) {
+      if (column.errorMessages?.[key]) {
+        return this.translation.translate(column.errorMessages[key], column.errorMessages[key]);
+      }
     }
     return '';
   }

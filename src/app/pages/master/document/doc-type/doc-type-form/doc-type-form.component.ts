@@ -14,10 +14,10 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
 import { DocumentService } from '../../document.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-doc-type-form',
@@ -56,7 +56,7 @@ export class DocTypeFormComponent {
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
     private docTypeService: DocumentService,
-    private quickService: QuickCodeService,
+    private globalService: GlobalService,
     private networkService: NetworkService,
     private orgService: OrgService
   ) { }
@@ -141,7 +141,7 @@ export class DocTypeFormComponent {
   }
 
   loadDocTypeOptions() {
-    this.quickService.getQuickCode({
+    this.globalService.getQuickCode({
       filters: { codeType: 'DocumentType' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {

@@ -74,13 +74,6 @@ export class PreventiveScheduleComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       include: {
-
-        "vehicleType": {
-          "select": {
-            "id": true,
-            "vehicleType": true
-          }
-        },
         "details": {
           "select": {
             "workItem": true,
