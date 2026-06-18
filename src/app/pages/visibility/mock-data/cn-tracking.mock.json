@@ -1,0 +1,376 @@
+{
+  "cnNumber": "CN-770980",
+  "consignment": {
+    "cnNo": "CN-770980",
+    "cnNumber": "CN-770980",
+    "bookingNo": "BK-100455",
+    "bookingNumber": "BK-100455",
+    "customer": "Deshmukh Movers",
+    "customerName": "Deshmukh Movers",
+    "customerCode": "CUST-0091",
+    "consignorName": "Deshmukh Movers",
+    "consigneeName": "Lakshmi R",
+    "fromName": "Pune",
+    "toName": "Bengaluru",
+    "customerAddress": "Industrial Belt, Pimpri, Pune",
+    "customerPhone": "+91 98989 44110",
+    "customerContact": "+91 98989 44110",
+    "packageCount": "3",
+    "totalPackages": "3",
+    "totalWeight": "1850 KG",
+    "weight": "1850 KG",
+    "freight": "38600",
+    "payment": "Paid",
+    "ewayBill": "EWB-3318-4480-770980"
+  },
+  "basicInfo": {
+    "cnNumber": "CN-770980",
+    "bookingNumber": "BK-100455",
+    "customerName": "Deshmukh Movers",
+    "customerCode": "CUST-0091",
+    "consignorName": "Deshmukh Movers",
+    "consigneeName": "Lakshmi R",
+    "customerAddress": "Industrial Belt, Pimpri, Pune",
+    "customerContact": "+91 98989 44110",
+    "packageCount": "3",
+    "totalWeight": "1850 KG"
+  },
+  "mapPoints": [
+    {
+      "label": "Pune",
+      "lat": 18.5204,
+      "lng": 73.8567
+    },
+    {
+      "label": "Hubli",
+      "lat": 15.3647,
+      "lng": 75.124
+    },
+    {
+      "label": "Tumakuru",
+      "lat": 13.3409,
+      "lng": 77.101
+    },
+    {
+      "label": "Bengaluru",
+      "lat": 12.9716,
+      "lng": 77.5946
+    }
+  ],
+  "activityTimeline": [
+    {
+      "status": "CN created",
+      "title": "CN created",
+      "timeStamp": "2026-06-07T05:05:00.000Z",
+      "createdAt": "2026-06-07T05:05:00.000Z",
+      "fromBranch": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "toLocation": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "actor": "Booking Desk - Pune"
+    },
+    {
+      "status": "Loaded on trip",
+      "title": "Loaded on trip TRP-24790",
+      "timeStamp": "2026-06-07T23:20:00.000Z",
+      "createdAt": "2026-06-07T23:20:00.000Z",
+      "fromBranch": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "toLocation": {
+        "branchName": "Hubli Transit Hub",
+        "nameCode": "Hubli"
+      },
+      "actor": "Loading Supervisor"
+    },
+    {
+      "status": "In Transit",
+      "title": "Shipment in transit",
+      "timeStamp": "2026-06-08T15:30:00.000Z",
+      "createdAt": "2026-06-08T15:30:00.000Z",
+      "fromBranch": {
+        "branchName": "Hubli Transit Hub",
+        "nameCode": "Hubli"
+      },
+      "toLocation": {
+        "branchName": "Tumakuru Transfer Hub",
+        "nameCode": "Tumakuru"
+      },
+      "actor": "GPS Telematics"
+    },
+    {
+      "status": "Reloaded on trip",
+      "title": "Reloaded on trip TRP-24844",
+      "timeStamp": "2026-06-10T06:10:00.000Z",
+      "createdAt": "2026-06-10T06:10:00.000Z",
+      "fromBranch": {
+        "branchName": "Tumakuru Transfer Hub",
+        "nameCode": "Tumakuru"
+      },
+      "toLocation": {
+        "branchName": "Bengaluru Delivery Hub",
+        "nameCode": "Bengaluru"
+      },
+      "actor": "Dispatch Supervisor"
+    },
+    {
+      "status": "Out For Delivery",
+      "title": "Out for delivery",
+      "timeStamp": "2026-06-10T07:40:00.000Z",
+      "createdAt": "2026-06-10T07:40:00.000Z",
+      "fromBranch": {
+        "branchName": "Bengaluru Delivery Hub",
+        "nameCode": "Bengaluru"
+      },
+      "toLocation": {
+        "branchName": "Consignee Location",
+        "nameCode": "Bengaluru"
+      },
+      "actor": "Delivery Agent"
+    },
+    {
+      "status": "Delivered",
+      "title": "Delivered successfully",
+      "timeStamp": "2026-06-10T10:20:00.000Z",
+      "createdAt": "2026-06-10T10:20:00.000Z",
+      "fromBranch": {
+        "branchName": "Bengaluru Delivery Hub",
+        "nameCode": "Bengaluru"
+      },
+      "toLocation": {
+        "branchName": "Consignee Location",
+        "nameCode": "Bengaluru"
+      },
+      "actor": "Delivery Agent"
+    }
+  ],
+  "trackingTimeline": [
+    {
+      "status": "Order Received",
+      "timeStamp": "2026-06-07T05:05:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "toLocation": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      }
+    },
+    {
+      "status": "Order Confirmed",
+      "timeStamp": "2026-06-07T05:20:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "toLocation": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      }
+    },
+    {
+      "status": "Packing and Loading",
+      "timeStamp": "2026-06-07T23:20:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "toLocation": {
+        "branchName": "Hubli Transit Hub",
+        "nameCode": "Hubli"
+      }
+    },
+    {
+      "status": "Trip Started",
+      "timeStamp": "2026-06-07T23:40:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Pune Origin Hub",
+        "nameCode": "Pune"
+      },
+      "toLocation": {
+        "branchName": "Hubli Transit Hub",
+        "nameCode": "Hubli"
+      }
+    },
+    {
+      "status": "In Transit",
+      "timeStamp": "2026-06-08T15:30:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Hubli Transit Hub",
+        "nameCode": "Hubli"
+      },
+      "toLocation": {
+        "branchName": "Tumakuru Transfer Hub",
+        "nameCode": "Tumakuru"
+      }
+    },
+    {
+      "status": "Trip Started",
+      "timeStamp": "2026-06-10T06:10:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Tumakuru Transfer Hub",
+        "nameCode": "Tumakuru"
+      },
+      "toLocation": {
+        "branchName": "Bengaluru Delivery Hub",
+        "nameCode": "Bengaluru"
+      }
+    },
+    {
+      "status": "Out For Delivery",
+      "timeStamp": "2026-06-10T07:40:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Bengaluru Delivery Hub",
+        "nameCode": "Bengaluru"
+      },
+      "toLocation": {
+        "branchName": "Consignee Location",
+        "nameCode": "Bengaluru"
+      }
+    },
+    {
+      "status": "Delivered",
+      "timeStamp": "2026-06-10T10:20:00.000Z",
+      "cnNumber": "CN-770980",
+      "fromBranch": {
+        "branchName": "Bengaluru Delivery Hub",
+        "nameCode": "Bengaluru"
+      },
+      "toLocation": {
+        "branchName": "Consignee Location",
+        "nameCode": "Bengaluru"
+      }
+    }
+  ],
+  "milestoneEvents": [
+    {
+      "status": "Order Received",
+      "timeStamp": "2026-06-07T05:05:00.000Z"
+    },
+    {
+      "status": "Order Confirmed",
+      "timeStamp": "2026-06-07T05:20:00.000Z"
+    },
+    {
+      "status": "Packing and Loading",
+      "timeStamp": "2026-06-07T23:20:00.000Z"
+    },
+    {
+      "status": "Trip Started",
+      "timeStamp": "2026-06-07T23:40:00.000Z"
+    },
+    {
+      "status": "In Transit",
+      "timeStamp": "2026-06-08T15:30:00.000Z"
+    },
+    {
+      "status": "Out For Delivery",
+      "timeStamp": "2026-06-10T07:40:00.000Z"
+    },
+    {
+      "status": "Delivered",
+      "timeStamp": "2026-06-10T10:20:00.000Z"
+    }
+  ],
+  "loadedTrip": {
+    "tripNumber": "TRP-24844",
+    "driverName": "Vijay Kulkarni",
+    "vehicleNumber": "KA01 LT 9012",
+    "startTime": "2026-06-10T06:10:00.000Z",
+    "endTime": "2026-06-10T10:20:00.000Z",
+    "startHub": "Tumakuru",
+    "endHub": "Bengaluru",
+    "segments": [
+      {
+        "sequence": 1,
+        "fromHub": "Tumakuru",
+        "toHub": "Bengaluru",
+        "fromLat": 13.3409,
+        "fromLng": 77.101,
+        "toLat": 12.9716,
+        "toLng": 77.5946,
+        "departureTime": "2026-06-10T06:10:00.000Z",
+        "arrivalTime": "2026-06-10T10:20:00.000Z",
+        "status": "Delivered"
+      }
+    ]
+  },
+  "routeTrips": [
+    {
+      "tripNumber": "TRP-24790",
+      "driverName": "Suresh Patil",
+      "vehicleNumber": "MH04 CD 5521",
+      "startTime": "2026-06-07T23:30:00.000Z",
+      "endTime": "2026-06-09T02:20:00.000Z",
+      "startHub": "Pune",
+      "endHub": "Tumakuru",
+      "segments": [
+        {
+          "sequence": 1,
+          "fromHub": "Pune",
+          "toHub": "Hubli",
+          "fromLat": 18.5204,
+          "fromLng": 73.8567,
+          "toLat": 15.3647,
+          "toLng": 75.124,
+          "departureTime": "2026-06-07T23:40:00.000Z",
+          "arrivalTime": "2026-06-08T15:30:00.000Z",
+          "status": "In Transit"
+        },
+        {
+          "sequence": 2,
+          "fromHub": "Hubli",
+          "toHub": "Tumakuru",
+          "fromLat": 15.3647,
+          "fromLng": 75.124,
+          "toLat": 13.3409,
+          "toLng": 77.101,
+          "departureTime": "2026-06-08T18:00:00.000Z",
+          "arrivalTime": "2026-06-09T02:20:00.000Z",
+          "status": "In Transit"
+        }
+      ]
+    },
+    {
+      "tripNumber": "TRP-24844",
+      "driverName": "Vijay Kulkarni",
+      "vehicleNumber": "KA01 LT 9012",
+      "startTime": "2026-06-10T06:10:00.000Z",
+      "endTime": "2026-06-10T10:20:00.000Z",
+      "startHub": "Tumakuru",
+      "endHub": "Bengaluru",
+      "segments": [
+        {
+          "sequence": 1,
+          "fromHub": "Tumakuru",
+          "toHub": "Bengaluru",
+          "fromLat": 13.3409,
+          "fromLng": 77.101,
+          "toLat": 12.9716,
+          "toLng": 77.5946,
+          "departureTime": "2026-06-10T06:10:00.000Z",
+          "arrivalTime": "2026-06-10T10:20:00.000Z",
+          "status": "Delivered"
+        }
+      ]
+    }
+  ],
+  "goodsDetails": {
+    "description": "Household and office mix cargo",
+    "items": 3,
+    "declaredValue": 186000
+  }
+}

@@ -5,6 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { VisibilityService } from '../cn-tracking.service';
+import { environment } from 'src/environment/environment';
+import { Observable, of } from 'rxjs';
+import orderTrackingMockData from '../mock-data/order-tracking.mock.json';
+import { TrackingInlineMapComponent, TrackingInlineMapPoint } from '@/shared/components/tracking-inline-map/tracking-inline-map.component';
 
 type BookingMilestoneKey =
   | 'orderReceived'
@@ -98,6 +102,7 @@ interface CnDetailView {
   milestoneTimeline: CnMilestoneItem[];
   selectedMilestoneKey: CnMilestoneKey | null;
   routeTrips: RouteTrip[];
+  mapPoints?: TrackingInlineMapPoint[];
 }
 
 interface OrderVisibilityResponse {
@@ -114,10 +119,15 @@ interface OrderVisibilityResponse {
   cnCards: CnDetailPayload[];
 }
 
+interface TimelineEvent {
+  status: string;
+  timeStamp: string | null;
+}
+
 @Component({
   selector: 'app-order-visibility',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, TrackingInlineMapComponent],
   templateUrl: './order-visibility.component.html',
   styleUrl: './order-visibility.component.scss'
 })
@@ -125,6 +135,7 @@ interface OrderVisibilityResponse {
 export class OrderVisibilityComponent {
 readonly translationService = inject(TranslationService);
 readonly t = this.translationService.translate.bind(this.translationService);
+  private readonly useDummyTrackingData = environment.useDummyTrackingData;
   bookingNumber = '';
   loading = false;
   searched = false;
@@ -133,12 +144,46 @@ readonly t = this.translationService.translate.bind(this.translationService);
   bookingInfo: BookingBasicInfoCard = this.getEmptyBookingInfo();
   bookingMilestoneTimeline: BookingMilestoneItem[] = [];
   selectedBookingMilestoneKey: BookingMilestoneKey | null = null;
+  bookingMapPoints: TrackingInlineMapPoint[] = [];
 
   cnCards: CnDetailView[] = [];
   activeCnIndex = 0;
 
   get activeCnCard(): CnDetailView | null {
     return this.cnCards[this.activeCnIndex] || null;
+  }
+
+  get bookingProgressPercent(): number {
+    if (!this.bookingMilestoneTimeline.length) {
+      return 0;
+    }
+    const completed = this.bookingMilestoneTimeline.filter((item) => item.completed).length;
+    return Math.round((completed / this.bookingMilestoneTimeline.length) * 100);
+  }
+
+  get bookingLatestStatus(): string {
+    return this.getLatestCompletedLabel(this.bookingMilestoneTimeline);
+  }
+
+  get bookingActivityEvents(): TimelineEvent[] {
+    return this.bookingMilestoneTimeline
+      .filter((item) => item.completed || !!item.timeStamp)
+      .map((item) => ({ status: item.status || item.label, timeStamp: item.timeStamp }))
+      .reverse();
+  }
+
+  get activeMapPoints(): TrackingInlineMapPoint[] {
+    const active = this.activeCnCard;
+    if (active?.mapPoints?.length) {
+      return active.mapPoints;
+    }
+    if (active?.routeTrips?.length) {
+      const points = this.extractMapPointsFromRouteTrips(active.routeTrips);
+      if (points.length) {
+        return points;
+      }
+    }
+    return this.bookingMapPoints;
   }
 
   constructor(private trackingService: VisibilityService) {}
@@ -159,7 +204,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       bookingNumber: this.bookingNumber
     };
 
-    this.trackingService.getOrderTrackingInfo(payload).subscribe({
+    this.getOrderTrackingResponse(payload).subscribe({
       next: (res: any) => {
         const responseData = this.extractResponseData(res);
 
@@ -195,6 +240,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
     });
   }
 
+  private getOrderTrackingResponse(payload: { bookingNumber: string }): Observable<any> {
+    if (this.useDummyTrackingData) {
+      const requestedBooking = String(payload.bookingNumber || '').trim().toLowerCase();
+      const mockBooking = String((orderTrackingMockData as any)?.bookingNumber || '').trim().toLowerCase();
+      const data = requestedBooking && requestedBooking === mockBooking ? orderTrackingMockData : null;
+      return of({ data: { data } });
+    }
+
+    return this.trackingService.getOrderTrackingInfo(payload);
+  }
+
   private extractResponseData(res: any): any {
     return res?.data?.data ?? res?.data ?? res;
   }
@@ -215,6 +271,29 @@ readonly t = this.translationService.translate.bind(this.translationService);
     active.selectedMilestoneKey = milestone.key;
   }
 
+  getCnProgressPercent(card: CnDetailView | null): number {
+    if (!card || !card.milestoneTimeline.length) {
+      return 0;
+    }
+    const completed = card.milestoneTimeline.filter((item) => item.completed).length;
+    return Math.round((completed / card.milestoneTimeline.length) * 100);
+  }
+
+  getCnLatestStatus(card: CnDetailView | null): string {
+    if (!card) {
+      return '-';
+    }
+    return this.getLatestCompletedLabel(card.milestoneTimeline);
+  }
+
+  getRouteSummary(card: CnDetailView | null): string {
+    if (!card?.routeTrips?.length) {
+      return `${this.bookingInfo.consignorName} -> ${this.bookingInfo.consigneeName}`;
+    }
+    const firstTrip = card.routeTrips[0];
+    return `${firstTrip.startHub} -> ${firstTrip.endHub}`;
+  }
+
   getDisplayValue(value: unknown, fallback = '-'): string {
     if (value === null || value === undefined) {
       return fallback;
@@ -232,6 +311,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.bookingInfo = this.getEmptyBookingInfo();
     this.bookingMilestoneTimeline = [];
     this.selectedBookingMilestoneKey = null;
+    this.bookingMapPoints = [];
     this.cnCards = [];
     this.activeCnIndex = 0;
   }
@@ -259,35 +339,45 @@ readonly t = this.translationService.translate.bind(this.translationService);
     };
   }
 
-  private applyOrderTrackingResponse(payload: OrderVisibilityResponse): void {
-    const bookingBasicInfo = payload?.bookingBasicInfo || {};
+  private applyOrderTrackingResponse(payload: any): void {
+    const bookingBasicInfo = payload?.bookingBasicInfo || payload?.['orderDetails'] || payload?.['basicInfo'] || {};
     this.bookingInfo = {
-      bookingNumber: this.getDisplayValue(bookingBasicInfo.bookingNumber),
-      customerName: this.getDisplayValue(bookingBasicInfo.customerName),
-      consignorName: this.getDisplayValue(bookingBasicInfo.consignorName),
-      consigneeName: this.getDisplayValue(bookingBasicInfo.consigneeName),
-      totalWeight: this.getDisplayValue(bookingBasicInfo.totalWeight),
-      totalPackages: this.getDisplayValue(bookingBasicInfo.totalPackages),
-      totalCns: this.getDisplayValue(bookingBasicInfo.totalCns)
+      bookingNumber: this.getDisplayValue(bookingBasicInfo.bookingNumber || bookingBasicInfo.bookingNo),
+      customerName: this.getDisplayValue(bookingBasicInfo.customerName || bookingBasicInfo.customer),
+      consignorName: this.getDisplayValue(bookingBasicInfo.consignorName || bookingBasicInfo.fromName),
+      consigneeName: this.getDisplayValue(bookingBasicInfo.consigneeName || bookingBasicInfo.toName),
+      totalWeight: this.getDisplayValue(bookingBasicInfo.totalWeight || bookingBasicInfo.weight),
+      totalPackages: this.getDisplayValue(bookingBasicInfo.totalPackages || bookingBasicInfo.packageCount),
+      totalCns: this.getDisplayValue(bookingBasicInfo.totalCns || bookingBasicInfo.cnCount)
     };
 
-    this.bookingMilestoneTimeline = this.buildBookingMilestones(payload?.bookingMilestoneEvents || []);
+    const bookingEvents =
+      payload?.bookingMilestoneEvents || payload?.['activityTimeline'] || payload?.['timeline'] || [];
+    this.bookingMilestoneTimeline = this.buildBookingMilestones(bookingEvents);
+    this.bookingMapPoints = this.extractMapPointsFromPayload(payload);
 
-    const cards = Array.isArray(payload?.cnCards) ? payload.cnCards : [];
+    const cards = this.normalizeCnCards(payload);
     this.cnCards = cards.map((card) => ({
       heading: this.getDisplayValue(card?.heading),
       basicInfo: {
         ...this.getEmptyCnInfo(),
-        cnNumber: this.getDisplayValue(card?.basicInfo?.cnNumber),
+        cnNumber: this.getDisplayValue(card?.basicInfo?.cnNumber || card?.basicInfo?.cnNo),
         customerName: this.getDisplayValue(card?.basicInfo?.customerName, this.bookingInfo.customerName),
-        consignorName: this.getDisplayValue(card?.basicInfo?.consignorName, this.bookingInfo.consignorName),
-        consigneeName: this.getDisplayValue(card?.basicInfo?.consigneeName, this.bookingInfo.consigneeName),
-        packageCount: this.getDisplayValue(card?.basicInfo?.packageCount),
-        totalWeight: this.getDisplayValue(card?.basicInfo?.totalWeight)
+        consignorName: this.getDisplayValue(
+          card?.basicInfo?.consignorName || card?.basicInfo?.fromName,
+          this.bookingInfo.consignorName
+        ),
+        consigneeName: this.getDisplayValue(
+          card?.basicInfo?.consigneeName || card?.basicInfo?.toName,
+          this.bookingInfo.consigneeName
+        ),
+        packageCount: this.getDisplayValue(card?.basicInfo?.packageCount || card?.basicInfo?.totalPackages),
+        totalWeight: this.getDisplayValue(card?.basicInfo?.totalWeight || card?.basicInfo?.weight)
       },
-      milestoneTimeline: this.buildCnMilestones(card?.milestoneEvents || []),
+      milestoneTimeline: this.buildCnMilestones(card?.milestoneEvents || card?.['eventLog'] || []),
       selectedMilestoneKey: null,
-      routeTrips: Array.isArray(card?.routeTrips) ? card.routeTrips : []
+      routeTrips: this.normalizeRouteTrips(card),
+      mapPoints: this.extractMapPointsFromPayload(card)
     }));
 
     this.activeCnIndex = 0;
@@ -475,6 +565,103 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
     const parsed = new Date(String(value)).getTime();
     return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private getLatestCompletedLabel(items: Array<{ completed: boolean; label: string; status: string }>): string {
+    const completed = items.filter((item) => item.completed);
+    if (!completed.length) {
+      return this.t('label.pending', 'Pending');
+    }
+    const latest = completed[completed.length - 1];
+    return this.getDisplayValue(latest.status || latest.label, this.t('label.pending', 'Pending'));
+  }
+
+  private normalizeCnCards(payload: any): any[] {
+    if (Array.isArray(payload?.cnCards)) {
+      return payload.cnCards;
+    }
+
+    if (Array.isArray(payload?.consignments)) {
+      return payload.consignments.map((item: any) => ({
+        heading: this.getDisplayValue(item?.cnNumber || item?.cnNo, this.t('label.consignment', 'Consignment')),
+        basicInfo: {
+          cnNumber: item?.cnNumber || item?.cnNo,
+          customerName: item?.customerName,
+          consignorName: item?.consignorName || item?.fromName,
+          consigneeName: item?.consigneeName || item?.toName,
+          packageCount: item?.packageCount || item?.totalPackages,
+          totalWeight: item?.totalWeight || item?.weight
+        },
+        milestoneEvents: item?.milestoneEvents || item?.eventLog || [],
+        routeTrips: Array.isArray(item?.routeTrips)
+          ? item.routeTrips
+          : item?.assignedTrip
+            ? [item.assignedTrip]
+            : []
+      }));
+    }
+
+    return [];
+  }
+
+  private normalizeRouteTrips(card: any): RouteTrip[] {
+    if (Array.isArray(card?.routeTrips)) {
+      return card.routeTrips;
+    }
+    if (card?.assignedTrip) {
+      return [card.assignedTrip];
+    }
+    return [];
+  }
+
+  private extractMapPointsFromPayload(payload: any): TrackingInlineMapPoint[] {
+    if (Array.isArray(payload?.mapPoints)) {
+      return payload.mapPoints
+        .filter((point: any) => Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng)))
+        .map((point: any) => ({
+          lat: Number(point.lat),
+          lng: Number(point.lng),
+          label: this.getDisplayValue(point.label, '')
+        }));
+    }
+
+    const routeTrips = Array.isArray(payload?.routeTrips) ? payload.routeTrips : [];
+    if (routeTrips.length) {
+      return this.extractMapPointsFromRouteTrips(routeTrips);
+    }
+
+    return [];
+  }
+
+  private extractMapPointsFromRouteTrips(routeTrips: RouteTrip[]): TrackingInlineMapPoint[] {
+    const points: TrackingInlineMapPoint[] = [];
+
+    (routeTrips || []).forEach((trip) => {
+      const segments = Array.isArray(trip?.segments) ? trip.segments : [];
+      segments.forEach((segment: any, index: number) => {
+        const fromLat = Number(segment?.fromLat);
+        const fromLng = Number(segment?.fromLng);
+        const toLat = Number(segment?.toLat);
+        const toLng = Number(segment?.toLng);
+
+        if (Number.isFinite(fromLat) && Number.isFinite(fromLng)) {
+          points.push({
+            lat: fromLat,
+            lng: fromLng,
+            label: this.getDisplayValue(segment?.fromHub || segment?.fromName, `Stop ${index + 1}`)
+          });
+        }
+        if (Number.isFinite(toLat) && Number.isFinite(toLng)) {
+          points.push({
+            lat: toLat,
+            lng: toLng,
+            label: this.getDisplayValue(segment?.toHub || segment?.toName, `Stop ${index + 2}`)
+          });
+        }
+      });
+    });
+
+    return points;
   }
 }
 

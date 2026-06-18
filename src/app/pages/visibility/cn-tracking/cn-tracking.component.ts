@@ -10,6 +10,9 @@ import { environment } from 'src/environment/environment';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { Observable, of } from 'rxjs';
+import cnTrackingMockData from '../mock-data/cn-tracking.mock.json';
+import { TrackingInlineMapComponent, TrackingInlineMapPoint } from '@/shared/components/tracking-inline-map/tracking-inline-map.component';
 
 type MilestoneKey =
   | 'orderReceived'
@@ -66,10 +69,19 @@ interface RouteTrip extends TripSummary {
   segments: RouteSegment[];
 }
 
+interface TrackingEventItem {
+  status: string;
+  timeStamp: string | null;
+  fromHub?: string;
+  toHub?: string;
+  lat?: number;
+  lng?: number;
+}
+
 @Component({
   selector: 'app-cn-tracking',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, DropdownModule],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, DropdownModule, TrackingInlineMapComponent],
   providers: [VisibilityService],
   templateUrl: './cn-tracking.component.html',
   styleUrls: ['./cn-tracking.component.scss']
@@ -78,6 +90,7 @@ interface RouteTrip extends TripSummary {
 export class CnTrackingComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+  private readonly useDummyTrackingData = environment.useDummyTrackingData;
   gcNumber = '';
   trackingTimeline: any[] = [];
   loading = false;
@@ -95,6 +108,8 @@ export class CnTrackingComponent {
   selectedMilestoneKey: MilestoneKey | null = null;
 
   routeTrips: RouteTrip[] = [];
+  activityEvents: TrackingEventItem[] = [];
+  mapPoints: TrackingInlineMapPoint[] = [];
 
   constructor(
     private trackingService: VisibilityService,
@@ -184,7 +199,7 @@ export class CnTrackingComponent {
       cnNumber: this.gcNumber
     };
 
-    this.trackingService.getCnTrackingInfo(gcPayload).subscribe({
+    this.getCnTrackingResponse(gcPayload).subscribe({
       next: (res: any) => {
         const responseData = this.extractResponseData(res);
 
@@ -219,6 +234,17 @@ export class CnTrackingComponent {
         this.showInfo = false;
       }
     });
+  }
+
+  private getCnTrackingResponse(payload: { cnNumber: string }): Observable<any> {
+    if (this.useDummyTrackingData) {
+      const requestedCn = String(payload.cnNumber || '').trim().toLowerCase();
+      const mockCn = String((cnTrackingMockData as any)?.cnNumber || '').trim().toLowerCase();
+      const data = requestedCn && requestedCn === mockCn ? cnTrackingMockData : null;
+      return of({ data: { data } });
+    }
+
+    return this.trackingService.getCnTrackingInfo(payload);
   }
 
   private extractResponseData(res: any): any {
@@ -267,6 +293,31 @@ export class CnTrackingComponent {
     });
   }
 
+  get cnProgressPercent(): number {
+    if (!this.milestoneTimeline.length) {
+      return 0;
+    }
+    const completed = this.milestoneTimeline.filter((item) => item.completed).length;
+    return Math.round((completed / this.milestoneTimeline.length) * 100);
+  }
+
+  get cnLatestStatus(): string {
+    const completed = this.milestoneTimeline.filter((item) => item.completed);
+    if (!completed.length) {
+      return this.t('label.pending', 'Pending');
+    }
+    const latest = completed[completed.length - 1];
+    return this.getDisplayValue(latest.status || latest.label, this.t('label.pending', 'Pending'));
+  }
+
+  get routeSummary(): string {
+    if (!this.routeTrips.length) {
+      return `${this.basicInfo.consignorName} -> ${this.basicInfo.consigneeName}`;
+    }
+    const firstTrip = this.routeTrips[0];
+    return `${firstTrip.startHub} -> ${firstTrip.endHub}`;
+  }
+
   getDisplayValue(value: unknown, fallback = '-'): string {
     if (value === null || value === undefined) {
       return fallback;
@@ -285,6 +336,8 @@ export class CnTrackingComponent {
     this.milestoneTimeline = [];
     this.selectedMilestoneKey = null;
     this.routeTrips = [];
+    this.activityEvents = [];
+    this.mapPoints = [];
   }
 
   private getEmptyBasicInfo(): BasicInfoCard {
@@ -305,25 +358,97 @@ export class CnTrackingComponent {
   }
 
   private applyTrackingResponse(payload: any): void {
-    this.trackingTimeline = payload?.trackingTimeline || [];
+    this.trackingTimeline = payload?.trackingTimeline || payload?.eventLog || payload?.milestoneEvents || [];
+
+    const basicInfo = payload?.basicInfo || payload?.consignment || payload?.cnDetails || {};
 
     this.basicInfo = {
-      customerName: this.getDisplayValue(payload?.basicInfo?.customerName),
-      customerCode: this.getDisplayValue(payload?.basicInfo?.customerCode),
-      consignorName: this.getDisplayValue(payload?.basicInfo?.consignorName),
-      consigneeName: this.getDisplayValue(payload?.basicInfo?.consigneeName),
-      customerAddress: this.getDisplayValue(payload?.basicInfo?.customerAddress),
-      customerContact: this.getDisplayValue(payload?.basicInfo?.customerContact),
-      cnNumber: this.getDisplayValue(payload?.basicInfo?.cnNumber),
-      bookingNumber: this.getDisplayValue(payload?.basicInfo?.bookingNumber),
-      packageCount: this.getDisplayValue(payload?.basicInfo?.packageCount),
-      totalWeight: this.getDisplayValue(payload?.basicInfo?.totalWeight),
-      bookingId: this.getDisplayValue(payload?.basicInfo?.bookingId, ''),
-      gcId: this.getDisplayValue(payload?.basicInfo?.gcId, '')
+      customerName: this.getDisplayValue(basicInfo?.customerName || basicInfo?.customer),
+      customerCode: this.getDisplayValue(basicInfo?.customerCode),
+      consignorName: this.getDisplayValue(basicInfo?.consignorName || basicInfo?.fromName),
+      consigneeName: this.getDisplayValue(basicInfo?.consigneeName || basicInfo?.toName),
+      customerAddress: this.getDisplayValue(basicInfo?.customerAddress),
+      customerContact: this.getDisplayValue(basicInfo?.customerContact || basicInfo?.customerPhone),
+      cnNumber: this.getDisplayValue(basicInfo?.cnNumber || basicInfo?.cnNo),
+      bookingNumber: this.getDisplayValue(basicInfo?.bookingNumber || basicInfo?.bookingNo),
+      packageCount: this.getDisplayValue(basicInfo?.packageCount || basicInfo?.totalPackages),
+      totalWeight: this.getDisplayValue(basicInfo?.totalWeight || basicInfo?.weight),
+      bookingId: this.getDisplayValue(basicInfo?.bookingId, ''),
+      gcId: this.getDisplayValue(basicInfo?.gcId, '')
     };
 
-    this.milestoneTimeline = this.buildFixedMilestones(payload?.milestoneEvents || this.trackingTimeline);
-    this.routeTrips = Array.isArray(payload?.routeTrips) ? payload.routeTrips : [];
+    const eventSource = payload?.milestoneEvents || payload?.eventLog || payload?.activityTimeline || this.trackingTimeline;
+    this.milestoneTimeline = this.buildFixedMilestones(eventSource);
+
+    this.activityEvents = (eventSource || [])
+      .map((item: any) => ({
+        status: this.getDisplayValue(item?.status, '-'),
+        timeStamp: item?.timeStamp || item?.createdAt || null,
+        fromHub: this.getDisplayValue(item?.fromBranch?.nameCode || item?.fromBranch?.branchName, ''),
+        toHub: this.getDisplayValue(item?.toLocation?.nameCode || item?.toLocation?.branchName, ''),
+        lat: Number(item?.lat ?? item?.toLocation?.lat ?? item?.fromBranch?.lat),
+        lng: Number(item?.lng ?? item?.toLocation?.lng ?? item?.fromBranch?.lng)
+      }))
+      .reverse();
+
+    this.routeTrips = Array.isArray(payload?.routeTrips)
+      ? payload.routeTrips
+      : payload?.loadedTrip
+        ? [payload.loadedTrip]
+        : [];
+
+    this.mapPoints = this.extractMapPoints(payload);
+  }
+
+  private extractMapPoints(payload: any): TrackingInlineMapPoint[] {
+    if (Array.isArray(payload?.mapPoints)) {
+      return payload.mapPoints
+        .filter((point: any) => Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng)))
+        .map((point: any) => ({
+          lat: Number(point.lat),
+          lng: Number(point.lng),
+          label: this.getDisplayValue(point.label, '')
+        }));
+    }
+
+    const pointsFromEvents = (this.activityEvents || [])
+      .map((event: any) => ({
+        lat: Number(event?.lat),
+        lng: Number(event?.lng),
+        label: this.getDisplayValue(event?.status, '')
+      }))
+      .filter((point) => Number.isFinite(point.lat) && Number.isFinite(point.lng));
+
+    if (pointsFromEvents.length) {
+      return pointsFromEvents;
+    }
+
+    const pointsFromSegments: TrackingInlineMapPoint[] = [];
+    (this.routeTrips || []).forEach((trip) => {
+      (trip?.segments || []).forEach((segment: any, index: number) => {
+        const fromLat = Number(segment?.fromLat);
+        const fromLng = Number(segment?.fromLng);
+        const toLat = Number(segment?.toLat);
+        const toLng = Number(segment?.toLng);
+
+        if (Number.isFinite(fromLat) && Number.isFinite(fromLng)) {
+          pointsFromSegments.push({
+            lat: fromLat,
+            lng: fromLng,
+            label: this.getDisplayValue(segment?.fromHub, `Stop ${index + 1}`)
+          });
+        }
+        if (Number.isFinite(toLat) && Number.isFinite(toLng)) {
+          pointsFromSegments.push({
+            lat: toLat,
+            lng: toLng,
+            label: this.getDisplayValue(segment?.toHub, `Stop ${index + 2}`)
+          });
+        }
+      });
+    });
+
+    return pointsFromSegments;
   }
 
   private buildFixedMilestones(events: any[]): MilestoneItem[] {
