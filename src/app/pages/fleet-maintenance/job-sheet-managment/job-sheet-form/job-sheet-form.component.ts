@@ -1151,7 +1151,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else {
       this.facade.addJobSheet(payload).subscribe({
         next: (res) => {
-          const createdData = res?.data || {};
+          const createdData = res?.data?.jobSheet || {};
+
           this.jobSheetId = createdData.id || res?.id || this.jobSheetId;
           this.isEditMode = true;
           this.initialValue = { ...this.initialValue, ...payload, ...createdData };
