@@ -977,6 +977,7 @@ export class MasterFormComponent implements OnInit {
       'oem': '/master/item/oem',
       'equipment': '/master/item/equipment',
       'service-job-map': '/master/config/service-job-map',
+      'customerGroup': '/masterData/creditControl/customer-group',
       'prefix': '/master/network/prefix',
       'vehicle-type': '/masterData/fleet/vehicle-type',
       'vehicle': '/masterData/fleet/vehicle',

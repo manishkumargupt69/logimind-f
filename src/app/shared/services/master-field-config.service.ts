@@ -6545,9 +6545,9 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'CustomerGroup' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
+                  endpoint: 'customerGroup/search-customerGroup',
+                  payload: { sortBy: 'customerGroup', sortOrder: 'asc' },
+                  optionLabel: 'customerGroup',
                   optionValue: 'id'
                 },
                 placeholder: 'Select customer group',
@@ -20153,7 +20153,50 @@ export class MasterFieldConfigService {
           }
         ]
       }
+      case 'customerGroup': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'customerGroup',
+                label: 'label.customerGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Customer Group is required'
+                  }
+                },
+                transformType: 'capitalizeWithNumbers',
+                placeholder: 'Enter Customer Group'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Description is required'
+                  }
+                },
+                transformType: 'capitalizeWithNumbers',
+                placeholder: 'Enter Description'
+              }
+            ]
+          },
 
+        ]
+      }
       default: return [];
 
     }
