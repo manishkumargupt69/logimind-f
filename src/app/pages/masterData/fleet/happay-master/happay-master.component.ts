@@ -1,35 +1,37 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
-  selector: 'app-vehicle-type',
+  selector: 'app-happay-master',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './vehicle-type.component.html',
-  styleUrl: './vehicle-type.component.scss',
+  templateUrl: './happay-master.component.html',
+  styleUrl: './happay-master.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class VehicleTypeComponent implements OnDestroy {
+export class HappayMasterComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private fleetService = inject(FleetService);
-  private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 50, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -39,7 +41,7 @@ export class VehicleTypeComponent implements OnDestroy {
   columnDefs = [];
   defaultColDef = {
     resizable: true,
-    editable: true,
+    editable: false,
     sortable: true,
     filter: true,
     flex: 1,
@@ -53,9 +55,10 @@ export class VehicleTypeComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.fleetService.getVehicleType(finalPayload);
+    return this.fleetService.searchHappayMaster(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -68,21 +71,17 @@ export class VehicleTypeComponent implements OnDestroy {
       ...extra
     };
   }
-  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-    // First try to get from query params
-    this.route.queryParams.subscribe((params: any) => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
-        this.moduleName = sessionStorage.getItem('currentModule') || '';
-        this.componentName = sessionStorage.getItem('currentComponent') || '';
+        this.moduleName = sessionStorage.getItem('currentModule') || 'Fleet';
+        this.componentName = sessionStorage.getItem('currentComponent') || 'Happay Master';
       }
     });
     this.getData(this.lastPayload);
@@ -103,78 +102,49 @@ export class VehicleTypeComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.fleetService.getVehicleType(this.buildPayload()).subscribe(response => {
+    this.fleetService.searchHappayMaster(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
-  async addData() {
-    this.router.navigate(['/masterData/fleet/vehicle-type/vehicle-type-form'], {
-      info: {
-        master: 'vehicle-type',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+  addData() {
+    this.router.navigate(['/masterData/fleet/happay-master/happay-master-form'], {
+      info: { master: 'happay-master', initialValue: {}, returnUrl: this.router.url }
+    } as any);
   }
 
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return;
-    }
+  editData(row: any) {
+    if (!row) return this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-type/vehicle-type-form'], {
-      info: {
-        master: 'vehicle-type',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
+    
+    this.router.navigate(['/masterData/fleet/happay-master/happay-master-form'], {
+      info: { master: 'happay-master', initialValue: selected, returnUrl: this.router.url }
+    } as any);
   }
+
   viewData(row: any) {
-    if (!row) {
-      this.fleetService.getVehicleType(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-      return;
-    }
+    if (!row) return this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-type/vehicle-type-form'], {
-      info: {
-        master: 'vehicle-type',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
-    });
+    
+    this.router.navigate(['/masterData/fleet/happay-master/happay-master-form'], {
+      info: { master: 'happay-master', initialValue: selected, returnUrl: this.router.url, viewOnly: true }
+    } as any);
   }
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
 
-    if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vendor type to delete.');
-      return;
-    }
+  confirmDelete(item: any) {
+    const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
+    if (idArray.length === 0) return this.utilityService.showWarn(this.t('errorMessages.selectRecordToDelete', 'Please select at least one record to delete.'));
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vendor type(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete the selected record(s)?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.fleetService.deleteVehicleType(idArray).subscribe({
+        this.fleetService.deleteHappayMaster(idArray[0]).subscribe({
           next: () => {
+            this.utilityService.showSuccess(this.t('common.deletedSuccessfully', 'Deleted successfully'));
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
           }
         });
       },
@@ -185,5 +155,4 @@ export class VehicleTypeComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

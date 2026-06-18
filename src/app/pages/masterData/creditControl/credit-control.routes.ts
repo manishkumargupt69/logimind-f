@@ -56,4 +56,14 @@ export const CREDIT_CONTROL_ROUTES: Routes = [
     loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
+  // {
+  //   path: 'cus-ghu-map',
+  //   data: { breadcrumb: "Customer GHU Map" },
+  //   loadComponent: () => import('./cus-ghumap/cus-ghumap.component').then(m => m.CusGHUMapComponent)
+  // },
+  // {
+  //   path: 'cus-ghu-map/cus-ghu-map-form',
+  //   data: { breadcrumb: 'Customer GHU Map Form' },
+  //   loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),
+  // },
 ];
