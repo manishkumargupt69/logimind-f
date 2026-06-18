@@ -5,6 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { VisibilityService } from '../cn-tracking.service';
+import { environment } from 'src/environment/environment';
+import { Observable, of } from 'rxjs';
+import tripTrackingMockData from '../mock-data/trip-tracking.mock.json';
+import { TrackingInlineMapComponent, TrackingInlineMapPoint } from '@/shared/components/tracking-inline-map/tracking-inline-map.component';
 
 type TripMilestoneKey =
   | 'tripPlanned'
@@ -54,10 +58,15 @@ interface TripVisibilityResponse {
   }>;
 }
 
+interface TripEventItem {
+  status: string;
+  timeStamp: string | null;
+}
+
 @Component({
   selector: 'app-trip-visibility',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule],
+  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, TrackingInlineMapComponent],
   templateUrl: './trip-visibility.component.html',
   styleUrl: './trip-visibility.component.scss'
 })
@@ -65,6 +74,7 @@ interface TripVisibilityResponse {
 export class TripVisibilityComponent {
 readonly translationService = inject(TranslationService);
 readonly t = this.translationService.translate.bind(this.translationService);
+  private readonly useDummyTrackingData = environment.useDummyTrackingData;
   tripNumber = '';
   loading = false;
   searched = false;
@@ -73,6 +83,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   basicInfo: TripBasicInfoCard = this.getEmptyBasicInfo();
   milestoneTimeline: TripMilestoneItem[] = [];
+  eventLog: TripEventItem[] = [];
+  mapPoints: TrackingInlineMapPoint[] = [];
 
   constructor(private trackingService: VisibilityService) {}
 
@@ -82,6 +94,23 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   onMilestoneClick(milestone: TripMilestoneItem): void {
     this.selectedMilestoneKey = milestone.key;
+  }
+
+  get tripProgressPercent(): number {
+    if (!this.milestoneTimeline.length) {
+      return 0;
+    }
+    const completed = this.milestoneTimeline.filter((item) => item.completed).length;
+    return Math.round((completed / this.milestoneTimeline.length) * 100);
+  }
+
+  get tripLatestStatus(): string {
+    const completed = this.milestoneTimeline.filter((item) => item.completed);
+    if (!completed.length) {
+      return this.t('label.pending', 'Pending');
+    }
+    const latest = completed[completed.length - 1];
+    return this.getDisplayValue(latest.status || latest.label, this.t('label.pending', 'Pending'));
   }
 
   onTripSearch(): void {
@@ -96,7 +125,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       tripNumber: this.tripNumber
     };
 
-    this.trackingService.getTripTrackingInfo(payload).subscribe({
+    this.getTripTrackingResponse(payload).subscribe({
       next: (res: any) => {
         const responseData = this.extractResponseData(res);
 
@@ -132,6 +161,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
     });
   }
 
+  private getTripTrackingResponse(payload: { tripNumber: string }): Observable<any> {
+    if (this.useDummyTrackingData) {
+      const requestedTrip = String(payload.tripNumber || '').trim().toLowerCase();
+      const mockTrip = String((tripTrackingMockData as any)?.tripNumber || '').trim().toLowerCase();
+      const data = requestedTrip && requestedTrip === mockTrip ? tripTrackingMockData : null;
+      return of({ data: { data } });
+    }
+
+    return this.trackingService.getTripTrackingInfo(payload);
+  }
+
   private extractResponseData(res: any): any {
     return res?.data?.data ?? res?.data ?? res;
   }
@@ -153,6 +193,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.basicInfo = this.getEmptyBasicInfo();
     this.milestoneTimeline = [];
     this.selectedMilestoneKey = null;
+    this.eventLog = [];
+    this.mapPoints = [];
   }
 
   private getEmptyBasicInfo(): TripBasicInfoCard {
@@ -170,26 +212,57 @@ readonly t = this.translationService.translate.bind(this.translationService);
     };
   }
 
-  private applyTripTrackingResponse(payload: TripVisibilityResponse): void {
-    const basicInfo = payload?.basicInfo || {};
+  private applyTripTrackingResponse(payload: any): void {
+    const basicInfo = payload?.basicInfo || payload?.tripInfo || payload?.summary || {};
     const fcaNumbers = Array.isArray(basicInfo.fcaNumbers) ? basicInfo.fcaNumbers.join(', ') : '-';
     const bookingNumbers = Array.isArray(basicInfo.bookingNumbers) ? basicInfo.bookingNumbers.join(', ') : '-';
     const cnNumbers = Array.isArray(basicInfo.cnNumbers) ? basicInfo.cnNumbers.join(', ') : '-';
 
     this.basicInfo = {
-      tripNumber: this.getDisplayValue(basicInfo.tripNumber),
-      vehicleNumber: this.getDisplayValue(basicInfo.vehicleNumber),
-      driverName: this.getDisplayValue(basicInfo.driverName),
-      totalWeight: this.getDisplayValue(basicInfo.totalWeight),
-      packageCount: this.getDisplayValue(basicInfo.packageCount),
-      totalCns: this.getDisplayValue(basicInfo.totalCns),
+      tripNumber: this.getDisplayValue(basicInfo.tripNumber || basicInfo.tripNo),
+      vehicleNumber: this.getDisplayValue(basicInfo.vehicleNumber || basicInfo.vehicleNo),
+      driverName: this.getDisplayValue(basicInfo.driverName || basicInfo.driver),
+      totalWeight: this.getDisplayValue(basicInfo.totalWeight || basicInfo.weight),
+      packageCount: this.getDisplayValue(basicInfo.packageCount || basicInfo.totalPackages),
+      totalCns: this.getDisplayValue(basicInfo.totalCns || basicInfo.cnCount),
       fcaNumbers: this.getDisplayValue(fcaNumbers),
       bookingNumbers: this.getDisplayValue(bookingNumbers),
       cnNumbers: this.getDisplayValue(cnNumbers),
-      routeInfo: this.getDisplayValue(basicInfo.routeInfo)
+      routeInfo: this.getDisplayValue(basicInfo.routeInfo || basicInfo.route)
     };
 
-    this.milestoneTimeline = this.buildFixedMilestones(payload?.milestoneEvents || []);
+    const events = payload?.milestoneEvents || payload?.['eventLog'] || payload?.['tripLifecycle'] || [];
+    this.milestoneTimeline = this.buildFixedMilestones(events);
+    this.eventLog = (events || [])
+      .map((item: any) => ({
+        status: this.getDisplayValue(item?.status || item?.title, '-'),
+        timeStamp: item?.timeStamp || item?.createdAt || null
+      }))
+      .reverse();
+
+    this.mapPoints = this.extractMapPoints(payload, events);
+  }
+
+  private extractMapPoints(payload: any, events: any[]): TrackingInlineMapPoint[] {
+    if (Array.isArray(payload?.mapPoints)) {
+      return payload.mapPoints
+        .filter((point: any) => Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng)))
+        .map((point: any) => ({
+          lat: Number(point.lat),
+          lng: Number(point.lng),
+          label: this.getDisplayValue(point.label, '')
+        }));
+    }
+
+    const eventPoints = (events || [])
+      .map((item: any) => ({
+        lat: Number(item?.lat),
+        lng: Number(item?.lng),
+        label: this.getDisplayValue(item?.status || item?.title, '')
+      }))
+      .filter((point) => Number.isFinite(point.lat) && Number.isFinite(point.lng));
+
+    return eventPoints;
   }
 
   private buildFixedMilestones(events: Array<{ status: string; timeStamp: string | null }>): TripMilestoneItem[] {
