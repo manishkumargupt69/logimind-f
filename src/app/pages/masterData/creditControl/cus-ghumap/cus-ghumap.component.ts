@@ -4,27 +4,29 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
-import { FleetService } from '../fleet.service';
+import { RoleManagementService } from '@/shared/services/role-management.service';
+import { CreditControlService } from '../credit-control.service';
 
 @Component({
-  selector: 'app-vehicle-type',
+  selector: 'app-cus-ghumap',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './vehicle-type.component.html',
-  styleUrl: './vehicle-type.component.scss',
+  templateUrl: './cus-ghumap.component.html',
+  styleUrl: './cus-ghumap.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class VehicleTypeComponent implements OnDestroy {
+export class CusGHUMapComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private fleetService = inject(FleetService);
+  private creditControlService = inject(CreditControlService);
+  private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -45,7 +47,6 @@ export class VehicleTypeComponent implements OnDestroy {
     flex: 1,
     minWidth: 150
   };
-
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -55,7 +56,7 @@ export class VehicleTypeComponent implements OnDestroy {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.fleetService.getVehicleType(finalPayload);
+    return this.creditControlService.getCusGHUMap(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -65,7 +66,8 @@ export class VehicleTypeComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -93,7 +95,6 @@ export class VehicleTypeComponent implements OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -103,16 +104,16 @@ export class VehicleTypeComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.fleetService.getVehicleType(this.buildPayload()).subscribe(response => {
+    this.creditControlService.getCusGHUMap(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/masterData/fleet/vehicle-type/vehicle-type-form'], {
+    this.router.navigate(['/masterData/creditControl/cus-ghu-map/cus-ghu-map-form'], {
       info: {
-        master: 'vehicle-type',
+        master: 'cusGhuMap',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -124,10 +125,11 @@ export class VehicleTypeComponent implements OnDestroy {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
+    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-type/vehicle-type-form'], {
+    this.router.navigate(['/masterData/creditControl/cus-ghu-map/cus-ghu-map-form'], {
       info: {
-        master: 'vehicle-type',
+        master: 'cusGhuMap',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -135,16 +137,16 @@ export class VehicleTypeComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.fleetService.getVehicleType(this.buildPayload()).subscribe(response => {
+      this.creditControlService.getCusGHUMap(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-type/vehicle-type-form'], {
+    this.router.navigate(['/masterData/creditControl/cus-ghu-map/cus-ghu-map-form'], {
       info: {
-        master: 'vehicle-type',
+        master: 'cusGhuMap',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -161,29 +163,28 @@ export class VehicleTypeComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vendor type to delete.');
+      this.utilityService.showWarn('Please select at least one customer to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vendor type(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} customer ghu mapping(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.fleetService.deleteVehicleType(idArray).subscribe({
+        this.creditControlService.deleteCusGHUMap(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
           }
         });
       },
     });
   }
 
+
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
-}
+}  
