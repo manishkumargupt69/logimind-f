@@ -101,6 +101,7 @@ import {
   ITEM_WORK_GROUP,
   VEHICLE_TYPE_MODEL_ENDPOINTS,
   LEDGER_CONFIG_ENDPOINTS,
+  HAPPAY_MASTER_ENDPOINTS,
   CUSTOMER_GROUP_ENDPOINTS
 } from '../../apiEndPoint';
 
@@ -203,6 +204,7 @@ export class MasterApiService {
       'autoMailConfig': AUTO_MAIL_CONFIG_ENDPOINTS,
       'orm': ORM_FLEET_MAINTENANCE,
       'item-work-group': ITEM_WORK_GROUP,
+      'happay-master': HAPPAY_MASTER_ENDPOINTS,
       'skill': {
         ADD: MASTER_ADMIN_SKILL.ADD,
         UPDATE: MASTER_ADMIN_SKILL.UPDATE,

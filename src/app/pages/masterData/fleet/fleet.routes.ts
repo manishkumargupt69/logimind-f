@@ -166,5 +166,16 @@ export const FLEET_ROUTES: Routes = [
     data: { breadcrumb: 'Customer-Vendor Vehicle Type Form' },
     canActivate: [FormAccessGuard],
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent)
+  },
+  {
+    path: 'happay-master',
+    data: { breadcrumb: 'Happay Master' },
+    loadComponent: () => import('./happay-master/happay-master.component').then(m => m.HappayMasterComponent)
+  },
+  {
+    path: 'happay-master/happay-master-form',
+    data: { breadcrumb: 'Happay Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    
   }
 ];

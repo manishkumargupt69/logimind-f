@@ -821,6 +821,13 @@ export const Fleet_TRAFFIC_ENDPOINTS = {
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
+export const HAPPAY_MASTER_ENDPOINTS = {
+    SEARCH: `happyDownloadMaster/search-happyDownloadMaster`,
+    DETAILS: `happyDownloadMaster/details-happyDownloadMaster`,
+    ADD: `happyDownloadMaster/add-happyDownloadMaster`,
+    UPDATE: `happyDownloadMaster/update-happyDownloadMaster`,
+    DELETE: `happyDownloadMaster/delete-happyDownloadMaster`
+};
 export const ACCESS_MANAGEMENT_TABLE_ENDPOINTS = {
     ADD: 'accessManagementTable/add-accessManagementTable',
     UPDATE: 'accessManagementTable/update-accessManagementTable',
