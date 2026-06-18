@@ -6545,9 +6545,9 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'CustomerGroup' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
+                  endpoint: 'customerGroup/search-customerGroup',
+                  payload: { sortBy: 'customerGroup', sortOrder: 'asc' },
+                  optionLabel: 'customerGroup',
                   optionValue: 'id'
                 },
                 placeholder: 'Select customer group',
