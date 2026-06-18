@@ -14,12 +14,10 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '@/pages/master/org/org.service';
-import { GlobalService } from '../../global.service';
 import { primeNgModules } from '@/importPrimeNg';
-// import { ChipOption } from '../../../../../shared/components/mixed-chips.component';
+import { GlobalService } from '../../global.service';
 
 @Component({
   selector: 'app-uom-form',
@@ -62,7 +60,6 @@ export class UomFormComponent {
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
     private globalService: GlobalService,
-    private quickService: QuickCodeService,
     private networkService: NetworkService,
     private orgService: OrgService
   ) { this.clientId = this.commonFunctionService.getCurrentUserClientId() || '' }
@@ -126,7 +123,7 @@ export class UomFormComponent {
   }
 
   onCancel() {
-    this.router.navigate(['/master/global/uom']);
+    this.router.navigate(['/masterData/global/uom']);
   }
 
   onUpdateUom() {
@@ -142,7 +139,7 @@ export class UomFormComponent {
           next: (response: any) => {
             // ✅ API response as-is (no uiLabel)
             this.utilityService.showSuccess(response?.data?.message || response?.message);
-            this.router.navigate(['/master/global/uom']);
+            this.router.navigate(['/masterData/global/uom']);
           },
           error: (err: any) => {
             // ✅ API error as-is (no uiLabel)
@@ -154,7 +151,7 @@ export class UomFormComponent {
           next: (response: any) => {
             // ✅ API response as-is (no uiLabel)
             this.utilityService.showSuccess(response?.data?.message || response?.message);
-            this.router.navigate(['/master/global/uom']);
+            this.router.navigate(['/masterData/global/uom']);
           },
           error: (err: any) => {
             // ✅ API error as-is (no uiLabel)
@@ -166,7 +163,7 @@ export class UomFormComponent {
   }
 
   loadTypeOptions() {
-    this.quickService.getQuickCode({
+    this.globalService.getQuickCode({
       filters: { codeType: 'UOMType' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {

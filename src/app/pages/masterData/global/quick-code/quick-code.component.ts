@@ -1,24 +1,24 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { QuickCodeService } from '../quick-code.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { environment } from 'src/environment/environment';
-import { OrgService } from '../../org/org.service';
+import { OrgService } from '../../../master/org/org.service';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
+import { GlobalService } from '../global.service';
 
 @Component({
   selector: 'app-quick-code',
@@ -41,7 +41,7 @@ export class QuickCodeComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private quickService = inject(QuickCodeService);
+  private globalService = inject(GlobalService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -112,7 +112,7 @@ export class QuickCodeComponent implements OnDestroy {
       : {};
 
     const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
-    return this.quickService.getQuickCode(finalPayload);
+    return this.globalService.getQuickCode(finalPayload);
   };
 
   constructor() {
@@ -157,14 +157,14 @@ export class QuickCodeComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
+    this.globalService.getQuickCode(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
+    this.router.navigate(['/masterData/global/quick-code/quick-code-form'], {
       info: {
         master: 'quickCode',
         initialValue: {},
@@ -174,7 +174,7 @@ export class QuickCodeComponent implements OnDestroy {
   }
 
   async addCodeType() {
-    this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
+    this.router.navigate(['/masterData/global/quick-code/quick-code-form'], {
       info: {
         master: 'codeType',
         initialValue: {},
@@ -198,7 +198,7 @@ export class QuickCodeComponent implements OnDestroy {
       );
       return;
     }
-    this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
+    this.router.navigate(['/masterData/global/quick-code/quick-code-form'], {
       info: {
         master: 'quickCode',
         initialValue: selected,
@@ -209,13 +209,13 @@ export class QuickCodeComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
+      this.globalService.getQuickCode(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/quick-code/quick-code/quick-code-form'], {
+    this.router.navigate(['/masterData/global/quick-code/quick-code-form'], {
       info: {
         master: 'quickCode',
         initialValue: selected,
@@ -246,7 +246,7 @@ export class QuickCodeComponent implements OnDestroy {
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.quickService.deleteQuickCode(idArray).subscribe({
+        this.globalService.deleteQuickCode(idArray).subscribe({
           next: (res: any) => {
             this.utilityService.showSuccess(
               res?.data?.message || res?.message
@@ -277,7 +277,7 @@ export class QuickCodeComponent implements OnDestroy {
 
   openAliasDialog(row: any): void {
     if (!row) {
-      this.quickService.getQuickCode(this.buildPayload()).subscribe(response => {
+      this.globalService.getQuickCode(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -316,7 +316,7 @@ export class QuickCodeComponent implements OnDestroy {
       roleIds: formValue.roleIds,
       aliasName: formValue.aliasName
     }
-    this.quickService.upsertALias(dataObject).subscribe({
+    this.globalService.upsertALias(dataObject).subscribe({
       next: (response: any) => {
         this.utilityService.showSuccess(response?.message);
         this.closeAliasDialog();
