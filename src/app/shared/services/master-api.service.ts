@@ -100,7 +100,8 @@ import {
   ORM_FLEET_MAINTENANCE,
   ITEM_WORK_GROUP,
   VEHICLE_TYPE_MODEL_ENDPOINTS,
-  LEDGER_CONFIG_ENDPOINTS
+  LEDGER_CONFIG_ENDPOINTS,
+  HAPPAY_MASTER_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -202,6 +203,7 @@ export class MasterApiService {
       'autoMailConfig': AUTO_MAIL_CONFIG_ENDPOINTS,
       'orm': ORM_FLEET_MAINTENANCE,
       'item-work-group': ITEM_WORK_GROUP,
+      'happay-master': HAPPAY_MASTER_ENDPOINTS,
       'skill': {
         ADD: MASTER_ADMIN_SKILL.ADD,
         UPDATE: MASTER_ADMIN_SKILL.UPDATE,

@@ -542,7 +542,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectStore": "Select Store",
         "selectItemCode": "Select Item",
         "selectUom": "Select UoM",
-        "enterApprovedQty": "Enter approved qty..."
+        "enterApprovedQty": "Enter approved qty...",
+        "enterUserId": "Enter User ID",
+        "enterMiddleName": "Enter Middle Name",
+        "enterWalletId": "Enter Wallet ID",
+        "enterBalance": "Enter Balance",
+        "selectWalletType": "Select Wallet Type",
+        "enterIfsc": "Enter IFSC Code",
+        "enterBankAccount": "Enter Bank Account Number",
+        "enterCardKitId": "Enter User Card Kit ID",
+        "enterVehicleNumber": "Enter Vehicle Number"
     },
     "label": {
         "launchType": "Launch Type",
@@ -1371,7 +1380,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noMaterialsAdded": "No material requirements added. Select a store and click Add Material to add items.",
         "materials": "Materials",
         "materialsPlaceholder": "Request and authorize spare parts, lubricants, tyres, and items from the inventory store.",
-        "approvedQty": "Approved Qty"
+        "approvedQty": "Approved Qty",
+        "walletId": "Wallet ID",
+        "balance": "Balance",
+        "walletType": "Wallet Type",
+        "bankAccountNumber": "Bank Account Number",
+        "userCardKitId": "User Card Kit ID"
     },
     "errorMessages": {
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
