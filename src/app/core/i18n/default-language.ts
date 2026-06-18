@@ -1547,6 +1547,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "workItemRequired": "Work Item is required",
         "everyRunKmRequired": "Every Run KM is required",
         "periodDaysRequired": "Period Days is required",
+        "atLeastOneRequired": "At least one of Every Run KM or Period Days is required.",
+        "periodDaysInteger": "Period Days must be an integer.",
         "fillAnyCnToSubmit": "Please fill at least one CN row to submit.",
         "ormDateRequired": "ORM Date is required",
         "ormTypeRequired": "ORM Type is required",

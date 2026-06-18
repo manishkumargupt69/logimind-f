@@ -19095,6 +19095,43 @@ export class MasterFieldConfigService {
                   type: 'tabular',
                   editable: true,
                   tabular: {
+                    groupValidators: [
+                      (group: any): any => {
+                        const everyRunKmCtrl = group.get('everyRunKm');
+                        const periodDaysCtrl = group.get('periodDays');
+                        if (!everyRunKmCtrl || !periodDaysCtrl) return null;
+
+                        const everyRunKmVal = everyRunKmCtrl.value;
+                        const periodDaysVal = periodDaysCtrl.value;
+
+                        const hasKm = everyRunKmVal !== null && everyRunKmVal !== undefined && everyRunKmVal !== '';
+                        const hasPeriod = periodDaysVal !== null && periodDaysVal !== undefined && periodDaysVal !== '';
+
+                        if (!hasKm && !hasPeriod) {
+                          if (!everyRunKmCtrl.hasError('atLeastOneRequired')) {
+                            const currentErrors = { ...everyRunKmCtrl.errors, atLeastOneRequired: true };
+                            everyRunKmCtrl.setErrors(currentErrors);
+                          }
+                          if (!periodDaysCtrl.hasError('atLeastOneRequired')) {
+                            const currentErrors = { ...periodDaysCtrl.errors, atLeastOneRequired: true };
+                            periodDaysCtrl.setErrors(currentErrors);
+                          }
+                          return { atLeastOneRequired: true };
+                        } else {
+                          if (everyRunKmCtrl.hasError('atLeastOneRequired')) {
+                            const errs = { ...everyRunKmCtrl.errors };
+                            delete errs['atLeastOneRequired'];
+                            everyRunKmCtrl.setErrors(Object.keys(errs).length ? errs : null);
+                          }
+                          if (periodDaysCtrl.hasError('atLeastOneRequired')) {
+                            const errs = { ...periodDaysCtrl.errors };
+                            delete errs['atLeastOneRequired'];
+                            periodDaysCtrl.setErrors(Object.keys(errs).length ? errs : null);
+                          }
+                          return null;
+                        }
+                      }
+                    ],
                     columns: [
                       {
                         name: 'workGroupId',
@@ -19181,8 +19218,8 @@ export class MasterFieldConfigService {
                         label: 'label.everyRunKm',
                         colClass: 'col-span-2',
                         type: 'number',
-                        validations: { required: true, min: 0 },
-                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        validations: { min: 0 },
+                        errorMessages: { min: 'errorMessages.minValidationWithField', atLeastOneRequired: 'errorMessages.atLeastOneRequired' },
                         placeholder: 'placeholder.everyRunKmPlaceholder'
                       },
                       {
@@ -19190,8 +19227,8 @@ export class MasterFieldConfigService {
                         label: 'label.periodDays',
                         colClass: 'col-span-2',
                         type: 'number',
-                        validations: { required: true, min: 0 },
-                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        validations: { min: 0, pattern: '^[0-9]+$' },
+                        errorMessages: { min: 'errorMessages.minValidationWithField', pattern: 'errorMessages.periodDaysInteger', atLeastOneRequired: 'errorMessages.atLeastOneRequired' },
                         placeholder: 'placeholder.periodDaysPlaceholder'
                       },
                       {
