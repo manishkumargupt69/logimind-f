@@ -1977,10 +1977,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                   // leave value as is
                 }
               }
-              // No empty values don't be a part of the Payload ( 0 ^ 0 )
-              if (value !== null && value !== undefined && value !== '') {
-                newRow[key] = value;
-              }
+              newRow[key] = value;
+
             });
             return newRow;
           });
