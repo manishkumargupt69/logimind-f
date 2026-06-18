@@ -14,10 +14,10 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { environment } from 'src/environment/environment';
 import { MultiSelect } from "primeng/multiselect";
 import { DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint'
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-status-management',
@@ -41,7 +41,7 @@ export class StatusManagementComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private processService = inject(ProcessService);
-  private quickService = inject(QuickCodeService);
+  private quickService = inject(GlobalService);
   private commonFunctionService = inject(CommonFunctionService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
