@@ -19118,6 +19118,13 @@ export class MasterFieldConfigService {
                           }
                           return { atLeastOneRequired: true };
                         } else {
+                          if (!hasKm) {
+                            everyRunKmCtrl.setValue(0, { emitEvent: false });
+                          }
+                          if (!hasPeriod) {
+                            periodDaysCtrl.setValue(0, { emitEvent: false });
+                          }
+
                           if (everyRunKmCtrl.hasError('atLeastOneRequired')) {
                             const errs = { ...everyRunKmCtrl.errors };
                             delete errs['atLeastOneRequired'];
@@ -19226,6 +19233,7 @@ export class MasterFieldConfigService {
                         name: 'periodDays',
                         label: 'label.periodDays',
                         colClass: 'col-span-2',
+                        defaultValue: 0,
                         type: 'number',
                         validations: { min: 0, pattern: '^[0-9]+$' },
                         errorMessages: { min: 'errorMessages.minValidationWithField', pattern: 'errorMessages.periodDaysInteger', atLeastOneRequired: 'errorMessages.atLeastOneRequired' },
