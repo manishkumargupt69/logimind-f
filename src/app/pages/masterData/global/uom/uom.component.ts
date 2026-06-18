@@ -97,7 +97,7 @@ export class UomComponent implements OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.globalService.getUom(finalPayload);
   };
-  
+
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -111,7 +111,7 @@ export class UomComponent implements OnDestroy {
       }
     });
 
-    if(this.commonfunctionservice.isCurrentUserClientAdmin()){
+    if (this.commonfunctionservice.isCurrentUserClientAdmin()) {
       this.showAliasButton = true;
     }
 
@@ -130,13 +130,13 @@ export class UomComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.selectedAliasOptions = selected.optionDetails||[];
-    if (selected.id){
+    this.selectedAliasOptions = selected.optionDetails || [];
+    if (selected.id) {
       this.aliasForm.patchValue({
         uomId: selected.id,
         value: '',
         aliasName: ''
-      }); 
+      });
     }
     this.showAliasDialog = true;
   }
@@ -163,7 +163,7 @@ export class UomComponent implements OnDestroy {
       return;
     }
     const dataObject = {
-      uomId: formValue.uomId||aliasId,
+      uomId: formValue.uomId || aliasId,
       value: formValue.value,
       aliasName: formValue.aliasName
     }
@@ -207,7 +207,7 @@ export class UomComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['/master/global/uom/uom-form'], {
+    this.router.navigate(['/masterData/global/uom/uom-form'], {
       queryParams: {
         mode: 'add',
         returnUrl: this.router.url
@@ -229,21 +229,21 @@ export class UomComponent implements OnDestroy {
     //   );
     //   return;
     // }
-    this.router.navigate(['/master/global/uom/uom-form'], {
+    this.router.navigate(['/masterData/global/uom/uom-form'], {
       state: { row: selected }
     });
   }
 
   viewData(row: any) {
     if (!row) {
-    this.globalService.getUom(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
+      this.globalService.getUom(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/global/uom/uom-form'], {
+    this.router.navigate(['/masterData/global/uom/uom-form'], {
       state: {
         row: selected,
         viewOnly: true
@@ -275,10 +275,10 @@ export class UomComponent implements OnDestroy {
         this.globalService.deleteUom(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-             this.utilityService.showSuccess(response?.message);
+            this.utilityService.showSuccess(response?.message);
           },
           error: (err: any) => {
-             this.utilityService.showError(err?.message);
+            this.utilityService.showError(err?.message);
           }
         });
       },

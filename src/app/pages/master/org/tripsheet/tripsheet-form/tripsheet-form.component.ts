@@ -13,12 +13,12 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { OrgService } from '../../org.service';
 import { primeNgModules } from '@/importPrimeNg';
 import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-tripsheet-form',
@@ -57,7 +57,7 @@ export class TripsheetFormComponent {
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
     private fleetService: FleetService,
-    private quickService: QuickCodeService,
+    private quickService: GlobalService,
     private networkService: NetworkService,
     private orgService: OrgService
   ) { }
