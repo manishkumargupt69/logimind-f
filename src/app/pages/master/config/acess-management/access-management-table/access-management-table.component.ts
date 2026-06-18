@@ -36,8 +36,8 @@ interface TableEntry {
 })
 
 export class AccessManagementTableComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -83,66 +83,66 @@ readonly t = this.translationService.translate.bind(this.translationService);
   };
   exportFn = (payload: any) => this.geoService.searchTableSettings(payload);
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(private route: ActivatedRoute) { }
 
-ngOnInit(): void {
-  // First try to get from query params
-  this.route.queryParams.subscribe((params: any) => {
-    if (params['moduleName'] && params['componentName']) {
-      this.moduleName = params['moduleName'];
-      this.componentName = params['componentName'];
-      // Store in session storage for persistence
-      sessionStorage.setItem('currentModule', this.moduleName);
-      sessionStorage.setItem('currentComponent', this.componentName);
-    } else {
-      // If no query params, try to get from session storage
-      this.moduleName = sessionStorage.getItem('currentModule') || '';
-      this.componentName = sessionStorage.getItem('currentComponent') || '';
-    }
-  });
-  this.getData(this.lastPayload);
-  this.setToolbarPermissions();
+  ngOnInit(): void {
+    // First try to get from query params
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['moduleName'] && params['componentName']) {
+        this.moduleName = params['moduleName'];
+        this.componentName = params['componentName'];
+        // Store in session storage for persistence
+        sessionStorage.setItem('currentModule', this.moduleName);
+        sessionStorage.setItem('currentComponent', this.componentName);
+      } else {
+        // If no query params, try to get from session storage
+        this.moduleName = sessionStorage.getItem('currentModule') || '';
+        this.componentName = sessionStorage.getItem('currentComponent') || '';
+      }
+    });
+    this.getData(this.lastPayload);
+    this.setToolbarPermissions();
 
-}
-
-
-onTablePayload(payload: any) {
-  this.lastPayload = { ...this.lastPayload, ...payload };
-  this.getData(this.lastPayload);
-}
-setToolbarPermissions() {
-  const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-      this.showView = permissions.includes('read');
-      this.showAdd = permissions.includes('write');
-      this.showEdit = permissions.includes('write');
-      this.showDelete = permissions.includes('delete');
-      this.show1Button = permissions.includes('write');
-    }
+  }
 
 
-getData(payload: any) {
-  const apiPayload = {
-    page: payload.page,
-    limit: payload.limit,
-    ...(payload.search ? { search: { name: payload.search } } : {}),
-    ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-    ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-    ...(payload.filters ? { filters: payload.filters } : {})
+  onTablePayload(payload: any) {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+  setToolbarPermissions() {
+    const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    this.showView = permissions.includes('read');
+    this.showAdd = permissions.includes('write');
+    this.showEdit = permissions.includes('write');
+    this.showDelete = permissions.includes('delete');
+    this.show1Button = permissions.includes('write');
+  }
 
-};
 
-  this.geoService.searchTableSettings(apiPayload).subscribe(response => {
-    const data = response?.data?.data || [];
-    this.rowData = data.map((entry: any) => ({
-      ...entry,
-      id: entry.id,
-      roleId: entry.roleId || entry.Role?.id,
-      roleName: entry.Role?.roleName,
-      tableName: entry.tableName,
-    }));
-    this.totalItems = response?.data?.totalRecords || data.length;
-  });
-}
+  getData(payload: any) {
+    const apiPayload = {
+      page: payload.page,
+      limit: payload.limit,
+      ...(payload.search ? { search: { name: payload.search } } : {}),
+      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      ...(payload.filters ? { filters: payload.filters } : {})
+
+    };
+
+    this.geoService.searchTableSettings(apiPayload).subscribe(response => {
+      const data = response?.data?.data || [];
+      this.rowData = data.map((entry: any) => ({
+        ...entry,
+        id: entry.id,
+        roleId: entry.roleId || entry.Role?.id,
+        roleName: entry.Role?.roleName,
+        tableName: entry.tableName,
+      }));
+      this.totalItems = response?.data?.totalRecords || data.length;
+    });
+  }
 
 
   addData() {
@@ -172,7 +172,7 @@ getData(payload: any) {
   }
 
   openTableSettingForm() {
-    this.router.navigate(['/master/quick-code/table-setting-form']);
+    this.router.navigate(['/masterData/global/table-setting-form']);
   }
 
   ngOnDestroy(): void {

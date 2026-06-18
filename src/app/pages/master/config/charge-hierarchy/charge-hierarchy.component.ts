@@ -6,9 +6,9 @@ import { DropdownModule } from 'primeng/dropdown';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { QuickCodeService } from '../../quickCode/quick-code.service';
 import { ConfigService } from '../config.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-charge-hierarchy',
@@ -32,7 +32,7 @@ export class ChargeHierarchyComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private quickService: QuickCodeService,
+    private globalService: GlobalService,
     private configService: ConfigService,
     private utilityService: UtilityService,
     readonly translationService: TranslationService
@@ -56,7 +56,7 @@ export class ChargeHierarchyComponent implements OnInit {
   }
 
   loadGeoOptions() {
-    this.quickService.getQuickCode({
+    this.globalService.getQuickCode({
       filters: { codeType: 'Geo' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
@@ -74,10 +74,10 @@ export class ChargeHierarchyComponent implements OnInit {
       next: (response: any) => {
         this.isLoading = false;
         const hierarchyData = response?.data?.data || [];
-        
+
         // Clear existing rows
         this.rows.clear();
-        
+
         // Add each hierarchy item to the form, using backend sequence
         hierarchyData.forEach((item: any) => {
           this.addRow(item.sequence, item.geoTypeId, item.geo.codeValue);
@@ -99,7 +99,7 @@ export class ChargeHierarchyComponent implements OnInit {
     const alreadyExists = this.rows.controls.some(row => row.get('hierarchy')?.value === selectedValue);
     if (alreadyExists) {
       this.utilityService.showWarn(
-          this.t('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
+        this.t('errorMessages.duplicateGeoType', 'Duplicate geography types found in the request. Each geography type can only appear once.')
       );
       // Clear dropdown immediately after selection
       setTimeout(() => {

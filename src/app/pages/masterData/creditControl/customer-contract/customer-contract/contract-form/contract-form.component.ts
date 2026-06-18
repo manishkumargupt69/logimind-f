@@ -3,7 +3,6 @@ import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/co
 import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
@@ -30,7 +29,7 @@ import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
-import { GlobalService } from '@/pages/master/global/global.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
@@ -313,11 +312,10 @@ export class ContractFormComponent {
 
   constructor(
     private fb: FormBuilder,
-    private quickCodeService: QuickCodeService,
+    private globalService: GlobalService,
     private accountService: AccountService,
     private contractService: ContractService,
     private creditControlService: CreditControlService,
-    private globalService: GlobalService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
     private itemService: ItemService,
@@ -1206,7 +1204,7 @@ export class ContractFormComponent {
   }
 
   loadCategories() {
-    this.quickCodeService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
       .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
@@ -1403,12 +1401,12 @@ export class ContractFormComponent {
   }
 
   loadMainClauseCode() {
-    this.quickCodeService.getQuickCode({ filters: { codeType: 'MainClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'MainClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
       .subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadSubClauseCode() {
-    this.quickCodeService.getQuickCode({ filters: { codeType: 'SubClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'SubClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
       .subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
@@ -1846,7 +1844,7 @@ export class ContractFormComponent {
 
   // --- Exception Methods --------------------------------------------
   loadZoneTypes() {
-    this.quickCodeService.getQuickCode({ filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' })
 
       .subscribe((res: any) => { this.zoneTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
@@ -3350,7 +3348,7 @@ export class ContractFormComponent {
   }
 
   loadTermsAndConditions(): void {
-    this.quickCodeService.getQuickCode({
+    this.globalService.getQuickCode({
       filters: { codeType: 'Terms&Condition' },
       sortBy: 'codeValue',
       sortOrder: 'asc'
