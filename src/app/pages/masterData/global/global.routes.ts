@@ -37,5 +37,31 @@ export const GLOBAL_ROUTES: Routes = [
     path: 'role-menu-mapping',
     data: { breadcrumb: 'Role Menu Mapping' },
     loadComponent: () => import('./role-menu-mapping/role-menu-mapping.component').then(m => m.RoleMenuMappingComponent)
+  },
+  {
+    path: 'quick-code',
+    data: { breadcrumb: 'Quick Code' },
+    loadComponent: () => import('./quick-code/quick-code.component').then((m) => m.QuickCodeComponent)
+  },
+  {
+    path: 'quick-code/quick-code-form',
+    data: { breadcrumb: 'Quick-code Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'table-setting-form',
+    data: { breadcrumb: 'Table Settings' },
+    loadComponent: () => import('./table-setting-form/table-setting-form.component').then((m) => m.TableSettingFormComponent)
+  },
+  {
+    path: 'uom',
+    data: { breadcrumb: 'UOM' },
+    loadComponent: () => import('./uom/uom.component').then((m) => m.UomComponent)
+  },
+  {
+    path: 'uom/uom-form',
+    data: { breadcrumb: 'UOM Form' },
+    loadComponent: () => import('./uom/uom-form/uom-form.component').then((m) => m.UomFormComponent)
   }
 ];

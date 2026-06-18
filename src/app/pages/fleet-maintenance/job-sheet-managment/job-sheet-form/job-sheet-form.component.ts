@@ -380,8 +380,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private isStep3Valid(): boolean {
     const pmArray = this.preventiveMaintenances;
     if (pmArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.pmListEmpty', 'Preventive Maintenance list cannot be empty. Select or add at least one item.'));
-      return false;
+      return true;
     }
     const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
     if (!hasSelected) {
@@ -393,6 +392,47 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
       return false;
     }
+    return true;
+  }
+
+  isFormValidUpToCurrentStep(): boolean {
+    if (!this.jobSheetForm) return false;
+
+    // Step 1 check
+    if (this.currentStep >= 1) {
+      const basicInfo = this.jobSheetForm.get('basic_info');
+      if (basicInfo && basicInfo.invalid) {
+        return false;
+      }
+    }
+
+    // Step 2 check
+    if (this.currentStep >= 2) {
+      const stepComplaints = this.jobSheetForm.get('step_complaints');
+      if (stepComplaints && stepComplaints.invalid) {
+        return false;
+      }
+    }
+
+    // Step 4 check
+    if (this.currentStep >= 4) {
+      const pmArray = this.preventiveMaintenances;
+      if (pmArray && pmArray.length > 0) {
+        const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
+        if (!hasSelected || pmArray.invalid) {
+          return false;
+        }
+      }
+    }
+
+    // Step 5 check
+    if (this.currentStep >= 5) {
+      const stepMaterial = this.jobSheetForm.get('step_material');
+      if (stepMaterial && stepMaterial.invalid) {
+        return false;
+      }
+    }
+
     return true;
   }
 
@@ -1111,7 +1151,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else {
       this.facade.addJobSheet(payload).subscribe({
         next: (res) => {
-          const createdData = res?.data || {};
+          const createdData = res?.data?.jobSheet || {};
+
           this.jobSheetId = createdData.id || res?.id || this.jobSheetId;
           this.isEditMode = true;
           this.initialValue = { ...this.initialValue, ...payload, ...createdData };
@@ -1132,43 +1173,53 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit(): void {
-    if (this.jobSheetForm.invalid && this.currentStep === 1) {
-      this.jobSheetForm.markAllAsTouched();
-      this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+    if (!this.isFormValidUpToCurrentStep()) {
+      if (this.currentStep === 1) {
+        this.isStep1Valid();
+      } else if (this.currentStep === 2) {
+        this.isStep2Valid();
+      } else if (this.currentStep === 4) {
+        this.isStep3Valid();
+      } else if (this.currentStep === 5) {
+        this.isStepMaterialValid();
+      }
       return;
     }
 
+    const wasEditMode = this.isEditMode;
+    const showSavedMessage = () => {
+      if (wasEditMode) {
+        this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+      }
+    };
+
     if (this.currentStep === 1) {
       this.saveStep1(() => {
-        if (this.currentStep === this.totalSteps) {
-          this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
-        }
+        showSavedMessage();
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 2) {
       this.saveStep2(() => {
-        if (this.currentStep === this.totalSteps) {
-          this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
-        }
+        showSavedMessage();
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 3) {
       this.saveStepOrm(() => {
-        this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        showSavedMessage();
         this.router.navigate([this.returnUrl?.split('?')?.[0]]);
       });
     } else if (this.currentStep === 4) {
       this.saveStep3(() => {
-        this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        showSavedMessage();
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 5) {
       this.saveStepMaterial(() => {
-        this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        showSavedMessage();
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else {
-      this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+      showSavedMessage();
       this.router.navigate([this.returnUrl?.split("?")?.[0]]);
     }
   }

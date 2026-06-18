@@ -101,7 +101,8 @@ import {
   ITEM_WORK_GROUP,
   VEHICLE_TYPE_MODEL_ENDPOINTS,
   LEDGER_CONFIG_ENDPOINTS,
-  HAPPAY_MASTER_ENDPOINTS
+  HAPPAY_MASTER_ENDPOINTS,
+  CUSTOMER_GROUP_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -214,7 +215,8 @@ export class MasterApiService {
       'work-item-skill-mapping': MASTER_MAINTENANCE,
       'preventive-schedule': MASTER_PREVENTIVE,
       'vehicle-type-model': VEHICLE_TYPE_MODEL_ENDPOINTS,
-      'ledgerConfig': LEDGER_CONFIG_ENDPOINTS
+      'ledgerConfig': LEDGER_CONFIG_ENDPOINTS,
+      'customerGroup': CUSTOMER_GROUP_ENDPOINTS
     };
 
     return endpointMap[master] || null;

@@ -36,16 +36,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./item/item.routes').then(i => i.ITEM_ROUTES)
       },
       {
-        path: 'ghu',
-        data: { breadcrumb: 'GHU' },
-        loadChildren: () => import('./ghu/ghu.routes').then(g => g.GHU_ROUTES)
-      },
-      {
-        path: 'quick-code',
-        data: { breadcrumb: 'Quick Code' },
-        loadChildren: () => import('./quickCode/quick-code.route').then(q => q.QUICK_ROUTES)
-      },
-      {
         path: 'finance',
         data: { breadcrumb: 'Finance' },
         loadChildren: () => import('./finance/finance.route').then(f => f.FINANCE_ROUTES)
@@ -59,11 +49,6 @@ export const MASTER_ROUTES: Routes = [
         path: 'document',
         data: { breadcrumb: 'Document' },
         loadChildren: () => import('./document/document.route').then(d => d.DOCUMENT_ROUTES)
-      },
-      {
-        path: 'global',
-        data: { breadcrumb: 'Global' },
-        loadChildren: () => import('./global/global.route').then(g => g.GLOBAL_ROUTES)
       },
       {
         path: 'formula-master',

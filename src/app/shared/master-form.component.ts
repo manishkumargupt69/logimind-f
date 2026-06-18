@@ -527,9 +527,6 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
       payload: {
         include: {
-          vehicleType: {
-            select: { id: true, vehicleType: true }
-          },
           details: {
             select: {
               workItem: true,
@@ -957,7 +954,7 @@ export class MasterFormComponent implements OnInit {
       'consignor-consignee': '/master/config/consignor-consignee',
       'material': '/master/config/material',
       'service': '/master/config/service',
-      'quickCode': '/master/quick-code/quick-code',
+      'quickCode': '/masterData/global/quick-code',
       'client': '/masterData/global/client',
       'company': '/master/org/company',
       'user': '/master/org/user',
@@ -970,13 +967,14 @@ export class MasterFormComponent implements OnInit {
       'billing-party': '/masterData/creditControl/billing-party',
       'customerContract': '/masterData/creditControl/customer-contract',
       'payment-terms': '/masterData/creditControl/paymentTerm',
-      'ghu': '/master/ghu/ghu',
-      'cusGhuMap': '/master/ghu/cus-ghumap',
+      'ghu': '/masterData/inventory/ghu',
+      'cusGhuMap': '/masterData/creditControl/cus-ghu-map',
       'item': '/master/item/item',
       'article': '/master/item/article',
       'oem': '/master/item/oem',
       'equipment': '/master/item/equipment',
       'service-job-map': '/master/config/service-job-map',
+      'customerGroup': '/masterData/creditControl/customer-group',
       'prefix': '/master/network/prefix',
       'vehicle-type': '/masterData/fleet/vehicle-type',
       'vehicle': '/masterData/fleet/vehicle',
@@ -997,7 +995,7 @@ export class MasterFormComponent implements OnInit {
       'onHand': '/master/item/onhand-inventory',
       'po': '/procurement/po',
       'trip': '/master/org/trip',
-      'codeType': '/master/quick-code/quick-code',
+      'codeType': '/masterData/global/quick-code',
       'fleetTraffic': '/masterData/fleet/fleet-traffic',
       'HSN Code': '/master/item/hsncode',
       'employee': '/master/config/employee',

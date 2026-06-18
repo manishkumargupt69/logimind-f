@@ -98,13 +98,22 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
             title: true,
             module: { select: { componentName: true } },
             subModule: { select: { componentName: true } },
-            component: { select: { componentName: true } }
+            component: { select: { componentName: true } },
+            status: { select: { codeValue: true, id: true } }
           }
         },
-        questionaryConfig: true,
-        employee: { select: { fullName: true, nameCode: true, email: true, phoneNumber: true, id: true } },
-        customer: { select: { name: true, nameCode: true, email: true, mobile: true, phoneNumber: true, id: true } },
-        vendor: { select: { name: true, nameCode: true, email: true, mobile: true, phoneNumber: true, id: true } }
+        status: { select: { codeValue: true } },
+        questionaryConfig: {
+          select: {
+            heading: true,
+            title: true,
+            formId: true,
+            module: { select: { componentName: true } },
+            subModule: { select: { componentName: true } },
+            component: { select: { componentName: true } },
+            status: { select: { codeValue: true, id: true } }
+          }
+        }
       },
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),

@@ -24,6 +24,7 @@ import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
+import { primeNgModules } from "@/importPrimeNg";
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -53,8 +54,8 @@ export class HtmlTooltipComponent {
     ExportButtonsComponent,
     NgIf,
     DialogModule,
-    // ...existing code...
-  ],
+    primeNgModules
+],
   template: `
 <div class="master-list-shell">
   <!-- Toolbar -->
@@ -106,7 +107,7 @@ export class HtmlTooltipComponent {
       (upsert)="upsert.emit(selectedRow)"
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
-      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP'
+      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS'
       ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
@@ -203,11 +204,9 @@ export class HtmlTooltipComponent {
     <app-global-search class="master-list-search" *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
     <div
       class="master-list-sort-hint"
-      pTooltip="Switch between multi and single sort mode. Changing mode clears current sorting."
-      tooltipPosition="left"
       aria-label="Sort mode toggle">
       <i class="pi pi-sort-alt" aria-hidden="true"></i>
-      <span>Sort: {{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
+      <span>{{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
       <button
         type="button"
         class="master-list-sort-toggle"
@@ -1767,12 +1766,28 @@ export class MasterListComponent implements OnInit, OnChanges {
             cellRenderer: (params: any) => {
               return `<a 
                     href="javascript:void(0)" 
-                    style="color: #1976d2 !important; text-decoration: underline!important; cursor: pointer!important"; transition: color 0.2s ease !important;"
+                    style="color: #1976d2 !important; text-decoration: underline!important; cursor: pointer!important; transition: color 0.2s ease !important;"
                     onmouseover="this.style.color='#1976d2 !important'"
                     onmouseout="this.style.color='#071cfa !important'"
                   >${params.value || 'View'}</a>`;
             },
             onCellClicked: (params: any) => {
+              const val = params.value;
+              const isUrl = typeof val === 'string' &&
+                !val.includes(' ') &&
+                (
+                  val.startsWith('http://') ||
+                  val.startsWith('https://') ||
+                  val.startsWith('/') ||
+                  /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}(\/.*)?$/.test(val)
+                );
+              if (isUrl) {
+                let targetUrl = val;
+                if (!val.startsWith('http://') && !val.startsWith('https://') && !val.startsWith('/')) {
+                  targetUrl = 'https://' + val;
+                }
+                window.open(targetUrl, '_blank');
+              }
               this.hyperLinkClicked.emit(params.data);
             }
           }),

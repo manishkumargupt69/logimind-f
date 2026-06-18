@@ -77,6 +77,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   showLaunchDialog = false;
   launchFormGroup!: FormGroup;
   selectedConfigId: string | null = null;
+  selectedConfig: DynamicFormConfig | null = null;
   button3Enable = false;
   private rowDestroy$s: Subject<void>[] = [];
 
@@ -88,8 +89,8 @@ export class FormConfigComponent implements OnInit, OnDestroy {
 
   sendViaOptions = [
     { label: 'Email', value: 'Email' },
-    { label: 'WhatsApp', value: 'whatsapp' },
-    { label: 'SMS', value: 'sms' }
+    { label: 'WhatsApp', value: 'Whatsapp' },
+    { label: 'SMS', value: 'Sms' }
   ];
 
   employeeEndpoint = environment.baseUrls.api + 'employee/search-employee';
@@ -487,6 +488,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     }
 
     this.selectedConfigId = id;
+    this.selectedConfig = selected;
     this.initializeLaunchForm();
     this.addLaunchRow();
     this.showLaunchDialog = true;

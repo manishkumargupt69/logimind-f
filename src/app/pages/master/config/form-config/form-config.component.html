@@ -21,7 +21,7 @@
 </p-dialog>
 
 <p-dialog [(visible)]="showLaunchDialog" *ngIf="showLaunchDialog" [modal]="true" [draggable]="false" [resizable]="false"
-  [style]="{ width: 'min(1400px, 98vw)' }" [header]="t('dialogs.launchForm', 'Launch Form')">
+  [style]="{ width: 'min(1400px, 98vw)' }" [header]="t('dialogs.launchForm', 'Launch Form') + (selectedConfig?.heading ? ' (' + selectedConfig?.heading + ')' : '')">
 
   <form [formGroup]="launchFormGroup" (ngSubmit)="submitLaunch()" class="p-fluid">
     <div class="flex justify-between items-center mb-4">
