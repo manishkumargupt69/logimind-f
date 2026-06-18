@@ -206,6 +206,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         driverCode: [null],
         driverName: [null],
         licenseNumber: [null],
+        licenseValidTill: [null],
+        totalTyres: [null],
+        modelName: [null],
+        storeId: [null, Validators.required],
         remarks: [null],
 
       }),
@@ -216,7 +220,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         preventiveMaintenances: this.fb.array([])
       }),
       step_material: this.fb.group({
-        storeId: [null, Validators.required],
         materials: this.fb.array([])
       })
     })
@@ -400,7 +403,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   isFormValidUpToCurrentStep(): boolean {
     if (!this.jobSheetForm) return false;
 
-    // Step 1 check
+    // Step 1 check (includes storeId)
     if (this.currentStep >= 1) {
       const basicInfo = this.jobSheetForm.get('basic_info');
       if (basicInfo && basicInfo.invalid) {
@@ -424,14 +427,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (!hasSelected || pmArray.invalid) {
           return false;
         }
-      }
-    }
-
-    // Step 5 check
-    if (this.currentStep >= 5) {
-      const stepMaterial = this.jobSheetForm.get('step_material');
-      if (stepMaterial && stepMaterial.invalid) {
-        return false;
       }
     }
 
@@ -595,6 +590,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         driverCode: this.driverInfo.driverCode,
         driverName: this.driverInfo.driverName,
         licenseNumber: this.driverInfo.licenseNumber,
+        licenseValidTill: this.driverInfo.licenseValidTill || null,
+        totalTyres: this.vehicleInfo?.totalTyres ?? null,
+        modelName: this.vehicleInfo?.model || null,
       }
     }, { emitEvent: false });
     this.cdr.markForCheck();
@@ -905,6 +903,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           driverCode: this.driverInfo.driverCode,
           driverName: this.driverInfo.driverName,
           licenseNumber: this.driverInfo.licenseNumber,
+          licenseValidTill: this.driverInfo.licenseValidTill || null,
+          totalTyres: this.vehicleInfo?.totalTyres ?? null,
+          modelName: this.vehicleInfo?.model || null,
         }
       }, { emitEvent: false });
 
@@ -936,7 +937,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const detailMaterials = detail.materialRequirements || detail.materials;
     const resolvedStoreId = detail.storeId || (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0 ? (detailMaterials[0]?.storeId || detailMaterials[0]?.store?.id || null) : null);
     if (resolvedStoreId) {
-      this.jobSheetForm.get('step_material.storeId')?.setValue(resolvedStoreId);
+      this.jobSheetForm.get('basic_info.storeId')?.setValue(resolvedStoreId);
     }
     if (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0) {
       this.materials.clear();
@@ -1106,7 +1107,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const locId = event?.value;
     this.locationName = this.locationOptions.find(o => o.value === locId)?.label || '';
     this.storeOptions = [];
-    this.jobSheetForm.get('step_material.storeId')?.setValue(null);
+    this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
     if (locId) {
       this.loadStores(locId);
@@ -1548,7 +1549,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       'basic_info.addKmRun',
       'basic_info.expectedCompletionDate',
       'basic_info.supervisorId',
-      'basic_info.tyreSupervisorId'
+      'basic_info.tyreSupervisorId',
+      'basic_info.storeId'
     ];
     let isValid = true;
     step1Controls.forEach(ctrlName => {
@@ -1779,7 +1781,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     const item = selectedOpt.data || (selectedOpt as any).fullData;
-    const storeId = this.jobSheetForm.get('step_material.storeId')?.value;
+    const storeId = this.jobSheetForm.get('basic_info.storeId')?.value;
     const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
 
     let resolvedUom = null;
@@ -1881,7 +1883,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           label: s.storeName,
           value: s.id
         }));
-        const currentStoreId = this.jobSheetForm.get('step_material.storeId')?.value;
+        const currentStoreId = this.jobSheetForm.get('basic_info.storeId')?.value;
         if (currentStoreId) {
           const exists = this.storeOptions.some(o => o.value === currentStoreId);
           if (!exists) {
@@ -1907,13 +1909,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
+  onStoreChange(_event: any): void {
+    // When store changes in step 1, clear materials as they are store-dependent
+    this.materials.clear();
+    this.cdr.markForCheck();
+  }
+
   loadMaterialLookupsIfNeeded(): void {
     if (this.isReadOnly) return;
-
-    const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
-    if (locationId && this.storeOptions.length === 0) {
-      this.loadStores(locationId);
-    }
 
     if (this.materialItemGroupOptions.length === 0) {
       this.facade.getItemGroups().subscribe({
@@ -1931,7 +1934,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   private isStepMaterialValid(): boolean {
     const materialGroup = this.jobSheetForm.get('step_material');
-    console.log("invalid here", materialGroup)
     if (materialGroup && materialGroup.invalid) {
       materialGroup.markAllAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));

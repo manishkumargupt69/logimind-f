@@ -151,7 +151,9 @@ export class JobSheetFormService {
         "driver": {
           "select": {
             "nameCode": true,
-            "id": true
+            "id": true,
+            "licenseNumber": true,
+            "licenseValidTill": true
           }
         },
         "status": {

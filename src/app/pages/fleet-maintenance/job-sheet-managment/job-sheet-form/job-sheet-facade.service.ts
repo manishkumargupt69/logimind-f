@@ -110,22 +110,15 @@ export class JobSheetFacadeService {
       catchError(() => of([]))
     );
 
-    const tyreSupervisors$ = this.jobSheetService.searchEmployeesByDesignation('TyreSuperviser').pipe(
-      map(res => res?.data?.data || []),
-      catchError(() => of([])),
-      switchMap(data => {
-        if (data.length > 0) {
-          return of(data);
-        }
-        return this.jobSheetService.searchEmployeesByDesignation('').pipe(
-          map(res => res?.data?.data || []),
-          catchError(() => of([]))
-        );
+    const tyreSupervisors$ = this.jobSheetService.searchEmployeesByDesignation('TyreSupervisor').pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.name || 'Unknown',
+          value: item.id
+        }));
       }),
-      map(data => data.map((item: any) => ({
-        label: item.nameCode || item.name || 'Unknown',
-        value: item.id
-      })))
+      catchError(() => of([]))
     );
 
     const workGroups$ = this.jobSheetService.getMechanicWorkGroups().pipe(
@@ -225,7 +218,7 @@ export class JobSheetFacadeService {
     );
     const typeId = selectedTypeOpt?.value || formVal.basic_info?.typeId || null;
 
-    const { driverCode, licenseNumber, ...basicInfo } = formVal.basic_info;
+    const { driverCode, ...basicInfo } = formVal.basic_info;
     const currentKm = Number(formVal.basic_info?.kmReading || 0);
     const addKmRun = Number(formVal.basic_info?.addKmRun || 0);
     const totalKm = currentKm + addKmRun;
@@ -554,7 +547,7 @@ export class JobSheetFacadeService {
 
   getStepMaterialPayload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const materials = formVal.step_material?.materials || [];
-    const storeId = formVal.step_material?.storeId;
+    const storeId = formVal.basic_info?.storeId;
     const formattedMaterials = materials.map((mat: any, index: number) => ({
       id: mat.id || null,
       storeId: storeId,
@@ -571,9 +564,9 @@ export class JobSheetFacadeService {
       make: mat.make || ''
     }));
 
-    const { storeId: deletedStoreId, ...restInitial } = initialValue || {};
     return {
-      ...restInitial,
+      ...initialValue,
+      storeId,
       materialRequirements: formattedMaterials
     };
   }

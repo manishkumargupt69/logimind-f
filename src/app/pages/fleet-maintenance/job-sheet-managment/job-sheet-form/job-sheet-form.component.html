@@ -119,6 +119,23 @@
                 </div>
               </div>
 
+              <!-- Store -->
+              <div class="form-field flex flex-col gap-1">
+                <label for="storeId" class="font-semibold text-sm">
+                  {{ t('label.selectStore', 'Select Store') }} <span class="required text-red-500">*</span>
+                </label>
+                <p-dropdown id="storeId" [appendTo]="'body'" [options]="storeOptions" formControlName="storeId"
+                  [placeholder]="t('placeholder.selectStore', 'Select Store')" class="w-full"
+                  optionLabel="label" optionValue="value" [filter]="true"
+                  (onFilter)="onStoreFilter($event)"
+                  (onChange)="onStoreChange($event)"
+                  [disabled]="!jobSheetForm.get('basic_info.locationId')?.value"></p-dropdown>
+                <div class="error-message text-red-500 text-xs mt-1"
+                  *ngIf="jobSheetForm.get('basic_info.storeId')?.invalid && jobSheetForm.get('basic_info.storeId')?.touched">
+                  {{ t('errorMessages.storeRequired', 'Store is required') }}
+                </div>
+              </div>
+
               <!-- Vehicle In Date -->
               <div class="form-field flex flex-col gap-1">
                 <label for="vehicleInDate" class="font-semibold text-sm">
@@ -731,30 +748,13 @@
                 </div>
               </p-accordionTab>
             </p-accordion>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <!-- Select Store -->
-              <div class="form-field flex flex-col gap-1">
-                <label for="storeId" class="font-semibold text-sm">
-                  {{ t('label.selectStore', 'Select Store') }} <span class="required text-red-500">*</span>
-                </label>
-                <p-dropdown id="storeId" [appendTo]="'body'" [options]="storeOptions" formControlName="storeId"
-                  [placeholder]="t('placeholder.selectStore', 'Select Store')" class="w-full"
-                  optionLabel="label" optionValue="value" [filter]="true"
-                  (onFilter)="onStoreFilter($event)"></p-dropdown>
-                <div class="error-message text-red-500 text-xs mt-1"
-                  *ngIf="jobSheetForm.get('step_material.storeId')?.invalid && jobSheetForm.get('step_material.storeId')?.touched">
-                  {{ t('errorMessages.storeRequired', 'Store is required') }}
-                </div>
-              </div>
-            </div>
-
             <!-- Header + Add Button -->
             <div class="flex justify-between items-center mb-3">
               <h4 class="font-bold text-lg m-0">{{ t('label.materialsList', 'Material Requirements') }}</h4>
               <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
                       [label]="t('buttons.addMaterial', 'Add Material')"
                       class="p-button-sm p-button-outlined"
-                      [disabled]="!jobSheetForm.get('step_material.storeId')?.value"
+                      [disabled]="!jobSheetForm.get('basic_info.storeId')?.value"
                       (click)="openAddMaterialDialog()"></button>
             </div>
 
