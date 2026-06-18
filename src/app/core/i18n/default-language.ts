@@ -415,6 +415,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectSubService": "Select Sub Service",
         "selectMaterialType": "Select Material Type",
         "selectVehicleType": "Select Vehicle Type",
+        "selectMake": "Select Vehicle Make",
+        "selectModel": "Select Vehicle Model",
         "selectGeoType": "Select Geo Type",
         "selectFromGeoName": "Select From Geo Name",
         "selectFromDeliveryZone": "Select From Delivery Zone",

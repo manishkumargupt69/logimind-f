@@ -19045,47 +19045,47 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
-                name: 'vehicleTypeId',
-                label: 'label.vehicleType',
-                colClass: 'col-span-12 md:col-span-4',
+                name: 'makeId',
+                label: 'label.vehicleMake',
+                colClass: 'col-span-12 md:col-span-6',
                 config: {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
                   errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'placeholder.selectVehicleType',
+                placeholder: 'placeholder.selectMake',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'vehicleType/search-vehicleType',
-                  payload: { sortBy: 'vehicleType', sortOrder: 'asc' },
-                  optionLabel: 'vehicleType',
-                  optionValue: 'id'
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
                 }
               },
               {
-                name: 'vehicleMake',
-                label: 'label.vehicleMake',
-                colClass: 'col-span-12 md:col-span-4',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                },
-                placeholder: 'placeholder.vehicleMakePlaceholder'
-              },
-              {
-                name: 'vehicleModel',
+                name: 'modelId',
                 label: 'label.vehicleModel',
-                colClass: 'col-span-12 md:col-span-4',
+                colClass: 'col-span-12 md:col-span-6',
                 config: {
-                  type: 'text',
+                  type: 'select',
                   editable: true,
                   validations: { required: true },
                   errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
-                placeholder: 'placeholder.vehicleModelPlaceholder'
+                placeholder: 'placeholder.selectModel',
+                options: {
+                  type: 'dependent',
+                  parentField: 'makeId',
+                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
+                  optionLabel: 'modelName',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'modelName',
+                    sortOrder: 'asc',
+                    select: { id: true, makeId: true, modelName: true }
+                  }
+                }
               },
               {
                 name: 'details',

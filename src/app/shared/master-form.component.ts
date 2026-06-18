@@ -527,9 +527,6 @@ export class MasterFormComponent implements OnInit {
       endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
       payload: {
         include: {
-          vehicleType: {
-            select: { id: true, vehicleType: true }
-          },
           details: {
             select: {
               workItem: true,
