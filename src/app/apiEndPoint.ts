@@ -271,6 +271,14 @@ export const CUSTOMER_ENDPOINTS = {
     GET_DETAIL: `customer/details-customer`
 };
 
+export const CUSTOMER_GROUP_ENDPOINTS = {
+    ADD: `customerGroup/add-customerGroup`,
+    GET_ALL: `customerGroup/search-customerGroup`,
+    UPDATE: `customerGroup/update-customerGroup`,
+    DELETE: `customerGroup/delete-customerGroup`,
+    GET_DETAIL: `customerGroup/details-customerGroup`
+};
+
 export const USER_ENDPOINTS = {
     ADD: `user/add-user`,
     GET_ALL: `user/search-user`,

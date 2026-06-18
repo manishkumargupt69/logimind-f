@@ -1,11 +1,11 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { VisibilityService } from '../cn-tracking.service';
 import { ButtonModule } from 'primeng/button';
-import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-customer-goods-tracking',
@@ -16,8 +16,8 @@ import { QuickCodeService } from '@/pages/master/quickCode/quick-code.service';
 })
 
 export class CustomerGoodsTrackingComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   showAllDetails: boolean = false;
   gcNumber: string = '';
   trackingTimeline: any[] = [];
@@ -27,7 +27,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   allStatuses: any[] = [];
   showInfo = false;
 
-  constructor(private trackingService: VisibilityService, private quickService: QuickCodeService) { }
+  constructor(private trackingService: VisibilityService, private quickService: GlobalService) { }
 
   onViewDetail() {
     this.showAllDetails = !this.showAllDetails;

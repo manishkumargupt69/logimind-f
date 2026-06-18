@@ -15,13 +15,13 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { OrgService } from '../../../org/org.service';
 import { ItemService } from '../../item.service';
 import { TableModule } from 'primeng/table';
-import { QuickCodeService } from '../../../quickCode/quick-code.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { combineLatest, filter } from 'rxjs';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
     selector: 'app-stock-transfer-form',
@@ -89,7 +89,7 @@ export class StockTransferFormComponent implements OnInit {
         private commonFunctionService: CommonFunctionService,
         private orgService: OrgService,
         private itemService: ItemService,
-        private quickService: QuickCodeService,
+        private quickService: GlobalService,
         private router: Router,
         private utilityService: UtilityService
     ) { }
