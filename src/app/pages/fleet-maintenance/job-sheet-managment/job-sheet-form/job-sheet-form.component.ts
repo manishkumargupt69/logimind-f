@@ -97,7 +97,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   editingPmIndex: number | null = null;
   filteredDialogWorkItemOptions: DropdownOption[] = [];
 
-  // Step 5: Material Requirements state
+  // Step 5: Mechanic Requirements state
+  showMechanicFormPanel = false;
+  mechanicForm!: FormGroup;
+  filteredMechanicOptions: DropdownOption[] = [];
+  selectedMechanicDetails: any = null;
+  missingSkillGroups: string[] = [];
+
+  // Step 6: Material Requirements state
   storeOptions: DropdownOption[] = [];
   materialItemGroupOptions: DropdownOption[] = [];
   materialItemSubGroupOptions: DropdownOption[] = [];
@@ -139,16 +146,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // Wizard state
   currentStep = 1;
-  totalSteps = 7;
+  totalSteps = 8;
   steps: StepConfig[] = [
     { index: 1, label: 'Vehicle & Job Details', key: 'basic_info', icon: 'pi pi-truck' },
     { index: 2, label: 'Driver Complaints', key: 'step_complaints', icon: 'pi pi-comment' },
     { index: 3, label: 'On-Road Maintenance', key: 'step_orm', icon: 'pi pi-exclamation-triangle' },
     { index: 4, label: 'Preventive Maintenance', key: 'step_preventive', icon: 'pi pi-shield' },
-    { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
-    { index: 6, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
-    { index: 7, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
-
+    { index: 5, label: 'Mechanic Requirement', key: 'step_mechanic', icon: 'pi pi-users' },
+    { index: 6, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
+    { index: 7, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
+    { index: 8, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -198,6 +205,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   initForm(): void {
     this.initPmForm();
+    this.initMechanicForm();
     this.initMaterialForm();
     this.jobSheetForm = this.fb.group({
       basic_info: this.fb.group({
@@ -230,6 +238,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       step_preventive: this.fb.group({
         preventiveMaintenances: this.fb.array([])
       }),
+      step_mechanic: this.fb.group({
+        mechanics: this.fb.array([])
+      }),
       step_material: this.fb.group({
         materials: this.fb.array([])
       })
@@ -242,6 +253,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   get preventiveMaintenances(): FormArray {
     return this.jobSheetForm.get('step_preventive.preventiveMaintenances') as FormArray;
+  }
+
+  get mechanics(): FormArray {
+    return this.jobSheetForm.get('step_mechanic.mechanics') as FormArray;
   }
 
   addPmItem(item?: any): void {
@@ -390,6 +405,135 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.closePmDialog();
+    this.cdr.markForCheck();
+  }
+
+  // ── Mechanic Requirement Methods ───────────────────────────────────────────
+  initMechanicForm(): void {
+    this.mechanicForm = this.fb.group({
+      workSubGroupId: [null, Validators.required],
+      mechanicId: [null, Validators.required]
+    });
+  }
+
+  openAddMechanicDialog(): void {
+    if (this.isReadOnly) return;
+    this.mechanicForm.reset();
+    this.filteredMechanicOptions = [];
+    this.selectedMechanicDetails = null;
+    this.showMechanicFormPanel = true;
+    this.cdr.markForCheck();
+  }
+
+  closeMechanicDialog(): void {
+    this.showMechanicFormPanel = false;
+    this.mechanicForm.reset();
+    this.selectedMechanicDetails = null;
+    this.cdr.markForCheck();
+  }
+
+  onDialogMechanicWorkGroupChange(): void {
+    const selectedGroupId = this.mechanicForm.get('workSubGroupId')?.value;
+    if (!selectedGroupId) {
+      this.filteredMechanicOptions = [];
+      this.mechanicForm.get('mechanicId')?.setValue(null);
+      this.selectedMechanicDetails = null;
+      this.cdr.markForCheck();
+      return;
+    }
+    this.facade.searchMechanics(selectedGroupId).subscribe({
+      next: (options) => {
+        this.filteredMechanicOptions = options;
+        this.mechanicForm.get('mechanicId')?.setValue(null);
+        this.selectedMechanicDetails = null;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onDialogMechanicFilter(event: any): void {
+    const search = event?.filter || '';
+    const selectedGroupId = this.mechanicForm.get('workSubGroupId')?.value;
+    if (!selectedGroupId) return;
+
+    this.facade.searchMechanics(selectedGroupId, search).subscribe({
+      next: (options) => {
+        this.filteredMechanicOptions = options;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onMechanicSelect(event: any): void {
+    const mechanicId = event?.value;
+    if (!mechanicId) {
+      this.selectedMechanicDetails = null;
+      return;
+    }
+    const option = this.filteredMechanicOptions.find(o => o.value === mechanicId);
+    this.selectedMechanicDetails = option?.data || null;
+    this.cdr.markForCheck();
+  }
+
+  saveMechanicDialog(): void {
+    if (this.mechanicForm.invalid || !this.selectedMechanicDetails) return;
+
+    const formVal = this.mechanicForm.value;
+    const workGroupOpt = this.workGroupOptions.find(o => o.value === formVal.workSubGroupId);
+
+    const data = this.selectedMechanicDetails;
+    this.addMechanicItem({
+      mechanicId: data.id,
+      name: data.name || data.nameCode,
+      email: data.email,
+      phone: data.phone,
+      mechanicType: data.mechanicType?.codeValue || '',
+      workSubGroupId: formVal.workSubGroupId,
+      workSubGroupName: workGroupOpt?.label || ''
+    });
+
+    this.closeMechanicDialog();
+    this.checkMissingSkillGroups();
+  }
+
+  addMechanicItem(item: any): void {
+    const group = this.fb.group({
+      id: [item.id || null],
+      mechanicId: [item.mechanicId || null, Validators.required],
+      name: [item.name || ''],
+      email: [item.email || ''],
+      phone: [item.phone || ''],
+      mechanicType: [item.mechanicType || ''],
+      workSubGroupId: [item.workSubGroupId || null],
+      workSubGroupName: [item.workSubGroupName || '']
+    });
+    this.mechanics.push(group);
+    this.cdr.markForCheck();
+  }
+
+  removeMechanicItem(index: number): void {
+    if (this.isReadOnly) return;
+    this.mechanics.removeAt(index);
+    this.checkMissingSkillGroups();
+    this.cdr.markForCheck();
+  }
+
+  checkMissingSkillGroups(): void {
+    const pmGroups = new Set<string>();
+    this.preventiveMaintenances.controls.forEach(ctrl => {
+      if (ctrl.get('selected')?.value) {
+        const wgName = ctrl.get('workGroupName')?.value;
+        if (wgName) pmGroups.add(wgName);
+      }
+    });
+
+    const mechanicGroups = new Set<string>();
+    this.mechanics.controls.forEach(ctrl => {
+      const wgName = ctrl.get('workSubGroupName')?.value;
+      if (wgName) mechanicGroups.add(wgName);
+    });
+
+    this.missingSkillGroups = Array.from(pmGroups).filter(group => !mechanicGroups.has(group));
     this.cdr.markForCheck();
   }
 
@@ -955,6 +1099,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.pmScheduleLoaded = false;
     }
 
+    // Patch mechanics if they exist in the saved record
+    if (detail.mechanics && Array.isArray(detail.mechanics) && detail.mechanics.length > 0) {
+      this.mechanics.clear();
+      detail.mechanics.forEach((mech: any) => this.addMechanicItem(mech));
+    } else {
+      this.mechanics.clear();
+    }
+    this.checkMissingSkillGroups();
+
     // Patch materials if they exist in the saved record
     if (detail.locationId && !this.isReadOnly) {
       this.loadStores(detail.locationId);
@@ -1270,7 +1423,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.isStep2Valid();
       } else if (this.currentStep === 4) {
         this.isStep3Valid();
-      } else if (this.currentStep === 5) {
+      } else if (this.currentStep === 6) {
         this.isStepMaterialValid();
       }
       return;
@@ -1304,6 +1457,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
       });
     } else if (this.currentStep === 5) {
+      this.saveStepMechanic(() => {
+        showSavedMessage();
+        this.router.navigate([this.returnUrl?.split("?")?.[0]]);
+      });
+    } else if (this.currentStep === 6) {
       this.saveStepMaterial(() => {
         showSavedMessage();
         this.router.navigate([this.returnUrl?.split("?")?.[0]]);
@@ -1426,6 +1584,37 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     return true;
   }
 
+  private saveStepMechanic(onSuccess: () => void): void {
+    if (this.isReadOnly) {
+      onSuccess();
+      return;
+    }
+
+    if (!this.jobSheetId) {
+      onSuccess();
+      return;
+    }
+
+    const payload = this.facade.getStepMechanicPayload(this.jobSheetForm.getRawValue(), this.initialValue);
+    if (!payload) return;
+
+    const updatePayload = buildUpdatePayload(this.initialValue, payload);
+    if (!updatePayload.hasChanges) {
+      onSuccess();
+      return;
+    }
+
+    this.facade.updateJobSheet(this.jobSheetId, updatePayload.changedFields).subscribe({
+      next: () => {
+        this.initialValue = { ...this.initialValue, ...updatePayload.changedFields };
+        onSuccess();
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+      }
+    });
+  }
+
   // Wizard Navigation Methods
   nextStep(): void {
     if (this.currentStep === 1) {
@@ -1472,7 +1661,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         }
       });
     } else if (this.currentStep === 5) {
-      console.log("here");
+      this.saveStepMechanic(() => {
+        if (this.currentStep < this.totalSteps) {
+          this.currentStep++;
+          this.scrollToTop();
+          this.cdr.markForCheck();
+        }
+      });
+    } else if (this.currentStep === 6) {
       if (!this.isStepMaterialValid()) {
         return;
       }
@@ -1540,6 +1736,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
       this.saveStep3(() => done(true));
     } else if (this.currentStep === 5 && step > 5) {
+      this.saveStepMechanic(() => done(true));
+    } else if (this.currentStep === 6 && step > 6) {
       if (!this.isStepMaterialValid()) {
         proceed?.(false);
         return;

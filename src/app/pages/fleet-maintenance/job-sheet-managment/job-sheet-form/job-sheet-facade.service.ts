@@ -7,7 +7,8 @@ import { formatToISODate } from './job-sheet-utils';
 import type {
   DropdownOption,
   JobSheetPayload,
-  PreventiveMaintenanceItem
+  PreventiveMaintenanceItem,
+  MechanicRequirementItem
 } from './job-sheet.interfaces';
 
 export type VehicleDropdowType = DropdownOption & {
@@ -374,6 +375,20 @@ export class JobSheetFacadeService {
     );
   }
 
+  searchMechanics(workSubGroupId: string, search: string = ''): Observable<DropdownOption[]> {
+    return this.jobSheetService.searchMechanics(workSubGroupId, search).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.name || item.nameCode || 'Unknown',
+          value: item.id,
+          data: item
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
   getStep3Payload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const pmItems: PreventiveMaintenanceItem[] = formVal.step_preventive?.preventiveMaintenances || [];
     const formattedItems = pmItems.map((item: PreventiveMaintenanceItem, idx: number) => ({
@@ -571,6 +586,25 @@ export class JobSheetFacadeService {
       ...initialValue,
       storeId,
       materialRequirements: formattedMaterials
+    };
+  }
+
+  getStepMechanicPayload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
+    const mechanics = formVal.step_mechanic?.mechanics || [];
+    const formattedMechanics: MechanicRequirementItem[] = mechanics.map((mat: any) => ({
+      id: mat.id || null,
+      mechanicId: mat.mechanicId,
+      name: mat.name,
+      email: mat.email,
+      phone: mat.phone,
+      mechanicType: mat.mechanicType,
+      workSubGroupId: mat.workSubGroupId,
+      workSubGroupName: mat.workSubGroupName
+    }));
+
+    return {
+      ...initialValue,
+      mechanics: formattedMechanics
     };
   }
 }
