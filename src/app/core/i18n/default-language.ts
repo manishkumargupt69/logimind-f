@@ -1826,7 +1826,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "handlerSuppliers": "Handler Suppliers",
         "equipmentSuppliers": "Equipment Suppliers",
         "addUpToHandlers": "Add up to handler(s) for this row",
-        "addUpToDetails": "Add up to detail(s) for this row"
+        "addUpToDetails": "Add up to detail(s) for this row",
+        "permissionDeniedBadge": "Permission Check",
+        "permissionDeniedTitle": "You do not have permission to view this page.",
+        "permissionDeniedMessage": "Please contact your system admin if you believe this access should be available to your role."
     },
     "meta": {
         "lang": "en",

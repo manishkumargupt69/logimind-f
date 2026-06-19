@@ -1,5 +1,6 @@
 import { Routes } from "@angular/router";
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { AccessControlGuard } from '@/shared/guards/access-control.guard';
 
 export const NETWORK_ROUTES: Routes = [
     {
@@ -37,7 +38,8 @@ export const NETWORK_ROUTES: Routes = [
     {
         path: 'ship-point',
         data: { breadcrumb: 'Ship Point' },
-        loadComponent: () => import('./ship-point/ship-point.component').then((m) => m.ShipPointComponent)
+        loadComponent: () => import('./ship-point/ship-point.component').then((m) => m.ShipPointComponent),
+        canActivate: [AccessControlGuard]
     },
     {
         path: 'ship-point/ship-point-form',

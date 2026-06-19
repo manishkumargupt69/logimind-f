@@ -3,6 +3,7 @@ import { AppLayout } from '@/layout/components/app.layout';
 import { authCanMatch } from './app/guards/auth.guard';
 import { Landing } from '@/pages/landing/landing';
 import { Notfound } from '@/pages/notfound/notfound';
+import { NoAccess } from '@/pages/no-access/no-access';
 
 export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -126,6 +127,10 @@ export const appRoutes: Routes = [
     {
         path: 'notfound',
         component: Notfound
+    },
+    {
+        path: 'no-access',
+        component: NoAccess
     },
     { path: '**', redirectTo: '/notfound' }
 ];
