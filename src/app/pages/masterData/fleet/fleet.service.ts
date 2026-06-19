@@ -20,6 +20,7 @@ import {
   VEHICLE_MAPPING_ENDPOINTS,
   TRIP_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
+  HAPPAY_MASTER_ENDPOINTS,
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -183,5 +184,17 @@ export class FleetService {
 
   deleteTripsheet(ids: string[]): Observable<any> {
     return this.apiClient.delete(TRIPSHEET_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+  // Happay Master
+  searchHappayMaster(payload: any): Observable<any> {
+    return this.apiClient.post(HAPPAY_MASTER_ENDPOINTS.SEARCH, payload);
+  }
+
+  getHappayMasterById(id: string): Observable<any> {
+    return this.apiClient.post(`${HAPPAY_MASTER_ENDPOINTS.DETAILS}/${id}`, {});
+  }
+
+  deleteHappayMaster(id: string): Observable<any> {
+    return this.apiClient.delete(`${HAPPAY_MASTER_ENDPOINTS.DELETE}/${id}`);
   }
 }

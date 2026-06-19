@@ -1,154 +1,204 @@
-<div class="cn-tracking-container">
-  <div class="cn-hero-panel">
-    <div class="cn-tracking-header">
-      <div class="cn-tracking-header-icon">
-        <i class="pi pi-box"></i>
-      </div>
-      <div class="cn-tracking-header-content">
-        <div class="cn-tracking-title">{{ t('group.cnTracking', 'CN Tracking') }}</div>
-        <div class="cn-tracking-subtitle">{{ t('label.liveTrackingInsights', 'Live shipment status, milestones, and route visibility') }}</div>
-      </div>
-    </div>
+<div class="vis-page">
+    <!-- Search -->
+    <section class="search-bar">
+        <div class="search-stack">
+            <p-dropdown
+                [options]="customerOptions"
+                [(ngModel)]="selectedCustomerId"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="t('placeholder.selectCustomer', 'Select Customer')"
+                [filter]="true"
+                [showClear]="true"
+                (onChange)="onCustomerSelect($event.value)"
+                class="filter-dropdown"
+                (onFilter)="onCustomerDropdownTypeahead($event)"
+            >
+            </p-dropdown>
 
-    <div class="search-panel">
-      <div class="search-bar-row">
-        <p-dropdown
-          [options]="customerOptions"
-          [(ngModel)]="selectedCustomerId"
-          [ngModelOptions]="{ standalone: true }"
-          [placeholder]="t('placeholder.selectCustomer', 'Select Customer')"
-          [filter]="true"
-          [showClear]="true"
-          (onChange)="onCustomerSelect($event.value)"
-          class="filter-dropdown"
-          (onFilter)="onCustomerDropdownTypeahead($event)">
-        </p-dropdown>
+            <p-dropdown
+                *ngIf="selectedCustomerId"
+                [options]="bookingOptions"
+                [(ngModel)]="selectedBookingId"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="bookingLoading ? 'Loading...' : t('placeholder.selectBooking', 'Select Booking')"
+                [filter]="true"
+                [showClear]="true"
+                [disabled]="bookingLoading"
+                (onFilter)="onCNDropdownTypeahead($event)"
+                (onChange)="onBookingSelect($event.value)"
+                class="filter-dropdown"
+            >
+            </p-dropdown>
 
-        <p-dropdown
-          *ngIf="selectedCustomerId"
-          [options]="bookingOptions"
-          [(ngModel)]="selectedBookingId"
-          [ngModelOptions]="{ standalone: true }"
-          [placeholder]="bookingLoading ? 'Loading...' : (t('placeholder.selectBooking', 'Select Booking'))"
-          [filter]="true"
-          [showClear]="true"
-          [disabled]="bookingLoading"
-          (onFilter)="onCNDropdownTypeahead($event)"
-          (onChange)="onBookingSelect($event.value)"
-          class="filter-dropdown">
-        </p-dropdown>
+            <div class="search-wrap">
+                <i class="pi pi-search"></i>
+                <input pInputText [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()" [ngModelOptions]="{ standalone: true }" [placeholder]="t('placeholder.enterGcNumber', 'Enter GC Number')" class="search-input" />
+                <button pButton type="button" class="p-button-primary search-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading">
+                    <span *ngIf="!loading">{{ t('buttons.search', 'Search') }}</span>
+                    <span *ngIf="loading" class="spinner"></span>
+                </button>
+            </div>
+        </div>
+    </section>
 
-        <div class="or-divider">
-          <span>{{ t('label.or', 'OR') }}</span>
+    <ng-container *ngIf="showInfo">
+        <!-- Alert Banner -->
+        <div class="alert-banner" *ngIf="rawPayload?.alertMessage">
+            <i class="pi pi-exclamation-triangle"></i>
+            <div class="alert-body">
+                <strong>{{ rawPayload.alertMessage.title }}</strong>
+                <span>{{ rawPayload.alertMessage.description }}</span>
+            </div>
         </div>
 
-        <div class="search-group">
-          <i class="pi pi-search"></i>
-          <input
-            pInputText
-            [(ngModel)]="gcNumber"
-            (input)="onGcInput()"
-            (keyup.enter)="onGcSearch()"
-            [ngModelOptions]="{ standalone: true }"
-            [placeholder]="t('placeholder.enterGcNumber', 'Enter GC Number')"
-            class="search-input" />
+        <!-- CN Activity Card (Full-width at top) -->
+        <div class="card timeline-card">
+            <div class="card-title">
+                <i class="pi pi-history"></i>
+                {{ t('label.cnActivity', 'CN Activity') }}
+                <span>({{ basicInfo.cnNumber }})</span>
+            </div>
+            <div class="scroll-container">
+                <div class="horizontal-timeline-wrap" [style.--num-steps]="milestoneTimeline.length">
+                    <!-- Track Line -->
+                    <div class="timeline-track">
+                        <div class="timeline-track-fill" [style.width.%]="cnProgressLinePercent"></div>
+                    </div>
+                    <div class="horizontal-timeline" *ngIf="milestoneTimeline.length; else noCnEvents">
+                        <div class="ht-step" *ngFor="let ev of milestoneTimeline; let i = index">
+                            <div class="ht-circle-wrap">
+                                <div class="ht-circle" [ngClass]="'dot-' + getMilestoneState(i)"></div>
+                            </div>
+                            <div class="ht-content">
+                                <span class="ht-time">{{ ev.completed && ev.timeStamp ? (ev.timeStamp | date:'dd MMM, hh:mm a') : '-' }}</span>
+                                <strong class="ht-title">{{ ev.label }}</strong>
+                                <span class="ht-desc"
+                                    [class.alert-desc]="ev.status.toLowerCase().includes('fail') || ev.label.toLowerCase().includes('fail') || ev.description.toLowerCase().includes('close') || ev.description.toLowerCase().includes('un successful') || ev.description.toLowerCase().includes('failed')"
+                                    *ngIf="ev.completed && ev.description">
+                                    {{ ev.description }}
+                                </span>
+                                <div class="ht-meta" *ngIf="ev.completed && (ev.location || ev.actor)">
+                                    <span *ngIf="ev.location"><i class="pi pi-map-marker"></i> {{ ev.location }}</span>
+                                    <span *ngIf="ev.actor"><i class="pi pi-user"></i> {{ ev.actor }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ng-template #noCnEvents>
+                        <div class="empty-msg">{{ t('errorMessages.noTrackingInfo', 'No tracking information found') }}</div>
+                    </ng-template>
+                </div>
+            </div>
         </div>
 
-        <button pButton type="button" icon="pi pi-arrow-right" class="search-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading">
-          <span *ngIf="!loading">{{ t('buttons.search', 'Search') }}</span>
-          <span *ngIf="loading" class="spinner"></span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="basic-info-card section-card" *ngIf="showInfo">
-    <div class="section-title section-title-outer">
-      <i class="pi pi-id-card section-title-icon"></i>
-      <span>{{ t('label.basicInfo', 'Basic Info') }}</span>
-    </div>
-    <div class="info-row">
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-users chip-label-icon"></i>{{ t('label.customer', 'Customer') }}</span>
-        <span class="chip-value">{{ basicInfo.customerName }} <small>({{ basicInfo.customerCode }})</small></span>
-      </div>
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user-plus chip-label-icon"></i>{{ t('label.consignor', 'Consignor') }}</span>
-        <span class="chip-value">{{ basicInfo.consignorName }}</span>
-      </div>
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-user chip-label-icon"></i>{{ t('label.consignee', 'Consignee') }}</span>
-        <span class="chip-value">{{ basicInfo.consigneeName }}</span>
-      </div>
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-hashtag chip-label-icon"></i>{{ t('label.gcNumber', 'GC No') }}</span>
-        <span class="chip-value">{{ basicInfo.cnNumber }}</span>
-      </div>
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-ticket chip-label-icon"></i>{{ t('label.bookingNo', 'Booking No') }}</span>
-        <span class="chip-value">{{ basicInfo.bookingNumber }}</span>
-      </div>
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-box chip-label-icon"></i>{{ t('label.noOfPackages', 'No. of Packages') }}</span>
-        <span class="chip-value">{{ basicInfo.packageCount }}</span>
-      </div>
-      <div class="info-chip">
-        <span class="chip-label"><i class="pi pi-sort-alt chip-label-icon"></i>{{ t('label.totalWeight', 'Total Weight') }}</span>
-        <span class="chip-value">{{ basicInfo.totalWeight }}</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="milestone-section section-card" *ngIf="showInfo">
-    <div class="section-title section-title-outer">
-      <i class="pi pi-flag section-title-icon"></i>
-      <span>{{ t('label.milestones', 'Milestones') }}</span>
-    </div>
-    <div class="milestone-strip no-scrollbar">
-      <ng-container *ngFor="let milestone of milestoneTimeline; let i = index">
-        <button
-          type="button"
-          class="milestone-node"
-          [ngClass]="{ completed: milestone.completed, active: selectedMilestoneKey === milestone.key }"
-          (click)="onMilestoneClick(milestone)">
-          <div class="milestone-date">{{ milestone.timeStamp ? (milestone.timeStamp | date:'dd MMM, HH:mm') : '-' }}</div>
-          <div class="point"><i class="pi" [ngClass]="milestone.completed ? 'pi-check' : 'pi-clock'"></i></div>
-          <div class="milestone-label">{{ milestone.label }}</div>
-        </button>
-
-        <div class="milestone-line" *ngIf="i < milestoneTimeline.length - 1"></div>
-      </ng-container>
-    </div>
-  </div>
-
-  <div class="route-section section-card" *ngIf="showInfo">
-    <div class="section-title section-title-outer">
-      <i class="pi pi-map section-title-icon"></i>
-      <span>{{ t('label.routeHistory', 'Route History') }}</span>
-    </div>
-
-    <div class="route-trip-list no-scrollbar">
-      <div class="route-trip-card" *ngFor="let trip of routeTrips">
-        <div class="route-trip-top">
-          <span class="trip-no">{{ trip.tripNumber }}</span>
+        <!-- Party Details Card (Full-width single line) -->
+        <div class="card party-details-card">
+            <div class="party-flex">
+                <div class="party-block flex-1">
+                    <label class="party-label">{{ t('label.consignor', 'CONSIGNOR (FROM)') }}</label>
+                    <div class="party-info-row">
+                        <strong class="party-name">{{ rawPayload?.consignorInfo?.name || basicInfo.consignorName }}</strong>
+                        <span *ngIf="rawPayload?.consignorInfo?.address" class="party-address-text">· {{ rawPayload.consignorInfo.address }}</span>
+                        <span class="phone" *ngIf="rawPayload?.consignorInfo?.phone"><i class="pi pi-phone"></i> {{ rawPayload.consignorInfo.phone }}</span>
+                    </div>
+                </div>
+                <div class="party-vertical-divider"></div>
+                <div class="party-block flex-1">
+                    <label class="party-label">{{ t('label.consignee', 'CONSIGNEE (TO)') }}</label>
+                    <div class="party-info-row">
+                        <strong class="party-name">{{ rawPayload?.consigneeInfo?.name || basicInfo.consigneeName }}</strong>
+                        <span *ngIf="rawPayload?.consigneeInfo?.address" class="party-address-text">· {{ rawPayload.consigneeInfo.address }}</span>
+                        <span class="phone" *ngIf="rawPayload?.consigneeInfo?.phone"><i class="pi pi-phone"></i> {{ rawPayload.consigneeInfo.phone }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="route-trip-meta">
-          <span><i class="pi pi-user"></i>{{ trip.driverName }}</span>
-          <span><i class="pi pi-truck"></i>{{ trip.vehicleNumber }}</span>
+
+        <!-- Content Grid -->
+        <div class="vis-grid">
+            <!-- LEFT COL -->
+            <div class="col-left">
+                <!-- Map Card -->
+                <div class="card map-card">
+                    <div class="card-title">
+                        <i class="pi pi-map-marker"></i> {{ t('label.shipmentLocation', 'Shipment location') }}
+                        <span class="title-meta">{{ cnLatestStatus }} - {{ rawPayload?.consignment?.toName || basicInfo.consigneeName }}</span>
+                    </div>
+                    <app-tracking-inline-map [points]="mapPoints" [height]="300"></app-tracking-inline-map>
+                </div>
+            </div>
+
+            <!-- RIGHT COL -->
+            <div class="col-right">
+                <!-- CN Details (No scroll) -->
+                <div class="card order-details-card">
+                    <div class="card-title details-header-container">
+                        <div class="title-row">
+                            <span class="title-text">
+                                <i class="pi pi-info-circle"></i> {{ t('label.cnDetails', 'CN Details') }} - CN: {{ basicInfo.cnNumber }} (Booking: {{ basicInfo.bookingNumber }})
+                            </span>
+                        </div>
+                        <div class="progress-row" *ngIf="cnProgressPercent !== undefined">
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" [style.width.%]="cnProgressPercent"></div>
+                            </div>
+                            <span class="progress-label">{{ cnProgressPercent }}%</span>
+                        </div>
+                    </div>
+                    <div class="kv-list">
+                        <div class="kv"><span>{{ t('label.customerName', 'Customer Name') }}</span><strong>{{ basicInfo.customerName }} ({{ basicInfo.customerCode }})</strong></div>
+                        <div class="kv"><span>{{ t('label.packageCount', 'Packages') }}</span><strong>{{ basicInfo.packageCount }}</strong></div>
+                        <div class="kv"><span>{{ t('label.totalWeight', 'Weight') }}</span><strong>{{ basicInfo.totalWeight }}</strong></div>
+                        <div class="kv"><span>{{ t('label.freight', 'Freight') }}</span><strong>{{ formatAmount(rawPayload?.consignment?.freight) }}</strong></div>
+                        <div class="kv"><span>{{ t('label.payment', 'Payment') }}</span><strong>{{ rawPayload?.consignment?.payment || '-' }}</strong></div>
+                        <div class="kv"><span>{{ t('label.ewayBill', 'E-Way Bill') }}</span><strong>{{ rawPayload?.consignment?.ewayBill || '-' }}</strong></div>
+                        <div class="kv"><span>{{ t('label.bookedOn', 'Booked on') }}</span><strong>{{ rawPayload?.consignment?.bookedOn ? (rawPayload.consignment.bookedOn | date: 'dd MMM, hh:mm a') : '-' }}</strong></div>
+                        <div class="kv"><span>{{ t('label.eta', 'ETA') }}</span><strong>{{ rawPayload?.consignment?.eta ? (rawPayload.consignment.eta | date: 'dd MMM yyyy') : '-' }}</strong></div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="route-trip-dates">
-          <span><i class="pi pi-calendar-plus"></i>{{ trip.startTime ? (trip.startTime | date:'dd MMM yyyy, HH:mm') : '-' }}</span>
-          <span><i class="pi pi-calendar-minus"></i>{{ trip.endTime ? (trip.endTime | date:'dd MMM yyyy, HH:mm') : '-' }}</span>
+
+        <!-- Assigned Trip Card (Horizontal layout) -->
+        <div class="card trips-card">
+            <div class="card-title">
+                <i class="pi pi-truck"></i> {{ basicInfo.cnNumber }} {{ t('label.tripDetails', 'Trip Details') }}
+            </div>
+            <div class="trips-container">
+                <ng-container *ngIf="routeTrips.length; else noTrips">
+                    <div class="trip-card" *ngFor="let trip of routeTrips">
+                        <div class="trip-card-header">
+                            <h3>{{ trip.tripNumber }}</h3>
+                            <span class="status-pill sm" [ngClass]="getStatusClass(getTripNormalizedStatus(trip))">{{
+                                getTripNormalizedStatus(trip) }}</span>
+                        </div>
+                        <div class="trip-detail-item">
+                            <i class="pi pi-user"></i>
+                            <span>{{ trip.driverName }}</span>
+                        </div>
+                        <div class="trip-detail-item">
+                            <i class="pi pi-truck"></i>
+                            <span>{{ trip.vehicleNumber }}</span>
+                        </div>
+                        <div class="trip-detail-item">
+                            <i class="pi pi-map-marker"></i>
+                            <span>{{ trip.startHub }} → {{ trip.endHub }}</span>
+                        </div>
+                        <div class="trip-detail-item">
+                            <i class="pi pi-calendar"></i>
+                            <span>{{ trip.startTime ? (trip.startTime | date: 'dd MMM, hh:mm a') : '-' }}</span>
+                        </div>
+                    </div>
+                </ng-container>
+                <ng-template #noTrips>
+                    <div class="empty-msg">{{ t('errorMessages.noTrackingInfo', 'No assigned trips found') }}</div>
+                </ng-template>
+            </div>
         </div>
-        <div class="route-trip-path"><i class="pi pi-map-marker"></i>{{ trip.startHub }} → {{ trip.endHub }}</div>
-      </div>
+    </ng-container>
+
+    <div *ngIf="searched && !showInfo" class="no-data">
+        <i class="pi pi-inbox"></i>
+        <p>{{ t('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
     </div>
-  </div>
-
-  <div *ngIf="searched && !showInfo" class="no-data">
-    <i class="pi pi-inbox"></i>
-    <p>{{ t('errorMessages.noTrackingInfo', 'No tracking information found') }}</p>
-  </div>
-
 </div>
-

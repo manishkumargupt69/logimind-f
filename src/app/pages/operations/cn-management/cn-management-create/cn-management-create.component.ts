@@ -2876,7 +2876,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'ArticleType' }
+      filters: { codeType: 'ArticleCategory' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };

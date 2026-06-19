@@ -217,7 +217,7 @@ export class AssignedTicketComponent {
 
       if (this.activeStatusFilter === null && this.statusFilterOptions.length <= 1) {
         const byStatus = response?.data?.statusSummary?.byStatus || [];
-        const total = response?.data?.statusSummary?.total || 0;
+        const total = response?.data?.statusSummary?.summary?.totalCount ?? response?.data?.statusSummary?.total ?? 0;
         if (byStatus.length > 0) {
           this.buildFilterOptionsFromStatusSummary(byStatus, total);
         }

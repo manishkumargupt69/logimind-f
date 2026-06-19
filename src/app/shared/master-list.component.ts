@@ -24,6 +24,7 @@ import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
+import { primeNgModules } from "@/importPrimeNg";
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -53,8 +54,8 @@ export class HtmlTooltipComponent {
     ExportButtonsComponent,
     NgIf,
     DialogModule,
-    // ...existing code...
-  ],
+    primeNgModules
+],
   template: `
 <div class="master-list-shell">
   <!-- Toolbar -->
@@ -203,11 +204,9 @@ export class HtmlTooltipComponent {
     <app-global-search class="master-list-search" *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
     <div
       class="master-list-sort-hint"
-      pTooltip="Switch between multi and single sort mode. Changing mode clears current sorting."
-      tooltipPosition="left"
       aria-label="Sort mode toggle">
       <i class="pi pi-sort-alt" aria-hidden="true"></i>
-      <span>Sort: {{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
+      <span>{{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
       <button
         type="button"
         class="master-list-sort-toggle"
