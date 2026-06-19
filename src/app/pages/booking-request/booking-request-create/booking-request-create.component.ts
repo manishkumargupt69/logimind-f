@@ -1837,7 +1837,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         invoice: true,
         bookingBranch: { select: { nameCode: true, id: true, city: { select: { name: true } } } },
         servingBranch: { select: { nameCode: true, id: true } },
-        deliveryBranch: { select: { nameCode: true, id: true } },
+        deliveryBranch: { select: {name:true, nameCode: true, id: true } },
+        customer: {               
+            select: { 
+                nameCode: true, 
+                id: true, 
+                name: true,
+                code: true,
+                country: {
+                  "select": {
+                      "id": true,
+                      "name": true,
+                      "code": true
+                   }
+                },
+            }
+        },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
         consignor: {
           include: {
@@ -1965,6 +1980,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           delete mockBookingData.transportServiceTypeId;
         }
 
+        if(mockBookingData.customer.id){
+          this.customerOptions=[{ label: mockBookingData.customer.nameCode, value: mockBookingData.customer.id, data: mockBookingData.customer }];
+        }
+
         if (this.isViewMode) {
           this.isReadOnly = true;
         }
@@ -2072,7 +2091,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           { key: 'riskCoverId', options: this.loadUomOptions },
           { key: 'loadWeightUom', options: this.containsOptions },
           { key: 'brStatusId', options: this.bookingStatusOptions },
-          { key: 'customerContractId', options: this.customerContractOptions }
+          { key: 'customerContractId', options: this.customerContractOptions },
+          { key: 'customerId', options: this.customerOptions },
         ];
         const patchedFields: any = { ...simpleFields };
         dropdownFields.forEach(field => {
@@ -4445,6 +4465,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Handle consignor selection and auto-fill address
   onConsignorChange(event: any): void {
     const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
+    if (!selectedOption) {
+      this.consignorId = null;
+      this.buildBookingJobs();
+      return;
+    }
+
     if (selectedOption.value === this.consigneeId) {
       this.showErrorMessage('Consignor and Consignee cannot be the same.');
       this.bookingForm.controls['consignorId'].setValue(null);
@@ -4465,11 +4491,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Reverse: Reload serving branch options (origin) when consignor changes
       this.loadServingBranchOptions();
       this.addChargetable();
-      if (this.bookingForm.get('dropByConsignor')?.value) {
-        this.fetchJobLegs();
-      } else {
-        this.buildBookingJobs();
-      };
+      this.fetchJobLegs();
     }
   }
 
@@ -4714,18 +4736,49 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.fetchJobLegs();
   }
 
+  private getNetworkLegLookupFilters(): { serviceId: string; subServiceId: { in: string[] }; consignorId: string; consigneeId: string } | null {
+    const formServiceId = this.bookingForm.get('transportServiceTypeId')?.value;
+    const formSubServiceIds = this.bookingForm.get('transportSubService')?.value;
+
+    const serviceId = this.selectedServiceId || formServiceId;
+    const subServiceValues = Array.isArray(this.selectedSubServiceId) && this.selectedSubServiceId.length
+      ? this.selectedSubServiceId
+      : (Array.isArray(formSubServiceIds) ? formSubServiceIds : []);
+    const subServiceIds = subServiceValues.filter((id: any) => typeof id === 'string' && !!id);
+
+    const consignorId = this.consignorId || this.bookingForm.get('consignorId')?.value;
+    const consigneeId = this.consigneeId || this.bookingForm.get('consigneeId')?.value;
+
+    if (!serviceId || !subServiceIds.length || !consignorId || !consigneeId) {
+      return null;
+    }
+
+    return {
+      serviceId,
+      subServiceId: { in: subServiceIds },
+      consignorId,
+      consigneeId
+    };
+  }
+
   fetchJobLegs(dontRefresh?: boolean): void {
     this.transportServiceNetwork = {};
-    if (!this.selectedSubServiceId?.length || !this.selectedServiceId || !this.consigneeId || !this.consignorId) {
+    const lookupFilters = this.getNetworkLegLookupFilters();
+    if (!lookupFilters) {
       return;
     }
 
+    this.selectedServiceId = lookupFilters.serviceId;
+    this.selectedSubServiceId = lookupFilters.subServiceId.in;
+    this.consignorId = lookupFilters.consignorId;
+    this.consigneeId = lookupFilters.consigneeId;
+
     let payload: any = {
       filters: {
-        serviceId: this.selectedServiceId,
-        subServiceId: { in: this.selectedSubServiceId },
-        consignorId: this.consignorId,
-        consigneeId: this.consigneeId,
+        serviceId: lookupFilters.serviceId,
+        subServiceId: lookupFilters.subServiceId,
+        consignorId: lookupFilters.consignorId,
+        consigneeId: lookupFilters.consigneeId,
       },
       include: {
         "serviceType": {
@@ -5086,6 +5139,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Handle consignee selection and auto-fill address
   onConsigneeChange(event: any): void {
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
+    if (!selectedOption) {
+      this.consigneeId = null;
+      this.buildBookingJobs();
+      return;
+    }
+
     if (selectedOption?.value === this.consignorId) {
       this.showErrorMessage('Consignor and Consignee cannot be the same.');
       this.bookingForm.controls['consigneeId'].setValue(null);
@@ -5107,11 +5166,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Reverse: Reload delivery branch options (delivery) when consignee changes
       this.loadDeliveryBranchOptions();
       this.addChargetable();
-      if (this.bookingForm.get('pickupByConsignee')?.value) {
-        this.fetchJobLegs();
-      } else {
-        this.buildBookingJobs();
-      };
+      this.fetchJobLegs();
     }
   }
   // Typeahead handler and loader for Risk Cover
@@ -5231,7 +5286,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'ArticleType' }
+      filters: { codeType: 'ArticleCategory' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -5951,9 +6006,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
 
     if (customerId) {
-      payload.filters = { "customerId": customerId };
+      payload.filters = { "customerId": customerId, status:{codeValue:'Approved'} };
     } else {
-      payload.filters = { "standardContract": true, type: 'SELL' };
+      payload.filters = { "standardContract": true, type: 'SELL', status:{codeValue:'Approved'} };
     }
 
 
@@ -6010,6 +6065,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
     // payload.filters={transport:true};
     if (searchTerm) {
+      payload.filters = payload.filters || {};
       payload.filters.nameCode = { contains: searchTerm };
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', payload)
