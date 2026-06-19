@@ -15,7 +15,6 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { NetworkService } from '@/pages/master/network/network.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { DocumentService } from '../../document.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 
@@ -57,8 +56,7 @@ export class DocTypeFormComponent {
     private commonFunctionService: CommonFunctionService,
     private docTypeService: DocumentService,
     private globalService: GlobalService,
-    private networkService: NetworkService,
-    private orgService: OrgService
+    private networkService: NetworkService
   ) { }
 
   ngOnInit(): void {

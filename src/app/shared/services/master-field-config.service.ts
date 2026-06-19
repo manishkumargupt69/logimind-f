@@ -6118,7 +6118,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'customer/search-customer',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select: {nameCode:true,id:true, name:true} },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
                 }

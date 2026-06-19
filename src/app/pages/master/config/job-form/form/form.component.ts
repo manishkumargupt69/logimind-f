@@ -11,9 +11,9 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { ConfigService } from '../../config.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 @Component({
   selector: 'app-form',
   standalone: true,
@@ -119,7 +119,7 @@ export class FormComponent implements OnInit {
   private router = inject(Router);
   private configService = inject(ConfigService);
   private masterDataService = inject(MasterDataService);
-  private orgService = inject(OrgService);
+  private operationService = inject(OperationService);
   private itemService = inject(ItemService);
   private globalService = inject(GlobalService);
   // Toggle between list and tabs view
@@ -479,7 +479,7 @@ export class FormComponent implements OnInit {
       delete payload.filter;
     }
 
-    this.orgService.getInstruction(payload)
+    this.operationService.getInstruction(payload)
       .subscribe((response: any) => {
         this.instructionOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
@@ -575,7 +575,7 @@ export class FormComponent implements OnInit {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.orgService.getRole(payload)
+    this.globalService.getRole(payload)
       .subscribe((response: any) => {
         this.roleOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,

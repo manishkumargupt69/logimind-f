@@ -602,6 +602,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "workList": "Work List",
+        "cnActivity": "CN Activity",
+        "coordinator": "Coordinator",
+        "coordinatorPhone": "Coordinator Phone",
+        "bookedOn": "Booked on",
+        "eta": "ETA",
+        "amount": "Amount",
+        "payment": "Payment",
+        "consignments": "Consignments",
+        "assignedTrip": "Assigned trip",
+        "proofOfDelivery": "Proof of delivery",
+        "receivedBy": "Received by",
+        "delivered": "Delivered",
+        "orderType": "Order Type",
         "launchType": "Launch Type",
         "entity": "Entity",
         "sendVia": "Send Via",
@@ -1822,7 +1835,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "handlerSuppliers": "Handler Suppliers",
         "equipmentSuppliers": "Equipment Suppliers",
         "addUpToHandlers": "Add up to handler(s) for this row",
-        "addUpToDetails": "Add up to detail(s) for this row"
+        "addUpToDetails": "Add up to detail(s) for this row",
+        "permissionDeniedBadge": "Permission Check",
+        "permissionDeniedTitle": "You do not have permission to view this page.",
+        "permissionDeniedMessage": "Please contact your system admin if you believe this access should be available to your role."
     },
     "meta": {
         "lang": "en",

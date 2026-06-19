@@ -58,6 +58,10 @@ const routes: Routes = [
   {
     path: 'config-list',
     loadComponent: () => import('./config-form-list/config-form-list.component').then(m => m.ConfigFormListComponent)
+  },
+  {
+    path: 'execution',
+    loadChildren: () => import('./execution/execution.route').then(m => m.EXECUTION_ROUTES)
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }
