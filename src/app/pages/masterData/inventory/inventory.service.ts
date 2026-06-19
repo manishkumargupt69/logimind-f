@@ -5,6 +5,7 @@ import {
   GHU_ENDPOINTS,
   ITEM_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
+  ITEM_SUB_GROUP_ENDPOINTS,
   OEM_ENDPOINTS,
   STORE_ENDPOINTS
 } from '@/apiEndPoint';
@@ -34,12 +35,21 @@ export class InventoryService {
   }
 
   // Item Group
-  getItemGroups(payload: any): Observable<any> {
+  getItemGroup(payload: any): Observable<any> {
     return this.apiClient.post(ITEM_GROUP_ENDPOINTS.GET_ALL, payload);
   }
 
-  addItemGroup(payload: any): Observable<any> {
-    return this.apiClient.post(ITEM_GROUP_ENDPOINTS.ADD, payload);
+  deleteItemGroup(ids: string[]): Observable<any> {
+    return this.apiClient.post(ITEM_GROUP_ENDPOINTS.DELETE, { ids });
+  }
+
+  // item sub group 
+  getItemSubGroup(payload: any): Observable<any> {
+    return this.apiClient.post(ITEM_SUB_GROUP_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteItemSubGroup(ids: string[]): Observable<any> {
+    return this.apiClient.post(ITEM_SUB_GROUP_ENDPOINTS.DELETE, { ids });
   }
 
   // OEM

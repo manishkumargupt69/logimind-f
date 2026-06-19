@@ -20,8 +20,18 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: 'item-group',
-    data: { breadcrumb: 'Item Group' },
-    loadComponent: () => import('./item-group/item-group.component').then(m => m.ItemGroupComponent)
+    data: { breadcrumb: 'Item Group/Sub Group' },
+    loadComponent: () => import('./item-group/item-group.component').then((m) => m.ItemGroupComponent)
+  },
+  {
+    path: 'item-group/item-group-form',
+    data: { breadcrumb: 'Item Group/Sub Group Form' },
+    loadComponent: () => import('./item-group/item-group-form/item-group-form.component').then((m) => m.ItemGroupFormComponent)
+  },
+  {
+    path: 'item-sub-group/item-sub-group-form',
+    data: { breadcrumb: 'Item Group/Sub Group Form' },
+    loadComponent: () => import('./item-group/item-sub-group-form/item-sub-group-form.component').then((m) => m.ItemSubGroupFormComponent)
   },
   {
     path: 'oem',

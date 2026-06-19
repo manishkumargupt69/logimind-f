@@ -7,8 +7,12 @@ import {
   ROLE_COMPONENT_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
   CODETYPE_ENDPOINTS,
-  UOM_ENDPOINTS
+  UOM_ENDPOINTS,
+  DEPARTMENT_ENDPOINTS,
+  COMPONENT_ENDPOINTS,
+  DEFAULT_COMPONENT_ENDPOINTS
 } from '@/apiEndPoint';
+import { HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +26,7 @@ export class GlobalService {
   }
 
   deleteClient(ids: string[]): Observable<any> {
-    return this.apiClient.post(CLIENT_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(CLIENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   clientStatus(id: string, data: any): Observable<{ status: string; data: any }> {
@@ -30,17 +34,20 @@ export class GlobalService {
   }
 
   // Role
-  getRoles(payload: any): Observable<any> {
-    return this.apiClient.post(ROLE_ENDPOINTS.GET_ALL, payload);
+  getRole(payload: any, headers?: HttpHeaders): Observable<any> {
+    return this.apiClient.post(ROLE_ENDPOINTS.GET_ALL, payload, 'api', { headers });
   }
 
   deleteRole(ids: string[]): Observable<any> {
-    return this.apiClient.post(ROLE_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ROLE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Role Component
-  getRoleComponents(payload: any): Observable<any> {
-    return this.apiClient.post(ROLE_COMPONENT_ENDPOINTS.GET_ALL, payload);
+  // role map
+  getRoleComponentMap(id: any): Observable<any> {
+    return this.apiClient.post(`${ROLE_ENDPOINTS.GET_ROLE_COMPONENT_MAP}/${id}`, {});
+  }
+  saveRoleComponentMap(payload: any): Observable<any> {
+    return this.apiClient.post(`${ROLE_ENDPOINTS.SAVE_ROLE_COMPONENT_MAP}`, payload);
   }
 
   // quick code
@@ -84,5 +91,41 @@ export class GlobalService {
 
   upsertAlias(data: any): Observable<any> {
     return this.apiClient.post(`${UOM_ENDPOINTS.UPSERT_ALIAS}`, data);
+  }
+
+  //department
+  getDepartment(payload: any): Observable<any> {
+    return this.apiClient.post(DEPARTMENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteDepartment(ids: string[]): Observable<any> {
+    return this.apiClient.delete(DEPARTMENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // menu master
+  getMenuMaster(payload: any): Observable<any> {
+    return this.apiClient.post(COMPONENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteMenuMaster(ids: string[]): Observable<any> {
+    return this.apiClient.delete(COMPONENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // menu permission
+  getMenuPermission(payload: any): Observable<any> {
+    return this.apiClient.post(DEFAULT_COMPONENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteMenuPermission(ids: string[]): Observable<any> {
+    return this.apiClient.delete(DEFAULT_COMPONENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  //  role component 
+  getRoleComponent(payload: any): Observable<any> {
+    return this.apiClient.post(ROLE_COMPONENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteRoleComponent(ids: string[]): Observable<any> {
+    return this.apiClient.delete(ROLE_COMPONENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

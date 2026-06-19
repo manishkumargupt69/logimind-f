@@ -116,6 +116,11 @@ export const appRoutes: Routes = [
                 path: 'ai',
                 data: { breadcrumb: 'AI' },
                 loadChildren: () => import('@/pages/ai/ai.route').then(m => m.AI_ROUTES)
+            },
+            {
+                path: 'log',
+                data: { breadcrumb: 'Log' },
+                loadChildren: () => import('@/pages/log/log.route').then(m => m.LOG_ROUTES)
             }
         ]
     },

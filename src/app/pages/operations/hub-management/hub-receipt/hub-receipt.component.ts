@@ -12,11 +12,11 @@ import { TextareaModule } from 'primeng/textarea';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { primeNgModules } from '@/importPrimeNg';
 import { HubManagementService } from '../hub.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { of, Subject } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 
 interface ConsignmentRow {
   id: string;
@@ -145,7 +145,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private hubManagementService: HubManagementService,
-    private orgService: OrgService,
+    private fleetService: FleetService,
     private networkService: NetworkService,
     private utilityService: UtilityService
   ) { }
@@ -185,25 +185,25 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
     this.hubReceiptForm.get('tripId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((tripId: string) => {
-      const selectedTrip = this.tripOptions.find(t => t.id === tripId);
-      if (selectedTrip) {
-        this.hubReceiptForm.patchValue({
-          vehicleNumber: selectedTrip.vehicleNumber || '',
-          driverName: selectedTrip.driverName || ''
-        });
-      } else {
-        this.hubReceiptForm.patchValue({
-          vehicleNumber: '',
-          driverName: ''
-        });
-      }
-    });
+        const selectedTrip = this.tripOptions.find(t => t.id === tripId);
+        if (selectedTrip) {
+          this.hubReceiptForm.patchValue({
+            vehicleNumber: selectedTrip.vehicleNumber || '',
+            driverName: selectedTrip.driverName || ''
+          });
+        } else {
+          this.hubReceiptForm.patchValue({
+            vehicleNumber: '',
+            driverName: ''
+          });
+        }
+      });
 
     this.hubReceiptForm.get('scanInput')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((value: string) => {
-      this.filterExpectedConsignments(value || '');
-    });
+        this.filterExpectedConsignments(value || '');
+      });
   }
 
   onBranchTypeahead(searchText: string): void {
@@ -293,7 +293,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
         : {})
     };
 
-    this.orgService.getTrip(payload).subscribe({
+    this.fleetService.getTrip(payload).subscribe({
       next: (res: any) => {
         const trips = res?.data?.data || [];
         if (!branchName) {
@@ -428,7 +428,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
         : {})
     };
 
-    return this.orgService.getTrip(payload).pipe(
+    return this.fleetService.getTrip(payload).pipe(
       map((res: any) => res?.data?.data || []),
       map((trips: any[]) => {
         if (!branchName) return trips;

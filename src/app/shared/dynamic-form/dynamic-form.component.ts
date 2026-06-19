@@ -25,7 +25,6 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '../services/master-field-config.service';
 import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { CommonFunctionService } from '../services/common-function.service';
 import { FileUploadComponent } from '../components/file-upload';
@@ -35,6 +34,7 @@ import { primeNgModules } from '@/importPrimeNg';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
@@ -805,7 +805,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
-    private orgService: OrgService,
+    private adminService: AdminService,
     private commonFunctionService: CommonFunctionService,
     private http: HttpClient
 
@@ -920,7 +920,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private async fetchCompanyStateId(companyId: string): Promise<string | null> {
     try {
       const payload = { filters: { id: { equals: companyId } } };
-      const res: any = await this.orgService.getCompany(payload).toPromise();
+      const res: any = await this.adminService.getCompany(payload).toPromise();
       return res?.data?.data?.[0]?.stateId ?? null;
     } catch {
       return null;

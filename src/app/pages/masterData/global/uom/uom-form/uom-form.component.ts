@@ -15,7 +15,6 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { NetworkService } from '@/pages/master/network/network.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { primeNgModules } from '@/importPrimeNg';
 import { GlobalService } from '../../global.service';
 
@@ -60,8 +59,7 @@ export class UomFormComponent {
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
     private globalService: GlobalService,
-    private networkService: NetworkService,
-    private orgService: OrgService
+    private networkService: NetworkService
   ) { this.clientId = this.commonFunctionService.getCurrentUserClientId() || '' }
 
   ngOnInit(): void {
