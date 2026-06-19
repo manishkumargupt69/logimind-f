@@ -63,5 +63,28 @@ export const GLOBAL_ROUTES: Routes = [
     path: 'uom/uom-form',
     data: { breadcrumb: 'UOM Form' },
     loadComponent: () => import('./uom/uom-form/uom-form.component').then((m) => m.UomFormComponent)
+  },
+  {
+    path: 'department',
+    data: { breadcrumb: 'Department Master' },
+    loadComponent: () => import('../../masterData/global/department/department.component').then((m) => m.DepartmentComponent)
+  },
+  {
+    path: 'department/department-form',
+    data: { breadcrumb: 'Department Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'role',
+    data: { breadcrumb: 'Role' },
+    loadComponent: () => import('./role/role.component').then(m => m.RoleComponent),
+  },
+  {
+    path: 'role/role-form',
+    data: { breadcrumb: 'Role Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
   }
+
 ];

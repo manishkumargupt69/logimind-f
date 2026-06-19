@@ -33,7 +33,7 @@ export class ClientComponent implements OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private globalService = inject(GlobalService);
-  private orgService = inject(OrgService);
+  private orgService = inject(GlobalService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);

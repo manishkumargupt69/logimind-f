@@ -23,6 +23,7 @@ import { HttpHeaders } from '@angular/common/http';
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { DriverService } from '@/pages/masterData/fleet/driver/driver.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface SelectOption {
   label: string;
@@ -43,6 +44,7 @@ export class UserFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private orgService = inject(OrgService);
+  private adminService = inject(AdminService);
   private accountService = inject(AccountService);
   private creditControlService = inject(CreditControlService);
   private fleetService = inject(FleetService);
@@ -1138,7 +1140,7 @@ export class UserFormComponent implements OnInit {
 
   private loadCompanies(searchTerm = ''): void {
     this.mapOptions(
-      this.orgService.getCompany(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.adminService.getCompany(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
       (item) => item?.nameCode || item?.name || ''
     )
       .subscribe(options => this.companyOptions = options);

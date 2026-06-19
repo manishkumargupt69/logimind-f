@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import {
-  COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, INSTRUCTION_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS,
+  COMPANY_ENDPOINTS, COMPONENT_ENDPOINTS, DEFAULT_COMPONENT_ENDPOINTS, ROLE_COMPONENT_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS, INSTRUCTION_ENDPOINTS,
   DEPARTMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS, TRIP_ENDPOINTS, GET_TABLE_SETTINGS,
   CHANGE_LOG_CONFIG_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
@@ -76,20 +76,7 @@ export class OrgService {
   }
 
   // role api 
-  getRole(payload?: any, headers?: HttpHeaders): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload, { headers });
-  }
-  getRoleComponentMap(id: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ROLE_COMPONENT_MAP']}/${id}`, {});
-  }
-  saveRoleComponentMap(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['SAVE_ROLE_COMPONENT_MAP']}`, payload);
-  }
-  deleteRole(id: string[]): Observable<{ status: string; data: any }> {
-    return this.http.delete<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ROLE_ENDPOINTS['DELETE']}/${id}`
-    );
-  }
+
   getRoleWithCompany(payload: any, headers?: HttpHeaders): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ROLE_ENDPOINTS['GET_ALL']}`, payload, { headers });
   }
@@ -102,31 +89,6 @@ export class OrgService {
   addRole(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${ROLE_ENDPOINTS['ADD']}`, data
-    );
-  }
-
-  // company api 
-  getCompany(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${COMPANY_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteCompany(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${COMPANY_ENDPOINTS['DELETE']}`,
-      { body: { ids } }
-    );
-  }
-
-  updateCompany(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${COMPANY_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addCompany(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${COMPANY_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -210,66 +172,6 @@ export class OrgService {
     return this.http.request<{ status: string; data: any }>(
       'delete',
       `${environment.baseUrls.api}${INSTRUCTION_ENDPOINTS.DELETE}`,
-      { body: { ids } }
-    );
-  }
-  // itemgroup
-  getItemGroup(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.GET_ALL}`, payload);
-  }
-
-  addItemGroup(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.ADD}`,
-      data
-    );
-  }
-
-  updateItemGroup(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.UPDATE}/${id}`,
-      data
-    );
-  }
-
-  detailItemGroup(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}itemGroup/details-itemGroup/${id}`, payload);
-  }
-
-  deleteItemGroup(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${ITEM_GROUP_ENDPOINTS.DELETE}`,
-      { body: { ids } }
-    );
-  }
-  // item sub group
-  getItemSubGroup(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.GET_ALL}`, payload);
-  }
-
-  addItemSubGroup(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.ADD}`,
-      data
-    );
-  }
-
-  updateItemSubGroup(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.UPDATE}/${id}`,
-      data
-    );
-  }
-
-  detailItemSubGroup(id: string, payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.GET_DETAIL}/${id}`, payload);
-  }
-
-  deleteItemSubGroup(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${ITEM_SUB_GROUP_ENDPOINTS.DELETE}`,
       { body: { ids } }
     );
   }

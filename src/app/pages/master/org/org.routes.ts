@@ -14,28 +14,6 @@ export const ORG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'company',
-        data: { breadcrumb: 'Company Master' },
-        loadComponent: () => import('./company/company.component').then((m) => m.CompanyComponent)
-    },
-    {
-        path: 'company/company-form',
-        data: { breadcrumb: 'Company Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'role',
-        data: { breadcrumb: 'Role' },
-        loadComponent: () => import('./role/role.component').then((m) => m.RoleComponent)
-    },
-    {
-        path: 'role/role-form',
-        data: { breadcrumb: 'Role Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'tripExecution',
         data: { breadcrumb: 'Trip Execution' },
         loadComponent: () => import('./trip-execution/trip-execution.component').then((m) => m.TripExecutionComponent)
@@ -110,32 +88,6 @@ export const ORG_ROUTES: Routes = [
     {
         path: 'instruction/instruction-form',
         data: { breadcrumb: 'Instruction Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'item-group',
-        data: { breadcrumb: 'Item Group/Sub Group' },
-        loadComponent: () => import('./item-group/item-group.component').then((m) => m.ItemGroupComponent)
-    },
-    {
-        path: 'item-group/item-group-form',
-        data: { breadcrumb: 'Item Group/Sub Group Form' },
-        loadComponent: () => import('./item-group/item-group-form/item-group-form.component').then((m) => m.ItemGroupFormComponent)
-    },
-    {
-        path: 'item-sub-group/item-sub-group-form',
-        data: { breadcrumb: 'Item Group/Sub Group' },
-        loadComponent: () => import('./item-group/item-sub-group-form/item-sub-group-form.component').then((m) => m.ItemSubGroupFormComponent)
-    },
-    {
-        path: 'department',
-        data: { breadcrumb: 'Department Master' },
-        loadComponent: () => import('./department/department.component').then((m) => m.DepartmentComponent)
-    },
-    {
-        path: 'department/department-form',
-        data: { breadcrumb: 'Department Master Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },

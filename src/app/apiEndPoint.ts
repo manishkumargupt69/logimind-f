@@ -594,8 +594,9 @@ export const ITEM_GROUP_ENDPOINTS = {
     ADD: 'itemGroup/add-itemGroup',
     GET_ALL: 'itemGroup/search-itemGroup',
     DELETE: 'itemGroup/delete-itemGroup',
-    CREATE: 'itemGroup/create-itemGroup',
+    // CREATE: 'itemGroup/create-itemGroup',
     UPDATE: 'itemGroup/update-itemGroup',
+    GET_DETAIL: 'itemGroup/details-itemGroup'
 };
 export const ITEM_SUB_GROUP_ENDPOINTS = {
     ADD: 'itemSubGroup/add-itemSubGroup',

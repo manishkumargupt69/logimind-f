@@ -1,37 +1,40 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { OrgService } from '../org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { GlobalService } from '../global.service';
+
 @Component({
-  selector: 'app-role',
+  selector: 'app-department',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './role.component.html',
-  styleUrl: './role.component.scss',
+  templateUrl: './department.component.html',
+  styleUrls: ['./department.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class RoleComponent implements OnDestroy {
+export class DepartmentComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private orgService = inject(OrgService);
+  private globalService = inject(GlobalService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
-  private commonFunctionService = inject(CommonFunctionService)
   private destroy$ = new Subject<void>();
+  private commonfunctionservice = inject(CommonFunctionService)
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastSelectedRows: any[] = [];
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -57,45 +60,43 @@ export class RoleComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  lastSelectedRows: any[] = [];
+
   exportFn = (payload: any) => {
     const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
     const extraFilters = selectedIds.length > 0
       ? { filters: { id: { in: selectedIds } } }
       : {};
     const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
-    return this.orgService.getRole(finalPayload);
+    return this.globalService.getDepartment(finalPayload);
   };
 
   onSelectionChange(event: any) {
     this.lastSelectedRows = Array.isArray(event) ? event : [];
   }
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -105,7 +106,7 @@ export class RoleComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.orgService.getRole(this.buildPayload()).subscribe(response => {
+    this.globalService.getDepartment(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -116,17 +117,20 @@ export class RoleComponent implements OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        hod: { select: { nameCode: true } }
+      }
     };
   }
 
   async addData() {
-    this.router.navigate(['/master/org/role/role-form'], {
+    this.router.navigate(['/masterData/global/department/department-form'], {
       info: {
-        master: 'role',
+        master: 'department',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -134,43 +138,41 @@ export class RoleComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.orgService.getRole(this.buildPayload()).subscribe(response => {
+      this.globalService.getDepartment(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/org/role/role-form'], {
+    this.router.navigate(['/masterData/global/department/department-form'], {
       info: {
-        master: 'role',
+        master: 'department',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-
-    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/org/role/role-form'], {
+    this.router.navigate(['/masterData/global/department/department-form'], {
       info: {
-        master: 'role',
+        master: 'department',
         initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
-
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
@@ -182,16 +184,16 @@ export class RoleComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one department to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} role(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} department(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.orgService.deleteRole(idArray).subscribe({
+        this.globalService?.deleteDepartment(idArray)?.subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -199,9 +201,6 @@ export class RoleComponent implements OnDestroy {
       },
     });
   }
-
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();

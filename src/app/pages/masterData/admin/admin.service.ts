@@ -19,7 +19,7 @@ export class AdminService {
   }
 
   // Company Endpoints
-  getCompanies(payload: any): Observable<any> {
+  getCompany(payload: any): Observable<any> {
     return this.apiClient.post(COMPANY_ENDPOINTS.GET_ALL, payload);
   }
 

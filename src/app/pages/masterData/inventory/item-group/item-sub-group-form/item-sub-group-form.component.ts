@@ -10,8 +10,10 @@ import { TooltipModule } from 'primeng/tooltip';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { OrgService } from '../../org.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { InventoryService } from '../../inventory.service';
+import { ItemGroupService } from '../itemGroup.service';
+import { ACCOUNT_MASTER_ENDPOINTS, ITEM_GROUP_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-item-sub-group-form',
@@ -33,7 +35,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
 export class ItemSubGroupFormComponent implements OnInit {
   @ViewChild('dataTable') dataTable!: Table;
 
-  private orgService = inject(OrgService);
+  private inventoryService = inject(InventoryService);
+  private itemGroupService = inject(ItemGroupService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
   private translationService = inject(TranslationService);
@@ -50,8 +53,8 @@ export class ItemSubGroupFormComponent implements OnInit {
   deleteTarget: any = null;
   editingSubGroup: any = null;
 
-  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
-  ledgerEndpoint = environment.baseUrls.api + 'accountMaster/search-account-master';
+  itemGroupEndpoint = ITEM_GROUP_ENDPOINTS.GET_ALL;
+  ledgerEndpoint = ACCOUNT_MASTER_ENDPOINTS.GET_ALL;
 
   get itemGroupPayload(): any {
     return {
@@ -119,7 +122,7 @@ export class ItemSubGroupFormComponent implements OnInit {
       sortOrder: 'asc',
       include: { ledger: { select: { accountLedgerName: true, id: true } } }
     };
-    this.orgService.getItemSubGroup(payload).subscribe((response: any) => {
+    this.inventoryService.getItemSubGroup(payload).subscribe((response: any) => {
       const subGroups = response?.data?.data || [];
       this.selectedItemGroupSubGroups = subGroups.map((s: any) => ({
         id: s.id,
@@ -177,9 +180,9 @@ export class ItemSubGroupFormComponent implements OnInit {
       }
     };
 
-    this.orgService.detailItemSubGroup(sub.id, payload).subscribe((res: any) => {
+    this.itemGroupService.detailItemSubGroup(sub.id, payload).subscribe((res: any) => {
       const data = res?.data?.data || {};
-      sub.itemSubGroupName = data?.itemSubGroupName ;
+      sub.itemSubGroupName = data?.itemSubGroupName;
       sub.ledgerId = data?.ledgerId || null;
       sub.ledgerName = data?.ledger?.accountLedgerName || '';
       sub.selectedLedgerOption = data?.ledger
@@ -222,7 +225,7 @@ export class ItemSubGroupFormComponent implements OnInit {
       ledgerId: sub.ledgerId
     };
     if (!sub.id) {
-      this.orgService.addItemSubGroup(payload).subscribe((response: any) => {
+      this.itemGroupService.addItemSubGroup(payload).subscribe((response: any) => {
         if (response?.data?.id) {
           sub.id = response.data.id;
         }
@@ -230,7 +233,7 @@ export class ItemSubGroupFormComponent implements OnInit {
         this.editingSubGroup = null;
       });
     } else {
-      this.orgService.updateItemSubGroup(sub.id, payload).subscribe((response: any) => {
+      this.itemGroupService.updateItemSubGroup(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingSubGroup = null;
       });
@@ -266,7 +269,7 @@ export class ItemSubGroupFormComponent implements OnInit {
 
   deleteSubGroupRow(sub: any): void {
     if (sub.id) {
-      this.orgService.deleteItemSubGroup([sub.id]).subscribe(() => {
+      this.itemGroupService.deleteItemSubGroup([sub.id]).subscribe(() => {
         this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
         this.utilityService.showSuccess(
           this.t('successMessages.subGroupDeleted', 'Item sub group deleted successfully')

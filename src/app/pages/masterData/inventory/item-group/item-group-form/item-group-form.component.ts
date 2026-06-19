@@ -7,9 +7,9 @@ import { ButtonModule } from 'primeng/button';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { OrgService } from '../../org.service';
 import { Textarea } from 'primeng/inputtextarea';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { ItemGroupService } from '../itemGroup.service';
 
 @Component({
   selector: 'app-item-group-form',
@@ -39,7 +39,7 @@ export class ItemGroupFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private orgService: OrgService,
+    private orgService: ItemGroupService,
     private utilityService: UtilityService
   ) { }
 
@@ -103,7 +103,7 @@ export class ItemGroupFormComponent implements OnInit {
   }
 
   onCancel() {
-    this.router.navigate(['/master/org/item-group']);
+    this.router.navigate(['/masterData/inventory/item-group']);
   }
 
   onReset(): void {
@@ -130,18 +130,16 @@ export class ItemGroupFormComponent implements OnInit {
 
     if (id) {
       this.orgService.updateItemGroup(id, data).subscribe({
-        next: (response: any) => {
-          this.utilityService.showSuccess(response?.message || '');
-          this.router.navigate(['/master/org/item-group']);
+        next: () => {
+          this.router.navigate(['/masterData/inventory/item-group']);
         }
       });
       return;
     }
 
     this.orgService.addItemGroup(data).subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.message || 'Item Group added successfully');
-        this.router.navigate(['/master/org/item-group']);
+      next: () => {
+        this.router.navigate(['/masterData/inventory/item-group']);
       }
     });
   }

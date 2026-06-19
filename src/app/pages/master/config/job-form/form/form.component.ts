@@ -575,7 +575,7 @@ export class FormComponent implements OnInit {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.orgService.getRole(payload)
+    this.globalService.getRole(payload)
       .subscribe((response: any) => {
         this.roleOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
